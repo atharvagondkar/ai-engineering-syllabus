@@ -1,0 +1,542 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Multimodal/omni models engineering · AI Engineering Syllabus</title>
+<meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
+<link rel="stylesheet" href="assets/style.css">
+<script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
+</head><body data-prefix="">
+<header class="topbar">
+<button id="menuBtn" aria-label="Menu">&#9776;</button>
+<a class="brand" href="index.html">AI Engineering Syllabus</a>
+<button id="searchBtn">Search <kbd>Ctrl K</kbd></button>
+<button id="themeBtn" aria-label="Toggle theme">&#9789;</button>
+</header>
+<div class="layout">
+<aside id="sidebar"><nav><details class='nav-group' open><summary>Latest — Dec 2026 update<span class='count'>229</span></summary><ul>
+<li><a href='0227-agent-loop-anatomy.html'>Agent loop anatomy</a></li>
+<li><a href='0228-harness-engineering.html'>Harness engineering</a></li>
+<li><a href='0229-loop-and-graph-engineering.html'>Loop and graph engineering</a></li>
+<li><a href='0230-durable-execution.html'>Durable execution</a></li>
+<li><a href='0231-agent-skills-skill-md.html'>Agent Skills (SKILL.md)</a></li>
+<li><a href='0232-coding-agent-harnesses.html'>Coding-agent harnesses</a></li>
+<li><a href='0233-multi-agent-orchestration.html'>Multi-agent orchestration</a></li>
+<li><a href='0234-computer-use-browser-agents.html'>Computer-use/browser agents</a></li>
+<li><a href='0235-agent-failure-modes.html'>Agent failure modes</a></li>
+<li><a href='0236-mcp-architecture.html'>MCP architecture</a></li>
+<li><a href='0237-mcp-latest-spec-changes-2026.html'>MCP latest spec changes (2026)</a></li>
+<li><a href='0238-building-mcp-servers.html'>Building MCP servers</a></li>
+<li><a href='0239-mcp-security.html'>MCP security</a></li>
+<li><a href='0240-mcp-evaluation.html'>MCP evaluation</a></li>
+<li><a href='0241-a2a-protocol.html'>A2A protocol</a></li>
+<li><a href='0242-ag-ui-agent-to-frontend-protocol.html'>AG-UI: agent-to-frontend protocol</a></li>
+<li><a href='0243-tool-design-aci.html'>Tool design / ACI</a></li>
+<li><a href='0244-function-calling-mechanics.html'>Function calling mechanics</a></li>
+<li><a href='0245-context-engineering.html'>Context engineering</a></li>
+<li><a href='0246-context-compaction.html'>Context compaction</a></li>
+<li><a href='0247-memory-tiers.html'>Memory tiers</a></li>
+<li><a href='0248-memory-systems.html'>Memory systems</a></li>
+<li><a href='0249-prompt-engineering-in-production.html'>Prompt engineering in production</a></li>
+<li><a href='0250-document-ingestion-and-parsing.html'>Document ingestion and parsing</a></li>
+<li><a href='0251-chunking-contextual-structure-aware.html'>Chunking: contextual &amp; structure-aware</a></li>
+<li><a href='0252-embeddings-selection-late-interaction.html'>Embeddings: selection &amp; late interaction</a></li>
+<li><a href='0253-hybrid-retrieval.html'>Hybrid retrieval</a></li>
+<li><a href='0254-agentic-rag-and-graphrag.html'>Agentic RAG and GraphRAG</a></li>
+<li><a href='0255-text-to-sql-and-semantic-layers.html'>Text-to-SQL and semantic layers</a></li>
+<li><a href='0256-rag-evaluation.html'>RAG evaluation</a></li>
+<li><a href='0257-vector-stores.html'>Vector stores</a></li>
+<li><a href='0258-eval-design-golden-datasets-rubrics.html'>Eval design: golden datasets &amp; rubrics</a></li>
+<li><a href='0259-agent-evals-trajectory-pass-k-pass-k.html'>Agent evals: trajectory, Pass@k &amp; Pass^k</a></li>
+<li><a href='0260-llm-as-judge.html'>LLM-as-judge</a></li>
+<li><a href='0261-benchmarks-public-literacy-private-task-benchmarks.html'>Benchmarks: public literacy &amp; private task benchmarks</a></li>
+<li><a href='0262-tracing-observability.html'>Tracing/observability</a></li>
+<li><a href='0263-llmops-versioning-deploys-monitoring.html'>LLMOps: versioning, deploys &amp; monitoring</a></li>
+<li><a href='0264-ai-finops-cost-attribution-budgets.html'>AI FinOps: cost attribution &amp; budgets</a></li>
+<li><a href='0265-data-flywheels.html'>Data flywheels</a></li>
+<li><a href='0266-transformer-llm-internals-for-engineers.html'>Transformer/LLM internals for engineers</a></li>
+<li><a href='0267-model-selection.html'>Model selection</a></li>
+<li><a href='0268-fine-tuning-sft-lora-qlora-evaluation.html'>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</a></li>
+<li><a href='0269-preference-post-training.html'>Preference/post-training</a></li>
+<li><a href='0270-inference-serving.html'>Inference serving</a></li>
+<li><a href='0271-quantisation.html'>Quantisation</a></li>
+<li><a href='0272-gateways-and-routing.html'>Gateways and routing</a></li>
+<li><a href='0273-structured-generation.html'>Structured generation</a></li>
+<li><a href='0274-multimodal-engineering.html'>Multimodal engineering</a></li>
+<li><a href='0275-voice-agents.html'>Voice agents</a></li>
+<li><a href='0276-owasp-llm-top-10.html'>OWASP LLM Top 10</a></li>
+<li><a href='0277-tool-agent-security.html'>Tool/agent security</a></li>
+<li><a href='0278-data-protection.html'>Data protection</a></li>
+<li><a href='0279-guardrails-classifiers-policy-enforcement.html'>Guardrails: classifiers &amp; policy enforcement</a></li>
+<li><a href='0280-supply-chain.html'>Supply chain</a></li>
+<li><a href='0281-governance-engineering.html'>Governance engineering</a></li>
+<li><a href='0282-python-production-fluency.html'>Python production fluency</a></li>
+<li><a href='0283-apis-and-systems.html'>APIs and systems</a></li>
+<li><a href='0284-data-engineering.html'>Data engineering</a></li>
+<li><a href='0285-classical-ml-engineering.html'>Classical ML engineering</a></li>
+<li><a href='0286-cloud-and-deployment.html'>Cloud and deployment</a></li>
+<li><a href='0287-frameworks-literacy.html'>Frameworks literacy</a></li>
+<li><a href='0288-recursive-self-improvement-awareness.html'>Recursive self-improvement awareness</a></li>
+<li><a href='0289-mcp-host-client-server-architecture-in-code.html'>MCP host / client / server architecture in code</a></li>
+<li><a href='0290-mcp-tools-vs-resources-vs-prompts-choosing-the-primitive.html'>MCP tools vs resources vs prompts: choosing the primitive</a></li>
+<li><a href='0291-mcp-elicitation-form-url-mode-and-multi-round-trip-requests.html'>MCP elicitation (form + URL mode) and multi round-trip requests</a></li>
+<li><a href='0292-mcp-sampling-and-roots-deprecated-features-and-migrations.html'>MCP sampling and roots: deprecated features and migrations</a></li>
+<li><a href='0293-mcp-transports-stdio-vs-streamable-http.html'>MCP transports: stdio vs Streamable HTTP</a></li>
+<li><a href='0294-stateless-mcp-revision-per-request-meta-server-discover-version-negotiation.html'>Stateless MCP revision: per-request _meta, server/discover, version negotiation</a></li>
+<li><a href='0295-mcp-authorization-oauth-token-audience-client-registration.html'>MCP authorization: OAuth, token audience, client registration</a></li>
+<li><a href='0296-mcp-registry-discovery-and-server-vetting.html'>MCP registry, discovery and server vetting</a></li>
+<li><a href='0297-mcp-gateway-pattern.html'>MCP gateway pattern</a></li>
+<li><a href='0298-mcp-tool-schema-design-and-annotations.html'>MCP tool schema design and annotations</a></li>
+<li><a href='0299-mcp-long-running-tasks-progress-and-notifications.html'>MCP long-running tasks, progress and notifications</a></li>
+<li><a href='0300-mcp-security-tool-poisoning-injection-via-tools-confused-deputy.html'>MCP security: tool poisoning, injection via tools, confused deputy</a></li>
+<li><a href='0301-a2a-agent-card-and-skills-based-discovery.html'>A2A Agent Card and skills-based discovery</a></li>
+<li><a href='0302-a2a-task-lifecycle-and-states.html'>A2A task lifecycle and states</a></li>
+<li><a href='0303-a2a-messages-parts-and-artifacts.html'>A2A messages, parts and artifacts</a></li>
+<li><a href='0304-a2a-streaming-sse-and-push-notifications.html'>A2A streaming (SSE) and push notifications</a></li>
+<li><a href='0305-a2a-auth-transport-identity-in-task-auth-required-authorization.html'>A2A auth: transport identity, in-task auth-required, authorization</a></li>
+<li><a href='0306-opaque-agent-delegation-design.html'>Opaque-agent delegation design</a></li>
+<li><a href='0307-a2a-multi-turn-and-input-required-flows.html'>A2A multi-turn and input-required flows</a></li>
+<li><a href='0308-building-an-a2a-client-and-server-end-to-end.html'>Building an A2A client and server end-to-end</a></li>
+<li><a href='0309-a2a-security-gaps-and-trust-boundaries.html'>A2A security gaps and trust boundaries</a></li>
+<li><a href='0310-composition-mcp-tools-inside-an-a2a-agent.html'>Composition: MCP tools inside an A2A agent</a></li>
+<li><a href='0311-composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa.html'>Composition: A2A agent wrapped as an MCP tool (and vice versa)</a></li>
+<li><a href='0312-agent-gateway-router-ag-ui-acp-anp-awareness.html'>Agent gateway/router, AG-UI, ACP/ANP awareness</a></li>
+<li><a href='0313-supervisor-orchestrator-worker-architecture.html'>Supervisor / orchestrator–worker architecture</a></li>
+<li><a href='0314-swarm-and-handoff-patterns.html'>Swarm and handoff patterns</a></li>
+<li><a href='0315-planner-executor-verifier-separation.html'>Planner–executor–verifier separation</a></li>
+<li><a href='0316-critic-reflection-and-debate-patterns.html'>Critic, reflection and debate patterns</a></li>
+<li><a href='0317-blackboard-and-shared-state-coordination.html'>Blackboard and shared-state coordination</a></li>
+<li><a href='0318-hierarchical-multi-agent-systems.html'>Hierarchical multi-agent systems</a></li>
+<li><a href='0319-shared-memory-and-state-across-agents.html'>Shared memory and state across agents</a></li>
+<li><a href='0320-coordination-consensus-and-voting.html'>Coordination, consensus and voting</a></li>
+<li><a href='0321-multi-agent-failure-modes-loops-cascades-cost-blow-ups.html'>Multi-agent failure modes: loops, cascades, cost blow-ups</a></li>
+<li><a href='0322-durable-execution-for-agents-checkpoint-resume-idempotency.html'>Durable execution for agents: checkpoint, resume, idempotency</a></li>
+<li><a href='0323-agent-loop-design-step-budget-stop-conditions-error-recovery.html'>Agent loop design: step budget, stop conditions, error recovery</a></li>
+<li><a href='0324-context-engineering-for-harnesses.html'>Context engineering for harnesses</a></li>
+<li><a href='0325-memory-tiers-in-the-harness.html'>Memory tiers in the harness</a></li>
+<li><a href='0326-context-compaction-and-summarisation-strategies.html'>Context compaction and summarisation strategies</a></li>
+<li><a href='0327-tool-runtime-execution-timeouts-retries-result-shaping.html'>Tool runtime: execution, timeouts, retries, result shaping</a></li>
+<li><a href='0328-sandboxing-permissions-and-approval-gates.html'>Sandboxing, permissions and approval gates</a></li>
+<li><a href='0329-subagents-and-context-isolation.html'>Subagents and context isolation</a></li>
+<li><a href='0330-skills-plugins-and-hooks-in-harnesses.html'>Skills, plugins and hooks in harnesses</a></li>
+<li><a href='0331-guardrails-and-policy-enforcement-outside-the-model.html'>Guardrails and policy enforcement outside the model</a></li>
+<li><a href='0332-human-in-the-loop-harness-design.html'>Human-in-the-loop harness design</a></li>
+<li><a href='0333-browser-computer-use-harness-engineering.html'>Browser/computer-use harness engineering</a></li>
+<li><a href='0334-harness-evals-and-trace-driven-improvement.html'>Harness evals and trace-driven improvement</a></li>
+<li><a href='0335-naive-vs-advanced-vs-modular-rag.html'>Naive vs advanced vs modular RAG</a></li>
+<li><a href='0336-hybrid-retrieval-bm25-dense-sparse-splade-late-interaction-colbert.html'>Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT)</a></li>
+<li><a href='0337-rerankers-cross-encoders-and-llm-reranking.html'>Rerankers: cross-encoders and LLM reranking</a></li>
+<li><a href='0338-query-transformation-rewriting-hyde-multi-query-decomposition-step-back.html'>Query transformation: rewriting, HyDE, multi-query, decomposition, step-back</a></li>
+<li><a href='0339-chunking-deep-recursive-semantic-parent-child-contextual-chunking.html'>Chunking deep: recursive, semantic, parent–child, contextual chunking</a></li>
+<li><a href='0340-embedding-model-selection-and-embedding-evals.html'>Embedding model selection and embedding evals</a></li>
+<li><a href='0341-ann-indexes-hnsw-ivf-pq-and-vector-quantisation.html'>ANN indexes: HNSW, IVF, PQ and vector quantisation</a></li>
+<li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
+<li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
+<li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
+<li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
+<li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
+<li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
+<li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
+<li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
+<li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
+<li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
+<li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
+<li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
+<li><a href='0364-synthetic-eval-data-generation-and-its-risks.html'>Synthetic eval data generation and its risks</a></li>
+<li><a href='0365-red-teaming-and-safety-evals.html'>Red-teaming and safety evals</a></li>
+<li><a href='0366-regression-ci-for-prompts-models-and-harnesses.html'>Regression CI for prompts, models and harnesses</a></li>
+<li><a href='0367-pass-k-pass-k-and-reliability-metrics.html'>Pass@k, Pass^k and reliability metrics</a></li>
+<li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
+<li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
+<li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
+<li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
+<li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
+<li><a href='0376-token-cost-and-latency-instrumentation-ttft-tpot.html'>Token, cost and latency instrumentation (TTFT/TPOT)</a></li>
+<li><a href='0377-prompt-model-config-version-attribution-in-traces.html'>Prompt/model/config version attribution in traces</a></li>
+<li><a href='0378-retrieval-and-tool-spans.html'>Retrieval and tool spans</a></li>
+<li><a href='0379-feedback-capture-linked-to-traces.html'>Feedback capture linked to traces</a></li>
+<li><a href='0380-dashboards-alerts-and-slos-for-ai-systems.html'>Dashboards, alerts and SLOs for AI systems</a></li>
+<li><a href='0381-sampling-redaction-retention-and-privacy-in-telemetry.html'>Sampling, redaction, retention and privacy in telemetry</a></li>
+<li><a href='0382-langfuse-vs-langsmith-vs-phoenix-architecture-comparison.html'>Langfuse vs LangSmith vs Phoenix architecture comparison</a></li>
+<li><a href='0383-pagedattention-and-kv-cache-block-management.html'>PagedAttention and KV-cache block management</a></li>
+<li><a href='0384-vllm-v1-engine-and-scheduler.html'>vLLM V1 engine and scheduler</a></li>
+<li><a href='0385-continuous-batching-in-depth.html'>Continuous batching in depth</a></li>
+<li><a href='0386-chunked-prefill-and-ttft-itl-control.html'>Chunked prefill and TTFT/ITL control</a></li>
+<li><a href='0387-automatic-prefix-caching-apc.html'>Automatic prefix caching (APC)</a></li>
+<li><a href='0388-kv-cache-tiering-offloading-and-connectors.html'>KV-cache tiering, offloading and connectors</a></li>
+<li><a href='0389-disaggregated-prefill-decode-and-encode.html'>Disaggregated prefill/decode (and encode)</a></li>
+<li><a href='0390-speculative-decoding-draft-models-eagle-mtp-n-gram.html'>Speculative decoding: draft models, EAGLE, MTP, n-gram</a></li>
+<li><a href='0391-quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf.html'>Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</a></li>
+<li><a href='0392-parallelism-tensor-pipeline-expert-data-context.html'>Parallelism: tensor, pipeline, expert, data, context</a></li>
+<li><a href='0393-cuda-graphs-torch-compile-and-kernel-optimisation-awareness.html'>CUDA graphs, torch.compile and kernel optimisation awareness</a></li>
+<li><a href='0394-structured-outputs-and-grammar-constrained-decoding-in-serving.html'>Structured outputs and grammar-constrained decoding in serving</a></li>
+<li><a href='0395-multi-lora-serving.html'>Multi-LoRA serving</a></li>
+<li><a href='0396-multimodal-embedding-and-pooling-serving.html'>Multimodal, embedding and pooling serving</a></li>
+<li><a href='0397-openai-compatible-serving-routing-and-autoscaling.html'>OpenAI-compatible serving, routing and autoscaling</a></li>
+<li><a href='0398-inference-benchmarking-throughput-latency-cost-done-right.html'>Inference benchmarking: throughput, latency, cost done right</a></li>
+<li><a href='0399-sglang-radixattention-tensorrt-llm-dynamo-llama-cpp-comparisons.html'>SGLang RadixAttention, TensorRT-LLM, Dynamo, llama.cpp comparisons</a></li>
+<li><a href='0400-reasoning-models-and-test-time-compute-engineering.html'>Reasoning models and test-time compute engineering</a></li>
+<li><a href='0401-moe-serving-and-routing.html'>MoE serving and routing</a></li>
+<li><a href='0402-mla-sparse-attention-and-long-context-serving.html'>MLA, sparse attention and long-context serving</a></li>
+<li><a href='0403-ssm-mamba-and-hybrid-architectures.html'>SSM/Mamba and hybrid architectures</a></li>
+<li><a class='active' href='0404-multimodal-omni-models-engineering.html'>Multimodal/omni models engineering</a></li>
+<li><a href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>Post-training latest: RLHF, DPO, GRPO/RLVR</a></li>
+<li><a href='0406-distillation-and-synthetic-data-pipelines.html'>Distillation and synthetic data pipelines</a></li>
+<li><a href='0407-direct-and-indirect-prompt-injection-defence-in-depth.html'>Direct and indirect prompt injection defence-in-depth</a></li>
+<li><a href='0408-agent-trust-boundaries-mcp-a2a-sandbox-escape-exfiltration.html'>Agent trust boundaries: MCP/A2A, sandbox escape, exfiltration</a></li>
+<li><a href='0409-guardrail-systems-and-audit-for-regulated-ai.html'>Guardrail systems and audit for regulated AI</a></li>
+<li><a href='0410-landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-man.html'>Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</a></li>
+<li><a href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</a></li>
+<li><a href='0412-agent-identity-in-the-cloud.html'>Agent identity in the cloud</a></li>
+<li><a href='0413-cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls.html'>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls</a></li>
+<li><a href='0414-private-connectivity-privatelink-vs-private-service-connect-vs-azure-private-lin.html'>Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link</a></li>
+<li><a href='0415-hybrid-connectivity-direct-connect-vs-cloud-interconnect-vs-expressroute-vpn.html'>Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN)</a></li>
+<li><a href='0416-kubernetes-compared-eks-vs-gke-vs-aks.html'>Kubernetes compared: EKS vs GKE vs AKS</a></li>
+<li><a href='0417-serverless-containers-compared-ecs-fargate-vs-cloud-run-vs-azure-container-apps.html'>Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps</a></li>
+<li><a href='0418-functions-compared-lambda-vs-cloud-functions-vs-azure-functions.html'>Functions compared: Lambda vs Cloud Functions vs Azure Functions</a></li>
+<li><a href='0419-vms-and-gpu-instances-across-clouds.html'>VMs and GPU instances across clouds</a></li>
+<li><a href='0420-object-data-services-mapped-across-clouds.html'>Object/data services mapped across clouds</a></li>
+<li><a href='0421-managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search.html'>Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</a></li>
+<li><a href='0422-messaging-events-compared-sqs-sns-eventbridge-vs-pub-sub-vs-service-bus-event-gr.html'>Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid</a></li>
+<li><a href='0423-secrets-kms-and-encryption-across-clouds.html'>Secrets, KMS and encryption across clouds</a></li>
+<li><a href='0424-data-residency-sovereignty-and-regional-deployment.html'>Data residency, sovereignty and regional deployment</a></li>
+<li><a href='0425-amazon-bedrock-agentcore-deep-dive.html'>Amazon Bedrock + AgentCore deep-dive</a></li>
+<li><a href='0426-google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai.html'>Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</a></li>
+<li><a href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</a></li>
+<li><a href='0428-model-catalogues-and-deployment-types-compared.html'>Model catalogues and deployment types compared</a></li>
+<li><a href='0429-iac-compared-terraform-pulumi-cdk-bicep-arm.html'>IaC compared: Terraform, Pulumi, CDK, Bicep/ARM</a></li>
+<li><a href='0430-ci-cd-and-gitops-for-ai-systems.html'>CI/CD and GitOps for AI systems</a></li>
+<li><a href='0431-blue-green-canary-and-shadow-releases-for-ai.html'>Blue/green, canary and shadow releases for AI</a></li>
+<li><a href='0432-cloud-observability-compared-opentelemetry.html'>Cloud observability compared + OpenTelemetry</a></li>
+<li><a href='0433-cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation.html'>Cloud FinOps for AI: tags, budgets, GPU cost optimisation</a></li>
+<li><a href='0434-backup-dr-and-multi-region-ai-architectures.html'>Backup, DR and multi-region AI architectures</a></li>
+<li><a href='0435-compliance-evidence-soc-2-hipaa-gdpr-india-dpdp.html'>Compliance evidence: SOC 2, HIPAA, GDPR, India DPDP</a></li>
+<li><a href='0436-multi-cloud-hybrid-and-portability-vs-lock-in.html'>Multi-cloud, hybrid and portability vs lock-in</a></li>
+<li><a href='0437-deploying-vllm-self-hosted-models-on-each-cloud.html'>Deploying vLLM/self-hosted models on each cloud</a></li>
+<li><a href='0438-fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consult.html'>FDE role and operating model vs SWE, solutions architect, customer success, consulting</a></li>
+<li><a href='0439-discovery-and-workflow-mapping-with-customers.html'>Discovery and workflow mapping with customers</a></li>
+<li><a href='0440-problem-decomposition-scoping-and-mvp-pilot-design.html'>Problem decomposition, scoping and MVP/pilot design</a></li>
+<li><a href='0441-eval-gates-before-demo-and-launch-fde.html'>Eval gates before demo and launch (FDE)</a></li>
+<li><a href='0442-enterprise-integration-crm-erp-itsm-hris-and-legacy-systems.html'>Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</a></li>
+<li><a href='0443-messy-data-pipelines-in-customer-environments.html'>Messy-data pipelines in customer environments</a></li>
+<li><a href='0444-building-inside-the-customer-environment.html'>Building inside the customer environment</a></li>
+<li><a href='0445-rapid-prototyping-to-production-hardening.html'>Rapid prototyping to production hardening</a></li>
+<li><a href='0446-deployment-ci-cd-and-incident-response-on-customer-systems.html'>Deployment, CI/CD and incident response on customer systems</a></li>
+<li><a href='0447-adoption-and-change-management.html'>Adoption and change management</a></li>
+<li><a href='0448-executive-communication-demos-and-status-reporting.html'>Executive communication, demos and status reporting</a></li>
+<li><a href='0449-scope-timeline-negotiation-and-saying-no.html'>Scope/timeline negotiation and saying no</a></li>
+<li><a href='0450-handover-runbooks-and-reusable-assets.html'>Handover, runbooks and reusable assets</a></li>
+<li><a href='0451-field-learnings-into-product-model-roadmap.html'>Field learnings into product/model roadmap</a></li>
+<li><a href='0452-multi-engagement-prioritisation-and-embedded-travel-work.html'>Multi-engagement prioritisation and embedded/travel work</a></li>
+<li><a href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>FDE interview prep: motivation and customer case decomposition</a></li>
+<li><a href='0454-fde-interview-prep-take-home-build-and-production-ai-deep-dive.html'>FDE interview prep: take-home build and production AI deep dive</a></li>
+<li><a href='0455-fde-interview-prep-behavioural-ownership-and-ambiguity.html'>FDE interview prep: behavioural ownership and ambiguity</a></li>
+</ul></details>
+<details class='nav-group'><summary>Start here<span class='count'>1</span></summary><ul>
+<li><a href='index.html'>Home</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals<span class='count'>103</span></summary><ul>
+<li><a href='0001-ai-vs-ml-vs-deep-learning-vs-genai.html'>AI vs ML vs deep learning vs GenAI</a></li>
+<li><a href='0002-supervised-unsupervised-reinforcement-learning.html'>Supervised/unsupervised/reinforcement learning</a></li>
+<li><a href='0003-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</a></li>
+<li><a href='0004-training-validation-test-overfitting-underfitting-bias-variance.html'>Training/validation/test, overfitting/underfitting, bias–variance</a></li>
+<li><a href='0005-features-feature-engineering-leakage.html'>Features, feature engineering, leakage</a></li>
+<li><a href='0006-labels-and-label-delay-quality.html'>Labels and label delay/quality</a></li>
+<li><a href='0007-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a></li>
+<li><a href='0008-confusion-matrices-in-fraud-credit-terms.html'>Confusion matrices in fraud/credit terms</a></li>
+<li><a href='0009-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth</a></li>
+<li><a href='0010-embeddings-concept.html'>Embeddings concept</a></li>
+<li><a href='0011-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>Neural networks concept (layers, weights, training, loss, gradient descent intuition)</a></li>
+<li><a href='0012-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>Data pipelines, feature stores, training vs serving, batch vs real-time inference</a></li>
+<li><a href='0013-drift-data-concept-monitoring-retraining.html'>Drift (data/concept), monitoring, retraining</a></li>
+<li><a href='0014-champion-challenger.html'>Champion–challenger</a></li>
+<li><a href='0015-offline-vs-online-performance-gaps.html'>Offline vs online performance gaps</a></li>
+<li><a href='0016-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>Working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a></li>
+<li><a href='0017-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes</a></li>
+<li><a href='0018-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings</a></li>
+<li><a href='0019-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won)</a></li>
+<li><a href='0020-attention-and-self-attention-intuition.html'>Attention and self-attention intuition</a></li>
+<li><a href='0021-encoder-vs-decoder-vs-encoder-decoder-models.html'>Encoder vs decoder vs encoder–decoder models</a></li>
+<li><a href='0022-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>Transfer learning and pre-training/fine-tuning paradigm</a></li>
+<li><a href='0023-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</a></li>
+<li><a href='0024-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>Computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC — with bias/privacy caveats)</a></li>
+<li><a href='0025-speech-asr-tts-speaker-diarisation-wake-word.html'>Speech (ASR, TTS, speaker diarisation, wake word)</a></li>
+<li><a href='0026-diffusion-models-for-image-generation-at-concept-level.html'>Diffusion models for image generation at concept level</a></li>
+<li><a href='0027-recommender-systems-collaborative-content-based-ranking-cold-start.html'>Recommender systems (collaborative/content-based, ranking, cold start)</a></li>
+<li><a href='0028-how-llms-work.html'>How LLMs work</a></li>
+<li><a href='0029-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a></li>
+<li><a href='0030-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a></li>
+<li><a href='0031-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a></li>
+<li><a href='0032-closed-vs-open-weight-models.html'>Closed vs open-weight models</a></li>
+<li><a href='0033-small-language-models-and-specialised-decision-models.html'>Small language models and specialised/decision models</a></li>
+<li><a href='0034-mixture-of-experts-awareness.html'>Mixture-of-experts awareness</a></li>
+<li><a href='0035-long-context-models-and-context-rot.html'>Long-context models and context rot</a></li>
+<li><a href='0036-structured-outputs-and-json-mode.html'>Structured outputs and JSON mode</a></li>
+<li><a href='0037-function-tool-calling.html'>Function/tool calling</a></li>
+<li><a href='0038-guardrail-classifier-models.html'>Guardrail/classifier models</a></li>
+<li><a href='0039-model-cards-benchmarks-and-why-public-benchmarks-mislead-contamination-saturatio.html'>Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark</a></li>
+<li><a href='0040-vendor-evaluation-and-bake-offs.html'>Vendor evaluation and bake-offs</a></li>
+<li><a href='0041-prompt-design.html'>Prompt design</a></li>
+<li><a href='0042-output-formatting-and-schema-enforcement.html'>Output formatting and schema enforcement</a></li>
+<li><a href='0043-prompt-versioning-and-regression-testing.html'>Prompt versioning and regression testing</a></li>
+<li><a href='0044-context-engineering-as-the-broader-discipline.html'>Context engineering as the broader discipline</a></li>
+<li><a href='0045-context-compression-summarisation.html'>Context compression/summarisation</a></li>
+<li><a href='0046-memory-short-term-long-term-episodic-user-profile-and-memory-poisoning-risks.html'>Memory (short-term, long-term, episodic, user profile) and memory poisoning risks</a></li>
+<li><a href='0047-personalisation-with-privacy-controls.html'>Personalisation with privacy controls</a></li>
+<li><a href='0048-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a></li>
+<li><a href='0049-token-budgeting-and-token-economics-yield-per-token.html'>Token budgeting and token economics (yield per token)</a></li>
+<li><a href='0050-search-fundamentals.html'>Search fundamentals</a></li>
+<li><a href='0051-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness)</a></li>
+<li><a href='0052-chunking-strategies-fixed-semantic-structure-aware-parent-child.html'>Chunking strategies (fixed, semantic, structure-aware, parent–child)</a></li>
+<li><a href='0053-ingestion-pipelines-parsing-pdfs-docs-tables-ocr-metadata-deduplication-freshnes.html'>Ingestion pipelines (parsing PDFs/docs/tables, OCR, metadata, deduplication, freshness/updates, deletions)</a></li>
+<li><a href='0054-query-rewriting-hyde-awareness-reranking-contextual-retrieval-compression.html'>Query rewriting, HyDE awareness, reranking, contextual retrieval/compression</a></li>
+<li><a href='0055-citations-and-groundedness.html'>Citations and groundedness</a></li>
+<li><a href='0056-access-control-in-retrieval-permission-aware-search-non-negotiable-in-banking.html'>Access control in retrieval (permission-aware search — non-negotiable in banking)</a></li>
+<li><a href='0057-multi-source-enterprise-search.html'>Multi-source/enterprise search</a></li>
+<li><a href='0058-knowledge-graphs-and-graphrag.html'>Knowledge graphs and GraphRAG</a></li>
+<li><a href='0059-structured-data-llm-text-to-sql-semantic-layers-metrics-stores.html'>Structured data + LLM (text-to-SQL, semantic layers, metrics stores)</a></li>
+<li><a href='0060-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</a></li>
+<li><a href='0061-when-rag-is-wrong-1-small-static-knowledge-context-stuffing.html'>When RAG is wrong (1): small static knowledge → context stuffing</a></li>
+<li><a href='0062-when-rag-is-wrong-2-behaviour-change-fine-tuning.html'>When RAG is wrong (2): behaviour change → fine-tuning</a></li>
+<li><a href='0063-when-rag-is-wrong-3-live-data-tools-apis.html'>When RAG is wrong (3): live data → tools/APIs</a></li>
+<li><a href='0064-rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics.html'>RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</a></li>
+<li><a href='0065-workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-l.html'>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</a></li>
+<li><a href='0066-agent-loop-anatomy-perceive-plan-act-observe.html'>Agent loop anatomy (perceive–plan–act–observe)</a></li>
+<li><a href='0067-planning-and-task-decomposition.html'>Planning and task decomposition</a></li>
+<li><a href='0068-tool-design-contracts-schemas-idempotency-error-handling-least-privilege.html'>Tool design (contracts, schemas, idempotency, error handling, least privilege)</a></li>
+<li><a href='0069-function-calling-in-depth.html'>Function calling in depth</a></li>
+<li><a href='0070-mcp-model-context-protocol.html'>MCP (Model Context Protocol)</a></li>
+<li><a href='0071-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness</a></li>
+<li><a href='0072-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and.html'>Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</a></li>
+<li><a href='0073-agent-memory-and-state-checkpointing-resumability.html'>Agent memory and state, checkpointing, resumability</a></li>
+<li><a href='0074-human-in-the-loop-and-approval-gates.html'>Human-in-the-loop and approval gates</a></li>
+<li><a href='0075-autonomy-envelope-permissions-budgets-approval-thresholds-escalation.html'>Autonomy envelope (permissions, budgets, approval thresholds, escalation)</a></li>
+<li><a href='0076-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>Agent harness engineering (runtime, state, tool execution, checks, recovery)</a></li>
+<li><a href='0077-computer-browser-use-agents.html'>Computer/browser use agents</a></li>
+<li><a href='0078-coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-re.html'>Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity)</a></li>
+<li><a href='0079-voice-agents-and-real-time-agents.html'>Voice agents and real-time agents</a></li>
+<li><a href='0080-proactive-background-agents.html'>Proactive/background agents</a></li>
+<li><a href='0081-agent-failure-modes-loops-tool-misuse-compounding-errors-runaway-cost-and-stop-c.html'>Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions</a></li>
+<li><a href='0082-agent-supervision-design-and-trust-architecture.html'>Agent supervision design and trust architecture</a></li>
+<li><a href='0083-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a></li>
+<li><a href='0084-why-evals-are-a-core-ai-engineering-skill.html'>Why evals are a core AI engineering skill</a></li>
+<li><a href='0085-defining-quality-and-failure-taxonomies.html'>Defining quality and failure taxonomies</a></li>
+<li><a href='0086-golden-datasets-representative-edge-and-adversarial-cases.html'>Golden datasets: representative, edge and adversarial cases</a></li>
+<li><a href='0087-golden-datasets-sourcing-from-production.html'>Golden datasets: sourcing from production</a></li>
+<li><a href='0088-golden-datasets-inter-rater-agreement.html'>Golden datasets: inter-rater agreement</a></li>
+<li><a href='0089-golden-datasets-refresh-discipline.html'>Golden datasets: refresh discipline</a></li>
+<li><a href='0090-offline-evals-exact-match-rubric-scoring-pairwise-comparison.html'>Offline evals (exact match, rubric scoring, pairwise comparison)</a></li>
+<li><a href='0091-llm-as-judge-design-calibration-against-human-labels-biases-position-verbosity-s.html'>LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</a></li>
+<li><a href='0092-human-evaluation-operations-annotation-workflows-quality-control-cost.html'>Human evaluation operations (annotation workflows, quality control, cost)</a></li>
+<li><a href='0093-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals</a></li>
+<li><a href='0094-regression-suites-and-ci-quality-gates.html'>Regression suites and CI quality gates</a></li>
+<li><a href='0095-shadow-mode-canary-phased-rollout-with-quality-gates.html'>Shadow mode, canary, phased rollout with quality gates</a></li>
+<li><a href='0096-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a></li>
+<li><a href='0097-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors-langsm.html'>Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</a></li>
+<li><a href='0098-drift-and-quality-monitoring.html'>Drift and quality monitoring</a></li>
+<li><a href='0099-feedback-loops-explicit-implicit-into-eval-sets-and-training-data.html'>Feedback loops (explicit/implicit) into eval sets and training data</a></li>
+<li><a href='0100-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a></li>
+<li><a href='0101-launch-go-no-go-thresholds-and-rollback-triggers.html'>Launch go/no-go thresholds and rollback triggers</a></li>
+<li><a href='0102-continuous-calibration-development-loop.html'>Continuous calibration/development loop</a></li>
+<li><a href='0103-eval-cost-management.html'>Eval cost management</a></li>
+</ul></details>
+<details class='nav-group'><summary>TRACK C — AI Engineering (builder track)<span class='count'>123</span></summary><ul>
+<li><a href='0104-python-fluency-for-ai-work-functions-classes-typing-virtual-environments-pip-uv.html'>Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts)</a></li>
+<li><a href='0105-apis-rest-json-auth-api-keys-oauth-concepts-webhooks-rate-limits-retries-backoff.html'>APIs (REST, JSON, auth/API keys/OAuth concepts, webhooks, rate limits, retries/backoff, timeouts)</a></li>
+<li><a href='0106-git-github-branches-prs-code-review.html'>Git/GitHub (branches, PRs, code review)</a></li>
+<li><a href='0107-testing-unit-integration-eval-tests.html'>Testing (unit, integration, eval tests)</a></li>
+<li><a href='0108-debugging-and-logging.html'>Debugging and logging</a></li>
+<li><a href='0109-sql-and-nosql-vector-store-concepts.html'>SQL and NoSQL / vector store concepts</a></li>
+<li><a href='0110-backend-with-fastapi-endpoints-validation-with-pydantic-async-basics-streaming-r.html'>Backend with FastAPI (endpoints, validation with Pydantic, async basics, streaming responses)</a></li>
+<li><a href='0111-frontend-prototyping-streamlit-gradio-for-demos-basic-html-js-react-literacy-ai.html'>Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits)</a></li>
+<li><a href='0112-cloud-basics-one-cloud-compute-storage-managed-ai-services-iam-secrets.html'>Cloud basics (one cloud: compute, storage, managed AI services, IAM/secrets)</a></li>
+<li><a href='0113-environment-config-management.html'>Environment/config management</a></li>
+<li><a href='0114-cost-aware-engineering.html'>Cost-aware engineering</a></li>
+<li><a href='0115-data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks.html'>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</a></li>
+<li><a href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</a></li>
+<li><a href='0117-chunking-and-metadata-design-in-code.html'>Chunking and metadata design in code</a></li>
+<li><a href='0118-embeddings-generation-pipelines.html'>Embeddings generation pipelines</a></li>
+<li><a href='0119-vector-databases-pgvector-qdrant-pinecone-weaviate-milvus-pick-one-deeply.html'>Vector databases (pgvector, Qdrant, Pinecone, Weaviate, Milvus — pick one deeply)</a></li>
+<li><a href='0120-hybrid-search-implementation-bm25-dense-reranker.html'>Hybrid search implementation (BM25 + dense + reranker)</a></li>
+<li><a href='0121-feature-stores-and-online-offline-consistency-concepts.html'>Feature stores and online/offline consistency concepts</a></li>
+<li><a href='0122-data-versioning-and-lineage-awareness.html'>Data versioning and lineage awareness</a></li>
+<li><a href='0123-pii-detection-redaction-in-pipelines.html'>PII detection/redaction in pipelines</a></li>
+<li><a href='0124-synthetic-data-generation-and-its-risks.html'>Synthetic data generation and its risks</a></li>
+<li><a href='0125-scikit-learn-workflow.html'>Scikit-learn workflow</a></li>
+<li><a href='0126-train-validation-test-discipline.html'>Train/validation/test discipline</a></li>
+<li><a href='0127-feature-engineering.html'>Feature engineering</a></li>
+<li><a href='0128-logistic-regression-random-forest-xgboost-lightgbm-hands-on.html'>Logistic regression, random forest, XGBoost/LightGBM hands-on</a></li>
+<li><a href='0129-hyperparameter-tuning-basics.html'>Hyperparameter tuning basics</a></li>
+<li><a href='0130-imbalanced-classification-techniques.html'>Imbalanced classification techniques</a></li>
+<li><a href='0131-model-persistence-and-serving-rest-endpoint.html'>Model persistence and serving (REST endpoint)</a></li>
+<li><a href='0132-experiment-tracking-mlflow-style-concepts.html'>Experiment tracking (MLflow-style concepts)</a></li>
+<li><a href='0133-a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis.html'>A fraud/credit model project with proper threshold and cost analysis</a></li>
+<li><a href='0134-pytorch-basics-tensors-training-loop-transfer-learning-with-a-pretrained-model-l.html'>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research</a></li>
+<li><a href='0135-llm-apis-hands-on-at-least-two-providers-one-open-weight-local-route.html'>LLM APIs hands-on (at least two providers + one open-weight/local route)</a></li>
+<li><a href='0136-structured-outputs-with-schemas-pydantic.html'>Structured outputs with schemas/Pydantic</a></li>
+<li><a href='0137-tool-function-calling-implementation.html'>Tool/function calling implementation</a></li>
+<li><a href='0138-conversation-state-management.html'>Conversation/state management</a></li>
+<li><a href='0139-prompt-templating-and-versioning-in-code.html'>Prompt templating and versioning in code</a></li>
+<li><a href='0140-frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflo.html'>Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness)</a></li>
+<li><a href='0141-building-and-consuming-an-mcp-server.html'>Building and consuming an MCP server</a></li>
+<li><a href='0142-ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging.html'>AI gateway patterns (routing, fallback, rate limiting, caching, logging)</a></li>
+<li><a href='0143-error-handling-retries-timeouts-circuit-breakers-for-model-calls.html'>Error handling, retries, timeouts, circuit breakers for model calls</a></li>
+<li><a href='0144-token-counting-and-cost-logging-per-request.html'>Token counting and cost logging per request</a></li>
+<li><a href='0145-latency-optimisation-basics.html'>Latency optimisation basics</a></li>
+<li><a href='0146-end-to-end-build.html'>End-to-end build</a></li>
+<li><a href='0147-freshness-update-delete-handling.html'>Freshness/update/delete handling</a></li>
+<li><a href='0148-contextual-compression.html'>Contextual compression</a></li>
+<li><a href='0149-graphrag-awareness-build-lite.html'>GraphRAG awareness/build-lite</a></li>
+<li><a href='0150-retrieval-metrics-recall-k-mrr-and-generation-metrics-faithfulness-relevance.html'>Retrieval metrics (recall@k, MRR) and generation metrics (faithfulness, relevance)</a></li>
+<li><a href='0151-failure-debugging-with-traces.html'>Failure debugging with traces</a></li>
+<li><a href='0152-cost-latency-profiling-of-each-stage.html'>Cost/latency profiling of each stage</a></li>
+<li><a href='0153-build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgr.html'>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</a></li>
+<li><a href='0154-tool-contract-design-and-sandboxing.html'>Tool contract design and sandboxing</a></li>
+<li><a href='0155-multi-agent-orchestration-build-lite-orchestrator-workers-critic.html'>Multi-agent orchestration build-lite (orchestrator + workers + critic)</a></li>
+<li><a href='0156-agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log.html'>Agent harness concerns (checkpointing, resumability, idempotent tools, audit log)</a></li>
+<li><a href='0157-trajectory-logging-and-evaluation.html'>Trajectory logging and evaluation</a></li>
+<li><a href='0158-guardrails-around-money-moving-irreversible-actions.html'>Guardrails around money-moving/irreversible actions</a></li>
+<li><a href='0159-browser-computer-use-agent-awareness-and-risks.html'>Browser/computer-use agent awareness and risks</a></li>
+<li><a href='0160-voice-agent-build-lite-asr-llm-tts-pipeline-latency-budget.html'>Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget)</a></li>
+<li><a href='0161-when-fine-tuning-beats-prompting-rag-behaviour-format-style-latency-cost-at-scal.html'>When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection)</a></li>
+<li><a href='0162-dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination.html'>Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</a></li>
+<li><a href='0163-instruction-tuning.html'>Instruction tuning</a></li>
+<li><a href='0164-parameter-efficient-fine-tuning-lora-qlora-adapters.html'>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters)</a></li>
+<li><a href='0165-preference-alignment-concepts-rlhf-dpo-rft-and-when-each-applies.html'>Preference alignment concepts (RLHF, DPO, RFT) and when each applies</a></li>
+<li><a href='0166-distillation-frontier-small-model-and-synthetic-data-pipelines.html'>Distillation (frontier → small model) and synthetic data pipelines</a></li>
+<li><a href='0167-evaluating-a-fine-tune-vs-base-model-head-to-head-quality-cost-latency-regressio.html'>Evaluating a fine-tune vs base model head-to-head (quality, cost, latency, regression)</a></li>
+<li><a href='0168-catastrophic-forgetting.html'>Catastrophic forgetting</a></li>
+<li><a href='0169-serving-a-fine-tuned-small-model.html'>Serving a fine-tuned small model</a></li>
+<li><a href='0170-managed-fine-tuning-apis-vs-self-managed.html'>Managed fine-tuning APIs vs self-managed</a></li>
+<li><a href='0171-inference-stack.html'>Inference stack</a></li>
+<li><a href='0172-quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs.html'>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</a></li>
+<li><a href='0173-serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local.html'>Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local)</a></li>
+<li><a href='0174-speculative-decoding-awareness.html'>Speculative decoding awareness</a></li>
+<li><a href='0175-prompt-semantic-caching.html'>Prompt/semantic caching</a></li>
+<li><a href='0176-model-routing-cascades-in-code.html'>Model routing/cascades in code</a></li>
+<li><a href='0177-load-testing-an-llm-endpoint.html'>Load testing an LLM endpoint</a></li>
+<li><a href='0178-capacity-planning-in-tokens-sec.html'>Capacity planning in tokens/sec</a></li>
+<li><a href='0179-cost-modelling-per-1k-tasks.html'>Cost modelling per 1k tasks</a></li>
+<li><a href='0180-edge-on-device-small-models-awareness.html'>Edge/on-device small models awareness</a></li>
+<li><a href='0181-latency-budgets-and-streaming-as-ux-mitigation.html'>Latency budgets and streaming as UX mitigation</a></li>
+<li><a href='0182-prompt-model-config-versioning.html'>Prompt/model/config versioning</a></li>
+<li><a href='0183-eval-gated-ci-cd-for-prompts-and-models.html'>Eval-gated CI/CD for prompts and models</a></li>
+<li><a href='0184-tracing-and-observability-tooling-langsmith-phoenix-arize-style.html'>Tracing and observability tooling (LangSmith/Phoenix/Arize-style)</a></li>
+<li><a href='0185-production-monitoring-quality-sampling-drift-cost-latency-error-rates-guardrail.html'>Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits)</a></li>
+<li><a href='0186-feedback-capture-and-dataset-curation-loops.html'>Feedback capture and dataset curation loops</a></li>
+<li><a href='0187-a-b-and-shadow-deployments-of-model-prompt-versions.html'>A/B and shadow deployments of model/prompt versions</a></li>
+<li><a href='0188-incident-playbooks-quality-drop-provider-outage-cost-spike-and-rollback.html'>Incident playbooks (quality drop, provider outage, cost spike) and rollback</a></li>
+<li><a href='0189-secrets-and-api-key-management.html'>Secrets and API-key management</a></li>
+<li><a href='0190-audit-logging-for-regulated-use.html'>Audit logging for regulated use</a></li>
+<li><a href='0191-finops-for-ai-budgets-alerts-per-feature-cost-attribution.html'>FinOps for AI (budgets, alerts, per-feature cost attribution)</a></li>
+<li><a href='0192-owasp-top-10-for-llm-applications.html'>OWASP Top 10 for LLM applications</a></li>
+<li><a href='0193-prompt-injection-direct-indirect-via-documents-tools-web-jailbreaks-system-promp.html'>Prompt injection (direct/indirect via documents/tools/web), jailbreaks, system-prompt leakage</a></li>
+<li><a href='0194-data-exfiltration-paths.html'>Data exfiltration paths</a></li>
+<li><a href='0195-excessive-agency-and-tool-permission-design.html'>Excessive agency and tool-permission design</a></li>
+<li><a href='0196-input-output-guardrails-pii-policy-format-validation-before-actions.html'>Input/output guardrails (PII, policy, format validation before actions)</a></li>
+<li><a href='0197-sandboxing-code-tool-execution.html'>Sandboxing code/tool execution</a></li>
+<li><a href='0198-red-teaming-your-own-build.html'>Red-teaming your own build</a></li>
+<li><a href='0199-supply-chain-risks-models-datasets-mcp-servers-plugins.html'>Supply-chain risks (models, datasets, MCP servers, plugins)</a></li>
+<li><a href='0200-authentication-authorisation-for-agents-acting-on-behalf-of-users.html'>Authentication/authorisation for agents acting on behalf of users</a></li>
+<li><a href='0201-vision-language-models-for-document-understanding-kyc-docs-invoices-statements.html'>Vision-language models for document understanding (KYC docs, invoices, statements)</a></li>
+<li><a href='0202-ocr-llm-extraction-pipelines-with-confidence-and-human-review.html'>OCR + LLM extraction pipelines with confidence and human review</a></li>
+<li><a href='0203-image-generation-editing-awareness.html'>Image generation/editing awareness</a></li>
+<li><a href='0204-speech-asr-tts-and-real-time-voice-agents.html'>Speech: ASR, TTS and real-time voice agents</a></li>
+<li><a href='0205-multimodal-embeddings-and-search.html'>Multimodal embeddings and search</a></li>
+<li><a href='0206-video-understanding-awareness.html'>Video understanding awareness</a></li>
+<li><a href='0207-evaluating-multimodal-outputs.html'>Evaluating multimodal outputs</a></li>
+<li><a href='0208-reasoning-models-and-test-time-compute-scaling.html'>Reasoning models and test-time compute scaling</a></li>
+<li><a href='0209-long-context-vs-rag-frontier.html'>Long-context vs RAG frontier</a></li>
+<li><a href='0210-small-specialised-decision-system-one-models.html'>Small/specialised/decision (“System One”) models</a></li>
+<li><a href='0211-mixture-of-experts.html'>Mixture-of-experts</a></li>
+<li><a href='0212-state-space-models-mamba-awareness.html'>State-space models (Mamba) awareness</a></li>
+<li><a href='0213-world-models-and-physical-ai-robotics-awareness.html'>World models and physical AI/robotics awareness</a></li>
+<li><a href='0214-self-improving-agents-and-agent-skills-packaged-task-knowledge.html'>Self-improving agents and agent skills/packaged task knowledge</a></li>
+<li><a href='0215-a2a-and-emerging-agent-protocols.html'>A2A and emerging agent protocols</a></li>
+<li><a href='0216-computer-use-maturity.html'>Computer-use maturity</a></li>
+<li><a href='0217-ai-for-science-code-security.html'>AI for science/code/security</a></li>
+<li><a href='0218-synthetic-data-scaling.html'>Synthetic-data scaling</a></li>
+<li><a href='0219-energy-and-compute-constraints.html'>Energy and compute constraints</a></li>
+<li><a href='0220-capability-evaluation-and-ai-safety-research-awareness.html'>Capability evaluation and AI safety research awareness</a></li>
+<li><a href='0221-project-1-structured-extraction-service.html'>Project 1 — Structured extraction service</a></li>
+<li><a href='0222-project-2-production-rag-assistant.html'>Project 2 — Production RAG assistant</a></li>
+<li><a href='0223-project-3-agent-workflow-with-guardrails.html'>Project 3 — Agent workflow with guardrails</a></li>
+<li><a href='0224-project-4-fine-tune-vs-prompt-rag-bake-off.html'>Project 4 — Fine-tune vs prompt/RAG bake-off</a></li>
+<li><a href='0225-project-5-multimodal-voice-build.html'>Project 5 — Multimodal/voice build</a></li>
+<li><a href='0226-project-6-capstone-deployed-fintech-ai-product.html'>Project 6 — Capstone: deployed fintech AI product</a></li>
+</ul></details></nav>
+<div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
+</aside>
+<main><article><h1 id="multimodal-omni-models-engineering">Multimodal/omni models engineering</h1>
+<blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
+<h2 id="why-this-matters">Why this matters</h2>
+<p>Multimodal/omni models engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
+<h2 id="core-intuition">Core intuition</h2>
+<p>[P1] Unified text/image/audio/video models, realtime speech-to-speech, modality routing. Exercise: latency budget for a realtime voice pipeline.</p>
+<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
+<h2 id="deep-dive">Deep dive</h2>
+<ul>
+<li><strong>[P1] Unified text/image/audio/video models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
+<li><strong>Realtime speech-to-speech, modality routing. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
+<li><strong>Latency budget for a realtime voice pipeline</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
+</ul>
+<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
+<ol>
+<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
+<li><strong>Structure</strong> — break Multimodal/omni models engineering into components or decision points before solving any of them.</li>
+<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
+<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
+<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
+</ol>
+<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
+<p>Suppose a team must apply Multimodal/omni models engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
+<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
+<ul>
+<li>How would you measure whether Multimodal/omni models engineering is working, and what is your guardrail metric?</li>
+<li>What breaks first at 10x scale, and what do you change then?</li>
+<li>What is the cheapest experiment that could prove your approach wrong?</li>
+<li>Where does a human need to stay in the loop, and what does that cost?</li>
+<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
+</ul>
+<h2 id="common-traps">Common traps</h2>
+<ul>
+<li>Naming tools or frameworks instead of explaining the mechanism.</li>
+<li>Optimising one axis (latency) while silently wrecking another.</li>
+<li>No baseline: claiming improvement without stating "compared to what".</li>
+<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
+</ul>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
+<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
+<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
+<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
+<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
+<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+</tbody></table></div>
+<h2 id="mastery-check">Mastery check</h2>
+<ul>
+<li>Explain Multimodal/omni models engineering in 60 seconds without jargon, then again in 3 minutes with depth.</li>
+<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
+<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+</ul></article><nav class='pager'><a href='0403-ssm-mamba-and-hybrid-architectures.html'>&larr; SSM/Mamba and hybrid architectures</a><a class='next' href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>Post-training latest: RLHF, DPO, GRPO/RLVR &rarr;</a></nav>
+<footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+</div>
+<div id="searchOverlay" hidden><div class="search-box">
+<input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
+<div id="searchResults"></div></div></div>
+<div id="selToolbar" hidden><button data-act="copy">Copy</button><button data-act="chatgpt">ChatGPT</button><button data-act="claude">Claude</button></div>
+<script src="assets/app.js"></script>
+</body></html>
