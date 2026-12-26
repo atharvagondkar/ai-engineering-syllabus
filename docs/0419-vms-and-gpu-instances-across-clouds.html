@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="vms-and-gpu-instances-across-clouds">VMs and GPU instances across clouds</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>VMs and GPU instances across clouds is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] EC2 vs Compute Engine vs Azure VMs; GPU families, spot/preemptible, capacity reservations/committed use, quota management. Exercise: GPU capacity plan for inference with reservation + spot burst.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] EC2 vs Compute Engine vs Azure VMs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Spot/preemptible</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Capacity reservations/committed use, quota management. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>GPU capacity plan for inference with reservation + spot burst</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break VMs and GPU instances across clouds into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply VMs and GPU instances across clouds under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether VMs and GPU instances across clouds is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A virtual machine (VM) is a rented slice of a physical host — vCPUs, RAM, local or network storage, and optionally accelerators — billed per second or minute and controlled through an API. The three hyperscalers name the same idea differently: Amazon EC2, Google Compute Engine, and Azure Virtual Machines. GPU instances are VM families whose distinguishing resource is an attached accelerator: for example AWS P5 (NVIDIA H100) and G6 (L4), Google A3 (H100), A2 (A100) and G2 (L4), and Azure NC/ND series (A100/H100-class). For AI engineering the VM question is rarely "which CPU" and usually "can I obtain scarce GPU capacity, in the right region, at a price and interruption risk my workload tolerates?"</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of GPU capacity as airline seats on a popular route rather than electricity from a socket. On-demand is the walk-up fare: flexible, expensive, and sometimes sold out. Spot/preemptible capacity is standby: 60–90% cheaper, but you can be bumped with short notice. Reservations and committed-use discounts are season tickets: you guarantee seats by promising to pay whether or not you fly. Quotas are the airline's per-customer booking limit, granted per region and instance family, and they are the first wall most teams hit — long before any technical limit.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three procurement modes recur on every cloud. <strong>On-demand</strong>: full price, no commitment, capacity subject to availability. <strong>Spot</strong> (AWS Spot Instances, Google Spot VMs, Azure Spot VMs): spare capacity at a steep discount, reclaimable by the provider — AWS typically gives a two-minute interruption notice, Google about 30 seconds, Azure about 30 seconds. <strong>Committed/reserved</strong>: AWS Capacity Reservations and Capacity Blocks for ML, Google reservations plus committed-use discounts, Azure capacity reservation groups and reserved instances; you trade a 1- or 3-year commitment (or a fixed block of days for training) for guaranteed capacity and discounts often in the 30–60% range.</p>
+<p>Sizing starts from model memory. Weights, KV cache, activations and framework overhead must fit in GPU HBM:</p>
+<pre><code>weight_bytes      = params x bytes_per_param   # 70B in FP16 = 140 GB; FP8 = 70 GB; INT4 = 35 GB
+gpus_needed       &gt;= ceil((weight_bytes + kv_cache + overhead) / usable_HBM_per_gpu)
+cost_per_1M_tokens = (gpu_hourly_price x num_gpus) / (tokens_per_second x 3600) x 1e6
+utilisation       = busy_gpu_hours / provisioned_gpu_hours   # the FinOps denominator</code></pre>
+<p>A single H100 provides 80 GB HBM; an L4 provides 24 GB and is far cheaper per hour, which is why small-model inference often belongs on L4/A10G-class cards (AWS G5/G6, Google G2, Azure NV/NCas T4-class) while frontier training and large-model serving need H100/H200/GB200-class nodes with NVLink. Provider silicon changes the calculus: AWS Trainium/Inferentia, Google TPUs, and Azure Maia are cheaper per FLOP inside their own clouds but lock you to that vendor's compiler stack.</p>
+<p>Quota management is an operational discipline: request increases weeks before a launch, per region and per family (vCPU quotas for GPU families are separate from general compute), and spread across availability zones because capacity is zonal even when quotas are regional. Autoscaling groups / managed instance groups replace interrupted spot nodes, and checkpointing converts an interruption from lost work into a restart cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| VMs and GPU instances across clouds                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. EC2 = AWS, Compute Engine = Google, Azure VMs = Microsoft       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Spot discounts 60-90%; notice ~2 min (AWS), ~30 s               |
+| (Google/Azure)                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Reservations/commitments: 30-60% discounts, guaranteed          |
+| capacity, mismatch risk                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Memory math: params x bytes/param                               |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an inference service for a 32B-parameter model in FP8 needs roughly 32 GB of weights plus KV cache, so one 80 GB H100 or two 24 GB L4s per replica. Traffic averages 40 requests/second with a 3x peak for two hours daily. You reserve baseline capacity for 12 H100s on a 1-year commitment at a hypothetical $2.10/GPU-hour effective, and burst with spot at a hypothetical $1.40/GPU-hour when available, falling back to on-demand at $3.90. Baseline cost is 12 x 24 x $2.10 ≈ $605/day. Peak needs 24 extra GPUs for 2 hours: spot costs about $67, on-demand about $187. If spot succeeds 80% of days, expected peak cost is roughly $91/day, saving about $96/day against pure on-demand — but only because requests are stateless and a replica loss just shifts traffic. The same spot strategy for a synchronous training job without frequent checkpoints would be reckless.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>AWS EC2</th><th>Google Compute Engine</th><th>Azure VMs</th></tr></thead><tbody>
+<tr><td>GPU families</td><td>P5/P4 (H100/A100), G5/G6 (A10G/L4), Trainium/Inferentia</td><td>A3/A2 (H100/A100), G2 (L4), TPU pods</td><td>ND/NC (H100/A100), NV (visualisation/inference)</td></tr>
+<tr><td>Interruptible</td><td>Spot, ~2 min notice</td><td>Spot VMs, ~30 s notice</td><td>Spot, ~30 s notice</td></tr>
+<tr><td>Guarantee mechanism</td><td>Capacity Reservations, Capacity Blocks for ML</td><td>Reservations, committed-use discounts</td><td>Capacity reservation groups, reserved instances</td></tr>
+<tr><td>Billing granularity</td><td>Per second (most families)</td><td>Per second, 1-min minimum</td><td>Per minute/second depending on series</td></tr>
+<tr><td>Typical trap</td><td>Quota per family per region; zonal capacity</td><td>Reservation must match zone/machine type exactly</td><td>Quota split by VM family and region; spot eviction policy choice</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain VMs and GPU instances across clouds in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0418-functions-compared-lambda-vs-cloud-functions-vs-azure-functions.html'>&larr; Functions compared: Lambda vs Cloud Functions vs Azure Functions</a><a class='next' href='0420-object-data-services-mapped-across-clouds.html'>Object/data services mapped across clouds &rarr;</a></nav>
+<li><strong>Quota surprise</strong>: the launch plan assumes 64 H100s; the account quota is 8 vCPUs of that family in that region. Request early, in every candidate region.</li>
+<li><strong>Spot for stateful serving</strong>: interruptions drain replicas mid-request; without connection draining and headroom, p99 latency explodes.</li>
+<li><strong>Reservation mismatch</strong>: a reservation for the wrong zone, family, or tenancy sits unused while on-demand bills accumulate beside it.</li>
+<li><strong>Oversized GPUs</strong>: serving a 7B model on an H100 at 15% utilisation; an L4 would cut cost per token several-fold.</li>
+<li><strong>Single-AZ placement</strong>: capacity exists in the region but not your zone; multi-AZ node pools are the fix.</li>
+<li><strong>Ignoring data gravity</strong>: cheap GPUs in a distant region add latency and egress cost to every request.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you choose between spot, on-demand, and reserved GPU capacity?</strong> By interruption tolerance and utilisation profile: steady baseline on reservations, stateless burst and batch on spot, latency-critical unpredictable peaks on on-demand. Quantify with expected cost including interruption probability, not headline discount.</p>
+<p><strong>Q2. A 70B model must serve at low latency. How many GPUs?</strong> FP16 weights are 140 GB, so at least two 80 GB H100s before KV cache; in practice 4-way tensor parallelism for headroom and throughput, or FP8 quantisation to fit two GPUs with quality validation.</p>
+<p><strong>Q3. Spot capacity keeps disappearing during your peak. What now?</strong> Diversify instance families and zones, add on-demand fallback in the autoscaling policy, shift deferrable batch work off-peak, and reserve the predictable slice of peak.</p>
+<p><strong>Q4. Why is cost per GPU-hour the wrong metric?</strong> Because throughput per GPU varies with batching, quantisation, and model fit. Cost per 1M tokens or per completed request at a latency SLO is the decision metric.</p>
+<p><strong>Q5. How do quotas shape architecture?</strong> They force multi-region or multi-family designs and early capacity planning; treat quota headroom as a monitored resource like CPU.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>EC2 = AWS, Compute Engine = Google, Azure VMs = Microsoft; GPU families: P/G (AWS), A/G + TPU (Google), ND/NC/NV (Azure).</li>
+<li>Spot discounts 60–90%; notice ~2 min (AWS), ~30 s (Google/Azure). Checkpoint or be stateless.</li>
+<li>Reservations/commitments: 30–60% discounts, guaranteed capacity, mismatch risk.</li>
+<li>Memory math: params x bytes/param; 70B FP16 = 140 GB &gt; one 80 GB H100.</li>
+<li>Decision metric: cost per 1M tokens at SLO, and utilisation = busy/provisioned GPU-hours.</li>
+<li>Quotas are per region and per family; request weeks ahead, spread across zones.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0418-functions-compared-lambda-vs-cloud-functions-vs-azure-functions.html'>&larr; Functions compared: Lambda vs Cloud Functions vs Azure Functions</a><a class='next' href='0420-object-data-services-mapped-across-clouds.html'>Object/data services mapped across clouds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,90 @@
 </aside>
 <main><article><h1 id="data-residency-sovereignty-and-regional-deployment">Data residency, sovereignty and regional deployment</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Data residency, sovereignty and regional deployment is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Region selection, data-boundary commitments, sovereign cloud options, cross-region model routing constraints. Exercise: residency-constrained architecture for India DPDP + EU GDPR workloads.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Region selection</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data-boundary commitments</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sovereign cloud options, cross-region model routing constraints. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Residency-constrained architecture for India DPDP + EU GDPR workloads</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Data residency, sovereignty and regional deployment into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Data residency, sovereignty and regional deployment under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Data residency, sovereignty and regional deployment is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Data residency is the requirement that data be stored and processed within specified geographic boundaries; sovereignty extends it to which jurisdiction's laws and authorities can compel access. Regional deployment is the architecture that satisfies both: pinning storage, compute, model inference, logs, and backups to approved regions, with cross-region flows explicitly designed rather than accidental. Drivers include the EU GDPR and Schrems-era transfer rules, India's DPDP Act 2023, sector rules in banking and health, and customer contracts — each with different scope, so "keep data in-region" is the start of the analysis, not the answer.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Data in a cloud region is not just physically located; it is legally reachable. A support engineer, a subpoena, a backup replica, or a model endpoint in another country can each move data across a boundary you promised not to cross. Residency failures are usually quiet: logs shipped to a central region, embeddings computed by a global endpoint, crash dumps containing prompts, or a failover that silently promotes a replica abroad. Designing for residency means enumerating every place data can rest or transit — including telemetry — and pinning each one.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Start with a data-flow inventory: primary stores, replicas, backups, caches, queues, search indexes, vector stores, model endpoints, logs/traces, analytics exports, and support access paths. For each, record region, encryption, key location, and who can access it from where. Cloud controls then enforce the design: organisation policies that deny resource creation outside approved regions (AWS SCPs and region deny, Google organisation policy resource locations, Azure Policy allowed locations), VPC endpoints keeping traffic off the public internet, and CMEK keys held in-region so even ciphertext movement is useless without key access.</p>
+<p>Model routing is the AI-specific wrinkle. Managed model catalogues differ by region; a frontier model may only be served from US/EU regions, forcing a choice between a smaller in-region model, a dedicated deployment, self-hosting open weights in-region, or a documented transfer mechanism. Embeddings and prompts are personal data when they relate to identifiable people, so sending them to a foreign endpoint is a transfer even if documents stay home.</p>
+<pre><code>residency check per data flow:
+  store_region in approved_set?  process_region in approved_set?
+  backup_region, log_region, key_region, support_access_jurisdictions?
+  failover_region in approved_set?   # DR must not break the promise
+transfer lawful basis: adequacy | SCCs + transfer assessment | derogation | none -&gt; redesign
+latency cost: added RTT to in-region endpoint vs nearest global endpoint (measure, don't guess)</code></pre>
+<p>Sovereign cloud offerings (AWS European Sovereign Cloud, Google sovereign controls, Azure sovereign/EU Data Boundary commitments) add operator-access restrictions and local staffing, relevant when the threat model includes foreign-government compulsion rather than only data location. India's DPDP Act generally permits transfers except to notified restricted countries, but sector regulators and customer contracts often impose stricter localisation; GDPR permits transfers under adequacy or safeguards such as SCCs with transfer impact assessments. The engineering artefact is a region-pinned architecture plus evidence: policy-as-code, audit logs of access, and a sub-processor list matching reality.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Data residency, sovereignty and regional deployment                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Inventory all flows: stores, replicas, backups, indexes,        |
+| endpoints, logs, support access                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Enforce with org policies: AWS SCP region deny, Google resource |
+| locations, Azure allowed locations                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Prompts and embeddings are data transfers when sent to foreign  |
+| endpoints                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Model availability is regional                                  |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support copilot serves Indian and EU customers. Design: two independent regional stacks — Mumbai (ap-south-1 / asia-south1 / Central India) for India, Frankfurt/Ireland for the EU — each with its own object store, vector index, queues, KMS keys, and log retention; no cross-region replication of customer content. A global control plane holds only tenant-to-region routing metadata, no prompts or documents. Model choice: the preferred frontier model is unavailable in Mumbai in this hypothetical, so Indian traffic uses a dedicated in-region deployment of a smaller model for drafting plus human review, while EU traffic uses the frontier model in-region; quality metrics are tracked per region so the gap is explicit, not hidden. Failover stays within the boundary: Mumbai fails to Hyderabad (also India), Frankfurt to Ireland. Added latency versus a single global endpoint is a hypothetical 40–90 ms RTT for some users, accepted and measured against the SLO. Evidence pack: region-deny policies, key locations, access logs showing operator jurisdiction, and DPDP/GDPR processing records per stack.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Residency strength</th><th>Cost/complexity</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Single global region</td><td>Weakest</td><td>Lowest</td><td>Transfer violations, latency for distant users</td></tr>
+<tr><td>Regional stacks per jurisdiction</td><td>Strong</td><td>Duplicated infra, model availability gaps</td><td>Feature drift between regions</td></tr>
+<tr><td>Global app, regional data plane</td><td>Medium-strong</td><td>Moderate</td><td>Control-plane metadata leakage</td></tr>
+<tr><td>Sovereign cloud offering</td><td>Strongest operator controls</td><td>Premium pricing, smaller catalogue</td><td>Limited services/models</td></tr>
+<tr><td>Self-hosted models in-region</td><td>Strong</td><td>GPU ops burden</td><td>Quality gap vs frontier APIs</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Data residency, sovereignty and regional deployment in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0423-secrets-kms-and-encryption-across-clouds.html'>&larr; Secrets, KMS and encryption across clouds</a><a class='next' href='0425-amazon-bedrock-agentcore-deep-dive.html'>Amazon Bedrock + AgentCore deep-dive &rarr;</a></nav>
+<li><strong>Telemetry leakage</strong>: prompts and documents copied into global logs, traces, or error trackers outside the boundary.</li>
+<li><strong>Failover across the line</strong>: DR promotes a replica in another jurisdiction during an incident, breaching the commitment exactly when scrutiny is highest.</li>
+<li><strong>Embedding transfer</strong>: documents stay in-region but embeddings/prompts are computed by a foreign endpoint.</li>
+<li><strong>Support access ignored</strong>: data at rest is local, but administrators abroad can read it; access jurisdiction counts.</li>
+<li><strong>Model catalogue assumption</strong>: the chosen model is not offered in the required region; discovered late, it forces redesign.</li>
+<li><strong>Backups and snapshots</strong>: cross-region backup defaults quietly copy data abroad.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you design a residency-constrained AI architecture?</strong> Inventory every data flow including logs and backups, pin each to approved regions with policy-as-code, hold keys in-region, choose models actually served there, and keep failover inside the boundary.</p>
+<p><strong>Q2. GDPR versus India DPDP — key engineering difference?</strong> GDPR restricts transfers to adequate/safeguarded destinations; DPDP generally allows transfers except notified countries, but contracts and sector rules may localise anyway. Design per jurisdiction, not by slogan.</p>
+<p><strong>Q3. The best model is not in your region. Options?</strong> Smaller in-region model, dedicated/self-hosted deployment, feature split by sensitivity, or a lawful transfer mechanism with documented assessment — each with quality and risk stated.</p>
+<p><strong>Q4. How do you prove residency to an auditor?</strong> Region-deny policies, resource inventory by region, key locations, access logs with operator jurisdiction, sub-processor list, and data-flow diagram matching the deployed system.</p>
+<p><strong>Q5. What is sovereignty beyond residency?</strong> Protection from foreign legal compulsion: operator access controls, local personnel, customer-held keys, and sovereign cloud constructs — location alone does not settle it.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Inventory all flows: stores, replicas, backups, indexes, endpoints, logs, support access.</li>
+<li>Enforce with org policies: AWS SCP region deny, Google resource locations, Azure allowed locations.</li>
+<li>Prompts and embeddings are data transfers when sent to foreign endpoints.</li>
+<li>Model availability is regional; verify before committing architecture.</li>
+<li>Failover and backups must stay inside the boundary.</li>
+<li>GDPR: adequacy/SCCs; DPDP: transfers allowed except notified countries, contracts may be stricter.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0423-secrets-kms-and-encryption-across-clouds.html'>&larr; Secrets, KMS and encryption across clouds</a><a class='next' href='0425-amazon-bedrock-agentcore-deep-dive.html'>Amazon Bedrock + AgentCore deep-dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

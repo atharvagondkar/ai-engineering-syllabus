@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,87 @@
 </aside>
 <main><article><h1 id="model-catalogues-and-deployment-types-compared">Model catalogues and deployment types compared</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Model catalogues and deployment types compared is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Serverless/on-demand vs provisioned throughput vs dedicated deployment per cloud; quota, rate limits, regional model availability, version pinning. Exercise: capacity + cost model: on-demand vs provisioned for a spiky workload.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Serverless/on-demand vs provisioned throughput vs dedicated deployment per cloud</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Regional model availability, version pinning. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Capacity + cost model</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>On-demand vs provisioned for a spiky workload</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Model catalogues and deployment types compared into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Model catalogues and deployment types compared under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Model catalogues and deployment types compared is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A model catalogue is a cloud platform's menu of foundation models — first-party, partner, and open-weight — each offered through one or more deployment types. The main types are serverless/on-demand (shared capacity, pay per token, rate-limited), provisioned throughput (reserved capacity units guaranteeing throughput at a fixed hourly cost), and dedicated/managed deployment (your own endpoint instances, sometimes your own fine-tuned weights). Bedrock, Gemini Enterprise Agent Platform/Model Garden, and Microsoft Foundry all implement this pattern with different names, quotas, and regional availability.</p>
+<h2 id="intuition">Intuition</h2>
+<p>It is the difference between a taxi, a leased car, and buying the car. On-demand suits spiky, modest traffic and experimentation: no idle cost, but rate limits and noisy-neighbour latency. Provisioned throughput suits steady high volume where guaranteed tokens-per-second and predictable latency matter more than flexibility. Dedicated deployment suits fine-tuned or open models, strict isolation, or throughput so high that owning capacity wins. Most production systems blend: provisioned baseline, on-demand burst, dedicated only where customisation demands it.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Rate limits are expressed as requests per minute (RPM) and tokens per minute (TPM), separately for input and output on some platforms, enforced per model, per region, per account/project. Provisioned units (for example Bedrock Provisioned Throughput model units, Azure PTUs, Google provisioned throughput GSUs) each deliver a model-specific tokens-per-second envelope; the number needed depends on input/output mix because output tokens are generated serially and cost more capacity.</p>
+<pre><code>peak_TPM            = peak_requests_per_min x (avg_input_tokens + avg_output_tokens)
+provisioned_units   = ceil(peak_TPS_required / TPS_per_unit_for_your_token_mix)
+on_demand_cost/day  = (input_tokens x price_in + output_tokens x price_out) / 1e6
+provisioned_cost/day= units x unit_hourly_price x 24   (paid whether used or not)
+break_even_utilisation = on_demand_cost_at_full_use / provisioned_cost</code></pre>
+<p>Version pinning matters: catalogues add model versions and retire old ones on published schedules; pinning a dated version protects behaviour but starts a migration clock, while floating aliases absorb silent changes. Regional availability is uneven — the newest model may exist in two regions — interacting with residency and latency. Fine-tuning and dedicated deployment add data-residency and isolation benefits but also capacity management: you own scaling, idle cost, and upgrade cadence. Quota increases are requests with lead times, not API calls; capacity planning includes filing them before launch marketing does.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Model catalogues and deployment types compared                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Types: on-demand per token, provisioned units per hour,         |
+| dedicated instances, batch discounts                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Limits: RPM and TPM per model/region/account                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Break-even utilisation = on-demand cost at full use /           |
+| provisioned cost                                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pin model versions; treat upgrades as migrations with eval      |
+| gates                                                              |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support assistant peaks at 600 requests/minute, averaging 2,000 input and 400 output tokens. Peak demand is 600 x 2,400 = 1.44M tokens/minute, but output-heavy capacity math matters: 240k output TPM is the binding constraint. Daily volume is 220M input and 44M output tokens. At hypothetical on-demand prices of $3 per 1M input and $15 per 1M output, daily cost is $660 + $660 = $1,320. Provisioned capacity covering peak costs a hypothetical $55/hour = $1,320/day — identical at peak-shaped pricing, but traffic is peaky: average utilisation of provisioned capacity would be 35%, so on-demand wins until volume triples or latency SLOs tighten. The team provisions for the steady 40% baseline during business hours where the platform allows scheduled scaling, bursts on-demand, and sets TPM alerts at 70% of quota. Sensitivity: if output length doubles (longer answers), on-demand cost rises 50% and the provisioned break-even arrives sooner — token mix, not request count, drives the decision.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Deployment type</th><th>Pricing shape</th><th>Guarantees</th><th>Best for</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>Serverless/on-demand</td><td>Per token</td><td>Rate limits (RPM/TPM), best-effort latency</td><td>Spiky, low/medium volume, experiments</td><td>Throttling at peak, quota lead time</td></tr>
+<tr><td>Provisioned throughput</td><td>Per unit-hour, committed</td><td>Reserved TPS envelope, steadier latency</td><td>Steady high volume, strict SLO</td><td>Idle cost, token-mix sensitivity</td></tr>
+<tr><td>Dedicated endpoint</td><td>Per instance-hour</td><td>Isolation, custom/fine-tuned weights</td><td>Fine-tunes, open models, compliance</td><td>Scaling and upgrades are yours</td></tr>
+<tr><td>Batch inference</td><td>Discounted per token</td><td>Completion window, not latency</td><td>Offline jobs, evals, backfills</td><td>No interactive use</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Model catalogues and deployment types compared in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>&larr; Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</a><a class='next' href='0429-iac-compared-terraform-pulumi-cdk-bicep-arm.html'>IaC compared: Terraform, Pulumi, CDK, Bicep/ARM &rarr;</a></nav>
+<li><strong>Quota discovered at launch</strong>: TPM limits are per model/region/account; a successful launch throttles itself.</li>
+<li><strong>Provisioned for peak, idle all night</strong>: utilisation under 30% usually means on-demand or scheduled scaling was cheaper.</li>
+<li><strong>Token-mix blindness</strong>: capacity sized on requests, then output length grows and throughput collapses.</li>
+<li><strong>Floating model alias</strong>: silent version change shifts behaviour and breaks eval baselines; pin and re-evaluate upgrades.</li>
+<li><strong>Regional mismatch</strong>: model unavailable where data must live; residency design and catalogue checked in the wrong order.</li>
+<li><strong>Retry amplification</strong>: throttling retries multiply TPM demand; backoff with jitter and client-side rate limiting are required.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. On-demand or provisioned throughput for a spiky workload?</strong> Model both with peak/average token volumes and mix; provision the steady baseline, burst on-demand, and compute break-even utilisation explicitly.</p>
+<p><strong>Q2. How do RPM and TPM limits interact?</strong> Whichever binds first throttles you; long prompts hit TPM at low RPM. Size quotas from token math, not request counts.</p>
+<p><strong>Q3. Why pin model versions?</strong> Reproducible behaviour and eval validity; upgrades become deliberate migrations with regression testing instead of surprises.</p>
+<p><strong>Q4. When is a dedicated deployment worth it?</strong> Fine-tuned/open weights, isolation or residency requirements, or sustained throughput where instance economics beat per-token pricing.</p>
+<p><strong>Q5. How do you handle throttling gracefully?</strong> Client-side token-bucket limiting, exponential backoff with jitter, request queuing with deadlines, model fallback tiers, and quota alerts before the ceiling.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Types: on-demand per token, provisioned units per hour, dedicated instances, batch discounts.</li>
+<li>Limits: RPM and TPM per model/region/account; output tokens usually bind first.</li>
+<li>Break-even utilisation = on-demand cost at full use / provisioned cost; below it, stay on-demand.</li>
+<li>Pin model versions; treat upgrades as migrations with eval gates.</li>
+<li>Catalogue availability is regional; check residency before architecture.</li>
+<li>File quota increases early; alert at ~70% of TPM.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>&larr; Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</a><a class='next' href='0429-iac-compared-terraform-pulumi-cdk-bicep-arm.html'>IaC compared: Terraform, Pulumi, CDK, Bicep/ARM &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

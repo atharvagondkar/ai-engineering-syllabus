@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id">Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Roles/policies, workload identity (IAM roles, service accounts, managed identities), federation/SSO, permission boundaries, least-privilege design for agents. Exercise: least-privilege policy for an agent that reads one bucket and calls one model.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Roles/policies, workload identity (IAM roles</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Service accounts, managed identities), federation/SSO</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permission boundaries, least-privilege design for agents. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Least-privilege policy for an agent that reads one bucket and calls one model</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Cloud IAM compared: AWS IAM (users, roles, policies, permission boundaries), Google Cloud IAM (principals, roles bound at org/folder/project/resource level, service accounts) and Microsoft Entra ID with Azure RBAC (identities, role assignments at management-group/subscription/resource scope). All answer who can do what on which resource, but policy models and workload-identity mechanics differ in ways that matter for agent systems.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Human identity is the easy half — SSO federation solves login. The hard half is workload identity: which credential does an agent, tool or inference service present, how narrowly is it scoped, how fast does it expire, and can audit logs attribute actions to the originating user? Design for the workload, not the console.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>AWS: policies are JSON documents attached to identities (identity-based) or resources (resource-based); roles are assumed for temporary credentials; permission boundaries cap a role's maximum; SCPs cap accounts. Evaluation: explicit deny wins; otherwise union of allows within boundaries. Google: allow policies bind members to roles at hierarchy levels, inherited downward; predefined/custom roles bundle permissions; service accounts are both identity and resource; workload identity federation exchanges external tokens without keys. Azure: Entra ID identities plus RBAC role assignments (built-in/custom roles) at scopes; managed identities give Azure resources Entra identities without stored secrets; Conditional Access governs human sign-in risk.</p>
+<pre><code>effective_permission = identity_policies ∩ boundary/SCP/org-policy ceilings − explicit_denies
+least_privilege_agent = read specific bucket prefix + invoke specific model + write specific table
+credential_lifetime: minutes-to-hours temporary &gt; long-lived access keys (avoid)</code></pre>
+<p>For agents: per-agent/per-tenant roles where feasible, session policies narrowing further per task, short-lived tokens, no static keys in code or prompts. Permission boundaries/session policies prevent an agent-creation workflow from minting over-privileged roles (privilege escalation via iam:PassRole-class permissions is the classic trap).</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Temporary, scoped, platform-issued workload credentials         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Effective permission = grants ceilings denies                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Scope agents to exact bucket/model/table and tenant prefix      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Boundaries/org policies prevent privilege escalation by         |
+| delegation                                                         |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical least-privilege agent: reads documents from one bucket prefix, calls one hosted model, writes results to one table. AWS: role with policy allowing <code>s3:GetObject</code> on <code>arn:...:bucket/tenant-a/*</code>, <code>bedrock:InvokeModel</code> on specific model ARN, <code>dynamodb:PutItem</code> on one table; permission boundary preventing broader grants; assumed via workload identity with 1-hour sessions. Google: service account with <code>storage.objectViewer</code> conditioned to prefix, Vertex AI user role scoped to project, BigQuery data editor on one dataset; no service-account key file, attached to workload. Azure: managed identity with Storage Blob Data Reader on one container, Cognitive Services OpenAI User on one resource, Cosmos DB data contributor on one container. Same intent, three policy languages; test with policy simulators and negative tests (attempt other tenant's prefix, expect deny).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>AWS IAM</th><th>Google IAM</th><th>Entra ID + Azure RBAC</th></tr></thead><tbody>
+<tr><td>Policy model</td><td>JSON policies, identity+resource based</td><td>Role bindings inherited down hierarchy</td><td>Role assignments at scopes</td></tr>
+<tr><td>Workload identity</td><td>IAM roles, IRSA/pod identity</td><td>Service accounts, workload identity federation</td><td>Managed identities</td></tr>
+<tr><td>Ceiling mechanism</td><td>SCPs, permission boundaries</td><td>Org policies, deny policies</td><td>Azure Policy, management-group scope</td></tr>
+<tr><td>Condition granularity</td><td>Rich condition keys</td><td>IAM Conditions (CEL)</td><td>ABAC conditions (limited resources)</td></tr>
+<tr><td>Human SSO</td><td>IAM Identity Center</td><td>Cloud Identity/Workspace federation</td><td>Entra ID, Conditional Access</td></tr>
+<tr><td>Classic trap</td><td>PassRole escalation, wildcard resources</td><td>Primitive roles (Editor/Owner) overuse</td><td>Owner/Contributor at subscription scope</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0410-landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-man.html'>&larr; Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</a><a class='next' href='0412-agent-identity-in-the-cloud.html'>Agent identity in the cloud &rarr;</a></nav>
+<li>Long-lived access keys/service-account keys in code, images or agent context.</li>
+<li>Wildcard actions/resources (<code>s3:<em></code> on <code></em></code>) copied from tutorials into production roles.</li>
+<li>Primitive/broad roles (Google Editor, Azure Contributor at subscription, AWS AdministratorAccess) for workloads.</li>
+<li>Agent able to modify its own role or pass privileged roles to other services.</li>
+<li>Human and workload identities conflated: agent acts with a person's credentials, audit attribution lost.</li>
+<li>Cross-account/project trust without external-ID/condition constraints (confused deputy).</li>
+<li>Permissions never reviewed: unused-access findings ignored until incident.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Least-privilege agent policy?</strong> Model answer: enumerate exact actions/resources, scope by tenant prefix/ARN, temporary credentials, boundary ceiling, negative tests proving denials.</p>
+<p><strong>Q2. Workload identity per cloud?</strong> Model answer: AWS roles/IRSA, Google service accounts with federation (no keys), Azure managed identities; all short-lived, platform-issued.</p>
+<p><strong>Q3. Permission boundary purpose?</strong> Model answer: caps maximum permissions a role can ever get, enabling safe delegation of role creation without escalation.</p>
+<p><strong>Q4. Audit attribution for agents?</strong> Model answer: agent identity plus originating user/session claims in logs; never shared human credentials.</p>
+<p><strong>Q5. Biggest IAM anti-patterns?</strong> Model answer: static keys, wildcards, primitive roles, self-modifying agents, unreviewed standing access.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Temporary, scoped, platform-issued workload credentials; no static keys.</li>
+<li>Effective permission = grants ∩ ceilings − denies.</li>
+<li>Scope agents to exact bucket/model/table and tenant prefix.</li>
+<li>Boundaries/org policies prevent privilege escalation by delegation.</li>
+<li>Negative-test policies; review unused access continuously.</li>
+<li>Attribute actions to user + agent + tool in audit logs.</li>
+</ul>
+<p>Access reviews and just-in-time elevation complete the model for humans: standing production admin is replaced by time-boxed, approved, logged elevation. For agents the analogue is task-scoped session policies minted per job and expiring with it. Both replace permanent privilege with auditable, expiring grants — the direction every cloud IAM system is moving.</p>
+<p>Federation design for humans deserves equal care: central identity provider, MFA/Conditional Access policies, group-based role assignment rather than per-user grants, and break-glass accounts with strong monitoring. IAM quality is measured at 3 a.m. during an incident, when engineers need fast legitimate access and attackers probe for the standing privilege nobody remembered granting.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0410-landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-man.html'>&larr; Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</a><a class='next' href='0412-agent-identity-in-the-cloud.html'>Agent identity in the cloud &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

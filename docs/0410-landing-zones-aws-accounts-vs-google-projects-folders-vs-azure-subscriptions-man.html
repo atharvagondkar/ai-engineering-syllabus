@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,91 @@
 </aside>
 <main><article><h1 id="landing-zones-aws-accounts-vs-google-projects-folders-vs-azure-subscriptions-management-groups">Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Org structure, guardrails, policy inheritance (AWS Organizations/SCPs, Google org policies, Azure Policy), environment separation for AI workloads. Exercise: landing-zone diagram for dev/stage/prod AI platform on one cloud, mapped to the other two.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Org structure</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Guardrails, policy inheritance (AWS Organizations/SCPs, Google org policies, Azure Policy), environment separation for AI workloads. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Landing-zone diagram for dev/stage/prod AI platform on one cloud, mapped to the other two</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A cloud landing zone is the pre-built foundation of accounts/projects/subscriptions, organisational hierarchy, identity, networking, policy guardrails and logging into which workloads deploy. AWS expresses it as Organizations with accounts and SCPs; Google Cloud as organisation/folders/projects with organisation policies; Azure as management groups/subscriptions with Azure Policy. For AI platforms it separates environments and blast radii before the first model is deployed.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Accounts are the strongest isolation boundary clouds offer — billing, quotas, IAM and network all scope there. A landing zone decides in advance where dev experiments, production inference, sensitive data and shared platform services live, so teams move fast inside guardrails instead of negotiating exceptions per project.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Hierarchy and policy inheritance: AWS Organizations OUs apply Service Control Policies (maximum permission ceilings) to member accounts; Google Cloud folders/projects inherit organisation policy constraints (e.g. restrict external IPs, allowed regions, VPC Service Controls perimeters); Azure management groups inherit Azure Policy assignments and RBAC to subscriptions/resource groups. Guardrail types: preventive (deny non-compliant creation), detective (config rules/audit), and corrective automation.</p>
+<p>AI-specific structure: separate accounts/projects for platform (shared inference, model registry), product workloads per environment (dev/stage/prod), data (training corpora, sensitive datasets), and sandbox/experimentation with budget caps. GPU quota is per account/project/region — landing-zone design determines where quota accumulates and who can consume it. Centralised logging (CloudTrail, Cloud Audit Logs, Azure Activity Log) into a security account/project that workload admins cannot modify. Network hub-spoke: shared VPC/VNet hub for connectivity, spokes per environment.</p>
+<pre><code>blast_radius(workload) = accounts/projects it can reach x policies inherited x network paths
+design rule: prod data and prod inference isolated from dev credentials and dev networks
+quota_plan = GPU quota per account/project/region aligned to capacity forecast</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Landing zones: AWS accounts vs Google projects/folders vs Azure    |
+| subscriptions/management groups                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Account/project/subscription is the blast-radius unit           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. AWS SCPs, Google org policies/VPC-SC, Azure Policy: inherited   |
+| guardrails                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Separate security/logging, network, platform, data,             |
+| environments, sandbox                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. GPU quota lives per account/project/region - plan it in the     |
+| landing zone                                                       |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical AI platform on AWS, mapped to equivalents: management account (Organizations, billing), security/log-archive account (CloudTrail org trail, immutable storage), network account (Transit Gateway hub), platform-prod account (inference clusters, model registry), data-prod account (training/eval datasets, KMS keys), product accounts per team/environment, sandbox OU with SCPs denying production data access, budget alerts and auto-shutdown. Google mapping: org → folders (platform, products, sandbox) → projects per environment, org policies restricting regions/external IPs, VPC-SC perimeters around data projects. Azure mapping: management groups mirroring the same tree, subscriptions per environment, Azure Policy denying public endpoints on AI/data services. The tree shape transfers; policy languages and quota mechanics differ.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>AWS</th><th>Google Cloud</th><th>Azure</th></tr></thead><tbody>
+<tr><td>Isolation unit</td><td>Account</td><td>Project</td><td>Subscription</td></tr>
+<tr><td>Hierarchy</td><td>Organizations → OUs → accounts</td><td>Org → folders → projects</td><td>Management groups → subscriptions → resource groups</td></tr>
+<tr><td>Guardrail policy</td><td>SCPs (permission ceilings), IAM boundaries</td><td>Organisation policies, VPC-SC</td><td>Azure Policy, RBAC</td></tr>
+<tr><td>Identity</td><td>IAM Identity Center</td><td>Cloud Identity / Workspace, IAM</td><td>Microsoft Entra ID</td></tr>
+<tr><td>Audit log</td><td>CloudTrail</td><td>Cloud Audit Logs</td><td>Azure Activity Log / Monitor</td></tr>
+<tr><td>AI quota scope</td><td>Account/region</td><td>Project/region</td><td>Subscription/region</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0409-guardrail-systems-and-audit-for-regulated-ai.html'>&larr; Guardrail systems and audit for regulated AI</a><a class='next' href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID &rarr;</a></nav>
+<li>One account/project for everything: dev experiment compromises or deletes production; quota contention invisible.</li>
+<li>Guardrails only detective: alerts after public endpoint or cross-region data copy already happened; preventive policies for irreversible actions.</li>
+<li>Log archive writable by workload admins, destroying evidence value.</li>
+<li>GPU quota requested in the wrong account/region during launch crunch; quota is landing-zone planning.</li>
+<li>Sandbox without budget/auto-shutdown: forgotten GPU instances burn budget.</li>
+<li>Policy inheritance surprises: SCP/policy at parent silently breaking child workloads; test in sandbox OU first.</li>
+<li>Data residency: region-restriction policies absent, replicas/logs drift to non-approved regions.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design an AI landing zone.</strong> Model answer: org hierarchy separating security/logging, network, platform, data, product environments and sandbox; preventive policies for region/public-access; central immutable logs; GPU quota plan.</p>
+<p><strong>Q2. SCP vs IAM policy?</strong> Model answer: SCP caps maximum permissions for accounts in an OU regardless of IAM grants; IAM grants within that ceiling. Both must allow.</p>
+<p><strong>Q3. Google/Azure equivalents?</strong> Model answer: folders/projects with org policies and VPC-SC; management groups/subscriptions with Azure Policy. Same tree, different policy mechanics.</p>
+<p><strong>Q4. Environment separation for AI?</strong> Model answer: dev/stage/prod accounts with separate data, credentials, quotas and networks; promotion via pipeline, not credential sharing.</p>
+<p><strong>Q5. Preventive vs detective guardrails?</strong> Model answer: preventive for irreversible/high-risk (public exposure, region, encryption), detective+auto-remediation for drift; measure policy violation rates.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Account/project/subscription is the blast-radius unit; design hierarchy first.</li>
+<li>AWS SCPs, Google org policies/VPC-SC, Azure Policy: inherited guardrails.</li>
+<li>Separate security/logging, network, platform, data, environments, sandbox.</li>
+<li>GPU quota lives per account/project/region — plan it in the landing zone.</li>
+<li>Immutable central logs workload admins cannot alter.</li>
+<li>Sandbox with budgets and auto-shutdown; prod data unreachable from dev.</li>
+</ul>
+<p>Landing zones are living systems: new AI services need policy updates (allow-listed services, private-endpoint requirements, data-residency regions), and exceptions need expiry dates rather than permanent holes. Review the hierarchy when teams/products change; a structure mirroring last year's org chart quietly misaligns accountability, billing and access reviews.</p>
+<p>Cost governance belongs in the landing zone too: tagging standards enforced by policy, budgets and alerts per account/project, and showback reporting by team and workload from day one. AI spend concentrates in GPU and model-API line items that surprise finance when attribution is retrofitted; structure that makes cost visible early prevents the emergency cost-cutting that damages production capacity later.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0409-guardrail-systems-and-audit-for-regulated-ai.html'>&larr; Guardrail systems and audit for regulated AI</a><a class='next' href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

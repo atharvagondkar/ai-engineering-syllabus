@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="agent-identity-in-the-cloud">Agent identity in the cloud</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent identity in the cloud is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Per-agent verifiable identity, inbound user auth vs outbound tool credentials, token exchange, audit attribution. Exercise: design identity flow user → agent → MCP tool → database with scoped short-lived tokens. Source: Amazon Bedrock AgentCore overview, AWS docs (accessed Dec 2026) https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Per-agent verifiable identity, inbound user auth vs outbound tool credentials</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Token exchange, audit attribution. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Design identity flow user → agent → MCP tool → database with scoped short-lived tokens. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Amazon Bedrock AgentCore overview, AWS docs (accessed Dec 2026) https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent identity in the cloud into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent identity in the cloud under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent identity in the cloud is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent identity is verifiable identity for an AI agent as a principal: inbound authentication of users calling the agent, the agent's own credential for calling tools/models, delegated authority scoping what it may do on a user's behalf, and audit attribution tying actions to user, agent and tool. Platforms such as Amazon Bedrock AgentCore formalise agent identity alongside runtime, memory and tool gateway components.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An agent is neither a user nor a traditional service. It acts for a user, with its own software identity, through tools with their own credentials. Collapsing these into one shared API key destroys attribution, scoping and revocation. Keep the three identities distinct and bind them per session.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Flow: user authenticates to application (OIDC); application invokes agent presenting user context; agent runtime holds its own workload identity (cloud IAM role/managed identity/service account); for each tool, token exchange mints a short-lived, audience-scoped credential encoding user, agent, tenant, permitted actions and expiry; tool/backend authorises server-side against that token, never trusting model assertions about identity.</p>
+<pre><code>token_claims = {sub: user, act: agent_id, tenant, scope: [tool:action:resource], exp: minutes, aud: tool}
+authorisation = backend_policy(claims, resource)   # model text is never a claim
+delegation_depth: user -&gt; agent -&gt; sub-agent/tool, scope only narrows at each hop</code></pre>
+<p>Inbound vs outbound credentials differ: inbound proves who may invoke the agent; outbound proves what the agent may do downstream. Credential vaulting: OAuth tokens/API keys for third-party tools stored in a managed vault, injected at tool-call time, never exposed to model context. Per-agent identity enables revocation (disable one misbehaving agent), rate/budget limits per agent, and reputation/policy by agent version. Multi-agent systems need mutual authentication and capability attenuation: a sub-agent receives a subset of the parent's scope, with provenance chain preserved.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Agent identity in the cloud                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Three identities: user, agent, tool/backend - bind per session, |
+| never merge                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Token exchange mints short-lived, audience- and scope-limited   |
+| credentials                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Backend authorises token claims                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Vault injects secrets at call time                              |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: employee asks agent to summarise CRM account and file a support ticket. User OIDC token → app session. Agent runtime identity: cloud role allowed to invoke model and tool gateway only. CRM tool call: gateway exchanges for token scoped <code>crm:read:account/123</code>, tenant-bound, 5-minute expiry; CRM backend verifies signature, scope and tenant. Ticket tool: token scoped <code>itsm:create:ticket</code> with requester = employee; creation logged with user+agent+tool IDs. Prompt injection in CRM notes tries to make agent export all accounts: token scope permits only account 123 read, export action absent, policy denies. Revoking the agent's identity stops all its tool access without touching employee credentials.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Identity approach</th><th>Attribution</th><th>Scope control</th><th>Revocation</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Shared API key</td><td>None</td><td>None</td><td>Breaks everything</td><td>Untraceable, over-privileged</td></tr>
+<tr><td>Agent acts as user (user token forwarded)</td><td>User only</td><td>User's full rights</td><td>User session</td><td>Confused deputy, over-privilege</td></tr>
+<tr><td>Agent own identity only</td><td>Agent only</td><td>Agent-wide</td><td>Per agent</td><td>Loses per-user authorisation</td></tr>
+<tr><td>Delegated scoped tokens (user+agent claims)</td><td>Full chain</td><td>Per task/tool/resource</td><td>Per token/agent/user</td><td>Implementation complexity</td></tr>
+<tr><td>Platform agent identity (AgentCore-class)</td><td>Built-in chain</td><td>Gateway-enforced</td><td>Managed</td><td>Platform lock-in, feature limits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent identity in the cloud in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>&larr; Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</a><a class='next' href='0413-cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls.html'>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls &rarr;</a></nav>
+<li>Model-asserted identity: tool trusts <code>user_id</code> argument generated by the model instead of token claims.</li>
+<li>Forwarding user tokens to tools, granting agent the user's full privileges.</li>
+<li>Secrets in prompts/context for tools to use; they leak into logs and outputs.</li>
+<li>Long-lived agent credentials without rotation or per-environment separation.</li>
+<li>Sub-agents inheriting full parent scope; delegation must attenuate.</li>
+<li>Audit logs missing agent version/config, so behaviour changes cannot be tied to deployments.</li>
+<li>Identity without authorisation: authenticated agent still needs per-resource policy checks.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design identity flow user→agent→tool→DB.</strong> Model answer: OIDC user auth, agent workload identity, token exchange per tool with narrowed scope/expiry/audience, backend authorises claims, full-chain audit.</p>
+<p><strong>Q2. Inbound vs outbound credentials?</strong> Model answer: inbound proves caller may invoke agent; outbound proves agent may act on downstream systems, scoped per tool and user.</p>
+<p><strong>Q3. Why not forward user token?</strong> Model answer: grants user's full rights to a manipulable agent; delegated tokens narrow to task scope with agent attribution.</p>
+<p><strong>Q4. Secret handling for third-party tools?</strong> Model answer: vaulted credentials injected by gateway at call time; model sees tool results, never raw secrets.</p>
+<p><strong>Q5. Multi-agent delegation?</strong> Model answer: mutual auth, capability attenuation each hop, provenance chain in tokens and logs, independent authorisation at each agent/tool.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Three identities: user, agent, tool/backend — bind per session, never merge.</li>
+<li>Token exchange mints short-lived, audience- and scope-limited credentials.</li>
+<li>Backend authorises token claims; model text asserts nothing.</li>
+<li>Vault injects secrets at call time; context never contains them.</li>
+<li>Delegation only narrows scope; audit the full chain.</li>
+<li>Per-agent revocation, budgets and version attribution.</li>
+</ul>
+<p>Identity lifecycle operations matter in production: agent registration and ownership, credential rotation, decommissioning agents and their tokens, and periodic review of scopes actually used versus granted. Orphaned agent identities with standing tool access are the AI-era equivalent of forgotten service accounts, and they accumulate exactly as fast as teams prototype new agents.</p>
+<p>Testing identity flows belongs in CI: negative tests proving expired tokens, wrong-audience tokens, widened scopes and cross-tenant claims are rejected by each tool backend. Identity bugs are silent until exploited; automated rejection tests turn the delegation design from documentation into enforced behaviour that survives refactors of agent and tool code.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0411-cloud-iam-compared-aws-iam-vs-google-iam-vs-microsoft-entra-id.html'>&larr; Cloud IAM compared: AWS IAM vs Google IAM vs Microsoft Entra ID</a><a class='next' href='0413-cloud-networking-for-ai-vpc-vnet-subnets-nat-firewalls.html'>Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

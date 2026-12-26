@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,92 @@
 </aside>
 <main><article><h1 id="cloud-observability-compared-opentelemetry">Cloud observability compared + OpenTelemetry</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Cloud observability compared + OpenTelemetry is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] CloudWatch/X-Ray vs Cloud Monitoring/Trace vs Azure Monitor/App Insights; OTel as portable layer; log/metric/trace cost control. Exercise: OTel-instrumented agent exporting to one cloud backend with cost dashboard.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] CloudWatch/X-Ray vs Cloud Monitoring/Trace vs Azure Monitor/App Insights</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OTel as portable layer</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Log/metric/trace cost control. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OTel-instrumented agent exporting to one cloud backend with cost dashboard</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Cloud observability compared + OpenTelemetry into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Cloud observability compared + OpenTelemetry under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Cloud observability compared + OpenTelemetry is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Cloud observability is the practice of collecting logs, metrics, and traces from running systems to answer "what is happening and why" — AWS CloudWatch with X-Ray, Google Cloud Monitoring/Trace/Logging, and Azure Monitor with Application Insights. OpenTelemetry (OTel) is the vendor-neutral instrumentation standard: APIs, SDKs, and the OTLP protocol for emitting telemetry that any backend can ingest, including GenAI semantic conventions for LLM and agent spans. For AI systems, observability extends beyond infrastructure to prompts, model calls, tool executions, token usage, and quality signals.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An agent failure is rarely a stack trace; it is a plausible-looking wrong answer produced by a chain of model and tool calls. Without traces, debugging means guessing which step — retrieval, prompt assembly, tool result, model reasoning — went wrong. A trace turns one user request into a readable story: spans for each model call with token counts, each tool call with arguments and latency, each retrieval with documents returned. OTel matters because that story should not be rewritten every time the company changes cloud or observability vendor.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Instrument once with OTel SDKs (auto-instrumentation for frameworks, manual spans for agent steps), export via OTLP to a collector, and route from the collector to one or more backends: the cloud-native stack, or specialised LLM observability tools (Langfuse, LangSmith, Phoenix). The collector is where sampling, redaction, and cost control live: tail-based sampling keeps error and slow traces, head sampling caps volume, and processors strip PII before export. GenAI semantic conventions standardise attributes such as model name, input/output tokens, and operation type, making dashboards portable.</p>
+<pre><code>trace = tree of spans: agent.run
+          |- llm.call (model, tokens_in, tokens_out, latency, cost)
+          |- retrieval (query, k, doc_ids, scores)
+          |- tool.call (name, args_hash, status, latency)
+          '- llm.call (final answer)
+key metrics: TTFT, tokens/sec, cost/task, tool error rate, escalation rate,
+             judge quality score (sampled), p50/p95/p99 end-to-end latency
+telemetry cost ~ spans/day x avg_span_bytes x retention_days x price_per_GB
+               + metrics cardinality (unique label combinations)</code></pre>
+<p>Cloud-native backends integrate with IAM, alerting, and the rest of the estate (CloudWatch alarms, Azure Monitor alerts, Google alerting policies) and keep data in-region for residency. Their weakness for AI workloads is prompt/trace UX and quality analytics, where specialised tools lead. A common architecture is OTel everywhere, cloud backend for infra metrics/alerts/SLOs, and an LLM observability tool for trace inspection and evaluation — accepting dual-export cost. Cardinality discipline is essential: user id or prompt hash as a metric label explodes cost; keep high-cardinality data in traces/logs, aggregates in metrics.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Cloud observability compared + OpenTelemetry                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. OTel + OTLP + collector = instrument once, route anywhere       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Backends: CloudWatch/X-Ray, Cloud Monitoring/Trace, Azure       |
+| Monitor/App Insights                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Trace spans: model (tokens/cost), retrieval (docs/scores), tool |
+| (status/latency), all version-tagged                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Sample errors at 100%, successes fractionally                   |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an agent platform emits 2 million traces/day averaging 14 spans and 18 KB per trace after redaction — about 36 GB/day of trace data. At a hypothetical $0.50/GB ingested plus retention, naive full capture costs roughly $18/day in ingestion but several times that with 90-day retention and query scanning; the team applies head sampling at 20% for successful traces, 100% for errors/escalations, and strips full prompt text to hashes plus a separately access-controlled sample. Volume falls to about 9 GB/day with debugging power retained where it matters. Dashboards track cost per completed task by model version; an alert fires when judge-scored quality on sampled traces drops 3 points week-over-week or tool error rate exceeds 2%. In this hypothetical, the first major save is diagnosing a latency regression to one MCP tool's p95 tripling after a deploy — visible in span timings within minutes, invisible in aggregate CPU graphs.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>CloudWatch/X-Ray (AWS)</th><th>Cloud Monitoring/Trace (Google)</th><th>Azure Monitor/App Insights</th><th>OTel + specialised tool</th></tr></thead><tbody>
+<tr><td>Integration</td><td>AWS IAM/services native</td><td>GCP native, SLO tooling</td><td>Azure native, KQL queries</td><td>Vendor-neutral, portable</td></tr>
+<tr><td>AI trace UX</td><td>Basic</td><td>Basic</td><td>Basic-moderate</td><td>Purpose-built (prompts, evals)</td></tr>
+<tr><td>Cost model</td><td>Ingest + storage + queries</td><td>Ingest + retention</td><td>Ingest per GB</td><td>Tool pricing + export volume</td></tr>
+<tr><td>Residency</td><td>In-region options</td><td>In-region options</td><td>In-region options</td><td>Depends on deployment</td></tr>
+<tr><td>Lock-in</td><td>AWS formats/APIs</td><td>GCP formats</td><td>Azure/KQL</td><td>Lowest with OTel conventions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Cloud observability compared + OpenTelemetry in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0431-blue-green-canary-and-shadow-releases-for-ai.html'>&larr; Blue/green, canary and shadow releases for AI</a><a class='next' href='0433-cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation.html'>Cloud FinOps for AI: tags, budgets, GPU cost optimisation &rarr;</a></nav>
+<li><strong>Prompts in logs by default</strong>: PII and secrets leak into telemetry with broad access; redact at the collector, sample content deliberately.</li>
+<li><strong>Cardinality explosion</strong>: per-user/per-prompt metric labels multiply cost and break dashboards.</li>
+<li><strong>Sampling away the failures</strong>: uniform low sampling discards rare error traces; use tail/error-biased sampling.</li>
+<li><strong>No version attribution</strong>: traces without model/prompt/index version cannot explain quality shifts after deploys.</li>
+<li><strong>Alerts on infrastructure only</strong>: CPU green while answer quality collapses; alert on quality, cost, and escalation signals.</li>
+<li><strong>Retention without policy</strong>: traces kept forever at full fidelity; tier retention by debugging value and compliance need.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why instrument with OpenTelemetry instead of a vendor SDK?</strong> Portability across backends and clouds, GenAI semantic conventions, collector-level sampling/redaction; vendor choice becomes a routing decision.</p>
+<p><strong>Q2. What belongs in an agent trace?</strong> Spans per model/tool/retrieval step with versions, token counts, latency, status, and cost; prompt content sampled and access-controlled, hashes otherwise.</p>
+<p><strong>Q3. How do you control observability cost?</strong> Sampling biased to errors, redaction/truncation at collector, cardinality discipline, retention tiers, and cost dashboards for telemetry itself.</p>
+<p><strong>Q4. Cloud-native backend or Langfuse/LangSmith/Phoenix?</strong> Cloud-native for infra SLOs, IAM, residency; specialised for prompt/trace UX and evals; OTel dual-export is the common compromise.</p>
+<p><strong>Q5. Which alerts page a human for an AI system?</strong> Quality-score drop, safety-filter spike, tool error rate, cost-per-task anomaly, latency SLO burn — with runbooks attached.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>OTel + OTLP + collector = instrument once, route anywhere; GenAI conventions standardise LLM spans.</li>
+<li>Backends: CloudWatch/X-Ray, Cloud Monitoring/Trace, Azure Monitor/App Insights; specialised: Langfuse/LangSmith/Phoenix.</li>
+<li>Trace spans: model (tokens/cost), retrieval (docs/scores), tool (status/latency), all version-tagged.</li>
+<li>Sample errors at 100%, successes fractionally; redact PII at the collector.</li>
+<li>Metrics: TTFT, cost/task, tool error rate, escalation, judge quality, p95 latency.</li>
+<li>Cardinality kills budgets: high-cardinality in traces, aggregates in metrics.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0431-blue-green-canary-and-shadow-releases-for-ai.html'>&larr; Blue/green, canary and shadow releases for AI</a><a class='next' href='0433-cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation.html'>Cloud FinOps for AI: tags, budgets, GPU cost optimisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

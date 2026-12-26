@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,91 @@
 </aside>
 <main><article><h1 id="messaging-events-compared-sqs-sns-eventbridge-vs-pub-sub-vs-service-bus-event-grid">Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Queues for async agent tasks, pub/sub fan-out, event routing, DLQs, exactly-once illusions and idempotent consumers. Exercise: async agent job pipeline with retries, DLQ and idempotency keys.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Queues for async agent tasks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pub/sub fan-out</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Event routing, DLQs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Exactly-once illusions and idempotent consumers. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Async agent job pipeline with retries, DLQ and idempotency keys</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Messaging and event services decouple producers from consumers through queues (point-to-point, one consumer processes each message) and pub/sub topics (fan-out, every subscriber gets a copy). The cloud mappings are AWS SQS (queue), SNS (fan-out) and EventBridge (event routing); Google Cloud Pub/Sub (both patterns) with Eventarc; and Azure Service Bus (enterprise queues/topics) with Event Grid (event routing). For AI systems they carry asynchronous agent jobs, document-ingestion tasks, webhook deliveries, and completion notifications — anywhere work outlives an HTTP request.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An LLM call takes seconds; an agent run takes minutes. Holding an HTTP connection open for that is fragile, so you hand the job to a queue and let workers pull at their own pace. The queue is a shock absorber: a traffic spike becomes queue depth instead of cascading timeouts, and a crashed worker's message reappears for another worker. The price is that delivery is at-least-once in practice, ordering is weak unless you pay for it, and "exactly once" is an illusion you simulate with idempotent consumers.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core mechanics: a consumer receives a message, which becomes invisible for a visibility timeout; deleting it acknowledges success, while timeout expiry redelivers it. After a configured number of failed receives, the message moves to a dead-letter queue (DLQ) for inspection. FIFO/ordered variants (SQS FIFO, Pub/Sub ordering keys, Service Bus sessions) preserve order within a group at throughput cost. Fan-out topics push copies to many subscribers; event buses route by content rules to targets.</p>
+<pre><code>required workers   = arrival_rate x avg_processing_time / target_utilisation
+queue wait (Little) L = lambda x W   # depth = arrival rate x time in system
+visibility timeout &gt; p99 processing time, else duplicate processing mid-flight
+idempotency: store processed message_id / job_id; on redelivery, return prior result
+retry policy: exponential backoff with jitter; max receives -&gt; DLQ; DLQ depth alarm &gt; 0</code></pre>
+<p>Idempotent consumers carry the correctness weight: every job carries a client-generated idempotency key, side effects (tool calls, emails, charges) check-and-record that key transactionally, and redelivery becomes harmless. Poison messages — malformed payloads that always crash the worker — must land in the DLQ quickly rather than blocking the queue, and DLQ replay needs a runbook, not just an alarm. Payload limits matter for AI: SQS caps messages at 256 KB, so documents and images travel by reference (object-store URI) with the message carrying pointers and metadata. Long agent runs also need heartbeat/visibility extension or a state machine outside the queue, because a 20-minute job cannot hide inside a 5-minute visibility window without renewal.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs       |
+| Service Bus/Event Grid                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. SQS/SNS/EventBridge (AWS), Pub/Sub/Eventarc (Google), Service   |
+| Bus/Event Grid (Azure)                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Delivery is at-least-once; exactly-once is simulated with       |
+| idempotency keys                                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Visibility timeout must exceed p99 processing time or be        |
+| heartbeat-extended                                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. DLQ + alarm + throttled replay is part of the design, not an    |
+| afterthought                                                       |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an async agent pipeline receives 300 jobs/minute at peak; each run averages 90 seconds of worker time. Required concurrency is 300/60 x 90 = 450 workers at 100% utilisation, so provision autoscaling to about 560 at 80% target. Jobs are submitted with idempotency keys; the API writes the job row and enqueues in one flow, returning a job id for polling/webhook completion. Visibility timeout is 180 seconds with heartbeat extension for long runs. A downstream tool outage causes failures: retries back off 30 s, 2 min, 8 min; after 5 receives messages go to the DLQ. In this hypothetical incident 1,200 jobs dead-letter over 40 minutes; once the tool recovers, operators replay the DLQ at a throttled 50/minute to avoid a thundering herd, and idempotency keys ensure the 3% that had actually completed before failing do not double-send customer emails.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Need</th><th>AWS</th><th>Google Cloud</th><th>Azure</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Work queue</td><td>SQS</td><td>Pub/Sub subscription</td><td>Service Bus queue</td><td>Visibility/ack semantics differ in detail</td></tr>
+<tr><td>Fan-out</td><td>SNS</td><td>Pub/Sub topic</td><td>Service Bus topic / Event Grid</td><td>Push vs pull delivery options</td></tr>
+<tr><td>Event routing</td><td>EventBridge</td><td>Eventarc</td><td>Event Grid</td><td>Content-based rules, SaaS sources</td></tr>
+<tr><td>Ordering</td><td>SQS FIFO (message groups)</td><td>Ordering keys</td><td>Sessions</td><td>Throughput cost per group</td></tr>
+<tr><td>Dead-lettering</td><td>DLQ per queue</td><td>Dead-letter topic</td><td>DLQ subqueue</td><td>Replay tooling varies; build your own</td></tr>
+<tr><td>Max payload</td><td>256 KB (SQS)</td><td>10 MB (Pub/Sub)</td><td>256 KB–100 MB by tier</td><td>Pass large artefacts by reference</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0421-managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search.html'>&larr; Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</a><a class='next' href='0423-secrets-kms-and-encryption-across-clouds.html'>Secrets, KMS and encryption across clouds &rarr;</a></nav>
+<li><strong>Exactly-once assumption</strong>: duplicates are normal; a non-idempotent consumer double-charges, double-sends, or double-books.</li>
+<li><strong>Visibility timeout too short</strong>: slow agent runs get redelivered while still executing, doubling cost and side effects.</li>
+<li><strong>No DLQ alarm or replay path</strong>: failed jobs silently accumulate; users discover losses before engineers do.</li>
+<li><strong>Queue as database</strong>: storing the only copy of job state in messages; keep state in a database, messages carry ids.</li>
+<li><strong>Retry storms</strong>: fixed-interval retries synchronise after an outage and re-crush the dependency; jitter and caps are mandatory.</li>
+<li><strong>Ordering assumed globally</strong>: only per-group ordering exists; cross-group sequencing needs explicit design.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design an async agent job pipeline.</strong> API persists job + idempotency key, enqueues id; workers pull, heartbeat, checkpoint state to a database, emit completion events; retries with backoff, DLQ with replay; status via polling or webhook.</p>
+<p><strong>Q2. How do you achieve effectively-once processing?</strong> At-least-once delivery plus idempotent consumers: dedupe table keyed by job id, transactional side-effect recording, and safe-to-repeat tool calls.</p>
+<p><strong>Q3. Queue or pub/sub for job completion events?</strong> Pub/sub fan-out: billing, notifications, and analytics each subscribe independently; a queue would force consumers to compete for the same message.</p>
+<p><strong>Q4. A poison message keeps crashing workers. Response?</strong> Max-receive count routes it to the DLQ; alarm, inspect payload, fix producer validation, replay or discard with an audit note.</p>
+<p><strong>Q5. How do you size worker autoscaling?</strong> Workers = arrival rate x processing time / target utilisation (Little's law), scale on queue depth and oldest-message age, cap concurrency to protect downstream quotas.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SQS/SNS/EventBridge (AWS), Pub/Sub/Eventarc (Google), Service Bus/Event Grid (Azure).</li>
+<li>Delivery is at-least-once; exactly-once is simulated with idempotency keys.</li>
+<li>Visibility timeout must exceed p99 processing time or be heartbeat-extended.</li>
+<li>DLQ + alarm + throttled replay is part of the design, not an afterthought.</li>
+<li>Little's law: depth = arrival rate x time in system; workers = rate x duration / utilisation.</li>
+<li>Large payloads by reference: message carries object-store URI, not the document.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0421-managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search.html'>&larr; Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</a><a class='next' href='0423-secrets-kms-and-encryption-across-clouds.html'>Secrets, KMS and encryption across clouds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

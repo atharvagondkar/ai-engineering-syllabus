@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai">Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Agent Studio (low-code) + ADK (code-first), Agent Runtime (long-running stateful agents), Memory Bank, agent/MCP registry, Model Garden, governance/observability. Exercise: ADK agent deployed to Agent Runtime with Memory Bank and tracing. Source: Gemini Enterprise Agent Platform agents overview, Google Cloud docs (accessed Dec 2026; platform is the evolution of Vertex AI) https://cloud.google.com/gemini-enterprise-agent-platform/agents</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Agent Studio (low-code) + ADK (code-first), Agent Runtime (long-running stateful agents), Memory Bank, agent/MCP registry, Model Garden, governance/observability. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>ADK agent deployed to Agent Runtime with Memory Bank and tracing. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Gemini Enterprise Agent Platform agents overview, Google Cloud docs (accessed Dec 2026</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Platform is the evolution of Vertex AI) https://cloud.google.com/gemini-enterprise-agent-platform/agents</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Google Gemini Enterprise Agent Platform is Google Cloud's agent-building and agent-running platform, the evolution of Vertex AI: it unifies model access (Gemini models and Model Garden third-party/open models), agent development (Agent Studio low-code and the Agent Development Kit, ADK, code-first), Agent Runtime for deploying long-running stateful agents, Memory Bank for persistent agent memory, an agent/MCP registry for discovering tools and agents, and governance/observability (tracing, evaluation, policy). Where Vertex AI was framed around ML models and endpoints, the renamed platform is framed around agents as the deployable unit.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Google's bet is that the agent — not the model endpoint — is what enterprises deploy, govern, and pay for. So the platform packages the full loop: build an agent visually or in code, deploy it to a runtime that keeps sessions alive through long tool chains, give it memory across conversations, register its tools so other agents can find them, and watch its traces and eval scores centrally. If your estate is Google Cloud and your data already sits in BigQuery/GCS, the shortest path from prototype to governed production agent runs through this platform.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>ADK is the code-first framework: define agents, tools (Python functions, OpenAPI, MCP servers), sub-agent delegation, callbacks, and session/state handling, then deploy the same code locally or to Agent Runtime. Agent Studio offers the low-code counterpart for business builders, generating agents that still land on the same runtime and governance. Agent Runtime hosts agents with session persistence, scaling, and long-running execution; Memory Bank extracts and stores long-term memories (facts, preferences) scoped per user, retrieved into context at conversation start. The registry catalogues agents and MCP servers with metadata for discovery and access control. Model Garden provides the model catalogue — Gemini family plus partner and open models — with deployment options from serverless endpoints to dedicated instances. Grounding connects agents to enterprise data via Vertex AI Search and Google data sources with ACL-aware retrieval. Observability integrates tracing (OpenTelemetry-compatible), logging, and evaluation services that score responses and trajectories.</p>
+<pre><code>build:   ADK code  OR  Agent Studio (low-code)  -&gt; same agent definition
+deploy:  Agent Runtime (sessions, scaling, long-running state)
+memory:  Memory Bank (long-term facts per user) + session state (short-term)
+tools:   MCP servers / functions, discovered via registry, ACL'd per agent
+models:  Gemini + Model Garden; grounding via enterprise search
+govern:  traces, evals, policy, IAM (service account per agent)
+cost  =  model tokens + runtime consumption + memory/search operations</code></pre>
+<p>Key design choices: ADK versus Studio (code review and CI favour ADK for production), memory scope and consent, tool registry governance (who may publish an MCP server other agents can call), and evaluation design — trajectory-level scoring, not just final-answer checks.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Google Gemini Enterprise Agent Platform deep-dive (evolution of    |
+| Vertex AI)                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Evolution of Vertex AI; agent is the deployable unit            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Build: ADK (code-first) or Agent Studio (low-code)              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Memory Bank = long-term per-user facts                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Registry catalogues agents and MCP servers                      |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank builds a relationship-manager copilot with ADK. The root agent delegates to sub-agents for portfolio lookup (BigQuery-backed tool), document Q&amp;A (grounded search over product PDFs with ACLs), and meeting-note drafting. Deployed to Agent Runtime, sessions persist across a manager's day; Memory Bank retains client preferences ("prefers Hindi summaries", "quarterly review in March") with explicit consent and a deletion path. Tools are registered in the MCP registry with owners and scopes; the portfolio tool requires the manager's delegated identity so row-level security in BigQuery still applies. Evaluation: a 250-case golden set runs in CI on every ADK change; online evaluation samples 10% of sessions for groundedness. In this hypothetical, prep time per client meeting drops from 45 to 15 minutes, and the two production incidents in the first quarter are both tool-permission misconfigurations caught by trace review — illustrating that governance, not model quality, was the binding constraint.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Gemini Enterprise Agent Platform</th><th>AWS Bedrock + AgentCore</th><th>Microsoft Foundry Agent Service</th></tr></thead><tbody>
+<tr><td>Build</td><td>ADK (code) + Agent Studio (low-code)</td><td>Framework-agnostic on Runtime</td><td>Prompt agents + hosted agents, Copilot Studio</td></tr>
+<tr><td>Runtime</td><td>Agent Runtime, stateful sessions</td><td>Runtime microVM sessions</td><td>Hosted agent runtime</td></tr>
+<tr><td>Memory</td><td>Memory Bank</td><td>AgentCore Memory</td><td>Platform memory/threads</td></tr>
+<tr><td>Tools</td><td>MCP registry, function/OpenAPI tools</td><td>Gateway to MCP</td><td>MCP/A2A tools, connectors</td></tr>
+<tr><td>Data gravity</td><td>BigQuery, GCS, Google Workspace</td><td>S3, AWS data services</td><td>Microsoft 365, Azure data</td></tr>
+<tr><td>Best when</td><td>Google Cloud estate, Gemini models</td><td>AWS estate</td><td>Microsoft estate, Entra identity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0425-amazon-bedrock-agentcore-deep-dive.html'>&larr; Amazon Bedrock + AgentCore deep-dive</a><a class='next' href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) &rarr;</a></nav>
+<li><strong>Studio-to-production gap</strong>: a low-code agent with no version control, evals, or code review promoted straight to customers.</li>
+<li><strong>Memory Bank over-retention</strong>: storing sensitive client facts without consent, retention limits, or deletion tooling.</li>
+<li><strong>Registry without governance</strong>: any team publishing MCP tools that other agents call with broad service-account rights.</li>
+<li><strong>Identity shortcut</strong>: agent service account with project-wide data access instead of delegated user identity plus row-level security.</li>
+<li><strong>Grounding assumed</strong>: search connected but ACLs not synced, so answers cite documents the user cannot open.</li>
+<li><strong>Rename confusion</strong>: Vertex AI APIs, quotas, and docs migrating under new names; pin SDK versions and read migration notes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What changed from Vertex AI to Gemini Enterprise Agent Platform?</strong> The deployable unit shifted from model endpoints to agents: ADK/Studio for building, Agent Runtime for stateful execution, Memory Bank, MCP/agent registry, and agent-level governance and evaluation.</p>
+<p><strong>Q2. ADK or Agent Studio for a production agent?</strong> ADK when you need code review, CI eval gates, and complex delegation; Studio for rapid business-built agents under central governance. Both deploy to the same runtime.</p>
+<p><strong>Q3. How does Memory Bank differ from session state?</strong> Session state is short-term conversation context; Memory Bank persists extracted long-term facts per user across sessions, with consent and deletion controls.</p>
+<p><strong>Q4. How do you secure tool access?</strong> Per-agent service accounts, delegated user identity where data ACLs matter, registry approval for published MCP servers, and trace-level audit of every tool call.</p>
+<p><strong>Q5. How do you evaluate agents on this platform?</strong> Golden datasets in CI, trajectory and groundedness scoring, online sampled evaluation, and promotion thresholds — measured per agent version.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Evolution of Vertex AI; agent is the deployable unit.</li>
+<li>Build: ADK (code-first) or Agent Studio (low-code). Run: Agent Runtime, stateful and long-running.</li>
+<li>Memory Bank = long-term per-user facts; session state = short-term context.</li>
+<li>Registry catalogues agents and MCP servers; govern who publishes and who calls.</li>
+<li>Models via Gemini + Model Garden; grounding via enterprise search with ACLs.</li>
+<li>Per-agent identity, delegated user rights for data, traces + evals as launch gates.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): Gemini Enterprise Agent Platform is the evolution/rename of Vertex AI; current component names include Agent Runtime, Sessions and Agent Platform Memory Bank. Older Vertex AI / Agent Engine names in existing code and docs map onto these.</p>
+<ul>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0425-amazon-bedrock-agentcore-deep-dive.html'>&larr; Amazon Bedrock + AgentCore deep-dive</a><a class='next' href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
