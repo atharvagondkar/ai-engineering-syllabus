@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,80 @@
 </aside>
 <main><article><h1 id="why-evals-are-a-core-ai-engineering-skill">Why evals are a core AI engineering skill</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Why evals are a core AI engineering skill is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Why evals are a core AI engineering skill: quality definition, regression safety and launch decisions all depend on them</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Why evals are a core AI engineering skill</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Quality definition</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Regression safety and launch decisions all depend on them</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Why evals are a core AI engineering skill into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Why evals are a core AI engineering skill under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Why evals are a core AI engineering skill is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Evals are the systematic measurement of an AI system's quality against defined criteria, using curated test cases, scoring methods, and thresholds that gate decisions. They are core because LLM behaviour is probabilistic and specification is incomplete: there is no compiler for "helpful, accurate, safe," so measurement replaces proof. Quality definition, regression safety, and launch decisions all depend on evals — without them, every prompt or model change is an unmeasured gamble.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traditional software has a contract: same input, same output, tests assert equality. AI systems break both halves — outputs vary, and "correct" is often a judgement. Evals are how a team converts taste ("this feels better") into an instrument ("faithfulness rose 4 points, refusal rate unchanged, p95 latency +200 ms"). The team with evals iterates ten times while the team without argues about screenshots. That iteration speed, compounded, is the competitive advantage.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>An eval system has four parts. Cases: inputs representing real usage, edge conditions, and known failures, each with expected behaviour or scoring criteria. Scorers: exact checks, programmatic validators, rubric-based LLM judges, or human raters. Aggregation: metrics sliced by category, because a single average hides the segment that is on fire. Decision rules: thresholds that block a release, trigger rollback, or promote a model.</p>
+<pre><code>quality(system) = aggregate over cases of score(output, criteria), sliced by segment
+ship if: primary metric &gt;= threshold AND no guardrail metric regresses beyond tolerance</code></pre>
+<p>Evals serve distinct jobs at distinct times. Development evals guide iteration — fast, small, run constantly. Regression suites protect fixed failures from returning. Launch evals certify readiness against pre-agreed bars. Online evaluation (A/B tests, acceptance rates, escalation) measures real users, feeding new cases back offline. Confusing these jobs — using a 30-case dev set as a launch gate, or waiting for A/B results to debug — is a common category error.</p>
+<p>The economics are decisive. A model swap, prompt rewrite, or retrieval change can improve one segment and silently break another. Manual spot-checking samples a handful of outputs, biased toward whatever the checker tries. An eval suite of a few hundred cases runs in minutes and catches regressions before users do. Eval-building also forces the hardest product conversation early: what counts as good, for whom, and which failures are unacceptable at any average score.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------------+
+| Change prompt/model          |
++------------------------------+
+                |
+                v
++------------------------------+
+| Run eval suite               |
++------------------------------+
+                |
+                v
++------------------------------+
+| Compare vs thresholds        |
++------------------------------+
+                |
+                v
++------------------------------+
+| Ship or fix                  |
++------------------------------+
+                |
+                v
++------------------------------+
+| Production feedback to evals |
++------------------------------+
+                |
+              &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team upgrades its support assistant to a newer model. Spot checks look great — answers are warmer and longer. The eval suite tells another story: resolution accuracy flat, but citation faithfulness drops from 94% to 88% and unnecessary-escalation rate rises, concentrated in billing questions. Because thresholds were set in advance, the launch is paused; investigation finds the new model paraphrases policy numbers instead of quoting them. A prompt constraint plus a numeric-claim checker restores faithfulness to 95% in this hypothetical, and the launch proceeds a week later with evidence rather than vibes. Without evals, the faithfulness regression would have surfaced as customer complaints about wrong refund amounts.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Speed</th><th>Reliability</th><th>Role</th></tr></thead><tbody>
+<tr><td>Spot-checking outputs</td><td>Instant</td><td>Anecdotal, biased</td><td>Sanity glance only</td></tr>
+<tr><td>Dev eval set (50–200 cases)</td><td>Minutes</td><td>Directional</td><td>Daily iteration</td></tr>
+<tr><td>Regression + launch suite</td><td>Tens of minutes</td><td>Decision-grade</td><td>Release gating</td></tr>
+<tr><td>Human evaluation</td><td>Days</td><td>Gold standard</td><td>Calibration, high-stakes calls</td></tr>
+<tr><td>Online A/B + metrics</td><td>Days–weeks</td><td>Real distribution</td><td>Business outcome proof</td></tr>
+<tr><td>Public benchmarks</td><td>Instant</td><td>Weak proxy for your task</td><td>Model shortlisting only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Why evals are a core AI engineering skill in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Benchmark substitution: quoting MMLU-style scores as evidence your product works. Public benchmarks measure general capability, not your distribution, prompts, or tools.</li>
+<li>Average-only reporting: a rising mean hiding a collapsing segment — a language, a customer tier, a query type. Slice everything that matters.</li>
+<li>Evals written after the system: cases chosen to pass, criteria fitted to current output. Write cases from user needs and failure analysis, not from what the model already does.</li>
+<li>Judge without calibration: an LLM judge whose scores were never checked against human labels is an opinion generator with decimals.</li>
+<li>Suite rot: cases go stale as product, policy, and users change; scores rise while quality falls. Refresh discipline is part of the skill.</li>
+<li>No decision rule: dashboards nobody acts on. An eval that cannot block a launch is decoration.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why are evals more central in AI than in traditional software?</strong> Outputs are probabilistic and correctness is judgement-based, so measurement substitutes for deterministic tests; every change needs evidence across segments, not a passing unit test.</p>
+<p><strong>Q2. How do you start evals for a new feature with no data?</strong> Write 30–50 cases from the spec and imagined user requests, including edge and refusal cases; score with a rubric; then replace imagined cases with production samples as traffic arrives.</p>
+<p><strong>Q3. A new model scores higher overall but worse on billing. Ship?</strong> Not without a decision: check guardrail thresholds set in advance, investigate the segment, consider routing billing to the old model, and quantify user impact rather than hiding behind the average.</p>
+<p><strong>Q4. How do evals relate to launch decisions?</strong> Pre-agreed thresholds on primary and guardrail metrics, plus rollback triggers; evals convert launch from opinion contest to evidence check.</p>
+<p><strong>Q5. What makes an eval suite trustworthy?</strong> Representative cases, calibrated scorers, sliced reporting, versioning, refresh from production failures, and a track record of catching real regressions.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Evals = cases + scorers + sliced aggregation + decision thresholds.</li>
+<li>Jobs: dev iteration, regression protection, launch gating, online proof — do not confuse them.</li>
+<li>Slice by segment; averages hide fires.</li>
+<li>Public benchmarks shortlist models; your suite certifies your product.</li>
+<li>Calibrate judges against human labels.</li>
+<li>Refresh cases from production; stale suites certify a vanished product.</li>
+<li>If an eval cannot block a launch, it is not yet an eval system.</li>
 </ul></article><nav class='pager'><a href='0083-agent-evaluation-trajectory-evaluation-task-completion-tool-call-correctness-cos.html'>&larr; Agent evaluation (trajectory evaluation, task completion, tool-call correctness, cost/time per task)</a><a class='next' href='0085-defining-quality-and-failure-taxonomies.html'>Defining quality and failure taxonomies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

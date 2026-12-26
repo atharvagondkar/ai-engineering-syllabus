@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,57 +481,78 @@
 </aside>
 <main><article><h1 id="when-rag-is-wrong-1-small-static-knowledge-context-stuffing">When RAG is wrong (1): small static knowledge → context stuffing</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>When RAG is wrong (1): small static knowledge → context stuffing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Choosing instead of RAG: small, static knowledge is often better placed directly in context (context stuffing / long-context) than retrieved</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Choosing instead of RAG</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Small, static knowledge is often better placed directly in context (context stuffing / long-context) than retrieved</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break When RAG is wrong (1): small static knowledge → context stuffing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply When RAG is wrong (1): small static knowledge → context stuffing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether When RAG is wrong (1): small static knowledge → context stuffing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Context stuffing places an entire small, static knowledge base directly into the model's context on every request, instead of retrieving chunks from an index. When the corpus is small enough to fit comfortably, changes rarely, and fits the latency and cost budget — especially with prompt caching — retrieval infrastructure is unnecessary complexity and a source of recall failures.</p>
+<h2 id="intuition">Intuition</h2>
+<p>If the whole handbook is twenty pages, hand the analyst the handbook. Building a search engine over twenty pages adds ways to miss the right page. Retrieval earns its keep when the library outgrows the desk; below that threshold, direct inclusion is simpler and more reliable.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Decision variables: corpus size in tokens, update frequency, query volume, per-request cost, latency, and permission complexity. With prompt caching, a stable stuffed prefix is billed at a steep discount after first use and adds modest latency; without caching, stuffing 50k tokens into every request at high volume is expensive. Accuracy also matters: models use well-structured full documents effectively up to a point, then distraction and lost-in-the-middle effects grow, so "fits in window" is not the same as "used reliably".</p>
+<pre><code>stuff if: corpus_tokens &lt;= ~30-50% of window AND updates are infrequent
+          AND cached cost/request acceptable AND single permission scope
+retrieve if: corpus large, fast-changing, per-user permissions, or high query volume
+hybrid: stuff the stable core (policy summary), retrieve the long tail</code></pre>
+<p>Structure stuffed content for model use: clear headings, table of contents, version and date stamps, and the question restated after the corpus. Version the stuffed bundle like a prompt, with regression tests on change.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------+
+| Small static corpus         |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Fits context budget?        |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Stuff full text + cache     |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Answer; else retrieve (RAG) |
++-----------------------------+
+               |
+             `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a startup's support bot answers from a 38-page help centre, about 26,000 tokens, updated monthly. A RAG build would take weeks and still miss chunks. Instead the full help centre is stuffed with caching; per-request cached input cost is small, answers cite section headings, and accuracy on 300 test questions is 91% versus 84% for a quick prototype retriever. When the help centre grows past 120 pages and per-plan permissions appear, the team migrates to retrieval — the threshold was crossed on size and permissions, not fashion.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Context stuffing</th><th>RAG retrieval</th></tr></thead><tbody>
+<tr><td>Recall</td><td>Perfect presence</td><td>Recall@k &lt; 1, misses happen</td></tr>
+<tr><td>Cost/request</td><td>High uncached, low cached</td><td>Low, proportional to top-k</td></tr>
+<tr><td>Latency</td><td>Prefill on large prefix</td><td>Search + small context</td></tr>
+<tr><td>Freshness</td><td>Redeploy bundle</td><td>Incremental index updates</td></tr>
+<tr><td>Permissions</td><td>Single scope only</td><td>Per-user ACL filtering</td></tr>
+<tr><td>Complexity</td><td>Minimal infra</td><td>Ingestion, index, rerank ops</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain When RAG is wrong (1): small static knowledge → context stuffing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Stuffing past the point of reliable use; presence does not guarantee attention.</li>
+<li>Ignoring uncached cost at high query volume.</li>
+<li>Corpus quietly growing until stuffing breaks latency and budget.</li>
+<li>Per-user permission differences forced into one stuffed bundle — leakage risk.</li>
+<li>Stale bundle deployed while source documents changed.</li>
+<li>No citations structure, so answers cannot be verified to sections.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Measure before choosing: tokenise the corpus, estimate cached and uncached cost at forecast volume, and test answer accuracy stuffed versus a baseline retriever on labelled questions. If stuffing wins, engineer it properly: a versioned bundle built by pipeline from source documents, with headings and dates, deployed with the prompt and regression-tested on each content change. Monitor corpus growth and set a migration trigger in advance — token threshold, permission requirement, or update frequency — so the move to retrieval is planned rather than forced by an incident. Consider the hybrid middle ground used by many mature systems: stuff stable core knowledge (policies, product facts) for reliability, retrieve from the large changing tail. Revisit the decision when model windows, cache pricing, or corpus size shift materially; the right answer is a function of current numbers, not architecture identity.</p>
+<p>Also weigh operational simplicity honestly: no embedding pipeline, no index freshness, no reranker to tune means a small team ships sooner and debugs by reading one bundle. That simplicity has real value until scale or permissions revoke it.</p>
+<p>Testing stuffed bundles needs the same rigour as retrieval evaluation: questions covering every section, edge cases near document boundaries, and adversarial questions whose answers are absent, verifying the model abstains rather than improvising from general knowledge. Because the entire corpus is present, failures are almost pure generation or attention failures, which makes debugging unusually clean. Track accuracy as the bundle grows; a declining trend is the earliest migration signal, appearing before cost or latency force the issue.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: When is RAG overkill?</strong> Small static corpus, single permission scope, cacheable prefix, accuracy verified stuffed.</p>
+<p><strong>Q2: Stuffing risks at scale?</strong> Cost, latency, distraction/lost-in-the-middle, permission leakage, stale bundles.</p>
+<p><strong>Q3: How does caching change the maths?</strong> Stable prefixes bill at large discounts, making stuffing viable far beyond naive token pricing.</p>
+<p><strong>Q4: Migration trigger to retrieval?</strong> Corpus growth, per-user permissions, update frequency, or accuracy decay — defined in advance.</p>
+<p><strong>Q5: Hybrid pattern?</strong> Stuff the stable core, retrieve the long tail.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Stuff small, static, single-scope corpora; retrieve large/changing/permissioned ones.</li>
+<li>Cached prefix economics decide viability at volume.</li>
+<li>Presence ≠ attention: test accuracy, watch distraction.</li>
+<li>Version the bundle; regression-test content changes.</li>
+<li>Predefine the migration trigger to RAG.</li>
 </ul></article><nav class='pager'><a href='0060-rag-failure-taxonomy-retrieval-failure-vs-generation-failure-vs-stale-unauthoris.html'>&larr; RAG failure taxonomy (retrieval failure vs generation failure vs stale/unauthorised content) and debugging method</a><a class='next' href='0062-when-rag-is-wrong-2-behaviour-change-fine-tuning.html'>When RAG is wrong (2): behaviour change → fine-tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

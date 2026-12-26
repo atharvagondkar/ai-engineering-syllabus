@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,81 @@
 </aside>
 <main><article><h1 id="computer-browser-use-agents">Computer/browser use agents</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Computer/browser use agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Computer/browser use agents — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Computer/browser use agents in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Computer/browser use agents into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Computer/browser use agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Computer/browser use agents is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A computer-use or browser-use agent is a model-driven loop that perceives a graphical interface — screenshot, accessibility tree, or DOM — chooses a primitive action such as click, type, scroll, or keypress, executes it in a real or sandboxed environment, and repeats until a goal state is reached or a stop condition fires. It differs from API tool use: the interface was designed for humans, so state is partially observable, coordinates drift, and there is no typed schema guaranteeing what a button does. The agent is therefore a perception–action controller over an unstable surface, not a function caller.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of a new employee given a laptop and a task like "reconcile these invoices in the finance portal." They look, click, read the result, recover from a modal they did not expect, and know when to ask. Computer use automates that loop. Its value appears exactly where no API exists: legacy portals, third-party SaaS without integrations, and long-tail workflows too rare to build connectors for. Its weakness is the same place: every pixel is an opportunity to misread, misclick, or be deceived by page content.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The loop is observe → ground → act → verify. Observation may be a screenshot (vision model reads layout), an accessibility/DOM tree (text, cheaper, but misses canvas and visual state), or both. Grounding maps intent ("the blue Submit button") to coordinates or an element id. Action execution goes through Playwright, a virtual machine, or OS-level input. Verification checks a postcondition — URL changed, toast appeared, record count increased — rather than trusting the model's claim of success.</p>
+<pre><code>state_t = observe(env)            # screenshot and/or DOM/a11y tree
+action_t = policy(goal, history, state_t)
+env.step(action_t)                # click(x,y) | type(text) | scroll | key
+success = check_postcondition(env)  # independent of model narration
+stop if success or steps &gt; N or cost &gt; budget or risky action needs approval</code></pre>
+<p>Reliability compounds multiplicatively. If each step succeeds with probability p and a task needs n steps, end-to-end success is roughly p^n assuming independence. At p = 0.95 and n = 20, that is 0.36. This single equation explains most design choices: shorten trajectories, replace GUI steps with APIs where available, add verification and retry at checkpoints, and split long tasks into subgoals with confirmed state between them. Latency and cost also scale with steps: each step is typically a vision-model call over a screenshot, so a 30-step task may take minutes and cost orders of magnitude more than one API call.</p>
+<p>Safety needs an explicit action policy. Read-only navigation, form filling, and irreversible actions (send, pay, delete, submit) belong in different risk tiers. Prompt injection is native here: a web page can contain text instructing the agent to exfiltrate data or click elsewhere, and the model reads page text and user instructions in the same channel. Mitigations include domain allowlists, credential isolation (the agent never sees passwords; a vault injects them), sandboxed browsers with no access to internal networks, and human approval before state-changing actions.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------------+
+| Goal                              |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Screenshot / DOM observe          |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Click / type action               |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Verify postcondition              |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Done, stop, or approve risky step |
++-----------------------------------+
+                  |
+                &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an operations team must update supplier bank details in 40 vendor portals that lack APIs. A human takes 12 minutes per portal. A browser agent averages 25 steps; measured per-step success is 0.97, giving 0.97^25 ≈ 0.47 full success without recovery. Adding a verification screenshot after each form section and one retry per section raises effective success to about 0.85 in this hypothetical pilot, with the remaining 15% escalated to a human with the trajectory attached. At a hypothetical $0.04 per step, cost per portal is about $1.00 plus retries — far below 12 minutes of loaded labour, but only because bank-detail changes still require a human to approve the final submit screen. Removing that approval to chase the last 15% would convert a productivity tool into a fraud surface.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>API / MCP tool</td><td>Typed, fast, testable, cheap</td><td>Needs integration per system</td><td>API exists and is stable</td></tr>
+<tr><td>DOM/a11y-tree agent</td><td>Cheap text state, precise element targeting</td><td>Breaks on canvas, shadow DOM, visual-only cues</td><td>Standard web apps, cost-sensitive</td></tr>
+<tr><td>Screenshot/vision agent</td><td>Works on any GUI, reads layout like a human</td><td>Slow, costly, coordinate errors</td><td>Legacy desktop apps, no DOM access</td></tr>
+<tr><td>Recorded RPA script</td><td>Deterministic, auditable</td><td>Brittle to any UI change</td><td>Fixed high-volume process with frozen UI</td></tr>
+<tr><td>Hybrid: API first, GUI fallback</td><td>Reliability where possible, coverage elsewhere</td><td>Two systems to maintain</td><td>Most production deployments</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Computer/browser use agents in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Grounding errors: clicking a near-identical button, a cookie banner's "Accept all," or an element that moved after a late render. Waiting for network idle and re-observing before acting reduces this.</li>
+<li>State illusion: the model narrates "form submitted" because it clicked, while validation errors sit below the fold. Verify postconditions in the environment, never in the transcript.</li>
+<li>Injection via page content: ads, emails, or documents telling the agent to ignore instructions. Treat all page text as data, not commands.</li>
+<li>Credential and session leakage: agents logged in as a broad admin account can reach far beyond the task. Scope accounts to the minimum role and short-lived sessions.</li>
+<li>Infinite recovery loops: retrying a failing login until lockout, or oscillating between two pages. Cap steps, detect repeated states by hashing screenshots/URLs, and escalate.</li>
+<li>Benchmark overfitting: strong scores on WebArena/OSWorld-style tasks do not transfer automatically to a cluttered enterprise portal with SSO, MFA, and timeouts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why do computer-use agents fail long tasks even when demos look good?</strong> Per-step errors compound as p^n; demos use short, clean trajectories. Production tasks add modals, slow loads, and ambiguous state. The fix is architectural — checkpoints, verification, API shortcuts, human gates — not just a better model.</p>
+<p><strong>Q2. Screenshot or DOM — which observation do you choose?</strong> DOM/a11y is cheaper and precisely targetable but blind to canvas and visual semantics; screenshots generalise but cost more and ground worse. Production systems often send both: DOM for candidate elements, screenshot for layout verification.</p>
+<p><strong>Q3. How do you defend against prompt injection from a web page?</strong> Separate instruction hierarchy (page text is untrusted data), allowlist domains, sandbox the browser, keep credentials out of model context, and require approval for irreversible actions. No prompt wording alone solves it.</p>
+<p><strong>Q4. When is computer use the wrong tool?</strong> When a stable API exists, when volume is high and the UI is frozen (scripted automation wins), or when actions are irreversible and high-value without a human checkpoint.</p>
+<p><strong>Q5. How do you evaluate one?</strong> Task completion rate on a representative suite, steps and cost per completed task, escalation rate, and harmful-action rate — measured in a sandboxed replica, not by inspecting transcripts.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Loop: observe → ground → act → verify postcondition; stop on success, step cap, budget, or approval gate.</li>
+<li>Reliability: success ≈ p^n; p=0.95, n=20 → 0.36. Shorten trajectories relentlessly.</li>
+<li>Observation: DOM/a11y = cheap + precise; screenshot = general + costly; hybrid is common.</li>
+<li>Risk tiers: navigate &lt; fill &lt; submit/send/pay/delete; gate the last tier with humans.</li>
+<li>Security: page text is data; allowlist domains; vault-injected credentials; least-privilege accounts; sandboxed browser.</li>
+<li>Metrics: completion rate, cost/task, steps/task, escalation rate, harmful-action rate.</li>
 </ul></article><nav class='pager'><a href='0076-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>&larr; Agent harness engineering (runtime, state, tool execution, checks, recovery)</a><a class='next' href='0078-coding-agents-and-what-they-change-for-product-engineering-teams-spec-quality-re.html'>Coding agents and what they change for product &amp; engineering teams (spec quality, review, prototyping velocity) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

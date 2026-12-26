@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,80 @@
 </aside>
 <main><article><h1 id="mcp-model-context-protocol">MCP (Model Context Protocol)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP (Model Context Protocol) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>MCP (Model Context Protocol): servers, clients, tools/resources/prompts, auth, security model, when MCP beats bespoke integrations</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>MCP (Model Context Protocol)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tools/resources/prompts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Security model, when MCP beats bespoke integrations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP (Model Context Protocol) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP (Model Context Protocol) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP (Model Context Protocol) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The Model Context Protocol (MCP) is an open protocol, introduced by Anthropic in November 2024 (Anthropic, "Introducing the Model Context Protocol", https://www.anthropic.com/news/model-context-protocol), standardising how LLM applications connect to external tools, data sources, and prompts. MCP servers expose tools, resources, and prompt templates through a common interface; MCP clients in host applications discover and invoke them, replacing bespoke integrations per application–tool pair.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before USB, every device needed its own cable. MCP aims to be the USB port for AI context: build a server for your database or ticketing system once, and any MCP-compatible assistant can use it. The value is ecosystem leverage — shared servers, shared clients — rather than any single integration being impossible before.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Architecture: host application contains MCP clients, each maintaining a session with an MCP server over transports such as stdio (local processes) or streamable HTTP (remote). Servers expose three primitives: tools (model-invoked actions with schemas), resources (application-controlled data identified by URIs), and prompts (user-invoked templates). Capability negotiation at connection time declares what each side supports; the protocol uses JSON-RPC messages, with client features such as sampling/elicitation in some revisions letting servers request model completions or user input through the client — feature support is revision-dependent, so verify the current specification (Model Context Protocol specification, https://modelcontextprotocol.io/specification/2025-11-25) rather than assuming a version.</p>
+<pre><code>host (IDE/assistant) -&gt; MCP client -&gt; [stdio | HTTP] -&gt; MCP server -&gt; system/API
+primitives: tools (model-controlled), resources (app-controlled), prompts (user-controlled)
+security: server trust, tool description integrity, auth for remote servers, user consent</code></pre>
+<p>The security model deserves emphasis: connecting a server grants its tools influence over model behaviour, and tool descriptions themselves are model-visible text, so malicious or compromised servers can attempt prompt injection through descriptions and returned content. Hosts should surface tool lists, require consent for sensitive actions, and sandbox local servers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------------------+
+| Host app                            |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| MCP client                          |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| stdio / streamable HTTP             |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| MCP server: tools/resources/prompts |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| System / API                        |
++-------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an engineering org builds MCP servers for its issue tracker, documentation, and internal metrics. Developers use them from their IDE assistant; support uses the same servers from a chat client; a new agent framework adopts them without new integration code. Previously each surface needed bespoke tool definitions drifting out of sync. The win is consistency and reuse; the cost is governing server quality, versioning, and permissions centrally, because a buggy or over-privileged server now affects every client at once.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>MCP servers</td><td>Reuse across hosts, ecosystem</td><td>Protocol maturity, security surface</td></tr>
+<tr><td>Bespoke function calling</td><td>Full control, minimal layers</td><td>Rebuilt per application</td></tr>
+<tr><td>REST APIs + adapters</td><td>Existing infrastructure</td><td>Adapter per host/model</td></tr>
+<tr><td>Plugins/app stores</td><td>Distribution, discovery</td><td>Platform dependence</td></tr>
+<tr><td>Direct SDK integration</td><td>Deep optimisation</td><td>Lock-in, maintenance</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP (Model Context Protocol) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Installing untrusted community servers with broad local permissions.</li>
+<li>Tool-description injection from malicious or compromised servers.</li>
+<li>Over-privileged server credentials shared across all users.</li>
+<li>No versioning discipline; server changes break every client simultaneously.</li>
+<li>Treating resources as safe because they are "just data" — they enter context.</li>
+<li>Remote servers without proper authentication and transport security.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Adopt MCP where reuse across hosts is real; for a single application with stable tools, direct function calling may be simpler. Govern servers like production services: owner, versioning, changelog, authentication, least-privilege credentials, and audit logging of tool invocations. Vet third-party servers as supply-chain dependencies — source review, pinned versions, sandboxed execution, restricted filesystem and network access. Design tool descriptions carefully and test selection behaviour in each host, since hosts differ in how they present tools and handle consent. Apply the same write-action controls as any tool system: confirmation, idempotency, thresholds. Monitor server health and latency, because a slow server degrades every connected assistant.</p>
+<p>Plan identity propagation for remote servers so actions execute as the end user, not a shared service account, and ensure logs can attribute actions across host, server, and user. These governance pieces determine whether MCP adoption scales safely or creates an unowned integration sprawl with a standardised protocol.</p>
+<p>Ecosystem dynamics matter for adoption decisions: host support, server availability for your stack, and protocol revision pace determine whether MCP reduces or adds integration burden. Pin protocol and server versions, test upgrades in staging across every host you support, and maintain fallback direct integrations for critical tools until the ecosystem stabilises. Contributing internal servers to a shared catalogue, with documentation and ownership, multiplies the reuse benefit that justified adoption in the first place.</p>
+<p>For internal platforms, a curated server catalogue with security review status, owners, and usage telemetry prevents shadow adoption of unvetted servers across teams.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What problem does MCP solve?</strong> M×N integration explosion between AI applications and tools/data, via a standard client–server protocol.</p>
+<p><strong>Q2: Tools versus resources versus prompts?</strong> Model-controlled actions, application-controlled data, user-controlled templates.</p>
+<p><strong>Q3: MCP security risks?</strong> Untrusted servers, description/content injection, over-privileged credentials, consent gaps.</p>
+<p><strong>Q4: MCP or direct function calling?</strong> MCP for cross-host reuse and ecosystem; direct for single-app simplicity and control.</p>
+<p><strong>Q5: Transports?</strong> Stdio for local servers, streamable HTTP for remote, with auth on the latter.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Open protocol: hosts/clients connect to servers exposing tools/resources/prompts.</li>
+<li>JSON-RPC; stdio local, HTTP remote; capability negotiation.</li>
+<li>Reuse is the value; governance is the cost.</li>
+<li>Vet servers as supply chain; least privilege; consent for writes.</li>
+<li>Tool descriptions are injection surface — treat accordingly.</li>
 </ul></article><nav class='pager'><a href='0069-function-calling-in-depth.html'>&larr; Function calling in depth</a><a class='next' href='0071-a2a-and-agent-to-agent-protocols-awareness.html'>A2A and agent-to-agent protocols awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

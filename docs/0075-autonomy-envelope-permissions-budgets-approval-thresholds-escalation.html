@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,83 @@
 </aside>
 <main><article><h1 id="autonomy-envelope-permissions-budgets-approval-thresholds-escalation">Autonomy envelope (permissions, budgets, approval thresholds, escalation)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Autonomy envelope (permissions, budgets, approval thresholds, escalation) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Autonomy envelope (permissions, budgets, approval thresholds, escalation) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Autonomy envelope (permissions, budgets, approval thresholds, escalation) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Autonomy envelope (permissions, budgets, approval thresholds, escalation) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Autonomy envelope (permissions, budgets, approval thresholds, escalation) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Autonomy envelope (permissions, budgets, approval thresholds, escalation) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An autonomy envelope is the explicit boundary within which an agent may act without human approval: permitted tools and data, spending and rate budgets, action risk classes, approval thresholds, and escalation triggers. Outside the envelope, the agent must pause, ask, or hand off. It converts vague trust in an agent into enforceable, auditable limits.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A new employee gets a spending limit, a list of systems they may touch, and instructions to escalate anything unusual. The envelope expands with demonstrated reliability. Agents deserve the same management: freedom inside clear fences, rather than either total lock-down or unbounded discretion.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Envelope dimensions: scope (tools, data domains, customers), budget (tokens, tool calls, money, time per task and per period), risk thresholds (auto-approve below amount X, dual approval above Y), rate limits, and escalation conditions (low confidence, novel situation, repeated failure, policy conflict). Enforcement lives in the harness and tool layer, not in prompt instructions the model can forget or be talked out of.</p>
+<pre><code>envelope = {tools_allowlist, data_scope, budgets{steps,tokens,money,time},
+            approval_thresholds, rate_limits, escalation_triggers}
+enforce in code: pre-action checks, budget counters, kill switch, audit log
+expand/contract based on measured reliability per action class</code></pre>
+<p>Envelopes can vary by context: tighter for external-facing actions, looser in sandboxed research, per-customer or per-environment policies. Violations and near-boundary events are logged and reviewed; frequent boundary hits signal either miscalibrated limits or changing task mix.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------------+
+| Task                             |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Autonomy envelope: tools+budgets |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Pre-action policy checks         |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Act within limits                |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Escalate at threshold            |
++----------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a procurement agent may research suppliers freely, draft purchase orders, and auto-approve orders under $500 from approved vendors, with a $5,000 daily cap. Orders above threshold route to a manager with evidence attached; new vendors always require human onboarding. In its first quarter it processes 1,900 orders, escalates 140, and produces zero unauthorised spend. Reliability data then justifies raising auto-approval to $1,000 for two proven categories. The envelope made autonomy safe to grant and easy to expand on evidence.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Protects against</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Tool allowlist</td><td>Out-of-scope actions</td><td>Flexibility limits</td></tr>
+<tr><td>Budget caps</td><td>Runaway cost/loops</td><td>Tasks cut off mid-way</td></tr>
+<tr><td>Approval thresholds</td><td>Financial/irreversible harm</td><td>Latency, reviewer load</td></tr>
+<tr><td>Rate limits</td><td>Downstream overload, abuse</td><td>Throughput ceiling</td></tr>
+<tr><td>Escalation triggers</td><td>Novel/low-confidence cases</td><td>Handoff complexity</td></tr>
+<tr><td>Kill switch</td><td>Incidents in progress</td><td>Operational readiness needed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Autonomy envelope (permissions, budgets, approval thresholds, escalation) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Envelope stated in prompt only, unenforced in code.</li>
+<li>Budgets per task but not per period, allowing aggregate runaway.</li>
+<li>Thresholds set once and never revisited as reliability changes.</li>
+<li>Escalation path that nobody staffs, so agents stall or users bypass.</li>
+<li>Envelope identical for sandbox and production, or for all customers.</li>
+<li>No audit log of boundary events, so calibration is guesswork.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Define envelopes per agent and action class with product, engineering, and risk owners together; write them as configuration enforced by the harness, versioned and reviewed like policy. Start narrow, instrument boundary events and outcomes, and expand on measured reliability with explicit criteria. Implement kill switches and pause controls tested in drills, plus per-period aggregate budgets and anomaly alerts on spend or action rates. Design escalation as a product surface: what the human receives, response SLA, and how the agent resumes. Communicate the envelope to users so expectations match behaviour — an agent that explains its limits and escalates cleanly earns more trust than one that silently refuses or overreaches.</p>
+<p>Review envelopes after incidents and model upgrades, since capability changes alter risk in both directions. Keep envelope configuration separate from prompts so policy changes do not require prompt surgery and can be audited independently.</p>
+<p>Envelope design also shapes user trust and adoption: customers and internal users accept autonomy faster when limits are visible, escalation is graceful, and audit reports show the agent stayed inside its fences. Publish envelope summaries in product documentation and admin consoles, with controls for customers to tighten limits for their organisation. This turns a safety mechanism into a selling point, particularly in regulated industries where unbounded agents are simply not purchasable. Governance, presented well, accelerates deployment rather than slowing it.</p>
+<p>Simulate envelope changes against historical task logs before applying them, estimating how many past tasks would have escalated or been blocked under new limits.</p>
+<p>Document who may change envelope limits and require dual approval for widening financial thresholds, mirroring the controls the envelope itself enforces on the agent.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What is an autonomy envelope?</strong> Enforceable limits on scope, budget, risk thresholds, and escalation within which an agent acts unaided.</p>
+<p><strong>Q2: Where is it enforced?</strong> In harness/tool layer code, never prompt instructions alone.</p>
+<p><strong>Q3: How does the envelope evolve?</strong> Expand on measured reliability per action class; contract after incidents; review on model changes.</p>
+<p><strong>Q4: Budget dimensions?</strong> Steps, tokens, money, time — per task and per period, with anomaly alerts.</p>
+<p><strong>Q5: Escalation design?</strong> Staffed path, context-rich handoff, SLA, clean resumption.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Envelope: scope, budgets, thresholds, rate limits, escalation.</li>
+<li>Enforce in code; audit boundary events.</li>
+<li>Start narrow; expand on reliability evidence.</li>
+<li>Kill switch tested; aggregate caps included.</li>
+<li>Policy as versioned configuration, separate from prompts.</li>
 </ul></article><nav class='pager'><a href='0074-human-in-the-loop-and-approval-gates.html'>&larr; Human-in-the-loop and approval gates</a><a class='next' href='0076-agent-harness-engineering-runtime-state-tool-execution-checks-recovery.html'>Agent harness engineering (runtime, state, tool execution, checks, recovery) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

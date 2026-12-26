@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,65 @@
 </aside>
 <main><article><h1 id="workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-least-autonomy-that-works">Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A workflow is a deterministic, code-defined sequence of steps where the model may perform individual steps but control flow is fixed by engineers. An agent is a model-directed loop where the model decides next actions, tool calls, and when to stop, within a harness. Choosing the least autonomy that works means defaulting to workflows and adding model-directed control only where task variability genuinely requires it.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A workflow is a recipe; an agent is a chef told to produce dinner from whatever is in the kitchen. Recipes are predictable, testable, and cheap to run at scale. Chefs handle surprise ingredients. Most business processes are recipes with a few judgement steps, and hiring a chef to follow a recipe adds cost and variance without benefit.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Autonomy spectrum: single LLM call → chained calls with fixed routing → workflow with model-chosen branches → agent loop with tools → multi-agent systems. Each step up adds capability for open-ended tasks and multiplies failure modes: compounding errors across steps, loops, runaway cost, and harder evaluation because trajectories vary. Reliability maths is unforgiving: ten steps at 95% each succeed about 60% end to end without checks and recovery.</p>
+<pre><code>P(success) ≈ product of step success rates (independent approximation)
+0.95^10 ≈ 0.60 ; 0.99^10 ≈ 0.90 -&gt; per-step reliability and verification dominate
+cost/latency scale with steps; agents add variance in both</code></pre>
+<p>Decision criteria: task variability (fixed steps versus unknown path), error cost and reversibility, latency/cost budget, evaluability, and regulatory need for deterministic behaviour. Anthropic's guidance to prefer simple composable patterns over frameworks, and to add agentic complexity only when simpler approaches demonstrably fail, reflects production experience across the industry.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------+
+| Automation choice          |
++----------------------------+
+               |
+               v
++- [Workflow: fixed steps]
++- [Agent: model-directed loop]
+`- [Least autonomy that works]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: invoice processing — extract fields, validate against purchase order, route for approval. A team prototypes an agent that plans its own steps; it succeeds 78% of the time, sometimes skipping validation, costing 6× a workflow version. The workflow — fixed extract → validate → route, with model calls inside extraction and exception classification — reaches 96% with deterministic audit trails. The agent is retained only for exception investigation, where paths genuinely vary and a human reviews output. Least autonomy, applied per sub-task, won.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Workflow</th><th>Agent</th></tr></thead><tbody>
+<tr><td>Control flow</td><td>Code-defined, deterministic</td><td>Model-directed, variable</td></tr>
+<tr><td>Reliability</td><td>High, testable per step</td><td>Compounding errors, loops</td></tr>
+<tr><td>Cost/latency</td><td>Predictable</td><td>Variable, can run away</td></tr>
+<tr><td>Flexibility</td><td>Handles anticipated paths</td><td>Handles novel paths</td></tr>
+<tr><td>Auditability</td><td>Exact step trace</td><td>Trajectory review needed</td></tr>
+<tr><td>Best for</td><td>Known processes, compliance</td><td>Open-ended research, coding, investigation</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Agent by default because it demos well, workflow would have shipped reliably.</li>
+<li>No step budget, cost cap, or stop condition on agent loops.</li>
+<li>Deterministic validation replaced by model self-checks.</li>
+<li>Evaluating only final answers, not trajectories, hiding lucky successes.</li>
+<li>Autonomy granted over irreversible actions without approval gates.</li>
+<li>Framework complexity obscuring simple control flow that code would express clearly.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Decompose the task and assign autonomy per sub-task: deterministic code for validation, routing, and calculations; model calls for extraction, classification, and drafting; agent loops only where the path cannot be enumerated. Prototype the workflow first and measure where it fails; those failure classes are the evidence for adding autonomy, targeted at the specific sub-task. Where agents are used, bound them: maximum steps, token and cost budgets, tool allowlists, approval gates for writes, and trajectory logging with evaluation. Compare agent versus workflow on the same task set with success rate, cost per success, and latency distribution before committing. Revisit the boundary as models improve — tasks that needed agents may become workflow-reliable, and vice versa — but let measurements, not enthusiasm, move the line.</p>
+<p>Document the autonomy decision and its rationale in design reviews, including error cost and reversibility analysis. This record prevents both over-automation of risky processes and under-automation driven by habit.</p>
+<p>Organisationally, autonomy choices are risk decisions that should involve product, engineering, and compliance together, with the error-cost analysis written down. A support drafting assistant and a payments agent may use identical models with opposite autonomy envelopes, correctly. Reviewing that envelope quarterly, as reliability data accumulates, lets autonomy expand where evidence supports it and contract where incidents argue otherwise. Autonomy earned through measured reliability is sustainable; autonomy granted by demo is borrowed.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Workflow versus agent?</strong> Code-defined control flow versus model-directed loop; choose least autonomy that meets the task's variability.</p>
+<p><strong>Q2: Why do agents fail on long tasks?</strong> Compounding per-step errors, loops, context drift; 0.95^10 ≈ 0.60 without verification.</p>
+<p><strong>Q3: When is an agent justified?</strong> Open-ended path, many tools, recoverable errors, human review available, measured workflow failure.</p>
+<p><strong>Q4: Bounding an agent?</strong> Step/cost budgets, tool allowlists, approval gates, stop conditions, trajectory evals.</p>
+<p><strong>Q5: Hybrid pattern?</strong> Workflow skeleton with agent sub-tasks for genuinely variable segments.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Least autonomy that works; workflow first, agent on evidence.</li>
+<li>Reliability multiplies: per-step quality and checks dominate.</li>
+<li>Agents: bound steps, cost, tools; gate irreversible actions.</li>
+<li>Evaluate trajectories and cost per success, not demos.</li>
+<li>Assign autonomy per sub-task, not per product.</li>
 </ul></article><nav class='pager'><a href='0064-rag-evaluation-recall-k-faithfulness-answer-relevance-ragas-style-metrics.html'>&larr; RAG evaluation (recall@k, faithfulness, answer relevance — RAGAS-style metrics)</a><a class='next' href='0066-agent-loop-anatomy-perceive-plan-act-observe.html'>Agent loop anatomy (perceive–plan–act–observe) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

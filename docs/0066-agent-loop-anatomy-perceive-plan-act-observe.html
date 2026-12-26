@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,85 @@
 </aside>
 <main><article><h1 id="agent-loop-anatomy-perceive-plan-act-observe">Agent loop anatomy (perceive–plan–act–observe)</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent loop anatomy (perceive–plan–act–observe) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Agent loop anatomy (perceive–plan–act–observe) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Agent loop anatomy (perceive–plan–act–observe) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent loop anatomy (perceive–plan–act–observe) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent loop anatomy (perceive–plan–act–observe) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent loop anatomy (perceive–plan–act–observe) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The agent loop is the repeating cycle of perceive (observe state and inputs), plan (decide next action), act (call tools or emit output), and observe (incorporate results), until a termination condition. Its anatomy includes state representation, context assembly each iteration, tool execution, error handling, budgets, and stopping rules — the harness around the model that turns text generation into task execution.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The model is a brain in a jar that can only read and write text. The loop is its body and senses: each iteration shows it the current situation, lets it choose an action, executes that action in the world, and reports back what happened. Most agent reliability lives in this loop's engineering, not in the model's cleverness.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Each iteration: assemble context (goal, state summary, recent observations, available tools), model emits either a tool call or a final answer, runtime validates and executes, observation is appended, budgets decrement. Variants include ReAct (interleaved reasoning and acting), plan-then-execute (upfront plan, then steps), and reflection loops (critique before continuing). State management decides what persists verbatim versus summarised as iterations grow.</p>
+<pre><code>loop: while not done and steps &lt; max_steps and cost &lt; budget:
+        action = model(context(state, history, tools))
+        if action is final: break
+        observation = execute(action)  # validated, timed out, sandboxed
+        state = update(state, action, observation)
+termination: goal check, step/cost budget, no-progress detection, human stop</code></pre>
+<p>No-progress detection — repeated identical tool calls, oscillating states — prevents infinite loops. Error observations should be informative ("file not found, similar files: …") so the model can recover rather than retry blindly.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------------+
+| Goal + state                 |
++------------------------------+
+                |
+                v
++------------------------------+
+| Perceive context             |
++------------------------------+
+                |
+                v
++------------------------------+
+| Plan next action             |
++------------------------------+
+                |
+                v
++------------------------------+
+| Act via tool                 |
++------------------------------+
+                |
+                v
++------------------------------+
+| Observe result, update state |
++------------------------------+
+                |
+              &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a data-analysis agent answers "why did churn spike in March?" Iteration 1: queries monthly churn by segment. Observation: spike concentrated in one plan. Iteration 2: queries that plan's cohort and pricing-change dates. Observation: price rise preceded spike by two weeks. Iteration 3: checks support-ticket volume for the segment. Then final answer synthesising evidence with numbers. Six tool calls, each informed by the previous observation — the loop's value is sequential information gathering that a single prompt cannot pre-specify.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Loop style</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>ReAct (reason-act interleaved)</td><td>Adaptive, simple</td><td>Myopic, verbose, drift</td></tr>
+<tr><td>Plan-then-execute</td><td>Coherent, parallelisable steps</td><td>Plan invalidated by surprises</td></tr>
+<tr><td>Plan + replan</td><td>Balance of both</td><td>Complexity</td></tr>
+<tr><td>Reflection/critic loop</td><td>Catches errors</td><td>Extra cost, may loop</td></tr>
+<tr><td>Fixed workflow</td><td>Predictable</td><td>Cannot adapt path</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent loop anatomy (perceive–plan–act–observe) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>No step, cost, or time budget; loops run until someone notices the bill.</li>
+<li>Observations dumped raw and huge, crowding context within a few iterations.</li>
+<li>Identical retry loops on persistent errors with no backoff or escalation.</li>
+<li>Goal drift: model optimises a sub-task and forgets the original objective.</li>
+<li>Termination by model declaration only, with no independent goal check.</li>
+<li>Tool errors swallowed silently, so the model reasons from false state.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Engineer the loop as production software: typed state, structured observations projected to relevant fields, per-tool timeouts, and budgets enforced in code. Log every iteration — context summary, action, observation, cost — so trajectories can be replayed and evaluated; agent debugging without trajectory logs is guesswork. Implement no-progress and repetition detectors, and a graceful escalation path that hands state and history to a human or a simpler fallback. Test the loop with simulated tool failures and adversarial observations, not only happy paths. Tune context policy per iteration: keep goal and constraints pinned, summarise old observations, and restate remaining budget so the model can pace itself. Measure success rate, steps to success, and cost per success on a task suite for every loop or model change.</p>
+<p>Keep the loop implementation framework-light where possible; understanding and controlling iteration, state, and error paths matters more than framework features, and opaque abstractions hinder exactly the debugging agents require.</p>
+<p>Concurrency and interruption handling separate toy loops from production ones: users cancel, servers restart, tools hang. The loop must persist state so a restarted process resumes or fails cleanly, honour cancellation promptly, and never leave side effects half-applied without record. Timeouts at loop level, not only tool level, bound total task duration. Designing these behaviours early is far cheaper than retrofitting them after the first stuck agent blocks a queue of real work.</p>
+<p>Observability hooks — tracing spans per iteration with token and latency attribution — let teams find whether cost concentrates in planning calls, tool execution, or observation processing, and optimise the right component.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Anatomy of the agent loop?</strong> Perceive state, plan action, act via tools, observe result; bounded by budgets and termination checks.</p>
+<p><strong>Q2: ReAct versus plan-then-execute?</strong> Interleaved adaptation versus upfront coherence; hybrids replan on surprises.</p>
+<p><strong>Q3: Prevent infinite loops?</strong> Step/cost budgets, repetition and no-progress detection, escalation path.</p>
+<p><strong>Q4: Context management across iterations?</strong> Pin goal/constraints, summarise old observations, project tool outputs.</p>
+<p><strong>Q5: Termination criteria?</strong> Independent goal verification plus budgets, not model declaration alone.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Loop: perceive → plan → act → observe, under budgets.</li>
+<li>Reliability lives in harness: state, errors, termination.</li>
+<li>Project observations; summarise history; pin the goal.</li>
+<li>Detect no-progress; escalate gracefully.</li>
+<li>Log trajectories; measure success, steps, cost per success.</li>
 </ul></article><nav class='pager'><a href='0065-workflow-vs-agent-deterministic-steps-vs-model-directed-loops-and-choosing-the-l.html'>&larr; Workflow vs agent (deterministic steps vs model-directed loops) and choosing the least autonomy that works</a><a class='next' href='0067-planning-and-task-decomposition.html'>Planning and task decomposition &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

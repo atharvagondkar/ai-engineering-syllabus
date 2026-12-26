@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,83 @@
 </aside>
 <main><article><h1 id="agent-memory-and-state-checkpointing-resumability">Agent memory and state, checkpointing, resumability</h1>
 <blockquote>B6. Agents and agentic workflows [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent memory and state, checkpointing, resumability is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Agent memory and state, checkpointing, resumability — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Agent memory and state, checkpointing, resumability in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent memory and state, checkpointing, resumability into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent memory and state, checkpointing, resumability under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent memory and state, checkpointing, resumability is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent memory and state are the information an agent carries across steps and sessions: task state (goal, plan, progress, intermediate results), working memory (recent observations), and long-term memory (facts and preferences). Checkpointing persists state at defined points so execution can resume after interruption, failure, or human review, rather than restarting or losing work.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A long task without checkpoints is a document edited for hours without saving. State is the agent's notebook: what it is trying to do, what it has done, what it found, and what remains. Checkpointing writes that notebook to disk so a crash, deploy, or approval pause does not erase the work.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>State should be explicit and structured — goal, plan with step statuses, collected evidence, decisions, budgets consumed — stored outside the model context and projected into context each iteration. Checkpoints occur at step boundaries or before irreversible actions, serialising state with version, timestamp, and idempotency records of completed side effects. Resumability requires that re-executing from a checkpoint does not duplicate side effects: completed tool calls are recorded, and resume logic skips or reconciles them.</p>
+<pre><code>state = {goal, plan[], step_status, evidence[], decisions[], budget_used, side_effects[]}
+checkpoint: persist(state) at step boundaries / pre-write; resume: load, reconcile, continue
+context each turn = projection of state (pinned goal + summary + recent observations)</code></pre>
+<p>Memory layers mirror human terms usefully: working memory in context, episodic records of past tasks, semantic facts extracted for reuse. Each layer needs write governance, expiry, and retrieval policy, as with general LLM memory, plus task-state integrity checks on resume.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------------+
+| Agent state                       |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Checkpoint at step boundary       |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Crash / pause                     |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Resume: load + reconcile          |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Continue without replaying writes |
++-----------------------------------+
+                  |
+                &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a migration agent processes 2,000 records over three hours, checkpointing after each batch of 50 with completed record IDs and error list. A deploy restarts the service mid-run; on resume, the agent loads the last checkpoint, skips 1,350 completed records, retries 12 recorded failures, and finishes without duplicates. Without checkpointing, the restart would reprocess from scratch and double-apply updates. The checkpoint design, not model quality, made the long task operable.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>State only in context</td><td>Simple</td><td>Lost on crash/length, drift</td></tr>
+<tr><td>Structured external state</td><td>Resumable, auditable</td><td>Schema and sync design</td></tr>
+<tr><td>Checkpoint per step</td><td>Fine-grained recovery</td><td>Storage/write overhead</td></tr>
+<tr><td>Event sourcing</td><td>Full history, replay</td><td>Complexity, growth</td></tr>
+<tr><td>Summary-only memory</td><td>Compact</td><td>Detail loss, unverifiable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent memory and state, checkpointing, resumability in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Side effects repeated on resume because completions were not recorded.</li>
+<li>State schema changes breaking resume of in-flight tasks.</li>
+<li>Context summary drifting from true state; model acts on stale beliefs.</li>
+<li>Checkpoints containing secrets or personal data without protection.</li>
+<li>No expiry: ancient task state resurrected inappropriately.</li>
+<li>Concurrent executions mutating the same state without locking.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Define state schema explicitly with versioning and migration paths, since long-running tasks outlive deploys. Checkpoint at step boundaries and before irreversible actions, recording side-effect completions with idempotency keys. Test resumability by killing processes mid-task in staging and verifying no duplicates, no lost progress, and correct error handling. Project state into context deliberately: pinned goal and constraints, plan status, key evidence, recent observations, remaining budget. Protect stored state with encryption, access control, and retention limits, and expose state inspection for debugging and user transparency. Handle concurrency with locks or single-writer assignment per task. Measure resume success rate and checkpoint overhead as operational metrics.</p>
+<p>Distinguish task state from long-term memory governance: task state is operational and expires with the task; extracted long-term facts need consent, correction, and deletion paths. Conflating them creates privacy debt.</p>
+<p>State inspection tooling pays for itself quickly: operators who can view an agent's goal, plan status, evidence, and pending actions resolve stuck tasks in minutes and spot systematic planning errors across many runs. Expose a redacted state view to users for long tasks as well, showing progress and what remains; transparency converts anxious waiting into supervised collaboration. Aggregate state analytics — common failure steps, budget exhaustion points, resume frequency — guide harness and prompt improvements with evidence instead of anecdote. Treat state as a product surface, not merely an implementation detail hidden in a database.</p>
+<p>Retention policy for completed task state balances debugging value against privacy and storage cost, with shorter retention for state containing personal data.</p>
+<p>Archiving state with the final answer also supports later audits of why an agent acted as it did, which regulated workflows increasingly require as a matter of record.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why externalise agent state?</strong> Resumability, audit, context projection, and survival across crashes and deploys.</p>
+<p><strong>Q2: Checkpoint design essentials?</strong> Step boundaries, side-effect records with idempotency, schema versioning, protected storage.</p>
+<p><strong>Q3: Resume without duplicates?</strong> Record completed actions; reconcile or skip on resume; idempotent tool design.</p>
+<p><strong>Q4: State versus memory?</strong> Task state is operational and temporary; long-term memory is governed facts with consent and deletion.</p>
+<p><strong>Q5: Test resumability?</strong> Kill mid-task in staging, verify recovery, no duplicate side effects, correct continuation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Explicit structured state outside context; project into context per turn.</li>
+<li>Checkpoint at step boundaries and before writes.</li>
+<li>Record side effects; resume reconciles, never blindly replays.</li>
+<li>Version state schema; protect and expire stored state.</li>
+<li>Kill-test resumability in staging.</li>
 </ul></article><nav class='pager'><a href='0072-multi-agent-patterns-orchestrator-worker-subagents-critic-reflection-debate-and.html'>&larr; Multi-agent patterns (orchestrator–worker, subagents, critic/reflection, debate) and their cost/failure overhead</a><a class='next' href='0074-human-in-the-loop-and-approval-gates.html'>Human-in-the-loop and approval gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
