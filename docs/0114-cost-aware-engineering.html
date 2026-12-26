@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,81 @@
 </aside>
 <main><article><h1 id="cost-aware-engineering">Cost-aware engineering</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Cost-aware engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Cost-aware engineering — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Cost-aware engineering in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Cost-aware engineering into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Cost-aware engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Cost-aware engineering is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Cost-aware engineering is designing and operating systems with unit economics in view: knowing what a request, a user, a task, or a feature costs to serve — model tokens, compute, storage, bandwidth, third-party APIs, human review — and making architecture choices that keep cost proportional to value. For AI systems, where per-request inference cost is material and variable, cost is a first-class design constraint alongside latency and quality, not a finance afterthought discovered in the monthly bill.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Traditional software's marginal cost per user is often near zero, so engineers could ignore it. AI features break that: every chat message, embedding, and agent step spends real money, and a viral feature or a runaway loop can spend it very fast. Cost-aware engineers ask, for every design: what does this cost per successful task, how does it scale with usage and input size, and what happens when someone abuses it. Those questions, asked early, are cheap; asked after the invoice, they are a crisis.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Start with unit economics. Cost per request decomposes into input tokens, output tokens, retrieval/embedding calls, tool/API fees, compute time, and amortised human oversight. Track cost per successful task — including retries, failures, and escalations — sliced by feature, segment, and model, with budgets and alerts like any operational metric.</p>
+<pre><code>cost_per_task = (tokens_in*price_in + tokens_out*price_out + api_fees + compute)
+                * attempts_including_retries / success_rate
+levers: model routing by difficulty | prompt/context trimming | caching
+        batching | smaller models for subtasks | output length control
+        rate limits + quotas | async/batch pricing for non-urgent work</code></pre>
+<p>Optimisation levers in rough order of leverage: route easy requests to small models and reserve frontier models for hard ones (classification or confidence-based routing); trim context — retrieved chunks, history summarisation, prompt compression — since input tokens recur every call; cache aggressively (prompt caching for repeated prefixes, semantic/result caching for repeated queries, embedding caches); control output length with max_tokens and concise-format instructions; batch non-urgent work (evals, enrichment) through batch APIs at discount; and set quotas, rate limits, and per-user budgets so abuse and bugs have a ceiling.</p>
+<p>Quality–cost trade-offs must be measured, not assumed: eval suites quantify what a cheaper model or shorter context loses, per segment. The goal is a Pareto frontier — maximum quality per unit cost — with deliberate choices about where on it each feature sits. Cost regressions gate releases like latency regressions: a prompt change doubling tokens needs justification.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------+
+| Request                  |
++--------------------------+
+              |
+              v
++--------------------------+
+| Route by difficulty      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Trim context, cache      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Model call               |
++--------------------------+
+              |
+              v
++--------------------------+
+| Cost per successful task |
++--------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support assistant costs $0.11 per resolved conversation at 200k conversations/month — $22,000 monthly, growing 15% a month. Analysis: frontier model answers everything, context includes 12 retrieved chunks (median relevant: 3), history resends in full, no caching. Changes: route simple intents (password, status, hours — 45% of volume) to a small model verified on evals; retrieve 5 chunks with reranking; summarise history beyond 6 turns; prompt-cache the system+policy prefix. Hypothetical result: cost per resolution $0.045, quality metrics within noise on every slice, monthly spend $9,000 at same volume. The saving funds the human-review programme. None of the levers required a smarter model — only measuring where money went.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Typical saving</th><th>Quality risk</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Model routing by difficulty</td><td>Large</td><td>Misrouted hard cases</td><td>Eval per route; fallback escalation</td></tr>
+<tr><td>Context trimming / better retrieval</td><td>Medium–large</td><td>Missing needed information</td><td>Measure recall and faithfulness</td></tr>
+<tr><td>Prompt/result caching</td><td>Medium–large</td><td>Staleness</td><td>Invalidation policy per data type</td></tr>
+<tr><td>Output length control</td><td>Medium</td><td>Truncated or terse answers</td><td>Format instructions plus max_tokens</td></tr>
+<tr><td>Batch API for async work</td><td>Medium</td><td>Latency</td><td>Evals, enrichment, backfills</td></tr>
+<tr><td>Smaller/fine-tuned model</td><td>Large at volume</td><td>Capability ceiling</td><td>Upfront training/eval investment</td></tr>
+<tr><td>Quotas and rate limits</td><td>Caps worst case</td><td>Legit power users throttled</td><td>Tiered by plan/segment</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Cost-aware engineering in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Cost measured only in aggregate: total bill known, per-feature or per-segment culprit unknown. Attribute cost to requests, features, models.</li>
+<li>Optimising cost per call instead of per successful task: cheap calls that fail and retry cost more. Include failures and escalations.</li>
+<li>Quality-blind cuts: smaller model shipped on price alone, segment quality collapsing unmeasured. Eval gates for cost changes too.</li>
+<li>No abuse ceiling: public endpoint, no rate limits or quotas, one script empties the budget. Caps per user/IP/feature with alerts.</li>
+<li>Context bloat by default: stuffing retrieved chunks and full history because tokens feel free. They recur every call; trim deliberately.</li>
+<li>Ignoring human cost: automation that saves tokens but doubles review burden. Unit economics include people.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you calculate cost per task honestly?</strong> All inference, API, and compute spend including retries and failures, plus human oversight, divided by successful tasks — sliced by feature and segment.</p>
+<p><strong>Q2. Biggest cost levers in an LLM feature?</strong> Model routing by difficulty, context trimming, caching, output control, batch pricing for async work, and quotas as the safety ceiling.</p>
+<p><strong>Q3. How do you cut cost without hurting quality?</strong> Measure quality per segment on eval suites for each lever, route with fallbacks, and gate cost changes like quality changes.</p>
+<p><strong>Q4. How do you protect against runaway spend?</strong> Per-user/feature quotas, rate limits, budget alerts, circuit breakers on spend velocity, and max_tokens/context caps in code.</p>
+<p><strong>Q5. When is a more expensive model worth it?</strong> When eval-measured quality gains convert to outcomes — resolution, conversion, retention — worth more than the unit-cost increase, per segment.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Unit: cost per successful task, failures and human time included, sliced.</li>
+<li>Levers: routing, context trimming, caching, output control, batch pricing.</li>
+<li>Eval-gate cost changes; quality per segment is the constraint.</li>
+<li>Quotas, rate limits, budget alerts, spend circuit breakers — ceilings in code.</li>
+<li>Pareto thinking: choose quality-per-cost deliberately per feature.</li>
+<li>Attribute spend to features/models/segments; aggregates hide culprits.</li>
 </ul></article><nav class='pager'><a href='0113-environment-config-management.html'>&larr; Environment/config management</a><a class='next' href='0115-data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks.html'>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

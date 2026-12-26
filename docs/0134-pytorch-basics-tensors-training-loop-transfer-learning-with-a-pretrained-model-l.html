@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,83 @@
 </aside>
 <main><article><h1 id="pytorch-basics-tensors-training-loop-transfer-learning-with-a-pretrained-model-literacy-not-research">PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>PyTorch basics means working literacy with tensors, automatic differentiation, <code>nn.Module</code> models, data loading, the training loop, and transfer learning — taking a pretrained network and adapting it to a new task by replacing the final layer and fine-tuning some or all weights. The goal for an AI engineer is to read, modify, train, and debug such code confidently, not to design novel architectures.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A tensor is an n-dimensional array that remembers how it was computed, so gradients flow backward through operations automatically. Training is a loop: predict, measure error, backpropagate gradients, update weights, repeat. Transfer learning exploits the fact that a network trained on millions of images has already learned edges, textures, and shapes; your small dataset only needs to teach the final mapping to your classes, which is why a few thousand labelled examples can yield a strong model.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Tensors have shape, dtype, and device (CPU/GPU); operations broadcast compatible shapes. <code>autograd</code> records operations on tensors requiring gradients and computes derivatives by reverse-mode differentiation. A model subclasses <code>nn.Module</code>, declaring layers in <code>__init__</code> and computation in <code>forward</code>. <code>Dataset</code> and <code>DataLoader</code> handle batching, shuffling, and parallel loading. The canonical loop:</p>
+<pre><code>for x, y in loader:
+    optimizer.zero_grad()
+    loss = loss_fn(model(x), y)
+    loss.backward()      # compute gradients
+    optimizer.step()     # update weights</code></pre>
+<p>Cross-entropy loss pairs with raw logits; softmax is inside the loss, not applied beforehand. Optimisers such as AdamW with learning-rate schedules and weight decay control updates. Transfer learning: load pretrained weights (for example a ResNet or Vision Transformer from torchvision, or a transformer from Hugging Face), freeze early layers, replace the head, train the head, then optionally unfreeze later layers with a smaller learning rate. Evaluation uses <code>model.eval()</code> and <code>torch.no_grad()</code> to disable dropout and batch-norm updates.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------------+
+| Tensors + batches             |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Forward pass                  |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Loss                          |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Backward gradients            |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Optimizer step, repeat epochs |
++-------------------------------+
+                |
+              &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: classifying 6,000 product photos into 12 categories. Training a small CNN from scratch reaches 71% validation accuracy and overfits within 15 epochs. A pretrained ResNet-50 with a new 12-class head, frozen backbone, trained for 5 epochs reaches 89%. Unfreezing the last block with one-tenth the head's learning rate for 5 more epochs reaches 92%. Training time on one GPU is under an hour, and the exported model serves at 25 ms per image. The lesson generalises: pretrained representations plus modest fine-tuning beat from-scratch training whenever labelled data is limited, which is most of the time.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Train from scratch</td><td>Full control, no licence questions</td><td>Needs large data and compute</td><td>Huge proprietary datasets</td></tr>
+<tr><td>Frozen backbone, train head</td><td>Fast, little overfitting</td><td>Features may not match domain</td><td>Small data, similar domain</td></tr>
+<tr><td>Full fine-tuning</td><td>Best adaptation</td><td>Overfitting, catastrophic forgetting</td><td>Moderate data, careful LR</td></tr>
+<tr><td>Gradual unfreezing</td><td>Stable adaptation</td><td>More hyperparameters</td><td>Best accuracy on small data</td></tr>
+<tr><td>Classical ML on embeddings</td><td>Simple, strong baseline</td><td>No end-to-end adaptation</td><td>Very small labelled sets</td></tr>
+<tr><td>API model instead</td><td>No training at all</td><td>Cost, latency, data exposure</td><td>Prototypes, generic tasks</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0133-a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis.html'>&larr; A fraud/credit model project with proper threshold and cost analysis</a><a class='next' href='0135-llm-apis-hands-on-at-least-two-providers-one-open-weight-local-route.html'>LLM APIs hands-on (at least two providers + one open-weight/local route) &rarr;</a></nav>
+<li><strong>Forgetting <code>zero_grad()</code>:</strong> gradients accumulate across batches, corrupting updates.</li>
+<li><strong>Training/eval mode confusion:</strong> dropout and batch-norm behave differently; forgetting <code>model.eval()</code> makes validation noisy and wrong.</li>
+<li><strong>Applying softmax before cross-entropy:</strong> double-softmax flattens gradients; pass raw logits.</li>
+<li><strong>Learning rate too high in fine-tuning</strong> destroys pretrained features in the first epoch; use smaller rates for the backbone.</li>
+<li><strong>Data leakage via augmentation</strong> applied before splitting, putting variants of one image in train and validation.</li>
+<li><strong>Shape/dtype/device mismatches:</strong> the most common runtime errors; print shapes and keep tensors on one device.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What does <code>loss.backward()</code> do?</strong> Computes gradients of the loss with respect to every parameter requiring them, via reverse-mode autodifferentiation over the recorded graph.</p>
+<p><strong>Q2: Freeze or fine-tune the backbone?</strong> Freeze when data is small or domain is similar to pretraining; fine-tune later layers with low learning rate when more data or domain shift demands adaptation.</p>
+<p><strong>Q3: Why is transfer learning so effective?</strong> Early layers learn generic features reusable across tasks, so limited data only needs to fit the task-specific head.</p>
+<p><strong>Q4: Validation accuracy fluctuates wildly. Checks?</strong> Eval mode set, no augmentation on validation, consistent preprocessing, and enough validation examples for stable estimates.</p>
+<p><strong>Q5: How do you serve the trained model?</strong> Export to TorchScript or ONNX, or serve with a Python API; batch requests, pin versions, and monitor input distributions.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tensor = array + gradient history; shapes, dtypes, devices must align.</li>
+<li>Loop: zero_grad → forward → loss → backward → step.</li>
+<li>Cross-entropy takes raw logits; no manual softmax.</li>
+<li><code>model.train()</code> for training, <code>model.eval()</code> + <code>no_grad()</code> for evaluation.</li>
+<li>Transfer: pretrained backbone, new head, low LR for fine-tuning.</li>
+<li>Augment after splitting; validate on untouched data.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Reproduce a known result first — fine-tune a pretrained model on a public dataset — before applying the workflow to your own data, so environment and code errors surface separately from data problems. Log loss and accuracy per epoch for train and validation, and inspect misclassified examples rather than only aggregate scores. Save checkpoints with optimiser state and configuration so training can resume and results can be audited. Keep preprocessing identical between training and serving by sharing the transform code.</p></article><nav class='pager'><a href='0133-a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis.html'>&larr; A fraud/credit model project with proper threshold and cost analysis</a><a class='next' href='0135-llm-apis-hands-on-at-least-two-providers-one-open-weight-local-route.html'>LLM APIs hands-on (at least two providers + one open-weight/local route) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

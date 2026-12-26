@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,76 @@
 </aside>
 <main><article><h1 id="prompt-templating-and-versioning-in-code">Prompt templating and versioning in code</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Prompt templating and versioning in code is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Prompt templating and versioning in code — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Prompt templating and versioning in code in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Prompt templating and versioning in code into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Prompt templating and versioning in code under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Prompt templating and versioning in code is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Prompt templating separates the fixed instruction text of a prompt from variable inputs, rendering them together through a template engine with defined placeholders. Prompt versioning treats prompts as code artefacts: stored in version control, reviewed, tested against evaluation sets, released deliberately, and rolled back when a change regresses quality. Together they replace the common anti-pattern of prompt strings scattered through a codebase, edited in production, with no record of what changed.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A prompt is behaviour-defining code written in English. Changing one sentence can alter outputs as surely as changing a function, yet teams often edit prompts with less discipline than CSS. Templating makes the variable parts explicit and testable; versioning makes changes attributable. When quality drops on Tuesday, the first question — what changed? — should have a diff, an author, and an evaluation result attached.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Templates use placeholders for user input, retrieved context, examples, and formatting instructions, rendered with engines such as Jinja2 or simple format strings, with escaping rules so user content cannot break template structure. Delimiters separate instructions from data, reducing injection confusion. Few-shot examples are part of the template and versioned with it. Each prompt version is identified, logged with every request, and evaluated before release:</p>
+<pre><code>release_gate: eval_score(new) &gt;= eval_score(current) - tolerance
+              and no regression on safety/format suites</code></pre>
+<p>Evaluation sets cover typical, edge, and adversarial inputs with scored criteria. Rollout mirrors software: staging, canary percentage, full release, rollback. Prompt registries or config services allow changing prompts without redeploying code, but the change still flows through review and evaluation. Model version and prompt version are coupled: a prompt tuned for one model is re-evaluated before use with another.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------+
+| Prompt template vN          |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Render with variables       |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Eval regression gate        |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Deploy or roll back version |
++-----------------------------+
+               |
+             `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a classification prompt is edited to add two examples for a confusing category. Offline evaluation on 800 labelled cases shows overall accuracy up 1.2 points, but recall for a rare category drops 9 points — a regression invisible in the headline number. The change is revised to rebalance examples, re-evaluated, and released to 10% of traffic with per-category monitoring before full rollout. Two weeks later a provider model update shifts behaviour; because prompt and model versions are logged per request, the team identifies the affected cohort immediately and rolls back to the pinned model while re-tuning.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Practice</th><th>Strength</th><th>Weakness</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Prompts inline in code</td><td>Simple, co-located</td><td>Hard to diff, test, or change quickly</td><td>Acceptable only for prototypes</td></tr>
+<tr><td>Templates in repo files</td><td>Reviewed, diffed, tested like code</td><td>Deploy needed for changes</td><td>Solid default</td></tr>
+<tr><td>Prompt registry/config service</td><td>Change without redeploy, A/B tests</td><td>Governance must prevent unreviewed edits</td><td>Mature teams, many prompts</td></tr>
+<tr><td>Few-shot examples in template</td><td>Strong behaviour steering</td><td>Token cost every request</td><td>Cache-friendly placement helps</td></tr>
+<tr><td>Dynamic example selection</td><td>Relevant examples per input</td><td>Retrieval complexity</td><td>Large label spaces</td></tr>
+<tr><td>Prompt A/B testing</td><td>Real-traffic evidence</td><td>Needs traffic and guardrails</td><td>After offline evaluation passes</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Prompt templating and versioning in code in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0138-conversation-state-management.html'>&larr; Conversation/state management</a><a class='next' href='0140-frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflo.html'>Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) &rarr;</a></nav>
+<li><strong>Unescaped user input</strong> breaking template structure or injecting instructions; delimit and sanitise data sections.</li>
+<li><strong>Editing production prompts directly</strong> with no evaluation, version, or rollback.</li>
+<li><strong>Evaluating only the average:</strong> category-level regressions hide inside improving means; slice metrics.</li>
+<li><strong>Prompt–model coupling ignored:</strong> swapping models while keeping prompts tuned for another model's quirks.</li>
+<li><strong>Template variables silently empty:</strong> missing context renders as blank and the model improvises; fail loudly on missing required variables.</li>
+<li><strong>Example leakage:</strong> few-shot examples drawn from the evaluation set inflate scores.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why version prompts like code?</strong> Because they define behaviour; versioning gives attribution, review, evaluation gates, and rollback when quality moves.</p>
+<p><strong>Q2: How do you test a prompt change?</strong> Fixed evaluation set with sliced metrics, comparison against current version, then canary release with monitoring.</p>
+<p><strong>Q3: Where should templates live?</strong> In version control by default; a registry when non-engineers edit or rapid iteration is needed, with the same review discipline.</p>
+<p><strong>Q4: How do you prevent template injection?</strong> Strict placeholder rendering, delimiters around untrusted content, and instructions that data sections are not commands.</p>
+<p><strong>Q5: Prompt works on model A, fails on model B. Process?</strong> Treat prompt+model as a coupled release unit; re-evaluate and re-tune per model, log both versions per request.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Prompts are code: template, version, review, evaluate, canary, rollback.</li>
+<li>Delimit instructions from untrusted data; fail on missing variables.</li>
+<li>Log prompt version and model version on every request.</li>
+<li>Slice evaluation metrics; averages hide regressions.</li>
+<li>Few-shot examples are part of the versioned artefact.</li>
+<li>Re-evaluate prompts whenever the model changes.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Inventory every prompt in the codebase, including system prompts hidden in configuration, and bring them under version control with owners. Build evaluation sets before the next prompt edit, not after an incident forces the issue. Add prompt rendering tests that assert required variables, delimiters, and example counts. Record prompt changes in release notes with their evaluation deltas so quality movements can be traced to specific edits months later.</p>
+<p>Small prompt diffs deserve the same respect as small code diffs, because both can move production behaviour overnight.</p></article><nav class='pager'><a href='0138-conversation-state-management.html'>&larr; Conversation/state management</a><a class='next' href='0140-frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflo.html'>Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

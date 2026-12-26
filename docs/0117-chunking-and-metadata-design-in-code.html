@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,78 @@
 </aside>
 <main><article><h1 id="chunking-and-metadata-design-in-code">Chunking and metadata design in code</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Chunking and metadata design in code is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Chunking and metadata design in code — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Chunking and metadata design in code in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Chunking and metadata design in code into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Chunking and metadata design in code under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Chunking and metadata design in code is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Chunking splits documents into units that are embedded, indexed, retrieved, and finally placed in a model prompt. Metadata design defines the structured fields attached to each chunk — document ID, title, section path, page, dates, access-control labels, language, and version — used for filtering, citation, freshness, and deletion. Together they decide what a retrieval system can find, what it may show, and whether an answer can be traced to its source.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A chunk is a compromise between two opposing needs. Embedding models represent a whole chunk as one vector, so a long chunk covering five topics matches none of them sharply. But a tiny chunk may contain the answer without the condition that makes it true: “the limit is 50,000” is useless without knowing whose limit, in which currency, from when. Chunking is therefore about preserving self-contained meaning at the smallest size that still carries its context.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Common strategies: fixed-size splitting by characters or tokens with overlap; recursive splitting that tries paragraph, sentence, then word boundaries; structure-aware splitting on headings; semantic splitting where embedding similarity between adjacent sentences drops; and parent-child indexing, where small child chunks are matched but the larger parent section is returned to the model.</p>
+<p>Token budgets drive sizing. If the prompt allows 6,000 tokens of context and you retrieve 8 chunks, each chunk plus its metadata header must average under roughly 700 tokens. Overlap of 10–20% reduces boundary losses but inflates index size and duplicate results. A useful accounting identity:</p>
+<pre><code>index_vectors = total_tokens / (chunk_tokens - overlap_tokens)
+context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</code></pre>
+<p>Prepending a context header — document title and section path — to each chunk before embedding (“contextual chunking”) often improves recall more than exotic splitters. Metadata should be typed and filterable: dates as dates, not strings; access labels as exact-match fields enforced before ranking, not after. Every chunk needs a stable ID derived from document ID and position or content hash, so updates and deletions are surgical.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------+
+| Parsed document        |
++------------------------+
+             |
+             v
++------------------------+
+| Chunk by structure     |
++------------------------+
+             |
+             v
++------------------------+
+| Attach metadata + ACL  |
++------------------------+
+             |
+             v
++------------------------+
+| Validate sizes/overlap |
++------------------------+
+             |
+             v
++------------------------+
+| Index units            |
++------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a 900-page operations manual averages 650 tokens per page, about 585,000 tokens. Fixed 500-token chunks with 75-token overlap yield roughly 585,000 / 425 ≈ 1,376 chunks. A structure-aware alternative splits on headings, producing 1,050 chunks averaging 557 tokens, none crossing a section boundary. On a 120-question evaluation set, recall@5 rises from 0.78 to 0.86, and answers citing the wrong procedure version fall because each chunk carries <code>effective_date</code> and retrieval filters to the current version. Index size is similar; the gain comes from boundaries aligning with meaning and metadata enabling version filtering.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Fixed size + overlap</td><td>Simple, predictable</td><td>Cuts mid-argument, mid-table</td><td>Homogeneous plain text</td></tr>
+<tr><td>Recursive splitter</td><td>Respects paragraphs/sentences</td><td>Ignores document structure</td><td>General default</td></tr>
+<tr><td>Heading/structure-aware</td><td>Chunks match human sections</td><td>Huge or tiny sections need caps</td><td>Manuals, policies, docs with headings</td></tr>
+<tr><td>Semantic splitting</td><td>Boundaries at topic shifts</td><td>Extra embedding cost, unstable</td><td>Long unstructured transcripts</td></tr>
+<tr><td>Parent-child</td><td>Precise match, rich context</td><td>More storage, dedup logic</td><td>Answers need surrounding context</td></tr>
+<tr><td>Whole-document</td><td>No boundary loss</td><td>Vector too diffuse, prompt overflow</td><td>Very short documents only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Chunking and metadata design in code in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>&larr; Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</a><a class='next' href='0118-embeddings-generation-pipelines.html'>Embeddings generation pipelines &rarr;</a></nav>
+<li><strong>Splitting tables and lists</strong> across chunks so rows lose their headers; keep tables intact or repeat headers.</li>
+<li><strong>Metadata as free text:</strong> “2024-ish” cannot be filtered; type and normalise fields at ingestion.</li>
+<li><strong>Access control after retrieval:</strong> filtering forbidden chunks post-ranking leaks through counts and wastes slots; enforce permissions in the query.</li>
+<li><strong>Overlap duplicates:</strong> the same passage fills top-k five times; deduplicate by parent or span before prompting.</li>
+<li><strong>Chunk IDs that change every run:</strong> citations break and incremental updates become full re-indexing.</li>
+<li><strong>Tuning chunk size by vibes:</strong> without a labelled question set, size debates are unfalsifiable. Measure recall@k per size.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What chunk size do you start with?</strong> Around 400–800 tokens for prose, then tune with recall@k on real questions; code, tables, and FAQs often want smaller or structure-bound units.</p>
+<p><strong>Q2: Why overlap at all?</strong> An answer straddling a boundary is fully present in neither chunk; modest overlap insures against that at some index cost.</p>
+<p><strong>Q3: How do metadata filters interact with vector search?</strong> Apply them as pre-filters in the index so ranking happens only over eligible chunks; post-filtering can return empty or biased results.</p>
+<p><strong>Q4: A chunk is retrieved but the answer needs the previous paragraph. Fix?</strong> Parent-child retrieval or neighbour expansion: match small, return the enclosing section within the token budget.</p>
+<p><strong>Q5: How do you update one corrected page?</strong> Stable chunk IDs plus document version let you delete and re-embed only affected chunks, then verify no stale version remains retrievable.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Chunk = smallest self-contained meaning; start 400–800 tokens, tune by recall@k.</li>
+<li>Prefer structure-aware boundaries; cap oversized sections, merge tiny ones.</li>
+<li>Prepend title + section path to embedded text.</li>
+<li>Metadata: typed, filterable, includes ACL, version, effective date, page, stable ID.</li>
+<li>Enforce access filters before ranking.</li>
+<li>Deduplicate overlapping spans before building the prompt.</li>
+</ul>
+<p>Chunking decisions should be revisited whenever the corpus, embedding model, or question mix changes materially.</p></article><nav class='pager'><a href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>&larr; Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</a><a class='next' href='0118-embeddings-generation-pipelines.html'>Embeddings generation pipelines &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

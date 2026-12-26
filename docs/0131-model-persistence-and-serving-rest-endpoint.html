@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,77 @@
 </aside>
 <main><article><h1 id="model-persistence-and-serving-rest-endpoint">Model persistence and serving (REST endpoint)</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Model persistence and serving (REST endpoint) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Model persistence and serving (REST endpoint) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Model persistence and serving (REST endpoint) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Model persistence and serving (REST endpoint) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Model persistence and serving (REST endpoint) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Model persistence and serving (REST endpoint) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Model persistence is saving a trained model — including preprocessing, feature definitions, and metadata — as a versioned artefact that can be loaded later. Serving exposes that artefact through an interface, typically a REST endpoint, that accepts feature payloads, validates them, returns predictions with model version, and meets latency, throughput, and reliability targets. The gap between a notebook model and a served model is where most ML projects quietly fail.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A model in a notebook is a demonstration; a served model is a product with users, uptime expectations, and failure modes at 3 a.m. Persistence must capture everything needed to reproduce predictions: weights, preprocessing state, feature order, category vocabularies, library versions, and the threshold. Serving must assume inputs will be malformed, traffic will spike, and the model will sometimes be wrong — so validation, timeouts, fallbacks, and logging are part of the model, not decoration around it.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Artefacts are saved with joblib/pickle for scikit-learn, native formats for XGBoost/LightGBM, ONNX for framework-neutral inference, or a model registry such as MLflow's, which adds versioning, staging, and lineage. Pickle loading executes arbitrary code, so artefacts must come only from trusted pipelines with integrity checks. The serving layer, often FastAPI, defines a request schema with Pydantic, loads the model once at startup, and exposes <code>/predict</code> and <code>/health</code> endpoints. Latency budgets decompose:</p>
+<pre><code>p95_total = network + validation + feature_fetch + inference + serialisation</code></pre>
+<p>Batching requests improves throughput for larger models; for small tabular models, per-request overhead dominates and a lean process wins. Deployment uses containers with pinned dependencies, canary or shadow releases for new versions, and rollback to the previous artefact. Every prediction logs model version, input hash or features, score, and latency, enabling drift detection and incident reconstruction. Authentication, rate limiting, and payload size caps protect the endpoint.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------+
+| Trained model           |
++-------------------------+
+             |
+             v
++-------------------------+
+| Serialise + version     |
++-------------------------+
+             |
+             v
++-------------------------+
+| REST endpoint           |
++-------------------------+
+             |
+             v
++-------------------------+
+| Validate input, predict |
++-------------------------+
+             |
+             v
++-------------------------+
+| Log version + latency   |
++-------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a churn model is served via FastAPI in a container. The pipeline artefact is 14 MB; cold start including model load is 2.8 seconds, so the orchestrator waits for <code>/health</code> before routing traffic. At 120 requests/second, p95 latency is 38 ms, of which inference is 4 ms and feature fetching from a cache is 22 ms — optimising the model further would be pointless. A canary release sends 5% of traffic to version 12; its score distribution shifts unexpectedly because a category encoding changed, the canary is halted, and version 11 continues serving. Without versioned artefacts and shadow comparison, that defect would have reached all customers.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Fits</th></tr></thead><tbody>
+<tr><td>joblib/pickle artefact</td><td>Simple, exact pipeline fidelity</td><td>Version-sensitive, code-execution risk</td><td>Scikit-learn in trusted environments</td></tr>
+<tr><td>ONNX export</td><td>Portable, fast runtimes, language-neutral</td><td>Conversion gaps for exotic steps</td><td>Cross-platform or edge serving</td></tr>
+<tr><td>Model registry (MLflow)</td><td>Versioning, staging, lineage, approvals</td><td>Platform to operate</td><td>Teams shipping many models</td></tr>
+<tr><td>FastAPI service</td><td>Full control, easy schemas</td><td>You own scaling and reliability</td><td>Most tabular endpoints</td></tr>
+<tr><td>Managed endpoints (Amazon SageMaker / Google Vertex AI — verify current service names/docs)</td><td>Autoscaling, monitoring built in</td><td>Cost, platform lock-in</td><td>Teams avoiding infra work</td></tr>
+<tr><td>Batch scoring</td><td>Cheap, simple, no latency pressure</td><td>Stale predictions</td><td>Nightly scores, reports</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Model persistence and serving (REST endpoint) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0130-imbalanced-classification-techniques.html'>&larr; Imbalanced classification techniques</a><a class='next' href='0132-experiment-tracking-mlflow-style-concepts.html'>Experiment tracking (MLflow-style concepts) &rarr;</a></nav>
+<li><strong>Saving the model but not preprocessing,</strong> so serving reimplements transforms and drifts from training.</li>
+<li><strong>Loading the model per request</strong> instead of once at startup, destroying latency.</li>
+<li><strong>Unvalidated inputs:</strong> missing fields, wrong types, or unseen categories producing silent garbage instead of 422 errors.</li>
+<li><strong>No version in responses or logs,</strong> making incidents impossible to attribute to a release.</li>
+<li><strong>Dependency drift:</strong> the container installs newer library versions than training used; pin everything and test artefact loading in CI.</li>
+<li><strong>No fallback:</strong> when the endpoint or feature store fails, callers need a defined degraded behaviour, not cascading timeouts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: What goes into a model artefact?</strong> Weights, preprocessing state, feature schema and order, threshold, training data reference, library versions, and evaluation metrics.</p>
+<p><strong>Q2: How do you roll out a new model safely?</strong> Shadow mode comparing scores, then canary traffic with automated rollback on error rate or score-distribution shift.</p>
+<p><strong>Q3: p95 latency is too high. Diagnose how?</strong> Break the budget into network, validation, feature fetch, and inference; optimise the largest term, which is often feature fetching.</p>
+<p><strong>Q4: Why is pickle risky?</strong> Deserialisation executes code; only load artefacts from trusted, integrity-checked sources, or prefer ONNX/safetensors-style formats.</p>
+<p><strong>Q5: Online endpoint or batch scoring?</strong> Decide from decision timing: if a human or system acts within seconds, serve online; if actions are daily, batch is cheaper and simpler.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Artefact = model + preprocessing + schema + threshold + versions.</li>
+<li>Load once at startup; health-check before routing traffic.</li>
+<li>Validate inputs with schemas; fail loudly on malformed payloads.</li>
+<li>Log model version, score, latency, and input reference per prediction.</li>
+<li>Canary or shadow every release; keep rollback one step away.</li>
+<li>Pin dependencies; test artefact loading in the deployment image.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Define the API contract before training finishes: request fields with types and ranges, response fields including score and model version, error behaviour, and latency target. Load-test the endpoint at expected peak traffic multiplied by a safety factor, watching memory as well as latency, since model servers often fail by exhausting RAM under concurrency. Write a runbook covering rollback, artefact corruption, feature-store outage, and the degraded-mode decision callers should make. Review prediction logs weekly for input drift and error patterns; serving is the beginning of model ownership, not the end of the project.</p></article><nav class='pager'><a href='0130-imbalanced-classification-techniques.html'>&larr; Imbalanced classification techniques</a><a class='next' href='0132-experiment-tracking-mlflow-style-concepts.html'>Experiment tracking (MLflow-style concepts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

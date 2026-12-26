@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,80 @@
 </aside>
 <main><article><h1 id="data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks">Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A data pipeline is a repeatable, observable process that moves records from a source to a destination while applying defined transformations and quality rules. Batch pipelines process a bounded window, such as all orders from yesterday, on a schedule. Streaming pipelines process unbounded events continuously, usually with a latency target of seconds or minutes. ETL transforms data before loading it into the target; ELT loads raw data first and transforms it inside a warehouse or lakehouse. For AI, pipelines produce training sets, retrieval corpora, features, and evaluation data, so their correctness directly bounds model quality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of a pipeline as a factory line with inspection gates. Raw material arrives with duplicates, late deliveries, broken labels, and changed packaging. A model trained downstream cannot tell whether a missing value means “zero”, “not applicable”, or “the sensor failed” unless the pipeline records that distinction. Good pipelines therefore preserve raw data, make transformations deterministic and replayable, and quarantine bad records rather than silently dropping or inventing values.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A robust design has five layers: ingestion, raw landing, validation, transformation, and serving. Ingestion uses change-data-capture, APIs, files, or event streams such as Kafka. The raw zone is append-only and partitioned by ingestion date, retaining source payloads and a schema version. Validation checks schema, uniqueness, ranges, referential integrity, freshness, and volume. Transformation builds curated tables with tools such as dbt, Spark, or Flink. Serving publishes feature tables, documents for embedding, or training snapshots.</p>
+<p>Two timestamps matter: event time, when something happened, and processing/ingestion time, when the system saw it. Watermarks in streaming declare how late data may arrive before a window is emitted; a five-minute watermark trades completeness for latency. Idempotency means replaying the same input produces the same output, normally through deterministic keys and upserts rather than blind appends. Exactly-once delivery is usually approximated by at-least-once delivery plus deduplication on a stable event ID.</p>
+<p>Quality can be expressed as checks with thresholds, for example:</p>
+<pre><code>illustrative thresholds (set per source/SLA):
+completeness = non_null_required_rows / total_rows  &gt;= 0.999
+duplicate_rate = duplicate_keys / total_rows        &lt; 0.0001
+freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
+<p>Schema evolution should be backward-compatible where possible: add nullable columns, do not rename or narrow types without a versioned contract. Orchestrators such as Airflow or Dagster schedule tasks, manage retries and backfills, and record lineage from source table to model artefact.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------+
+| Sources                  |
++--------------------------+
+              |
+              v
++--------------------------+
+| Batch / streaming ingest |
++--------------------------+
+              |
+              v
++--------------------------+
+| ETL/ELT transforms       |
++--------------------------+
+              |
+              v
++--------------------------+
+| Data quality checks      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Curated tables           |
++--------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-ticket pipeline receives 2 million tickets daily for a classifier. A nightly batch job loads tickets, deduplicates on <code>ticket_id + updated_at</code>, redacts emails, and writes a training snapshot. Streaming is unnecessary because labels arrive after resolution, often 48 hours later. Quality gates reject the run if duplicate rate exceeds 0.1%, label completeness falls below 98%, or row volume deviates more than 20% from the trailing seven-day median. One day volume falls 43% because an API pagination bug stops at page 100. The gate blocks training, the raw zone shows the truncated page count, and a backfill replays only that date. Without the gate, the model would have trained on a biased subset of easy tickets.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Strength</th><th>Cost / risk</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Batch</td><td>Simple, cheap, easy backfill</td><td>Hours of staleness</td><td>Training data, reports, daily features</td></tr>
+<tr><td>Streaming</td><td>Seconds-level freshness</td><td>State, late data, harder debugging</td><td>Fraud signals, live recommendations</td></tr>
+<tr><td>ETL</td><td>Target stays clean and small</td><td>Transform logic outside warehouse</td><td>Sensitive data must be filtered early</td></tr>
+<tr><td>ELT</td><td>Raw data retained, flexible reprocessing</td><td>Storage and governance burden</td><td>Warehouse compute is strong, needs evolve</td></tr>
+<tr><td>Drop bad rows</td><td>Pipeline keeps running</td><td>Silent bias</td><td>Only for provably irrelevant records</td></tr>
+<tr><td>Quarantine bad rows</td><td>Auditable, recoverable</td><td>Extra storage and triage</td><td>Default for AI training/retrieval data</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Silent schema drift:</strong> a field changes from integer cents to decimal currency units; values pass type checks but features shift 100×. Add range and distribution checks, not only types.</li>
+<li><strong>Late-arriving labels:</strong> joining features at prediction time with labels known later leaks the future. Use point-in-time joins.</li>
+<li><strong>Duplicate replay:</strong> a retry appends the same partition twice, overweighting those examples. Make writes idempotent.</li>
+<li><strong>Timezone and DST errors:</strong> daily windows in local time create 23- or 25-hour days. Store UTC, convert at presentation.</li>
+<li><strong>Quality checks after training:</strong> discovering corruption in model metrics wastes a full cycle. Gate before publication.</li>
+<li><strong>Deleting raw data:</strong> if a transform bug is found, history cannot be rebuilt. Retain raw within privacy limits.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Batch or streaming for a churn model scored nightly?</strong> Batch. Inputs and decisions are daily; streaming adds state and late-data complexity without changing any action sooner.</p>
+<p><strong>Q2: How do you handle a source that sends corrections?</strong> Keep an append-only raw log with event ID and version, then materialise the latest valid version in the curated layer; never overwrite history without an audit trail.</p>
+<p><strong>Q3: What quality checks run first?</strong> Freshness and volume, because a missing feed invalidates everything; then schema, uniqueness, nulls, ranges, and distribution drift against a baseline.</p>
+<p><strong>Q4: How do you backfill safely?</strong> Parameterise by date partition, write to a staging location, run the same gates, then atomically swap or upsert; verify row counts against the original run.</p>
+<p><strong>Q5: ETL or ELT for documents containing personal data?</strong> Transform and redact before broad loading, or load raw into a restricted zone with strict access; convenience does not override minimisation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Raw zone: append-only, schema-versioned, replayable.</li>
+<li>Separate event time from ingestion time; set explicit watermarks for streams.</li>
+<li>Idempotent writes + stable keys beat promises of exactly-once delivery.</li>
+<li>Gate on freshness, volume, schema, uniqueness, completeness, ranges, drift.</li>
+<li>Quarantine, do not silently drop, bad records.</li>
+<li>Point-in-time correctness prevents label leakage.</li>
 </ul></article><nav class='pager'><a href='0114-cost-aware-engineering.html'>&larr; Cost-aware engineering</a><a class='next' href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>Document ingestion (PDF/HTML/Office parsing, table extraction, OCR) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

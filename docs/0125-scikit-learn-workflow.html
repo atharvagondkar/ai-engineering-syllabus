@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,77 @@
 </aside>
 <main><article><h1 id="scikit-learn-workflow">Scikit-learn workflow</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Scikit-learn workflow is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Scikit-learn workflow — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Scikit-learn workflow in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Scikit-learn workflow into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Scikit-learn workflow under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Scikit-learn workflow is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The scikit-learn workflow is a disciplined way to build classical machine-learning models in Python using a consistent estimator API: <code>fit</code>, <code>predict</code>, and <code>predict_proba</code>, with transformers for preprocessing, pipelines that chain steps, and cross-validation utilities for honest evaluation. Its value is less any single algorithm than the guarantee that preprocessing learned on training data is applied identically to validation and production data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most classical ML bugs are not algorithmic; they are bookkeeping bugs. A scaler fitted on the whole dataset leaks test information. A categorical encoder sees categories in production that training never had. A notebook transforms columns in an order nobody can reproduce. Scikit-learn's pipeline abstraction turns the entire recipe — impute, encode, scale, model — into one object that is fitted, evaluated, saved, and served as a unit, eliminating whole classes of inconsistency.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Estimators follow a uniform interface, so models are interchangeable inside pipelines and search procedures. <code>ColumnTransformer</code> applies different preprocessing to numeric and categorical columns. <code>Pipeline</code> ensures that during cross-validation, each fold fits preprocessing only on its training part — the mechanical prevention of leakage. Key building blocks: <code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OneHotEncoder(handle_unknown="ignore")</code>, <code>OrdinalEncoder</code>, <code>FunctionTransformer</code> for custom logic, and <code>SelectKBest</code> for feature selection.</p>
+<p>Evaluation uses <code>cross_val_score</code> or <code>cross_validate</code> with an appropriate splitter and scoring function; hyperparameters are searched with <code>GridSearchCV</code> or <code>RandomizedSearchCV</code>, ideally nested when reporting unbiased performance. Class imbalance is handled through <code>class_weight</code> or resampling inside the pipeline via imbalanced-learn, never before splitting. A fitted pipeline is persisted with <code>joblib</code>, versioned alongside the scikit-learn version, because pickle compatibility across versions is not guaranteed. Feature names in and out (<code>get_feature_names_out</code>) keep transformations auditable.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------------+
+| Dataset                          |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Pipeline: preprocess + estimator |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Cross-validation                 |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Fit on train                     |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Evaluate, persist model          |
++----------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: predicting loan default from 80,000 applications with 12 numeric and 6 categorical features. A pipeline imputes numeric medians, scales numerics, one-hot encodes categoricals with unknown-category handling, and fits logistic regression. Five-fold stratified cross-validation gives ROC-AUC 0.812 ± 0.006 and PR-AUC 0.41. A naive notebook that scaled and encoded before splitting reports AUC 0.83 — inflated by leakage and by target encoding computed on all data. The pipeline version is slightly lower and honest, and the same object is deployed behind an API, so production preprocessing cannot drift from training.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Component</th><th>Strength</th><th>Weakness</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Pipeline</td><td>Leakage-safe, deployable as one object</td><td>Debugging intermediate steps takes care</td><td>Default structure for every model</td></tr>
+<tr><td>ColumnTransformer</td><td>Per-type preprocessing</td><td>Verbose configuration</td><td>Numeric vs categorical handling</td></tr>
+<tr><td>GridSearchCV</td><td>Exhaustive, simple</td><td>Exponential cost</td><td>Small search spaces</td></tr>
+<tr><td>RandomizedSearchCV</td><td>Efficient in high dimensions</td><td>May miss exact optima</td><td>Preferred default for tuning</td></tr>
+<tr><td>OneHotEncoder</td><td>No false ordering</td><td>High cardinality explodes columns</td><td>Cap categories, use hashing/target encoding carefully</td></tr>
+<tr><td>joblib persistence</td><td>Fast, standard</td><td>Version-sensitive, pickle security risks</td><td>Pin versions; never load untrusted files</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Scikit-learn workflow in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0124-synthetic-data-generation-and-its-risks.html'>&larr; Synthetic data generation and its risks</a><a class='next' href='0126-train-validation-test-discipline.html'>Train/validation/test discipline &rarr;</a></nav>
+<li><strong>Fitting preprocessing before splitting:</strong> imputation, scaling, encoding, or feature selection on full data leaks test information into training.</li>
+<li><strong>Unknown categories at serving:</strong> encoder errors or silent misalignment; set <code>handle_unknown="ignore"</code> and monitor category drift.</li>
+<li><strong>Dataframe column order changes:</strong> models trained on arrays misread reordered columns; keep feature names attached end to end.</li>
+<li><strong>Optimising accuracy on imbalanced data:</strong> a useless model scores 99% by predicting the majority class. Choose PR-AUC, recall at fixed precision, or cost-based metrics.</li>
+<li><strong>Pickle version drift:</strong> a model saved under one scikit-learn version may fail or behave differently under another; record versions and test loading in deployment.</li>
+<li><strong>Random splits on time-ordered data:</strong> future rows leak into training; use time-based splitters when prediction is forward-looking.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why put preprocessing inside the pipeline?</strong> So cross-validation refits it per fold and production applies the identical transformation; anything fitted outside is a leakage and skew risk.</p>
+<p><strong>Q2: How do you handle high-cardinality categoricals?</strong> Frequency or target encoding computed out-of-fold, hashing, or embeddings; one-hot with thousands of levels usually hurts.</p>
+<p><strong>Q3: Grid or random search?</strong> Random search explores more dimensions for the same budget; grid only for two or three key parameters.</p>
+<p><strong>Q4: Your model must output probabilities for thresholding. Check what?</strong> Calibration — reliability curves, Brier score — and recalibrate with <code>CalibratedClassifierCV</code> if probabilities are systematically off.</p>
+<p><strong>Q5: How do you make a custom transformer pipeline-safe?</strong> Implement <code>fit</code>/<code>transform</code> via <code>BaseEstimator</code> and <code>TransformerMixin</code>, learn state only in <code>fit</code>, and make it cloneable for cross-validation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>One pipeline object: impute → encode/scale → model; fit, evaluate, save, serve it whole.</li>
+<li>Preprocessing inside cross-validation folds, always.</li>
+<li><code>handle_unknown="ignore"</code> for categorical encoders; keep feature names.</li>
+<li>Stratified splits for classification, time splits for temporal data.</li>
+<li>Randomised search over grid search in high dimensions.</li>
+<li>Pin library versions with the artefact; treat pickles as code.</li>
+<li>The honest pipeline score beats the leaky notebook score every time.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Start every project with a dummy baseline and a simple logistic or tree model inside a pipeline before trying anything elaborate; the baseline defines the floor that complexity must beat. Inspect the transformed feature matrix once, with names, to catch encoding mistakes early. Record the exact package versions, random seeds, and data snapshot beside every saved pipeline, and test that the artefact loads and predicts in a clean environment resembling production. When a pipeline grows custom steps, unit-test each transformer on tiny handcrafted frames, including empty categories, all-null columns, and single-row inputs, because serving traffic will eventually supply all three.</p></article><nav class='pager'><a href='0124-synthetic-data-generation-and-its-risks.html'>&larr; Synthetic data generation and its risks</a><a class='next' href='0126-train-validation-test-discipline.html'>Train/validation/test discipline &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
