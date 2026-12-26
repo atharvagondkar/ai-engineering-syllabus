@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,87 @@
 </aside>
 <main><article><h1 id="langfuse-vs-langsmith-vs-phoenix-architecture-comparison">Langfuse vs LangSmith vs Phoenix architecture comparison</h1>
 <blockquote>L15. Telemetry &amp; observability deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Langfuse vs LangSmith vs Phoenix architecture comparison is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Self-host vs SaaS, data model (trace/observation/score), eval integration, OTLP ingestion, pricing drivers. Exercise: comparison table + migration path via OTel for one workload.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Self-host vs SaaS, data model (trace/observation/score)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval integration, OTLP ingestion, pricing drivers. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Comparison table + migration path via OTel for one workload</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Langfuse vs LangSmith vs Phoenix architecture comparison into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Langfuse vs LangSmith vs Phoenix architecture comparison under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Langfuse vs LangSmith vs Phoenix architecture comparison is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Langfuse, LangSmith and Phoenix are LLM observability and evaluation platforms: they ingest traces of model calls, retrievals and tool steps, attach scores and human feedback, manage prompts/datasets, and run offline or online evaluations. The architectural choice is mainly about data gravity and operating model — self-hosted open source, vendor SaaS tied to a framework ecosystem, or OpenTelemetry-native tracing with evaluation layered on top.</p>
+<h2 id="intuition">Intuition</h2>
+<p>All three answer "what did the agent do, was it good, and did the last change regress it?" They differ in where traces live, how tightly they couple to LangChain/LangGraph, how their data model represents nested agent steps, and whether evaluation is a first-class workflow or an add-on. Choose for the constraint you cannot change later: data residency, framework lock-in, or eval workflow.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The shared data model is a trace containing observations/spans (generation, retrieval, tool, chain) with inputs, outputs, token usage, cost, latency and metadata, plus scores attached at trace or observation level. Langfuse models traces, observations and scores, offers prompt management and datasets, and can be self-hosted (typically Postgres plus ClickHouse-class analytics storage in larger deployments) or used as cloud. LangSmith is LangChain's hosted platform with deep LangChain/LangGraph instrumentation, dataset/eval workflows, annotation queues and prompt hub integration. Phoenix, from Arize, is OpenTelemetry/OpenInference-native, can run locally or self-hosted, and emphasises tracing, embedding/RAG analysis and evaluation with spans emitted in OTel format.</p>
+<p>Ingestion matters more than dashboards. SDK-native instrumentation is convenient but couples code to vendor callbacks. OTLP ingestion lets you emit OpenTelemetry GenAI spans once and route to multiple backends, at the cost of mapping semantic conventions to each platform's expected attributes. For migration safety, emit OTel from the application, keep prompt-template and dataset IDs in span attributes, and treat the platform as replaceable storage plus UI.</p>
+<p>Cost drivers are trace volume, content size, retention, seats and eval runs. Estimate before choosing:</p>
+<pre><code>events/month = requests/month x spans/request
+stored_GB    = events x avg_span_KB / 1e6 x retention_months x replication
+eval_cost    = dataset_size x variants x judge_tokens x judge_price</code></pre>
+<p>A platform that is cheap at 100k traces/month can dominate at 50M spans/month if pricing is per event and agent traces average 20 spans.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Langfuse vs LangSmith vs Phoenix architecture comparison           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Core model everywhere: trace -&gt; spans/observations -&gt; scores    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Langfuse: self-host control; LangSmith: LangChain-native SaaS   |
+| speed                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Emit OTel once; route to backends                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Price on spans/events and retention, not requests               |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent handles 1.2M requests/month, 14 spans each, 2 KB/span with sampled content. That is 16.8M events and about 34 GB/month ingested before indexes/replication. If a SaaS plan charges per event, the span count — not requests — sets the bill, so dropping noisy retrieval-child spans or sampling successes at 10% cuts events to roughly 2.5M/month while keeping all errors. Self-hosting flips the cost to infrastructure plus an engineer owning upgrades, backups and ClickHouse/Postgres capacity. The worked decision: regulated data plus existing Kubernetes platform team favours self-hosted Langfuse or Phoenix; a small LangGraph team wanting annotation queues tomorrow favours LangSmith SaaS.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Langfuse</th><th>LangSmith</th><th>Phoenix</th></tr></thead><tbody>
+<tr><td>Deployment</td><td>Cloud or self-host (open source core)</td><td>Hosted SaaS primarily</td><td>Local, self-host or Arize cloud</td></tr>
+<tr><td>Instrumentation</td><td>SDKs, OTel ingestion, many framework integrations</td><td>Deepest with LangChain/LangGraph; SDK/OTel options</td><td>OpenTelemetry/OpenInference native</td></tr>
+<tr><td>Data model</td><td>Trace → observation → score; prompts, datasets</td><td>Run tree, datasets, experiments, annotation queues</td><td>Spans/traces, evals, embedding &amp; RAG views</td></tr>
+<tr><td>Strength</td><td>Self-host control, prompt/dataset workflow, cost transparency</td><td>Fastest path for LangChain teams, mature eval/annotation UX</td><td>Vendor-neutral tracing, local debugging, ML observability lineage</td></tr>
+<tr><td>Risk</td><td>You operate storage at scale</td><td>Framework/vendor lock-in, data leaves VPC</td><td>Smaller prompt-management surface; check enterprise features needed</td></tr>
+<tr><td>Pricing driver</td><td>Events/observations, retention, seats</td><td>Traces/seats and usage tiers</td><td>Self-host infra or Arize platform pricing</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>Verify current feature and pricing details before procurement; these platforms change quickly.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Langfuse vs LangSmith vs Phoenix architecture comparison in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0381-sampling-redaction-retention-and-privacy-in-telemetry.html'>&larr; Sampling, redaction, retention and privacy in telemetry</a><a class='next' href='0383-pagedattention-and-kv-cache-block-management.html'>PagedAttention and KV-cache block management &rarr;</a></nav>
+<li>Instrumenting with a vendor SDK everywhere, then discovering migration means touching every call site. Prefer OTel emission with a thin internal wrapper.</li>
+<li>Sending full prompts to SaaS before legal review because the demo needed content capture.</li>
+<li>Comparing list prices on requests while your agent emits 15–30 spans per request.</li>
+<li>Self-hosting without sizing analytical storage; trace queries over months of spans need columnar storage, partitioning and retention jobs.</li>
+<li>Scores without identity: judge scores must record judge model, prompt version and dataset version or trend lines are meaningless.</li>
+<li>Assuming trace search equals audit log; observability stores are usually mutable and sampled, unlike compliance audit trails.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Which would you pick for a bank's internal agent?</strong> Model answer: self-hosted option inside the VPC (Langfuse or Phoenix) or SaaS only with approved data residency, content redaction and contractual retention/deletion. Data gravity beats UI preference.</p>
+<p><strong>Q2. How do you avoid lock-in?</strong> Model answer: emit OpenTelemetry GenAI spans from a thin wrapper, keep datasets/prompts exportable in git or object storage, and avoid vendor-only attributes for critical fields like tenant, template version and score definitions.</p>
+<p><strong>Q3. What breaks at 10x volume?</strong> Model answer: ingestion cost, span cardinality, query latency over long retention, and collector backpressure. Mitigate with sampling, span pruning, retention tiers and columnar storage.</p>
+<p><strong>Q4. How do evals integrate?</strong> Model answer: production traces sampled into datasets, offline experiments per prompt/model variant, online judge scores on sampled traffic, human annotation queues for disagreements; all scores versioned by judge and rubric.</p>
+<p><strong>Q5. LangChain shop — is LangSmith automatic?</strong> Model answer: often fastest, but still check data residency, per-event cost at agent span counts, and export/migration path. Convenience now versus switching cost later.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Core model everywhere: trace → spans/observations → scores; datasets and prompts alongside.</li>
+<li>Langfuse: self-host control. LangSmith: LangChain-native SaaS speed. Phoenix: OTel-native, local/self-host.</li>
+<li>Emit OTel once; route to backends; keep critical attributes vendor-neutral.</li>
+<li>Price on spans/events and retention, not requests.</li>
+<li>Content capture opt-in, redacted, tenant-isolated regardless of vendor.</li>
+<li>Version every score: judge model, rubric, dataset, prompt template.</li>
+<li>Re-verify features/pricing at procurement time; this market moves quarterly.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0381-sampling-redaction-retention-and-privacy-in-telemetry.html'>&larr; Sampling, redaction, retention and privacy in telemetry</a><a class='next' href='0383-pagedattention-and-kv-cache-block-management.html'>PagedAttention and KV-cache block management &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

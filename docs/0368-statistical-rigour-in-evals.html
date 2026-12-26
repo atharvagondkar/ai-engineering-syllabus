@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a class='active' href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,61 +480,85 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="statistical-rigour-in-evals">Statistical rigour in evals</h1>
-<blockquote>L14. Evals deep-dive: design, judges, agents, statistics (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Statistical rigour in evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Sample sizes, confidence intervals, paired comparisons, multiple-comparison traps, minimum detectable effect. Exercise: power calculation for detecting a 3-point quality change.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Sample sizes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Confidence intervals</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Paired comparisons</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Multiple-comparison traps, minimum detectable effect. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Power calculation for detecting a 3-point quality change</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Statistical rigour in evals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Statistical rigour in evaluation means treating scores as estimates with uncertainty: reporting confidence intervals, sizing eval sets to detect effects worth caring about (power / minimum detectable effect), using paired comparisons when the same cases are scored under two versions, correcting for multiple comparisons across slices and metrics, and pre-registering decision thresholds so noise is not narrated into progress. It applies equally to offline golden sets, judge-scored samples, and online A/B tests. Without it, teams chase random fluctuations, ship regressions disguised as improvements, and kill good changes that drew an unlucky sample.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An eval score of 84% on 200 cases and 87% on the next run may reflect a real improvement or pure sampling noise — the standard error at p≈0.85, n=200 is about 2.5 points, so a 3-point gap is barely one standard error of the difference. Intuition trained on deterministic software tests ("green means correct") misleads here: LLM evals are measurements of a stochastic system with a finite instrument. Rigour is simply refusing to make decisions the instrument cannot support, and sizing the instrument to the decisions you need.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core tools:</p>
+<pre><code>SE of proportion:        sqrt(p(1-p)/n)
+  n=100, p=0.85 -&gt; SE 3.6 pts;  n=1000 -&gt; 1.1 pts
+Sample size per arm to detect delta (two-sided alpha=0.05, power=0.8),
+  unpaired proportions near p=0.85, delta=0.03:
+  n ≈ 2 * (z_a+z_b)^2 * p(1-p) / delta^2
+    = 2 * (1.96+0.84)^2 * 0.1275 / 0.0009 ≈ 2,220 per arm
+Paired comparison (same cases, both versions): analyse per-case differences;
+  McNemar / paired bootstrap on discordant cases — far fewer cases needed
+  because case difficulty cancels.
+Multiple comparisons: testing 20 slices at alpha=0.05 expects ~1 false
+  "significant" slice; use Bonferroni/FDR or pre-declare primary slices.
+Bootstrap CIs: resample cases for score differences, win rates, judge metrics
+  without distributional assumptions.</code></pre>
+<p>Judge noise adds variance beyond case sampling: repeated judging of identical outputs varies, so total uncertainty combines case sampling, system stochasticity and judge stochasticity. Repeated runs per case separate these components. For online experiments, the same logic plus guardrails against peeking (stopping when p dips below 0.05 inflates false positives) and mix-shift confounding. Practical stance: report effect size with interval, decide on pre-registered thresholds, and treat "not significant" as "instrument too small", not "no difference".</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Statistical rigour in evals                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Scores are estimates: always interval, never naked point values |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. SE = sqrt(p(1-p)/n); 200 cases at p=0.85 -&gt; 2.5 pts             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Pair comparisons on identical cases                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pre-declare primary metrics/slices                              |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Statistical rigour in evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Statistical rigour in evals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: prompt change scores 85.2% vs 82.9% on 400 golden cases — headline "+2.3 points". Paired analysis: both correct on 318 cases, both wrong on 51, new-only correct 22, old-only correct 9. McNemar on 31 discordant pairs: the 22–9 split gives p≈0.03 — evidence of real improvement, stronger than the unpaired view suggested, because pairing removed case-difficulty noise. Slice check across 12 slices finds one slice down 6 points, but with 12 comparisons and 40 cases in that slice, the interval is ±15 points: flag for more data, do not block. Decision: ship, add cases to the weak slice, monitor online. Contrast the naive readings: "+2.3, ship it" (right answer, wrong reasoning) or "within noise, kill it" (wrong answer).</p>
+<p>A related discipline is distinguishing exploratory from confirmatory analysis. Slicing results twenty ways to find where a change helped is legitimate exploration; it generates hypotheses. Confirming those hypotheses requires fresh data or pre-registered tests, otherwise the same noise that suggested the slice will appear to validate it. Teams that label findings honestly make faster real progress than teams that treat every post-hoc slice as a discovery. The same applies to judge-scored metrics with many rubric dimensions: dimension-level movements are diagnostic gold, but gating on the single dimension that moved most, chosen after seeing results, is multiple-comparison error in disguise. Pre-declare gating dimensions; use the rest for diagnosis. Over time, an eval programme's credibility rests on this honesty: stakeholders learn whether reported improvements survive contact with production, and they calibrate trust accordingly.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Efficiency</th><th>Assumptions</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Unpaired proportion test</td><td>Low</td><td>Independent samples</td><td>Different case sets / online arms</td></tr>
+<tr><td>Paired (McNemar/bootstrap)</td><td>High</td><td>Same cases both versions</td><td>Offline version comparison</td></tr>
+<tr><td>Bootstrap CIs</td><td>Flexible</td><td>Representative sample</td><td>Any metric, incl. judge scores</td></tr>
+<tr><td>Sequential testing</td><td>Faster decisions</td><td>Pre-set spending function</td><td>Online experiments with peeking</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Statistical rigour in evals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Underpowered evals, overconfident decisions:</strong> 100-case sets used to adjudicate 2-point changes. Compute minimum detectable effect before running; enlarge or pair.</li>
+<li><strong>Slice fishing:</strong> scanning many slices/metrics and reporting the significant one. Pre-declare primary metrics; correct or label exploratory findings.</li>
+<li><strong>Peeking at online tests:</strong> stopping at first significance. Use fixed horizons or sequential methods.</li>
+<li><strong>Ignoring judge variance:</strong> treating judge scores as exact labels understates intervals, especially with sampled judging.</li>
+<li><strong>Significance without importance:</strong> with huge n, a 0.2-point gain is "significant" and irrelevant. Decide on effect size versus cost, not p-values alone.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How many eval cases to detect a 3-point improvement?</strong> A: Unpaired near p=0.85, roughly 2,200 per arm at 80% power; paired on identical cases, often a few hundred, depending on discordance rate. State assumptions, then compute.</p>
+<p><strong>Q: Score dropped 1.5 points after a change — block?</strong> A: Check the paired interval and slice pattern first. If the interval includes zero and no critical slice is implicated, warn and gather more evidence rather than blocking on noise.</p>
+<p><strong>Q: How do you handle many metrics?</strong> A: Pre-declare one primary metric and critical guardrail slices; treat the rest as exploratory with multiple-comparison awareness.</p>
+<p><strong>Q: Judge scores vs human labels statistically?</strong> A: Judge adds measurement error; calibrate agreement, and inflate intervals or audit-sample to account for it. Deterministic checks where possible remove this variance entirely.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Scores are estimates: always interval, never naked point values.</li>
+<li>SE = sqrt(p(1-p)/n); 200 cases at p=0.85 → ±2.5 pts.</li>
+<li>Pair comparisons on identical cases; McNemar/bootstrap on discordance.</li>
+<li>Pre-declare primary metrics/slices; correct for multiple comparisons.</li>
+<li>Power first: size the set to the effect worth detecting.</li>
 </ul></article><nav class='pager'><a href='0367-pass-k-pass-k-and-reliability-metrics.html'>&larr; Pass@k, Pass^k and reliability metrics</a><a class='next' href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

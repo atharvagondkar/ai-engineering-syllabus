@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,83 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="regression-ci-for-prompts-models-and-harnesses">Regression CI for prompts, models and harnesses</h1>
-<blockquote>L14. Evals deep-dive: design, judges, agents, statistics (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Regression CI for prompts, models and harnesses is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Eval gates in CI, flaky-eval handling, cost-aware subsets, blocking vs warning thresholds. Exercise: CI job that fails a deliberately degraded prompt.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Eval gates in CI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Flaky-eval handling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost-aware subsets, blocking vs warning thresholds. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>CI job that fails a deliberately degraded prompt</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Regression CI for prompts, models and harnesses into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Regression CI applies continuous-integration discipline to AI system changes: every change to a prompt, model version, retrieval configuration, tool schema or harness code triggers automated evaluation against versioned suites, with gates that block, warn or pass based on statistically meaningful quality deltas. Because LLM outputs are stochastic and judges are noisy, the engineering differs from unit-test CI: suites are tiered by cost (fast smoke subsets per commit, full suites nightly or pre-release), comparisons are paired against the previous version, flaky cases are managed explicitly, and thresholds distinguish blocking regressions from noise.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Prompts are code that nobody versions like code. A wording tweak that fixes one complaint silently breaks three other behaviours; a provider model update shifts tone, refusal rates and tool-calling reliability overnight. Without automated gates, quality management is anecdote-driven — whoever tested last, wins. Eval CI makes quality a merge criterion: changes carry evidence, regressions are caught before users find them, and the suite accumulates every past failure as a permanent guard. The cost is real (judge calls, latency, flakiness management), so tiering and statistical rigour decide whether the system is trusted or bypassed.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pipeline design:</p>
+<pre><code>On change (prompt/model/config/harness diff):
+  Tier 1 smoke: 50-150 critical cases, deterministic checks + cheap judge,
+                minutes, blocks merge on critical failures
+  Tier 2 full:  golden set + safety suite + trajectory evals,
+                pre-release/nightly, paired comparison vs baseline
+  Tier 3 deep:  simulation suites, red-team variants, human audit sample,
+                weekly or on major version bumps
+Gating logic:
+  block: critical-slice regression, safety ASR increase, deterministic failures
+  warn:  small aggregate deltas within/near noise band
+  pass:  deltas within tolerance; report effect sizes with confidence intervals</code></pre>
+<p>Flakiness handling: run stochastic cases multiple times or set temperature 0 where representative; track per-case pass rates and quarantine chronically flaky cases for repair rather than letting them train the team to ignore red builds. Cost control: cache judge verdicts for unchanged outputs, sample large suites intelligently (stratified subsets with known detection power), use smaller judges for screening. Version everything: prompts, model snapshots, dataset, rubric, judge — a score without versions is not reproducible. Provider model changes are treated as code changes: pin versions where possible, and run Tier 2 before adopting new snapshots.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Regression CI for prompts, models and harnesses                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Tier suites by cost: smoke per commit, full pre-release, deep   |
+| periodically                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Paired comparisons, slice-level gates, confidence intervals -   |
+| not raw deltas                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Version prompts, models, data, rubrics, judges                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Manage flakiness explicitly or the gate will be ignored         |
++--------------------------------------------------------------------+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Regression CI for prompts, models and harnesses under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Regression CI for prompts, models and harnesses is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: team edits a support prompt to be "more concise". Tier 1 smoke passes. Tier 2 paired comparison on 800 cases: aggregate score 86.1% → 85.7% (within noise), but dispute-resolution slice drops 88% → 79% — concise answers omit required disclosure text. Gate blocks with slice-level report; prompt revised to exempt compliance disclosures; slice recovers to 87%, aggregate 86.4%. Separately, provider announces a model snapshot update; Tier 2 run against the new snapshot shows tool-argument accuracy down 3 points, so adoption is delayed pending a tool-description fix. Both incidents would previously have shipped on vibes.</p>
+<p>Suite composition should mirror risk, not just traffic. Alongside the golden set, CI typically carries a safety/regression suite (every past jailbreak and policy failure), a tool-call suite with mocked tools, format/schema contract tests that run deterministically without judges, and cost/latency assertions so a quality gain bought at triple the tokens is a deliberate decision. Test data management becomes real engineering: fixtures for retrieval corpora and tool responses must be versioned with the suite, or results drift for reasons unrelated to the change under test. Reporting quality determines adoption: a red build should show which slices regressed, example failing cases with diffs against baseline behaviour, and effect sizes with intervals — not a single percentage. Teams that invest in this reporting get engineers who trust and use the gate; teams that emit opaque scores get override culture, after which the suite might as well not exist.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Gate style</th><th>Sensitivity</th><th>False alarms</th><th>Cost/latency</th><th>Trust risk</th></tr></thead><tbody>
+<tr><td>Single aggregate threshold</td><td>Low (slice regressions hide)</td><td>Moderate</td><td>Low</td><td>Silent slice breakage</td></tr>
+<tr><td>Slice-level paired gates</td><td>High</td><td>Managed via CIs</td><td>Moderate</td><td>Complexity</td></tr>
+<tr><td>Human review per change</td><td>High judgement</td><td>Low</td><td>Very high, slow</td><td>Bottleneck, inconsistency</td></tr>
+<tr><td>No gates, online monitoring only</td><td>Post-hoc</td><td>—</td><td>Low upfront</td><td>Users find regressions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Regression CI for prompts, models and harnesses in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Flaky-suite fatigue:</strong> nondeterministic failures train engineers to merge on red. Measure flakiness, quarantine and fix; a gate ignored is worse than none.</li>
+<li><strong>Noise-chasing:</strong> blocking on 0.3-point moves within confidence intervals. Use paired tests and minimum effect sizes; warn instead of block in the noise band.</li>
+<li><strong>Suite staleness:</strong> CI guards yesterday's behaviour while product moved on. Feed production failures into the suite continuously; review coverage quarterly.</li>
+<li><strong>Judge drift inside CI:</strong> unpinned judge model changes scores without any system change. Pin and version the judge like any dependency.</li>
+<li><strong>Cost blow-up:</strong> full judge-scored suites on every commit price teams out of running them. Tier ruthlessly; smoke subsets must still cover critical slices.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What belongs in Tier 1 smoke?</strong> A: Critical-path and safety cases, deterministic format/tool checks, and representatives of each major slice — sized to run in minutes with known detection limits.</p>
+<p><strong>Q: How do you handle stochastic outputs in CI?</strong> A: Temperature control where representative, repeated runs with pass-rate thresholds for inherently variable cases, paired comparisons, and flakiness tracking per case.</p>
+<p><strong>Q: Prompt change vs model change — same pipeline?</strong> A: Same suites and gates; model changes additionally warrant Tier 3 depth (simulation, safety, cost/latency profiling) because blast radius is larger.</p>
+<p><strong>Q: When may a red gate be overridden?</strong> A: Documented exception with owner, reason, compensating monitoring and expiry — never silently. Override rate itself is a health metric for the suite.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tier suites by cost: smoke per commit, full pre-release, deep periodically.</li>
+<li>Paired comparisons, slice-level gates, confidence intervals — not raw deltas.</li>
+<li>Version prompts, models, data, rubrics, judges; provider updates are code changes.</li>
+<li>Manage flakiness explicitly or the gate will be ignored.</li>
+<li>Every production failure becomes a permanent regression case.</li>
 </ul></article><nav class='pager'><a href='0365-red-teaming-and-safety-evals.html'>&larr; Red-teaming and safety evals</a><a class='next' href='0367-pass-k-pass-k-and-reliability-metrics.html'>Pass@k, Pass^k and reliability metrics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,62 +481,86 @@
 </aside>
 <main><article><h1 id="sampling-redaction-retention-and-privacy-in-telemetry">Sampling, redaction, retention and privacy in telemetry</h1>
 <blockquote>L15. Telemetry &amp; observability deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Sampling, redaction, retention and privacy in telemetry is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Content capture is opt-in; PII redaction, head vs tail sampling, retention tiers, tenant isolation in trace stores. Exercise: redaction processor + sampling policy with cost estimate. Source: OpenTelemetry Semantic Conventions (accessed Dec 2026; GenAI conventions moved to their own repository, Development status — pin versions) https://opentelemetry.io/docs/specs/semconv/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Content capture is opt-in</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>PII redaction</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Head vs tail sampling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Retention tiers, tenant isolation in trace stores. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Redaction processor + sampling policy with cost estimate. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OpenTelemetry Semantic Conventions (accessed Dec 2026</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>GenAI conventions moved to their own repository, Development status — pin versions) https://opentelemetry.io/docs/specs/semconv/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Sampling, redaction, retention and privacy in telemetry into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Sampling, redaction, retention and privacy in telemetry under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Sampling, redaction, retention and privacy in telemetry is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Telemetry privacy controls decide which traces, prompts, completions, tool arguments and metadata are captured, how personal or secret values are removed, how long each class is retained, and who may read it. In an LLM system the sensitive payload is usually not the span name; it is <code>gen_ai.input.messages</code>, retrieved documents, tool results, embeddings of private text, and free-form error messages. Sampling reduces volume, redaction reduces content risk, retention limits exposure over time, and tenant isolation prevents one customer's traces becoming another customer's debugging data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Treat a trace store as a second production database containing a compressed copy of user conversations. If you would not copy the primary database into a broadly accessible analytics tool, do not stream raw prompts there either. Capture structure by default — model, token counts, latency, finish reason, tool name, error class, prompt-template version — and capture content only under an explicit purpose such as evaluation, abuse investigation or a customer-approved support case.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>OpenTelemetry GenAI semantic conventions standardise attribute names for operations, models, usage and messages, but content attributes are opt-in because they can contain personal data. Pin the convention version: names have changed while the conventions matured, and dashboards silently break when <code>gen_ai.usage.input_tokens</code> style fields are renamed or moved.</p>
+<p>A practical pipeline has four gates. First, classification at emission: tag spans with tenant, data class, consent/purpose and environment. Second, redaction in the SDK or collector before export: deterministic recognisers for emails, phone numbers, card numbers, API keys and national IDs; allow-listing of attributes; hashing of user IDs with a tenant-specific salt; truncation of long fields. Third, sampling: head sampling decides at trace start using a probability or rate limiter; tail sampling buffers spans in the collector and keeps traces matching error, latency or rare-route policies. Fourth, retention tiers: hot searchable storage for days, colder object storage for aggregated or sampled records, then deletion with proof.</p>
+<pre><code>stored_bytes/day = traces/day x spans/trace x bytes/span x keep_rate x replication
+monthly_cost     = stored_GB x retention_days/30 x price_per_GB_month + ingest/query cost
+expected_kept_errors = errors/day x keep_rate_for_errors</code></pre>
+<p>Head sampling is cheap and predictable but can discard the one failing trace. Tail sampling preserves interesting traces, yet requires buffering, consistent trace-ID routing to one collector, and a decision wait long enough for slow agent traces to finish. A hybrid is common: keep 100% of errors and policy violations, a small percentage of successes, and all traces for a named canary tenant or release for a short window.</p>
+<p>Redaction quality needs measurement, not hope. Maintain a labelled test set of synthetic prompts containing names, addresses, account numbers in odd formats, secrets in URLs, and PII split across tool results. Report recall per entity type; a missed card number is worse than over-redacting a city name. Also redact derived artefacts: span events, exception stack traces, HTTP headers, database query text, cache keys and filenames in uploaded documents.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Sampling, redaction, retention and privacy in telemetry            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Default: structure and counts on, message content off           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Keep errors/policy hits at 100%                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Redact before export; test recogniser recall on synthetic       |
+| adversarial PII                                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Salted, tenant-scoped hashing for user IDs                      |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 2 million agent requests/day, 12 spans each, 1.8 KB average span with content and 0.35 KB without. Raw content capture is about 43 GB/day before replication; metadata-only is 8.4 GB/day. Keeping all errors (1.5% of traces), 2% of successes, and 14 days hot retention gives roughly <code>(0.015 + 0.02 x 0.985) x 43 GB x 14 = 20.8 GB</code> hot for content-bearing traces, while metadata for every trace at 30 days is about 252 GB. The lesson is not the exact price; it is that content sampling and metadata retention should be budgeted separately, because debugging needs breadth of metadata and only selective depth of content.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Metadata only</td><td>Lowest privacy and storage risk</td><td>Cannot inspect bad generations</td><td>Default production</td></tr>
+<tr><td>Head sampling with content</td><td>Simple, bounded cost</td><td>Misses rare failures</td><td>High-volume stable routes</td></tr>
+<tr><td>Tail sampling</td><td>Keeps errors and slow traces</td><td>Collector memory, routing complexity</td><td>Agents with long, branching traces</td></tr>
+<tr><td>Full capture, short retention</td><td>Best debugging</td><td>Largest breach and deletion burden</td><td>Regulated review with strict access, brief window</td></tr>
+<tr><td>Customer-held / in-VPC store</td><td>Data stays in tenant boundary</td><td>Harder vendor support and aggregation</td><td>Enterprise or sovereign deployments</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Sampling, redaction, retention and privacy in telemetry in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0380-dashboards-alerts-and-slos-for-ai-systems.html'>&larr; Dashboards, alerts and SLOs for AI systems</a><a class='next' href='0382-langfuse-vs-langsmith-vs-phoenix-architecture-comparison.html'>Langfuse vs LangSmith vs Phoenix architecture comparison &rarr;</a></nav>
+<li>Redacting prompts but logging the same text in tool spans, retrieval chunks or exception messages.</li>
+<li>Hashing emails with a global unsalted hash, which is reversible by dictionary attack for predictable addresses.</li>
+<li>Sampling by span instead of trace, producing orphan spans that cannot reconstruct an agent run.</li>
+<li>Tail-sampling wait shorter than p99 agent duration, so slow traces are decided before their error span arrives.</li>
+<li>Retention set in the UI while backups, exports, search indexes and eval datasets keep copies indefinitely.</li>
+<li>Tenant ID taken from a client-supplied header without authentication, letting traces be written into or read from another tenant.</li>
+<li>Treating redaction as anonymisation: a rare diagnosis plus postcode plus date can re-identify a person even after names are removed.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Head or tail sampling for an agent platform?</strong> Model answer: hybrid. Head-sample successes at a low rate for cost, tail-keep errors, guardrail hits, high latency and new-model canaries. Route by trace ID so the tail decision sees the whole trace, and size collector memory for the decision wait.</p>
+<p><strong>Q2. Where should redaction run?</strong> Model answer: as early as possible — SDK or sidecar/collector inside the trust boundary, before export to a SaaS trace store. Collector-only redaction after network transit still exposes data to intermediate systems and logs.</p>
+<p><strong>Q3. How do you debug a bad answer without storing prompts?</strong> Model answer: store prompt-template version, retrieved document IDs and versions, model and sampling parameters, tool names with redacted argument shapes, and a reproducible request ID. For content, use time-boxed, access-approved capture for that tenant or case.</p>
+<p><strong>Q4. What retention would you propose?</strong> Model answer: separate tiers, for example metadata 30–90 days, sampled content 7–14 days, security/audit events longer under legal policy, eval sets only with consent and de-identification. State deletion propagation to backups and indexes.</p>
+<p><strong>Q5. How do you prove tenant isolation?</strong> Model answer: authenticated tenant claim bound at ingestion, query-time enforcement in the store, per-tenant encryption keys where required, and negative tests attempting cross-tenant trace-ID lookup.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Default: structure and counts on, message content off.</li>
+<li>Keep errors/policy hits at 100%; sample successes; canary releases temporarily higher.</li>
+<li>Redact before export; test recogniser recall on synthetic adversarial PII.</li>
+<li>Salted, tenant-scoped hashing for user IDs; never log secrets or auth headers.</li>
+<li>Budget metadata and content separately; include replication, indexes and backups.</li>
+<li>Retention must cover exports, eval datasets, search indexes and backups, with deletion evidence.</li>
+<li>Pin OpenTelemetry semantic-convention versions and alert on attribute-name drift.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0380-dashboards-alerts-and-slos-for-ai-systems.html'>&larr; Dashboards, alerts and SLOs for AI systems</a><a class='next' href='0382-langfuse-vs-langsmith-vs-phoenix-architecture-comparison.html'>Langfuse vs LangSmith vs Phoenix architecture comparison &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

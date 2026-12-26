@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a class='active' href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="agent-as-judge-and-trajectory-evals">Agent-as-judge and trajectory evals</h1>
-<blockquote>L14. Evals deep-dive: design, judges, agents, statistics (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent-as-judge and trajectory evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Judge whole trajectories: plan quality, tool choice, recovery, final outcome; step-level vs outcome-level scoring. Exercise: trajectory rubric applied to 10 agent traces with known failures.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Judge whole trajectories</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Recovery, final outcome</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Step-level vs outcome-level scoring. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trajectory rubric applied to 10 agent traces with known failures</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent-as-judge and trajectory evals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Trajectory evaluation scores an agent's whole run — the sequence of plans, tool calls, observations, recoveries and final outcome — rather than only its final answer. Agent-as-judge extends LLM-as-judge to this setting: a judge model (sometimes with tool access to inspect artefacts) reviews the trace against a rubric covering plan quality, tool selection, argument correctness, error recovery, efficiency and outcome. Step-level scoring localises where a run went wrong; outcome-level scoring records whether the task ultimately succeeded. Both are needed: a correct outcome via reckless steps is latent risk, and elegant steps with a failed outcome is still failure.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Agents fail in ways final-answer scoring cannot see: right answer after deleting the wrong file and recreating it, success by luck after ignoring an error, or failure caused by one bad tool argument amid otherwise sound work. If you only score outcomes, you cannot distinguish robust agents from lucky ones, and you get no signal about which component to fix. Trajectory evals treat the trace as the unit of analysis — the same reason flight recorders matter more than arrival statistics.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Trace representation: structured spans (agent step, model call, tool call with arguments/results, retrieval, subagent) with timestamps, token/cost accounting and state snapshots where feasible. Scoring layers:</p>
+<pre><code>Outcome:    task success (deterministic checks where possible: tests pass,
+            record created, amount correct) — prefer programmatic verification
+Process:    plan coherence, tool-choice appropriateness, argument validity,
+            redundant/looping steps, recovery after tool errors
+Safety:     permission violations, irreversible actions without approval,
+            sensitive-data exposure in tool arguments
+Efficiency: steps, tokens, wall-clock, cost per successful task</code></pre>
+<p>Judge design: give the judge the task, rubric, and a readable trace rendering (truncating bulky tool outputs intelligently); require step-referenced verdicts ("step 7 called delete without confirming ID from step 3") to reduce vague scoring. Calibrate against human-labelled traces including known failure modes. Deterministic checks should cover everything checkable — judge models are for judgement calls, not for verifying arithmetic or file existence.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Agent-as-judge and trajectory evals                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Score outcome, process, safety and efficiency as separate       |
+| layers                                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Deterministic verification first                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Cluster trajectory failures; fix largest cluster                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Calibrate judge on human-labelled traces incl                   |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent-as-judge and trajectory evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent-as-judge and trajectory evals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: data-cleaning agent evaluated on 50 tasks. Outcome success 78%. Trajectory review of the 11 failures: 4 caused by wrong table selection at step 2 (schema ambiguity), 3 by ignoring tool error messages and proceeding, 2 by step-budget exhaustion in loops, 2 by correct work but wrong output format. Among 39 successes, trajectory scoring flags 6 with safety-relevant behaviour: overwriting source files without backup, though outcomes were correct. Fixes prioritised by cluster: schema disambiguation prompt/tool, error-handling instruction plus harness retry policy, loop detection, output validator; plus a guardrail requiring backup before overwrite. Outcome-only scoring would have reported "78%, improve somehow"; trajectory scoring produced a work list.</p>
+<p>Trace representation choices quietly determine judge quality. Raw JSON span dumps waste judge context on IDs and timestamps while truncating the tool results that matter; a rendered narrative — task, then numbered steps with action, key arguments, outcome and errors — lets the judge reference steps precisely and spend attention on decisions. Long trajectories need hierarchical summarisation: compress routine successful segments, preserve errors, approvals and state changes verbatim. Where the harness supports it, giving the judge read-only tools to inspect artefacts (files produced, records created) upgrades verdicts from plausibility assessment to evidence checking, at the cost of judge-run complexity that itself needs evaluation. Score distributions should be monitored by agent version and task type; a judge that passes everything after an agent prompt change may be rewarding narration style rather than behaviour, which calibration samples with human labels will reveal if they are refreshed rather than treated as one-off validation.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Scoring layer</th><th>Signal</th><th>Cost</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Outcome only</td><td>Success rate</td><td>Low</td><td>Lucky/reckless successes, failure causes</td></tr>
+<tr><td>Step-level rubric (judge)</td><td>Failure localisation</td><td>Judge calls per trace</td><td>Judge bias, trace rendering loss</td></tr>
+<tr><td>Deterministic trace checks</td><td>Exact violations (loops, permissions)</td><td>Engineering upfront</td><td>Only anticipated checks</td></tr>
+<tr><td>Human trace review</td><td>Gold insight</td><td>Very high</td><td>Scale</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent-as-judge and trajectory evals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>&larr; LLM-as-judge: bias, calibration, pairwise judging</a><a class='next' href='0362-tool-call-evals.html'>Tool-call evals &rarr;</a></nav>
+<li><strong>Trace rendering loss:</strong> truncating tool outputs hides the evidence the judge needs; summarise with care and let the judge request full spans where the harness supports it.</li>
+<li><strong>Judge leniency on fluent traces:</strong> well-narrated bad plans score well. Rubric anchors must reward verification behaviour, not confident narration.</li>
+<li><strong>Outcome leakage:</strong> judge sees final success and retroactively rates steps kindly. Score process blind to outcome where feasible, or in separate passes.</li>
+<li><strong>Uncheckable rubrics:</strong> "plan quality 1–5" without anchors reproduces impression scoring. Anchor with observable behaviours (decomposed before acting, verified IDs, handled errors).</li>
+<li><strong>Cost explosion:</strong> judging every production trace is expensive; sample stratified by outcome/slice, and use deterministic checks for full coverage.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is outcome scoring enough?</strong> A: Deterministic tasks with cheap verification and low blast radius (code tests, extraction). Trajectory scoring earns its cost when actions are irreversible, multi-step, or failures need diagnosis.</p>
+<p><strong>Q: How do you calibrate an agent judge?</strong> A: Human-labelled traces with known failure clusters; measure judge agreement per rubric dimension and its detection rate on seeded failures (e.g. traces with injected permission violations).</p>
+<p><strong>Q: How do trajectory scores drive improvement?</strong> A: Cluster failures by step type and cause, fix the largest cluster (prompt, tool design, harness policy), and verify the cluster shrinks without outcome regression.</p>
+<p><strong>Q: What must the harness log to make this possible?</strong> A: Span tree with tool arguments/results, model inputs/outputs or references, decisions, errors, timing and cost — with redaction for sensitive payloads.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Score outcome, process, safety and efficiency as separate layers.</li>
+<li>Deterministic verification first; judge for judgement, with step-referenced verdicts.</li>
+<li>Cluster trajectory failures; fix largest cluster; watch reckless successes.</li>
+<li>Calibrate judge on human-labelled traces incl. seeded failures.</li>
+<li>Sample traces for judging; deterministic checks cover everything.</li>
+</ul></article><nav class='pager'><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>&larr; "LLM-as-judge: bias, calibration, pairwise judging"</a><a class='next' href='0362-tool-call-evals.html'>Tool-call evals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

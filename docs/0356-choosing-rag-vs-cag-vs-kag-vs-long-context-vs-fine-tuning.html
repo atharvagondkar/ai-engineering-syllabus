@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a class='active' href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,61 +480,83 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning">Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Decision framework by corpus size, churn, reasoning type, latency, cost and audit needs; hybrid layering of all four. Exercise: write a one-page architecture decision for three scenarios with numbers.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Decision framework by corpus size</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reasoning type</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost and audit needs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hybrid layering of all four. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Write a one-page architecture decision for three scenarios with numbers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>This is the architecture-selection problem for giving an LLM knowledge it does not have in weights. The candidate mechanisms: <strong>RAG</strong> (retrieve relevant chunks from an index at query time), <strong>CAG</strong> (preload a bounded corpus into a cached context prefix), <strong>KAG</strong> (schema-constrained knowledge graph with logical-form reasoning over structured facts plus chunks), <strong>long-context stuffing</strong> (put everything in the prompt per query, no cache engineering), and <strong>fine-tuning</strong> (bake behaviour/knowledge into model weights via training). They are not mutually exclusive — production systems layer them — but each has a regime where it dominates and regimes where it fails expensively.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Ask four questions about the knowledge: How big is it? How fast does it change? What shape are the questions (lookup, thematic, multi-hop, arithmetic, behavioural)? What must be auditable? A 60k-token stable manual with 500 queries/day is CAG territory. Ten million churning documents with per-user permissions is RAG. Typed facts with joins and compliance audit is KAG (or text-to-SQL). "Answer in our house style with our refusal behaviour" is fine-tuning, because that is behaviour, not knowledge. Most architecture mistakes come from using a knowledge mechanism to fix a behaviour problem, or vice versa.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Decision variables and rough thresholds:</p>
+<pre><code>Corpus tokens N vs context window W:
+  N &lt; 0.5W, low churn, uniform ACLs        -&gt; CAG / long-context candidate
+  N &gt;&gt; W or high churn or per-user ACLs    -&gt; RAG
+Question shape:
+  pinpoint lookup                          -&gt; RAG (hybrid + rerank)
+  thematic / corpus-wide                   -&gt; GraphRAG/RAPTOR summaries, or CAG if fits
+  multi-hop typed joins + arithmetic       -&gt; KAG / text-to-SQL + RAG fallback
+  style/format/refusal behaviour           -&gt; fine-tuning (SFT/DPO), not retrieval
+Update cadence:
+  minutes-hours                            -&gt; RAG incremental / TAG tools
+  weekly-monthly                           -&gt; CAG re-preload viable
+  knowledge must be in weights (offline)   -&gt; fine-tuning with refresh plan</code></pre>
+<p>Cost comparison per query, schematically: RAG ≈ retrieval + prefill(top-k tokens); CAG ≈ decode over N cached positions (cheap prefill, pricier attention, resident KV memory); long-context ≈ prefill(N) every query; fine-tuning ≈ training amortised + plain inference, but knowledge refresh means retraining and facts in weights are unauditable and hard to delete. Audit needs push toward RAG/KAG with citations; latency pushes toward CAG/fine-tuning; freshness pushes toward RAG/TAG.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Size/churn/ACLs/question-shape/audit decide                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. CAG: N &lt; ~0.5W, stable, uniform access                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. KAG/text-to-SQL: typed joins + arithmetic + audit               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Layer mechanisms; assign each sub-problem to the mechanism that |
+| fits it                                                            |
++--------------------------------------------------------------------+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical three scenarios. (A) Employee handbook, 90k tokens, updates monthly, 2,000 queries/day, same access for all staff → CAG: one cached prefix, no retrieval misses, re-preload monthly; verify context-rot probes at depth. (B) Support knowledge base, 3M documents, hourly updates, customer-specific entitlements → RAG with hybrid search, reranking and ACL filtering; CAG impossible on size and permissions, fine-tuning impossible on freshness. (C) Financial QA over structured filings with ratio calculations and audit requirements → KAG/text-to-SQL for typed facts and arithmetic, RAG over filing text for narrative context, fine-tuning only for answer format. One company, three correct architectures — the corpus and question shape decide, not fashion.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Corpus size</th><th>Freshness</th><th>Audit/citations</th><th>Behaviour change</th><th>Main cost</th></tr></thead><tbody>
+<tr><td>RAG</td><td>Unbounded</td><td>Minutes</td><td>Strong (chunk IDs)</td><td>No</td><td>Index + retrieval quality</td></tr>
+<tr><td>CAG</td><td>Fits window</td><td>Re-preload per change</td><td>Weak–moderate</td><td>No</td><td>KV memory, context rot</td></tr>
+<tr><td>KAG</td><td>Schema-bound</td><td>Graph update pipeline</td><td>Strong (evidence paths)</td><td>No</td><td>Schema + extraction</td></tr>
+<tr><td>Long-context</td><td>Fits window</td><td>Immediate</td><td>Weak</td><td>No</td><td>Per-query prefill</td></tr>
+<tr><td>Fine-tuning</td><td>Baked in</td><td>Retrain</td><td>None</td><td>Yes — its purpose</td><td>Training + regression risk</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>&larr; Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a><a class='next' href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop &rarr;</a></nav>
+<li><strong>Fine-tuning for facts:</strong> facts in weights cannot be cited, updated surgically, permissioned, or deleted on request; the model will still hallucinate around them. Fine-tune behaviour, retrieve facts.</li>
+<li><strong>RAG for behaviour:</strong> no retriever fixes tone, format or refusal policy; that is prompting or fine-tuning.</li>
+<li><strong>CAG past its regime:</strong> corpus creep beyond the window, per-tenant caches multiplying memory, stale prefixes after updates.</li>
+<li><strong>KAG without schema stability:</strong> if the domain's entities/relations churn monthly, schema maintenance eats the benefit; start with RAG and add structure where questions demand joins.</li>
+<li><strong>Single-mechanism dogma:</strong> refusing to layer (e.g. RAG + fine-tuned reader, CAG hot set + RAG long tail) leaves quality or cost on the table.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Walk me through choosing for a new use case.</strong> A: Size the corpus against the window, measure churn and ACL granularity, classify question shapes from real examples, state audit needs, then cost each candidate per query at expected volume. Prototype the top two on a labelled question set.</p>
+<p><strong>Q: When does fine-tuning beat RAG outright?</strong> A: When the gap is behaviour — format, style, tool-use patterns, domain reasoning routines — or when latency/offline constraints forbid retrieval and knowledge is stable. Even then, RAFT-style training often combines both.</p>
+<p><strong>Q: How do you layer CAG and RAG?</strong> A: CAG for the stable hot core (policies, manuals), RAG for the long tail and fresh content; route or merge with source labels, and watch total context budget.</p>
+<p><strong>Q: What evidence would flip your choice?</strong> A: Corpus growth past window headroom, churn increase, ACL requirements appearing, measured context-rot failures, or per-query cost crossing the alternative at real volume. Name the flip conditions in the design doc.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Size/churn/ACLs/question-shape/audit decide; fashion does not.</li>
+<li>CAG: N &lt; ~0.5W, stable, uniform access. RAG: big, churning, permissioned.</li>
+<li>KAG/text-to-SQL: typed joins + arithmetic + audit. Fine-tuning: behaviour, not facts.</li>
+<li>Layer mechanisms; assign each sub-problem to the mechanism that fits it.</li>
+<li>Cost per query at real volume, with named flip conditions.</li>
+</ul></article><nav class='pager'><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>&larr; "Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a><a class='next' href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
