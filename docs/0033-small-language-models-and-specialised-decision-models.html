@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,73 @@
 </aside>
 <main><article><h1 id="small-language-models-and-specialised-decision-models">Small language models and specialised/decision models</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Small language models and specialised/decision models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Small language models and specialised/decision models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Small language models and specialised/decision models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Small language models and specialised/decision models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Small language models and specialised/decision models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Small language models and specialised/decision models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Small language models (SLMs, roughly 0.5B–15B parameters) are compact LLMs optimised for speed, cost, and on-device/edge deployment, often distilled from larger teachers or trained on curated high-quality data. Specialised/decision models target narrow outputs: classifiers, rerankers, embedding models, guardrail models, and classical ML models (boosting) making bounded decisions with calibrated scores.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most production decisions are narrow: route this ticket, extract these fields, score this risk, rank these candidates. A specialised model trained for exactly that decision beats a generalist frontier model on cost, latency, consistency, and often accuracy — because its capacity and training data focus entirely on the task distribution.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>SLM production techniques: distillation (student learns teacher outputs/rationales), curated textbook-quality training data, quantisation (int4/int8) for edge, speculative decoding. Deployment: on-device (phone/laptop NPUs), edge servers, high-throughput CPU/GPU batching; latency tens of ms, cost orders below frontier APIs. Decision models: encoder classifiers with calibrated probabilities, cross-encoder rerankers scoring query–doc pairs, gradient boosting for tabular risk. System pattern — cascade/router:</p>
+<pre><code>Request → SLM/classifier (fast, cheap) → confidence high? answer : escalate to frontier model
+Expected cost = C_small + P(escalate) × C_frontier</code></pre>
+<p>With escalation rate 10%, blended cost approaches small-model cost while accuracy approaches frontier on hard tail. Confidence calibration of the small model is therefore critical; uncalibrated confidence misroutes. Fine-tuned SLMs on narrow domains routinely match larger generalists in-domain while failing out-of-domain — scope enforcement (input classification, out-of-scope detection) is part of design.</p>
+<p>Evaluation: task accuracy, calibration, latency p95, cost/request, out-of-scope behaviour, robustness slices. Distillation data governance: teacher outputs may carry licence restrictions for training competing models — check terms.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------------+
+| Request                       |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Small / specialised model     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Confident + in scope?         |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Answer | escalate to frontier |
++-------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: intent classification + entity extraction for banking chat, 3M messages/month. Frontier LLM: accuracy 94%, $0.006/message → $18k/month, p95 1.8 s. Fine-tuned 3B SLM self-hosted: accuracy 93.2%, infra $1.2k/month, p95 180 ms. Cascade: SLM answers when calibrated confidence ≥0.9 (82% traffic, accuracy 96% on that slice), escalates rest to frontier: blended accuracy 94.1%, cost ≈ $1.2k + 0.18×$18k ≈ $4.4k/month, p95 latency dominated by escalated slice but median 180 ms. Out-of-scope detector routes investment-advice requests to human/compliant flow regardless of confidence. Specialisation plus cascade beats either extreme.</p>
+<p>Training-data curation is the SLM advantage: deduplicated, domain-focused, quality-filtered corpora plus teacher rationales can outperform raw scale for narrow tasks. Evaluation should include adversarial and out-of-distribution slices, because SLMs degrade more abruptly outside training distribution than frontier models. Lifecycle planning covers retraining cadence as taxonomy/products change, canary rollout to devices, and fallback to larger models when confidence or scope checks fail. Cost accounting includes data labelling and retraining operations, not only inference — still usually far below frontier-API spend at volume.</p>
+<p>On-device SLMs add privacy and offline capability, shifting design toward local-first with cloud escalation.</p>
+<p>Decision models also include rules-plus-model hybrids: hard constraints enforced deterministically, model scores ranking within allowed actions — a pattern that keeps specialised models safe in regulated workflows.</p>
+<p>Specialised rerankers and guardrails are decision models too; select and evaluate them with the same rigour as generators.</p>
+<p>Version and rollback discipline applies to small models exactly as to frontier ones; silent on-device updates cause unexplainable behaviour shifts.</p>
+<p>Procurement should ask vendors of specialised models for slice-level performance, calibration evidence, and retraining/update policy, not only headline accuracy. A decision model embedded in a regulated workflow needs audit artefacts: training-data summary, feature list, performance by segment, and change log per version.</p>
+<p>Latency budgets should include preprocessing and postprocessing around the small model, not only forward-pass time.</p>
+<p>Fallback behaviour when the small model is uncertain should be designed, tested, and monitored as a first-class path.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Accuracy (narrow task)</th><th>Latency/cost</th><th>Flexibility</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Frontier LLM</td><td>High</td><td>High</td><td>Maximum</td><td>Cost, variance</td></tr>
+<tr><td>Fine-tuned SLM</td><td>High in-domain</td><td>Low</td><td>Narrow</td><td>Out-of-scope failure</td></tr>
+<tr><td>Encoder classifier</td><td>High, calibrated</td><td>Very low</td><td>Label-space bound</td><td>Taxonomy churn</td></tr>
+<tr><td>Boosting (tabular)</td><td>High</td><td>Very low</td><td>Structured data only</td><td>Feature engineering need</td></tr>
+<tr><td>Cascade SLM→frontier</td><td>Highest blended</td><td>Moderate-low</td><td>Balanced</td><td>Routing calibration</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>SLM deployed beyond its trained scope without detection; confidence thresholds set without calibration data; distillation violating teacher licence terms; quantisation degrading accuracy on critical slices unmeasured; taxonomy changes requiring retraining while stakeholders expect prompt-speed adaptation; on-device model update/rollback logistics ignored. Also benchmark SLMs on general leaderboards instead of the narrow task distribution they will serve.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why SLMs can match frontier in-domain?</strong> Capacity focused on narrow distribution; distillation + curated data; less generalisation needed.</p>
+<p><strong>Q2. Cascade design essentials?</strong> Calibrated confidence, escalation threshold from cost/accuracy trade-off, out-of-scope routing, blended metrics.</p>
+<p><strong>Q3. Decision model vs LLM for risk scoring?</strong> Calibrated probabilities, latency, auditability favour specialised models; LLM for unstructured context.</p>
+<p><strong>Q4. Edge deployment constraints?</strong> Memory (quantisation), battery/thermal, model update path, offline behaviour, privacy gains.</p>
+<p><strong>Q5. Distillation governance?</strong> Teacher licence terms, data provenance, student evaluation independent of teacher.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Small language models and specialised/decision models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Narrow task + volume → specialised/SLM first; frontier for hard tail via cascade.</li>
+<li>Blended cost = C_small + P(escalate)×C_frontier; calibration makes routing work.</li>
+<li>Scope enforcement and out-of-scope detection are mandatory with SLMs.</li>
+<li>Quantisation/distillation enable edge; verify slice accuracy after compression.</li>
+<li>Check teacher licence before distilling.</li>
 </ul></article><nav class='pager'><a href='0032-closed-vs-open-weight-models.html'>&larr; Closed vs open-weight models</a><a class='next' href='0034-mixture-of-experts-awareness.html'>Mixture-of-experts awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

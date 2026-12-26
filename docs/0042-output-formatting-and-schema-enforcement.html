@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,84 @@
 </aside>
 <main><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Output formatting and schema enforcement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Output formatting and schema enforcement — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Output formatting and schema enforcement in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Output formatting and schema enforcement into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Output formatting and schema enforcement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Output formatting and schema enforcement is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Output formatting is specifying the shape of a model's response; schema enforcement is guaranteeing that shape mechanically, via constrained decoding, structured-output modes, function-calling arguments, or post-hoc validation with repair. A schema (typically JSON Schema) declares fields, types, enums, required keys, and constraints such as ranges or patterns.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Asking a model nicely for JSON is like asking a colleague to "use the template": usually fine, occasionally a merged cell ruins your import. Schema enforcement moves the template into the machinery — the decoder literally cannot emit a token that would break the structure, the way a form with dropdowns cannot contain free text in a date field.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three layers, strongest first. (1) Constrained decoding: at each step, tokens that would violate the grammar/schema are masked out, so output is syntactically valid by construction; providers expose this as structured outputs or JSON mode with schema. (2) Tool/function calling: arguments are generated against a declared parameter schema, similar guarantee. (3) Validation and repair: parse, validate against schema, on failure retry with the error message or run a deterministic fixer; bounded retries (2–3) with fallback. Schema design matters: flat structures parse more reliably than deeply nested ones; enums constrain classification to known labels; nullable fields with explicit null beat omitted keys; descriptions on fields act as micro-prompts guiding content.</p>
+<pre><code>illustrative only: prompt-only valid rates vary by model/task; schema-constrained decoding targets syntactic validity (provider-dependent)
+semantic validity (right values) still needs evals: schema != correctness
+retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></pre>
+<p>Watch schema complexity limits: very large schemas, recursive types, or unsupported keywords (some providers reject pattern, format, or oneOf subsets) cause API errors or silent weakening. Version schemas with the prompt; a schema change is a breaking API change for downstream consumers.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------+
+| Model output         |
++----------------------+
+            |
+            v
++----------------------+
+| Constrained decoding |
++----------------------+
+            |
+            v
++----------------------+
+| Parse                |
++----------------------+
+            |
+            v
++----------------------+
+| Schema validate      |
++----------------------+
+            |
+            v
++----------------------+
+| Semantic validate    |
++----------------------+
+            |
+            v
++----------------------+
+| Accept / retry       |
++----------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an invoice-extraction feature prompts for JSON in prose; 4% of 50,000 monthly responses fail parsing, mostly trailing commas, markdown fences, and amounts as strings ("1,200.00"). Switching to structured outputs with a schema (amount: number, currency: enum, due_date: string-or-null) drops parse failures to near zero. Remaining errors are semantic: 1.8% wrong amounts, caught partly by a validation rule that line items must sum to total within 0.01, triggering human review. Engineering time shifts from parser band-aids to accuracy work.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Guarantee</th><th>Flexibility</th><th>Typical use</th></tr></thead><tbody>
+<tr><td>Prose instruction</td><td>None, ~95–99%</td><td>Highest</td><td>Human-read text</td></tr>
+<tr><td>JSON mode (no schema)</td><td>Valid JSON only</td><td>High</td><td>Quick integrations</td></tr>
+<tr><td>Structured outputs/schema</td><td>Valid + shape-conformant</td><td>Medium</td><td>APIs, extraction</td></tr>
+<tr><td>Function calling</td><td>Argument schema</td><td>Medium</td><td>Tool invocation</td></tr>
+<tr><td>Validate + repair loop</td><td>Eventual, with retries</td><td>High</td><td>Legacy models, strict rules</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Output formatting and schema enforcement in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Confusing syntactic validity with correctness: perfectly shaped wrong numbers pass parsing.</li>
+<li>Overly strict schema forcing hallucination: if a field is required but absent in source, the model invents it; make it nullable.</li>
+<li>Huge enums or nested arrays that degrade accuracy and hit provider limits.</li>
+<li>No validation of semantic rules (sums, date order, ID existence) after parsing.</li>
+<li>Retry loops without cap or idempotency, multiplying cost on pathological inputs.</li>
+<li>Schema and prompt drifting apart: prompt describes fields the schema renamed.</li>
+<li>Streaming partial JSON to consumers that cannot handle incomplete objects.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Design schemas from the consumer backwards. List every downstream field, its type, allowed values, and what happens when it is absent; that list becomes the schema, and anything not consumed should not be generated, because each extra field is cost and a new way to be wrong. Prefer enums over free text wherever the value set is closed, integers over strings for counts, and ISO-8601 strings for dates with a validator checking real calendar validity. Include a short evidence or source-span field for extraction tasks when auditability matters; it slightly increases tokens but makes errors reviewable.</p>
+<p>Test schemas like APIs: contract tests in CI that send representative inputs and assert validation passes, plus negative tests with missing or contradictory source data asserting nulls rather than inventions. Monitor production parse-failure and validation-failure rates as separate metrics with alerts; a rising validation rate often signals upstream document format change before users complain. When a provider changes structured-output behaviour or limits, the contract tests catch it in staging rather than in customer data. Keep a deterministic fallback — a smaller model, a regex extractor, or human queue — for the residual failure rate, and make its trigger explicit in code rather than an unhandled exception.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: JSON mode versus structured outputs?</strong> JSON mode aims for parseable JSON, not your fields; structured outputs enforce the declared schema during decoding where the provider supports it — verify current provider docs.</p>
+<p><strong>Q2: Schema-valid but wrong values — mitigations?</strong> Semantic validators, cross-field checks, grounding against source, confidence flags, and human review for high-value fields.</p>
+<p><strong>Q3: Required field missing in source document?</strong> Nullable type plus instruction to emit null; required-and-non-null manufactures hallucination.</p>
+<p><strong>Q4: How do you handle provider schema limits?</strong> Flatten, split into two calls, simplify keywords, and test the exact schema against the provider in CI.</p>
+<p><strong>Q5: Retry strategy on validation failure?</strong> Feed back the specific error, cap at 2–3 attempts, then fallback path; log failure classes to fix prompt/schema root causes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Constrained decoding: invalid tokens masked; syntax guaranteed, semantics not.</li>
+<li>Flat &gt; nested; enums for labels; nullable for possibly-absent fields.</li>
+<li>Field descriptions are prompts; write them carefully.</li>
+<li>Always add semantic validation after parse.</li>
+<li>Version schema with prompt; treat changes as breaking.</li>
 </ul></article><nav class='pager'><a href='0041-prompt-design.html'>&larr; Prompt design</a><a class='next' href='0043-prompt-versioning-and-regression-testing.html'>Prompt versioning and regression testing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

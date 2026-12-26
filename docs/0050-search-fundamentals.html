@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,78 @@
 </aside>
 <main><article><h1 id="search-fundamentals">Search fundamentals</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Search fundamentals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Search fundamentals: keyword/BM25, semantic/vector search, hybrid search</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Search fundamentals</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Semantic/vector search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hybrid search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Search fundamentals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Search fundamentals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Search fundamentals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Search fundamentals are the principles of finding relevant items in a corpus: indexing, tokenisation, inverted indexes, ranking functions such as BM25, vector similarity search, hybrid retrieval, and evaluation with precision, recall, and ranking metrics. In LLM systems, search is usually the retrieval layer feeding context assembly, so its quality caps answer quality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A library with no catalogue forces you to read every shelf. An inverted index is the catalogue: for each term, the list of documents containing it. Ranking decides which of the matching books to hand over first. Vector search adds a different catalogue organised by meaning rather than exact words — powerful for paraphrase, weaker for exact codes and names.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Lexical search tokenises text, normalises (lowercasing, stemming or lemmatisation), and builds an inverted index of term → postings with frequencies and positions. BM25 scores documents by term frequency saturation and inverse document frequency, length-normalised:</p>
+<pre><code>BM25(D,Q) = sum over terms IDF(t) * f(t,D)*(k1+1) / (f(t,D) + k1*(1-b+b*|D|/avgdl))
+typical k1=1.2-2.0, b=0.75
+IDF(t) = ln(1 + (N - df(t) + 0.5)/(df(t) + 0.5))</code></pre>
+<p>Vector search embeds queries and documents into a shared space and retrieves nearest neighbours by cosine similarity, accelerated by approximate indexes (HNSW, IVF) trading recall for speed. Hybrid search fuses lexical and vector rankings, commonly with Reciprocal Rank Fusion: score = sum 1/(60 + rank). Filters (metadata, permissions, date) constrain the candidate set before or during ranking. Evaluation uses recall@k (is the gold item in top k), precision@k, MRR, and nDCG for graded relevance.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------------+
+| Documents                         |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Analyse + index (inverted/vector) |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Query parse                       |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Retrieve + rank                   |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Results with snippets             |
++-----------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: searching support docs for error code "ERR-4021 payment timeout". Pure vector search returns semantically similar timeout articles but misses the exact code document in top 10, because embeddings blur rare tokens. BM25 ranks the exact-code document first. Hybrid fusion keeps it first while vector results add the paraphrased "payments timing out" guide at rank 2. Recall@5 rises from 0.71 (vector only) to 0.89 (hybrid) on a 300-query labelled set. Exact identifiers are the classic case where lexical search remains unbeaten.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>BM25 lexical</td><td>Exact terms, codes, names; explainable</td><td>Vocabulary mismatch, synonyms</td></tr>
+<tr><td>Vector dense</td><td>Paraphrase, semantic match</td><td>Rare tokens, negation, numbers</td></tr>
+<tr><td>Hybrid + RRF</td><td>Best of both, robust</td><td>Two indexes to run and tune</td></tr>
+<tr><td>Reranker (cross-encoder)</td><td>Precise top-k ordering</td><td>Latency/cost per candidate</td></tr>
+<tr><td>Knowledge graph</td><td>Relationships, multi-hop</td><td>Build/maintenance effort</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Search fundamentals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Evaluating end answers only, never retrieval recall@k, so search bugs hide.</li>
+<li>Chunking that splits the answer across boundaries, making it unfindable as a unit.</li>
+<li>No metadata filters, so stale or unauthorised documents rank into results.</li>
+<li>Embedding model changed without re-indexing the corpus; query and document vectors must share a model version.</li>
+<li>Approximate index parameters tuned for speed silently dropping recall.</li>
+<li>Query-document asymmetry ignored: short queries versus long documents need appropriate models or query expansion.</li>
+</ul>
+<h2 id="practical-playbook">Practical playbook</h2>
+<p>Build a labelled query set early — 200–500 real queries with known relevant documents — and report recall@5/@10 and nDCG per query type: exact-code, natural question, navigational, and multi-hop. Tune in order: chunking and metadata first, hybrid fusion weights second, reranker third, because upstream fixes compound. Log zero-result and low-score queries in production; they reveal vocabulary gaps, missing documents, and new user intents better than any survey. Keep index freshness measurable: time from document publish to searchable, with alerts when pipelines lag. Treat the embedding model as a versioned dependency with a re-indexing plan and budget, since upgrading it means re-embedding the corpus and re-validating recall before cutover.</p>
+<p>Operationally, separate the index into versioned builds with atomic alias swaps, so a bad indexing run can be rolled back instantly and re-indexing never serves a half-built corpus. Capacity-plan for index size: vectors dominate storage, roughly dimensions × 4 bytes per chunk before compression, so a million 1,536-dimension chunks is about 6 GB raw, plus graph overhead. Quantisation (scalar or product) can cut this several-fold at small recall cost; measure that cost on your labelled set rather than trusting vendor figures. Also decide deletion behaviour up front: removed documents must leave lexical and vector indexes and caches within a stated SLA, which matters for both privacy and correctness when policies are withdrawn.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: BM25 versus vector search?</strong> BM25 excels at exact terms and rare tokens; vectors handle paraphrase. Production systems usually fuse both and rerank.</p>
+<p><strong>Q2: What does IDF do?</strong> Down-weights common terms, up-weights discriminative ones, so "the" matters less than "4021".</p>
+<p><strong>Q3: Recall@k or precision@k for RAG?</strong> Recall@k at the k you feed the model, since missing evidence cannot be cited; precision matters via distraction.</p>
+<p><strong>Q4: HNSW trade-off?</strong> Approximate nearest neighbours: graph index giving large speedups for small recall loss, tuned by efSearch and M parameters.</p>
+<p><strong>Q5: Search quality suddenly drops. Checks?</strong> Index freshness, embedding version mismatch, chunking change, filter bugs, and query mix shift, in that order.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Inverted index: term → postings; BM25 = TF saturation × IDF × length norm.</li>
+<li>k1≈1.2–2.0, b≈0.75 are standard BM25 settings.</li>
+<li>Hybrid fusion: RRF score = Σ 1/(60+rank).</li>
+<li>Exact codes/names → lexical; paraphrase → vector; use both.</li>
+<li>Measure recall@k and nDCG on labelled queries, by query type.</li>
 </ul></article><nav class='pager'><a href='0049-token-budgeting-and-token-economics-yield-per-token.html'>&larr; Token budgeting and token economics (yield per token)</a><a class='next' href='0051-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

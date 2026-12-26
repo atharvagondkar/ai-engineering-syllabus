@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,73 @@
 </aside>
 <main><article><h1 id="guardrail-classifier-models">Guardrail/classifier models</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Guardrail/classifier models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Guardrail/classifier models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Guardrail/classifier models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Guardrail/classifier models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Guardrail/classifier models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Guardrail/classifier models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Guardrail/classifier models are specialised models that screen inputs, outputs, or actions for policy violations and quality risks: toxicity/hate, harassment, sexual content, self-harm, violence, PII leakage, prompt injection/jailbreak attempts, off-topic requests, hallucination/groundedness, and domain-specific compliance. They sit before (input guardrails), after (output guardrails), or around (action/tool guardrails) the main model.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The generator optimises helpfulness; guardrails optimise boundaries. Separating concerns lets each be tuned, evaluated, and updated independently: policy changes update classifier thresholds/categories without retraining the main model, and small fast classifiers screen every request while expensive judgement applies selectively.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Architectures: encoder classifiers (fast, calibrated, per-category scores), LLM-as-judge guardrails (flexible, slower, costlier), rule/regex layers (exact patterns: card numbers, banned terms), embedding-similarity screens. Multi-label category scores with per-category thresholds tuned to precision/recall economics:</p>
+<pre><code>Decision: block / allow / redact / escalate-to-human / safe-complete, per category score vs threshold
+Metrics: per-category precision/recall, false-positive rate on benign traffic, latency added, bypass rate on red-team set</code></pre>
+<p>Input guardrails catch injection, abuse, out-of-scope; output guardrails catch policy-violating generations, PII regurgitation, ungrounded claims; action guardrails validate tool calls against policy. Defence in depth: system prompt + input classifier + output classifier + human review queues + monitoring/logging for policy tuning. Threshold governance: false positives (over-blocking legitimate users, dialect/cultural bias in toxicity classifiers) vs false negatives (harm, compliance breach) — measured per category and demographic/language slice. Guardrail latency budget: encoder classifiers 5–30 ms; LLM judges hundreds of ms — apply selectively by risk tier.</p>
+<p>Evaluation: curated policy test sets, red-team adversarial sets, benign-traffic false-positive measurement, multilingual/code-mixed slices. Policy taxonomy design precedes modelling: categories, severity levels, action mapping, appeal/human-review paths. Streaming outputs complicate output guardrails: buffer-and-check adds latency, incremental checking risks partial harmful content reaching users; choose by risk tier and disclose behaviour in UX.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------------+
+| Input / output                    |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Guardrail classifiers             |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Policy thresholds                 |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Allow / redact / block / escalate |
++-----------------------------------+
+                  |
+                `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: customer-facing assistant, 1M requests/day. Input encoder guardrail (12 categories, 18 ms p95): blocks injection/abuse, routes self-harm signals to safe-completion + resources flow. Output guardrail: PII detector (regex + NER) redacts account numbers model should not echo; groundedness classifier flags answers unsupported by retrieved docs for regeneration/escalation. Results: policy-violating outputs 0.42% → 0.05% on sampled human review; false-positive block rate on benign traffic 0.6% initially, concentrated in Hinglish slang misread as abuse — threshold + training-data fix reduces to 0.15%. Added latency p95 +35 ms total, cost ~4% of generation spend. Weekly review of blocked/escalated samples tunes categories and thresholds; every threshold change versioned with eval evidence.</p>
+<p>Policy operations are continuous: new abuse patterns, languages, and product surfaces require taxonomy updates, fresh labelling, and red-team refreshes; a guardrail frozen at launch decays as attackers adapt. Appeal and feedback channels for blocked users generate labelled false positives and preserve trust. Guardrail decisions should be explainable internally — category, score, threshold version, model version logged per decision — for audit and incident reconstruction, with sensitive content access-controlled. Cost governance applies too: tiered screening (rules → encoder → LLM judge → human) reserves expensive judgement for ambiguous/high-risk traffic, keeping total safety spend proportional to risk.</p>
+<p>Guardrail metrics belong on the same dashboard as product quality metrics, reviewed jointly; safety and helpfulness trade-offs should be explicit decisions, not accidental threshold drift.</p>
+<p>Red-team sets must refresh with observed bypass attempts from production monitoring, closing the loop.</p>
+<p>Severity-tiered actions — allow, warn, redact, block, escalate — beat binary allow/block for most categories.</p>
+<p>Document policy rationale per category so threshold debates reference intent, not only metrics.</p>
+<p>Appeal outcomes feed labelling; overturned blocks are high-value training examples.</p>
+<p>Multilingual guardrail coverage must be tested explicitly, including code-mixed and transliterated text.</p>
+<p>Version guardrail models and thresholds together; either alone is uninterpretable in audits.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer</th><th>Speed/cost</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Rules/regex</td><td>Instant, free</td><td>Exact patterns, auditable</td><td>Brittle, evadable</td></tr>
+<tr><td>Encoder classifier</td><td>5–30 ms, cheap</td><td>Calibrated category scores</td><td>Taxonomy-bound, bias slices</td></tr>
+<tr><td>LLM judge</td><td>100s ms, costly</td><td>Nuanced policy reasoning</td><td>Variance, injection surface</td></tr>
+<tr><td>Human review</td><td>Slow, expensive</td><td>Judgement, appeals</td><td>Scale, consistency</td></tr>
+<tr><td>Main-model alignment</td><td>Built-in</td><td>General harmlessness</td><td>Not policy-specific/tunable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Over-blocking legitimate/dialect speech (fairness, churn); guardrail bypass via paraphrase/encoding/multilingual attacks; LLM judge prompt-injected by content it screens; thresholds tuned without benign-traffic false-positive measurement; policy categories undefined so labels inconsistent; guardrails logging sensitive content insecurely; single-layer defence with no monitoring of bypass trends. Also latency/cost creep from judging every request with frontier models where encoders suffice.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Input vs output guardrails?</strong> Input: injection/abuse/scope before generation. Output: policy/PII/groundedness after. Action: tool-call policy. Layer all three by risk.</p>
+<p><strong>Q2. Threshold tuning?</strong> Per-category cost trade-off, benign FPR measurement, slice analysis, versioned changes with eval evidence.</p>
+<p><strong>Q3. Encoder vs LLM judge?</strong> Encoder for volume/latency/calibration; LLM judge for nuance/selective escalation; rules for exact patterns.</p>
+<p><strong>Q4. Bias in toxicity classifiers?</strong> Dialect/identity-term false positives; slice evaluation, representative training data, appeal paths.</p>
+<p><strong>Q5. Evaluate guardrails?</strong> Policy test sets, red-team bypass rate, benign FPR, latency added, human-review sampling of decisions.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Guardrail/classifier models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Guardrails screen input, output, and actions; generator ≠ boundary enforcer.</li>
+<li>Encoder classifiers for volume, LLM judges selectively, rules for exact patterns.</li>
+<li>Per-category thresholds from precision/recall economics; measure benign FPR by slice.</li>
+<li>Defence in depth + human review + monitoring; version policy/threshold changes.</li>
+<li>Over-blocking is a product harm; measure it like under-blocking.</li>
 </ul></article><nav class='pager'><a href='0037-function-tool-calling.html'>&larr; Function/tool calling</a><a class='next' href='0039-model-cards-benchmarks-and-why-public-benchmarks-mislead-contamination-saturatio.html'>Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
