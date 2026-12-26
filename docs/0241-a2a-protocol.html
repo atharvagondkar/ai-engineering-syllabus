@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,57 +481,64 @@
 </aside>
 <main><article><h1 id="a2a-protocol">A2A protocol</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>A2A protocol is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>A2A protocol: agent cards, task lifecycle, delegation, streaming, cross-vendor agent interoperability</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Task lifecycle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cross-vendor agent interoperability</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break A2A protocol into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply A2A protocol under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether A2A protocol is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A2A (Agent2Agent), introduced by Google in 2025 and developed as an open standard, is a protocol for agents to delegate work to other agents across organisational and vendor boundaries. An agent publishes an Agent Card — a JSON document describing its identity, skills, endpoint, and auth requirements — and clients interact through a task lifecycle: submit a message, the remote agent creates a task, streams status updates and artifacts, may request more input, and completes, fails, or is cancelled. Where MCP connects an agent to tools, A2A connects an agent to peer agents that keep their own internal state, tools, and reasoning private.</p>
+<h2 id="intuition">Intuition</h2>
+<p>MCP assumes the caller drives: it picks tools and sees results. Delegation is different — you hand a travel agent a goal ("rebook me to arrive before 6 p.m.") and they handle sub-steps you neither see nor micromanage, asking questions when needed. A2A formalises that: opaque peers, negotiated capabilities via Agent Cards, long-running tasks with streaming updates, and artifacts as deliverables. The opacity is the point for cross-company work — a supplier's agent need not expose its prompts, tools, or margins, only its skills and task interface.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Discovery: Agent Cards are typically served at a well-known URL (<code>/.well-known/agent-card.json</code>) or via registries, declaring name, description, skills (id, name, description, examples, input/output modes), endpoint URL, protocol version, and security schemes. Interaction is JSON-RPC 2.0 over HTTPS (with gRPC/REST bindings in later versions — verify current spec), methods such as <code>message/send</code>, <code>message/stream</code>, <code>tasks/get</code>, <code>tasks/cancel</code>, plus push notifications via webhooks for long tasks.</p>
+<pre><code>task states: submitted -&gt; working -&gt; input-required -&gt; working -&gt; completed
+                                  \-&gt; failed / canceled / rejected
+message: role + parts[] (text, file, structured data)
+artifact: named output parts produced by the task</code></pre>
+<p>Task state machine discipline matters: <code>input-required</code> pauses for the client's answer without losing context (contextId groups related tasks); streaming emits status and artifact update events so clients can render progress; idempotency via client-supplied message/task ids prevents duplicate tasks on retries. Auth is standard web auth — OAuth/OIDC, API keys, mTLS — declared in the card, enforced by the server; the protocol does not invent new credential types. Modality negotiation: skills declare supported input/output modes (text, files, structured data, forms), so a client knows whether it can send a PDF or must send extracted text.</p>
+<p>Trust model: an Agent Card is a claim, not a proof. Clients should verify domain ownership (card served from the agent's domain over TLS), scope credentials per agent, treat returned artifacts as untrusted content, and bound delegation: budget, deadline, and permitted side effects travel with the task, because a delegated agent spending your money needs limits enforced server-side, not requested politely.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  A2A (Agent2Agent) v1.0:
+  client agent --discover--&gt; [Agent Card: /.well-known/agent-card.json]
+        | SendMessage (JSON-RPC / gRPC / HTTP+JSON bindings)
+        v
+  remote agent --&gt; Task (submitted -&gt; working -&gt; completed...)
+        | stream SSE / poll GetTask / push webhook
+        v
+  artifacts returned; internals of remote agent stay opaque</code></pre>
+<blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a procurement agent delegates to three supplier agents. It fetches each Agent Card, checks skills include <code>quote_request</code> accepting structured data, and sends each a task: 500 units, spec sheet as file part, deadline, max budget authority for quoting only (no purchase). Supplier A streams working → completed with a quote artifact in 40 s. Supplier B enters <code>input-required</code>: "acceptable delivery window?" — the client answers from its context and B completes. Supplier C fails with a structured error (minimum order 1,000). The procurement agent compares artifacts, then — separately, with human approval — sends a purchase task to the winner. Total integration: one protocol client, three vendors, no shared internal tools. Failure handling: B's task times out at the client deadline; client cancels via <code>tasks/cancel</code> and proceeds with A and C rather than blocking.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>A2A</th><th>MCP</th><th>Plain REST API</th><th>Multi-agent framework (internal)</th></tr></thead><tbody>
+<tr><td>Counterparty</td><td>Peer agent, opaque</td><td>Tool/data server</td><td>Deterministic service</td><td>Subagents you control</td></tr>
+<tr><td>Discovery</td><td>Agent Cards, registries</td><td>tools/list</td><td>OpenAPI</td><td>Code/config</td></tr>
+<tr><td>Interaction</td><td>Tasks, streaming, input-required</td><td>Tool calls</td><td>Request/response</td><td>Function calls/messages</td></tr>
+<tr><td>State</td><td>Remote, task-scoped</td><td>Server-side data</td><td>Resource state</td><td>Shared process/state</td></tr>
+<tr><td>Best for</td><td>Cross-vendor delegation</td><td>Tool/data access</td><td>Deterministic operations</td><td>Single-system orchestration</td></tr>
+<tr><td>Main risk</td><td>Accountability, runaway delegation</td><td>Tool poisoning</td><td>Integration sprawl</td><td>Coordination cost</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain A2A protocol in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Using A2A inside one system where a function call or MCP tool would do: protocol overhead and opacity buy nothing when you own both sides.</li>
+<li>Delegating without bounds: no budget, deadline, or side-effect limits in the task; the remote agent optimises its own objective with your resources.</li>
+<li>Trusting Agent Cards from unverified sources; a spoofed card harvests tasks and data. Verify domain/TLS, pin known agents, scope credentials.</li>
+<li>Ignoring <code>input-required</code> handling: client never answers, tasks hang until timeout. Build the question-answering path (model or human) before launch.</li>
+<li>Treating artifacts as trusted: a returned document can carry prompt injection aimed at the client agent. Sanitise and treat as data.</li>
+<li>No idempotency on retries: network retry creates duplicate purchase tasks. Client-generated ids and server-side deduplication are mandatory for consequential tasks.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. MCP vs A2A in one line each?</strong> MCP: agent-to-tools/data, caller drives, results visible. A2A: agent-to-agent delegation, peer is opaque, work happens as tasks with artifacts.</p>
+<p><strong>Q2. What is an Agent Card and why does it matter?</strong> A machine-readable capability declaration — skills, endpoint, auth, modalities — enabling discovery and negotiation before any task is sent. It is a claim to verify, not a credential.</p>
+<p><strong>Q3. How do long-running delegated tasks report progress?</strong> Streaming status/artifact events over the connection, or push-notification webhooks for tasks that outlive a connection; <code>tasks/get</code> for polling fallback.</p>
+<p><strong>Q4. How do you bound a delegated agent's authority?</strong> Task-level budget/deadline/side-effect limits enforced by the receiving server, scoped credentials, approval gates before consequential sub-actions, and cancellation support.</p>
+<p><strong>Q5. When would you not use A2A?</strong> Inside a single product where you control all agents (use internal orchestration), or when the counterparty operation is deterministic (use its API). A2A earns its keep across trust/vendor boundaries.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Agent Card = skills, endpoint, auth, modalities; verify domain, scope credentials.</li>
+<li>Task lifecycle: submitted → working → input-required → completed/failed/canceled.</li>
+<li>Streaming events + artifacts; webhooks for long tasks; contextId groups tasks.</li>
+<li>Bound delegation: budget, deadline, side-effect limits, idempotent task creation.</li>
+<li>MCP = tools, A2A = peer delegation, REST = deterministic services.</li>
 </ul></article><nav class='pager'><a href='0240-mcp-evaluation.html'>&larr; MCP evaluation</a><a class='next' href='0242-ag-ui-agent-to-frontend-protocol.html'>AG-UI: agent-to-frontend protocol &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

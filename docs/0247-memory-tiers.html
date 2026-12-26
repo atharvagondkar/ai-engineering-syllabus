@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,61 @@
 </aside>
 <main><article><h1 id="memory-tiers">Memory tiers</h1>
 <blockquote>L3. Context &amp; memory engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Memory tiers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Memory tiers: working state, episodic, semantic, procedural; memory extraction, consolidation, forgetting and poisoning defences</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Working state</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Semantic, procedural</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Memory extraction</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Consolidation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Forgetting and poisoning defences</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Memory tiers into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Memory tiers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Memory tiers is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Memory tiers classify what an agent remembers by function and lifetime, borrowing from cognitive science: working memory (current context and task state), episodic memory (records of past events and interactions), semantic memory (distilled facts and preferences), and procedural memory (how to do things — skills, playbooks, learned routines). Each tier has different storage, retrieval, update, and forgetting rules; conflating them into one vector store of everything is the common design error.</p>
+<h2 id="intuition">Intuition</h2>
+<p>You do not remember your life as a transcript. You remember episodes ("the deploy that broke in March"), facts ("the client prefers email"), and procedures ("how we run releases"), and you forget most detail on purpose. Agents need the same separation: raw history is too bulky to carry, facts need to be current and correctable, procedures need versioning and review. A memory system is mostly decisions about what to extract, what to keep, what to expire, and what never to store.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Working memory: context window plus explicit task state; lifetime one run/session; managed by context engineering and compaction. Episodic: timestamped event records (conversations, task outcomes, tool results) stored externally, retrieved by similarity, recency, or entity; lifetime weeks to years with decay. Semantic: extracted facts/preferences ("user's timezone is IST", "account tier: enterprise") as structured records with provenance and confidence; updated by consolidation that merges new evidence and resolves conflicts. Procedural: skills, prompts, playbooks, fine-tuned behaviour; changed through reviewed updates, not silently by the agent.</p>
+<pre><code>write path:  episode -&gt; extraction (facts, preferences) -&gt; consolidation
+             (dedupe, conflict resolution, confidence update) -&gt; semantic store
+read path:   query -&gt; retrieve episodes + facts relevant to task
+             -&gt; rank by relevance * recency * confidence -&gt; inject into context
+forgetting:  TTLs, decay scores, user deletion, superseded-fact tombstones</code></pre>
+<p>Extraction quality decides everything downstream: extract too much and memory fills with trivia and contradictions; too little and the agent feels amnesiac. Consolidation must handle updates ("moved to Singapore" supersedes "based in Pune") — facts need valid-from timestamps and supersession links, not overwrite-and-hope. Retrieval ranking blends semantic similarity with recency and importance; pure similarity resurfaces ancient, superseded facts with high confidence.</p>
+<p>Memory poisoning is the security tier: if untrusted content (web pages, documents, other users' messages) can write into long-term memory, an attacker plants instructions that fire in future sessions. Defences: only extract from trusted principals, label provenance on every memory, require confirmation for sensitive facts, and treat retrieved memories as data, not instructions — especially procedural-sounding ones.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  memory tiers:
+  working:   current run state, exact, ephemeral (context window)
+  episodic:  past runs/events, retrieved by similarity+recency
+  semantic:  durable facts/preferences, provenance + expiry
+  procedural: skills/playbooks, versioned packages
+  write policy + conflict rules matter more than storage choice</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support copilot across sessions. Working: current ticket state. Episodic: past tickets for this customer with resolutions, retrieved by customer id + similarity. Semantic: facts extracted and consolidated — "billing contact: Priya", "prefers email over calls", "contract renews 2027-03", each with source ticket and date. Procedural: the refund playbook skill, versioned in git. A new ticket arrives: retrieval injects 3 relevant episodes and 6 semantic facts (~900 tokens). The agent greets with context, follows the playbook, resolves. Post-ticket, extraction proposes one new fact ("new billing contact: Arjun, from ticket #4821"); consolidation supersedes the old contact with a tombstone, keeping audit history. When the customer later asks "forget my phone number", deletion removes it from semantic store and redacts episodes — a designed path, not a hope.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Tier</th><th>Contents</th><th>Storage</th><th>Update rule</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Working</td><td>Context, task state</td><td>Window + state object</td><td>Every step</td><td>Rot, overflow</td></tr>
+<tr><td>Episodic</td><td>Events, transcripts, outcomes</td><td>DB / vector index</td><td>Append, decay</td><td>Bulk, stale detail</td></tr>
+<tr><td>Semantic</td><td>Facts, preferences</td><td>Structured records</td><td>Extract + consolidate</td><td>Wrong facts, conflicts</td></tr>
+<tr><td>Procedural</td><td>Skills, playbooks, prompts</td><td>Git, versioned</td><td>Reviewed changes</td><td>Silent self-modification</td></tr>
+<tr><td>(Anti-pattern) One vector blob</td><td>Everything mixed</td><td>Vector store</td><td>Append only</td><td>Contradictions, poisoning, no deletion</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Memory tiers in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Storing everything verbatim and retrieving by similarity: superseded facts resurface, contradictions inject together, deletion is impossible.</li>
+<li>Extraction without provenance: a "fact" the model inferred once becomes ground truth forever. Store source, date, confidence.</li>
+<li>No conflict resolution: "based in Pune" and "based in Singapore" both retrieved; the model picks arbitrarily.</li>
+<li>Memory poisoning via untrusted content writing durable instructions. Gate writes by principal; label provenance; confirm sensitive entries.</li>
+<li>Privacy leakage across users: shared memory stores retrieving another user's facts. Scope every memory by user/tenant and enforce at retrieval, not in the prompt.</li>
+<li>Procedural drift: agent edits its own playbook based on one bad episode. Procedural changes go through review and evals.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Episodic vs semantic memory — why separate?</strong> Episodes are evidence (what happened, when); semantic facts are conclusions (what is true now). Separation lets facts be updated, corrected, and deleted while evidence remains auditable.</p>
+<p><strong>Q2. How do you handle a fact changing?</strong> Valid-from timestamps and supersession: new fact replaces old, old is tombstoned with a pointer, retrieval prefers current facts. Never silently overwrite without history where audit matters.</p>
+<p><strong>Q3. How do you prevent memory poisoning?</strong> Write access only from trusted principals, provenance labels, confirmation for sensitive facts, retrieved memory treated as data. Untrusted documents never write long-term memory directly.</p>
+<p><strong>Q4. What decides retrieval ranking?</strong> Relevance × recency × confidence/importance, scoped by user/tenant, with a token budget. Pure similarity is the naive baseline that resurfaces stale facts.</p>
+<p><strong>Q5. How does forgetting work?</strong> TTLs and decay for episodes, supersession for facts, explicit user deletion across tiers including derived records, and periodic consolidation that prunes trivia.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Working (context/state), episodic (events), semantic (facts), procedural (skills).</li>
+<li>Write path: episode → extraction → consolidation with provenance and confidence.</li>
+<li>Facts carry valid-from + supersession; retrieval ranks relevance × recency × confidence.</li>
+<li>Poisoning defence: trusted writers only, provenance labels, memory is data.</li>
+<li>Scope by user/tenant at retrieval; deletion must reach every tier.</li>
 </ul></article><nav class='pager'><a href='0246-context-compaction.html'>&larr; Context compaction</a><a class='next' href='0248-memory-systems.html'>Memory systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

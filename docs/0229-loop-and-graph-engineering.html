@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,61 +481,66 @@
 </aside>
 <main><article><h1 id="loop-and-graph-engineering">Loop and graph engineering</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Loop and graph engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Loop and graph engineering: state machines, routing, parallelisation, orchestrator-workers, evaluator-optimiser, prompt chaining</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Loop and graph engineering</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>State machines</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Parallelisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Orchestrator-workers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Evaluator-optimiser</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Prompt chaining</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Loop and graph engineering into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Loop and graph engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Loop and graph engineering is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Loop and graph engineering is designing the control flow around a language model as an explicit state machine or directed graph: nodes do work (an LLM call, a tool call, a deterministic function, a human approval), edges decide what runs next based on state, and cycles are permitted only where iteration is genuinely needed. It contrasts with a single free-form agent loop in which the model itself picks every next step from an unstructured history. Anthropic's workflow taxonomy names the recurring shapes: prompt chaining, routing, parallelisation (sectioning and voting), orchestrator–workers, and evaluator–optimiser.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A model is good at judging content and bad at bookkeeping. If the sequence "extract → validate → if invalid, repair at most twice → publish" lives only in a system prompt, the model may skip validation when the output looks plausible. If that sequence is code, skipping is impossible. Graphs move sequencing, branching, retry limits, and parallelism into deterministic code, and leave only the genuinely judgement-shaped decisions — classify this ticket, draft this reply, is this answer grounded — to the model. You pay for that control with rigidity: every path you did not draw is a path the system cannot take.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>State is a typed object threaded through nodes; each node returns a partial update that a reducer merges. In LangGraph terms, channels have reducers (append for message lists, overwrite for scalars), conditional edges are pure functions of state, and <code>Send</code> fans out parallel workers that join at a reducer. The core design questions are: what is in state, which transitions are code and which are model decisions, and where cycles terminate.</p>
+<pre><code>state = {input, draft, verdict, attempts, cost_usd}
+node generate:  draft = llm(prompt(state.input, state.verdict))
+node evaluate:  verdict = judge(state.draft)        # {pass: bool, reasons[]}
+edge: if verdict.pass or attempts &gt;= 3 -&gt; END
+      else -&gt; generate, attempts += 1</code></pre>
+<p>Termination must be provable, not hoped for. Every cycle needs a monotonic counter, a budget, or a shrinking measure:</p>
+<pre><code>attempts_{t+1} = attempts_t + 1,  stop when attempts = N_max
+cost_{t+1}     = cost_t + tokens_t * price,  stop when cost &gt; B</code></pre>
+<p>Parallelisation changes latency arithmetic. Sequential nodes sum; parallel branches take the max plus join overhead. If five independent document summaries take 4 s each, chaining costs ~20 s, fan-out costs ~4–5 s, at identical token spend. Voting is the other parallel shape: run the same judgement k times and take a majority, which converts per-call accuracy p into majority accuracy only when errors are reasonably independent — three calls to the same model at temperature 0 are one opinion repeated.</p>
+<p>Routing deserves a cheap first stage: a small classifier or rules send easy cases down a short path and reserve the expensive graph for hard ones. Evaluator–optimiser loops work when the evaluator has a checkable criterion (tests pass, schema validates, citation exists); they degenerate into mutual flattery when the evaluator is the same model grading its own prose with no external signal.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  loop engineering:    while not done: act -&gt; observe -&gt; decide
+                       (caps, loop detection, exit verifier)
+  graph engineering:   nodes = steps, edges = conditional routes,
+                       state threaded + checkpointed per node
+  choose graph when: branching, approvals, resume, audit matter;
+  choose loop when: path is genuinely open-ended and short</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support-reply drafter. Routing sends 60% of tickets (password, billing status) to a template-plus-retrieval path at $0.004 and 1.2 s. The other 40% enter an evaluator–optimiser graph: draft ($0.03), judge against policy checklist ($0.01), repair if failed. Measured pass rate on first draft is 75%, on second 90% cumulative, so expected LLM calls per hard ticket = 1 draft + 1 judge + 0.25 × (1 repair + 1 judge) ≈ 2.5 calls, expected cost ≈ $0.04 + 0.25 × $0.04 = $0.05. Blended cost = 0.6 × 0.004 + 0.4 × 0.05 ≈ $0.022 per ticket, versus $0.05 if everything took the hard path — routing, not model choice, halved unit cost. Cap attempts at 3; tickets still failing go to a human queue with the judge's reasons attached.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Shape</th><th>Use when</th><th>Cost/latency profile</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Prompt chaining</td><td>Fixed decomposition, each step checkable</td><td>Sum of steps</td><td>Error compounds silently between steps</td></tr>
+<tr><td>Routing</td><td>Input classes differ in difficulty</td><td>Cheap path dominates volume</td><td>Misroute sends hard case down weak path</td></tr>
+<tr><td>Parallel sectioning</td><td>Independent sub-tasks</td><td>Max branch, not sum</td><td>Join/reducer bugs, partial failures</td></tr>
+<tr><td>Voting</td><td>One judgement, need reliability</td><td>k× cost, same latency</td><td>Correlated errors give false confidence</td></tr>
+<tr><td>Orchestrator–workers</td><td>Sub-tasks unknown until runtime</td><td>Variable, hard to budget</td><td>Orchestrator plans badly, workers duplicate</td></tr>
+<tr><td>Evaluator–optimiser</td><td>Checkable quality criterion exists</td><td>2–3× single call</td><td>Loop churn without real improvement</td></tr>
+<tr><td>Free-form agent loop</td><td>Open-ended exploration</td><td>Unbounded without caps</td><td>Non-termination, unauditable paths</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Loop and graph engineering in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Drawing a graph so detailed it encodes yesterday's process; every product change becomes a graph refactor. Keep nodes coarse and put variation in prompts and tools.</li>
+<li>State bloat: appending full tool outputs to state until every node pays to re-read megabytes. Store references and summaries; fetch detail on demand.</li>
+<li>Conditional edges that call an LLM but are treated as deterministic in tests — flaky routing, unreproducible bugs. Log the routing decision and its inputs.</li>
+<li>Parallel branches writing the same state key with overwrite semantics: last writer wins, nondeterministically. Use append reducers or distinct keys.</li>
+<li>Evaluator loops with no attempt cap, or a cap so high that a pathological input burns the daily budget in one request.</li>
+<li>Assuming graph = safe: a node with a destructive tool inside a well-drawn graph is still destructive. Permission checks belong in the tool, not the topology.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When do you choose a graph over a single agent loop?</strong> When the sequence, branching, or approval points are known in advance and must hold every time — regulated steps, retries with caps, parallel fan-out. Choose the free loop when the path genuinely cannot be enumerated, and then bound it with step and cost budgets.</p>
+<p><strong>Q2. How do you stop an evaluator–optimiser loop from spinning?</strong> Three independent stops: max attempts (typically 2–3), a cost ceiling per request, and a no-progress check — if the judge's failure reasons repeat verbatim, exit to a human instead of re-drafting.</p>
+<p><strong>Q3. Voting with 5 samples barely helped. Why?</strong> Errors were correlated: same model, same prompt, low temperature. Diversify the prompt framing or model, or spend the budget on a verifier with external signal (tests, retrieval check) instead.</p>
+<p><strong>Q4. Where does state live across a human approval that takes two days?</strong> In a checkpoint store keyed by thread/run id, not in process memory. The graph suspends at the approval node and resumes from persisted state; that is durable execution, and the graph design must make nodes idempotent for safe resume.</p>
+<p><strong>Q5. How do you test a graph?</strong> Unit-test deterministic nodes and edge functions; replay recorded state snapshots through model nodes with a stubbed LLM; then run end-to-end evals on a golden set measuring task success and cost per success, per path taken.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Anthropic shapes: chaining, routing, parallelisation (sectioning/voting), orchestrator–workers, evaluator–optimiser.</li>
+<li>Every cycle: attempt cap + cost cap + no-progress exit.</li>
+<li>Parallel latency ≈ max branch; sequential = sum. Voting helps only with decorrelated errors.</li>
+<li>State: typed, reducer-merged, references not blobs. Routing decisions are logged data.</li>
+<li>Model decides content; code decides sequence, limits, and permissions.</li>
 </ul></article><nav class='pager'><a href='0228-harness-engineering.html'>&larr; Harness engineering</a><a class='next' href='0230-durable-execution.html'>Durable execution &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

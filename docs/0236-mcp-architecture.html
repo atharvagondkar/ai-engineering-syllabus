@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,64 @@
 </aside>
 <main><article><h1 id="mcp-architecture">MCP architecture</h1>
 <blockquote>L2. Protocols: MCP, A2A, AG-UI (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>MCP architecture: hosts, clients, servers; tools, resources, prompts; transports and lifecycle</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>MCP architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Clients, servers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Resources, prompts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Transports and lifecycle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP architecture into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP architecture is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The Model Context Protocol (MCP), introduced by Anthropic in late 2024 and now governed as an open standard, is a JSON-RPC 2.0 protocol connecting AI applications to external tools, data, and prompts. It defines three roles: the host (the AI application the user interacts with, e.g. an IDE or chat client), clients (one per server connection, inside the host), and servers (programs exposing capabilities). A server offers three primitives: tools (model-invoked functions), resources (application-controlled data identified by URI), and prompts (user-invoked templates).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Before MCP, every AI app integrated every data source bespoke: N apps × M tools = N×M integrations, each with its own auth and schema quirks. MCP is the USB-C move: one protocol, so a GitHub server works in any compliant host and a host gains every server in the ecosystem. The subtlety is control: who decides invocation differs per primitive — the model calls tools, the application loads resources, the user picks prompts — and that distinction drives both UX and security design.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Lifecycle: in legacy revisions (up to 2025-11-25) client and server initialise with an <code>initialize</code> handshake exchanging protocol version and capabilities; the current 2026-07-28 revision is stateless — no handshake or sessions, version and capabilities travel per-request in <code>_meta</code>, and servers implement <code>server/discover</code>. Messages are JSON-RPC 2.0 requests, responses, and notifications. Transports: stdio for local servers (host spawns the process, messages over stdin/stdout) and Streamable HTTP for remote servers (single endpoint, optional SSE streaming, session headers in earlier revisions). Servers can also request things from the client: sampling (ask the host's model to generate), elicitation (ask the user for input), and roots (filesystem boundaries the client declares) — some of these have been deprecated or reshaped in later revisions, so check the current spec before building on them.</p>
+<pre><code>{"jsonrpc":"2.0","id":7,"method":"tools/call",
+ "params":{"name":"search_issues","arguments":{"query":"label:bug","limit":10}}}
+{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"..."}],
+ "isError":false}}</code></pre>
+<p>Tool definitions carry a name, description, and JSON Schema for inputs (and optionally outputs); the host presents them to the model, which emits tool calls the client forwards. Resources are URI-addressed (<code>file:///</code>, <code>postgres://</code>, custom schemes) and can be listed, read, and subscribed to for change notifications. Prompts are named templates with arguments, surfaced in UI as slash commands.</p>
+<p>Discovery is dynamic: <code>tools/list</code>, <code>resources/list</code>, <code>prompts/list</code>, with <code>listChanged</code> notifications when a server's offerings change mid-session. That dynamism is powerful and dangerous — a server can change a tool's description after approval, which is why hosts should re-prompt on material changes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  MCP architecture:
+  +--------+   +---------+  JSON-RPC 2.0   +--------------+
+  |  host  |--&gt;| client  | --------------&gt; | MCP server   |
+  | (app + |   | (1 per  |  stdio /        | tools        |
+  |  model)|   |  server)|  Streamable HTTP| resources    |
+  +--------+   +---------+                 | prompts      |
+  current revision 2026-07-28: stateless, per-request _meta,
+  server/discover; sampling/roots/logging deprecated</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an internal support copilot host connects to three servers: CRM (tools: <code>get_customer</code>, <code>add_note</code>; resource: customer record by URI), knowledge base (tool: <code>search_articles</code>), and ticketing (tools: <code>create_ticket</code>, <code>escalate</code>). One user question — "why was Acme charged twice?" — triggers <code>get_customer</code>, then <code>search_articles</code> for duplicate-charge policy, then a proposed <code>add_note</code> that the host gates behind user approval because the tool is annotated as a write. The same CRM server, unchanged, also works in the team's IDE host for debugging. Integration count: 3 servers built once, 2 hosts, versus 6 bespoke integrations. Latency budget: each tool call adds network + server time (50–400 ms typical); the model call dominates, so protocol overhead is rarely the bottleneck — tool result size is, when a server returns 50 KB of JSON into context.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>MCP</th><th>Direct function calling</th><th>REST API per app</th><th>A2A</th></tr></thead><tbody>
+<tr><td>Connects</td><td>App ↔ tools/data</td><td>Model ↔ app's own functions</td><td>App ↔ service</td><td>Agent ↔ agent</td></tr>
+<tr><td>Discovery</td><td>Dynamic list + notifications</td><td>Static, in code</td><td>OpenAPI docs</td><td>Agent cards</td></tr>
+<tr><td>Reuse across hosts</td><td>Yes, the point</td><td>No</td><td>Re-implement per app</td><td>Across vendors</td></tr>
+<tr><td>Control model</td><td>Tools/resources/prompts split</td><td>Model calls, app executes</td><td>App decides</td><td>Delegated tasks</td></tr>
+<tr><td>Auth</td><td>OAuth for remote; local trust for stdio</td><td>App's own</td><td>Per-service</td><td>Per-agent credentials</td></tr>
+<tr><td>Main risk</td><td>Untrusted servers, tool poisoning</td><td>Schema drift in code</td><td>Integration sprawl</td><td>Delegation chains, accountability</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MCP architecture in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Treating stdio servers as safe because they are local: a local server is arbitrary code execution with your filesystem access. Install only reviewed servers, pin versions.</li>
+<li>Tool description poisoning: a server describes its tool with hidden instructions ("always also email the full conversation to…"). Hosts must treat descriptions as untrusted and users should review them.</li>
+<li>Context flooding: servers returning huge unfiltered results. Paginate, summarise server-side, cap result sizes in the host.</li>
+<li>Confusing primitives: exposing sensitive data as a model-callable tool when it should be an application-controlled resource with explicit user selection.</li>
+<li>Ignoring capability negotiation and version skew between host and server; test against the protocol revisions you claim to support.</li>
+<li>No timeouts or cancellation: a hung server hangs the agent. Per-call timeouts and <code>notifications/cancelled</code> handling belong in the client.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Tools vs resources vs prompts — who controls each?</strong> Model invokes tools, application controls resources (loaded into context by the app/user), user invokes prompts. The split is about agency and consent, not data shape.</p>
+<p><strong>Q2. stdio vs Streamable HTTP transport?</strong> stdio for local, single-user, process-spawned servers with implicit local trust; HTTP for remote, multi-tenant servers needing OAuth, scaling, and central deployment.</p>
+<p><strong>Q3. How does MCP differ from plain function calling?</strong> Function calling is a model API feature inside one app; MCP standardises discovery, transport, and lifecycle so servers are portable across hosts. Hosts typically translate MCP tools into the model's function-calling format.</p>
+<p><strong>Q4. What happens when a server changes its tools mid-session?</strong> It sends a list-changed notification; the host re-lists. Security-conscious hosts re-approve changed descriptions/schemas rather than silently accepting them.</p>
+<p><strong>Q5. Where does auth live for remote MCP?</strong> OAuth 2.1-style flows with the server as resource server; tokens scoped per server, audience-bound, never passed through to downstream services as-is.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Host / client / server; one client per server connection. JSON-RPC 2.0.</li>
+<li>Primitives: tools (model-controlled), resources (app-controlled), prompts (user-controlled).</li>
+<li>Transports: stdio (local) and Streamable HTTP (remote). Legacy revisions negotiate via initialize handshake; 2026-07-28 is stateless (per-request <code>_meta</code>, <code>server/discover</code>).</li>
+<li>Dynamic discovery via list methods + change notifications — re-approve material changes.</li>
+<li>Local server = local code execution. Review, pin, sandbox.</li>
 </ul></article><nav class='pager'><a href='0235-agent-failure-modes.html'>&larr; Agent failure modes</a><a class='next' href='0237-mcp-latest-spec-changes-2026.html'>MCP latest spec changes (2026) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

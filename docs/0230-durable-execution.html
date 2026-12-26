@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,62 @@
 </aside>
 <main><article><h1 id="durable-execution">Durable execution</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Durable execution is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Durable execution: checkpointing, resumability, idempotent tools, retries, human-in-the-loop interrupts, long-running agents</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Durable execution</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Checkpointing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Idempotent tools</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Human-in-the-loop interrupts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Long-running agents</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Durable execution into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Durable execution under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Durable execution is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Durable execution means an agent run survives process crashes, deploys, and long waits: progress is checkpointed to persistent storage after each step, and on restart the run resumes from the last checkpoint instead of starting over or vanishing. Systems in this family include Temporal-style workflow engines, LangGraph checkpointers (Postgres/SQLite), and queue-backed job runners with explicit state tables. The guarantee sought is effectively-once progress: steps may execute more than once, but their visible effects happen once.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A thirty-step research agent that dies at step 29 has burned real money and produced nothing. Worse, a payment agent that crashes after charging but before recording the charge will, on naive retry, charge again. Durability is the difference between "the demo worked" and a system you can leave running overnight: every completed step is written down before the next begins, every side effect carries a key that makes repeating it harmless, and waiting for a human for two days costs a database row, not a held thread.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Three mechanisms combine. First, checkpointing: after each node, persist (run_id, step_index, state, pending_next). Resume loads the latest checkpoint and continues. Second, idempotency: each tool call that mutates the world carries a deterministic idempotency key derived from run and step, so a replayed call returns the original result instead of repeating the effect. Third, retry policy with backoff for transient failures, and interrupts: a node can suspend the run (human approval, waiting on a webhook) and release all compute until an external event resumes it.</p>
+<pre><code>checkpoint(run_id, step, state) -&gt; durable write before next step
+idempotency_key = hash(run_id + step_index + tool_name)
+tool.execute(key, args):
+    if key in effects_log: return effects_log[key]   # replay, no new effect
+    result = do_effect(args); effects_log[key] = result; return result
+retry delay: min(cap, base * 2^attempt) + jitter,  e.g. base=1s, cap=60s</code></pre>
+<p>The subtle part is the ordering window: if the process dies after the external effect but before the checkpoint, resume replays the step. Idempotency keys close that window only if the downstream system honours them (payment APIs typically do; a random internal HTTP endpoint may not, so you build the effects log yourself). Deterministic replay engines (Temporal) additionally require workflow code to be deterministic — no wall-clock reads or random numbers outside recorded activities — because resume re-executes the code and must reach the same decisions.</p>
+<p>Checkpoint granularity trades write cost against repeated work. Checkpointing every LLM call costs a small database write (state often 10–500 KB of messages) but saves re-paying for completed calls. For a run with 40 calls averaging $0.02, losing half the run to a crash wastes ~$0.40 plus latency; a Postgres write per step is noise by comparison. State size is the real constraint: serialising a 5 MB transcript 40 times is 200 MB of writes, so store message references or compress.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  durable execution: workflow survives crashes/deploys
+  [step A] --&gt; [step B: tool call] --&gt; [wait: human/timer/event]
+      |              |                         |
+      +--- event log / checkpoint after every step ---+
+  restart: replay log, skip completed steps (idempotency keys),
+  resume exactly where it stopped -- days-long runs included</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an invoice-processing agent runs 12 steps, including "post payment" at step 9 and human approval above $5,000 at step 8. Without durability, a deploy during approval (median wait 6 hours) kills every in-flight run; at 200 invoices/day and 15% needing approval, that is ~30 stranded invoices per deploy. With checkpointing, approval suspends the run; the resume event carries the approver's decision into state. Step 9 uses idempotency key <code>inv_8841:post_payment</code>; when a worker crashes after posting but before checkpointing, the resumed run replays step 9, the payments service returns the original transaction id, and exactly one payment exists. Retry policy: tool timeouts retry at 1 s, 2 s, 4 s, 8 s with jitter, max 5 attempts, then the run parks in a dead-letter state with full state for an operator — not silently dropped.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Resume granularity</th><th>Determinism required</th><th>Operational cost</th><th>Fits</th></tr></thead><tbody>
+<tr><td>In-memory loop</td><td>None</td><td>No</td><td>Zero</td><td>Demos, short chat turns</td></tr>
+<tr><td>Checkpointed graph (LangGraph + Postgres)</td><td>Per node</td><td>No, state is stored</td><td>One DB table, state-size care</td><td>Most agent products</td></tr>
+<tr><td>Temporal / durable workflow engine</td><td>Per activity, replay-based</td><td>Yes, strict</td><td>Cluster or cloud service, learning curve</td><td>Long, high-value, multi-day workflows</td></tr>
+<tr><td>Queue + state table, hand-rolled</td><td>Per job you define</td><td>No</td><td>You own retry/DLQ logic</td><td>Simple pipelines, existing infra</td></tr>
+<tr><td>Event-sourced log</td><td>Per event, rebuild by folding</td><td>Partially</td><td>Storage + projection code</td><td>Audit-heavy regulated flows</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Durable execution in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Checkpointing state but not the pending tool call: on resume the model re-decides and may choose a different, worse action. Persist intent before executing it.</li>
+<li>Idempotency keys that include a timestamp or UUID generated at call time — different on replay, so no deduplication. Derive keys from run/step identity only.</li>
+<li>Retrying non-idempotent tools (send email, create ticket) with the same enthusiasm as reads. Classify tools: read (retry freely), idempotent write (retry with key), irreversible (retry only with proof it did not happen).</li>
+<li>State schema drift: a deploy changes the state shape while old runs are suspended; resume crashes on deserialisation. Version state and write migrations, or drain runs before deploying.</li>
+<li>Human interrupts with no timeout or escalation: runs suspended forever, invisible. Every interrupt needs an expiry and an owner.</li>
+<li>Treating checkpoint storage as free and appending unbounded transcripts; prune or summarise state at node boundaries.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. At-least-once vs effectively-once — how do you get the latter?</strong> Accept at-least-once execution, then make effects idempotent with deterministic keys and an effects log, so duplicates collapse into one visible outcome.</p>
+<p><strong>Q2. Your agent crashed after sending an email but before checkpointing. What happens on resume?</strong> The step replays. If the email tool checks an effects log keyed by run+step, it returns "already sent" instead of sending a duplicate. Without that log, you have a duplicate-send bug no retry policy can fix.</p>
+<p><strong>Q3. When is Temporal worth it over a checkpointed graph?</strong> Multi-day workflows, strict audit/replay needs, timers and signals at scale, and a team willing to write deterministic workflow code. For a typical product agent, Postgres checkpointing gets 90% of the value.</p>
+<p><strong>Q4. How do you handle a code deploy with 10,000 suspended runs?</strong> Version the state schema, keep old node code paths readable, test resume-from-old-checkpoint in CI with recorded fixtures, and roll out gradually while watching resume error rates.</p>
+<p><strong>Q5. What do you checkpoint — full state or diffs?</strong> Full state is simpler and fine while state stays under a few hundred KB; diffs or reference-based storage when transcripts grow. Measure state size per step before optimising.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Checkpoint after every step; persist intent before side effects.</li>
+<li>Idempotency key = hash(run_id + step + tool), never time-based.</li>
+<li>Retry: exponential backoff with jitter, cap attempts, dead-letter with state intact.</li>
+<li>Interrupts suspend to storage; each needs timeout + escalation owner.</li>
+<li>Version state schema; test resuming old checkpoints before deploys.</li>
 </ul></article><nav class='pager'><a href='0229-loop-and-graph-engineering.html'>&larr; Loop and graph engineering</a><a class='next' href='0231-agent-skills-skill-md.html'>Agent Skills (SKILL.md) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

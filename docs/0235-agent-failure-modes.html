@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,66 @@
 </aside>
 <main><article><h1 id="agent-failure-modes">Agent failure modes</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent failure modes is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Agent failure modes: loops, tool misuse, compounding errors, false-green self-declared success, runaway cost; stop conditions</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Agent failure modes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Compounding errors</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>False-green self-declared success, runaway cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Stop conditions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent failure modes into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent failure modes under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent failure modes is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent failure modes are the characteristic ways autonomous LLM systems go wrong over multi-step tasks: looping without progress, misusing tools, compounding small errors into confident wrong outcomes, declaring success without evidence (false green), and runaway cost. They differ from single-call failures (a hallucinated fact) because the loop amplifies them: each step's output becomes the next step's input, so errors are not just made, they are built upon.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A chatbot that errs gives you one wrong paragraph. An agent that errs at step 3 spends steps 4–20 diligently executing a plan based on that error, spending money and possibly changing real systems, then reports success. Reliability engineering for agents is therefore about detection and containment inside the loop — progress checks, budgets, verification gates — rather than hoping the model gets smarter. Assume every step can fail; design so failures are caught early, cheaply, and reversibly.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Compounding arithmetic drives everything. With per-step success p and n steps, end-to-end success ≈ p^n absent recovery: p = 0.95, n = 20 → 36%. Recovery mechanisms (verify, retry, re-plan) convert step failures into extra steps instead of task failure, at cost. The taxonomy to instrument:</p>
+<pre><code>looping:        same action/state repeats; detect via state-hash cycles
+tool misuse:    wrong tool, wrong args, ignored error returns
+compounding:    early wrong assumption never re-checked
+false green:    success claimed without verification evidence
+runaway cost:   steps/tokens/spend exceed budget; no hard stop
+goal drift:     optimising a proxy (tests pass) over intent (feature works)
+context rot:    early constraints forgotten as transcript grows</code></pre>
+<p>Stop conditions are a designed set, not a single max-steps: step cap, token/cost cap, wall-clock cap, no-progress detection (identical tool call + identical result k times), success verification by an independent check, and escalation triggers (irreversible action, repeated tool errors, low confidence). Budgets should be enforced by the harness in code — a prompt saying "be economical" does not stop a loop at 3 a.m.</p>
+<p>Detection needs telemetry per step: tool name, arguments hash, result status, tokens, cost, latency. With that, loop detection is a string comparison, cost runaway is a sum, and post-mortems are possible. Without per-step traces, agent failures are anecdotes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  agent failure modes map:
+  planning: loops, premature done, goal drift
+  tools: wrong tool/args, error misread, duplicate side effects
+  context: overflow, stale memory, injected instructions
+  system: cost runaway, timeout, partial completion left dangling
+  each needs a named detector + recovery, not a better prompt alone</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a data-cleaning agent tasked with deduplicating 10,000 customer records. Failure cascade: it misreads a column (step 2), merges records on email alone ignoring account type (steps 3–9), hits an API error it interprets as success (step 10), and reports "10,000 records cleaned, 1,240 duplicates merged". False green plus compounding plus tool-error misreading. Redesigned harness: dry-run mode first producing a merge plan; deterministic validator checks plan invariants (no merge across account types, merged count within expected 3–8% band — 12.4% triggers review); merges execute in batches of 100 with checkpoint and undo log; final verification recounts records and samples 50 merges for a judge/human check. The same model now fails safely: the validator rejects the plan, the agent revises its matching rule, and no irreversible merge happens on a bad assumption.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Failure mode</th><th>Detection signal</th><th>Containment</th><th>Cost of defence</th></tr></thead><tbody>
+<tr><td>Looping</td><td>Repeated state/action hash</td><td>No-progress stop, re-plan prompt</td><td>Low</td></tr>
+<tr><td>Tool misuse</td><td>Schema errors, error returns ignored</td><td>Validation, error-aware retries</td><td>Low–medium</td></tr>
+<tr><td>Compounding errors</td><td>Checkpoint invariants violated</td><td>Dry-run plans, validators</td><td>Medium</td></tr>
+<tr><td>False green</td><td>No verification artefact</td><td>Independent success check</td><td>Medium</td></tr>
+<tr><td>Runaway cost</td><td>Spend/step counters</td><td>Hard harness budgets</td><td>Low</td></tr>
+<tr><td>Goal drift</td><td>Proxy metric ↑, outcome flat</td><td>Outcome evals, human sampling</td><td>Medium–high</td></tr>
+<tr><td>Context rot</td><td>Constraint violations late in run</td><td>Compaction, pinned instructions</td><td>Medium</td></tr>
+<tr><td>Injection-driven action</td><td>Action outside task scope</td><td>Policy authorisation layer</td><td>Medium</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent failure modes in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Raising max-steps to "let it finish" — converts a contained failure into an expensive one. Fix the cause; keep caps tight.</li>
+<li>Retrying identical failing tool calls: same arguments, same error, five times. Require argument changes or escalate after two identical failures.</li>
+<li>Trusting the agent's self-report as the success metric in evals. Measure the world state (file exists, tests pass, record count correct), not the transcript's confidence.</li>
+<li>Error messages the model cannot act on ("Error 500") with no retry guidance. Tool errors should say what failed and what to try differently.</li>
+<li>No undo path for irreversible actions taken mid-run. Batch, checkpoint, and keep inverse operations where the domain allows.</li>
+<li>Debugging by re-running and hoping: nondeterminism means the bug vanishes. Replay from recorded traces with stubbed tools.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why do agents fail more than chatbots on the same model?</strong> Compounding: p^n over steps, errors feeding forward as premises, plus side effects that make failures consequential rather than textual.</p>
+<p><strong>Q2. What stop conditions do you implement?</strong> Step, cost, and time caps in harness code; no-progress detection via repeated state hashes; independent success verification; escalation on irreversible actions and repeated tool errors.</p>
+<p><strong>Q3. How do you catch false green?</strong> Require evidence artefacts — test output, query results, file hashes — checked by code or a separate verifier, and reconcile counts against independent sources.</p>
+<p><strong>Q4. Agent loops on a failing tool call. Fix?</strong> Detect identical call+error repetition, return richer error guidance, cap retries per tool, then force re-plan or escalate with the trace attached.</p>
+<p><strong>Q5. How do you prioritise which failure mode to fix first?</strong> Instrument traces, cluster failures by mode, multiply frequency by cost/harm, fix the biggest cluster, re-measure. Error analysis beats intuition here.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>p^n compounding: 0.95^20 ≈ 36% without recovery. Verify and retry inside the loop.</li>
+<li>Stops: steps, cost, time, no-progress, verified success, escalation — enforced in code.</li>
+<li>Success = world state checked independently, never the agent's claim.</li>
+<li>Dry-run plans + invariant validators before irreversible batches; keep undo logs.</li>
+<li>Per-step traces (tool, args hash, status, cost) make failures debuggable.</li>
 </ul></article><nav class='pager'><a href='0234-computer-use-browser-agents.html'>&larr; Computer-use/browser agents</a><a class='next' href='0236-mcp-architecture.html'>MCP architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

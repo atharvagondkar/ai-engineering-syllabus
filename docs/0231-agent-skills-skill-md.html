@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,62 @@
 </aside>
 <main><article><h1 id="agent-skills-skill-md">Agent Skills (SKILL.md)</h1>
 <blockquote>L1. Agent runtime &amp; harness engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent Skills (SKILL.md) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Agent Skills (SKILL.md): packaging procedural knowledge, progressive disclosure, skill evaluation and versioning</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Agent Skills (SKILL.md)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Packaging procedural knowledge</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Progressive disclosure</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Skill evaluation and versioning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent Skills (SKILL.md) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent Skills (SKILL.md) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent Skills (SKILL.md) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An Agent Skill is a packaged unit of procedural knowledge for an agent: a folder containing a <code>SKILL.md</code> file with YAML frontmatter (name, description) and Markdown instructions, optionally plus scripts, reference documents, and templates. The host agent sees only the name and description of every installed skill at startup; when a task matches a description, it loads the full instructions — and only then any bundled resources. Anthropic introduced the format for Claude in 2025; the same pattern has since spread to other coding and general agents.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A system prompt that contains everything the agent might ever need — PDF handling, spreadsheet conventions, your deployment runbook, your brand voice — is bloated, expensive, and self-contradictory. Skills apply the library principle: keep a catalogue card (the description) always visible, fetch the book only when relevant. The description is therefore the most important line in the package: it is the trigger. A skill that never triggers is dead weight; a skill that triggers on everything is a system prompt with extra steps.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Progressive disclosure has three levels. Level 1, metadata: name + description, roughly 50–100 tokens per skill, always in context. Level 2, instructions: the <code>SKILL.md</code> body, ideally under ~5,000 tokens, loaded on trigger. Level 3, resources: scripts and reference files loaded or executed only as the instructions direct — a script's code need not enter context at all if the agent just runs it and reads the output.</p>
+<pre><code>my-skill/
+  SKILL.md          # frontmatter: name, description; body: procedure
+  scripts/fill.py   # executed, not read into context
+  reference/api.md  # read only when SKILL.md points to it</code></pre>
+<p>The context arithmetic is the point. Hypothetical: 40 skills × 80 tokens of metadata = 3,200 tokens resident. Stuffing all 40 bodies (avg 3,000 tokens) into the system prompt = 120,000 tokens on every request, most of it irrelevant, plus degraded instruction-following from sheer volume. With disclosure, a task pays 3,200 + one body ≈ 6,200 tokens.</p>
+<p>Good skill authoring is mostly trigger engineering and procedure writing. The description should state what the skill does and when to use it, including phrases a user might actually say ("use when the user mentions invoices, billing PDFs, or payment terms"). The body should be imperative and checkable: steps, decision rules, output format, and explicit "do not" lines for known failure paths. Deterministic work belongs in scripts — if the procedure says "compute totals", ship <code>scripts/totals.py</code> rather than trusting mental arithmetic. Skills are versioned like code: they live in git, changes get reviewed, and a skill change is a behaviour change that deserves evals.</p>
+<p>Skill evaluation has two layers: trigger accuracy (does it load on the right tasks and stay quiet on near-miss tasks?) and task outcome (with the skill loaded, does the agent complete golden tasks better than without?). A skill that improves outcomes but triggers on 30% of unrelated tasks is a net liability.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  skill package (folder):
+    SKILL.md   frontmatter {name, description} + instructions
+    scripts/   optional executable helpers
+    refs/      optional reference docs, loaded on demand
+  host: sees name+description always; loads full skill only when
+  relevant (progressive disclosure saves context)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a finance-ops team packages "invoice-extraction". Description: "Extract line items, tax, and totals from supplier invoice PDFs into the AP spreadsheet. Use whenever the user uploads an invoice or asks about payables." Body: 1) run <code>scripts/parse_pdf.py</code>, 2) map fields to the template columns, 3) validate: line items must sum to subtotal ±0.01, tax rate must be in {0, 5, 12, 18, 28}%, 4) flag mismatches in a Review sheet rather than guessing, 5) never overwrite existing rows. Eval: 30 golden invoices, trigger test on 20 near-miss prompts ("summarise this contract" must not trigger). Result before skill: 82% field accuracy, totals often hand-computed wrong. After: 96% accuracy, arithmetic errors near zero because the script computes. The gain came from the script and validation rules, not from eloquent prose.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Loaded when</th><th>Best for</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>System prompt</td><td>Always</td><td>Identity, global rules, safety</td><td>Bloat, contradiction, cost per request</td></tr>
+<tr><td>Skill (SKILL.md)</td><td>On trigger match</td><td>Procedures, domain playbooks</td><td>Trigger misses; description quality is critical</td></tr>
+<tr><td>MCP tool</td><td>Called by model</td><td>Live data and actions</td><td>No procedural guidance by itself</td></tr>
+<tr><td>RAG over docs</td><td>On retrieval</td><td>Large factual corpora</td><td>Retrieves facts, not vetted procedures</td></tr>
+<tr><td>Fine-tuning</td><td>Baked into weights</td><td>Style, format at scale</td><td>Slow to update, opaque, costly to redo</td></tr>
+<tr><td>AGENTS.md / project rules</td><td>Per repository</td><td>Repo conventions</td><td>Scoped to one codebase</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent Skills (SKILL.md) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Vague descriptions ("helps with documents") that trigger randomly or never. Write the description last, from the user's likely phrasing, and test near-misses.</li>
+<li>Mega-skills: one 15,000-token body covering five procedures. Split; disclosure only helps if units are small and single-purpose.</li>
+<li>Procedures that describe goals instead of steps ("ensure accuracy") with no checkable rule or script. The model fills the gap with improvisation.</li>
+<li>Skills that contradict each other or the system prompt; when two trigger, behaviour is a coin flip. Audit overlaps when adding a skill.</li>
+<li>Unreviewed third-party skills: a skill is instructions the agent will follow, and bundled scripts execute. Treat installing one like installing code — read it, pin a version, sandbox scripts.</li>
+<li>No evals, so a "small wording tweak" silently breaks triggering. Keep a trigger test set and a golden task set per skill.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Skill vs MCP server — when each?</strong> MCP gives capabilities (tools, data); a skill gives procedure (how and when to use capabilities, in what order, with what checks). They compose: a skill often orchestrates MCP tools.</p>
+<p><strong>Q2. How do you debug a skill that never triggers?</strong> Inspect the description against real user phrasings, check whether a competing skill's description matches better, and run a trigger eval set of positive and near-miss prompts rather than guessing.</p>
+<p><strong>Q3. Why put logic in scripts instead of instructions?</strong> Deterministic steps — arithmetic, parsing, format conversion — are exactly where models err and code does not. Scripts also keep tokens out of context: run them, read compact output.</p>
+<p><strong>Q4. How do you version and roll out skill changes?</strong> Git-version the folder, run trigger + outcome evals in CI, canary to a subset of users, and keep the previous version installable for rollback.</p>
+<p><strong>Q5. What is the security model?</strong> Skills are trusted instructions plus executable code. Review before install, least-privilege credentials for scripts, no secrets in the folder, and treat skill content from untrusted sources as prompt injection with a file extension.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Three levels: metadata always (~50–100 tokens), body on trigger (&lt;~5k tokens), resources on demand.</li>
+<li>Description = trigger; write it from user phrasing, test near-miss prompts.</li>
+<li>Deterministic steps go in scripts; body holds steps, rules, checks, output format.</li>
+<li>Eval both triggering and task outcome; version in git like code.</li>
+<li>Installing a skill = installing code + instructions. Review and pin.</li>
 </ul></article><nav class='pager'><a href='0230-durable-execution.html'>&larr; Durable execution</a><a class='next' href='0232-coding-agent-harnesses.html'>Coding-agent harnesses &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
