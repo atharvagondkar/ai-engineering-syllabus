@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="feedback-capture-and-dataset-curation-loops">Feedback capture and dataset curation loops</h1>
-<blockquote>C9. LLMOps / GenAIOps and observability [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Feedback capture and dataset curation loops is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Feedback capture and dataset curation loops — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Feedback capture and dataset curation loops in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Feedback capture and dataset curation loops into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Feedback capture and dataset curation loops under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Feedback capture and dataset curation loops is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Feedback capture and dataset curation loops turn production interactions — thumbs up/down, corrections, edits, escalations, implicit signals like retries or abandonment — into curated datasets that improve prompts, retrieval, fine-tunes, and eval sets. The loop is the compounding asset of an LLM product: every failure correctly captured, labelled, and folded back makes the next version measurably better, while competitors without the loop guess.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A chef who never hears which dishes come back untouched cannot improve the menu. Feedback loops are the returned plates, labelled by table and course. But raw feedback is noisy, biased, and sparse — the craft is converting it into trustworthy training and evaluation signal without teaching the system to please the loudest diners or repeat yesterday's mistakes.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Capture: explicit ratings with optional reason codes, user edits of generated text (a rich signal — the diff is the label), acceptance/rejection in workflows, escalation outcomes, and implicit signals (regeneration, copy-paste use, session abandonment). Join feedback to traces: prompt/model versions, retrieved context, inputs. Curate: deduplicate, cluster failures by type, label root cause (retrieval miss, reasoning error, format, policy), balance categories, scrub PII, and split into eval additions versus training candidates with contamination care:</p>
+<pre><code>loop: capture -&gt; join traces -&gt; triage/cluster -&gt; label root cause
+      -&gt; eval set additions (regression) + training candidates
+      -&gt; fix (prompt/retrieval/data/model) -&gt; eval gate -&gt; deploy
+      -&gt; monitor whether the failure class shrinks</code></pre>
+<p>Feedback bias correction matters: dissatisfied users over-report, some segments never rate, and explicit ratings correlate with style. Weight by segment and validate against sampled human review of unrated traffic.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  users --&gt; thumbs / edits / corrections / escalations
+        |
+        v
+  [feedback store: linked to trace + release_id]
+        | curate: dedup, label, strip PII
+        v
+  [golden eval set grows] + [SFT/preference data candidates]
+        |
+        v
+  next release evaluated against yesterday's real failures</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a drafting assistant collected edit diffs on generated emails. Clustering 8,000 edited drafts showed 34% of edits shortened the text, 18% fixed invented details, 12% changed tone. Shortening edits became a prompt and length-guidance fix; invented details traced to missing context, fixed by retrieval changes; tone examples became few-shot additions. Edit rate fell from 46% to 31% of drafts over two releases, and the clustered failures seeded 600 new eval cases so regressions would be caught automatically.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Signal</th><th>Richness</th><th>Bias/noise</th><th>Volume</th></tr></thead><tbody>
+<tr><td>Thumbs up/down</td><td>Low</td><td>Extreme responders</td><td>Medium</td></tr>
+<tr><td>Reason-coded feedback</td><td>Medium</td><td>Category design limits</td><td>Medium</td></tr>
+<tr><td>User edits/diffs</td><td>High — shows desired output</td><td>Editors differ from non-editors</td><td>Medium</td></tr>
+<tr><td>Implicit (retry, abandon)</td><td>Medium</td><td>Ambiguous meaning</td><td>High</td></tr>
+<tr><td>Expert review of samples</td><td>Highest</td><td>Cost per label</td><td>Low</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Training directly on raw feedback without curation, teaching popularity over correctness. Feedback loops that amplify bias: the system improves for vocal segments while degrading for silent ones. PII and confidential content flowing from production into training sets without scrubbing or consent basis. Eval contamination: feedback cases used for training then reused to prove improvement. Vanity metrics — rating volume up, quality flat. No root-cause labelling, so every fix is prompt roulette. And loops with no owner, where feedback accumulates unread until users stop providing it.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Best feedback signals?</strong> A: Edits/diffs and workflow outcomes carry the most information; ratings need reason codes; implicit signals add volume with ambiguity.</p>
+<p><strong>Q: Handling feedback bias?</strong> A: Segment weighting, sampled review of unrated traffic, and validating fixes on representative evals, not just rated cases.</p>
+<p><strong>Q: Eval versus training split?</strong> A: Failures become eval cases first to lock in regression detection; training use requires separate curation and contamination checks.</p>
+<p><strong>Q: Privacy in the loop?</strong> A: Consent basis, PII scrubbing, access controls, retention limits, and exclusion of sensitive categories.</p>
+<p><strong>Q: Proving the loop works?</strong> A: Failure-class rates shrinking release over release, edit/acceptance rates, and eval scores on feedback-derived cases.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Design capture into the product surface where the work happens — edit diffs and accept/reject buttons beat separate survey forms. Make reason codes short and mapped to root-cause categories engineers can act on. Staff triage as a rotating responsibility with service-level targets; unreviewed feedback is a broken promise to users. Automate clustering and deduplication, but keep humans labelling root causes on samples to keep categories honest. Version datasets derived from feedback with provenance back to trace ids. Close the loop visibly where appropriate — release notes citing user-reported fixes encourage continued feedback. Measure loop health: capture rate, triage latency, percentage of failure classes with owners, and regression recurrence. The loop is an operational discipline with tooling attached, not a dashboard.</p>
+<p>Loop governance matters as volume grows: define who may promote feedback-derived data into training, what review it needs, and how poisoned or manipulated feedback is detected — coordinated rating campaigns and adversarial edits are real attack surfaces once users learn feedback trains the system. Rate-limit and weight feedback by account trust where appropriate. Also respect deletion requests: feedback tied to a user must be removable from datasets, which requires provenance tracking from capture to every derived artefact. Designing that lineage early is far cheaper than reconstructing it under a compliance deadline.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Feedback capture and dataset curation loops in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Capture edits, outcomes, reason-coded ratings; join to traces.</li>
+<li>Cluster and label root causes before fixing.</li>
+<li>Failures → eval cases first; training data curated separately.</li>
+<li>Correct for feedback bias; scrub PII; mind consent.</li>
+<li>Prove value by shrinking failure-class rates.</li>
 </ul></article><nav class='pager'><a href='0185-production-monitoring-quality-sampling-drift-cost-latency-error-rates-guardrail.html'>&larr; Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits)</a><a class='next' href='0187-a-b-and-shadow-deployments-of-model-prompt-versions.html'>A/B and shadow deployments of model/prompt versions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

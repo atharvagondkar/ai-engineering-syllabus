@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="catastrophic-forgetting">Catastrophic forgetting</h1>
-<blockquote>C7. Fine-tuning and model customisation [P1/L2, build-lite L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Catastrophic forgetting is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Catastrophic forgetting — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Catastrophic forgetting in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Catastrophic forgetting into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Catastrophic forgetting under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Catastrophic forgetting is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Catastrophic forgetting is the sharp loss of previously learned capabilities when a model is fine-tuned on new data: train hard on support-ticket style and the model gets worse at reasoning, other languages, or refusing disallowed requests. It arises because gradient updates overwrite shared weights; the network has no separate shelf for each skill. Severity scales with learning rate, epochs, data narrowness, and how different the new distribution is from pretraining.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Cramming for one exam by rereading only that subject for a week genuinely makes you worse at others — neural networks have the same interference problem without a hippocampus to protect old memories. The model does not decide to forget; every update that helps the new task nudges weights that old skills also depended on. Narrow, repetitive fine-tuning data is the equivalent of shouting one fact until everything else fades.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Mechanisms and mitigations map cleanly. Full fine-tuning with high LR moves all weights far from the pretrained solution; the KL divergence between tuned and base distributions on general prompts grows, and capabilities encoded in those weights degrade. Mitigations constrain movement or rehearse old skills:</p>
+<pre><code>- Lower LR, fewer epochs, early stopping on mixed eval
+- LoRA/PEFT: base frozen, update low-rank -&gt; limited interference
+- Replay: mix general instruction data into fine-tune set (e.g. 10-30%)
+- KL penalty to reference model during training (as in RLHF)
+- Regularisation: L2 toward initial weights (L2-SP), EWC penalising
+  movement of weights important to old tasks (Fisher information)
+- Model soup / weight averaging of checkpoints to recover generality</code></pre>
+<p>Measurement is the hard part: you cannot test everything, so maintain a regression suite spanning reasoning, knowledge, coding, languages, instruction following, and safety refusals, run on every candidate checkpoint.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  base abilities:  [general] [maths] [code] [safety] [style]
+                          \      SFT on narrow data      /
+                           v                            v
+  after tuning:    [general?] [maths?] [code?] [safety?] [narrow +++]
+  forgetting = target slice up, untracked slices silently down
+  defence: replay/general data mix, low LR, eval ALL slices pre/post</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: fine-tuning a 7B assistant on 30,000 narrow JSON-extraction examples, 4 epochs, LR 2e-5 full fine-tune. Extraction accuracy hit 96%, but general benchmarks fell sharply: reasoning spot-check 62%→47%, refusal behaviour on disallowed requests dropped from 98% to 81% compliance, and non-English answers degraded visibly. Retraining with LoRA (r=16), 2 epochs, and 20% general instruction replay: extraction 95%, reasoning 60%, refusals 97%. One point of task accuracy bought back nearly all general capability — the right trade for a model users also chat with.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mitigation</th><th>Forgetting reduction</th><th>Task quality cost</th><th>Complexity</th></tr></thead><tbody>
+<tr><td>Lower LR / fewer epochs</td><td>Moderate</td><td>Slight underfit risk</td><td>Trivial</td></tr>
+<tr><td>LoRA instead of full FT</td><td>Large</td><td>Minimal for most tasks</td><td>Low</td></tr>
+<tr><td>Replay general data</td><td>Large</td><td>Needs suitable data</td><td>Medium</td></tr>
+<tr><td>KL / L2-SP / EWC penalties</td><td>Moderate–large</td><td>Tuning the penalty</td><td>Medium–high</td></tr>
+<tr><td>Separate specialist model</td><td>Total (base untouched)</td><td>Routing complexity</td><td>Medium</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Evaluating only the target task and shipping a model that lost safety behaviour — the most dangerous forgetting because nobody notices until an incident. Assuming small data cannot cause forgetting; a few hundred examples at high LR for many epochs can distort style and refusals. Forgetting that is slice-specific: one language, one user group, long-context ability. Merging a LoRA trained aggressively and discovering the merged model forgot more than adapter evaluations suggested under different decoding. And sequential fine-tunes compounding: each team tunes the previous team's model, drifting further from base with no regression suite catching it.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why does forgetting happen?</strong> A: Shared weights; updates for the new distribution interfere with features encoding old skills, worse with high LR, many epochs, narrow data.</p>
+<p><strong>Q: First mitigations?</strong> A: LoRA, lower LR, fewer epochs, replay data, and a regression suite to verify — in roughly that order.</p>
+<p><strong>Q: How do you measure it?</strong> A: Frozen capability suite across reasoning, knowledge, languages, instruction following, and safety, compared base versus tuned with CIs.</p>
+<p><strong>Q: When is forgetting acceptable?</strong> A: Dedicated single-purpose deployment where lost skills are genuinely unused and safety behaviour is separately enforced.</p>
+<p><strong>Q: EWC in one line?</strong> A: Penalise movement of weights estimated important to previous tasks via Fisher information, letting unimportant weights adapt freely.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Decide upfront which capabilities the deployed model must retain and encode them as regression tests with tolerances, not aspirations. Keep the base model available for side-by-side comparison throughout development; forgetting is invisible without a reference. Prefer PEFT for assistant-style models and reserve full fine-tuning for dedicated specialists. If replay data is used, source it legally and match the base model's instruction style so replay does not teach a conflicting format. Checkpoint frequently and evaluate intermediate checkpoints — the best trade-off often sits before the final epoch, and checkpoint averaging can recover generality cheaply. Document known capability losses in the model card for downstream teams. In multi-team settings, enforce a rule that fine-tunes start from the approved base or an approved checkpoint with full lineage, preventing silent drift through chained tuning. Finally, re-run safety evaluations after every tuning change, however small; refusal behaviour is behaviour, and behaviour is what tuning changes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Catastrophic forgetting in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Shared-weight interference; worse with high LR, epochs, narrow data.</li>
+<li>LoRA + modest LR + replay data is the standard defence.</li>
+<li>Regression suite: reasoning, knowledge, languages, refusals, formats.</li>
+<li>Safety forgetting is the dangerous kind — test it every time.</li>
+<li>Checkpoint early; best trade-off often precedes final epoch.</li>
 </ul></article><nav class='pager'><a href='0167-evaluating-a-fine-tune-vs-base-model-head-to-head-quality-cost-latency-regressio.html'>&larr; Evaluating a fine-tune vs base model head-to-head (quality, cost, latency, regression)</a><a class='next' href='0169-serving-a-fine-tuned-small-model.html'>Serving a fine-tuned small model &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

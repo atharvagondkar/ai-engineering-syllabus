@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="tracing-and-observability-tooling-langsmith-phoenix-arize-style">Tracing and observability tooling (LangSmith/Phoenix/Arize-style)</h1>
-<blockquote>C9. LLMOps / GenAIOps and observability [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Tracing and observability tooling (LangSmith/Phoenix/Arize-style) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Tracing and observability tooling (LangSmith/Phoenix/Arize-style) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Tracing and observability tooling (LangSmith/Phoenix/Arize-style) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Tracing and observability tooling (LangSmith/Phoenix/Arize-style) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Tracing and observability tooling (LangSmith/Phoenix/Arize-style) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Tracing and observability tooling (LangSmith/Phoenix/Arize-style) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Tracing and observability tooling for LLM applications (LangSmith, Phoenix/Arize-style platforms, or OpenTelemetry-based stacks) records each request as a trace of spans — model calls, retrieval, tool executions, guardrails — with inputs, outputs, token counts, latency, and cost. It answers the operational questions logs alone cannot: what did the model see, which step failed, what changed between versions, and where time and money went.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Debugging an LLM feature without traces is reconstructing a conversation from a single screenshot of the last message. Traces are the flight recorder plus the itemised bill: every prompt, retrieved chunk, tool result, and token count, linked and searchable. When a user reports a bad answer, the difference between a five-minute fix and a week of guessing is whether you can replay exactly what happened.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Instrumentation wraps model and tool calls in spans with a shared trace id, parent-child structure mirroring the call tree, and standard attributes: model, prompt version, tokens in/out, latency, cost, status, and sampled payloads. Data flows to a store supporting filtering by user, version, error, cost, or quality score; evaluation jobs attach scores to traces; datasets are built from selected traces for regression testing.</p>
+<pre><code>trace: request_id
+ ├─ span retrieval (query, chunks, scores, 180ms)
+ ├─ span llm_call (model, prompt_v, tokens 2.1k/340, TTFT, cost)
+ ├─ span tool: order_lookup (args hash, status, 240ms)
+ └─ span llm_call (final answer, tokens, cost)
+aggregate: p95 latency by stage, cost/task by version, error rate by tool</code></pre>
+<p>OpenTelemetry semantic conventions for GenAI aim to standardise attributes so tooling is interchangeable. Sampling balances cost and completeness: 100% of metadata, sampled payloads, full capture for errors and flagged interactions.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  app/agent --spans--&gt; [tracer: LangSmith / Phoenix / Arize style]
+  span tree: request &gt; retrieval &gt; model call &gt; tool call &gt; model
+  each span: inputs, outputs, tokens, latency, cost, release_id
+        |
+        v
+  debug one bad run end-to-end; aggregate: cost/latency by feature,
+  failure clusters --&gt; new eval cases</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: users reported the assistant "making up order statuses". Traces showed the order-lookup tool timing out in 7% of requests and the model, receiving an empty result, improvising a plausible status. The fix was twofold: tool timeout handling returning an explicit error the prompt instructed the model to disclose, and a retry. Without traces, the team had been tuning prompts for weeks; with traces, the failure localised in an afternoon. Cost views from the same system revealed one feature's retries doubling its token spend.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Limitation</th></tr></thead><tbody>
+<tr><td>Application logs</td><td>Cheap, familiar</td><td>Unstructured, no call-tree, hard to query</td></tr>
+<tr><td>LLM tracing platform</td><td>Purpose-built UI, evals, datasets</td><td>Vendor cost, data residency questions</td></tr>
+<tr><td>OpenTelemetry + generic backend</td><td>Portable, unified with services</td><td>LLM-specific views need building</td></tr>
+<tr><td>Provider dashboards</td><td>Zero setup</td><td>Only provider-side view, no app context</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Logging full prompts and outputs without PII controls, creating a sensitive-data lake with broad access. Instrumentation overhead or synchronous export adding latency to user requests. Sampling that drops exactly the error traces needed. Traces without version attributes, so regressions cannot be sliced by release. Collecting everything and reviewing nothing — dashboards nobody owns. Vendor lock-in through proprietary formats with no export. And treating traces as evaluation: they show what happened, not whether it was good, until scores are attached.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What must a trace contain?</strong> A: Span tree with model/prompt versions, tokens, latency, cost, tool calls, retrieval results, status — plus sampled, redacted payloads.</p>
+<p><strong>Q: Sampling strategy?</strong> A: All metadata; payloads sampled, errors and flagged traces kept fully; retention by sensitivity.</p>
+<p><strong>Q: How do traces feed improvement?</strong> A: Failure mining into eval datasets, version comparisons, cost/latency optimisation, regression replay.</p>
+<p><strong>Q: Build on OpenTelemetry or buy platform?</strong> A: OTel conventions for portability; platform for LLM-specific analysis speed — weigh residency, cost, team size.</p>
+<p><strong>Q: Privacy controls?</strong> A: Redaction at capture, access controls, retention limits, regional storage, audit of trace access.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Instrument from the first prototype; retrofitting traces after launch means the earliest, most instructive failures are unrecorded. Standardise attribute names across services so traces join up across team boundaries. Attach user feedback and quality scores to trace ids, closing the loop from complaint to evidence. Build saved views for the questions asked weekly: cost by feature, latency by stage, errors by tool, quality by version. Set retention deliberately — hot storage for recent traces, archived aggregates for trends. Review access permissions quarterly; traces concentrate prompts, documents, and user data. Evaluate platforms on export formats and self-hosting options before data gravity makes switching painful. Finally, assign ownership: someone reviews error and cost anomalies weekly, or observability becomes expensive storage.</p>
+<p>Trace data also powers cost accountability: attributing tokens and spend to features, customers, and versions turns arguments about the AI bill into queries. Set retention and sampling with finance and compliance in the room, since traces serve billing disputes and audits as well as debugging. Beware cardinality explosions in metrics derived from traces — labelling by user id or prompt text destroys time-series stores; keep high-cardinality detail in the trace store and aggregate deliberately. Finally, test instrumentation itself: a broken exporter that silently drops spans during an incident is a second failure layered on the first.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Tracing and observability tooling (LangSmith/Phoenix/Arize-style) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Trace = span tree: retrieval, model calls, tools, guardrails, with versions/tokens/cost.</li>
+<li>Metadata always; payloads sampled and redacted; errors kept fully.</li>
+<li>Slice by prompt/model version or regressions stay hidden.</li>
+<li>Mine traces into eval datasets; attach quality scores.</li>
+<li>OpenTelemetry conventions reduce lock-in.</li>
 </ul></article><nav class='pager'><a href='0183-eval-gated-ci-cd-for-prompts-and-models.html'>&larr; Eval-gated CI/CD for prompts and models</a><a class='next' href='0185-production-monitoring-quality-sampling-drift-cost-latency-error-rates-guardrail.html'>Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

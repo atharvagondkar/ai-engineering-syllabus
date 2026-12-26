@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,54 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="speculative-decoding-awareness">Speculative decoding awareness</h1>
-<blockquote>C8. Inference and serving optimisation [P1/L2, P2 depth]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Speculative decoding awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Speculative decoding awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Speculative decoding awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Speculative decoding awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Speculative decoding awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Speculative decoding awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Speculative decoding accelerates autoregressive generation by having a small, fast draft model propose several tokens, which the large target model verifies in one parallel forward pass, accepting the longest correct prefix and resampling at the first disagreement. With rejection sampling done correctly, the output distribution is mathematically identical to sampling from the target model alone — speed without quality change, when acceptance rates are high enough to offset draft cost.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A junior drafter writes the next few words; the senior editor checks them all at a glance, approving the good run and fixing the first mistake. Checking five words takes barely longer than writing one from scratch, because the editor reads in parallel. When the drafter guesses the editor's style well — predictable text, code, structured output — pages fly. When the text is surprising, drafts get rejected and little is gained.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Draft model q proposes tokens x1..xk autoregressively. Target model p scores all positions in one pass. Each token is accepted with probability min(1, p(xi)/q(xi)); on first rejection, resample from the adjusted distribution norm(max(0, p − q)), preserving exactness. Expected tokens per target pass depends on acceptance rate α:</p>
+<pre><code>E[tokens per verification] ≈ (1 - α^(k+1)) / (1 - α)
+α=0.8, k=5 -&gt; ~3.7 tokens/pass;  α=0.5 -&gt; ~1.9;  α=0.3 -&gt; ~1.4
+speedup ≈ E[tokens] / (1 + k × draft_cost/target_cost)</code></pre>
+<p>Draft sources: a small model from the same family/tokeniser, a distilled draft head (Medusa-style multiple heads, EAGLE-style feature prediction), or n-gram lookup from the prompt itself — effective for code editing and summarisation where output copies input spans. Verification is compute-parallel but memory still reads target weights once per pass, which is exactly the bottleneck being amortised.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  draft model (small, fast) proposes k tokens:  t1 t2 t3 t4
+                                  |
+                                  v
+  target model verifies all k in ONE parallel forward pass
+     accept t1 t2 | reject t3 --&gt; resample t3' from target dist.
+  output distribution = target model's exactly; speed = acceptance
+  rate x draft cheapness. Works when draft and target agree often.</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: serving a 70B model at 28 tokens/sec per sequence. Adding an 8B draft with k=5 and measured acceptance 0.72 gave ~3.1 tokens per verification pass and 64 tokens/sec effective — 2.3× faster — at the cost of draft GPU memory and some throughput at high batch sizes, where the target GPU was already compute-saturated and speculation helped less. For JSON extraction traffic, acceptance hit 0.88 (predictable structure) and speedup reached 3×; for open-ended brainstorming at high temperature, acceptance fell to 0.45 and the feature was disabled for that route.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Variant</th><th>Draft source</th><th>Acceptance</th><th>Overhead</th></tr></thead><tbody>
+<tr><td>Small-model draft</td><td>Separate model, same tokeniser</td><td>Good if aligned</td><td>Extra memory, serving complexity</td></tr>
+<tr><td>Medusa/EAGLE heads</td><td>Trained heads on target</td><td>Often higher</td><td>Training, engine support</td></tr>
+<tr><td>N-gram/prompt lookup</td><td>Input text spans</td><td>High for copy-heavy tasks</td><td>Minimal; useless elsewhere</td></tr>
+<tr><td>Self-speculative (layer skip)</td><td>Target's early layers</td><td>Moderate</td><td>Implementation complexity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Enabling speculation at high batch sizes where verification compute competes with throughput — latency per user improves while total capacity falls. Draft and target tokeniser mismatch making verification invalid. Incorrect rejection sampling implementations that subtly change output distribution, breaking quality or safety tuning. Acceptance measured on benchmarks, not production traffic with its temperature and task mix. Draft model memory crowding KV cache, reducing concurrency enough to net-lose. And assuming speedup for short outputs where fixed overheads dominate.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why is output distribution preserved?</strong> A: Rejection sampling accepts draft tokens with probability min(1, p/q) and resamples rejections from the residual distribution — provably equivalent to target sampling.</p>
+<p><strong>Q: When does it not help?</strong> A: Low acceptance (high temperature, surprising text), compute-saturated high-batch serving, or draft cost too high relative to target.</p>
+<p><strong>Q: Draft model choice?</strong> A: Same tokeniser, much cheaper per token, distribution close to target — often a distilled or smaller sibling; or trained heads/n-gram lookup.</p>
+<p><strong>Q: Effect on throughput vs latency?</strong> A: Primarily latency per sequence; at saturation it can reduce total throughput, so gate by batch size or route.</p>
+<p><strong>Q: Key metric?</strong> A: Acceptance rate per workload and effective tokens/sec at production batch sizes, not in isolation.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Measure acceptance by route and temperature before enabling broadly; predictable structured traffic benefits most. Tune speculation length k empirically — longer drafts waste verification when acceptance is modest. Ensure the engine's implementation is distribution-exact if you rely on quality equivalence, and verify with output-distribution tests after upgrades. Account memory honestly: draft weights plus reduced KV headroom may lower max concurrency. Consider prompt-lookup for copy-heavy features since it needs no draft model. Monitor effective speedup in production dashboards alongside batch size, and auto-disable where it regresses. Speculative decoding composes with quantisation and prefix caching, but each combination needs its own latency and quality check. Treat it as a latency optimisation with a capacity price, and decide per workload which currency matters.</p>
+<p>Acceptance rates also vary within a single response: boilerplate openings and code syntax are highly predictable, while the substantive middle is not, so adaptive speculation length — extending drafts when recent acceptance is high, shortening when it falls — outperforms fixed k. Some engines implement this; where they do not, per-route configuration captures most of the value. Draft models must also be maintained: when the target model is upgraded or fine-tuned, a stale draft's acceptance decays, quietly eroding the speedup. Monitor acceptance as a production metric with alerts, treating a drop as a signal that traffic, temperature, or model versions have shifted.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Speculative decoding awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Draft proposes k tokens; target verifies in one pass; rejection sampling keeps distribution exact.</li>
+<li>Speedup driven by acceptance rate α and draft/target cost ratio.</li>
+<li>Best: structured, predictable, low-temperature, latency-sensitive traffic.</li>
+<li>Can hurt throughput at high batch saturation.</li>
+<li>Variants: small draft, Medusa/EAGLE heads, n-gram lookup.</li>
 </ul></article><nav class='pager'><a href='0173-serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local.html'>&larr; Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local)</a><a class='next' href='0175-prompt-semantic-caching.html'>Prompt/semantic caching &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

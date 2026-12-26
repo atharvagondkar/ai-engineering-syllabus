@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,59 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="eval-gated-ci-cd-for-prompts-and-models">Eval-gated CI/CD for prompts and models</h1>
-<blockquote>C9. LLMOps / GenAIOps and observability [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Eval-gated CI/CD for prompts and models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Eval-gated CI/CD for prompts and models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Eval-gated CI/CD for prompts and models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Eval-gated CI/CD for prompts and models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Eval-gated CI/CD for prompts and models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Eval-gated CI/CD for prompts and models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Eval-gated CI/CD applies continuous integration discipline to prompts and models: every change triggers automated evaluation suites, and promotion to production requires passing pre-set quality, safety, latency, and cost thresholds. It replaces "looked good in the playground" with repeatable evidence. Gates range from fast smoke checks on every commit to full regression suites and canary analysis before full rollout.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Unit tests did not slow software teams down; they made change safe enough to move faster. Prompt and model changes are behaviour changes with the same blast radius, except failures are statistical rather than deterministic. Eval gates are the test suite for probabilistic behaviour — imperfect, but vastly better than discovering regressions from user complaints.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pipeline stages: lint/format checks on prompts and schemas; unit-style deterministic tests (output parses, required fields, refusal cases); scored eval sets (task accuracy, judge-graded quality with frozen judge config); regression comparison against the current production release with paired statistics; safety and policy suites; latency/cost checks via recorded token counts. Promotion rules encode tolerances:</p>
+<pre><code>gate: task_score &gt;= prod - 0.5pt (paired CI excludes -1pt)
+      AND safety_suite pass AND format_compliance &gt;= 99%
+      AND cost_per_1k &lt;= budget AND p95 latency within SLO
+then: canary 5% -&gt; compare live metrics -&gt; 50% -&gt; 100%
+      auto-rollback on breach</code></pre>
+<p>Eval sets are versioned and tiered: a fast set (hundreds of cases, minutes) per commit, a full set (thousands) nightly or pre-release. Judge models need calibration and frozen prompts, or the gate measures judge drift. Flaky evals get quarantined and fixed, never silently tolerated.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  PR: prompt/model/config change
+        |
+        v
+  [CI: golden eval set + safety slices + cost/latency checks]
+        | pass thresholds            | fail
+        v                            v
+  [canary % traffic] --&gt; metrics   block merge, show diffs
+        | healthy
+        v
+  [full rollout]   auto-rollback on guardrail metric breach</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team shipping prompt changes weekly added gates after two silent regressions. Fast suite: 400 cases, 6 minutes, run per pull request. It caught a template change that broke JSON compliance from 99.6% to 94% before merge. Pre-release full suite of 4,000 cases with paired comparison blocked a model upgrade that improved headline quality 1 point but regressed a regulated-advice slice by 7 points. Canary analysis with auto-rollback later contained a retrieval-index change whose offline scores looked fine but live latency doubled.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Gate stage</th><th>Catches</th><th>Cost/time</th><th>Risk remaining</th></tr></thead><tbody>
+<tr><td>Deterministic checks</td><td>Format, schema, refusal basics</td><td>Seconds</td><td>Semantic quality</td></tr>
+<tr><td>Fast eval suite</td><td>Large regressions</td><td>Minutes, judge/API cost</td><td>Small or slice regressions</td></tr>
+<tr><td>Full paired regression</td><td>Small gains/losses, slices</td><td>Tens of minutes</td><td>Distribution shift live</td></tr>
+<tr><td>Canary + live metrics</td><td>Real-traffic effects</td><td>Hours of partial exposure</td><td>Slow-burn quality drift</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Eval sets too small to detect meaningful change, producing green gates and false confidence. Overfitting to the eval set through repeated selection until it stops representing production. Judge bias favouring verbosity or a model family. Gates without owners, so failures get waived routinely. Eval data leaking into fine-tuning or few-shot examples. Thresholds copied from elsewhere rather than derived from product tolerances. Pipeline so slow developers batch changes or bypass it. And no gate on retrieval index, tool definitions, or config changes — behaviour changes through side doors.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What belongs in the gate?</strong> A: Deterministic format/safety checks, task quality with paired comparison, slice regressions, latency and cost ceilings.</p>
+<p><strong>Q: How do you handle eval flakiness?</strong> A: Measure variance, set thresholds with statistical margins, quarantine flaky cases, fix root causes; never re-run until green.</p>
+<p><strong>Q: Judge model in CI — safeguards?</strong> A: Frozen judge version/prompt, calibration against human labels, deterministic metrics where possible, periodic re-validation.</p>
+<p><strong>Q: Gate speed versus coverage?</strong> A: Tiered suites — fast per commit, full pre-release, canary live — so feedback stays quick.</p>
+<p><strong>Q: A gate blocks an urgent fix. Then?</strong> A: Documented waiver with owner, expiry, and follow-up; waivers tracked as debt, not routine.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Start with deterministic checks and a few hundred representative cases; a small honest gate beats an ambitious flaky one. Source eval cases from production failures and edge cases, refreshed as distribution shifts, with a stable core for trend comparison. Record every gate run with release versions and scores, building a quality history per prompt/model lineage. Budget eval cost explicitly — judge calls at scale are real money, so sample smartly and cache unchanged-case results where valid. Make gate output actionable: failing slices and example diffs, not just a red cross. Extend gates to data and index changes, not only prompts. Review thresholds quarterly against incident history: gates that never catch anything and gates that cry wolf both need recalibration. The cultural goal is that shipping without evidence feels as odd as merging without tests.</p>
+<p>Gate design should include cost and latency budgets as first-class criteria, since a prompt change that doubles output length can pass quality gates while breaking unit economics. Record token counts in eval runs so cost deltas appear in the same report as quality deltas. Security and policy suites deserve separate, non-waivable gates: a quality improvement must never trade silently against refusal behaviour. Finally, publish gate results where the team works — pull request comments, release notes — so evidence is visible without hunting through CI logs. Visible gates build the culture that makes gates work.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Eval-gated CI/CD for prompts and models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Tiered gates: deterministic → fast eval → full paired regression → canary.</li>
+<li>Thresholds from product tolerances with statistical margins.</li>
+<li>Frozen judge config; calibrated against humans.</li>
+<li>Version eval sets; refresh from production failures.</li>
+<li>Auto-rollback on canary breach; waivers owned and expiring.</li>
 </ul></article><nav class='pager'><a href='0182-prompt-model-config-versioning.html'>&larr; Prompt/model/config versioning</a><a class='next' href='0184-tracing-and-observability-tooling-langsmith-phoenix-arize-style.html'>Tracing and observability tooling (LangSmith/Phoenix/Arize-style) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

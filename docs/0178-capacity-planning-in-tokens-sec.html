@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="capacity-planning-in-tokens-sec">Capacity planning in tokens/sec</h1>
-<blockquote>C8. Inference and serving optimisation [P1/L2, P2 depth]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Capacity planning in tokens/sec is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Capacity planning in tokens/sec — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Capacity planning in tokens/sec in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Capacity planning in tokens/sec into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Capacity planning in tokens/sec under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Capacity planning in tokens/sec is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Capacity planning in tokens per second sizes LLM infrastructure from token throughput rather than requests: forecast input and output token rates at peak, measure sustainable tokens/sec per replica at your latency SLO, and divide — with headroom for bursts, failures, and growth. Requests are a misleading unit when one request is 200 tokens and another is 20,000; tokens are the currency GPUs actually process, and input (prefill) and output (decode) tokens cost differently.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Planning by requests is like planning a water system by counting buckets without asking their size. Token-based planning measures flow: how many litres per second at peak, how much each pump moves, how many pumps with one spare. It forces the right conversations — prompt lengths, output discipline, caching — because every token saved is capacity you do not buy.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Separate prefill and decode demand, since engines process them at different rates and they contend for the same GPU:</p>
+<pre><code>peak_input_tok_s  = peak_RPS × mean_input_tokens (use p95-aware mix)
+peak_output_tok_s = peak_RPS × mean_output_tokens
+replicas = max( input_demand / prefill_capacity_per_replica,
+                output_demand / decode_capacity_per_replica )
+           × headroom (1.3-2×)  +  failure redundancy (N+1)</code></pre>
+<p>Capacities must come from load tests at SLO, not vendor peak figures, and must reflect your length distribution and batch behaviour. Little's Law links concurrency, arrival rate, and latency: concurrent sequences = RPS × mean latency, which must fit KV-cache memory. Forecast growth and seasonality; GPU lead times and reserved-instance commitments make capacity a procurement decision months ahead. For API-based systems the same maths applies to provider rate limits — tokens per minute quotas are capacity planning by another name.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  peak RPS x mean input tokens  = peak input tok/s  (prefill demand)
+  peak RPS x mean output tokens = peak output tok/s (decode demand)
+  replicas = max(input_demand / prefill_capacity_per_replica,
+                 output_demand / decode_capacity_per_replica)
+             x headroom (burst, AZ loss, deploy drain)
+  KV memory caps concurrency before compute does: check both.</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a chat feature peaking at 60 RPS, mean 1,200 input and 300 output tokens. Demand: 72k input tok/s, 18k output tok/s. Load-tested replica capacity at p95 TTFT SLO: 30k prefill tok/s and 7.5k decode tok/s under mixed load. Replicas needed: max(72/30, 18/7.5) = max(2.4, 2.4) = 2.4 → 3, times 1.4 headroom → 4.2 → 5, plus N+1 → 6 replicas. Prompt trimming that cut mean input to 800 tokens dropped demand to 48k tok/s and saved one replica — a software change worth a GPU. Prefix caching at 60% hit rate would cut effective prefill demand further.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Planning unit</th><th>Captures</th><th>Misses</th></tr></thead><tbody>
+<tr><td>Requests/sec</td><td>Simple intuition</td><td>Token-length variance entirely</td></tr>
+<tr><td>Tokens/sec (in/out split)</td><td>Actual GPU work</td><td>Batching nonlinearities</td></tr>
+<tr><td>Concurrent sequences (Little's Law)</td><td>KV-cache memory pressure</td><td>Throughput limits</td></tr>
+<tr><td>Cost per 1k tasks</td><td>Business economics</td><td>Latency SLO feasibility</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Planning on mean token lengths while a long tail of huge prompts dominates prefill and memory. Using benchmark tokens/sec measured at maximum batch, where latency SLOs are already breached. Forgetting retries, agent loops, and eval traffic in demand. Headroom consumed silently by growth until peak day breaches. Single-replica maths with no failure redundancy. Ignoring regional capacity: GPUs available in one region may not exist where data residency requires. Provider rate limits treated as infinite until a launch hits tokens-per-minute caps. And no trigger-based plan — capacity decisions made in panic during incidents cost the most.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why tokens not requests?</strong> A: GPU work scales with tokens; request sizes vary 100×. Split input/output because prefill and decode capacities differ.</p>
+<p><strong>Q: Where do per-replica capacities come from?</strong> A: Load tests at latency SLO with production length distributions — never peak vendor numbers.</p>
+<p><strong>Q: How much headroom?</strong> A: Typically 30–100% depending on burstiness, growth, and failure tolerance, plus N+1 redundancy for availability.</p>
+<p><strong>Q: Little's Law role?</strong> A: Concurrency = arrival rate × latency; checks KV-cache memory feasibility at planned load.</p>
+<p><strong>Q: API-based capacity planning?</strong> A: Same token maths against provider TPM/RPM quotas, with quota-increase lead times and multi-provider fallback.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Build a living capacity model: traffic forecast, token-length distributions per feature, measured replica capacities, cache hit rates, and cost — updated monthly and after launches. Track utilisation against SLO, not raw GPU percentage; a GPU at 90% with breaching p95 is over capacity, while 60% with headroom for spikes may be correct. Model the levers quantitatively: prompt compression, output caps, caching, routing to smaller models, quantisation — each converts to replicas saved. Reserve or commit capacity for baseline, burst to on-demand or provider APIs for peaks, and test the burst path before needing it. Plan for model upgrades changing token economics: a new tokeniser or reasoning model with long internal traces can multiply output tokens overnight. Set alert thresholds on forecast-versus-actual demand so procurement starts before the cliff. Capacity planning is where engineering, product launches, and finance meet; give all three the same numbers.</p>
+<p>Forecast uncertainty should be explicit: model demand under low, expected, and launch-success scenarios, and choose capacity that survives the expected case with a rehearsed burst path for the upside. GPU procurement and provider quota increases both have lead times measured in weeks, so trigger points belong in the plan — at sustained utilisation above a threshold, ordering starts automatically rather than after debate. Efficiency work also belongs in the forecast: scheduled prompt-trimming, caching, or routing improvements are capacity arriving on a date, and counting them requires the same delivery confidence as hardware.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Capacity planning in tokens/sec in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Demand in input and output tokens/sec at peak; capacities from load tests at SLO.</li>
+<li>Replicas = max(prefill, decode) × headroom + N+1.</li>
+<li>Little's Law checks concurrency against KV memory.</li>
+<li>Prompt/output discipline and caching are capacity levers.</li>
+<li>Provider TPM quotas are capacity too — plan quota lead times.</li>
 </ul></article><nav class='pager'><a href='0177-load-testing-an-llm-endpoint.html'>&larr; Load testing an LLM endpoint</a><a class='next' href='0179-cost-modelling-per-1k-tasks.html'>Cost modelling per 1k tasks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

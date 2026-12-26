@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,55 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs">Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</h1>
-<blockquote>C8. Inference and serving optimisation [P1/L2, P2 depth]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Quantisation reduces the numeric precision of model weights (and sometimes activations and KV cache) from FP16/BF16 to INT8, FP8, or INT4, shrinking memory and increasing throughput at some quality cost. GPTQ and AWQ are post-training weight-quantisation methods using calibration data to choose scales and protect important weights; GGUF is a file format (from the llama.cpp ecosystem) packaging quantised weights for CPU/GPU local inference; NF4 is a 4-bit NormalFloat format designed for normally distributed weights, used in QLoRA. The trade-off is always memory/speed versus measured quality on your task.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Weights are like a photograph: FP16 is the raw file, INT4 a well-compressed JPEG. Most viewers cannot tell, storage drops fourfold, and loading is faster — but zoom into fine detail (rare tokens, precise arithmetic, minority languages) and artefacts appear first. Good quantisation methods spend their limited precision budget where the model is most sensitive, like a photographer protecting faces while compressing sky.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Weights are grouped (e.g. 64–128 per group) with a scale and zero-point per group: w ≈ scale × (q − zero). Finer groups track distribution better at slight overhead. GPTQ quantises layer by layer, using Hessian information from calibration data to compensate remaining weights for quantisation error. AWQ identifies salient weight channels by activation magnitude and scales them up before quantising, protecting the weights that matter most. FP8 (E4M3/E5M2) keeps floating-point range, suiting activations and newer GPU tensor cores; INT8 suits weights and some activation paths; INT4 weight-only with FP16 activations is the common local/serving sweet spot.</p>
+<pre><code>memory: 8B model  FP16 ≈ 16 GB | INT8/FP8 ≈ 8 GB | INT4 ≈ 4-4.5 GB
+speed:  decode is bandwidth-bound -&gt; fewer bytes, faster tokens
+        (until dequantisation compute or kernel efficiency limits)
+quality: typically INT8/FP8 ≈ negligible loss; INT4 small but
+         task-dependent; below 4-bit degrades quickly</code></pre>
+<p>KV-cache quantisation (FP8/INT8) separately buys concurrency for long contexts.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  weights bf16 (16-bit) --quantise--&gt; INT8 / INT4 / FP8 / NF4
+  70B model memory:  bf16 140GB | INT8 70GB | INT4 ~35-40GB
+  GPTQ/AWQ: calibration data picks scales, protect salient weights
+  GGUF k-quants: mixed precision per tensor, CPU/local friendly
+  trade: memory + decode speed  vs  quality (maths/JSON slices first)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: serving a fine-tuned 8B extractor. FP16 needed a 40GB GPU class for weights plus KV headroom; INT4 AWQ weights (~4.6GB) fit a 24GB card with room for larger batches. Throughput rose from 1,150 to 1,900 requests/minute, p95 latency fell 35%. Quality on the frozen eval: field accuracy 95.8% FP16, 95.7% FP8, 95.1% INT4 AWQ, 93.9% naive INT4 round-to-nearest — method mattered as much as bit-width. The team shipped INT4 AWQ for the high-volume path and kept FP8 for a low-volume accuracy-critical path.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Scheme</th><th>Memory vs FP16</th><th>Quality risk</th><th>Best for</th></tr></thead><tbody>
+<tr><td>FP8</td><td>½</td><td>Very low on supported GPUs</td><td>Serving throughput, KV cache</td></tr>
+<tr><td>INT8 (GPTQ/AWQ)</td><td>½</td><td>Low</td><td>Broad compatibility</td></tr>
+<tr><td>INT4 GPTQ/AWQ</td><td>¼</td><td>Low–moderate, task-dependent</td><td>Local, cost-sensitive serving</td></tr>
+<tr><td>NF4</td><td>¼</td><td>Low for frozen base</td><td>QLoRA training</td></tr>
+<tr><td>GGUF Q4/Q5 variants</td><td>¼–⅓</td><td>Low–moderate</td><td>llama.cpp CPU/GPU local use</td></tr>
+<tr><td>≤3-bit</td><td>&lt;¼</td><td>High</td><td>Only with strong evidence</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Quantising then evaluating on generic benchmarks while your task — code, maths, a specific language — degrades more. Calibration data unrepresentative of production prompts, misallocating precision. Double quantisation: merging LoRA into an already quantised base, or quantising twice through format conversions. Assuming speed scales with bit-width when kernels or dequantisation overhead dominate, especially small batches. Activation outliers breaking INT8 activation quantisation. Forgetting that smaller weights do not shrink KV cache unless separately quantised, so concurrency may not improve. And shipping quantised artefacts without recording method, group size, and calibration set — irreproducible quality.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: GPTQ versus AWQ?</strong> A: GPTQ compensates errors via Hessian-guided updates; AWQ protects salient channels identified by activations. Both calibration-based; AWQ often faster to quantise, quality comparable — measure on your eval.</p>
+<p><strong>Q: Why does INT4 speed decode?</strong> A: Decode is memory-bandwidth-bound; quarter-size weights mean roughly quarter bytes read per step, minus dequantisation overhead.</p>
+<p><strong>Q: What is NF4 for?</strong> A: Information-theoretically matched 4-bit format for normal weight distributions; QLoRA's frozen base.</p>
+<p><strong>Q: How do you validate a quantised model?</strong> A: Same frozen task eval plus capability/safety slices, FP16 versus quantised paired comparison, and latency/throughput under load.</p>
+<p><strong>Q: Quantise KV cache?</strong> A: FP8 KV usually near-lossless and doubles context concurrency; validate on long-context tasks.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Treat quantisation as a model change requiring the full evaluation gate: task quality, slices, safety probes, and load behaviour. Calibrate on representative production-like prompts, including long contexts and minority categories. Record artefact lineage — base checkpoint, method, group size, calibration data version — in the model registry. Benchmark on target hardware; kernel support varies enough that paper speedups may not materialise on your GPU or batch profile. Consider mixed strategies: FP8 for accuracy-critical paths, INT4 for bulk, and routing by task value. For local deployment, GGUF variants let you trade size against quality per device tier; test on the weakest device you support. Watch memory accounting holistically: weights, KV cache, activations, and fragmentation together decide whether a model fits, not weights alone. Revisit choices when engines add better kernels — yesterday's slow format can become today's fastest.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Group-wise scales; GPTQ compensates, AWQ protects salient channels.</li>
+<li>8B: FP16 16GB → INT8/FP8 8GB → INT4 ~4.5GB.</li>
+<li>Decode speedup from bandwidth savings; kernels decide reality.</li>
+<li>NF4 for QLoRA; GGUF for llama.cpp local inference.</li>
+<li>Re-evaluate task quality after quantising — always paired vs FP16.</li>
 </ul></article><nav class='pager'><a href='0171-inference-stack.html'>&larr; Inference stack</a><a class='next' href='0173-serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local.html'>Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

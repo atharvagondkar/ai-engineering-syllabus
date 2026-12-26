@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,56 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="audit-logging-for-regulated-use">Audit logging for regulated use</h1>
-<blockquote>C9. LLMOps / GenAIOps and observability [P1/L2–L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Audit logging for regulated use is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Audit logging for regulated use — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Audit logging for regulated use in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Audit logging for regulated use into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Audit logging for regulated use under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Audit logging for regulated use is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Audit logging for regulated use is the tamper-evident, retention-managed record of who or what did what in an AI system: inputs and outputs or their hashes, model and prompt versions, tool actions, approvals, data accessed, and decisions made. In regulated contexts — finance, healthcare, legal, employment — it must support reconstruction of individual decisions, regulatory inquiry, and dispute resolution, often years later, while respecting privacy law on the very data it records.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An audit log is the system's sworn memory. When a customer, regulator, or court asks why the AI denied, priced, flagged, or advised something, "the model probably saw..." is not an answer. The log must let you replay the decision: exact versions, exact inputs, exact outputs, human approvals, and the policy in force — or honestly state the limits of reconstruction.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Record per decision: timestamp (synchronised clocks), actor identity (user, service, model version, human approver), release identifiers (prompt/model/config versions), input/output hashes with payloads stored under access control where required, retrieved document ids, tool calls and results, guardrail decisions, and final outcome. Integrity via append-only storage, hash chaining (each record includes the previous record's hash), WORM/object-lock retention, and periodic anchoring:</p>
+<pre><code>record_n = {ts, actor, release_id, input_hash, output_hash,
+            tools[], approvals[], outcome, prev_hash}
+hash_n   = H(record_n)   # tampering breaks the chain
+retention: per regulation (often years); legal hold overrides deletion
+access:    role-based, itself audited; privacy minimisation by design</code></pre>
+<p>Reconstruction also needs artefacts retained: prompt/model versions, retrieval index snapshots or document versions, and policy configurations — a log pointing at deleted versions proves little. Balance against privacy: data minimisation, pseudonymisation, encryption, and erasure rights that may conflict with retention duties, resolved with legal guidance per jurisdiction.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  decision --&gt; record_n {ts, actor, release_id, input/output hash,
+                         tools, approvals, outcome, prev_hash}
+  hash_n = H(record_n)   prev_hash = hash_{n-1}  (tamper breaks chain)
+        |
+        v
+  append-only / WORM storage, object lock, periodic anchoring
+  retain artefacts too: prompt/model/index versions it points to</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a lender's AI-assisted document review flagged an application; the applicant disputed the outcome. Audit records reconstructed the decision: document versions received, extraction model and prompt release, fields extracted with confidence, rule that triggered referral, human reviewer who confirmed, and timestamps throughout. The review found the extraction had misread a date — a fixable error, evidenced rather than argued. Without the log, the firm faced an unanswerable complaint and regulatory exposure; with it, a corrected decision and a targeted eval case.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Logging level</th><th>Reconstruction</th><th>Privacy/cost risk</th></tr></thead><tbody>
+<tr><td>Metadata only (hashes, versions)</td><td>Proves what ran, not content</td><td>Low</td></tr>
+<tr><td>Full payloads, access-controlled</td><td>Complete replay</td><td>High; sensitive-data store</td></tr>
+<tr><td>Payloads pseudonymised/encrypted</td><td>Replay with controls</td><td>Medium; key management</td></tr>
+<tr><td>Sampled logging</td><td>Statistical oversight</td><td>Individual decisions unprovable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Logs that record outputs but not versions, making replay impossible after upgrades. Mutable log storage where records can be edited undetectably. Clock skew across services scrambling event order. Retention shorter than regulatory or dispute windows, or deletion jobs destroying records under legal hold. Audit store as an unprotected PII honeypot with broad employee access. Human approvals recorded without identity or payload shown. Retrieval context omitted, so the model's evidence cannot be reviewed. And audit logging designed after launch, when early decisions are already unreconstructable.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What must an audit record contain?</strong> A: Timestamp, actor, release versions, input/output references or hashes, retrieved evidence, tool actions, approvals, outcome, integrity hash.</p>
+<p><strong>Q: Tamper evidence how?</strong> A: Append-only/WORM storage, hash chaining, access auditing, periodic verification.</p>
+<p><strong>Q: Privacy versus retention tension?</strong> A: Minimisation, pseudonymisation, encryption, role-based access, jurisdiction-specific retention with legal input.</p>
+<p><strong>Q: Reconstruction prerequisites?</strong> A: Retained prompt/model/policy versions and document/index versions the log references.</p>
+<p><strong>Q: Audit log versus observability traces?</strong> A: Audit is long-retention, tamper-evident, decision-focused; traces are short-retention operational debugging. Different stores and rules.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Design audit logging with compliance and legal stakeholders before launch, mapping each decision type to its retention, access, and reconstruction requirements. Separate audit storage from operational logs with distinct permissions and retention. Test reconstruction quarterly: pick random past decisions and replay them end to end, timing the exercise. Encrypt payloads with managed keys and log every access to audit records themselves. Handle erasure requests through a documented process reconciling privacy rights with retention duties. Include model/provider identifiers sufficient to answer which system made a decision, especially across vendor changes. Monitor audit pipeline health — dropped records are compliance incidents, so alert on gaps and verify hash chains routinely. Train support and compliance teams to use the records; an audit log nobody can query under pressure fails its purpose.</p>
+<p>Audit readiness should be demonstrated, not asserted: internal audits that sample decisions and reconstruct them against the clock expose missing artefacts while stakes are low. Coordinate with model providers on what records they retain and for how long, since your reconstruction may depend on their logs after an incident. Where decisions affect individuals' rights or access, involve legal and ethics review in defining explanation content — the log must support a human-meaningful explanation, not only an engineering replay. Retention schedules, access reviews, and chain verification belong on a compliance calendar with named owners, reviewed as regulations evolve.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Audit logging for regulated use in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Record actor, versions, inputs/outputs (or hashes), evidence, tools, approvals, outcome.</li>
+<li>Append-only, hash-chained, WORM retention; audit access to the audit log.</li>
+<li>Retain referenced artefacts or replay fails.</li>
+<li>Balance retention duties with privacy minimisation and encryption.</li>
+<li>Test reconstruction regularly; dropped records are incidents.</li>
 </ul></article><nav class='pager'><a href='0189-secrets-and-api-key-management.html'>&larr; Secrets and API-key management</a><a class='next' href='0191-finops-for-ai-budgets-alerts-per-feature-cost-attribution.html'>FinOps for AI (budgets, alerts, per-feature cost attribution) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

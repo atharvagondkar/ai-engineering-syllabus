@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,57 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="latency-budgets-and-streaming-as-ux-mitigation">Latency budgets and streaming as UX mitigation</h1>
-<blockquote>C8. Inference and serving optimisation [P1/L2, P2 depth]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Latency budgets and streaming as UX mitigation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Latency budgets and streaming as UX mitigation — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Latency budgets and streaming as UX mitigation in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Latency budgets and streaming as UX mitigation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Latency budgets and streaming as UX mitigation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Latency budgets and streaming as UX mitigation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A latency budget allocates a total response-time target across pipeline stages — network, retrieval, prefill, decode, tool calls — so design decisions trade against a fixed sum. Streaming as UX mitigation delivers tokens incrementally, converting total generation time into early perceived responsiveness: users judge time-to-first-token and steady flow more than completion time. Together they turn latency from a complaint into an engineered quantity with owners per stage.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Diners forgive a twenty-minute meal if bread arrives in two minutes and courses flow; they revolt at fifteen silent minutes followed by everything at once. Streaming is the bread. Budgets are the kitchen's discipline: if retrieval takes half the allowance, the model gets a smaller share, and someone must decide that explicitly rather than discovering it in user complaints.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Set budgets from user research and task type: interactive chat targets TTFT under ~1 s; voice under ~800 ms to first audio; background agents can take minutes with progress updates. Allocate and instrument:</p>
+<pre><code>TTFT = client/network + auth/queue + retrieval + prompt assembly
+     + prefill
+total = TTFT + output_tokens / decode_rate + tool_call_roundtrips
+perceived ≈ TTFT + reading-paced streaming (if decode &gt; reading speed,
+            users feel it as instant)</code></pre>
+<p>Reading speed is roughly 4–6 tokens/sec equivalent for prose; decode above ~20 tok/s feels fluid. Mitigations per stage: caching and smaller prompts for prefill, routing/speculative decoding for decode, parallel tool calls, optimistic UI (show structure/skeleton), progress narration for agents, and output-length discipline — the cheapest token is the one not generated. Measure p50/p95 per stage; budgets are percentile contracts, not averages.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  user waits: |--TTFT--|--streaming tokens--------------&gt;| done
+  TTFT = network + auth/queue + retrieval + prompt assembly
+         + prefill
+  total = TTFT + output_tokens / decode_rate + tool round-trips
+  UX mitigations: stream early, show progress states, cap output,
+                  speculative UI, cancel button that actually cancels</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support chat with p95 total latency 11 s and satisfaction falling. Budget analysis: retrieval 1.8 s (serial searches), queue 1.2 s, prefill 0.9 s, decode 6.5 s for ~650-token answers, no streaming — users stared at a spinner for 11 s. Changes: parallel retrieval (0.7 s), prefix caching (prefill 0.25 s), streaming on, answer length guidance to ~300 tokens. TTFT p95 fell to 1.1 s, total to 5.2 s, and satisfaction recovered — mostly from streaming and length discipline, before any model change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mitigation</th><th>Helps</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Streaming</td><td>Perceived latency, engagement</td><td>Client complexity, partial-answer handling</td></tr>
+<tr><td>Shorter outputs</td><td>Total latency, cost</td><td>Completeness if overdone</td></tr>
+<tr><td>Smaller/routed model</td><td>TTFT and decode</td><td>Quality on hard cases</td></tr>
+<tr><td>Caching (prefix/semantic)</td><td>TTFT, cost</td><td>Staleness, wrong hits</td></tr>
+<tr><td>Parallel tools/retrieval</td><td>Multi-step latency</td><td>Complexity, partial failures</td></tr>
+<tr><td>Progress narration</td><td>Agent tasks, trust</td><td>Noise if uninformative</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Streaming that buffers at proxies or frameworks, delivering chunks in bursts. Budgets set on averages while p95 users churn. Optimising TTFT with a fast but wrong first sentence that then contradicts itself. Length discipline cutting necessary caveats in high-stakes answers. Skeleton screens and fake progress that erode trust when completion lags. Ignoring mobile networks and low-end devices in measurements. Tool-call latency excluded from budgets, so agent features blow targets. And no degradation plan: when stages exceed budget, the system should shorten, simplify, or communicate — not silently queue.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Which latency metric matters most for chat?</strong> A: p95 time-to-first-token plus steady token flow; total time matters for task completion and cost.</p>
+<p><strong>Q: How do you set a budget?</strong> A: From user/task research, allocated per stage, instrumented with percentiles, owned by teams per stage.</p>
+<p><strong>Q: Streaming pitfalls?</strong> A: Proxy buffering, partial JSON/markdown rendering, moderation of streamed content, cancellation handling.</p>
+<p><strong>Q: Fastest latency wins?</strong> A: Output-length discipline, prefix caching, parallel retrieval/tools, routing easy requests to small models.</p>
+<p><strong>Q: Agent task takes 2 minutes — UX?</strong> A: Progress narration with real milestones, partial results, cancellation, and completion notification.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Instrument stage-level histograms in production and review budget consumption like error budgets; regressions usually enter through prompt growth or a new tool call. Test streaming end-to-end through your real proxy and CDN chain, on mobile networks, with rendering of partial markdown and code. Handle cancellation properly: user navigates away, generation stops, billing stops. Design content moderation for streams — you cannot un-show a token, so high-risk surfaces may buffer briefly or classify incrementally. Give users control where length trades against completeness, such as concise/detailed modes. For voice and chat, measure perceived latency via user behaviour — abandonment, rephrasing, interruption rates — alongside system metrics. Revisit budgets when models or features change; a reasoning model with long internal traces rewrites the arithmetic. Latency is a product feature with a price; budgets make the price visible.</p>
+<p>Latency budgets should also cover the tail of the experience: cancellation responsiveness, error recovery time, and how quickly the interface acknowledges input even before generation starts. An immediate acknowledgement — echoing the user's message, showing a typing indicator tied to real pipeline state — buys patience honestly. Measure abandonment against TTFT in production to find your users' actual tolerance rather than importing targets from other products; a research tool and a chat companion have different patience curves. Revisit budgets after model changes, since a reasoning model that thinks for twenty seconds needs either a different UX contract or routing by task urgency.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Latency budgets and streaming as UX mitigation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Budget TTFT and total across stages; measure p50/p95 per stage.</li>
+<li>Streaming converts completion time into perceived responsiveness.</li>
+<li>Decode &gt;~20 tok/s feels fluid; TTFT target ~&lt;1 s for chat.</li>
+<li>Length discipline and caching are the cheapest wins.</li>
+<li>Degrade gracefully when budgets blow: shorten, simplify, communicate.</li>
 </ul></article><nav class='pager'><a href='0180-edge-on-device-small-models-awareness.html'>&larr; Edge/on-device small models awareness</a><a class='next' href='0182-prompt-model-config-versioning.html'>Prompt/model/config versioning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
