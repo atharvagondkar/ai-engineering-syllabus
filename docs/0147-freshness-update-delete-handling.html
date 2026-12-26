@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,78 @@
 </aside>
 <main><article><h1 id="freshness-update-delete-handling">Freshness/update/delete handling</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Freshness/update/delete handling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Freshness/update/delete handling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Freshness/update/delete handling in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Freshness/update/delete handling into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Freshness/update/delete handling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Freshness/update/delete handling is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Freshness, update, and delete handling is the set of mechanisms keeping a retrieval index synchronised with its source documents: detecting new and changed documents, reprocessing only what changed, removing deleted content from every index and cache, and measuring how stale the index is allowed to be. It converts a static demo corpus into a living system whose answers reflect current reality.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A RAG system that answers from last quarter's policy is worse than one that admits ignorance, because it answers confidently and wrongly. Sources change constantly: documents edited, superseded, retracted, permissions revoked. The index is a derived copy, and every derived copy drifts unless synchronisation is engineered. Deletes deserve special respect: a document removed for legal or privacy reasons that remains retrievable is an incident, not a bug.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Change detection uses source webhooks, change-data-capture, polling with modified timestamps, or content hashing to identify what actually changed. Each document has a stable ID and version; chunks derive deterministic IDs from document ID and position or content hash, so updates replace exactly the affected chunks. The pipeline: detect change, re-parse and re-chunk, embed new or changed chunks, upsert into vector and sparse indexes, delete orphaned chunks from the previous version, and invalidate related caches. Tombstones record deletions until all indexes and replicas confirm removal. Freshness is measured as lag:</p>
+<pre><code>freshness_lag = now - max(source_updated_at reflected in index)</code></pre>
+<p>with per-source service-level objectives, such as 15 minutes for policies and 24 hours for archives. Version metadata and effective dates let retrieval prefer current versions and exclude superseded ones even before physical deletion completes. Reconciliation jobs periodically compare source and index inventories to catch missed events.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------+
+| Source change/delete    |
++-------------------------+
+             |
+             v
++-------------------------+
+| Detect via webhook/hash |
++-------------------------+
+             |
+             v
++-------------------------+
+| Update chunks + vectors |
++-------------------------+
+             |
+             v
++-------------------------+
+| Tombstone deletions     |
++-------------------------+
+             |
+             v
++-------------------------+
+| Fresh index verified    |
++-------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a help-centre corpus of 12,000 articles receives about 300 edits daily. Hash-based change detection finds only 212 articles with content changes on a typical day; re-embedding their 1,900 chunks costs a few cents and completes in minutes, versus a full nightly rebuild of 96,000 chunks. A retracted article is deleted via tombstone: chunks removed from both indexes, cache entries purged, and a verification query confirms it no longer retrieves. Freshness dashboard shows p95 lag of 9 minutes against a 15-minute objective; an alert fires when a source webhook silently stops, caught by reconciliation rather than user complaints.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Full rebuild</td><td>Simple, self-healing</td><td>Cost, downtime risk, slow freshness</td><td>Small corpora, periodic reset</td></tr>
+<tr><td>Incremental upsert/delete</td><td>Fast, cheap, fresh</td><td>ID discipline required</td><td>Default for living corpora</td></tr>
+<tr><td>Webhooks / CDC</td><td>Near-real-time</td><td>Missed events need reconciliation</td><td>Sources that support them</td></tr>
+<tr><td>Polling + hashing</td><td>Works anywhere</td><td>Lag, source load</td><td>APIs without change feeds</td></tr>
+<tr><td>Soft delete + filter</td><td>Instant invisibility</td><td>Data still stored; compliance limits</td><td>Short grace periods</td></tr>
+<tr><td>Hard delete + tombstone</td><td>True removal, auditable</td><td>Propagation complexity</td><td>Privacy/legal deletions</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Freshness/update/delete handling in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0146-end-to-end-build.html'>&larr; End-to-end build</a><a class='next' href='0148-contextual-compression.html'>Contextual compression &rarr;</a></nav>
+<li><strong>Orphaned chunks:</strong> edited documents leave old chunks behind, so both versions retrieve and contradict each other.</li>
+<li><strong>Delete not propagated</strong> to sparse index, caches, or replicas; verify removal in every store.</li>
+<li><strong>Timestamp-only detection</strong> missing changes with unchanged timestamps or reprocessing unchanged content; hash content.</li>
+<li><strong>Permission revocation lag:</strong> access removed at source but index filters still grant it; treat ACL changes as urgent updates.</li>
+<li><strong>No reconciliation:</strong> missed webhooks silently stale the corpus until users notice.</li>
+<li><strong>Version confusion:</strong> retrieval mixing current and superseded versions without effective-date filtering.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: How do you update one edited document?</strong> Stable document and chunk IDs, reprocess only changed chunks, upsert, delete orphans, invalidate caches, verify by query.</p>
+<p><strong>Q2: Delete requirements for privacy?</strong> Hard delete from indexes, caches, and logs per retention policy, with tombstones and verification; assess backups and derived data.</p>
+<p><strong>Q3: Freshness SLO design?</strong> Per-source lag objectives based on harm of staleness, measured continuously with alerts and reconciliation backstops.</p>
+<p><strong>Q4: Webhook missed an update. Recovery?</strong> Periodic reconciliation comparing source inventory and hashes against the index, repairing differences automatically.</p>
+<p><strong>Q5: Two versions of a policy exist. Retrieval behaviour?</strong> Filter by effective date and status so only the current version answers, while historical versions remain available for audit queries if permitted.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Stable IDs for documents and chunks make updates surgical.</li>
+<li>Hash content to detect real changes; reprocess only what changed.</li>
+<li>Deletes propagate to vector index, sparse index, caches, replicas — verified.</li>
+<li>Measure freshness lag per source against explicit objectives.</li>
+<li>Reconcile inventories periodically; webhooks alone are not enough.</li>
+<li>Effective-date and status filters prevent superseded answers.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Define freshness objectives per source with document owners, based on the harm stale answers cause. Test delete handling end to end with a canary document before launch and quarterly thereafter. Dashboard lag, update failures, and orphan counts with alerts routed to owners. Keep an audit trail of deletions sufficient to prove removal when regulators or customers ask.</p>
+<p>Freshness also has a user-facing dimension: answers can show source update dates, and the interface can warn when a source is beyond its freshness objective rather than presenting stale content with full confidence. Change volume should be monitored as a signal in itself, since a sudden spike or silence from a source usually indicates an upstream incident. Coordinate update windows with source owners for bulk changes such as annual policy revisions, pre-warming indexes so the new version becomes searchable atomically at the effective moment instead of trickling in over hours.</p></article><nav class='pager'><a href='0146-end-to-end-build.html'>&larr; End-to-end build</a><a class='next' href='0148-contextual-compression.html'>Contextual compression &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

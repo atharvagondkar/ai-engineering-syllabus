@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,52 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="instruction-tuning">Instruction tuning</h1>
-<blockquote>C7. Fine-tuning and model customisation [P1/L2, build-lite L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Instruction tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Instruction tuning — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Instruction tuning in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Instruction tuning into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Instruction tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Instruction tuning is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Instruction tuning is supervised fine-tuning of a pretrained base model on (instruction, response) pairs so it follows requests in the expected format instead of merely continuing text. A base model predicts plausible next tokens; an instruction-tuned model has learned the conversational contract — answer the question, respect the format, stop when done, refuse what policy forbids. It is the step that turned raw language models into assistants, typically followed by preference alignment to polish quality and safety.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Pretraining is reading the whole library; instruction tuning is learning how to behave at the reference desk. The knowledge was mostly already there — tuning teaches the model to deploy it on request, in the right shape, rather than rambling on in the style of whatever document the prompt resembles. This is why a modest amount of high-quality instruction data produces a qualitative jump that looks like new intelligence.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Training minimises cross-entropy on response tokens only:</p>
+<pre><code>loss = - sum over response tokens t of log P(token_t | instruction, response_&lt;t)</code></pre>
+<p>Data mixes task families — question answering, summarisation, extraction, coding, reasoning with worked steps, multi-turn dialogue, refusals — formatted in a consistent chat template with role markers. Key hyperparameters: learning rate around 1e-5 to 2e-5 for full fine-tuning of mid-size models (lower than pretraining to avoid destroying knowledge), 2–3 epochs (more invites memorisation and overfitting to style), cosine decay, warmup, and packing multiple examples per sequence with attention separation where supported. Diversity matters more than raw count: the FLAN line of work showed tuning across many task types generalises to unseen instructions, while narrow tuning produces a specialist that fumbles anything off-script. Multi-turn data teaches context use; refusal data teaches boundaries — both are behaviours, learned from examples like any other.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  base model (next-token)         instruction data (prompt, response)
+        |                                    |
+        +-----------&gt; [SFT: loss on response tokens only]
+                                  |
+                                  v
+                     instruction-following model
+  loss = -sum log P(response token | instruction, prior response)
+  prompt tokens masked: teach answering, not memorising questions</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: turning a base 8B model into an internal IT-helpdesk assistant. Data: 18,000 pairs spanning password resets, software requests, troubleshooting dialogues, and 800 refusal/redirect examples for out-of-scope asks. Two epochs at learning rate 1e-5, completion-only loss. Held-out eval: instruction-following (format compliance) rose from 41% to 93%, answer accuracy on helpdesk questions from 58% to 81%, while a general knowledge spot-check dropped only 1 point — evidence the tuning taught behaviour without erasing knowledge. A third epoch added nothing but memorised phrasing, so training stopped at two.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Stage</th><th>Teaches</th><th>Data</th><th>Risk if skipped/overdone</th></tr></thead><tbody>
+<tr><td>Pretraining</td><td>Language, knowledge, reasoning substrate</td><td>Trillions of tokens</td><td>— (foundation)</td></tr>
+<tr><td>Instruction tuning (SFT)</td><td>Following requests, format, dialogue</td><td>10k–1M pairs</td><td>Base model rambles, ignores format</td></tr>
+<tr><td>Preference alignment</td><td>Which good answer is better; safety</td><td>Ranked pairs / rewards</td><td>Helpful but occasionally unsafe or sycophantic</td></tr>
+<tr><td>Over-tuning</td><td>Memorised style</td><td>Too many epochs</td><td>Forgetting, brittleness off-distribution</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Training on responses from a weaker teacher than the base model, capping quality at the teacher's level. Style over substance: fluent, confident, wrong answers rewarded by format-focused data. Catastrophic forgetting from excessive learning rate or epochs, visible as lost general ability. Template mismatch between training and serving — different role markers or stop tokens — causing rambling or premature stops in production despite good evals. Refusal overfitting: the model refuses benign requests resembling refusal examples. Data leakage of eval instructions into training, inflating scores. And single-turn-only data producing an assistant that loses context by turn three.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Base vs instruction-tuned model?</strong> A: Same substrate; tuning teaches the request–response contract, format, stopping, and refusal behaviour via supervised pairs.</p>
+<p><strong>Q: Why does small data cause a big jump?</strong> A: Capabilities exist latently from pretraining; tuning aligns output distribution to assistant behaviour rather than teaching knowledge from scratch.</p>
+<p><strong>Q: Typical hyperparameters?</strong> A: LR ~1e-5–2e-5 full FT, 2–3 epochs, completion-only loss, cosine schedule; validate on held-out instruction-following and capability checks.</p>
+<p><strong>Q: How do you avoid forgetting?</strong> A: Modest LR/epochs, diverse data including general tasks, parameter-efficient methods, and regression evals on base capabilities.</p>
+<p><strong>Q: Where does alignment fit after SFT?</strong> A: SFT teaches acceptable behaviour; preference methods (DPO/RLHF) optimise among acceptable answers for helpfulness and safety.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Curate for diversity across task families, lengths, and difficulty, and include the awkward cases: ambiguous requests needing clarification, unanswerable questions, and requests to decline. Balance response lengths so the model does not learn that longer means better. Hold out eval sets per task family to see where tuning helped or hurt, and include a general-capability regression suite from the start. Use the exact serving chat template in training, including system-prompt variations so the model is robust to different system instructions rather than brittle to one. If using synthetic instructions, filter aggressively and mix in human-written seed examples to anchor style. Monitor training loss per task family; a family whose loss collapses early may be memorised templates, while one that never drops signals label noise. Finally, compare against simply prompting the base model with few-shot examples — for narrow internal tools that baseline is sometimes sufficient, and knowing when not to tune is part of the skill.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Instruction tuning in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>SFT on instruction–response pairs; loss on response tokens only.</li>
+<li>Teaches behaviour/format/refusal; knowledge comes from pretraining.</li>
+<li>LR ~1e-5–2e-5, 2–3 epochs, diverse task mix, exact serving template.</li>
+<li>Include clarification, unanswerable, and refusal examples.</li>
+<li>Eval per task family plus general-capability regression checks.</li>
 </ul></article><nav class='pager'><a href='0162-dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination.html'>&larr; Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</a><a class='next' href='0164-parameter-efficient-fine-tuning-lora-qlora-adapters.html'>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

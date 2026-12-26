@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,58 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="multi-agent-orchestration-build-lite-orchestrator-workers-critic">Multi-agent orchestration build-lite (orchestrator + workers + critic)</h1>
-<blockquote>C6. Agent engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multi-agent orchestration build-lite (orchestrator + workers + critic) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Multi-agent orchestration build-lite (orchestrator + workers + critic) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Multi-agent orchestration build-lite (orchestrator + workers + critic) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multi-agent orchestration build-lite (orchestrator + workers + critic) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multi-agent orchestration build-lite (orchestrator + workers + critic) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multi-agent orchestration build-lite (orchestrator + workers + critic) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multi-agent orchestration splits a task among specialised model instances coordinated by an orchestrator: workers execute bounded subtasks (research, drafting, code, data extraction) and a critic reviews outputs against explicit criteria before acceptance. "Build-lite" means implementing this with plain functions and message passing in one process — an orchestrator loop, worker prompts with distinct tools, and a critic prompt with a rubric — rather than adopting a heavy framework. The pattern earns its keep only when subtasks are genuinely parallelisable or need conflicting perspectives.</p>
+<h2 id="intuition">Intuition</h2>
+<p>One generalist doing everything in a single context eventually drowns in its own notes. A small team with a lead who assigns work, specialists who return compact deliverables, and a reviewer who did not write the draft mirrors how human teams manage complexity. The catch is identical too: coordination overhead, duplicated work, and meetings about meetings. If a single agent with good tools solves it, the team is theatre.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The orchestrator decomposes the goal into subtasks with acceptance criteria, dispatches workers (in parallel where independent), collects structured results, and routes them to the critic. The critic scores against a rubric — factual grounding, completeness, format — and either accepts, requests a targeted revision, or escalates. Bound the loop: maximum rounds (e.g. 3), per-worker token budgets, and a global deadline. Communication is through typed artefacts, not free-form chat:</p>
+<pre><code>TaskSpec  {id, objective, inputs, output_schema, budget_tokens}
+Result    {id, artefact, evidence_refs[], confidence, open_questions[]}
+Critique  {id, verdict: accept|revise|reject, issues[{severity, location, fix}]}</code></pre>
+<p>Context isolation is the real benefit: each worker sees only its subtask, so a researcher's 40k tokens of sources never pollute the writer's context; only distilled findings cross the boundary. Shared state lives in the orchestrator's store with versioning, so two workers cannot silently overwrite each other's output.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>                     +--------------+
+        task ------&gt; | orchestrator |  plan, budget, merge
+                     +--+----+----+--+
+            subtask A   |    |    |   subtask C
+              +---------v+ +-v----v-+ +---------+
+              | worker A | |worker B| | worker C|  narrow tools each
+              +----+-----+ +---+----+ +----+----+
+                   +---- drafts --+----+
+                                v
+                           [ critic ] --revise--&gt; orchestrator
+                                | pass
+                                v  final answer + audit trail</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: producing a competitor briefing. Orchestrator spawns three research workers in parallel (pricing, product, hiring signals), each capped at 15k tokens and returning claim-plus-source rows. A writer worker drafts from accepted rows only. The critic checks every claim has a source reference and flags two unsupported statements; one revision round fixes them. Wall-clock: parallel research took ~90 s versus ~4 min sequentially; total tokens were 1.6× a single-agent attempt, but unsupported-claim rate in evaluation fell from 11% to 3% (hypothetical figures).</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Latency</th><th>Cost</th><th>Quality lever</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Single agent</td><td>Lowest</td><td>Lowest</td><td>Prompt + tools</td><td>Context dilution</td></tr>
+<tr><td>Orchestrator + workers</td><td>Low if parallel</td><td>1.5–3× tokens</td><td>Specialisation, isolation</td><td>Decomposition errors</td></tr>
+<tr><td>+ critic loop</td><td>+1 round-trip</td><td>+30–60%</td><td>Catches unsupported claims</td><td>Critic rubber-stamps</td></tr>
+<tr><td>Debate / voting ensemble</td><td>High</td><td>n×</td><td>Variance reduction</td><td>Correlated errors persist</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Orchestrator as bottleneck: it re-reads everything, negating isolation — pass references and summaries. Critic sycophancy: same model, same prompt family, approving fluent nonsense; give the critic the rubric, the evidence, and instructions to find faults, and calibrate it on labelled examples. Infinite revision loops when criteria are vague ("make it better") — criteria must be checkable. Workers duplicating research because decomposition overlapped. Error compounding: a wrong subtask result treated as ground truth downstream; carry confidence and evidence with every artefact. Finally, cost blow-up from unbounded fan-out — cap workers and budgets in code.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When is multi-agent worth it?</strong> A: Parallelisable subtasks, context isolation needs, or genuinely different tools/permissions per role. Otherwise a single agent is cheaper and easier to debug.</p>
+<p><strong>Q: How do you stop the critic rubber-stamping?</strong> A: Rubric with checkable criteria, evidence required per claim, adversarial framing, and measured critic precision/recall on labelled cases.</p>
+<p><strong>Q: How do workers communicate?</strong> A: Typed artefacts via orchestrator-owned state; no direct free-form messaging, which is unauditable.</p>
+<p><strong>Q: A worker returns garbage. Then what?</strong> A: Schema validation first, critic second, bounded retry with the critique attached, then escalation with partial results.</p>
+<p><strong>Q: How do you evaluate the system?</strong> A: End-task success and cost per success, plus per-role metrics: decomposition coverage, worker accuracy, critic catch rate.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Start with roles as prompt-plus-tool configurations in a single codebase, not separate services; distribution adds failure modes before it adds value. Give each worker a narrow tool set matching its role — the researcher searches, the writer does not — which shrinks both error surface and prompt size. The orchestrator should be the most capable model you can afford, since decomposition quality caps everything downstream, while workers can often be smaller and cheaper models tuned to their subtask. Persist every TaskSpec, Result, and Critique with ids so a failed run can be replayed role by role; when quality drops, you need to know whether decomposition, execution, or criticism degraded. Set a global deadline and degrade gracefully: if the critic round would exceed it, ship the best accepted draft with caveats noted rather than nothing. Measure against the single-agent baseline on the same evaluation set, including cost per successful task; multi-agent systems that cannot beat that baseline on numbers are organisational cosplay. A useful middle ground is a single agent plus a critic pass, which captures much of the quality gain at a fraction of the coordination cost.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Multi-agent orchestration build-lite (orchestrator + workers + critic) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Orchestrator decomposes; workers execute bounded specs; critic checks a rubric.</li>
+<li>Typed artefacts (TaskSpec/Result/Critique), never free-form inter-agent chat.</li>
+<li>Context isolation is the point; summaries cross boundaries, raw dumps do not.</li>
+<li>Cap rounds, fan-out, per-worker and global budgets in code.</li>
+<li>Expect 1.5–3× token cost; demand a measured quality gain for it.</li>
 </ul></article><nav class='pager'><a href='0154-tool-contract-design-and-sandboxing.html'>&larr; Tool contract design and sandboxing</a><a class='next' href='0156-agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log.html'>Agent harness concerns (checkpointing, resumability, idempotent tools, audit log) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

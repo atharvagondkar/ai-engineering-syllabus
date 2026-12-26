@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,52 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="parameter-efficient-fine-tuning-lora-qlora-adapters">Parameter-efficient fine-tuning (LoRA, QLoRA, adapters)</h1>
-<blockquote>C7. Fine-tuning and model customisation [P1/L2, build-lite L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Parameter-efficient fine-tuning (PEFT) adapts a pretrained model by training a small number of added or selected parameters while freezing the base weights. LoRA injects trainable low-rank matrices into attention and MLP projections; QLoRA combines LoRA with a 4-bit quantised frozen base so large models fit on one GPU; adapters insert small bottleneck modules between layers. The result is a tiny checkpoint (megabytes, not gigabytes) that can be swapped per task while sharing one base model in memory.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Full fine-tuning repaints the whole house for each tenant; LoRA hangs removable panels that change how each room feels. The base model's knowledge stays untouched — which is why forgetting is rarer — and each task's adaptation is a small file you can version, A/B test, roll back, or serve to one customer and not another. The bet is that task adaptation lives in a low-dimensional subspace, and empirically that bet usually pays.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>For a frozen weight matrix W (d×k), LoRA learns ΔW = BA where B is d×r, A is r×k, and rank r is small (8–64 typical). Forward pass: h = Wx + (α/r)·BAx. Trainable parameters drop from d×k to r(d+k): for d=k=4096 and r=16, that is about 131k versus 16.8M — under 1%. A is initialised randomly, B at zero, so training starts exactly at the base model. QLoRA quantises the frozen base to 4-bit NormalFloat (NF4) with double quantisation and paged optimisers, letting a 65B model fine-tune on a single 48GB GPU in the original paper's setup. Adapters instead add serial bottleneck layers; they work well but add inference latency unless merged, whereas LoRA can be merged into W for zero added latency, or kept separate for hot-swapping.</p>
+<pre><code>params_lora  = r * (d + k)        per targeted matrix
+memory_qlora ≈ 0.5 bytes/param base (4-bit) + LoRA + optimiser states</code></pre>
+<p>Target modules matter: adapting attention only (q, v) is cheap; adding MLP projections (gate, up, down) usually improves quality for knowledge-heavy tasks at modest cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  frozen base weight W (d x k)        LoRA adapter (trainable, small)
+  +------------------------+          A (r x k) --&gt; B (d x r)
+  |  W  (no gradients)     |               |  r &lt;&lt; d,k
+  +-----------+------------+               v
+              +-------&gt; h = Wx + (alpha/r) * B(Ax) --&gt; output
+  QLoRA: W stored 4-bit NF4, adapters trained in higher precision
+  params trained = r*(d+k) per matrix, not d*k</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: adapting a 13B model for legal-clause extraction. Full fine-tuning would need roughly 13B × (2 bytes weights + 2 grads + 8 optimiser) ≈ 156GB across GPUs. QLoRA with r=32 on all linear layers: base at 4-bit ≈ 6.5GB, LoRA parameters ~80M, total fits a single 24GB GPU. Training on 9,000 examples took 3 hours; extraction F1 reached 0.91 versus 0.92 for a full fine-tune baseline and 0.84 for prompting — capturing most of the gain at a fraction of infrastructure cost, with a 160MB adapter to deploy.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Trainable params</th><th>Memory</th><th>Serving</th><th>Quality ceiling</th></tr></thead><tbody>
+<tr><td>Full fine-tune</td><td>100%</td><td>Highest</td><td>One model per task</td><td>Highest, esp. domain shift</td></tr>
+<tr><td>LoRA</td><td>~0.1–1%</td><td>Medium</td><td>Merge or hot-swap adapters</td><td>Near-full for most tasks</td></tr>
+<tr><td>QLoRA</td><td>~0.1–1%</td><td>Lowest (4-bit base)</td><td>Dequantise or merged export</td><td>Slight quantisation cost</td></tr>
+<tr><td>Adapters</td><td>~1–3%</td><td>Medium</td><td>Extra latency unless fused</td><td>Good, less tooling support</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Rank too low for a genuinely new domain or language, underfitting where full tuning would succeed. Learning rate copied from full fine-tuning — LoRA typically wants higher, around 1e-4 to 2e-4. Forgetting that merged adapters bake in behaviour: merging then quantising can degrade quality more than quantising the base first. Adapter soup: stacking adapters trained on different bases or templates. Serving many adapters without batching support, so each request serialises. And evaluating the adapter on a different base checkpoint than it was trained on after a base upgrade — adapters are not portable across base versions.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why does low rank work?</strong> A: Task adaptation has low intrinsic dimensionality; ΔW is well approximated by a rank-8–64 update for most behaviour changes.</p>
+<p><strong>Q: LoRA vs full fine-tuning decision?</strong> A: LoRA default for cost, forgetting, and multi-task serving; full when domain shift is large, rank saturates, or data is abundant.</p>
+<p><strong>Q: What does QLoRA add?</strong> A: 4-bit NF4 frozen base plus LoRA, cutting memory enough for single-GPU tuning of large models with minimal quality loss.</p>
+<p><strong>Q: Merge or hot-swap?</strong> A: Merge for single-task latency; hot-swap for many tenants/tasks sharing one base, with adapter-aware batching.</p>
+<p><strong>Q: Key hyperparameters?</strong> A: Rank r, alpha scaling, target modules, LR ~1e-4–2e-4, epochs; validate on held-out data.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Start with r=16, alpha=32, all linear layers targeted, and scale rank up only if validation plateaus below target. Keep the base model version pinned and recorded with each adapter; treat adapter-plus-base as the deployable unit. For multi-tenant serving, use an inference engine supporting per-request adapter selection and measure throughput with realistic adapter-switching patterns, not a single adapter. Store adapters in a registry with training data version, eval scores, and owner — small files proliferate and become ungovernable without metadata. Test merged exports separately if you merge for deployment; numerical differences are small but real. When quality stalls, check data quality and target modules before raising rank, and consider that the task may need retrieval or full tuning instead. PEFT also enables cheap experimentation: a sweep of adapters costs less than one full run, so use it to find the right data recipe before committing.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>ΔW = BA, rank 8–64; &lt;1% trainable params; B starts at zero.</li>
+<li>QLoRA: 4-bit NF4 frozen base + LoRA → big models on one GPU.</li>
+<li>LR ~1e-4–2e-4 for LoRA, higher than full FT.</li>
+<li>Merge for latency, hot-swap for multi-task serving.</li>
+<li>Adapter is bound to its exact base checkpoint version.</li>
 </ul></article><nav class='pager'><a href='0163-instruction-tuning.html'>&larr; Instruction tuning</a><a class='next' href='0165-preference-alignment-concepts-rlhf-dpo-rft-and-when-each-applies.html'>Preference alignment concepts (RLHF, DPO, RFT) and when each applies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

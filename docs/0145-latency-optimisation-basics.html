@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,79 @@
 </aside>
 <main><article><h1 id="latency-optimisation-basics">Latency optimisation basics</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Latency optimisation basics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Latency optimisation basics — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Latency optimisation basics in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Latency optimisation basics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Latency optimisation basics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Latency optimisation basics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Latency optimisation for LLM applications is reducing the time users wait, measured as time to first token and total response time at percentiles such as p50 and p95. Techniques include streaming, smaller or faster models, prompt and context trimming, caching, parallelising independent calls, reducing output length, and choosing providers or regions with better performance. The discipline starts with measurement: optimising the wrong stage wastes effort while users keep waiting.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Users experience latency as responsiveness, not throughput. A streamed answer that starts in 400 ms feels faster than a complete answer arriving at 3 seconds, even if total time is identical. LLM latency has unusual structure: input processing (prefill) scales with prompt length, output generation (decode) scales with tokens produced, and each token is a sequential step. That structure dictates the levers — shorten inputs, shorten outputs, start displaying early, and avoid serial calls that could run in parallel.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A request's latency decomposes:</p>
+<pre><code>total = network + queueing + prefill(input_tokens) + decode(output_tokens) + tool/retrieval time</code></pre>
+<p>Prefill is parallel and fast per token; decode is sequential, so output length usually dominates. Optimisations by term: streaming masks decode time behind reading; max-token limits and concise-output instructions cut decode; prompt caching discounts repeated prefixes; context trimming and reranking reduce prefill; smaller models decode faster per token; speculative decoding uses a draft model to propose tokens the main model verifies; parallel tool calls and retrieval overlap waiting; regional deployment cuts network round trips; connection reuse avoids TLS setup per request. Percentiles matter because tail latency — the slowest 5% — drives complaints and timeouts, and tails come from queueing, retries, and provider variance. Budgets should be set per stage so regressions localise immediately.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------+
+| Request                     |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Queue + prefill             |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Decode tokens streamed      |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Tool/retrieval time         |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| First token + total latency |
++-----------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a chat assistant has p95 total latency of 11 seconds. Profiling shows retrieval 600 ms, prefill of a 9,000-token prompt 1.4 seconds, and decode of 700 output tokens at 55 tokens/second taking 12.7 seconds at the tail. Changes: stream tokens to the UI, cap typical answers near 350 tokens with concise formatting, trim retrieved context from 12 chunks to 6 after reranking, and cache the 2,000-token system prompt prefix. Time to first token falls to 700 ms and p95 total to 5.2 seconds. Quality evaluation shows no drop; answers got shorter and clearer. The largest win came from output length, not infrastructure.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Technique</th><th>Strength</th><th>Weakness</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Streaming</td><td>Perceived latency collapses</td><td>Partial-output UX, error handling</td><td>Default for chat</td></tr>
+<tr><td>Shorter outputs</td><td>Directly cuts decode time</td><td>May omit needed detail</td><td>Format instructions, max tokens</td></tr>
+<tr><td>Smaller/faster model</td><td>Big latency and cost win</td><td>Quality ceiling</td><td>Route by task difficulty</td></tr>
+<tr><td>Prompt caching</td><td>Cheaper, faster prefill on repeats</td><td>Provider-specific, prefix design</td><td>Stable system prompts first</td></tr>
+<tr><td>Context trimming</td><td>Less prefill, less distraction</td><td>Risk removing needed evidence</td><td>Rerank then trim</td></tr>
+<tr><td>Parallel calls</td><td>Overlaps independent waits</td><td>Partial failure complexity</td><td>Tools and retrieval</td></tr>
+<tr><td>Speculative decoding</td><td>Faster decode, same outputs</td><td>Serving complexity</td><td>Self-hosted inference</td></tr>
+<tr><td>Regional deployment</td><td>Lower network latency</td><td>Data residency, capacity</td><td>Match user geography</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Latency optimisation basics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0144-token-counting-and-cost-logging-per-request.html'>&larr; Token counting and cost logging per request</a><a class='next' href='0146-end-to-end-build.html'>End-to-end build &rarr;</a></nav>
+<li><strong>Optimising averages</strong> while p95 users time out; measure percentiles per stage.</li>
+<li><strong>Serialising independent work:</strong> retrieval, then tools, then model, when they could overlap.</li>
+<li><strong>Bloated prompts:</strong> thousands of tokens of examples and context resent every turn without caching.</li>
+<li><strong>Unbounded output:</strong> no max tokens, so occasional rambling responses dominate tail latency and cost.</li>
+<li><strong>Retries without deadlines</strong> converting slow responses into slower ones.</li>
+<li><strong>Quality-blind speedups:</strong> smaller model everywhere, with no evaluation of where quality actually dropped.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Time to first token versus total time — which matters?</strong> Both: TTFT drives perceived responsiveness in chat; total time drives task completion and cost in batch or tool flows.</p>
+<p><strong>Q2: Why does output length dominate latency?</strong> Decode is sequential per token, while prefill processes input in parallel; 700 output tokens cost far more time than 700 input tokens.</p>
+<p><strong>Q3: First three optimisations for a slow chatbot?</strong> Stream, trim context via reranking, and constrain output length/format; then consider model routing.</p>
+<p><strong>Q4: How does prompt caching help latency?</strong> Repeated prefixes skip recomputation, cutting prefill time and cost; design prompts with stable content first.</p>
+<p><strong>Q5: Latency budget example?</strong> Retrieval 300 ms, TTFT 800 ms, total 6 s at p95, with per-stage alerts when budgets break.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Measure TTFT and total time at p50/p95, decomposed by stage.</li>
+<li>Decode is sequential: output length is the dominant lever.</li>
+<li>Stream by default; cap tokens; prefer concise formats.</li>
+<li>Trim context with reranking; cache stable prompt prefixes.</li>
+<li>Parallelise independent retrieval and tool calls.</li>
+<li>Route easy tasks to faster models; evaluate quality per route.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Instrument stage timings — retrieval, prefill approximation via TTFT, decode rate, tool time — before optimising anything. Set explicit latency budgets and alert on percentile regressions after prompt or model changes. Test with realistic prompt and output lengths, since synthetic short tests hide decode costs. Revisit budgets when features add tool calls or longer context; latency creep arrives one reasonable addition at a time.</p></article><nav class='pager'><a href='0144-token-counting-and-cost-logging-per-request.html'>&larr; Token counting and cost logging per request</a><a class='next' href='0146-end-to-end-build.html'>End-to-end build &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

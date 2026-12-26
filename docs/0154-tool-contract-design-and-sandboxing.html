@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,53 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="tool-contract-design-and-sandboxing">Tool contract design and sandboxing</h1>
-<blockquote>C6. Agent engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Tool contract design and sandboxing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Tool contract design and sandboxing — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Tool contract design and sandboxing in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Tool contract design and sandboxing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Tool contract design and sandboxing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Tool contract design and sandboxing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A tool contract is the machine-checkable agreement between an agent and a capability it may invoke: name, typed input schema, typed output schema, error taxonomy, side-effect class (read-only, reversible write, irreversible), timeout, and cost. Sandboxing is the enforcement layer around execution — least-privilege credentials, network egress rules, filesystem isolation, resource limits — so that even a manipulated or confused model cannot exceed the contract's blast radius. The contract is what the model sees; the sandbox is what reality enforces.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A good tool is like a bank teller window: a narrow slot, a form with required fields, and no way to reach the vault. If you instead hand the model a general shell and a database connection string, every prompt injection in every document it reads becomes a potential full compromise. Narrow, typed, single-purpose tools convert an unbounded security problem into a finite list of auditable operations.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Design inputs as enums and bounded types rather than free text wherever possible: <code>status: enum[open, closed]</code>, <code>limit: int 1..100</code>, <code>account_id: pattern ^acct_[0-9]+$</code>. Validate server-side with the same schema shown to the model; never trust model-generated arguments. Outputs should be compact and structured — identifiers and summaries, not raw dumps — with explicit truncation flags. Errors return a code, a retryable boolean, and a corrective hint the model can act on:</p>
+<pre><code>{"error": "ORDER_NOT_FOUND", "retryable": false,
+ "hint": "Check the order id format: ord_ followed by 8 digits."}</code></pre>
+<p>Sandbox tiers escalate with risk: read-only APIs run with scoped tokens; code execution runs in a container or microVM with no network, a read-only filesystem except a scratch directory, CPU/memory/wall-clock limits (e.g. 2 vCPU, 1 GiB, 30 s), and seccomp-style syscall filtering. Credentials are injected by the harness per call, never present in the model's context, and scoped to the single operation — a refund tool's token can refund, nothing else.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  model proposes call        harness enforces contract        sandbox
+  +----------------+   validate schema/args   +-----------+  +----------+
+  | tool name+args | -----------------------&gt; | allowlist |-&gt;| isolated |
+  +----------------+   reject: structured err | quotas    |  | no net/  |
+         ^              {retryable, hint}     | timeout   |  | fs scope |
+         |                                     +-----------+  +----+-----+
+         +------------- typed result / structured error &lt;---------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an analytics agent with a <code>run_sql</code> tool. Version one accepted arbitrary SQL against production; a test prompt injection in a support ticket coaxed it into <code>SELECT</code>ing a users table with emails. Version two: the tool accepts a named metric from an enum plus date range and segment enum, compiles to parameterised SQL server-side, runs against a read replica with a 10-second statement timeout and 1,000-row cap, and masks PII columns at the view level. Capability dropped slightly — ad-hoc queries now need a new metric definition — but the worst case fell from data exfiltration to "wrong aggregate number".</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Design</th><th>Flexibility</th><th>Safety</th><th>Maintenance</th></tr></thead><tbody>
+<tr><td>Generic shell/SQL tool</td><td>Highest</td><td>Poor; injection = compromise</td><td>Low upfront, high incident cost</td></tr>
+<tr><td>Typed narrow tools</td><td>Bounded by catalogue</td><td>Strong; finite blast radius</td><td>New tool per capability</td></tr>
+<tr><td>Typed tools + approval for writes</td><td>Bounded</td><td>Strongest for irreversible ops</td><td>Approval UX to build</td></tr>
+<tr><td>Code interpreter in sandbox</td><td>High for computation</td><td>Good if egress blocked</td><td>Sandbox infra to run</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Schema drift: the model-facing description says one thing, the implementation another, producing systematic invalid calls. Overly permissive string fields that smuggle instructions into downstream systems (a <code>notes</code> field rendered in an admin UI is stored XSS waiting to happen). Secrets leaking through tool outputs — error messages echoing connection strings. Timeout mismatch: tool times out at 30 s but the underlying job keeps running and later commits. And the classic: read-only in name, but the "search" tool accepts a URL, enabling SSRF against internal metadata endpoints; allowlist hosts and block private IP ranges.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Model keeps sending invalid arguments. Fix?</strong> A: Tighten the schema (enums, patterns), add examples in the description, return corrective errors, and validate server-side regardless — then measure invalid-call rate per tool.</p>
+<p><strong>Q: How do you sandbox code execution?</strong> A: Isolated container/microVM, no network egress, read-only FS plus scratch, CPU/memory/time limits, dropped privileges, per-run ephemeral environment.</p>
+<p><strong>Q: Where do credentials live?</strong> A: In the harness, injected per call, scoped to the operation, short-lived; never in prompts, state, or tool outputs.</p>
+<p><strong>Q: Read-only tool — is it safe?</strong> A: Not automatically: SSRF, data exfiltration via returned content, and cost abuse (expensive queries) all apply to reads.</p>
+<p><strong>Q: How granular should tools be?</strong> A: One verb, one resource, bounded parameters. If a tool needs a <code>mode</code> flag with five behaviours, it is five tools wearing a trench coat.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Generate the model-facing tool description from the same schema object used for server-side validation, so the two cannot drift apart. Include one positive example and one common-mistake example per tool; models imitate examples more reliably than they parse prose rules. Keep the tool catalogue small and orthogonal — overlapping tools with similar names are a leading cause of wrong-tool selection, and selection accuracy degrades as catalogues grow past a few dozen entries, at which point retrieval over tool descriptions or hierarchical routing becomes worthwhile. Rate-limit per tool and per user, because a looping agent can otherwise convert a cheap read tool into a denial-of-service against your own backend. Log every invocation with argument hashes and outcome codes; a rising invalid-argument rate after a model upgrade is an early-warning signal that the new model reads your schemas differently. For destructive tools, add a dry-run mode that returns what would happen; agents can self-check with it, and humans reviewing approvals get a concrete preview. Review contracts whenever the underlying API changes, and treat a contract change like an API version bump, with evaluation runs before rollout.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Tool contract design and sandboxing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Contract = schema in, schema out, error taxonomy, side-effect class, timeout, cost.</li>
+<li>Enums and bounded types beat free text; validate server-side always.</li>
+<li>Structured errors: code + retryable + hint.</li>
+<li>Sandbox: least-privilege scoped tokens, no egress by default, resource caps, ephemeral FS.</li>
+<li>Block SSRF: host allowlists, private-IP denial, redirect checks.</li>
+<li>Worst-case analysis per tool before shipping it.</li>
 </ul></article><nav class='pager'><a href='0153-build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgr.html'>&larr; Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</a><a class='next' href='0155-multi-agent-orchestration-build-lite-orchestrator-workers-critic.html'>Multi-agent orchestration build-lite (orchestrator + workers + critic) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

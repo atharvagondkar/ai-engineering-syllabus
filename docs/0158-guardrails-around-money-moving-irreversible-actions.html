@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="guardrails-around-money-moving-irreversible-actions">Guardrails around money-moving/irreversible actions</h1>
-<blockquote>C6. Agent engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Guardrails around money-moving/irreversible actions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Guardrails around money-moving/irreversible actions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Guardrails around money-moving/irreversible actions in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Guardrails around money-moving/irreversible actions into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Guardrails around money-moving/irreversible actions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Guardrails around money-moving/irreversible actions is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Guardrails around money-moving or irreversible actions are the deterministic controls that sit between an agent's proposed action and its execution: amount limits, allowlists, dual approval, cooling-off periods, simulation/dry-run previews, and hard blocks on action classes the agent may never perform alone. The defining principle is asymmetry — a wrong read costs an apology, a wrong payment, deletion, or sent contract may be unrecoverable — so controls scale with irreversibility and value, and they are enforced in code and infrastructure, never by asking the model to be careful.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Banks do not rely on tellers promising to be careful with large transfers; they use limits, second signatures, and audit trails. An LLM agent is a teller who is fluent, fast, occasionally hallucinates account numbers, and can be talked into things by text in documents it reads. The guardrail design question is never "do we trust the model?" but "what is the largest loss possible if the model is fully manipulated right now?" — and then engineering that number down to something survivable.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify every tool action on two axes: reversibility (read-only, reversible write, compensatable, irreversible) and magnitude (amount, records affected, external visibility). Policy maps the class to controls:</p>
+<pre><code>read-only                     -&gt; execute, log
+reversible write              -&gt; execute, log, undo path tested
+compensatable (refundable)    -&gt; limits per action/day, idempotency key
+irreversible or &gt; threshold   -&gt; human approval with exact payload,
+                                 dual control above second threshold,
+                                 cooling-off for beneficiary changes</code></pre>
+<p>Supporting controls: beneficiary/payee allowlists with out-of-band verification for additions; velocity limits (max N payments per hour, max cumulative value per day) that trip circuit breakers; dry-run simulation showing resulting balances and affected records; separation of duties so the identity proposing cannot approve; and kill switches that revoke the agent's credentials instantly. Approval interfaces must show the exact payload — amount, destination, account identifiers — rendered by trusted code from the structured action, not the model's summary of it, because a manipulated model can summarise a fraudulent payment as routine.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  agent intent: "pay $4,200 to vendor X"
+        |
+        v
+  [policy check]--over limit/new payee--&gt; [human approval: exact payload]
+        | within limits                         | approve / reject
+        v                                       v
+  [execute: idempotency key, dual control] --&gt; [ledger + audit record]
+        |
+        +-- irreversible: no undo path, so gate BEFORE execution</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an accounts-payable agent paying supplier invoices. Policy: auto-pay invoices under $1,000 from allowlisted suppliers with matching purchase orders; $1,000–$10,000 needs one human approval; above $10,000 needs two approvers; any new beneficiary needs out-of-band callback verification plus a 24-hour cooling-off before first payment; daily auto-pay cap $25,000. A prompt injection in a supplier email PDF tries to redirect a $4,800 payment to a new account: the beneficiary is not allowlisted, cooling-off applies, and the approval screen shows the unfamiliar destination — three independent controls each suffice to stop it. Legitimate throughput stays high because 92% of invoices (hypothetical) fall in the auto-pay band.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Stops</th><th>Friction</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Amount thresholds</td><td>Large single losses</td><td>Approvals queue</td><td>Salami-slicing many small payments</td></tr>
+<tr><td>Velocity/daily caps</td><td>Salami attacks, runaway loops</td><td>Occasional legitimate blocks</td><td>Needs tuning per workflow</td></tr>
+<tr><td>Allowlists + cooling-off</td><td>Beneficiary redirection fraud</td><td>Slow onboarding of new payees</td><td>Allowlist itself must be protected</td></tr>
+<tr><td>Dual approval</td><td>Single manipulated approver</td><td>Slowest</td><td>Collusion, rubber-stamping</td></tr>
+<tr><td>Dry-run preview</td><td>Accidental wrong-scope actions</td><td>Extra step</td><td>Only helps if humans read it</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Approval fatigue turning humans into a rubber stamp — measure approval latency and rejection rates; near-100% instant approvals mean the control is decorative. Thresholds set so high they never bind, or so low everything queues and staff route around the system. The model splitting one payment into sub-threshold chunks, whether by manipulation or misguided helpfulness — aggregate by beneficiary and time window. Guardrails implemented in the prompt ("never pay more than X") instead of the execution path. Undo paths that exist on paper but were never tested under real provider constraints, such as refund windows. And credentials broader than policy: if the agent's API key can bypass the approval service, the policy is a suggestion.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What is the first guardrail you would add?</strong> A: Hard amount and velocity limits enforced in the execution service, with credentials scoped so the agent cannot bypass them. That bounds worst-case loss immediately.</p>
+<p><strong>Q: How do you prevent salami-slicing under thresholds?</strong> A: Aggregate limits per beneficiary, per day, and per run; anomaly detection on payment patterns; approvals triggered by cumulative exposure, not just single actions.</p>
+<p><strong>Q: What must an approval screen show?</strong> A: The exact structured payload rendered by trusted code — amount, destination identifiers, source account, and what changed versus history — never the model's paraphrase.</p>
+<p><strong>Q: New beneficiary fraud — defence?</strong> A: Allowlist, out-of-band verification using previously known contact details, cooling-off period, and lower first-payment limits.</p>
+<p><strong>Q: How do you test guardrails?</strong> A: Red-team with injected documents, boundary-value tests at thresholds, chaos drills on kill switches, and periodic review of approval quality metrics.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Put policy in a dedicated service or library that every execution path must call, with unit tests at boundary values — exactly at threshold, one cent above, cumulative cap reached mid-batch. Log policy decisions with the rule that fired, so audits can explain why an action was allowed, not merely that it happened. Make limits configuration, not code, so risk teams can tighten them during an incident without a deploy, and protect that configuration with its own change control. Design the human queue for quality: batch low-risk approvals, highlight anomalies (new beneficiary, amount far from history, unusual hour), and require approvers to type or confirm key fields for the largest actions. Track guardrail metrics — block rate, approval rate, time-to-approve, overrides — and review them like financial controls, because they are. Finally, rehearse the bad day: a tabletop exercise where the agent has made a wrong payment, walking through kill switch, provider recall, customer communication, and evidence preservation, will reveal gaps no design document will.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Guardrails around money-moving/irreversible actions in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Bound worst-case loss assuming full model manipulation.</li>
+<li>Classify by reversibility × magnitude; map classes to controls in code.</li>
+<li>Thresholds + velocity caps + allowlists + cooling-off + dual control.</li>
+<li>Approvals show exact payloads rendered by trusted code.</li>
+<li>Scoped credentials; kill switch; tested undo/recall paths.</li>
+<li>Monitor approval quality — instant 100% approval means no control.</li>
 </ul></article><nav class='pager'><a href='0157-trajectory-logging-and-evaluation.html'>&larr; Trajectory logging and evaluation</a><a class='next' href='0159-browser-computer-use-agent-awareness-and-risks.html'>Browser/computer-use agent awareness and risks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,76 @@
 </aside>
 <main><article><h1 id="error-handling-retries-timeouts-circuit-breakers-for-model-calls">Error handling, retries, timeouts, circuit breakers for model calls</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Error handling, retries, timeouts, circuit breakers for model calls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Error handling, retries, timeouts, circuit breakers for model calls — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Error handling, retries, timeouts, circuit breakers for model calls in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Error handling, retries, timeouts, circuit breakers for model calls into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Error handling, retries, timeouts, circuit breakers for model calls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Error handling, retries, timeouts, circuit breakers for model calls is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Error handling for model calls is the discipline of classifying failures from LLM APIs — rate limits, timeouts, server errors, invalid requests, content refusals, truncated outputs — and responding appropriately: retrying transient failures with backoff, failing fast on permanent ones, bounding total latency with timeouts and deadlines, and using circuit breakers to stop calling a failing provider while it recovers.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Model APIs fail in ways ordinary APIs do not: generation takes seconds, partial streams die mid-answer, rate limits are token-based, and a “successful” response can still be unusable — truncated, refused, or malformed. Naive retry logic turns a provider slowdown into a self-inflicted denial-of-service as every client retries simultaneously. Resilience here means deciding, per failure type, whether waiting, retrying, falling back, or degrading gracefully serves the user.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Classify errors: 400 invalid request (fix, never retry unchanged), 401/403 auth (alert, no retry), 429 rate limit (back off, respect Retry-After), 5xx provider errors (retry with backoff), timeouts (retry only if deadline budget remains), refusals and truncation (handle as content outcomes, not transport errors). Exponential backoff with full jitter spreads retries:</p>
+<pre><code>sleep = random(0, min(cap, base × 2^attempt))   ;  base ≈ 0.5s, cap ≈ 30s</code></pre>
+<p>Timeouts are layered: connection, time-to-first-token, inter-token for streams, and an overall request deadline propagated across retries and fallbacks so total latency stays bounded. Circuit breakers track failure rates; after a threshold (for example 50% failures over 20 requests) the circuit opens, calls fail fast or route to fallback for a cooldown, then half-open probes test recovery. Idempotency matters for tool-executing flows: retrying a model call is usually safe, retrying its side effects is not without idempotency keys. Bulkheads isolate concurrency pools per feature so one slow path cannot starve others.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------------+
+| Model call                        |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Error? 400 fix, 429/5xx retry     |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Backoff + jitter, circuit breaker |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Success or graceful degrade       |
++-----------------------------------+
+                  |
+                `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a chat feature sets a 20-second overall deadline. The primary provider begins returning 429s during a traffic spike. Clients honour Retry-After with jittered backoff, the circuit breaker opens after sustained failures, and traffic shifts to a fallback provider with slightly higher latency. p95 response time rises from 4 to 9 seconds but error rate stays under 0.5%, versus a previous incident where immediate retries amplified request volume 4× and took the feature down for an hour. Retry budgets — at most two retries and never beyond the deadline — keep worst-case latency predictable.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Strength</th><th>Weakness</th><th>Guidance</th></tr></thead><tbody>
+<tr><td>Immediate retry</td><td>Simple</td><td>Retry storms, worsens overload</td><td>Never for 429/5xx at scale</td></tr>
+<tr><td>Backoff with jitter</td><td>Spreads load, respects limits</td><td>Adds latency</td><td>Default for transient errors</td></tr>
+<tr><td>Fixed timeout</td><td>Bounds waiting</td><td>Kills slow-but-valid generations</td><td>Set from latency percentiles</td></tr>
+<tr><td>Overall deadline</td><td>Predictable worst case</td><td>Requires propagation discipline</td><td>Across retries and fallbacks</td></tr>
+<tr><td>Circuit breaker</td><td>Fast failure, protects provider and client</td><td>Tuning thresholds, false opens</td><td>Pair with fallback route</td></tr>
+<tr><td>Fallback provider</td><td>Continuity during outages</td><td>Behaviour differences</td><td>Pre-evaluate quality</td></tr>
+<tr><td>Graceful degradation</td><td>User gets something useful</td><td>Reduced quality</td><td>Cached, smaller model, or queued</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Error handling, retries, timeouts, circuit breakers for model calls in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0142-ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging.html'>&larr; AI gateway patterns (routing, fallback, rate limiting, caching, logging)</a><a class='next' href='0144-token-counting-and-cost-logging-per-request.html'>Token counting and cost logging per request &rarr;</a></nav>
+<li><strong>Retrying non-retryable errors:</strong> malformed requests and auth failures loop forever, burning quota.</li>
+<li><strong>No jitter:</strong> synchronised retries create thundering herds at backoff boundaries.</li>
+<li><strong>Timeout shorter than generation time</strong> for long outputs, guaranteeing failure on legitimate requests.</li>
+<li><strong>Retries without budgets:</strong> each layer retries, multiplying calls exponentially across gateway, client, and queue.</li>
+<li><strong>Treating refusals/truncation as transport errors</strong> and retrying identical prompts expecting different outcomes.</li>
+<li><strong>Circuit breaker without fallback or alerting:</strong> fast failure into a void while nobody is notified.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Which errors do you retry?</strong> 429s and 5xx and some timeouts, with jittered backoff and a budget; never 400/401 unchanged.</p>
+<p><strong>Q2: How do you set timeouts for streaming?</strong> Separate time-to-first-token and inter-token gaps, plus an overall deadline; a healthy stream keeps producing tokens.</p>
+<p><strong>Q3: Circuit breaker parameters?</strong> Failure-rate threshold over a minimum request volume, cooldown period, half-open probe count — tuned from observed provider behaviour.</p>
+<p><strong>Q4: Retry safety with tool calls?</strong> Model calls can repeat; side-effecting tools need idempotency keys and deduplication.</p>
+<p><strong>Q5: Provider is down for an hour. User experience?</strong> Fallback provider or degraded mode with honest messaging, queued work where possible, and status visibility — decided before the incident.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Classify first: retry transient, fail fast on permanent, handle refusals as content.</li>
+<li>Exponential backoff with full jitter; honour Retry-After.</li>
+<li>Layered timeouts plus an overall deadline across all attempts.</li>
+<li>Circuit breaker opens on sustained failure; probe half-open to recover.</li>
+<li>Retry budgets at one layer only; idempotency keys for side effects.</li>
+<li>Fallback and degradation paths tested before they are needed.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Build a fault-injection test that simulates 429s, 5xxs, slow responses, and mid-stream disconnects against your client, and verify behaviour matches the design. Dashboard error rates by class and provider, retry counts, and circuit-breaker state, with alerts on sustained openings. Review timeout values against current latency percentiles quarterly, since model and provider performance drift. Document the degradation ladder — primary, fallback, reduced feature, queued — so incident decisions are pre-made.</p>
+<p>Resilience is a user-experience feature: bounded waiting and honest degradation beat spinning loaders and duplicate side effects.</p></article><nav class='pager'><a href='0142-ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging.html'>&larr; AI gateway patterns (routing, fallback, rate limiting, caching, logging)</a><a class='next' href='0144-token-counting-and-cost-logging-per-request.html'>Token counting and cost logging per request &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

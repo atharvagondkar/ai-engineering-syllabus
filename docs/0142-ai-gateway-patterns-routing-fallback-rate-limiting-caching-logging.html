@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,76 @@
 </aside>
 <main><article><h1 id="ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging">AI gateway patterns (routing, fallback, rate limiting, caching, logging)</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>AI gateway patterns (routing, fallback, rate limiting, caching, logging) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>AI gateway patterns (routing, fallback, rate limiting, caching, logging) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state AI gateway patterns (routing, fallback, rate limiting, caching, logging) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break AI gateway patterns (routing, fallback, rate limiting, caching, logging) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply AI gateway patterns (routing, fallback, rate limiting, caching, logging) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether AI gateway patterns (routing, fallback, rate limiting, caching, logging) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An AI gateway is a centralised layer between applications and model providers that handles routing requests to models, falling back when a provider fails, enforcing rate limits and budgets, caching responses, and logging usage, cost, and quality signals. It is the API-gateway pattern adapted to LLM specifics: token-based metering, model aliases, prompt/response logging with privacy controls, and provider abstraction.</p>
+<h2 id="intuition">Intuition</h2>
+<p>When three teams each integrate two providers directly, the organisation gets six implementations of retries, six places keys live, no unified cost view, and no way to cut off a runaway loop burning budget overnight. A gateway concentrates these cross-cutting concerns. Applications ask for a capability — “fast-cheap”, “frontier-reasoning”, “embeddings” — and the gateway decides which provider and model serves it today, with policy enforced in one place.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Routing policies map request attributes to models: task type, latency requirement, cost ceiling, data-residency constraints, or quality tier; complexity-based routing sends easy requests to small models and hard ones to frontier models. Fallback chains try the next provider on timeouts, rate-limit errors, or 5xx responses, with circuit breakers preventing hammering a failing provider. Rate limiting uses token buckets per application, user, or API key, metering both requests and tokens. Caching operates at levels: exact-match response cache keyed by hash of model plus messages and parameters, provider prompt caching for repeated prefixes, and semantic caching returning answers for near-duplicate queries — powerful and risky where freshness or personalisation matters. Logging captures model, versions, tokens, latency, cost, and optionally prompts/responses under retention and redaction policy, feeding budgets, alerts, and evaluation sampling. Budgets enforce hard or soft caps per team or feature with alerts before exhaustion.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-------------------------------+
+| App requests                  |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| AI gateway: auth + rate limit |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Route / fallback models       |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Cache + log tokens            |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Provider response             |
++-------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a company routes support summarisation through a gateway. Simple tickets go to a small model, complex ones to a frontier model based on length and category; blended cost falls 55% with quality scores unchanged on sampled evaluation. During a provider outage, fallback shifts traffic to the second provider within seconds; users see slower responses, not errors. A runaway internal script hits its per-key token budget and is throttled automatically, with an alert to the owning team, instead of generating a five-figure surprise. Exact-match caching on repeated classification prompts cuts another 18% of calls.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Strength</th><th>Weakness</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Capability aliases</td><td>Swap models without app changes</td><td>Indirection hides behaviour changes</td><td>Version aliases, announce changes</td></tr>
+<tr><td>Complexity routing</td><td>Large cost savings</td><td>Router errors send hard tasks to weak models</td><td>Evaluate routing decisions</td></tr>
+<tr><td>Multi-provider fallback</td><td>Outage resilience</td><td>Behaviour differs across providers</td><td>Test fallback quality, not just availability</td></tr>
+<tr><td>Exact-match cache</td><td>Safe, predictable savings</td><td>Limited hit rate on varied prompts</td><td>Deterministic tasks, temperature 0</td></tr>
+<tr><td>Semantic cache</td><td>High hit rate</td><td>Stale or wrong-context answers</td><td>Tight similarity thresholds, TTLs</td></tr>
+<tr><td>Central logging</td><td>Cost/quality visibility</td><td>Privacy and retention burden</td><td>Redact, sample, set retention</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain AI gateway patterns (routing, fallback, rate limiting, caching, logging) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0141-building-and-consuming-an-mcp-server.html'>&larr; Building and consuming an MCP server</a><a class='next' href='0143-error-handling-retries-timeouts-circuit-breakers-for-model-calls.html'>Error handling, retries, timeouts, circuit breakers for model calls &rarr;</a></nav>
+<li><strong>Gateway as single point of failure:</strong> it needs the same redundancy discipline as any critical infrastructure.</li>
+<li><strong>Silent model swaps</strong> behind an alias changing behaviour without evaluation; version and canary alias changes.</li>
+<li><strong>Caching personalised or time-sensitive answers</strong> and serving them to the wrong user or after facts change.</li>
+<li><strong>Logging full prompts indefinitely,</strong> creating a privacy liability richer than the source systems.</li>
+<li><strong>Fallback without quality checks:</strong> the backup model may fail the task differently; evaluate fallback paths in advance.</li>
+<li><strong>Budgets without alerts:</strong> hard caps that stop production features mid-day instead of warning owners earlier.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1: Why centralise model access?</strong> Unified keys, budgets, rate limits, logging, routing, and fallback instead of per-team reinvention.</p>
+<p><strong>Q2: How does complexity routing save money safely?</strong> Classify request difficulty, route easy work to small models, and monitor quality per route with sampled evaluation and escalation paths.</p>
+<p><strong>Q3: Exact versus semantic caching?</strong> Exact is safe for deterministic repeats; semantic needs similarity thresholds, TTLs, and exclusion of personalised or fresh-data queries.</p>
+<p><strong>Q4: What must gateway logs contain?</strong> Model and prompt versions, tokens, latency, cost, caller identity, and outcome — with prompt content under redaction and retention policy.</p>
+<p><strong>Q5: Fallback triggers and limits?</strong> Timeouts, 429s, and 5xx with circuit breakers; cap total attempts and overall deadline so fallback cannot multiply latency unboundedly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Gateway = routing, fallback, limits, budgets, caching, logging in one layer.</li>
+<li>Applications request capabilities; gateway picks provider/model.</li>
+<li>Meter tokens and requests per key; alert before budgets exhaust.</li>
+<li>Cache deterministically; semantic cache only with thresholds and TTLs.</li>
+<li>Version aliases; canary model changes like releases.</li>
+<li>Log for cost and quality, redact for privacy, retain briefly.</li>
+</ul>
+<h2 id="practical-checklist">Practical checklist</h2>
+<p>Inventory all direct provider integrations and keys before designing the gateway, since shadow usage is where cost and risk hide. Migrate one low-risk feature first, proving logging, budgets, and fallback under real traffic. Define alias change procedures with evaluation gates. Load-test the gateway itself, because every model call now depends on its latency and availability.</p>
+<p>The gateway succeeds when application teams stop thinking about providers and start thinking about capabilities and budgets.</p></article><nav class='pager'><a href='0141-building-and-consuming-an-mcp-server.html'>&larr; Building and consuming an MCP server</a><a class='next' href='0143-error-handling-retries-timeouts-circuit-breakers-for-model-calls.html'>Error handling, retries, timeouts, circuit breakers for model calls &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

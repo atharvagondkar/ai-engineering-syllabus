@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,60 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgraph-or-equivalent-primitives">Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</h1>
-<blockquote>C6. Agent engineering [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An agent is a control loop in which a language model repeatedly chooses an action — call a tool, ask a clarifying question, or finish — and the surrounding program, not the model, executes that action, records its result in explicit state, and decides whether the loop may continue. LangGraph expresses this as a directed graph: nodes are functions (model call, tool execution, human approval), edges are transitions (fixed or conditional on state), and a typed state object is threaded through every step and checkpointed. Memory is split into working state for the current run, episodic records of past runs, and long-term facts retrieved on demand; conflating them is the most common design error.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of the model as a bright but amnesiac contractor and the graph as the project manager with a clipboard. The contractor proposes; the manager checks budget, permissions, and whether the job is done. Every safeguard that matters — step limits, spend caps, approval before irreversible actions — lives in the manager's code, because a prompt instruction like "stop after five tries" is a request the model can forget, whereas a counter in state cannot be talked out of existing.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>State is a schema, e.g. <code>messages</code>, <code>step_count</code>, <code>budget_spent</code>, <code>pending_action</code>, <code>status</code>. Each node returns a partial update; reducers merge it (append for messages, overwrite for status, sum for cost). Conditional edges route on state: if the model emitted a tool call, go to the tool node; if <code>step_count &gt;= max_steps</code> or cumulative cost exceeds the cap, go to a terminal node that summarises partial progress. Approval gates are interrupt points: the graph pauses, persists state via a checkpointer keyed by <code>thread_id</code>, and resumes when a human approves, edits, or rejects the pending action. Stop conditions should be layered:</p>
+<pre><code>stop if: task_complete flag set by verifier
+      OR step_count &gt;= 25
+      OR tokens_spent &gt;= 200_000
+      OR same tool+args repeated 3 times (loop detection)
+      OR wall_clock &gt; 10 min
+      OR human rejects pending action</code></pre>
+<p>Memory writes deserve the same discipline: store facts with provenance and timestamp, retrieve by embedding similarity plus recency, and never let retrieved memory silently override current instructions — a stale "user prefers email" should not beat an explicit "call me".</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>        +------------------ state (checkpointed) ------------------+
+        | messages | step_count | budget_spent | pending_action   |
+        +----^------------------------------------------^----------+
+             | partial updates + reducers               | read
+  user --&gt; [model node] --tool call--&gt; [approval gate?] --yes--&gt; [tool node]
+             ^    |                         | no/edit              |
+             |    | finish                  v                      v
+             |    +----&gt; [verifier] --&gt; done/continue        tool result
+             +------------------------------------------------------+
+  stop: steps/tokens/$/time cap, loop detector, human reject (in code)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent resolving refund requests. State caps: 12 steps, $0.50 model spend, refunds above $100 need approval. A typical run: classify intent (1 model call), fetch order (tool), check policy (retrieval), propose refund $140 → interrupt for approval → human approves → issue refund (tool, idempotency key = order id) → confirm to user. That is 3 model calls, ~9k tokens, roughly $0.03 at hypothetical mid-tier pricing. In testing, 4% of runs looped between order lookup and policy check; the repeated-call detector caught them at step 6 instead of burning all 12, halving wasted spend on failures.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Control</th><th>Flexibility</th><th>Failure surface</th></tr></thead><tbody>
+<tr><td>Single prompt, no tools</td><td>Total</td><td>Low; no live data</td><td>Hallucinated facts</td></tr>
+<tr><td>Fixed pipeline (chain)</td><td>High, predictable cost</td><td>Medium; one path</td><td>Breaks on unexpected inputs</td></tr>
+<tr><td>Graph agent with gates</td><td>High where it matters</td><td>High within rails</td><td>Loops, cost runaway if uncapped</td></tr>
+<tr><td>Free-form ReAct loop</td><td>Low</td><td>Highest</td><td>Unbounded steps, hard to audit</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Looping without progress because tool errors are returned as vague text the model retries identically — return structured errors with a <code>retryable</code> flag and hint. State bloat: appending full tool outputs (a 50k-token document) to messages until context overflows; store references and summarise. Approval fatigue: gating every action trains humans to click approve blindly, so gate by irreversibility and amount. Memory poisoning: user-supplied text written to long-term memory later retrieved as trusted fact. Finally, no verifier: the model declaring "done" is not evidence; check the refund record exists before closing.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why a graph instead of a while-loop around the model?</strong> A: Checkpointing, interrupts, and conditional routing come free; a hand-rolled loop re-implements them badly. The graph also makes the state machine inspectable and testable node by node.</p>
+<p><strong>Q: How do you bound cost?</strong> A: Counters in state for steps, tokens, and dollars, checked on every edge transition, plus per-tool quotas. Caps trigger a graceful summary, not a crash.</p>
+<p><strong>Q: Short-term vs long-term memory?</strong> A: Working state is exact and ephemeral; long-term memory is retrieved, lossy, and needs provenance, expiry, and conflict rules against current instructions.</p>
+<p><strong>Q: The agent keeps calling the same tool. Fix?</strong> A: Hash tool name plus normalised arguments; after N repeats, force a different action or escalate, and improve the error message it is reacting to.</p>
+<p><strong>Q: Where do approval gates belong?</strong> A: Immediately before irreversible or high-value actions, with the exact payload shown to the approver, not a paraphrase.</p>
+<h2 id="implementation-notes">Implementation notes</h2>
+<p>Build the smallest useful version first: one model node, two or three tools, a step cap, and a checkpointer backed by SQLite or Postgres rather than in-memory storage, because in-memory checkpoints vanish exactly when you need them. Define state with a typed schema and explicit reducers from day one; ad-hoc dictionaries accumulate keys nobody dares delete. Stream intermediate events to the user interface — "checking order status", "waiting for approval" — since a silent agent that thinks for ninety seconds reads as broken even when it is working. Test the graph with a fake model that returns scripted tool calls: this verifies routing, caps, interrupts, and resume logic deterministically, without paying for inference or tolerating nondeterminism in unit tests. Reserve live-model tests for a small evaluation set run on prompt or model changes. Also decide early what happens on approval timeout: auto-reject after, say, 24 hours with a notification is safer than hanging forever, and the pending action should expire rather than execute stale. Finally, version the graph definition itself; a checkpoint created by graph v3 resumed under v4 needs a migration path or a clean failure with the run marked for manual review.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Model proposes, code disposes: execution, limits, and permissions live outside the prompt.</li>
+<li>State schema + reducers + checkpointer (<code>thread_id</code>) = resumable runs.</li>
+<li>Layered stops: completion verifier, steps, tokens, dollars, time, loop detection, human rejection.</li>
+<li>Gate by irreversibility × amount; show exact payloads.</li>
+<li>Idempotency keys on every mutating tool call.</li>
+<li>Memory needs provenance, timestamp, and override rules.</li>
 </ul></article><nav class='pager'><a href='0152-cost-latency-profiling-of-each-stage.html'>&larr; Cost/latency profiling of each stage</a><a class='next' href='0154-tool-contract-design-and-sandboxing.html'>Tool contract design and sandboxing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
