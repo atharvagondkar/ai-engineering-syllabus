@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,49 @@
 </aside>
 <main><article><h1 id="fine-tuning-sft-lora-qlora-evaluation">Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Fine-tuning: SFT dataset curation, LoRA/QLoRA, instruction tuning, catastrophic forgetting, eval vs base model</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>SFT dataset curation, LoRA/QLoRA</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Instruction tuning</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Catastrophic forgetting</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Eval vs base model</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Supervised fine-tuning (SFT) continues training a pretrained model on curated input–output examples so its behaviour — format, style, domain vocabulary, task procedure — matches your specification. LoRA (Low-Rank Adaptation) freezes base weights and trains small low-rank adapter matrices; QLoRA additionally quantises the frozen base to 4-bit so a large model can be fine-tuned on a single modest GPU. Evaluation compares the tuned model against the base model and against prompting/RAG alternatives on held-out data.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Prompting is giving a brilliant new hire a briefing note every morning; SFT is sending them through your training programme so the procedure becomes habit. LoRA is teaching that programme as a removable overlay: swap adapters to swap behaviours, keep the base model shared. QLoRA is fitting the whole training room into a smaller office by compressing the reference library. Fine-tuning changes behaviour and format reliably; it is a poor way to inject frequently changing facts, which belong in retrieval.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Data curation dominates outcomes: deduplicate, remove PII and leaked test data, balance slices, write outputs in exactly the target format, and prefer 1,000 excellent examples over 100,000 noisy ones for style/format tasks; capability tasks need more. Format as chat templates matching inference exactly — template mismatch is a silent killer. Split train/validation/test before any augmentation, and keep a contamination check against your golden set. LoRA injects trainable matrices A and B into attention/MLP projections:</p>
+<pre><code>W' = W + (alpha / r) * B A      r = rank (often 8-64), alpha ~ 2r
+trainable params per matrix = r * (d_in + d_out)   vs d_in * d_out full</code></pre>
+<p>Typical starting points: rank 16–32, learning rate 1e-4 to 2e-4 for LoRA (higher than full fine-tuning's ~1e-5 to 2e-5), 2–3 epochs, cosine schedule, packing or masking prompt tokens so loss is computed on completions. QLoRA loads the base in 4-bit NF4 with double quantisation and paged optimisers, cutting memory roughly fourfold versus bf16 weights. Catastrophic forgetting — losing general abilities or safety behaviour — is mitigated with lower learning rates, fewer epochs, mixing general instruction data, and evaluating guardrail slices. Serve adapters merged or hot-swapped (multi-LoRA serving) depending on tenancy.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  fine-tuning path:
+  [curate SFT data] --&gt; [train: full FT or LoRA/QLoRA adapters]
+        --&gt; [eval vs base: target + guardrail slices]
+        --&gt; [serve: merge adapter or load per-tenant]
+  LoRA params = r*(d+k) per matrix; QLoRA = 4-bit frozen base
+  ship only if it beats prompt/RAG baseline on cost-adjusted quality</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: extracting structured fields from invoices. Base 8B model with few-shot prompting: 88% field accuracy, 900 output tokens of reasoning, invalid JSON 4% of the time. SFT on 6,000 labelled invoices with LoRA rank 32 for 3 epochs: 96.5% field accuracy, outputs exactly the JSON schema in ~180 tokens, invalid JSON 0.2%. Cost per 10,000 invoices falls because output tokens drop fivefold, and latency p95 falls from 3.1s to 0.7s. But a held-out slice of a new invoice layout scores 81%, worse than base-plus-prompt at 85% — the tune overfit layouts. Fix: augment with layout variations, add 10% general instruction data, and route low-confidence extractions to the base model. Decision recorded with eval version and rollback adapter.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Memory/compute</th><th>Behaviour change</th><th>Risk</th><th>Wins when</th></tr></thead><tbody>
+<tr><td>Prompting/few-shot</td><td>None</td><td>Weak-moderate, per-request token cost</td><td>Prompt drift, injection</td><td>Prototyping, changing spec</td></tr>
+<tr><td>LoRA</td><td>Low; adapters MBs</td><td>Strong format/style/task</td><td>Forgetting, data quality</td><td>Most production SFT</td></tr>
+<tr><td>QLoRA</td><td>Lowest; 4-bit base</td><td>Similar to LoRA</td><td>Slight quality loss, slower steps</td><td>Single-GPU training of big models</td></tr>
+<tr><td>Full fine-tune</td><td>Highest</td><td>Strongest, can shift knowledge</td><td>Forgetting, cost, storage per version</td><td>Large data, deep domain shift</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Training on outputs generated by the model itself without filtering, amplifying its errors. Leakage: test examples (or near-duplicates) in training, inflating scores. Teaching facts that change monthly, then watching the model confidently recite stale values. Evaluating only on in-distribution data and missing regression on safety, refusal, or general chat. Too many epochs: training loss falls while held-out quality collapses. Mismatched chat template or special tokens between training and serving. Forgetting licence terms for base model derivatives and for teacher-generated data.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Fine-tune or RAG?</strong> A: RAG for changing/private facts with citations; fine-tune for format, style, procedure and latency/cost at scale; often both — tuned model that consumes retrieved context well.</p>
+<p><strong>Q: How much data do you need?</strong> A: Hundreds for format, thousands for a robust task, tens of thousands for capability shifts; quality and slice coverage matter more than raw count, verified by a learning-curve check on validation.</p>
+<p><strong>Q: How do you detect catastrophic forgetting?</strong> A: Fixed regression suite: general capability spot checks, safety/refusal slices, and neighbouring tasks, run against base and tuned models before release.</p>
+<p><strong>Q: Why does LoRA work with so few parameters?</strong> A: Task adaptation lies in a low intrinsic dimension; low-rank updates capture most of the change while the frozen base retains general knowledge.</p>
+<p><strong>Q: How do you prove the tune beat prompting?</strong> A: Same golden set, same scoring, report quality, format validity, latency, cost per success and slice regressions for base+prompt, base+RAG and tuned variants.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>LoRA: W' = W + (alpha/r)BA; r 8–64, LR ~1e-4–2e-4, 2–3 epochs starting point.</li>
+<li>QLoRA: 4-bit NF4 frozen base + LoRA adapters; ~4x memory saving vs bf16.</li>
+<li>Mask prompt tokens; match chat template exactly between train and serve.</li>
+<li>Facts that change → retrieval; behaviour/format → SFT.</li>
+<li>Always eval vs base model, including safety and out-of-distribution slices.</li>
 </ul></article><nav class='pager'><a href='0267-model-selection.html'>&larr; Model selection</a><a class='next' href='0269-preference-post-training.html'>Preference/post-training &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

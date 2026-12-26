@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,62 @@
 </aside>
 <main><article><h1 id="hybrid-retrieval">Hybrid retrieval</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Hybrid retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Hybrid retrieval: BM25 + dense, reciprocal rank fusion, reranking cross-encoders, query rewriting, HyDE awareness</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Hybrid retrieval</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reciprocal rank fusion</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reranking cross-encoders</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Query rewriting, HyDE awareness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Hybrid retrieval into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Hybrid retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Hybrid retrieval is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Hybrid retrieval combines lexical search (BM25 over an inverted index) with dense vector search, fuses the ranked lists — typically with Reciprocal Rank Fusion (RRF) — and often adds a cross-encoder reranker over the fused candidates. Query-side techniques (rewriting, expansion, HyDE) may precede retrieval. The premise: lexical and semantic search fail on different queries, so the union, intelligently merged, beats either alone on real corpora.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Dense search understands "how do I get my money back" ≈ "refund policy" but fumbles exact identifiers: error codes, product SKUs, clause numbers, rare names — precisely the tokens users copy-paste when precision matters. BM25 nails exact terms and is blind to paraphrase. Hybrid retrieval refuses to choose: run both, merge rankings, let a reranker — which reads query and document together — make the final ordering decision with full attention instead of vector geometry.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>BM25 scores term frequency saturation and inverse document frequency with length normalisation (parameters k1 ≈ 1.2–2.0, b ≈ 0.75). Dense search ranks by cosine similarity via ANN. Fusion options: score normalisation + weighted sum (fragile, scales differ) or RRF, which uses ranks only:</p>
+<pre><code>RRF(d) = sum over systems s of 1 / (k + rank_s(d)),   k = 60 (common default)
+pipeline: query -&gt; [BM25 top-100] + [dense top-100] -&gt; RRF fuse
+          -&gt; cross-encoder rerank top-50 -&gt; return top-5..10 to the model</code></pre>
+<p>Cross-encoder rerankers (Cohere Rerank, bge-reranker, Voyage rerank) score query–document pairs jointly; far more accurate than bi-encoder similarity, too slow for corpus scale, ideal for 50 candidates (~50–200 ms). Query rewriting uses an LLM to expand conversational follow-ups into standalone queries ("what about for premium?" → full question with entities), decompose multi-part questions, or generate a hypothetical answer document (HyDE) whose embedding often matches real documents better than the question's — useful when questions and documents use different vocabularies, risky when the hypothetical answer hallucinates specifics that steer retrieval wrong.</p>
+<p>Filters (date, source, ACL, language) apply inside both searches, not after fusion. Alpha weighting between lexical and dense can be tuned per corpus: identifier-heavy corpora lean lexical; natural-language support content leans dense. Tune on golden queries with recall@k and nDCG, watching query-class slices (exact-code queries vs paraphrase queries) rather than a single average that hides both failure modes.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  hybrid retrieval:
+  query --+--&gt; [dense vectors: semantic match] --+
+          +--&gt; [BM25 keyword: exact terms, ids] --+--&gt; [RRF fusion]
+                                                      |
+                                                      v
+                                              [reranker] --&gt; top-k
+  dense misses exact codes; keyword misses paraphrase; fuse both</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: developer-docs RAG. Golden set 300 queries: 40% contain error codes or API names, 60% natural language. Dense-only recall@10 = 0.78 overall but 0.55 on code queries. BM25-only = 0.74 overall, 0.93 on code queries, 0.62 on paraphrases. Hybrid RRF (k=60, top-100 each): 0.88 overall. Adding cross-encoder rerank of top-50: 0.92, latency +140 ms p95. Query rewriting for follow-ups in multi-turn chats adds 4 points on conversational slice. HyDE tested and rejected: +1 point on paraphrase slice, −3 on code queries because hypothetical answers invented plausible-but-wrong error codes. Final stack: rewrite (multi-turn only) → BM25 + dense → RRF → rerank → top-8. Each component earned its place with slice-level numbers.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Component</th><th>Fixes</th><th>Costs</th><th>Risk</th></tr></thead><tbody>
+<tr><td>BM25</td><td>Exact terms, IDs, rare words</td><td>Inverted index upkeep</td><td>Blind to paraphrase</td></tr>
+<tr><td>Dense vectors</td><td>Semantics, paraphrase, multilingual</td><td>Embedding + ANN index</td><td>Fumbles identifiers, negation</td></tr>
+<tr><td>RRF fusion</td><td>Robust merging without score calibration</td><td>Two systems to run</td><td>k and candidate depth need tuning</td></tr>
+<tr><td>Weighted score fusion</td><td>Tunable alpha per corpus</td><td>Score normalisation fragility</td><td>Distribution shift breaks weights</td></tr>
+<tr><td>Cross-encoder rerank</td><td>Final ordering accuracy</td><td>50–200 ms, per-query cost</td><td>Candidate recall ceiling: rerank cannot find what retrieval missed</td></tr>
+<tr><td>Query rewriting</td><td>Follow-ups, ambiguity</td><td>LLM call latency/cost</td><td>Rewrite drift changes intent</td></tr>
+<tr><td>HyDE</td><td>Question/document vocabulary gap</td><td>LLM call, hallucinated specifics</td><td>Steers retrieval toward invented details</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Hybrid retrieval in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Reranking a candidate pool with poor recall: rerankers reorder, they do not retrieve. Measure recall@50 before blaming the reranker.</li>
+<li>Fusing after ACL/date filtering applied to only one system; filters must constrain both, inside the search.</li>
+<li>Tuning hybrid weights on average metrics while exact-match queries silently fail; slice by query class.</li>
+<li>HyDE on identifier-heavy domains, where invented specifics poison retrieval.</li>
+<li>BM25 with wrong analyser: tokenisation that splits error codes or SKUs destroys exact matching. Test analyser on real identifiers.</li>
+<li>Candidate depths too shallow (top-10 each) starving fusion; retrieve 50–100 per system, fuse, then cut.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why hybrid instead of dense-only?</strong> Dense misses exact identifiers and rare terms; BM25 misses paraphrase. Their failures are complementary, and RRF fusion plus reranking consistently beats either on mixed corpora.</p>
+<p><strong>Q2. RRF vs weighted score fusion?</strong> RRF uses ranks, immune to score-scale differences, robust default with k=60. Weighted fusion can squeeze more when scores are calibrated and distributions stable, at fragility cost.</p>
+<p><strong>Q3. Where does reranking fit and what limits it?</strong> After fusion, cross-encoder over top-50. Limited by candidate recall: if the right document is not in the pool, reranking cannot save you.</p>
+<p><strong>Q4. When does HyDE help or hurt?</strong> Helps when questions and documents use different vocabularies; hurts when specifics matter (codes, names, numbers) because the hypothetical answer invents them.</p>
+<p><strong>Q5. How do you tune the hybrid stack?</strong> Golden queries sliced by class, recall@k/nDCG per component ablation, latency budget per stage. Add components only where slice metrics improve.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>BM25 for exact terms, dense for semantics, RRF (k=60) to fuse, cross-encoder to rerank top-50.</li>
+<li>Retrieve 50–100 per system; filters (ACL/date) inside both searches.</li>
+<li>Query rewriting for multi-turn; HyDE only where vocabulary gap beats hallucination risk.</li>
+<li>Tune by query-class slices; reranker ceiling = candidate recall.</li>
+<li>Analyser/tokenisation must preserve identifiers exactly.</li>
 </ul></article><nav class='pager'><a href='0252-embeddings-selection-late-interaction.html'>&larr; Embeddings: selection &amp; late interaction</a><a class='next' href='0254-agentic-rag-and-graphrag.html'>Agentic RAG and GraphRAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

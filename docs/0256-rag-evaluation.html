@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,63 @@
 </aside>
 <main><article><h1 id="rag-evaluation">RAG evaluation</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RAG evaluation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>RAG evaluation: recall@k, MRR, faithfulness, answer relevance, citation correctness, retrieval vs generation failure debugging</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>RAG evaluation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Recall@k, MRR</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Answer relevance</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Citation correctness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Retrieval vs generation failure debugging</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RAG evaluation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RAG evaluation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RAG evaluation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>RAG evaluation measures the two halves of a retrieval-augmented system separately and together: retrieval quality (did the right evidence come back — recall@k, MRR, nDCG) and generation quality (is the answer faithful to that evidence, relevant to the question, and correctly cited). Frameworks like RAGAS formalise metrics including faithfulness, answer relevance, context precision/recall; production practice combines golden datasets, LLM judges calibrated against humans, and failure classification into retrieval vs generation vs corpus problems.</p>
+<h2 id="intuition">Intuition</h2>
+<p>When a RAG answer is wrong, three different systems may have failed: the evidence was never retrieved, the evidence was retrieved but the model ignored or distorted it, or the corpus simply does not contain the answer. Each has a different fix and a different owner. Evaluation that reports one blended score sends teams tuning prompts for retrieval bugs. The discipline is decomposition: measure each stage, classify each failure, fix the biggest bucket.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Retrieval metrics on golden queries with judged relevant passages: recall@k (fraction of relevant passages in top k), MRR (mean reciprocal rank of first relevant), nDCG (rank-weighted relevance), context precision (share of retrieved chunks actually relevant). Generation metrics: faithfulness/groundedness (claims supported by retrieved context — decompose answer into claims, verify each), answer relevance (does it address the question), citation correctness (cited chunk supports the claim), and answer accuracy against golden answers where they exist. LLM judges implement faithfulness/relevance at scale, calibrated on human-labelled samples with agreement tracked.</p>
+<pre><code>recall@k   = |relevant in top k| / |relevant|
+MRR        = mean(1 / rank of first relevant)
+faithfulness = supported claims / total claims in answer
+failure class: retrieval miss | generation distortion | corpus gap | stale/unauthorised</code></pre>
+<p>Golden dataset construction: questions from real usage (support tickets, search logs) plus synthetic generation from documents, each with relevant passages and/or reference answers, sliced by question class (factoid, multi-hop, aggregation, unanswerable). Unanswerable questions are essential: correct behaviour is refusal/clarification, and systems that always answer hallucinate on exactly these. Refresh the set as corpus and traffic evolve; a frozen golden set becomes a target to overfit.</p>
+<p>Debugging workflow per failure: was the evidence in the index (ingestion/corpus)? In top-k (retrieval: chunking, embeddings, hybrid, rerank)? In context but unused/distorted (generation: prompt, model, context ordering)? Cited correctly (citation layer)? Aggregate classifications into a Pareto chart; fix the largest class; re-run the full suite to catch regressions elsewhere.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  RAG evaluation, two halves:
+  retrieval: recall@k, MRR, nDCG vs labelled relevant chunks
+  generation: faithfulness (claims supported by context?),
+              answer relevance, citation correctness
+  diagnose separately: bad retrieval starves good generation;
+  good retrieval + unfaithful answer = generation/prompt problem</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: support RAG, 500 golden questions. Baseline: recall@5 = 0.76, faithfulness = 0.89, answer accuracy = 0.72. Failure classification of 140 wrong answers: 58% retrieval miss (evidence in index, not in top-5), 24% generation distortion (evidence present, answer wrong), 18% corpus gap/stale. Retrieval fixes — hybrid search plus reranker, contextual chunk prefixes — lift recall@5 to 0.89; accuracy to 0.81. Generation fixes — citation-required prompting, claim-level verification with regeneration on unsupported claims — lift faithfulness to 0.96, accuracy to 0.86. Corpus gaps become a content backlog with named owners. Note the ordering: prompt work before retrieval fixes would have polished answers to questions whose evidence never arrived.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Metric</th><th>Stage</th><th>Method</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Recall@k / MRR / nDCG</td><td>Retrieval</td><td>Golden relevant passages</td><td>Needs relevance judgements</td></tr>
+<tr><td>Context precision</td><td>Retrieval</td><td>Judged chunk relevance</td><td>Judge cost/bias</td></tr>
+<tr><td>Faithfulness</td><td>Generation</td><td>Claim decomposition + verification</td><td>Judge calibration drift</td></tr>
+<tr><td>Answer relevance</td><td>Generation</td><td>Judge vs question</td><td>Relevant but wrong passes</td></tr>
+<tr><td>Citation correctness</td><td>Generation</td><td>Claim–chunk support check</td><td>Citation format gaming</td></tr>
+<tr><td>Answer accuracy</td><td>End-to-end</td><td>Golden answers</td><td>Reference answers age</td></tr>
+<tr><td>Refusal accuracy (unanswerable)</td><td>End-to-end</td><td>Golden unanswerable set</td><td>Over-refusal trade-off</td></tr>
+<tr><td>Latency/cost per answer</td><td>System</td><td>Telemetry</td><td>Optimising cost against quality</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain RAG evaluation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Blended score only: no stage decomposition, fixes aimed at the wrong subsystem.</li>
+<li>Golden set of easy factoid questions; multi-hop, aggregation, and unanswerable classes missing, production failures unrepresented.</li>
+<li>LLM judge uncalibrated: judge scores drift from human judgement, especially on faithfulness edge cases. Calibrate and re-check agreement.</li>
+<li>Evaluating retrieval with questions generated from the same chunks verbatim; lexical overlap inflates recall vs real user phrasing.</li>
+<li>Ignoring stale/unauthorised evidence in eval: answers faithful to a deleted or restricted document are still failures.</li>
+<li>Overfitting chunking/prompts to a small golden set; hold out a test slice, refresh from production failures.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. RAG accuracy dropped. Debugging order?</strong> Classify failures: evidence in index? retrieved in top-k? used faithfully? cited correctly? Fix the largest class first; check corpus freshness and permissions alongside.</p>
+<p><strong>Q2. Recall@k vs faithfulness — what does each tell you?</strong> Recall@k: retrieval found the evidence. Faithfulness: generation stayed true to retrieved evidence. High faithfulness with low recall means confidently grounded answers to the wrong evidence.</p>
+<p><strong>Q3. How do you build the golden set?</strong> Real user questions plus synthetic from documents, relevant passages and reference answers, sliced by class including unanswerable; refresh from production failures; hold out a test slice.</p>
+<p><strong>Q4. LLM judges for faithfulness — trust level?</strong> Useful at scale after calibration against human labels with agreement metrics; spot-check continuously, especially after model or prompt changes.</p>
+<p><strong>Q5. What accuracy target is realistic?</strong> Depends on corpus and question class; report per-slice with refusal behaviour on unanswerable questions. A single number without slices is marketing.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Decompose: retrieval (recall@k, MRR, nDCG) vs generation (faithfulness, relevance, citations).</li>
+<li>Classify every failure: retrieval miss / generation distortion / corpus gap / stale-unauthorised.</li>
+<li>Golden set sliced by question class, unanswerable included, refreshed from production.</li>
+<li>Calibrate LLM judges against humans; hold out test slices against overfitting.</li>
+<li>Fix the Pareto-largest failure class, re-run the whole suite.</li>
 </ul></article><nav class='pager'><a href='0255-text-to-sql-and-semantic-layers.html'>&larr; Text-to-SQL and semantic layers</a><a class='next' href='0257-vector-stores.html'>Vector stores &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

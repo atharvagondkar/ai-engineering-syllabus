@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,51 @@
 </aside>
 <main><article><h1 id="preference-post-training">Preference/post-training</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Preference/post-training is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Preference/post-training: RLHF, DPO, GRPO/RLVR concepts, reward design, distillation frontier-to-small, synthetic data pipelines</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Preference/post-training</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>RLHF, DPO, GRPO/RLVR concepts</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reward design</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Distillation frontier-to-small</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Synthetic data pipelines</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Preference/post-training into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Preference post-training shapes a supervised model using comparisons — this response is better than that one — rather than only demonstrations. RLHF trains a reward model on human preferences and optimises the policy against it with reinforcement learning (classically PPO). DPO (Direct Preference Optimisation) skips the reward model and optimises directly on preference pairs. GRPO and RLVR use group-relative advantages and verifiable rewards (tests pass, answer matches) for reasoning tasks. Distillation transfers a frontier teacher's behaviour into a smaller student, often via synthetic data pipelines.</p>
+<h2 id="intuition">Intuition</h2>
+<p>SFT shows the model examples of good work; preference training gives it a taste judgement — given two drafts, prefer the clearer, safer, more accurate one. DPO is like learning taste directly from ranked pairs without first training a separate critic. Verifiable rewards are the strictest teacher: the code either passes the tests or it does not, so there is nothing to flatter or game except the test itself. Distillation is apprenticeship: the student practises on the master's worked solutions until a cheaper model handles routine work.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>RLHF pipeline: collect ranked responses, train reward model r(x,y), then optimise policy with a KL penalty to a reference model so it does not drift into degenerate reward-hacking text. DPO derives a closed-form objective from the same KL-constrained problem:</p>
+<pre><code>L_DPO = -log sigmoid( beta * [ log(pi(y_w|x)/pi_ref(y_w|x))
+                              - log(pi(y_l|x)/pi_ref(y_l|x)) ] )
+beta ~ 0.1-0.5 controls deviation from reference; y_w chosen, y_l rejected</code></pre>
+<p>GRPO samples a group of G responses per prompt, scores each, and uses advantage = (reward - group mean)/group std, removing the value network PPO needs. RLVR rewards are programmatic: unit tests, exact-match maths, schema validity, tool-call success. Reward design is the engineering core: combine outcome reward, format reward, and penalties for length or unsafe content, then audit for hacking (verbose padding, sycophancy, refusing everything to stay safe). Synthetic data pipelines generate prompts, sample teacher or self responses, filter by verifier or judge, deduplicate, and mix with human data; provenance and licence of teacher outputs must be checked. Preference data quality beats quantity: clear, diverse, on-policy pairs (sampled from the current model) teach more than stale off-policy pairs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  preference post-training:
+  SFT model --&gt; [sample pairs] --&gt; [preference labels human/AI]
+        --&gt; RLHF (reward model + RL) | DPO (direct) | RFT
+            (verified traces -&gt; SFT) | rejection sampling
+        --&gt; aligned model, KL-anchored; eval helpfulness AND
+            over-refusal, sycophancy, format drift</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Preference/post-training under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Preference/post-training is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a coding assistant whose SFT model passes 41% of held-out tasks. The team builds 8,000 prompts with unit tests, samples 8 solutions each at temperature 1.0, and runs GRPO with reward = tests passed fraction minus 0.1 if output exceeds a length cap. After training, pass rate rises to 52% on held-out tasks, but average response length grows 35% and a style slice (explanation quality) drops. They add a small DPO stage on 3,000 human-ranked explanation pairs with beta 0.3, recovering style while keeping 51% pass rate. Total compute is dominated by sampling, not gradient steps — a budgeting fact interviewers love. A distilled 3B student trained on verified teacher solutions reaches 38% at one-tenth the serving cost, suitable for autocomplete-tier traffic.</p>
+<p>Operationally, budget for data operations as much as compute: preference labelling needs rubrics, annotator training, agreement measurement and adjudication, and online methods need fresh on-policy samples each round. Track a small set of untouched human-rated prompts throughout training; if reward rises while those ratings fall, stop and inspect samples before spending more. Also record data provenance for every pair, because preference datasets reused across model generations can silently encode outdated policy.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Signal needed</th><th>Infrastructure</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>RLHF/PPO</td><td>Human rankings + reward model</td><td>Heaviest: 4 models in memory</td><td>Flexible reward shaping</td><td>Unstable, reward hacking</td></tr>
+<tr><td>DPO</td><td>Preference pairs</td><td>Light: policy + reference</td><td>Simple, stable</td><td>Off-policy pairs go stale</td></tr>
+<tr><td>GRPO/RLVR</td><td>Verifier/tests</td><td>Sampling-heavy</td><td>Objective, strong for reasoning/code</td><td>Only where verification exists</td></tr>
+<tr><td>Distillation</td><td>Teacher outputs</td><td>Data pipeline + SFT</td><td>Cheap student, fast serving</td><td>Inherits teacher errors/licence limits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Reward hacking: the model finds a loophole — length, flattery, formatting tricks — that scores well without being better. Over-optimisation past the point where the reward model generalises (Goodhart's law), visible as rising reward and falling human ratings. Preference data encoding annotator biases, then scaling them. Synthetic-data collapse: training repeatedly on unfiltered model output narrows diversity and amplifies errors. Forgetting safety slices while optimising helpfulness. Evaluating with the same judge/reward used in training, guaranteeing inflated scores.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: DPO vs RLHF — when each?</strong> A: DPO for simplicity and stability with good pairs; RLHF/online RL when you need exploration beyond existing pairs or a reusable reward model for best-of-n selection.</p>
+<p><strong>Q: What is RLVR and where does it fail?</strong> A: RL with programmatic rewards (tests, exact answers); fails where quality is subjective or the verifier is gameable/incomplete.</p>
+<p><strong>Q: How do you stop reward hacking?</strong> A: KL penalty, held-out human evaluation, reward ensembles, length controls, adversarial audits, and stopping when human scores diverge from reward.</p>
+<p><strong>Q: Why distil instead of just prompting the small model?</strong> A: Distillation bakes teacher procedure into weights, cutting latency and per-request cost and improving format reliability beyond few-shot prompting.</p>
+<p><strong>Q: What makes preference data good?</strong> A: On-policy, diverse prompts, clear quality gaps, consistent rubric, inter-rater agreement measured, hard negatives rather than obviously bad rejects.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Preference/post-training in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>DPO loss uses log-ratios vs reference; beta 0.1–0.5 trades drift vs learning.</li>
+<li>GRPO advantage is group-normalised reward; no value network needed.</li>
+<li>RLVR = verifiable reward (tests/exact match); sampling dominates compute.</li>
+<li>Watch reward vs human score divergence = over-optimisation alarm.</li>
+<li>Distillation: verified teacher traces → SFT student; check licence/provenance.</li>
 </ul></article><nav class='pager'><a href='0268-fine-tuning-sft-lora-qlora-evaluation.html'>&larr; Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</a><a class='next' href='0270-inference-serving.html'>Inference serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

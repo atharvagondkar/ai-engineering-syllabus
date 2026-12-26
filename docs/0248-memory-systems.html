@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,64 @@
 </aside>
 <main><article><h1 id="memory-systems">Memory systems</h1>
 <blockquote>L3. Context &amp; memory engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Memory systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Memory systems: vector/graph/key-value hybrid memory, file/git-backed memory, user/session/agent scoping, privacy controls</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Memory systems</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Vector/graph/key-value hybrid memory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>File/git-backed memory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>User/session/agent scoping</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Privacy controls</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Memory systems into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Memory systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Memory systems is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A memory system is the implemented infrastructure behind agent memory tiers: storage engines (vector, graph, key-value, relational, file/git-backed), write and read pipelines, scoping (user, session, agent, tenant), and privacy controls. Products and frameworks in this space include Mem0, Zep/Graphiti (temporal knowledge graphs), Letta (formerly MemGPT, OS-style memory management), and hand-rolled combinations of Postgres + pgvector + structured fact tables — which is what most production teams actually run.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Memory is a database problem wearing an AI costume. The questions are the classic ones: what is the schema, what are the indexes, who can read/write what, how do updates and deletes propagate, what is the latency budget on the read path that sits inside every agent turn. The AI-specific parts — extraction, consolidation, relevance ranking — sit on top of those answers. Teams that start with "throw it in a vector DB" rediscover why databases have schemas, the hard way, in production, with user data.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Storage shapes and their strengths: key-value/relational for semantic facts (exact lookup by user/entity, constraints, transactions, easy deletion); vector indexes for episodic similarity search (fuzzy recall over transcripts and documents); graphs for entity relationships and temporal facts (who worked where, when — Graphiti-style bi-temporal edges with valid-from/valid-to); files/git for procedural memory and human-readable agent notes (diffable, reviewable, portable). Hybrid is normal: facts in Postgres, episodes embedded in pgvector in the same database, procedures in git.</p>
+<pre><code>read path (per turn, latency-critical):
+  scope = (tenant, user, agent)          # enforced in query, not prompt
+  facts = kv.get(scope, entities in message)          # exact, ~ms
+  episodes = vector.search(scope, query_embedding, k=5)  # fuzzy
+  rank, dedupe, budget to &lt;= N tokens, inject with provenance labels
+write path (async, off the turn):
+  extract candidates -&gt; validate -&gt; consolidate (merge/supersede) -&gt; store</code></pre>
+<p>Scoping is a security boundary: every record carries tenant/user/agent keys, every query filters on them, and tests verify cross-user retrieval returns nothing. Privacy controls: consent and purpose limitation (memory for support is not memory for advertising), retention TTLs, user-visible memory inspection/edit/delete surfaces, encryption at rest, and redaction of secrets/PII at write time so they never enter the store. Letta-style tiered management adds an OS analogy: main context as RAM, external stores as disk, the agent itself issuing memory operations — powerful, but agent-managed memory needs guardrails against it deleting or corrupting its own state.</p>
+<p>Latency and cost budgets: memory reads sit on every turn, so target tens of milliseconds and a hard token cap on injection (e.g. ≤1,500 tokens); extraction/consolidation run async with a cheaper model. Eval memory separately: recall accuracy on seeded facts, stale-fact rate, cross-user leakage tests, and downstream task improvement with memory on vs off.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  memory system loop:
+  interaction --&gt; [extract: fact/event + provenance + timestamp]
+        --&gt; [store: vector + structured, per-user ACL]
+        --&gt; [retrieve: relevance x recency x importance]
+        --&gt; inject into context (labelled, can be overridden)
+  governance: user view/delete, expiry, poisoning defence</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a B2B copilot, 40k users across 900 tenants. Design: Postgres holds semantic facts (tenant_id, user_id, key, value, source, valid_from, superseded_by) and episodes with pgvector embeddings in the same DB — one system to back up, scope, and delete from. Read path: facts by entity match plus top-5 episodes, filtered by tenant+user, injected ≤1,200 tokens, p95 added latency 60 ms. Write path: async extraction with a small model, consolidation job nightly merging duplicates. A graph store was evaluated and rejected: relationship queries were rare, and Postgres joins covered them. Deletion: user request cascades facts + episodes by user_id, verified by a query returning zero rows, completed within the 30-day regulatory window in minutes. Memory-on vs off eval: repeat-question rate down 18%, CSAT up, stale-fact complaints tracked as a metric with a 0.5% ceiling.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Store</th><th>Strength</th><th>Weakness</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Relational / KV (Postgres)</td><td>Scoping, transactions, deletion, exact lookup</td><td>No fuzzy recall alone</td><td>Semantic facts, preferences</td></tr>
+<tr><td>Vector index (pgvector, dedicated)</td><td>Similarity recall over episodes/docs</td><td>Stale/contradictory hits, weak filtering at scale</td><td>Episodic memory</td></tr>
+<tr><td>Temporal graph (Graphiti-style)</td><td>Relationships, valid-time facts</td><td>Operational complexity</td><td>Entity-rich, time-sensitive domains</td></tr>
+<tr><td>File / git-backed</td><td>Human-readable, diffable, portable</td><td>No query engine, concurrency care</td><td>Procedural memory, agent notes</td></tr>
+<tr><td>Managed memory product (Mem0, Zep, Letta)</td><td>Extraction/consolidation built in</td><td>Vendor lock-in, data residency questions</td><td>Fast start, standard needs</td></tr>
+<tr><td>Hand-rolled hybrid</td><td>Control, one DB, fits existing stack</td><td>You build extraction/consolidation</td><td>Most production teams</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Memory systems in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Vector-only memory: no exact facts, no supersession, deletion by embedding similarity is not deletion.</li>
+<li>Scoping enforced in prompts ("only use memories for this user") instead of query filters — one injection away from cross-user leakage.</li>
+<li>Synchronous extraction on the turn path: latency and cost balloon; extraction belongs async.</li>
+<li>Injecting unbounded retrieved memory: 6k tokens of marginal recollections crowding the actual task. Hard token budget, ranked.</li>
+<li>No user-facing inspect/delete: privacy requests become engineering emergencies; regulators and users both expect controls.</li>
+<li>Secrets and PII written into memory because extraction was indiscriminate; redact at write, audit samples.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Build or buy a memory system?</strong> Buy for speed if data-residency and scoping requirements fit; build hybrid on Postgres when control, deletion guarantees, or existing infra dominate. Either way, eval recall and leakage yourself.</p>
+<p><strong>Q2. Why not store all memory as embeddings?</strong> Facts need exactness, updates, supersession, and provable deletion — relational strengths. Embeddings serve fuzzy episodic recall. Hybrid beats either alone.</p>
+<p><strong>Q3. How do you guarantee tenant isolation?</strong> Scope keys on every record, filters in every query, isolation tests in CI, and audit logs. Never prompt-level promises.</p>
+<p><strong>Q4. Where does memory sit in the latency budget?</strong> Read path synchronous but capped (tens of ms, token budget on injection); extraction and consolidation async off-turn.</p>
+<p><strong>Q5. How do you eval a memory system?</strong> Seeded-fact recall, stale-fact rate, cross-user leakage tests, deletion verification, and task-level A/B with memory on vs off.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Hybrid store: relational facts + vector episodes + git procedures; graph when relationships dominate.</li>
+<li>Scope (tenant/user/agent) enforced in queries; deletion cascades and is verified.</li>
+<li>Read path: fast, token-capped, provenance-labelled. Write path: async extraction/consolidation.</li>
+<li>Redact secrets/PII at write; user inspect/edit/delete is a feature, not a ticket.</li>
+<li>Eval recall, staleness, leakage, and downstream task gain — memory must earn its tokens.</li>
 </ul></article><nav class='pager'><a href='0247-memory-tiers.html'>&larr; Memory tiers</a><a class='next' href='0249-prompt-engineering-in-production.html'>Prompt engineering in production &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

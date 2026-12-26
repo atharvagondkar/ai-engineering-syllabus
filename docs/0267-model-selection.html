@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,54 @@
 </aside>
 <main><article><h1 id="model-selection">Model selection</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Model selection is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Model selection: frontier closed vs open-weight vs small/specialised models, licence, data residency, bake-off method</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Model selection</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Frontier closed vs open-weight vs small/specialised models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data residency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Bake-off method</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Model selection into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Model selection is choosing, for a defined task distribution, the model (or cascade of models) that meets quality, latency, cost, licence, data-residency and operability constraints with evidence from your own evaluation set — not from public leaderboards. Candidates span frontier closed APIs, open-weight models you self-host, and small specialised models (classifiers, extractors, distilled students) that may not be general chat models at all.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of it as procurement under uncertainty. A frontier model is a superb generalist contractor: expensive per hour, available instantly, but you cannot inspect or move them. An open-weight model is hiring in-house: fixed GPU cost, full control, you own uptime and upgrades. A small specialised model is a trained clerk for one form type: narrow, fast, cheap, and often more accurate on that form than the generalist because it never improvises outside its remit. Most production systems end up tiered: small model for the 80% routine traffic, frontier for hard or low-confidence cases.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Start from constraints that eliminate candidates before quality is even measured: data residency (must inference stay in a region or VPC?), licence (some open-weight licences restrict commercial use, MAU thresholds, or derivative models), modality, context length actually needed (measure your p95 prompt, not the brochure maximum), tool-calling and structured-output reliability, and rate limits at peak. Then run a bake-off: a frozen golden set of 200–1,000 representative cases including edge and adversarial slices, identical prompts adapted minimally per model, scored by task metric plus guardrails (refusal rate, format validity, citation accuracy). Measure latency as time-to-first-token and total generation time at your output length, and cost per successful task, not per token.</p>
+<pre><code>cost_per_success = (input_tokens*price_in + output_tokens*price_out
+                    + retries*call_cost + human_review_rate*review_cost)
+                   / task_success_rate
+latency_budget   = TTFT + output_tokens / decode_tokens_per_sec</code></pre>
+<p>Self-hosting maths differs: a GPU instance is a fixed hourly cost, so unit cost falls with utilisation and rises sharply at low traffic or when you provision for peaks. Include engineering cost: serving, quantisation, monitoring, on-call. A model that is 2% better but doubles p95 latency may lose in a voice or autocomplete product and win in overnight batch analysis. Record the decision, the eval version, and the re-evaluation trigger (new model release, price change, drift) in a model inventory.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  model selection:
+  requirements: task quality, latency, context, modalities,
+  data residency, cost ceiling, licence
+        |
+        v
+  shortlist --&gt; [bake-off on golden set: quality slices,
+                 p95 latency, cost/1k tasks, failure modes]
+        --&gt; pick per route (small default, large escalation)
+  re-run on every major model release; switching cost is real</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Model selection under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Model selection is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a support-ticket triage service handling 50,000 tickets/day, average 800 input and 120 output tokens. Frontier API at $3/$15 per million tokens costs (800<em>3 + 120</em>15)/1e6 = $0.0042 per ticket, about $210/day, with 96% routing accuracy on the golden set. A self-hosted 8B open-weight model on one GPU at $1.20/hour costs $28.80/day at full use but scores 91%; a fine-tuned 1B classifier costs near-zero marginal compute and scores 93% on routing alone because routing is classification, not generation. The chosen design: classifier first, frontier only when classifier confidence is below 0.7 (hypothetically 12% of tickets), giving blended accuracy 95.5% at roughly $30/day. The saving funds human review of low-confidence cases, which lifts effective accuracy above frontier-only.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Option</th><th>Strength</th><th>Weakness</th><th>Wins when</th></tr></thead><tbody>
+<tr><td>Frontier closed API</td><td>Best reasoning, zero ops, fast iteration</td><td>Per-token cost, data leaves boundary, version churn</td><td>Hard tasks, low/medium volume, speed to market</td></tr>
+<tr><td>Open-weight self-hosted</td><td>Residency, customisation, predictable fixed cost</td><td>GPU ops, capacity planning, weaker peak capability</td><td>High steady volume, strict residency, fine-tuning</td></tr>
+<tr><td>Small specialised</td><td>Cheapest, fastest, deterministic-ish</td><td>Narrow scope, needs labelled data</td><td>Classification, extraction, routing, guardrails</td></tr>
+<tr><td>Cascade/router</td><td>Best cost-quality frontier</td><td>Routing errors, two systems to eval</td><td>Mixed difficulty traffic</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Selecting on MMLU-style scores that do not resemble your task; contamination and saturation make public benchmarks weak predictors. Evaluating with prompts tuned for one model and copied verbatim to others, penalising models with different conventions. Ignoring output-token inflation: a reasoning model that thinks for 4,000 tokens can cost more than a pricier-per-token model that answers in 300. Forgetting licence and acceptable-use review until legal blocks launch. Pinning an API model alias that silently updates, changing behaviour without a release. Optimising average quality while a critical slice (one language, one document type) fails badly.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you run a fair bake-off?</strong> A: Frozen golden set stratified by slice, same scoring rubric, per-model prompt adaptation logged, blind human spot-checks, report quality, p50/p95 latency, cost per success and failure taxonomy per model; pre-register the decision threshold so results are not rationalised afterwards.</p>
+<p><strong>Q: When does self-hosting beat an API on cost?</strong> A: When sustained utilisation is high enough that fixed GPU cost divided by throughput undercuts per-token pricing, including ops headcount; at spiky low volume the API usually wins despite higher unit price.</p>
+<p><strong>Q: What if the best model fails data-residency rules?</strong> A: It is eliminated, not traded off; use regional endpoints, VPC deployment, or open-weight in-region, and document the constraint for auditors.</p>
+<p><strong>Q: How often do you re-evaluate?</strong> A: On trigger events — new releases, price changes, drift alerts, task change — with the same golden set plus fresh production samples, shadow-mode first.</p>
+<p><strong>Q: Why might a smaller model beat a frontier model?</strong> A: Fine-tuned on narrow in-distribution data it has less variance, faster responses, and no tendency to over-elaborate; capability beyond the task adds cost and failure surface.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Model selection in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Eliminate on residency, licence, modality, context, rate limits first; rank on quality second.</li>
+<li>Metric: cost per successful task, p95 latency at real output length, slice-level quality.</li>
+<li>Golden set 200–1,000 cases minimum for a launch decision; stratify, include adversarial slices.</li>
+<li>Cascade pattern: cheap model + confidence threshold + frontier escalation.</li>
+<li>Pin exact model versions; re-run bake-off on releases, price or drift triggers.</li>
 </ul></article><nav class='pager'><a href='0266-transformer-llm-internals-for-engineers.html'>&larr; Transformer/LLM internals for engineers</a><a class='next' href='0268-fine-tuning-sft-lora-qlora-evaluation.html'>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

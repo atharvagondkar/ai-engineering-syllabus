@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,57 +481,60 @@
 </aside>
 <main><article><h1 id="embeddings-selection-late-interaction">Embeddings: selection &amp; late interaction</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Embeddings: selection &amp; late interaction is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Embeddings: model selection, dimensions, similarity, multilingual, multimodal/ColPali-style late interaction awareness</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Model selection</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Multilingual, multimodal/ColPali-style late interaction awareness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Embeddings: selection &amp; late interaction into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Embeddings: selection &amp; late interaction under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Embeddings: selection &amp; late interaction is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Embeddings map text (or images, audio) into vectors such that semantic similarity becomes geometric proximity, typically cosine similarity. Embedding selection is choosing model, dimensionality, and representation scheme — single-vector dense embeddings, sparse learned representations (SPLADE-style), or late-interaction multi-vector models (ColBERT for text, ColPali for document pages) — against your corpus, languages, latency, and cost. It is a measured decision on your data, not a leaderboard lookup.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A single embedding compresses a chunk's meaning into one point in space; search finds nearby points. Compression loses detail: a chunk about "refund limits for premium accounts in the EU" sits near many refund chunks, and the distinguishing details blur. Late interaction keeps a vector per token and scores by fine-grained matching, preserving detail at the cost of storing and searching many more vectors. The trade-off is fidelity versus index size and query latency, and the right answer depends on corpus scale and how confusable your documents are.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Dense retrieval: embed query and chunks with the same model, rank by cosine similarity (or dot product with normalised vectors), usually via an ANN index (HNSW). Key parameters: dimensionality (384–3072; higher is not automatically better, and storage scales linearly — 10M chunks × 1536 dims × 4 bytes ≈ 61 GB before index overhead), max input tokens (chunks longer than the limit truncate silently), language coverage, and domain fit. Matryoshka-trained models allow truncating vectors to fewer dimensions with graceful quality loss, enabling two-stage search: coarse search on truncated vectors, rerank on full.</p>
+<pre><code>cos(q, d) = (q . d) / (|q| |d|)
+storage   = N_chunks * dims * bytes_per_dim   (fp32=4, fp16=2, int8=1)
+ColBERT score(q, d) = sum over query tokens i of max over doc tokens j (q_i . d_j)</code></pre>
+<p>ColBERT's MaxSim keeps token-level vectors (often 128-dim, compressed in storage) — index size grows roughly with total tokens, 10–50× single-vector, in exchange for strong exact-term-plus-semantics matching. ColPali applies the idea to document page images: embed page patches, match query tokens against patches, retrieving pages without OCR/parsing pipelines — attractive for visually complex documents, heavy on storage. Sparse learned models (SPLADE) produce vocabulary-sized sparse vectors that behave like BM25 with semantic expansion, pairing naturally with inverted indexes.</p>
+<p>Selection method: build a golden query set with relevance judgements from your corpus, evaluate candidate models on recall@k / nDCG, measure index size, query latency, embedding throughput/cost, and check licence/self-hosting constraints. Public benchmarks (MTEB) shortlist candidates; your corpus decides. Re-embedding the corpus on model change is a migration project — version embeddings, dual-index during transition.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  embeddings selection:
+  candidates --&gt; [eval on YOUR queries: recall@k, nDCG, latency,
+                  dims/storage cost, language/domain fit]
+  late interaction (ColBERT-style): token-level vectors, MaxSim
+  scoring -- better precision, much larger index
+  re-embed whole corpus on model change: budget the migration</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 2M chunks, English + Hindi support content. Candidates: a 1536-dim API model, a 1024-dim open multilingual model, and ColBERT-style late interaction. Golden set 400 queries. Results: API model recall@10 = 0.84, open model 0.82 (better on Hindi subset: 0.79 vs 0.74), late interaction 0.89. Storage: API model 2M × 1536 × 2 bytes (fp16) ≈ 6.1 GB; late interaction ≈ 90 GB with compression and query latency 3× higher. Decision: open multilingual model self-hosted (data residency, Hindi quality, cost), plus a cross-encoder reranker on top-50 closing most of the gap to late interaction (recall@10 effective 0.88 after rerank) at a fraction of index cost. Late interaction deferred until corpus confusability, not size, becomes the bottleneck.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Representation</th><th>Fidelity</th><th>Index size</th><th>Query latency</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Single-vector dense</td><td>Good</td><td>1×</td><td>Lowest</td><td>Most RAG systems</td></tr>
+<tr><td>Matryoshka truncated</td><td>Slight loss, tunable</td><td>0.25–0.5×</td><td>Lower</td><td>Large corpora, two-stage search</td></tr>
+<tr><td>Sparse learned (SPLADE)</td><td>Strong lexical+semantic</td><td>Inverted-index scale</td><td>Low</td><td>Exact terms matter</td></tr>
+<tr><td>Late interaction (ColBERT)</td><td>Highest text fidelity</td><td>10–50×</td><td>Higher</td><td>Confusable corpora, legal/technical</td></tr>
+<tr><td>ColPali (page images)</td><td>Layout-aware, no OCR</td><td>Very large</td><td>Higher</td><td>Visually complex documents</td></tr>
+<tr><td>BM25 (no embeddings)</td><td>Lexical only</td><td>Small</td><td>Lowest</td><td>IDs, codes, exact phrases — pair with dense</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Embeddings: selection &amp; late interaction in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Choosing by MTEB rank without evaluating on your corpus, languages, and query style.</li>
+<li>Chunks longer than the embedding model's input limit, silently truncated — the tail of every long chunk is unsearchable.</li>
+<li>Mixing embeddings from different models/versions in one index; vectors are not comparable across models.</li>
+<li>Ignoring storage/latency arithmetic at scale; dimensionality decisions are infrastructure decisions.</li>
+<li>Embedding queries and documents with asymmetric models incorrectly (query/document prefixes or instructions some models require).</li>
+<li>No re-embedding migration plan; model upgrades become flag days with downtime.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you select an embedding model?</strong> Shortlist from benchmarks, decide on a golden set from your corpus: recall@k/nDCG, language subsets, latency, index size, cost, licence. Re-evaluate when corpus or queries shift.</p>
+<p><strong>Q2. What is late interaction and when is it worth it?</strong> Token-level vectors scored by MaxSim; preserves fine detail single vectors blur. Worth it for highly confusable corpora where reranking cannot close the gap, if you can pay 10–50× index size.</p>
+<p><strong>Q3. Dimensionality trade-offs?</strong> Storage and latency scale with dims; quality saturates. Matryoshka models let you truncate for coarse search and rerank with full vectors.</p>
+<p><strong>Q4. How do you migrate embedding models?</strong> Version the index, embed into the new index in parallel, dual-query or shadow-eval, cut over, retire old. Never mix models in one index.</p>
+<p><strong>Q5. Multilingual corpus — what changes?</strong> Evaluate per-language subsets explicitly; multilingual models vary widely by language pair; consider language-specific indexes or models where quality gaps are large.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Cosine similarity over normalised vectors; storage = chunks × dims × bytes.</li>
+<li>Select on your golden set, not leaderboards; check input-token limits and prefixes.</li>
+<li>Late interaction (ColBERT/ColPali): fidelity at 10–50× index cost.</li>
+<li>Matryoshka truncation + reranking often beats bigger single vectors.</li>
+<li>Version embeddings; migrate with dual indexes, never mix models.</li>
 </ul></article><nav class='pager'><a href='0251-chunking-contextual-structure-aware.html'>&larr; Chunking: contextual &amp; structure-aware</a><a class='next' href='0253-hybrid-retrieval.html'>Hybrid retrieval &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,66 @@
 </aside>
 <main><article><h1 id="transformer-llm-internals-for-engineers">Transformer/LLM internals for engineers</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Transformer/LLM internals for engineers is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Transformer/LLM internals for engineers: attention, KV cache, context length costs, sampling, reasoning/test-time compute</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Transformer/LLM internals for engineers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Attention, KV cache</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Context length costs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reasoning/test-time compute</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Transformer/LLM internals for engineers into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Transformer/LLM internals for engineers under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Transformer/LLM internals for engineers is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Transformer internals for engineers means the mechanics that explain LLM behaviour and costs without training one: tokenisation, embeddings, self-attention (queries, keys, values), feed-forward layers, residual streams, the KV cache, context-length scaling, sampling (temperature, top-p), and reasoning/test-time compute. These internals predict practical phenomena — why long contexts cost quadratically in prefill, why generation is memory-bandwidth-bound, why the middle of a long prompt gets lost, why cached prefixes are cheap.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An LLM is a next-token prediction machine: text becomes tokens, tokens become vectors, layers of attention let each position gather information from earlier positions, and a final projection scores every vocabulary token as the next one. Everything engineers observe — streaming latency, prompt-cache discounts, context rot, sampling randomness, reasoning-token bills — falls out of that loop and the arithmetic of attention and memory bandwidth.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Tokenisation (BPE-style) splits text into subword units; ~4 characters per token in English, far fewer for code, numbers, and many non-English scripts — token counts, not characters, drive cost and context limits. Each token embeds to a vector (dimension d_model, e.g. 4,096–12,288), position information is injected (RoPE rotary embeddings in most modern models), and N transformer layers refine representations. Self-attention per layer:</p>
+<pre><code>Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V
+Q = X Wq, K = X Wk, V = X Wv     # per head; multi-head = parallel heads
+causal mask: position i attends only to positions &lt;= i</code></pre>
+<p>Prefill processes the whole prompt in parallel: attention cost O(n²·d) in sequence length n — doubling context roughly quadruples prefill attention compute, which is why long prompts cost time before the first output token. Decode generates one token at a time; each step attends over cached keys/values of all previous positions. The KV cache stores those K/V vectors per layer:</p>
+<pre><code>KV cache bytes = 2 (K and V) * layers * kv_heads * head_dim * seq_len * bytes
+example: 80 layers, 8 kv_heads (GQA), head_dim 128, seq 100k, fp16:
+  2 * 80 * 8 * 128 * 100,000 * 2 B ≈ 32.8 GB for ONE sequence</code></pre>
+<p>That arithmetic explains context pricing, concurrency limits, grouped-query attention (GQA/MQA sharing KV heads), KV quantisation, and prompt caching (reuse KV for a shared prefix instead of recomputing prefill). Decode is memory-bandwidth-bound: each token step streams model weights from HBM, so tokens/second ≈ memory bandwidth / weight bytes — batching amortises weight reads across sequences, which is why serving throughput scales with batch size while single-stream latency does not.</p>
+<p>Sampling: logits → temperature scaling → softmax → top-p/top-k truncation → sample. Temperature 0 is greedy argmax (near-deterministic, still hardware/batch nondeterminism); higher temperature flattens distribution for diversity at accuracy cost. Reasoning models spend test-time compute generating internal thinking tokens before answering — accuracy on hard problems rises with thinking budget, billed as output tokens and latency; budget control is an engineering knob, not just a model property. Mixture-of-experts variants activate a subset of feed-forward experts per token, decoupling parameter count from per-token compute.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  transformer internals:
+  tokens --&gt; embeddings + RoPE --&gt; N x [attention | MLP] --&gt; logits
+  Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V
+  prefill: parallel over prompt, O(n^2) attention, builds KV cache
+  decode: 1 token/step over cached K/V, memory-bandwidth-bound
+  tok/s ~= bandwidth / weight bytes (batching amortises reads)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: sizing a self-hosted 70B-parameter model, fp16 weights = 140 GB, on GPUs with 3 TB/s aggregate HBM bandwidth. Single-stream decode ceiling ≈ 3,000 GB/s ÷ 140 GB ≈ 21 tokens/s before overheads — matching observed ~15–20 tok/s. Quantising to int8 halves weight bytes → roughly double decode speed, small quality cost. Context: 32k-token prompts with the KV example scaled (80 layers, GQA 8 heads) ≈ 10.5 GB KV per sequence; a 80 GB GPU holding int8 weights (70 GB) leaves little room — concurrency collapses, so the team either quantises KV, caps context, or adds GPUs with tensor parallelism. Prompt caching the shared 3k-token system prefix removes its prefill from every request, cutting time-to-first-token measurably. Each decision is arithmetic from internals, not vendor folklore.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Concept</th><th>Engineering consequence</th><th>Lever</th></tr></thead><tbody>
+<tr><td>BPE tokenisation</td><td>Cost/context in tokens; numbers/code/scripts tokenise poorly</td><td>Count tokens, not chars; format numbers carefully</td></tr>
+<tr><td>Attention O(n²) prefill</td><td>Long prompts: slow, expensive first token</td><td>Retrieval over stuffing; prompt caching</td></tr>
+<tr><td>KV cache growth</td><td>Context × concurrency memory wall</td><td>GQA models, KV quantisation, prefix sharing</td></tr>
+<tr><td>Decode bandwidth-bound</td><td>Single-stream tok/s ceiling</td><td>Quantisation, batching, speculative decoding</td></tr>
+<tr><td>Temperature/top-p</td><td>Diversity vs accuracy/reproducibility</td><td>0 for extraction, higher for generation</td></tr>
+<tr><td>Reasoning tokens</td><td>Accuracy on hard tasks, billed as output</td><td>Thinking budgets by task difficulty</td></tr>
+<tr><td>MoE sparsity</td><td>Large capacity, lower per-token compute</td><td>Routing quality, memory for all experts</td></tr>
+<tr><td>Context rot / lost-in-middle</td><td>Attention dilution over long inputs</td><td>Curation, ordering, retrieval</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Transformer/LLM internals for engineers in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Budgeting context in characters/words; tokenisation of code, JSON, and non-English text blows estimates.</li>
+<li>Assuming long context is free because it fits: prefill cost, KV memory, and attention dilution all scale against you.</li>
+<li>Expecting temperature 0 to guarantee identical outputs across batches/hardware; it minimises, not eliminates, variance.</li>
+<li>Ignoring KV cache in capacity planning; concurrency targets fail at long context.</li>
+<li>Paying reasoning budgets on trivial tasks; route by difficulty, cap thinking tokens.</li>
+<li>Treating attention maps as explanations of model decisions; they are suggestive, not faithful accounts.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why is prefill parallel but decode sequential?</strong> Prefill knows all prompt tokens, so attention computes in parallel (compute-bound, O(n²)). Decode generates tokens one at a time, each depending on the last, reusing KV cache (bandwidth-bound).</p>
+<p><strong>Q2. What is the KV cache and why does it matter?</strong> Stored keys/values per layer/position avoiding recomputation; its size (layers × kv_heads × head_dim × seq_len) caps context and concurrency, and enables prompt caching.</p>
+<p><strong>Q3. Why does quantisation speed up decode?</strong> Decode streams weights from memory per token; fewer bytes per weight means higher tokens/second at the same bandwidth, with modest quality trade-off.</p>
+<p><strong>Q4. Temperature vs top-p?</strong> Temperature rescales the whole distribution; top-p truncates to the smallest set covering probability p. Both control diversity; extraction wants near-greedy, creative generation wants controlled randomness.</p>
+<p><strong>Q5. Reasoning/test-time compute trade-off?</strong> More thinking tokens raise accuracy on hard multi-step problems, billed as output cost and latency. Budget by task difficulty and verify gains on evals.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Attention: softmax(QKᵀ/√d_k)V, causal mask, multi-head; RoPE positions.</li>
+<li>Prefill O(n²) compute; decode bandwidth-bound, ~bandwidth ÷ weight bytes tok/s.</li>
+<li>KV cache = 2 × layers × kv_heads × head_dim × seq × bytes; drives context/concurrency.</li>
+<li>GQA, KV quantisation, prompt caching, batching, speculative decoding are the levers.</li>
+<li>Tokens drive cost; temperature/top-p control sampling; reasoning tokens are billed output.</li>
 </ul></article><nav class='pager'><a href='0265-data-flywheels.html'>&larr; Data flywheels</a><a class='next' href='0267-model-selection.html'>Model selection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

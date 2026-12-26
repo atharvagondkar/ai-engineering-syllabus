@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,60 @@
 </aside>
 <main><article><h1 id="document-ingestion-and-parsing">Document ingestion and parsing</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Document ingestion and parsing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Ingestion: layout-aware parsing, tables/OCR, metadata, deduplication, freshness, updates and deletions, permission-aware indexing</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Layout-aware parsing, tables/OCR</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Deduplication</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Updates and deletions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Permission-aware indexing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Document ingestion and parsing into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Document ingestion and parsing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Document ingestion and parsing is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Document ingestion and parsing is the pipeline that turns source material — PDFs, Office files, HTML, wikis, tickets, databases — into clean, structured, metadata-rich text ready for chunking and indexing in a retrieval system. It covers layout-aware parsing, table extraction, OCR for scanned pages, deduplication, metadata and permission capture, and the update/delete lifecycle that keeps the index synchronised with sources. Retrieval quality is capped by ingestion quality: text that parsing mangled or dropped cannot be retrieved, however good the embeddings.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Most RAG failures blamed on the model are ingestion failures in disguise: the table whose columns scrambled, the scanned contract indexed as empty text, the deleted policy still answering questions, the restricted document searchable by everyone. Ingestion is unglamorous data engineering — parsers, schemas, change feeds, reconciliation jobs — and it decides whether the clever parts downstream have anything true to work with.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pipeline stages: (1) Connect and sync — pull from sources via APIs/webhooks/change-data-capture; track source id, version, modified time, ACLs. (2) Parse — layout-aware extraction preserving headings, lists, tables, reading order; tools range from PyMuPDF/pdfplumber and Apache Tika to ML layout parsers (Docling, Unstructured, cloud Document AI / Azure Document Intelligence / AWS Textract). (3) OCR fallback for image-only pages, with confidence scores. (4) Normalise — unicode, whitespace, boilerplate removal (headers/footers/page numbers), language detection. (5) Enrich metadata — title, section path, author, dates, source URL, permissions, document type. (6) Deduplicate — exact hash plus near-duplicate detection (MinHash/simhash) so the same policy in five folders does not flood results. (7) Chunk, embed, index — with document version stamps so updates replace, not accumulate.</p>
+<pre><code>doc record = {source_id, version, hash, acl[], metadata, chunks[]}
+sync rule:  hash changed -&gt; reparse + reindex; source deleted -&gt; tombstone + purge
+quality gates: empty-text rate, OCR confidence, table-parse success, language mix</code></pre>
+<p>Freshness is a design parameter: define per-source SLOs (support articles within 15 minutes, contracts nightly), implement incremental sync rather than full re-crawls, and reconcile counts (source documents vs indexed documents) on a schedule — silent sync breakage is the top cause of "the bot answered from last year's policy". Permission-aware indexing stores ACLs on every chunk and filters at query time by the requester's identity; post-filtering top-k results after retrieval both leaks counts and starves results, so filter inside the search where the store supports it.</p>
+<p>Tables deserve special handling: extract as structured rows or markdown with headers repeated, keep table title/caption attached, and consider indexing row-level chunks for lookup-style questions. Figures and charts: caption extraction or vision-model descriptions, indexed as text with page references.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  document ingestion:
+  sources (PDF/HTML/office/scans) --&gt; [parse: text, tables, layout]
+        --&gt; [clean + metadata: source, date, ACL, version]
+        --&gt; [chunk] --&gt; [embed] --&gt; [index]
+  failures hide here: bad OCR, lost tables, stale versions indexed
+  alongside new; keep raw + parsed for reprocessing</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank's policy RAG over 12,000 PDFs and wiki pages. Audit finds 9% of PDFs are scanned images indexed as near-empty text, tables in fee schedules parse into scrambled columns, and deleted circulars remain searchable. Fixes: OCR fallback triggered when extracted text &lt; 100 chars/page (recovers the 9%, OCR confidence logged, low-confidence pages flagged); layout parser for tables with header repetition (fee-table questions accuracy 52% → 88% in eval); source-sync with tombstones and nightly reconciliation (source vs index counts, alert on drift &gt; 0.5%); ACLs captured per document and enforced as query filters (a red-team test with a junior-role account retrieves zero restricted chunks). Overall answer accuracy on the golden set rises from 68% to 87% before any model or embedding change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Parsing approach</th><th>Strength</th><th>Weakness</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Plain text extraction (PyMuPDF)</td><td>Fast, free</td><td>Tables/columns scramble</td><td>Simple born-digital docs</td></tr>
+<tr><td>Layout-aware ML parsers (Docling/Unstructured)</td><td>Structure, tables, reading order</td><td>Compute cost, tuning</td><td>Mixed enterprise corpora</td></tr>
+<tr><td>Cloud document AI (Textract etc.)</td><td>OCR + forms + tables managed</td><td>Per-page cost, data residency</td><td>Scanned/forms-heavy</td></tr>
+<tr><td>Vision-LLM page parsing</td><td>Handles complex layouts, charts</td><td>Cost/latency per page, variability</td><td>High-value complex docs</td></tr>
+<tr><td>Native source APIs (wiki/Confluence)</td><td>Clean structure + ACLs + versions</td><td>Per-source integration</td><td>Where available — prefer</td></tr>
+<tr><td>HTML scraping</td><td>Universal</td><td>Boilerplate, brittle</td><td>Public web content</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Document ingestion and parsing in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Indexing scanned PDFs as empty text and never noticing; monitor empty/low-text page rates per source.</li>
+<li>Header/footer/page-number boilerplate in every chunk, polluting embeddings and citations.</li>
+<li>No delete propagation: removed or superseded documents keep answering. Tombstones plus reconciliation are mandatory.</li>
+<li>ACLs captured at document level but lost at chunk level, or enforced by post-filtering. Permissions travel with every chunk into query filters.</li>
+<li>Duplicate documents flooding top-k with five copies of one policy, crowding out diverse evidence.</li>
+<li>Re-embedding everything on every sync: cost and downtime. Hash-based change detection, incremental updates.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. RAG answers are wrong; where do you look first?</strong> Ingestion audit: parse quality, empty-text rate, table handling, freshness/reconciliation, ACL filtering — before touching models or prompts. Check whether the right text is even in the index.</p>
+<p><strong>Q2. How do you keep the index fresh?</strong> Incremental sync via webhooks/CDC/polling with hash change detection, per-source freshness SLOs, tombstone deletes, and scheduled source-vs-index reconciliation with alerts.</p>
+<p><strong>Q3. How do you handle tables and scanned docs?</strong> Layout-aware parsing with header repetition and row-level chunks for tables; OCR fallback on low-text pages with confidence logging and quality gates.</p>
+<p><strong>Q4. Permission-aware search design?</strong> Capture ACLs at ingestion onto every chunk, filter inside the search by requester identity, test with restricted accounts. Never rely on the model to withhold retrieved text.</p>
+<p><strong>Q5. Deduplication strategy?</strong> Exact content hash for identical files, near-duplicate detection for versions/copies, canonical-source preference in ranking, and version stamps so updates replace rather than accumulate.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Parse layout-aware; OCR fallback on low-text pages; tables keep headers and captions.</li>
+<li>Metadata + ACLs on every chunk; permissions filter inside search.</li>
+<li>Incremental sync, hash change detection, tombstone deletes, reconciliation alerts.</li>
+<li>Dedupe exact + near-duplicate; version-stamp so updates replace.</li>
+<li>Monitor empty-text rate, OCR confidence, freshness lag per source.</li>
 </ul></article><nav class='pager'><a href='0249-prompt-engineering-in-production.html'>&larr; Prompt engineering in production</a><a class='next' href='0251-chunking-contextual-structure-aware.html'>Chunking: contextual &amp; structure-aware &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

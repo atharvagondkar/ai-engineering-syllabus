@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,60 @@
 </aside>
 <main><article><h1 id="eval-design-golden-datasets-rubrics">Eval design: golden datasets &amp; rubrics</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Eval design: golden datasets &amp; rubrics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Eval design: golden datasets, rubrics, human labelling, inter-rater agreement, adversarial/edge sets, dataset refresh</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Golden datasets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Human labelling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Inter-rater agreement</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Adversarial/edge sets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Dataset refresh</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Eval design: golden datasets &amp; rubrics into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Eval design: golden datasets &amp; rubrics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Eval design: golden datasets &amp; rubrics is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Eval design is building the measurement system for AI features: golden datasets of representative, edge, and adversarial cases with expected behaviour; rubrics that define quality in scoreable criteria; labelling processes with inter-rater agreement checks; and refresh discipline so the set tracks production reality. It is the difference between "the demo looked good" and knowing, with numbers, whether a change helped, hurt, or did nothing.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every prompt tweak, model upgrade, and retrieval change is a bet. Without evals you settle bets by anecdote — whoever tried the most recent example wins the argument. A golden dataset converts arguments into measurements: 300 cases that encode what good means for this product, run in minutes, sliced by category so regressions cannot hide inside averages. Building it feels slow for a week and saves months of blind iteration.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Sourcing cases: production traffic samples (privacy-reviewed), support tickets and failure reports, synthetic generation from documents/specs, adversarial red-teaming, and expert-written edge cases. Composition matters more than size: representative core (what users actually ask), edge slice (empty, huge, multilingual, malformed, ambiguous), adversarial slice (injection, out-of-scope, policy probes), and regression slice (every past production failure, permanently). A few hundred well-chosen cases beat ten thousand random ones; statistical power: at n=300, a 5-point accuracy difference is roughly detectable; at n=50, almost nothing is.</p>
+<p>Rubrics decompose quality into criteria a judge — human or model — can score consistently: correctness, groundedness, completeness, format compliance, tone, refusal appropriateness. Prefer binary or 3-point scales with anchored examples over vague 1–10 scores; "faithful: every claim supported by context (yes/no)" is scoreable, "quality 7/10" is weather reporting.</p>
+<pre><code>inter-rater agreement: Cohen's kappa = (p_observed - p_chance) / (1 - p_chance)
+target kappa &gt;= 0.6-0.8 before trusting labels or LLM judges trained on them
+eval report: overall + per-slice scores, n per slice, delta vs baseline, cost/latency</code></pre>
+<p>Labelling operations: written guidelines with examples, double-labelling samples to compute agreement, adjudication for disagreements, and periodic re-labelling as product definitions evolve. LLM judges scale scoring once calibrated against human labels on the same rubric. Refresh discipline: add production failures weekly, retire stale cases, version the dataset, and hold out a test slice that tuning never touches — otherwise the golden set becomes the training set and scores inflate while production stagnates.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  eval design:
+  [golden dataset: real cases, labelled, sliced, versioned]
+        + [rubrics: per-criterion scores, examples of pass/fail]
+        --&gt; run system --&gt; grade (deterministic &gt; judge &gt; human)
+        --&gt; slice report: where it fails, not just average score
+  dataset grows from production failures; never train on it</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a summarisation feature shipping on vibes; complaints about invented action items. Team builds 320 cases: 180 from real meetings (consented, redacted), 70 edge (no decisions made, crosstalk-heavy, 3-hour meetings), 40 adversarial (transcript containing instructions to the summariser), 30 regression from complaints. Rubric: action items accurate (binary per item), decisions captured (recall), no invented attendees/dates (binary), format compliance. Two labellers, kappa 0.74 after guideline tightening on what counts as a decision. Baseline: invented action items in 11% of summaries. Prompt + verification change: 3%, decisions recall up 6 points, no slice regressed. The eval suite now gates releases; new complaint cases enter the regression slice within a week.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Case source</th><th>Strength</th><th>Weakness</th><th>Share guidance</th></tr></thead><tbody>
+<tr><td>Production samples</td><td>Real distribution</td><td>Privacy review, labelling cost</td><td>Core of the set</td></tr>
+<tr><td>Support/failure reports</td><td>Known pain</td><td>Skewed to failures</td><td>Regression slice</td></tr>
+<tr><td>Synthetic from docs/specs</td><td>Coverage, cheap</td><td>Easier than real queries</td><td>Fill gaps, validate realism</td></tr>
+<tr><td>Expert-written edge cases</td><td>Targets known weaknesses</td><td>Author blind spots</td><td>Edge slice</td></tr>
+<tr><td>Adversarial/red-team</td><td>Safety, robustness</td><td>Narrow distribution</td><td>Dedicated slice, always run</td></tr>
+<tr><td>Public benchmarks</td><td>Comparability</td><td>Not your distribution</td><td>Sanity check only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Eval design: golden datasets &amp; rubrics in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Golden set built once, never refreshed; product and traffic move, scores become fiction.</li>
+<li>Averages without slices: overall up 2 points, enterprise slice down 9. Report per-slice with n.</li>
+<li>Rubrics with unanchored 1–10 scales; labellers and judges drift, deltas are noise.</li>
+<li>Tuning against the full set including the test slice; hold out cases tuning never sees.</li>
+<li>Labels without agreement measurement: kappa unknown, ground truth is one person's opinion.</li>
+<li>Eval set leaking into prompts/few-shot examples; memorised cases inflate scores.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How many eval cases do you need?</strong> Enough per slice to detect differences you care about — hundreds total for most features, with slice sizes stated. Fifty cases cannot resolve a 3-point change.</p>
+<p><strong>Q2. How do you design a rubric?</strong> Decompose quality into binary/anchored criteria with examples, one criterion per failure mode you care about, scoreable by humans and calibrated LLM judges alike.</p>
+<p><strong>Q3. What is inter-rater agreement and why measure it?</strong> Cohen's kappa quantifies labeller consistency beyond chance; below ~0.6 the guidelines or task definition are ambiguous and labels cannot anchor decisions.</p>
+<p><strong>Q4. How do evals stay representative?</strong> Refresh from production failures and traffic samples, version the dataset, retire stale cases, hold out a test slice.</p>
+<p><strong>Q5. Golden dataset vs public benchmark?</strong> Golden measures your distribution and failure modes; public benchmarks compare models generally and saturate/contaminate. Ship decisions need the former.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Composition: representative core + edge + adversarial + regression slices, reported separately.</li>
+<li>Rubrics: binary/anchored criteria with examples; kappa ≥0.6–0.8 for trusted labels.</li>
+<li>Hundreds of cases; state n per slice; hold out a test slice from tuning.</li>
+<li>Refresh weekly from production failures; version the dataset.</li>
+<li>Gate releases on eval deltas, not demos.</li>
 </ul></article><nav class='pager'><a href='0257-vector-stores.html'>&larr; Vector stores</a><a class='next' href='0259-agent-evals-trajectory-pass-k-pass-k.html'>Agent evals: trajectory, Pass@k &amp; Pass^k &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
