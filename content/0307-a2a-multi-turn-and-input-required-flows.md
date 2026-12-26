@@ -5,67 +5,108 @@ order: 307
 ---
 # A2A multi-turn and input-required flows
 
-> L10. A2A deep-dive & MCP↔A2A composition (2026)
+## Definition
 
-## Why this matters
+In A2A, a task is not required to finish in one exchange. When the remote agent needs clarification or missing information, it moves the task to `TASK_STATE_INPUT_REQUIRED` and returns a question; the client later sends a follow-up message carrying the same taskId, and the agent resumes where it paused. Multi-turn flow is therefore task-scoped statefulness over a stateless transport: each HTTP request is independent, but the task object — its history, artifacts and state — persists server-side until a terminal state.
 
-A2A multi-turn and input-required flows is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+It is the difference between a vending machine and a good travel agent. The vending machine either dispenses or fails. The travel agent says "I can book this, but window or aisle?" and picks up the same booking when you answer tomorrow. Input-required turns an underspecified request from an error into a designed pause. The engineering consequence is that you are now storing resumable work: questions, partial results, deadlines and the identity allowed to resume them.
 
-[P1] Follow-up messages on the same taskId resume interrupted tasks; design clarification UX and timeouts. Exercise: agent that asks one clarifying question, pauses, and resumes correctly after a delay. v1.0: TASK_STATE_INPUT_REQUIRED resumable via follow-up SendMessage on same taskId; A2A-Version header required. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The client sends an initial message; the server creates a task with a taskId and contextId. If information is missing, the server sets state to input-required and includes the question as a message or artifact. The client (or its user) answers with a follow-up `SendMessage` referencing the same taskId; in A2A v1.0 requests also carry the `A2A-Version` header so both sides agree on semantics. The server appends the answer to task history and continues execution, possibly pausing again.
 
-## Deep dive
+Design decisions that matter: one question per pause or a batch? A single focused question ("which account?") gets answered; a form of nine fields gets abandoned. Each pause needs a TTL — a task waiting 30 days for an answer should expire into a defined terminal state, releasing locks and reservations. Resumption must be authorised: only the original caller (or its tenant) may answer, otherwise anyone who learns a taskId can steer someone else's task. Idempotency keys on follow-ups prevent a retried answer from being applied twice.
 
-- **[P1] Follow-up messages on the same taskId resume interrupted tasks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design clarification UX and timeouts. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agent that asks one clarifying question** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pauses, and resumes correctly after a delay. v1.0** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **TASK_STATE_INPUT_REQUIRED resumable via follow-up SendMessage on same taskId** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A-Version header required. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+states: submitted -> working -> input-required -> working -> completed
+                              \-> auth-required -> working
+                              \-> failed | canceled | rejected
+resume(taskId, answer) valid iff state == input-required
+   AND caller == task.owner AND now < task.expires_at
+   AND idempotency_key not seen before
+```
 
-## How to reason about it in an interview
+Clarification UX is part of the protocol design: surface the question verbatim with its options, show what has already been done, and let the user cancel instead of answering. A paused task that looks like a hung spinner trains users to abandon and restart, duplicating work.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A multi-turn and input-required flows into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| A2A multi-turn and input-required flows                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Pause, do not fail: TASK_STATE_INPUT_REQUIRED + follow-up on    |
+| same taskId                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Persist task state server-side                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Every pause: specific question, owner-only resume, idempotency  |
+| key, TTL                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cap clarification rounds; expire into a defined terminal state  |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply A2A multi-turn and input-required flows under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether A2A multi-turn and input-required flows is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a user asks an expenses agent to "file last week's travel claim." The agent finds three trips and pauses: "Which trip — Pune (Mon), Bengaluru (Wed), or both?" The client renders the question with buttons. The user answers two hours later from their phone; the follow-up carries the same taskId, the agent resumes with its earlier receipt extraction intact, and files the claim. Total model calls: the extraction was not repeated, saving a hypothetical 40% of tokens versus restarting. If no answer arrives in 72 hours, the task expires, the draft claim is discarded, and the user gets a clear "expired, ask again" state rather than a silent zombie task.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | User experience | State burden | Failure behaviour |
+| --- | --- | --- | --- |
+| Input-required pause/resume | One targeted question, work preserved | Server stores task + history | Expires cleanly after TTL |
+| Fail and restart | Repeat everything | None | Duplicate side effects on retry |
+| Guess the missing value | Fast, sometimes wrong | None | Silent wrong actions |
+| Long-lived open connection | Feels live | Connection held for hours | Drops lose the task |
+| Batch form up front | Friction before any value | Form state only | Abandonment, stale answers |
+
+## Failure modes & traps
+
+- **Question storms:** pausing for every minor ambiguity; cap clarification rounds (for example 3) and then escalate or return a partial result.
+- **No TTL:** paused tasks accumulate, hold reservations and leak storage; expiry is a feature.
+- **Unauthorised resume:** accepting follow-ups from any caller who knows the taskId.
+- **Re-asking answered questions:** resumption that ignores history destroys trust instantly; test resume-after-delay explicitly.
+- **Blocking threads:** holding a worker or connection open while waiting for a human instead of persisting state and releasing resources.
+- **Ambiguous questions:** "please provide more info" instead of a specific, answerable question with options.
+
+## Interview follow-ups
+
+**Q1. How is input-required different from auth-required?** Input-required needs information to continue the work; auth-required needs a credential or consent. Both pause and resume on the same taskId, but they route to different UX and security handling.
+
+**Q2. Where does task state live?** Server-side, persisted (database or durable store), keyed by taskId with owner, state, history and expiry — never only in process memory, or a deploy kills every paused task.
+
+**Q3. How do you stop clarification loops?** Round budget, progress check (did the answer change anything?), and a fallback: proceed with a stated assumption, return partial results, or hand to a human.
+
+**Q4. What if the answer contradicts earlier input?** Treat the latest answer as authoritative for that field, record both in history, and re-validate downstream steps that depended on the old value.
+
+**Q5. How do you test multi-turn flows?** Scripted pause → delay → resume, resume by wrong caller (must fail), duplicate follow-up (idempotent), and expiry after TTL.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Pause, do not fail: `TASK_STATE_INPUT_REQUIRED` + follow-up on same taskId.
+- Persist task state server-side; release workers while waiting.
+- Every pause: specific question, owner-only resume, idempotency key, TTL.
+- Cap clarification rounds; expire into a defined terminal state.
+- v1.0: resumable via `SendMessage`, `A2A-Version` header required.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain A2A multi-turn and input-required flows in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [A2A Protocol specification (v1.0.0; `spec/a2a.proto` is the normative data model)](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery / Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

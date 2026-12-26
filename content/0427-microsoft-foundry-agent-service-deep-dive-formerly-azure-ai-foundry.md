@@ -7,65 +7,111 @@ order: 427
 
 > L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps & vLLM on cloud (2026)
 
-## Why this matters
+## Definition
 
-Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Microsoft Foundry (formerly Azure AI Foundry, earlier Azure AI Studio) is Microsoft's platform for building, evaluating, and deploying AI applications and agents on Azure. Its Agent Service runs three agent types: prompt agents (declarative instructions, model, and tools, hosted entirely by the platform), voice-based prompt agents (real-time voice, orchestration managed by Foundry), and hosted agents (your containerised agent code running in Foundry-managed infrastructure). Each agent can carry a dedicated Microsoft Entra ID identity, connect to MCP servers and A2A endpoints as tools, and emit traces and evaluations through Foundry's observability. Copilot Studio is the low-code sibling for business-built agents, increasingly sharing the same governance.
 
-## Core intuition
+## Intuition
 
-[P0] Foundry projects, prompt vs hosted agents, dedicated Entra identity per agent, MCP/A2A tools, tracing/evaluations, Copilot Studio for low-code; classic-to-new migration. Exercise: hosted agent in Foundry Agent Service connected to an MCP server and an A2A endpoint. Source: What is Microsoft Foundry?, Microsoft Learn (accessed Dec 2026; formerly Azure AI Foundry/Azure AI Studio) https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry
+Microsoft's angle is enterprise identity and the Microsoft 365 estate. An agent in Foundry is a first-class Entra principal: it has its own identity, conditional-access policies, and audit trail, and it reaches SharePoint, Teams, and Azure data through governed connectors. For an organisation already standardised on Entra ID and Azure, that identity story — plus data-residency commitments — often decides the platform choice before model benchmarks are even opened.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+A Foundry project organises models, agents, evaluations, and connections under Azure RBAC and networking controls (private endpoints, managed VNets). Prompt agents are defined by instructions, a model deployment, and tools (file search, code interpreter, Azure AI Search, MCP servers, A2A agents, OpenAPI tools); the service manages threads, tool execution loops, and scaling. Hosted agents package custom frameworks (Semantic Kernel, LangGraph, custom code) into containers the platform runs with session isolation, scaling, and identity injection. Dedicated Entra identity per agent means tool calls authenticate as the agent, enabling least-privilege grants, conditional access, and per-agent audit — distinct from on-behalf-of user delegation, which is also supported where user ACLs must apply. Tracing captures model/tool spans (OpenTelemetry-based, surfaced in Azure Monitor/Application Insights), and evaluations score quality, groundedness, and safety, runnable in CI or on sampled production traffic. Content safety filters, prompt shields, and groundedness detection are platform features rather than application code. Migration from classic Azure AI Foundry/Agent Service versions involves project and API changes; pin SDK versions and treat the rename as a breaking-change boundary to verify, not assume.
 
-- **[P0] Foundry projects** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prompt vs hosted agents, dedicated Entra identity per agent, MCP/A2A tools** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tracing/evaluations, Copilot Studio for low-code** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Classic-to-new migration. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hosted agent in Foundry Agent Service connected to an MCP server and an A2A endpoint. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What is Microsoft Foundry?, Microsoft Learn (accessed Dec 2026** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Formerly Azure AI Foundry/Azure AI Studio) https://learn.microsoft.com/en-us/azure/foundry/what-is-foundry** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+Foundry project (RBAC, private networking, connections)
+  prompt agent:  instructions + model deployment + tools (MCP / A2A / search / code)
+  hosted agent:  your container + framework, platform-run sessions
+  identity:      dedicated Entra ID per agent (+ optional user delegation)
+  observe:       traces -> Azure Monitor; evaluations in CI + online sampling
+  safety:        content filters, prompt shields, groundedness checks
+cost = model deployment tokens/PTU + hosted-agent compute + tool/search calls
+```
 
-## How to reason about it in an interview
+Design decisions: prompt versus hosted (speed and governance versus framework control), identity model per tool (agent identity versus delegated user), network isolation level, and evaluation thresholds for promotion between environments.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Microsoft Foundry + Agent Service deep-dive (formerly Azure AI     |
+| Foundry)                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Foundry = formerly Azure AI Foundry/Studio                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Dedicated Entra ID per agent: least privilege, conditional      |
+| access, audit                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Tools via MCP and A2A; search over Azure AI Search with ACL     |
+| sync                                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Tracing to Azure Monitor; evaluations in CI and online          |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an insurer deploys a claims-intake agent in Foundry. A prompt agent handles document Q&A over Azure AI Search with SharePoint ACLs synced, while a hosted agent (custom code) orchestrates the multi-step intake: extracting fields, calling the claims system via an MCP server, and drafting the claim summary. Each agent has its own Entra identity; the hosted agent's identity can create draft claims but not approve payments, enforced by the claims API checking the agent principal. Human adjusters approve submissions above a hypothetical $5,000. Evaluations run nightly on 400 golden claims; groundedness below 0.92 or field-extraction accuracy below 97% blocks release. In this hypothetical rollout, intake handling time drops 38%, and the first audit finding is not model error but an over-privileged connector identity — fixed by splitting identities per agent, exactly the control the platform is built around.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Microsoft Foundry Agent Service | AWS AgentCore | Google Agent Platform |
+|---|---|---|---|
+| Agent modes | Prompt agents + hosted containers | Framework code on Runtime | ADK code + Agent Studio |
+| Identity | Dedicated Entra ID per agent | AgentCore Identity, IAM | Per-agent service accounts |
+| Tools | MCP, A2A, Azure connectors, search | Gateway MCP tools | MCP registry, function tools |
+| Data estate | Microsoft 365, SharePoint, Azure | AWS services | Google Workspace, BigQuery |
+| Safety | Content filters, prompt shields built in | Bedrock Guardrails + Cedar Policy | Platform safety/eval services |
+| Best when | Entra/Azure standardised enterprise | AWS estate | Google Cloud estate |
+
+## Failure modes & traps
+
+- **Shared agent identity**: all agents acting as one powerful principal; audit and least privilege collapse. Use dedicated Entra identities.
+- **Prompt agent stretched too far**: complex stateful logic forced into declarative instructions instead of a hosted agent.
+- **ACL drift**: SharePoint permissions change but the search index sync lags, exposing restricted documents in answers.
+- **Classic-to-new migration assumed**: APIs, project structure, and SDKs changed across Foundry generations; verify against current docs.
+- **Safety filters as sole guardrail**: content filters do not replace tool-level authorisation and approval gates for state-changing actions.
+- **Evaluation theatre**: dashboards exist but no threshold blocks a bad release.
+
+## Interview follow-ups
+
+**Q1. Prompt agents versus hosted agents — when each?** Prompt agents for declarative, tool-using assistants needing fast governed deployment; hosted agents when you need custom frameworks, complex state, or specialised orchestration in your own container.
+
+**Q2. Why does a dedicated Entra identity per agent matter?** Least-privilege grants, conditional access, revocation, and per-agent audit; a compromised or misbehaving agent can be fenced without touching others.
+
+**Q3. How do MCP and A2A fit Foundry?** MCP servers supply tools; A2A endpoints let Foundry agents delegate to external agents (and vice versa), both under platform identity and tracing.
+
+**Q4. How do you govern quality in production?** Golden-set evaluations in CI, online sampled scoring for groundedness/safety, trace review, and promotion gates tied to thresholds.
+
+**Q5. What migration risks come with the Foundry rename?** Project/API/SDK changes between classic and new Foundry; inventory agents, pin versions, re-test identity and networking, and migrate with evaluation comparisons.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Foundry = formerly Azure AI Foundry/Studio; Agent Service runs prompt, voice-based prompt and hosted agents.
+- Dedicated Entra ID per agent: least privilege, conditional access, audit.
+- Tools via MCP and A2A; search over Azure AI Search with ACL sync; Copilot Studio for low-code.
+- Tracing to Azure Monitor; evaluations in CI and online; content filters and prompt shields built in.
+- Prompt agent = declarative speed; hosted agent = framework control.
+- Treat classic-to-new migration as a verified change, not a rename.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Fact-check (2026-12-26): Microsoft Foundry Agent Service now lists three agent types — prompt agents, voice-based prompt agents and hosted agents — not two. Hosted agents get a dedicated Microsoft Entra identity and endpoint.
+
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

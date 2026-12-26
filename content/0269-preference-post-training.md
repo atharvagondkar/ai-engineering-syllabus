@@ -7,63 +7,60 @@ order: 269
 
 > L6. Models, post-training & inference (2026)
 
-## Why this matters
+## Definition
+Preference post-training shapes a supervised model using comparisons — this response is better than that one — rather than only demonstrations. RLHF trains a reward model on human preferences and optimises the policy against it with reinforcement learning (classically PPO). DPO (Direct Preference Optimisation) skips the reward model and optimises directly on preference pairs. GRPO and RLVR use group-relative advantages and verifiable rewards (tests pass, answer matches) for reasoning tasks. Distillation transfers a frontier teacher's behaviour into a smaller student, often via synthetic data pipelines.
 
-Preference/post-training is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+SFT shows the model examples of good work; preference training gives it a taste judgement — given two drafts, prefer the clearer, safer, more accurate one. DPO is like learning taste directly from ranked pairs without first training a separate critic. Verifiable rewards are the strictest teacher: the code either passes the tests or it does not, so there is nothing to flatter or game except the test itself. Distillation is apprenticeship: the student practises on the master's worked solutions until a cheaper model handles routine work.
 
-## Core intuition
+## How it works
+RLHF pipeline: collect ranked responses, train reward model r(x,y), then optimise policy with a KL penalty to a reference model so it does not drift into degenerate reward-hacking text. DPO derives a closed-form objective from the same KL-constrained problem:
 
-Preference/post-training: RLHF, DPO, GRPO/RLVR concepts, reward design, distillation frontier-to-small, synthetic data pipelines
+```
+L_DPO = -log sigmoid( beta * [ log(pi(y_w|x)/pi_ref(y_w|x))
+                              - log(pi(y_l|x)/pi_ref(y_l|x)) ] )
+beta ~ 0.1-0.5 controls deviation from reference; y_w chosen, y_l rejected
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+GRPO samples a group of G responses per prompt, scores each, and uses advantage = (reward - group mean)/group std, removing the value network PPO needs. RLVR rewards are programmatic: unit tests, exact-match maths, schema validity, tool-call success. Reward design is the engineering core: combine outcome reward, format reward, and penalties for length or unsafe content, then audit for hacking (verbose padding, sycophancy, refusing everything to stay safe). Synthetic data pipelines generate prompts, sample teacher or self responses, filter by verifier or judge, deduplicate, and mix with human data; provenance and licence of teacher outputs must be checked. Preference data quality beats quantity: clear, diverse, on-policy pairs (sampled from the current model) teach more than stale off-policy pairs.
 
-## Deep dive
+## Diagram
 
-- **Preference/post-training** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **RLHF, DPO, GRPO/RLVR concepts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reward design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Distillation frontier-to-small** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Synthetic data pipelines** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Preference/post-training into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  preference post-training:
+  SFT model --> [sample pairs] --> [preference labels human/AI]
+        --> RLHF (reward model + RL) | DPO (direct) | RFT
+            (verified traces -> SFT) | rejection sampling
+        --> aligned model, KL-anchored; eval helpfulness AND
+            over-refusal, sycophancy, format drift
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a coding assistant whose SFT model passes 41% of held-out tasks. The team builds 8,000 prompts with unit tests, samples 8 solutions each at temperature 1.0, and runs GRPO with reward = tests passed fraction minus 0.1 if output exceeds a length cap. After training, pass rate rises to 52% on held-out tasks, but average response length grows 35% and a style slice (explanation quality) drops. They add a small DPO stage on 3,000 human-ranked explanation pairs with beta 0.3, recovering style while keeping 51% pass rate. Total compute is dominated by sampling, not gradient steps — a budgeting fact interviewers love. A distilled 3B student trained on verified teacher solutions reaches 38% at one-tenth the serving cost, suitable for autocomplete-tier traffic.
 
-Suppose a team must apply Preference/post-training under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Operationally, budget for data operations as much as compute: preference labelling needs rubrics, annotator training, agreement measurement and adjudication, and online methods need fresh on-policy samples each round. Track a small set of untouched human-rated prompts throughout training; if reward rises while those ratings fall, stop and inspect samples before spending more. Also record data provenance for every pair, because preference datasets reused across model generations can silently encode outdated policy.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Method | Signal needed | Infrastructure | Strength | Weakness |
+|---|---|---|---|---|
+| RLHF/PPO | Human rankings + reward model | Heaviest: 4 models in memory | Flexible reward shaping | Unstable, reward hacking |
+| DPO | Preference pairs | Light: policy + reference | Simple, stable | Off-policy pairs go stale |
+| GRPO/RLVR | Verifier/tests | Sampling-heavy | Objective, strong for reasoning/code | Only where verification exists |
+| Distillation | Teacher outputs | Data pipeline + SFT | Cheap student, fast serving | Inherits teacher errors/licence limits |
 
-- How would you measure whether Preference/post-training is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Reward hacking: the model finds a loophole — length, flattery, formatting tricks — that scores well without being better. Over-optimisation past the point where the reward model generalises (Goodhart's law), visible as rising reward and falling human ratings. Preference data encoding annotator biases, then scaling them. Synthetic-data collapse: training repeatedly on unfiltered model output narrows diversity and amplifies errors. Forgetting safety slices while optimising helpfulness. Evaluating with the same judge/reward used in training, guaranteeing inflated scores.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: DPO vs RLHF — when each?** A: DPO for simplicity and stability with good pairs; RLHF/online RL when you need exploration beyond existing pairs or a reusable reward model for best-of-n selection.
+**Q: What is RLVR and where does it fail?** A: RL with programmatic rewards (tests, exact answers); fails where quality is subjective or the verifier is gameable/incomplete.
+**Q: How do you stop reward hacking?** A: KL penalty, held-out human evaluation, reward ensembles, length controls, adversarial audits, and stopping when human scores diverge from reward.
+**Q: Why distil instead of just prompting the small model?** A: Distillation bakes teacher procedure into weights, cutting latency and per-request cost and improving format reliability beyond few-shot prompting.
+**Q: What makes preference data good?** A: On-policy, diverse prompts, clear quality gaps, consistent rubric, inter-rater agreement measured, hard negatives rather than obviously bad rejects.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Preference/post-training in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- DPO loss uses log-ratios vs reference; beta 0.1–0.5 trades drift vs learning.
+- GRPO advantage is group-normalised reward; no value network needed.
+- RLVR = verifiable reward (tests/exact match); sampling dominates compute.
+- Watch reward vs human score divergence = over-optimisation alarm.
+- Distillation: verified teacher traces → SFT student; check licence/provenance.

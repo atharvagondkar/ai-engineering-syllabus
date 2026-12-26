@@ -7,61 +7,105 @@ order: 394
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-Structured outputs and grammar-constrained decoding in serving is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Structured-output serving constrains generation so the model can only emit tokens that keep the output valid under a JSON Schema, regular expression, context-free grammar or enum. Engines integrate grammar state into decoding: at each step a mask of allowed tokens is computed from the parser state and applied to logits before sampling.
 
-## Core intuition
+## Intuition
 
-[P1] JSON-schema/grammar-guided generation inside the engine, overhead and failure modes. Exercise: serve schema-constrained extraction and measure latency + validity rate.
+Prompting "return JSON" is a request; constrained decoding is a guarantee about syntax. The model still chooses content, but the grammar removes tokens that would break structure — closing braces appear only when legal, enum fields take only listed values, numbers cannot contain letters. Downstream parsers stop being a source of random failures.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Libraries such as XGrammar, Outlines and Guidance compile schemas/grammars into finite-state machines or pushdown automata. Per sequence, the engine tracks parser state, computes a vocabulary mask (bitmask over ~100k+ tokens) for the next position, and applies it during sampling. Efficient implementations precompute token classifications, cache masks for recurring states, and overlap mask computation on CPU with GPU decode.
 
-- **[P1] JSON-schema/grammar-guided generation inside the engine** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Overhead and failure modes. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Serve schema-constrained extraction and measure latency + validity rate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+allowed_tokens(state) = { t : parser can consume t and reach a valid completion }
+logits_masked[t] = logits[t] if t in allowed else -inf
+overhead/step = mask_compute_time + mask_apply_time (must hide under GPU step)
+```
 
-## How to reason about it in an interview
+Costs: schema compilation time (cache by schema hash), per-step mask computation scaling with batch and grammar complexity, and possible quality effects — forcing structure early can distort content choices, especially when the model must commit to a field before reasoning. Mitigations include reasoning/free-text fields before structured fields, or two-pass extraction. Validity is syntactic, not semantic: schema-valid JSON can still contain wrong values, hallucinated IDs or out-of-range numbers unless constraints encode them (enums, patterns, numeric bounds where supported).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Structured outputs and grammar-constrained decoding in serving into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Structured outputs and grammar-constrained decoding in serving     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Grammar automaton + per-step logit mask = syntactic guarantee   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Cache compiled schemas by hash                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Validity is not correctness; keep semantic validation           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Give the model reasoning room before forced fields when         |
+| accuracy matters                                                   |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Structured outputs and grammar-constrained decoding in serving under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Structured outputs and grammar-constrained decoding in serving is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: invoice extraction, schema with 14 fields, enums for currency/tax type, regex for invoice number. Prompt-only baseline: 96.5% parseable JSON, retries cost 3.5% extra calls and add tail latency. Constrained decoding: 100% parseable, validity of enum/regex fields guaranteed, field accuracy unchanged within noise in this hypothetical eval. Overhead measured at batch 64: mask computation adds 1.2 ms/step against a 28 ms step (~4%) when cached; uncached complex schemas spike first-request latency by 200 ms compilation, solved by schema-hash caching and warmup. The win is reliability engineering, not model intelligence.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Guarantee | Overhead | Flexibility | Failure style |
+|---|---|---|---|---|
+| Prompt + parse + retry | None | Retry calls, tail latency | Any format | Random parse failures |
+| JSON mode (vendor) | Valid JSON only | Low | JSON, loose schema | Schema violations remain |
+| Schema-constrained decoding | Schema-valid output | Mask compute, compile cache | JSON Schema subset supported | Semantic errors only |
+| Regex/grammar (CFG) | Exact language | Higher for complex grammars | DSLs, code, formats | Grammar bugs block valid outputs |
+| Post-hoc repair | Best effort | CPU repair logic | Broad | Silent data corruption risk |
+
+## Failure modes & traps
+
+- Schema features unsupported by the grammar backend (certain `anyOf`, recursion, numeric constraints) silently weakened or rejected at runtime.
+- Over-constrained schemas forcing the model into wrong-but-valid values; enums missing a real category guarantee misclassification.
+- No free-text reasoning field before decisions, degrading accuracy on hard cases versus unconstrained chain-of-thought then extraction.
+- Mask computation on CPU becoming the bottleneck at large batch with many distinct schemas per request.
+- Assuming validity equals correctness: validate semantics (totals, IDs exist, dates sane) in application code.
+- Schema compilation per request without caching, adding hundreds of ms to TTFT for new tenants.
+
+## Interview follow-ups
+
+**Q1. How does constrained decoding work mechanically?** Model answer: compile schema to automaton, track parser state per sequence, mask logits to tokens that keep a valid completion reachable, sample, advance state.
+
+**Q2. Quality impact?** Model answer: syntax guaranteed; content can improve (no format drift) or worsen if structure forces premature commitment. Test task accuracy, add reasoning field or two-pass design if needed.
+
+**Q3. Overhead at scale?** Model answer: mask compute per step per distinct grammar state; caching, bitmask efficiency and CPU/GPU overlap decide. Benchmark at production batch and schema diversity.
+
+**Q4. JSON mode vs schema constraint?** Model answer: JSON mode guarantees parseable JSON; schema constraint additionally enforces fields, types, enums and patterns.
+
+**Q5. What still needs validation?** Model answer: semantic checks — referential integrity, arithmetic, ranges, business rules — plus refusal/empty cases the schema may not represent.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Grammar automaton + per-step logit mask = syntactic guarantee.
+- Cache compiled schemas by hash; warm up common ones.
+- Validity is not correctness; keep semantic validation.
+- Give the model reasoning room before forced fields when accuracy matters.
+- Benchmark mask overhead at real batch/schema mix.
+- Check backend support for your schema features before committing.
 
-## Mastery check
+Operationally, log schema hash, grammar backend, mask overhead and validity outcomes per route, and include a small set of adversarial schemas in load tests: deeply nested objects, large enums, long regex patterns and many distinct schemas arriving simultaneously. Average-case benchmarks with one simple schema hide exactly the tail behaviour — compilation spikes, mask bottlenecks, cache evictions — that production tenants will eventually trigger. Treat schema diversity as a load dimension alongside request rate and token length, and set per-tenant limits on schema size and complexity before a pathological grammar becomes a denial-of-service vector against shared replicas.
 
-- Explain Structured outputs and grammar-constrained decoding in serving in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

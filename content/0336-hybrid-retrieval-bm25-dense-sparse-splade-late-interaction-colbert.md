@@ -5,63 +5,104 @@ order: 336
 ---
 # Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT)
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Hybrid retrieval combines complementary matching signals: BM25 lexical matching (exact term statistics), dense vector similarity (semantic meaning in a single embedding), learned sparse retrieval such as SPLADE (neural term expansion producing sparse, interpretable vectors), and late-interaction models such as ColBERT (per-token embeddings scored by maximum similarity). Results are fused — commonly by reciprocal rank fusion (RRF) or weighted score combination — because each signal fails where another succeeds.
 
-Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Finding a book: BM25 is searching the exact title words; dense retrieval is asking for "something about grief and recovery" and getting semantically right books with different words; SPLADE is a librarian who knows "heart attack" also means "myocardial infarction" and expands your terms; ColBERT reads every word of your query against every word of each candidate, catching fine-grained matches a single summary vector smears away. Serious search uses several of these senses at once.
 
-[P0] Lexical, dense-vector, learned-sparse and token-level late-interaction retrieval; reciprocal rank fusion and weighting. Exercise: hybrid pipeline with RRF and an ablation per signal.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+BM25 scores term frequency saturated and length-normalised, weighted by inverse document frequency — unbeatable for exact identifiers, codes, names and rare terms, blind to synonyms. Dense bi-encoders embed query and passage into one vector each; cosine similarity captures paraphrase but compresses all meaning into one point, losing term-level precision. SPLADE learns sparse expansions over the vocabulary, keeping inverted-index efficiency with semantic expansion. ColBERT keeps per-token vectors and scores by MaxSim: each query token matches its best document token, summed — precise, but index size grows roughly with total tokens.
 
-## Deep dive
+```text
+BM25: score = Σ IDF(t) x tf(t,d)(k1+1) / (tf(t,d) + k1(1-b+b|d|/avgdl))
+dense: cos(embed(q), embed(d))
+ColBERT: score = Σ_i max_j (q_i . d_j)      # late interaction MaxSim
+RRF fusion: score(d) = Σ_signals 1 / (60 + rank_signal(d))
+evaluate: recall@k / nDCG per signal and fused; ablate each signal
+```
 
-- **Learned-sparse and token-level late-interaction retrieval** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reciprocal rank fusion and weighting. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hybrid pipeline with RRF and an ablation per signal** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Fusion choice matters: RRF is robust without score calibration; weighted sums need normalised scores and tuning per corpus. Typical production shape: BM25 + dense fused, reranker on top; SPLADE or ColBERT added when evals show residual failures they specifically fix.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late            |
+| interaction (ColBERT)                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. BM25 exact, dense semantic, SPLADE expanded-sparse, ColBERT     |
+| token-level                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Fuse with RRF: sum 1/(60+rank)                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Codes/names need lexical; paraphrase needs dense                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. ColBERT precision costs index size                              |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: support-document search with product codes and paraphrased questions. BM25 alone: recall@10 71% (nails codes, misses paraphrases). Dense alone: 76% (reverse pattern). BM25+dense with RRF: 86%. Adding SPLADE: 88%, mainly synonym-heavy queries. ColBERT reranking of top-100: nDCG@10 +4 points over cross-encoder baseline at higher index cost — adopted only for the premium support tier. Ablation table, not intuition, decided each addition; latency budget held by running BM25 and dense in parallel and fusing ranks. All numbers hypothetical illustrations of the measurement pattern.
 
-- How would you measure whether Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Multilingual corpora stress every signal differently: BM25 tokenisation and stemming vary by language, dense models vary in per-language quality, and learned sparse models may not cover your languages at all. Evaluate hybrid mixes per language segment rather than globally, or a strong English average will hide a broken Hindi or Tamil experience.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Signal | Strength | Weakness | Index cost |
+| --- | --- | --- | --- |
+| BM25 | Exact terms, codes, names; fast, explainable | No synonym/semantic match | Small inverted index |
+| Dense bi-encoder | Paraphrase, semantic match | Term precision, rare entities | One vector per chunk |
+| SPLADE (learned sparse) | Expansion + inverted-index speed | Model/training dependence | Sparse vectors, moderate |
+| ColBERT late interaction | Token-level precision | Storage/compute per token | Large; compression needed |
+| RRF fusion | No calibration needed | Ignores score magnitudes | Negligible |
+
+## Failure modes & traps
+
+- **Dense-only for exact-match domains:** part numbers, error codes and names silently missed.
+- **Uncalibrated score fusion:** adding BM25 scores to cosines without normalisation; one signal dominates arbitrarily.
+- **Fusion without ablation:** four signals where two suffice, paying latency and index cost for nothing.
+- **ColBERT everywhere:** token-level indexes exploding storage before proving nDCG gain on your corpus.
+- **Stale IDF/statistics:** BM25 statistics not refreshed as corpus shifts.
+- **Evaluating only end answers:** retrieval recall per signal unmeasured, so fusion weights are guesswork.
+
+## Interview follow-ups
+
+**Q1. Why hybrid at all?** Lexical and semantic signals fail on different queries — exact terms versus paraphrase. Fusion captures both; measure the union gain on labelled queries.
+
+**Q2. RRF or weighted scores?** RRF by default: robust, calibration-free. Weighted fusion only with normalised scores and tuning data to justify it.
+
+**Q3. Where does SPLADE fit?** Learned sparse expansion bridging lexical and semantic, retaining inverted-index efficiency; adopt when synonym failures persist after BM25+dense.
+
+**Q4. ColBERT cost concern?** Per-token vectors multiply index size; use compression, or apply late interaction as reranking over a candidate set rather than full-corpus search.
+
+**Q5. How do you tune the mix?** Per-signal recall/nDCG, fusion ablation, latency accounting — on your corpus and query distribution, not public benchmarks.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- BM25 exact, dense semantic, SPLADE expanded-sparse, ColBERT token-level.
+- Fuse with RRF: Σ 1/(60+rank); ablate every signal.
+- Codes/names need lexical; paraphrase needs dense.
+- ColBERT precision costs index size; consider rerank-only use.
+- Measure recall@k per signal before trusting the blend.
 
-## Mastery check
-
-- Explain Hybrid retrieval: BM25 + dense + sparse (SPLADE) + late interaction (ColBERT) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Query-type routing can beat uniform fusion: code-like queries weighted toward BM25, natural questions toward dense, with the router itself evaluated. Uniform weights are the safe default; adaptive weights are an optimisation that must prove itself on the same labelled set. Freshness of each index also differs; a hybrid result is only as current as its stalest signal.

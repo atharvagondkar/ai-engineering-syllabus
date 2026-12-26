@@ -7,63 +7,64 @@ order: 293
 
 > L9. MCP deep-dive: protocol, transports, auth & security (2026)
 
-## Why this matters
+## Definition
+MCP messages are JSON-RPC; transports carry them. Stdio transport runs the server as a local subprocess, exchanging newline-delimited JSON-RPC over stdin/stdout — the classic local-tool setup. Streamable HTTP serves remote, multi-client servers over a single HTTP endpoint: clients POST requests, and servers may respond with JSON or open a Server-Sent Events stream for incremental messages and notifications. Transport choice drives deployment, authentication, scaling and failure behaviour.
 
-MCP transports: stdio vs Streamable HTTP is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Stdio is a private phone line to a helper sitting in the same room: no network, no auth ceremony, but one caller and the helper lives and dies with your process. Streamable HTTP is a call centre: many callers, load balancers, authentication at the door, sessions that must survive reconnects. Same conversation protocol, utterly different operational worlds — most transport bugs come from assuming one world's properties in the other.
 
-## Core intuition
+## How it works
+Stdio: host spawns the server command with environment and working directory, writes requests to stdin, reads responses/notifications from stdout; stderr is for logs and must never carry protocol traffic. Framing is newline-delimited JSON; large payloads and binary data need care (base64 inflates size). Lifecycle is process lifecycle: host kills or closes stdin to shut down; crashes surface as EOF. Security relies on local trust — the server runs with the user's privileges, so command configuration is effectively code execution and must be reviewed like it. Streamable HTTP: client POSTs JSON-RPC to one endpoint with headers (protocol version, session ID where stateful, auth bearer token); server replies with a JSON response or an SSE stream for progress, elicitation and notifications; clients may open a GET SSE stream for server-initiated messages. Design decisions: stateful sessions (server keeps per-client state, sticky routing or shared session store) versus stateless requests (each request self-contained, load-balancer friendly — the direction newer revisions push with per-request `_meta`). Resumability: SSE event IDs let clients reconnect and replay missed events where supported; otherwise clients must re-list and reconcile. Timeouts, heartbeats to keep streams alive through proxies, and backpressure on slow consumers are production concerns. Authentication is OAuth bearer tokens for remote servers; stdio inherits OS user trust.
 
-[P0] Stdio for local single-client servers; Streamable HTTP (POST + optional SSE) for remote multi-client servers. Angle: framing, resumability, session/stateless design, load balancing. Exercise: serve the same server over both transports and benchmark. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture
+```
+stdio:  host process ==stdin/stdout==> server subprocess (1 client, local trust)
+HTTP:   clients --POST JSON-RPC--> endpoint --JSON or SSE stream--> clients
+        + auth, sessions/stateless, resumability, load balancing
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Benchmark both with the same server: latency, throughput, reconnect behaviour, and failure modes differ more than feature lists suggest.
 
-## Deep dive
+## Diagram
 
-- **[P0] Stdio for local single-client servers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Streamable HTTP (POST + optional SSE) for remote multi-client servers. Angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Session/stateless design, load balancing. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Serve the same server over both transports and benchmark. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+  MCP transports:
+  stdio:           host spawns server process; JSON-RPC over
+                   stdin/stdout; local, single-user, no network
+  Streamable HTTP: single endpoint, POST requests, optional SSE
+                   streaming; remote, OAuth, load-balancer friendly
+  (legacy HTTP+SSE two-endpoint transport: deprecated)
+```
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP transports: stdio vs Streamable HTTP into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
 ## Worked example (hypothetical)
+Hypothetical: a team ships a database MCP server first over stdio for developers' IDEs — zero deployment, credentials from local env, works offline. Productising it for the whole company requires remote access: Streamable HTTP behind the corporate gateway with OAuth, per-user scoped tokens, and stateless request handling so three replicas sit behind a load balancer. Migration issues found in testing: a proxy buffering SSE broke progress notifications until configured for streaming; long-running queries needed heartbeats and resumable event IDs so laptop sleep did not lose results; session state assumptions in the server code had to move to a shared store. The stdio build remains for local development, same tool implementations, two transport adapters — the architecture lesson being to keep tool logic transport-agnostic.
 
-Suppose a team must apply MCP transports: stdio vs Streamable HTTP under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Operational monitoring differs by transport: stdio hosts track subprocess health, restart counts and stderr logs; HTTP servers track connection counts, stream duration, disconnect rates and per-client error patterns. Capacity planning for HTTP includes long-lived SSE connections consuming file descriptors and load-balancer slots, a resource invisible in request-rate metrics. Test both transports under failure — killed processes, dropped networks, slow consumers — before production does it for you.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Aspect | Stdio | Streamable HTTP |
+|---|---|---|
+| Deployment | Local subprocess per client | Remote service, many clients |
+| Auth | OS user trust, env credentials | OAuth bearer, scoped tokens |
+| Scaling | One client per process | Load-balanced replicas, stateless preferred |
+| Notifications | Direct stdout stream | SSE streams, resumability via event IDs |
+| Failure modes | Process crash, framing bugs | Proxies, disconnects, session affinity |
+| Best for | Dev tools, local files, personal servers | Shared, governed, multi-tenant servers |
 
-- How would you measure whether MCP transports: stdio vs Streamable HTTP is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Logging to stdout in stdio servers, corrupting JSON-RPC framing. Treating local server config as harmless when it executes arbitrary commands. Stateful HTTP servers behind round-robin load balancers without session affinity or shared store. Proxies buffering SSE, killing streaming and progress. No heartbeats, so idle streams die silently. Assuming reconnect replays everything when resumability is unimplemented. Exposing HTTP servers without auth because "it is internal".
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Stdio or HTTP for a new server?** A: Stdio for local single-user tools; HTTP when shared, remote, governed or multi-tenant — often both via transport-agnostic tool code.
+**Q: How do notifications work over HTTP?** A: SSE streams, either in POST responses or a client-opened GET stream, with event IDs for resumability where supported.
+**Q: Stateful vs stateless HTTP design?** A: Stateless scales and load-balances cleanly; stateful needs affinity or shared stores — newer protocol revisions favour per-request context.
+**Q: What breaks behind proxies?** A: SSE buffering, idle timeouts, header stripping; configure streaming, heartbeats and test through the real path.
+**Q: How does auth differ?** A: Stdio inherits local user trust and env credentials; HTTP requires OAuth bearer tokens with audience/scope validation.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP transports: stdio vs Streamable HTTP in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stdio: subprocess, newline JSON-RPC, stderr for logs, local trust = code execution.
+- Streamable HTTP: single endpoint, POST + JSON/SSE, OAuth, multi-client.
+- Prefer stateless requests for load balancing; else affinity/shared session store.
+- Heartbeats, resumability event IDs, proxy streaming configuration.
+- Keep tool logic transport-agnostic; ship both adapters when needed.

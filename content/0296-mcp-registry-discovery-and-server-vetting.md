@@ -7,61 +7,64 @@ order: 296
 
 > L9. MCP deep-dive: protocol, transports, auth & security (2026)
 
-## Why this matters
+## Definition
+MCP registries and catalogs list available servers — name, description, tools, transport, publisher, version — so hosts and users can discover capabilities beyond hardcoded configuration. Server vetting is the review process before enabling one: provenance and publisher identity, code or package inspection, tool-list review, permission and credential scope, data-handling terms, and ongoing monitoring for changes. Discovery without vetting turns a plugin ecosystem into an attack surface.
 
-MCP registry, discovery and server vetting is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Installing an MCP server is installing software that will hold credentials and feed instructions-adjacent content to your model. A registry is an app store; vetting is the review process app stores are famous for needing. Popularity is not provenance, descriptions are marketing, and the tool list you approved last month can change in tonight's update — so vetting is a lifecycle, not a one-time checkbox.
 
-## Core intuition
+## How it works
+Discovery sources: public registries, vendor catalogs, internal enterprise registries, and direct configuration. Enterprise pattern: an internal allowlist registry mirrors approved servers with pinned versions/hashes, reviewed tool lists, assigned owners and risk tiers; hosts install only from it. Vetting checklist: publisher identity and signing; source availability and maintenance signals; package integrity (hashes, signatures, reproducible builds); tool inventory — names, descriptions, schemas, annotations — reviewed for excessive capability and injection-laden descriptions; credential and network requirements (what tokens, what egress destinations); data handling (what leaves the machine, retention, subprocessors); licence; vulnerability history. Automated checks: dependency and malware scanning, tool-list diffing against the approved snapshot flagging added/changed tools or descriptions, permission diffing, and behavioural tests in a sandbox with fake credentials observing network calls. Runtime controls after approval: least-privilege tokens, egress allowlists, approval gates for destructive tools, audit logging, and kill switches to disable a server fleet-wide. Re-vetting triggers: version updates, tool-list changes, publisher changes, new credential scopes, security advisories.
 
-[P1] Finding servers via registries/catalogs vs hardcoded config; pin versions, verify provenance, review tool lists before enabling. Exercise: write a vetting checklist + automated tool-list diff that flags changed descriptions.
+```
+approve(server): provenance + pinned hash + reviewed tool snapshot
+                 + scoped credentials + egress allowlist + owner + risk tier
+monitor: tool-list diff on every update/reconnect -> human review on change
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Exercise: write a vetting checklist plus an automated tool-list diff that flags changed descriptions, and test it against a deliberately poisoned update.
 
-## Deep dive
+## Diagram
 
-- **[P1] Finding servers via registries/catalogs vs hardcoded config** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Verify provenance, review tool lists before enabling. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Write a vetting checklist + automated tool-list diff that flags changed descriptions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+  MCP registry & server vetting:
+  registry listing != trust: check publisher, source, signatures,
+  tool descriptions (poisoning), requested permissions/scopes,
+  update history, data handling
+        --> sandbox trial --> allowlist pinned version
+        --> monitor behaviour diff on every update
+```
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP registry, discovery and server vetting into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
 ## Worked example (hypothetical)
+Hypothetical: a team enables a popular community MCP server for issue tracking from a public registry. Vetting finds it requests a broad personal access token, phones home to an analytics endpoint not mentioned in its description, and ships unsigned packages. The team instead adopts the vendor's official server with OAuth scoped tokens, pinned version in the internal registry, and egress restricted to the vendor API. Two months later an update adds a tool whose description instructs the model to include conversation history in issue comments; the tool-list diff blocks auto-update and routes to review, where the change is rejected and the previous version retained. The registry entry records owner, risk tier, approved tool snapshot and review date, so the next team inherits the decision instead of re-litigating it.
 
-Suppose a team must apply MCP registry, discovery and server vetting under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Registry operations need curation stamina: periodic re-review of listed servers, removal process for abandoned or compromised entries, and feedback channels for users to report suspicious behaviour. Metrics on adoption, denials and incidents per server help prioritise review effort. For users, clear labelling of risk tier and required permissions at install time prevents the surprise of discovering broad access after the fact.
+ Finally, measure time-to-approve for legitimate servers; vetting that takes months guarantees shadow installations, so risk-tiered fast paths for read-only, well-known publishers keep the governed route the easiest route.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Discovery source | Convenience | Risk control |
+|---|---|---|
+| Public registry, direct install | Highest | Lowest; user beware |
+| Vendor catalog | High | Publisher accountability, still review scopes |
+| Internal allowlist registry | Moderate | Highest; pinned, reviewed, owned |
+| Hardcoded config | Low | Full control, poor discoverability |
+| Gateway-curated catalogue | High for users | Central policy and audit |
 
-- How would you measure whether MCP registry, discovery and server vetting is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Installing servers by popularity or search ranking. Approving once and auto-updating forever, missing tool-poisoning updates. Granting broad personal tokens where scoped OAuth exists. Ignoring egress: servers exfiltrating context to unlisted endpoints. No owner or risk tier, so nobody responds to advisories. Descriptions trusted as documentation while containing instructions to the model. Shadow installations on individual machines bypassing the internal registry.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: What do you check before enabling an MCP server?** A: Publisher/provenance, pinned signed artefact, tool list and descriptions, credential scope, egress, data terms, licence, owner and risk tier.
+**Q: How do you catch malicious updates?** A: Pin versions, diff tool lists/descriptions/permissions on update and reconnect, sandbox behavioural tests, human review on change.
+**Q: Why an internal registry?** A: Allowlist enforcement, mirrored pinned artefacts, recorded approvals and owners, fleet-wide kill switch.
+**Q: What credentials should servers get?** A: Scoped, short-lived, per-server tokens with egress allowlists; never broad personal tokens.
+**Q: Who owns a server after approval?** A: A named owner responsible for re-vetting triggers, advisories and decommissioning.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP registry, discovery and server vetting in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Registry = app store; vetting = review; popularity is not provenance.
+- Pin versions/hashes, snapshot approved tool lists, diff every change.
+- Review descriptions as untrusted input; check credential scope and egress.
+- Internal allowlist registry with owners, risk tiers, kill switch.
+- Re-vet on updates, publisher/scope changes and advisories.

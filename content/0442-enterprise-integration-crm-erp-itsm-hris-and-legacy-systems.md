@@ -7,61 +7,103 @@ order: 442
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Enterprise integration connects an AI agent to the systems where work and data live: CRM (Salesforce-class), ERP (SAP-class), ITSM (ServiceNow-class), HRIS (Workday-class), plus legacy and homegrown systems. Integration patterns are APIs (REST/SOAP), webhooks/events, message queues, batch ETL/file exchange, and — as a last resort — UI automation. For agents, the design centre is tool contracts: typed, permissioned, idempotent operations with approval gates on write-back, because the agent acts inside systems of record where errors have financial and legal consequences.
 
-## Core intuition
+## Intuition
 
-[P0] APIs/webhooks/queues/ETL into Salesforce/SAP/ServiceNow/Workday-class systems, legacy constraints, data access approvals. Exercise: integration design for an agent reading CRM + ITSM with write-back approval.
+An agent that can only chat is a toy; an agent that reads the CRM, checks the ticket queue, and updates the ERP with approval is a colleague. Integration is where enterprise AI value and enterprise AI risk both live. The hard parts are rarely the API calls: they are identity (whose permissions?), data semantics (what does this status code mean in this customer's configuration?), rate limits, sandbox availability, and the approval workflow that makes write-back trustworthy.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Start with an integration inventory per system: API availability and version, auth model (OAuth, SAML, API keys, certificates), rate limits, sandbox/test environment, data objects needed, read versus write scope, and owner/approver for access. Design tools as narrow operations ("get_account_summary", "create_draft_case_note") rather than raw API passthrough, with input schemas, output trimming (return fields the model needs, not 200-field records), error mapping to model-readable messages, and idempotency keys on every write. Identity: prefer delegated user identity or scoped service accounts per agent; enforce authorisation in the tool layer and the target system, never by prompt instruction. Write-back patterns escalate by risk: draft-and-approve (agent prepares, human commits), approve-to-execute (agent executes after approval), and autonomous within policy limits (value caps, reversible actions) with full audit logging.
 
-- **[P0] APIs/webhooks/queues/ETL into Salesforce/SAP/ServiceNow/Workday-class systems** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Legacy constraints, data access approvals. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Integration design for an agent reading CRM + ITSM with write-back approval** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+tool contract:
+  name, description, input schema, output schema (trimmed)
+  auth: identity used, scopes; authorisation checks before execution
+  idempotency key required for writes; dedupe window defined
+  rate-limit handling: token bucket, backoff, queue for batch writes
+  audit: who/what/when/before-after values logged outside the model
+integration choice: API > webhook/event > queue > ETL/file > UI automation
+  (in descending order of reliability and auditability)
+```
 
-## How to reason about it in an interview
+Legacy constraints shape reality: SOAP services with WSDLs, batch windows, mainframe extracts, systems without sandboxes (test in production with synthetic records and tight scopes), and vendor rate limits that force caching and request coalescing. Data residency and network paths (private connectivity, allowlisted IPs) are designed with the customer's security team early, because they gate timelines.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Systems: CRM/ERP/ITSM/HRIS + legacy                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Tools are narrow contracts: schema, trimmed output, auth        |
+| checks, idempotency, audit                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Identity: delegated user or scoped per-agent service account    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Write-back by risk tier: draft-approve, approve-execute, capped |
+| autonomous                                                         |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an agent reads Salesforce accounts and ServiceNow tickets to prepare customer-health briefs, with write-back limited to draft case notes. Integration design: OAuth with a scoped integration user for Salesforce reads (account, opportunities, cases), ServiceNow REST reads for incidents, both through an MCP tool server enforcing field-level trimming and per-user authorisation checks mirroring source ACLs. Rate limits (Salesforce API quota shared with other integrations) are managed with caching of account summaries for 15 minutes and request coalescing. Write-back: agent creates draft notes in a staging object; the account manager approves in the CRM, which commits the note — the agent identity cannot write to customer-visible fields directly. Audit logs record every read of sensitive fields and every draft. In this hypothetical, brief preparation drops from 40 to 8 minutes, and the security review passes because identity, scope, and approval design were settled before build, not retrofitted.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Pattern | Reliability | Latency | Auditability | Use when |
+|---|---|---|---|---|
+| REST/SOAP API tools | High | Real-time | Strong | Default for reads and writes |
+| Webhooks/events | High | Near real-time | Strong | Reacting to changes in source systems |
+| Queues | High | Async | Strong | Bulk/async write-back, decoupling |
+| Batch ETL/files | Medium | Hours | Medium | Legacy extracts, bulk sync |
+| UI automation (RPA/browser) | Fragile | Slow | Weak | No API exists; last resort with approvals |
+| Direct DB access | Risky | Real-time | Weak-medium | Almost never for write-back |
+
+## Failure modes & traps
+
+- **Over-privileged integration user**: agent can read/write everything; one prompt injection becomes a data breach.
+- **Raw API passthrough tools**: 200-field responses blow context and leak irrelevant sensitive data.
+- **Non-idempotent writes**: retries create duplicate tickets/orders; idempotency keys are mandatory.
+- **Sandbox absence ignored**: testing writes against production records without synthetic-data discipline.
+- **Rate-limit collisions**: agent traffic starves other integrations sharing API quota.
+- **Semantics assumed**: status codes and custom fields mean something customer-specific; validate with system owners.
+
+## Interview follow-ups
+
+**Q1. Design integration for an agent reading CRM + ITSM with write-back approval.** Narrow MCP tools with trimmed outputs, scoped/delegated identity, authorisation in tool layer, draft-and-approve write-back, idempotency keys, audit logging, rate-limit management.
+
+**Q2. API or UI automation for a legacy system?** API/event/ETL first for reliability and audit; UI automation only when no interface exists, with approvals and monitoring for UI changes.
+
+**Q3. Whose identity should the agent use?** Delegated user identity where ACLs must apply, otherwise a scoped per-agent service identity; never a shared admin integration user.
+
+**Q4. How do you handle rate limits?** Caching, request coalescing, token-bucket throttling, queues for batch writes, and quota negotiation with system owners.
+
+**Q5. How do you make write-back safe?** Risk-tiered patterns: draft-and-approve, approve-to-execute, autonomous only within policy caps on reversible actions, all audited with before/after values.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Systems: CRM/ERP/ITSM/HRIS + legacy; patterns ranked API > events > queues > ETL > UI automation.
+- Tools are narrow contracts: schema, trimmed output, auth checks, idempotency, audit.
+- Identity: delegated user or scoped per-agent service account; never shared admin.
+- Write-back by risk tier: draft-approve, approve-execute, capped autonomous.
+- Inventory early: auth, rate limits, sandbox, owners, network path — they gate timelines.
+- Validate field semantics with system owners; customisations lie.

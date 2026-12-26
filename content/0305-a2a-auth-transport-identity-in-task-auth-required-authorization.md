@@ -5,67 +5,109 @@ order: 305
 ---
 # A2A auth: transport identity, in-task auth-required, authorization
 
-> L10. A2A deep-dive & MCP↔A2A composition (2026)
+## Definition
 
-## Why this matters
+Agent2Agent (A2A) authentication is layered. Transport identity answers *who is calling* at the HTTP/gRPC boundary, using mechanisms declared in the Agent Card's security schemes: OAuth 2.0 bearer tokens, API keys, or mutual TLS (mTLS). In-task authentication handles a second, downstream credential the remote agent needs mid-execution — for example a user's consent to read their calendar — by pausing the task in `TASK_STATE_AUTH_REQUIRED` rather than failing it. Authorization is separate again: the server decides, per skill and per action, whether that authenticated caller may invoke it. Authentication proves identity; it never by itself grants a skill.
 
-A2A auth: transport identity, in-task auth-required, authorization is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Think of entering a hospital. Showing staff ID at the door (transport identity) gets you into the building, not into the pharmacy. If a procedure needs the patient's own consent, work pauses while consent is obtained — that is auth-required, a resumable pause, not an error. And even staff with consent are checked against role: a nurse and a surgeon hold different permissions. Collapsing these three checks into "the request had a valid token" is how an agent that was allowed to summarise documents ends up able to issue refunds.
 
-[P0] Identity lives at HTTP layer (Bearer/OAuth, mTLS, API keys declared in the card); secondary credentials via auth-required state; server authorizes per skill/action. Exercise: two agents with scoped tokens and a denied-skill test. v1.0: mTLS security schemes, modern OAuth (device code, PKCE; implicit/password removed), TASK_STATE_AUTH_REQUIRED, multi-tenancy tenant field. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The Agent Card advertises `securitySchemes` (for example an OAuth2 scheme with authorization-code + PKCE, device code for headless clients, or an mTLS scheme in A2A v1.0) and which schemes each skill requires. The client obtains a token from the identity provider — never from the agent itself — and presents it on every request. The server validates signature, issuer, audience, expiry and scopes before any task is created. Modern OAuth only: implicit and resource-owner password grants are deprecated in v1.0 (removed from the recommended flows) because tokens leak through URLs and agents should never handle user passwords — do not offer them.
 
-## Deep dive
+If execution later needs credentials the transport token does not carry, the server transitions the task to `TASK_STATE_AUTH_REQUIRED` and describes what is needed; the client supplies it out of band by default (not as ordinary task-message content, unless an extension or prior agreement defines an in-band flow) and resumes the same taskId. Authorization then runs server-side per skill: scope checks, tenant checks (v1.0 adds a tenant field for multi-tenancy), and resource-level checks such as "this caller may read account A, not account B."
 
-- **[P0] Identity lives at HTTP layer (Bearer/OAuth, mTLS, API keys declared in the card)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Secondary credentials via auth-required state** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Server authorizes per skill/action. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Two agents with scoped tokens and a denied-skill test. v1.0** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MTLS security schemes, modern OAuth (device code, PKCE** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Implicit/password removed), TASK_STATE_AUTH_REQUIRED, multi-tenancy tenant field. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+allow = valid_token(iss, aud, exp, signature)
+        AND scope ⊇ required_scopes(skill)
+        AND tenant(caller) == tenant(resource)
+        AND resource_policy(caller, action, resource)
+if downstream_credential_missing and task_started:
+    state -> TASK_STATE_AUTH_REQUIRED   # pause, do not fail, do not guess
+```
 
-## How to reason about it in an interview
+Token hygiene matters more with agents than with browsers: short lifetimes (5–15 minutes for access tokens is a common target), audience-restricted tokens so a token minted for agent X cannot be replayed at agent Y, and no token forwarding — the remote agent exchanges or mints its own downstream token rather than passing yours along, which would hand it your full authority.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A auth: transport identity, in-task auth-required, authorization into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| A2A auth: transport identity, in-task auth-required, authorization |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Three layers: transport identity -> in-task auth-required pause |
+| -> per-skill authorization                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Card declares schemes; IdP issues tokens                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. v1.0: mTLS schemes, PKCE/device code, implicit/password         |
+| deprecated - do not offer, TASK_STATE_AUTH_REQUIRED,...            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Short-lived, audience-bound tokens                              |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply A2A auth: transport identity, in-task auth-required, authorization under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether A2A auth: transport identity, in-task auth-required, authorization is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a travel-planning agent calls a payments agent. The card declares OAuth2 with scopes `quote:read` and `payment:execute`, plus mTLS for service identity. The planner's token carries only `quote:read`, so quoting succeeds and a payment attempt returns an authorization error before any task starts — the denied-skill test you should write first. For a real booking, the user approves in their banking app; the payments agent had paused the task in auth-required, receives the resulting credential, re-checks that the amount equals the quoted amount, and only then executes. If approval never arrives within, say, 10 minutes, the task expires cleanly with no charge and an auditable terminal state.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mechanism | Proves | Strengths | Weaknesses |
+| --- | --- | --- | --- |
+| OAuth2 bearer (PKCE/device) | User or client identity + scopes | Fine-grained scopes, revocation, standard IdPs | Token theft = impersonation until expiry |
+| mTLS | Workload identity, both directions | No bearer secret to leak, strong service auth | Certificate rotation/ops burden, no user context |
+| API key | Possession of a shared secret | Trivial to implement | No scopes, no expiry discipline, leaks in logs |
+| In-task auth-required | Downstream/user consent mid-task | Least privilege, consent at point of need | Extra round trips, tasks must be resumable |
+
+## Failure modes & traps
+
+- **Confusing discovery with trust:** fetching a card over HTTPS proves the domain, not that the skills are safe or the scopes honest.
+- **Scope creep in one token:** minting a single broad token "to avoid auth-required pauses" destroys least privilege.
+- **Audience confusion:** accepting tokens issued for a different service enables replay across agents.
+- **Failing instead of pausing:** returning an error when a credential is missing forces clients to restart tasks and duplicate side effects.
+- **Logging credentials:** bearer tokens or auth-required payloads in traces turn observability into a credential store.
+- **Tenant check after retrieval:** filtering by tenant in the prompt rather than in the authorization layer leaks cross-tenant data.
+
+## Interview follow-ups
+
+**Q1. Why not just put all credentials in the first request?** Because the client often cannot know what the remote agent will need, and pre-sharing broad credentials violates data minimisation. Auth-required lets consent be scoped to the actual action, amount and moment.
+
+**Q2. mTLS or OAuth for agent-to-agent calls?** Both, for different questions: mTLS authenticates the workload, OAuth carries user identity and scopes. Internal service meshes often do mTLS plus a short-lived scoped token.
+
+**Q3. How do you test authorization?** Denied-skill tests: a token with `quote:read` attempting payment must fail before task creation; expired, wrong-audience and cross-tenant tokens must each fail distinctly and be logged without secrets.
+
+**Q4. What if the user never completes auth-required?** The task sits paused until a TTL, then terminates in a defined state with no side effects, and the client can surface "waiting for approval" rather than a spinner forever.
+
+**Q5. Where does authorization logic live?** Server-side, deterministic code in front of skill execution — never in the model's prompt, because a jailbroken model must not be able to talk its way past a scope check.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Three layers: transport identity → in-task auth-required pause → per-skill authorization.
+- Card declares schemes; IdP issues tokens; agent never collects passwords.
+- v1.0: mTLS schemes, PKCE/device code, implicit/password deprecated — do not offer, `TASK_STATE_AUTH_REQUIRED`, tenant field.
+- Short-lived, audience-bound tokens; exchange, never forward.
+- Test the denial path first: wrong scope, wrong tenant, wrong audience, expired.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain A2A auth: transport identity, in-task auth-required, authorization in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Fact-check (2026-12-26): in A2A v1.0 the implicit and resource-owner password OAuth flows are deprecated in the proto / removed from the recommended flows — do not offer them. In-task credentials are supplied out of band by default, not as ordinary task-message content, unless an extension or prior agreement says otherwise.
+
+- [A2A Protocol specification (v1.0.0; `spec/a2a.proto` is the normative data model)](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery / Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -1,68 +1,97 @@
 ---
-title: Agentic RAG: agent-controlled retrieval
+title: "Agentic RAG: agent-controlled retrieval"
 group: Latest — Dec 2026 update
 order: 348
 ---
 # Agentic RAG: agent-controlled retrieval
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Agentic RAG replaces the fixed retrieve-then-generate pipeline with an agent loop that controls retrieval itself: the model (inside a harness) decides whether to retrieve at all, which source or index to query, how to phrase and reformulate queries, whether the evidence gathered so far is sufficient, and when to stop and answer. Retrieval becomes a tool the agent calls iteratively — decompose the question, retrieve for sub-questions, inspect results, follow up on gaps or contradictions, then synthesise with citations. The harness enforces budgets (maximum retrieval rounds, tokens, wall-clock), tool permissions, and stopping criteria so the loop terminates predictably.
 
-Agentic RAG: agent-controlled retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A fixed pipeline assumes one similarity search surfaces everything needed. Multi-hop, ambiguous or exploratory questions violate that: you cannot phrase the second search until you have read the first result ("who acquired Helios?" → then "who founded that acquirer's parent?"). Agentic RAG treats research as a sequential decision process under uncertainty, closer to how an analyst works than to a database lookup. The cost is variance: latency and spend per question become distributions, not constants, and the agent can wander, repeat itself, or retrieve endlessly without converging.
 
-[P0] Agent decides when/where/how to retrieve, decomposes, iterates until evidence suffices; stopping criteria and retrieval budgets. Exercise: agentic RAG with a max-retrieval budget vs fixed pipeline on multi-hop questions.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Loop anatomy: plan/decompose → issue retrieval tool calls (vector search, keyword search, SQL, web, graph traversal) → observe results → update an evidence state (facts gathered, gaps remaining, contradictions) → decide: retrieve more, reformulate, ask the user, or answer. Design elements that separate production systems from demos:
 
-## Deep dive
+- **Budgets:** max rounds (commonly 3–8), max retrieved tokens, deadline; on exhaustion, answer with what exists and disclose uncertainty, or abstain.
+- **Evidence sufficiency check:** an explicit criterion — e.g. every sub-question has ≥1 supporting source, or a verifier model scores coverage — rather than the generator's vibes.
+- **Query reformulation:** rewriting with entities discovered in earlier rounds; deduplicating near-identical queries to prevent loops.
+- **Source routing:** different indexes/tools per sub-question type, with ACLs enforced inside each tool.
+- **Traceability:** every retrieval and decision logged so a wrong answer can be attributed to planning, retrieval, or synthesis.
 
-- **[P0] Agent decides when/where/how to retrieve** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Decomposes, iterates until evidence suffices** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stopping criteria and retrieval budgets. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agentic RAG with a max-retrieval budget vs fixed pipeline on multi-hop questions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Cost sketch: fixed RAG ≈ 1 retrieval + 1 generation. Agentic with `r` rounds ≈ `r` retrievals + `r` planning calls + synthesis over accumulated evidence; at r=4 that is commonly 3–6× the tokens and latency, so it must earn its keep on questions where fixed RAG actually fails.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agentic RAG: agent-controlled retrieval into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Agentic RAG: agent-controlled retrieval                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Agent controls when/where/how to retrieve                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Evidence state (facts, gaps, contradictions) updated each round |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Expect 3-6x fixed-RAG cost; route only multi-hop/exploratory    |
+| questions here                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. ACLs inside tools; full trace per run for attribution           |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Agentic RAG: agent-controlled retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: "Did any vendor we onboarded in 2025 have a security incident before signing?" Fixed RAG retrieves chunks about vendors and incidents in one shot; the join (onboarded in 2025 AND incident date < signing date) is unlikely to be in any single chunk. Agentic run: round 1 queries the vendor system (tool) for 2025 onboardings → 14 vendors with signing dates; round 2 searches incident reports per vendor (14 targeted searches, batched); round 3 retrieves full text for 2 candidate incidents to confirm dates; synthesis answers with a small table and citations. Total 3 rounds, ~25 tool calls. With a budget of 5 rounds the agent stops cleanly; without one, a poorly prompted agent might keep searching incident variants for vendors already cleared.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Agentic RAG: agent-controlled retrieval is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Question types | Latency/cost | Predictability | Debugging |
+|---|---|---|---|---|
+| Fixed RAG pipeline | Single-hop fact lookup | Low, constant | High | Stage-wise metrics |
+| Agentic RAG | Multi-hop, exploratory, joins | 3–6×, variable | Lower; needs budgets | Trace analysis |
+| Workflow with fixed branches | Known multi-step patterns | Moderate | High | Per-branch metrics |
+| Human analyst + search | Anything | Hours | — | — |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Retrieval loops:** reformulating the same query with cosmetic changes, burning budget. Detect via query-embedding similarity and result-set overlap; force progress or stop.
+- **Evidence hoarding:** stuffing every retrieved chunk into synthesis until context rot degrades the answer. Summarise/extract facts per round into a compact evidence state.
+- **Premature stopping:** answering after round 1 because results look plausible, missing the contradicting source. Sufficiency criteria must be structural (sub-questions covered), not confidence-based alone.
+- **Tool/ACL leakage:** the agent must not be able to retrieve sources the user cannot access; permissions live in tools, not in the prompt.
+- **Cost blow-ups on easy questions:** routing every query through the agent taxes simple lookups. Classify first; send single-hop questions down the fixed pipeline.
+
+## Interview follow-ups
+
+**Q: How do you decide a question needs agentic RAG?** A: Complexity signals — multiple entities, comparisons, temporal joins, ambiguity — via a classifier or heuristics, validated against labelled traffic. Default to the cheap pipeline; escalate on evidence of insufficiency.
+
+**Q: What are your stopping criteria?** A: Hard budgets (rounds/tokens/time) plus a sufficiency check that each decomposed sub-question has supporting evidence; on budget exhaustion, answer with disclosed gaps or abstain per product policy.
+
+**Q: How do you evaluate it?** A: End-task accuracy plus trajectory metrics: rounds used, redundant queries, evidence coverage, cost per correct answer. Compare against fixed RAG on the same question set split by hop count.
+
+**Q: How do you prevent runaway cost in production?** A: Per-request budgets in the harness, per-user rate limits, caching of retrieval results, and alerting on rounds-per-question distribution shifts.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agentic RAG: agent-controlled retrieval in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Agent controls when/where/how to retrieve; harness enforces rounds, token and time budgets.
+- Evidence state (facts, gaps, contradictions) updated each round; sufficiency is structural.
+- Expect 3–6× fixed-RAG cost; route only multi-hop/exploratory questions here.
+- ACLs inside tools; full trace per run for attribution.
+- Watch for loops, hoarding and premature stopping — the three classic pathologies.

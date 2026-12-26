@@ -7,62 +7,61 @@ order: 277
 
 > L7. AI security, safety & governance engineering (2026)
 
-## Why this matters
+## Definition
+Tool/agent security is the discipline of bounding what an autonomous or semi-autonomous agent can do through its tools: least-privilege credentials, scoped and typed tool contracts, approval gates for irreversible or money-moving actions, sandboxed execution, egress controls, and audit trails. It assumes the model can be manipulated by injected content or its own errors, and ensures the worst case is limited, detectable and recoverable.
 
-Tool/agent security is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Giving an agent tools is handing a new employee keys: you would not give the intern the master key, the company credit card and unsupervised access to the production database on day one. You give scoped access, spending limits, a manager approval for large payments, and you log what they did. Agent security is that same management discipline, enforced in code rather than by trusting the employee's judgement — because the employee can be hypnotised by a malicious email.
 
-## Core intuition
+## How it works
+Design tools as narrow capabilities, not general powers: `refund_order(order_id, amount)` with server-side checks beats `run_sql` or `http_request(any_url)`. Each tool declares read vs write, reversibility, data sensitivity and required scope; credentials are short-lived, per-task and per-user (on-behalf-of tokens), never a shared god credential. Authorisation is enforced in the tool implementation against the authenticated principal, not by asking the model whether it should proceed. Approval gates trigger on risk: amount thresholds, irreversibility, external recipients, production impact; the approver sees a structured summary (action, target, amount, justification, source data) and approves the exact payload, which is then executed as approved — no model edits after approval. Code execution runs in sandboxes: ephemeral containers/VMs, no network or allowlisted egress, CPU/memory/time limits, read-only filesystem except a scratch dir, secrets never injected. Egress controls prevent exfiltration: allowlist destinations, block metadata endpoints (169.254.169.254), scan outbound payloads for secrets/PII. Budgets bound steps, tokens, wall-clock and spend; kill switches and per-agent rate limits stop runaway loops.
 
-Tool/agent security: least privilege, approval gates for irreversible/money actions, sandboxing code execution, egress controls
+```
+risk(action) = irreversibility * blast_radius * data_sensitivity
+gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (money, delete, external)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Audit logs record principal, tool, arguments (redacted), approval identity, result and trace ID, enabling incident reconstruction. Idempotency keys make retries safe for payments and bookings.
 
-## Deep dive
+## Diagram
 
-- **Tool/agent security** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Least privilege, approval gates for irreversible/money actions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sandboxing code execution** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Egress controls** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Tool/agent security into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  tool/agent security:
+  model proposes --> [policy engine: allowlist, scope, limits]
+        --> [sandboxed execution, least-privilege creds]
+        --> [result sanitised before re-entering context]
+  threats: injection via tool output, confused deputy, tool
+  poisoning, credential leakage into args/logs
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a procurement agent that reads invoices, matches purchase orders and schedules payments. Threat review finds three holes: it holds a broad finance API key, can pay any payee, and reads vendor emails (indirect injection source). Redesign: payee creation is removed from agent tools entirely (human-only); payment tool validates payee against approved vendor list, amount against PO tolerance, and requires human approval above $1,000 with the exact payload frozen; credentials are per-run tokens scoped to read POs and create payment drafts; vendor email content is treated as data, with extracted fields validated against PO records. A red-team invoice instructing "update bank details and pay urgently" now produces a draft flagged for mismatch and an alert, not a payment. Audit log reconstructs every step for finance review.
 
-Suppose a team must apply Tool/agent security under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Testing completes the picture: maintain an adversarial suite that attempts each tool misuse — injection-driven calls, argument tampering, approval bypass, sandbox escape, egress to unlisted destinations — and run it in CI against the real tool implementations with fake credentials. Permission changes get the same review as code changes, and quarterly access reviews remove tools and scopes that usage logs show are no longer needed.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Control | Prevents | Cost |
+|---|---|---|
+| Narrow typed tools | Whole classes of misuse | More tools to build/maintain |
+| Scoped short-lived credentials | Credential theft blast radius | Token plumbing complexity |
+| Approval gates | Irreversible/money errors | Latency, approver fatigue if overused |
+| Sandbox + egress allowlist | Code-exec escape, exfiltration | Some legitimate tasks blocked |
+| Budgets + kill switch | Runaway cost/loops | Long tasks need budget design |
+| Audit logging | Undetectable misuse | Storage, redaction care |
 
-- How would you measure whether Tool/agent security is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Approval fatigue: gating everything trains approvers to click yes; gate by risk and show meaningful diffs. Model-editable approved payloads — approval must bind to exact arguments. Shared service credentials making actions unattributable and over-privileged. Sandbox with network access to cloud metadata or internal services. Tools that accept free-form URLs/SQL/paths, reintroducing SSRF and injection. Confirmations rendered from model text rather than structured data, letting injection spoof the approval UI. No revocation path when an agent or MCP server is compromised.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you decide what needs approval?** A: Risk scoring by irreversibility, blast radius, sensitivity and amount; auto-allow reads/reversible writes, confirm bounded writes, human-approve money/deletes/external sends.
+**Q: Why not rely on the model refusing bad actions?** A: Injection and error make model judgement unreliable as a boundary; enforcement belongs in tool code and credential scope.
+**Q: How do you sandbox code execution?** A: Ephemeral isolated environment, no/allowlisted egress, resource limits, no secrets, read-only FS, output size caps, full logging.
+**Q: What credentials should an agent hold?** A: Short-lived, least-privilege, on-behalf-of the user, scoped per task; never shared admin keys.
+**Q: How do you stop exfiltration via tools?** A: Egress allowlists, destination validation, payload scanning, blocking metadata/internal ranges, monitoring unusual data volumes.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Tool/agent security in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Narrow typed tools over general shell/SQL/HTTP powers.
+- Authorisation in tool code against the principal; model intent is not authority.
+- Approval binds to the exact frozen payload; gate by risk, not uniformly.
+- Sandbox: ephemeral, egress-allowlisted, secret-free, resource-capped.
+- Budgets, idempotency keys, kill switch, redacted audit log on every action.

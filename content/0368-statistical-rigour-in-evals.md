@@ -5,65 +5,104 @@ order: 368
 ---
 # Statistical rigour in evals
 
-> L14. Evals deep-dive: design, judges, agents, statistics (2026)
+## Definition
 
-## Why this matters
+Statistical rigour in evaluation means treating scores as estimates with uncertainty: reporting confidence intervals, sizing eval sets to detect effects worth caring about (power / minimum detectable effect), using paired comparisons when the same cases are scored under two versions, correcting for multiple comparisons across slices and metrics, and pre-registering decision thresholds so noise is not narrated into progress. It applies equally to offline golden sets, judge-scored samples, and online A/B tests. Without it, teams chase random fluctuations, ship regressions disguised as improvements, and kill good changes that drew an unlucky sample.
 
-Statistical rigour in evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+An eval score of 84% on 200 cases and 87% on the next run may reflect a real improvement or pure sampling noise — the standard error at p≈0.85, n=200 is about 2.5 points, so a 3-point gap is barely one standard error of the difference. Intuition trained on deterministic software tests ("green means correct") misleads here: LLM evals are measurements of a stochastic system with a finite instrument. Rigour is simply refusing to make decisions the instrument cannot support, and sizing the instrument to the decisions you need.
 
-[P1] Sample sizes, confidence intervals, paired comparisons, multiple-comparison traps, minimum detectable effect. Exercise: power calculation for detecting a 3-point quality change.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Core tools:
 
-## Deep dive
+```
+SE of proportion:        sqrt(p(1-p)/n)
+  n=100, p=0.85 -> SE 3.6 pts;  n=1000 -> 1.1 pts
+Sample size per arm to detect delta (two-sided alpha=0.05, power=0.8),
+  unpaired proportions near p=0.85, delta=0.03:
+  n ≈ 2 * (z_a+z_b)^2 * p(1-p) / delta^2
+    = 2 * (1.96+0.84)^2 * 0.1275 / 0.0009 ≈ 2,220 per arm
+Paired comparison (same cases, both versions): analyse per-case differences;
+  McNemar / paired bootstrap on discordant cases — far fewer cases needed
+  because case difficulty cancels.
+Multiple comparisons: testing 20 slices at alpha=0.05 expects ~1 false
+  "significant" slice; use Bonferroni/FDR or pre-declare primary slices.
+Bootstrap CIs: resample cases for score differences, win rates, judge metrics
+  without distributional assumptions.
+```
 
-- **[P1] Sample sizes** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Confidence intervals** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Paired comparisons** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Multiple-comparison traps, minimum detectable effect. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Power calculation for detecting a 3-point quality change** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Judge noise adds variance beyond case sampling: repeated judging of identical outputs varies, so total uncertainty combines case sampling, system stochasticity and judge stochasticity. Repeated runs per case separate these components. For online experiments, the same logic plus guardrails against peeking (stopping when p dips below 0.05 inflates false positives) and mix-shift confounding. Practical stance: report effect size with interval, decide on pre-registered thresholds, and treat "not significant" as "instrument too small", not "no difference".
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Statistical rigour in evals into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Statistical rigour in evals                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Scores are estimates: always interval, never naked point values |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. SE = sqrt(p(1-p)/n); 200 cases at p=0.85 -> 2.5 pts             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Pair comparisons on identical cases                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pre-declare primary metrics/slices                              |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Statistical rigour in evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: prompt change scores 85.2% vs 82.9% on 400 golden cases — headline "+2.3 points". Paired analysis: both correct on 318 cases, both wrong on 51, new-only correct 22, old-only correct 9. McNemar on 31 discordant pairs: the 22–9 split gives p≈0.03 — evidence of real improvement, stronger than the unpaired view suggested, because pairing removed case-difficulty noise. Slice check across 12 slices finds one slice down 6 points, but with 12 comparisons and 40 cases in that slice, the interval is ±15 points: flag for more data, do not block. Decision: ship, add cases to the weak slice, monitor online. Contrast the naive readings: "+2.3, ship it" (right answer, wrong reasoning) or "within noise, kill it" (wrong answer).
 
-## Follow-up questions to expect
+A related discipline is distinguishing exploratory from confirmatory analysis. Slicing results twenty ways to find where a change helped is legitimate exploration; it generates hypotheses. Confirming those hypotheses requires fresh data or pre-registered tests, otherwise the same noise that suggested the slice will appear to validate it. Teams that label findings honestly make faster real progress than teams that treat every post-hoc slice as a discovery. The same applies to judge-scored metrics with many rubric dimensions: dimension-level movements are diagnostic gold, but gating on the single dimension that moved most, chosen after seeing results, is multiple-comparison error in disguise. Pre-declare gating dimensions; use the rest for diagnosis. Over time, an eval programme's credibility rests on this honesty: stakeholders learn whether reported improvements survive contact with production, and they calibrate trust accordingly.
 
-- How would you measure whether Statistical rigour in evals is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Method | Efficiency | Assumptions | Use when |
+|---|---|---|---|
+| Unpaired proportion test | Low | Independent samples | Different case sets / online arms |
+| Paired (McNemar/bootstrap) | High | Same cases both versions | Offline version comparison |
+| Bootstrap CIs | Flexible | Representative sample | Any metric, incl. judge scores |
+| Sequential testing | Faster decisions | Pre-set spending function | Online experiments with peeking |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Underpowered evals, overconfident decisions:** 100-case sets used to adjudicate 2-point changes. Compute minimum detectable effect before running; enlarge or pair.
+- **Slice fishing:** scanning many slices/metrics and reporting the significant one. Pre-declare primary metrics; correct or label exploratory findings.
+- **Peeking at online tests:** stopping at first significance. Use fixed horizons or sequential methods.
+- **Ignoring judge variance:** treating judge scores as exact labels understates intervals, especially with sampled judging.
+- **Significance without importance:** with huge n, a 0.2-point gain is "significant" and irrelevant. Decide on effect size versus cost, not p-values alone.
+
+## Interview follow-ups
+
+**Q: How many eval cases to detect a 3-point improvement?** A: Unpaired near p=0.85, roughly 2,200 per arm at 80% power; paired on identical cases, often a few hundred, depending on discordance rate. State assumptions, then compute.
+
+**Q: Score dropped 1.5 points after a change — block?** A: Check the paired interval and slice pattern first. If the interval includes zero and no critical slice is implicated, warn and gather more evidence rather than blocking on noise.
+
+**Q: How do you handle many metrics?** A: Pre-declare one primary metric and critical guardrail slices; treat the rest as exploratory with multiple-comparison awareness.
+
+**Q: Judge scores vs human labels statistically?** A: Judge adds measurement error; calibrate agreement, and inflate intervals or audit-sample to account for it. Deterministic checks where possible remove this variance entirely.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Statistical rigour in evals in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Scores are estimates: always interval, never naked point values.
+- SE = sqrt(p(1-p)/n); 200 cases at p=0.85 → ±2.5 pts.
+- Pair comparisons on identical cases; McNemar/bootstrap on discordance.
+- Pre-declare primary metrics/slices; correct for multiple comparisons.
+- Power first: size the set to the effect worth detecting.

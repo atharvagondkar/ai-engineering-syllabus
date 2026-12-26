@@ -7,61 +7,108 @@ order: 441
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Eval gates before demo and launch (FDE) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Eval gates before demo and launch are pre-agreed quality thresholds an FDE system must pass on customer-representative data before it is shown to executives or released to users. The gate package includes a golden dataset built from real customer cases, acceptance thresholds per metric and slice, demo honesty rules (no cherry-picked examples), and a launch-readiness checklist covering security, support, rollback, and monitoring. The gate is a contract: passing it earns launch; failing it triggers fix, rescope, or delay — decided by evidence, not calendar pressure.
 
-## Core intuition
+## Intuition
 
-[P0] Golden set from customer data, acceptance thresholds, demo honesty (no cherry-picking), launch readiness checklist. Exercise: eval gate spec a customer signs off before pilot launch.
+Customers have seen AI demos that dazzle and deployments that disappoint; the gap is usually selection bias in what was shown. An eval gate replaces persuasion with a shared measurement both sides trust, built from the customer's own cases, including the ugly ones. It protects the customer from buying a mirage and protects the FDE from launching into a trust-destroying failure. Paradoxically, insisting on gates accelerates deals: sponsors can defend the pilot internally with numbers.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Build the golden set from production reality: sampled historical cases stratified by type, difficulty, and value, labelled with expected outputs or scoring rubrics by customer experts, plus adversarial and edge cases (missing documents, conflicting data, out-of-scope requests that must be refused or escalated). Size it for the decision: detecting whether accuracy clears a 95% threshold within ±2 points needs on the order of 450+ cases; slice-level gates need enough cases per critical slice. Metrics combine task success, field-level accuracy where structured, groundedness/faithfulness for generated text, escalation correctness, latency, and cost per case. Human labelling quality is checked with inter-rater agreement on a double-labelled subset.
 
-- **[P0] Golden set from customer data** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Acceptance thresholds, demo honesty (no cherry-picking), launch readiness checklist. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval gate spec a customer signs off before pilot launch** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+gate spec example:
+  golden set: 500 cases, stratified; 80 adversarial; labels by 2 customer experts,
+              agreement checked on 15% overlap (target kappa >= 0.75)
+  thresholds: task success >= 90% overall, >= 85% per critical slice,
+              groundedness >= 0.92, unsafe-action rate = 0 on adversarial set,
+              p95 latency <= 8s, cost/case <= agreed budget
+  demo rule: examples drawn randomly from golden set, failures shown with analysis
+  launch checklist: security sign-off, monitoring/alerts, rollback, support rota,
+                    training done, escalation path staffed
+```
 
-## How to reason about it in an interview
+Demo honesty is a designed practice: show the system on unseen customer cases live, include a known failure and its mitigation, and report gate metrics alongside. Launch readiness extends beyond quality: access control verified, audit logging on, data retention configured, incident contacts named, and a rollback/kill switch tested. Gates re-run on every model/prompt change after launch, with the golden set refreshed from production samples so it does not fossilise.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Eval gates before demo and launch (FDE) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Eval gates before demo and launch (FDE)                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Golden set: stratified real cases + adversarial, expert-        |
+| labelled, agreement checked                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Gates: numeric thresholds overall and per critical slice, fixed |
+| before running                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Demo honesty: random/unseen cases, failures shown with          |
+| mitigations                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Launch checklist: security, logging, monitoring, rollback,      |
+| escalation, training                                               |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-Suppose a team must apply Eval gates before demo and launch (FDE) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Eval gates before demo and launch (FDE) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an FDE prepares a contract-review agent for launch at a law firm. The golden set holds 520 historical contracts with partner-labelled risk flags, including 90 adversarial cases (scanned exhibits, contradictory clauses, non-English annexes). Gate thresholds: flag recall at least 92% (missing a risk is costlier than over-flagging), precision at least 80%, grounded citations on 100% of flags, zero fabricated clauses. First run: recall 94%, precision 76%, citations 98.5% — gate fails on precision and citations. The team adds a verification pass and citation enforcement; second run passes at 93.5% recall, 83% precision, 100% citations. The executive demo uses five contracts drawn at random from the set, one of which the agent partially misses; showing the miss and the escalation design is what convinces the partners. Launch proceeds with weekly eval sampling from production and a refresh of the golden set each quarter.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Gate element | Weak version | Strong version |
+|---|---|---|
+| Dataset | Hand-picked clean examples | Stratified production sample + adversarial |
+| Labels | Vendor-assumed correct | Customer experts, agreement measured |
+| Thresholds | "Looks good" | Pre-agreed numeric gates per slice |
+| Demo | Scripted happy path | Random/unseen cases, failures shown |
+| Launch check | Model quality only | Security, monitoring, rollback, support, training |
+| After launch | Gate forgotten | Re-run on changes, set refreshed from production |
+
+## Failure modes & traps
+
+- **Cherry-picked demo**: trust collapses when production behaves differently; random-case demos prevent it.
+- **Golden set too clean**: no scans, exceptions, or adversarial inputs; gate passes, launch fails.
+- **Thresholds negotiated after results**: gate becomes rubber stamp; fix numbers before running.
+- **Average-only metrics**: critical slice (high-value contracts) fails while overall passes.
+- **Labels unvalidated**: expert disagreement hidden; the gate measures label noise.
+- **Launch checklist skipped**: quality passes but no rollback, monitoring, or escalation staffing exists.
+
+## Interview follow-ups
+
+**Q1. Design an eval gate a customer signs off before pilot launch.** Golden set from their cases with expert labels and adversarial slice, numeric thresholds per metric/slice, demo honesty rules, launch checklist, and re-run policy on changes.
+
+**Q2. How big should the golden set be?** Sized to the threshold decision and slice gates: hundreds of cases for ±2-point confidence, more per critical slice; refresh from production.
+
+**Q3. Sponsor pressures you to demo before gates pass. Response?** Demo with honest framing: show current metrics, random cases including failures, and the plan to close gaps; never present ungated results as launch-ready.
+
+**Q4. Recall or precision for risk flagging?** Recall-weighted when misses cost more, with precision floor to avoid alert fatigue; thresholds set with the customer from error costs.
+
+**Q5. What is on the launch-readiness checklist beyond quality?** Security/access verification, audit logging, monitoring and alerts, rollback/kill switch, escalation staffing, training, support rota.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Eval gates before demo and launch (FDE) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Golden set: stratified real cases + adversarial, expert-labelled, agreement checked.
+- Gates: numeric thresholds overall and per critical slice, fixed before running.
+- Demo honesty: random/unseen cases, failures shown with mitigations.
+- Launch checklist: security, logging, monitoring, rollback, escalation, training.
+- Re-run gates on every model/prompt change; refresh set from production.
+- Gate failure triggers fix/rescope/delay by evidence, not deadline negotiation.

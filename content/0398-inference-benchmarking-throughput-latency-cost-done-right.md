@@ -7,61 +7,112 @@ order: 398
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-Inference benchmarking: throughput, latency, cost done right is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Inference benchmarking measures serving performance as users experience it: time to first token (TTFT), inter-token latency (ITL/TPOT), end-to-end latency percentiles, throughput at a stated latency SLO (goodput), and cost per million tokens or per completed task — under a declared model, hardware, precision, prompt/output length distribution and arrival pattern.
 
-## Core intuition
+## Intuition
 
-[P0] TTFT/TPOT/ITL percentiles, goodput under SLO, input/output length distributions, cost per 1M tokens and per task. Exercise: benchmark report with SLO-goodput, not just tokens/sec.
+Tokens/second alone is marketing. A configuration can double aggregate throughput by batching aggressively while every user waits three seconds for the first token. Benchmarks must pin the workload and the SLO, then ask how much useful work the system completes inside those bounds and at what cost.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Define the workload: prompt-length distribution (p50/p95/max), output-length distribution, arrival process (open-loop Poisson/bursty vs closed-loop fixed concurrency), cache state (cold/warm prefix), sampling parameters and structured-output/tool features. Open-loop load generation is essential: closed-loop clients self-throttle when the server slows, hiding queueing (coordinated omission).
 
-- **[P0] TTFT/TPOT/ITL percentiles, goodput under SLO** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Input/output length distributions, cost per 1M tokens and per task. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Benchmark report with SLO-goodput, not just tokens/sec** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+TTFT = queue_time + prefill_time (+ encoder/transfer time)
+ITL  = mean/percentile gap between streamed tokens; TPOT = (E2E - TTFT)/(output_tokens-1)
+goodput = requests/s (or tokens/s) meeting TTFT and ITL SLOs simultaneously
+cost_per_1M_output_tokens = GPU_hourly_cost x replicas / (goodput_tokens_s x 3600) x 1e6
+cost_per_task = total serving cost / successful tasks (eval-defined success)
+```
 
-## How to reason about it in an interview
+Report percentiles (p50/p95/p99), not means; latency distributions are heavy-tailed. Sweep concurrency/request rate to find the knee where queueing explodes, and report performance at the knee with headroom, not at saturation. Separate input vs output token costs: prefill and decode have different economics, and cached input tokens cheaper still.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Inference benchmarking: throughput, latency, cost done right into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Inference benchmarking: throughput, latency, cost done right       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Pin workload: length distributions, arrival pattern, cache      |
+| state, precision                                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. TTFT + ITL percentiles + goodput under SLO + cost/task          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Open-loop load; sweep to the knee                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Separate input, cached-input and output token economics         |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Inference benchmarking: throughput, latency, cost done right under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Inference benchmarking: throughput, latency, cost done right is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: two configs on identical GPUs, workload p50 prompt 1,200 tokens, p95 6,000, outputs p50 300. Config A (huge batch): 9,000 tokens/s aggregate, TTFT p95 2.8 s, ITL p95 180 ms. Config B (tuned budget): 6,500 tokens/s, TTFT p95 550 ms, ITL p95 65 ms. SLO: TTFT p95 < 800 ms, ITL p95 < 100 ms. Config A goodput is near zero at peak load despite higher raw throughput; Config B delivers 6,500 goodput tokens/s. At a hypothetical $3/GPU-hour, B costs about `$3/(6500x3600) x 1e6 ≈ $0.13` per 1M output tokens before input-token and platform costs. The benchmark conclusion reverses the headline number.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Metric | Reveals | Hides | Report with |
+|---|---|---|---|
+| Tokens/s (aggregate) | Raw capacity | Latency, queueing | SLO goodput |
+| TTFT percentiles | Responsiveness, prefill/queue | Streaming smoothness | ITL percentiles |
+| ITL/TPOT percentiles | Streaming quality | Admission delay | TTFT, queue time |
+| Goodput under SLO | Useful work | Cost | Cost/1M tokens, cost/task |
+| Cost/task | Business efficiency | Quality differences | Eval success rate |
+| GPU utilisation | Busyness | Useful vs wasted work | Preemptions, goodput |
+
+## Failure modes & traps
+
+- Closed-loop load generators hiding queueing via coordinated omission.
+- Uniform prompt/output lengths flattering schedulers; production mixes are wide.
+- Warm-cache benchmarks quoted for cold-cache production, or vice versa; state cache conditions.
+- Short runs measuring startup transients or missing thermal/clock throttling and memory fragmentation over hours.
+- Comparing across different precision, sampling or output lengths without disclosure.
+- Ignoring failed/timed-out requests in averages — survivorship bias in latency stats.
+- Cost per token without quality: a cheaper model needing retries can cost more per successful task.
+
+## Interview follow-ups
+
+**Q1. Design a benchmark for a chat deployment.** Model answer: replay production length distributions open-loop, sweep request rate, report TTFT/ITL percentiles, goodput at SLO, cost/1M tokens and per task, cold and warm cache separately.
+
+**Q2. Why percentiles over means?** Model answer: user pain lives in the tail; queueing and long prompts create heavy tails means conceal.
+
+**Q3. Throughput doubled, users unhappy — how?** Model answer: larger batches/queues raise aggregate tokens/s while TTFT/ITL breach SLO; goodput fell while throughput rose.
+
+**Q4. Open vs closed loop?** Model answer: open-loop fixes arrival rate regardless of server speed, exposing queueing; closed-loop fixes concurrency and self-throttles, understating latency under overload.
+
+**Q5. Cost metric for leadership?** Model answer: cost per successful task at SLO, with cost/1M input/output/cached tokens as supporting detail.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Pin workload: length distributions, arrival pattern, cache state, precision.
+- TTFT + ITL percentiles + goodput under SLO + cost/task.
+- Open-loop load; sweep to the knee; report with headroom.
+- Separate input, cached-input and output token economics.
+- Count failures/timeouts; no survivorship bias.
+- Raw tokens/s without SLO is not a result.
 
-## Mastery check
+Reproducibility separates engineering benchmarks from anecdotes: record engine and driver versions, GPU type and count, parallelism, precision, scheduler flags, prompt dataset hash, sampling parameters and ambient conditions such as other tenants on shared nodes. Publish the load-generator configuration alongside results so another engineer can rerun and get comparable numbers. When results change after an upgrade, this record turns "it got slower" into a bisectable diff. Finally, benchmark the failure and overload regime, not just the happy path: behaviour at 150% of peak load — graceful shedding versus cascading timeouts — is a production property users will eventually meet, and it is invisible in benchmarks that stop at the knee.
 
-- Explain Inference benchmarking: throughput, latency, cost done right in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Finally, tie benchmark cadence to change: rerun the suite on engine upgrades, model swaps, quantisation changes and scheduler-flag edits, storing results as time series with configuration hashes. Performance regressions then surface as diffs against a known baseline in review, rather than as user complaints weeks later with no record of what changed.
+
+## Primary sources & fact-check
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

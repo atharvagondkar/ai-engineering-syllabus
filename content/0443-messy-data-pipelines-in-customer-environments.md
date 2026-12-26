@@ -7,63 +7,102 @@ order: 443
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Messy-data pipelines in customer environments is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Messy-data pipelines in customer environments are the ingestion and preparation systems that turn a customer's real documents and records — scanned PDFs, inconsistent spreadsheets, duplicate CRM entries, PII-laden emails, schema-drifting exports — into data an AI system can safely use. Core elements are access negotiation, profiling, parsing/OCR, deduplication, PII detection and handling, quality gates with quarantine, incremental sync, and lineage. The premise: you do not control the source data, its quality, or its change cadence, so the pipeline must be defensive by design.
 
-## Core intuition
+## Intuition
 
-[P0] Data quality, access negotiation, PII handling, incremental sync, lineage; designing for data you don't control. Exercise: pipeline plan for messy documents with quality gates and quarantine.
+Demo data is clean because someone cleaned it. Customer data has five years of merged companies, three CRM migrations, and a folder named "final_v2_REAL". Retrieval quality, extraction accuracy, and agent trust all cap out at data quality, which is why FDEs spend disproportionate time here. The pipeline's job is not to make data perfect; it is to make quality visible, measurable, and improving — quarantining the worst, flagging uncertainty, and never silently feeding garbage to the model or leaking PII into indexes and logs.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Pipeline stages: (1) access and inventory — sources, owners, permissions, refresh cadence, retention rules; (2) profiling — volume, formats, null rates, duplicate rates, PII prevalence, sampled manual inspection; (3) extraction — parsers per format, OCR for scans with confidence scores, table extraction, metadata capture (source, owner, ACL, timestamps); (4) normalisation — schema mapping, entity resolution/dedup (exact hash plus fuzzy matching), language detection; (5) PII/sensitive-data handling — detection, redaction or tokenisation where required, ACL propagation into the index; (6) quality gates — records failing checks (parse failure, low OCR confidence, missing ACL, stale beyond threshold) go to quarantine with reasons, not into the index; (7) incremental sync — change detection via timestamps/hashes/CDC, tombstones for deletes, reprocessing on parser/model upgrades; (8) lineage and metrics — every chunk traceable to source version, quality dashboards per source.
 
-- **[P0] Data quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Access negotiation, PII handling** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incremental sync, lineage** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Designing for data you don't control. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pipeline plan for messy documents with quality gates and quarantine** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+quality metrics per source:
+  parse_success_rate, ocr_confidence_p10, duplicate_rate, pii_hit_rate,
+  acl_coverage (% records with enforceable permissions), freshness_lag_p95
+gate rule: index only if parse_ok AND acl_present AND confidence >= threshold
+           else quarantine with reason code; quarantine rate is a reported metric
+dedup: content_hash exact match first; fuzzy (shingle/MinHash) for near-dupes;
+       keep canonical version + provenance of merged copies
+sync: watermark per source; deletes propagate as tombstones within SLA
+```
 
-## How to reason about it in an interview
+Design for data you do not control means contracts where possible (schema, cadence, change notice), schema-drift detection where not, and graceful degradation: if a source breaks, serve stale-but-labelled data or exclude the source with an alert, rather than failing the whole assistant. PII handling follows the customer's regulatory posture: minimise, redact before indexing where the use case allows, encrypt, restrict index access by source ACL, and include pipeline stores in deletion workflows.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Messy-data pipelines in customer environments into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Messy-data pipelines in customer environments                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Stages: inventory -> profile -> extract/OCR -> normalise/dedup  |
+| -> PII handling -> quality gates/quarantine ->...                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Gate rule: no ACL or low confidence means quarantine, not index |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Dedup by content hash, then fuzzy near-dupe detection           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Deletes propagate as tombstones within an SLA                   |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Messy-data pipelines in customer environments under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Messy-data pipelines in customer environments is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a pilot ingests 1.4 million documents from SharePoint, a file share, and email archives. Profiling finds 18% exact duplicates, 11% scanned PDFs needing OCR, 6% of files with no clear owner/ACL, and PII (national ids, account numbers) in 9% of sampled documents. Pipeline design: hash dedup removes duplicates keeping canonical copies; OCR with confidence gating sends sub-0.85-confidence pages to quarantine for review; ACL-less documents are excluded from the index until owners assign permissions — a decision the sponsor initially resists until shown that indexing them would expose HR files to all staff. PII detection redacts account numbers before indexing while preserving searchable context. Incremental sync runs hourly with tombstone propagation inside 4 hours. After six weeks, quarantine rate falls from 14% to 5% as owners fix sources, and retrieval eval recall improves 9 points from dedup and ACL-correct indexing alone, before any model change.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Choice | Advantage | Risk/cost | Use when |
+|---|---|---|---|
+| Index everything, clean later | Fast start | PII/ACL exposure, poor retrieval | Never for enterprise data |
+| Quality gates + quarantine | Safe, measurable improvement | Slower coverage growth | Default |
+| Redact PII pre-index | Privacy by design | Loses some search utility | Regulated/sensitive corpora |
+| ACL-filter at query time only | Simpler ingestion | Leakage via counts/snippets if buggy | Only with pre-filtering enforced |
+| Full re-ingest on change | Simple correctness | Cost/time at scale | Small corpora |
+| Incremental sync + tombstones | Fresh, efficient | Watermark/CDC complexity | Production default |
+
+## Failure modes & traps
+
+- **ACL-less documents indexed**: permission model silently defaults to everyone; breach by ingestion.
+- **PII into embeddings/logs**: redaction skipped; deletion requests become unanswerable.
+- **Duplicates dominate retrieval**: top-k filled with copies of one document; dedup is a quality feature.
+- **OCR confidence ignored**: garbled text indexed as fact; gate and quarantine low-confidence pages.
+- **Deletes not propagated**: removed documents remain answerable; tombstone SLA required.
+- **No lineage**: wrong answer cannot be traced to source version; trust and debugging both fail.
+
+## Interview follow-ups
+
+**Q1. Design a pipeline for messy customer documents.** Inventory/profile first, parse+OCR with confidence, dedup, PII handling, ACL propagation, quality gates with quarantine, incremental sync with tombstones, lineage and per-source quality metrics.
+
+**Q2. Documents without clear permissions — index them?** No: quarantine until owners assign ACLs; indexing with default-open access is a breach waiting for a query.
+
+**Q3. How do you handle PII in the corpus?** Detect, minimise/redact before indexing where possible, encrypt, enforce source ACLs at retrieval, and include pipeline stores in deletion workflows.
+
+**Q4. How do you keep the index fresh and correct?** Incremental sync with watermarks/CDC, tombstones for deletes within SLA, reprocessing on parser upgrades, freshness-lag monitoring.
+
+**Q5. How do you prove data quality is improving?** Per-source metrics: parse success, duplicate rate, quarantine rate, ACL coverage, freshness lag — trended and reviewed with data owners.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Messy-data pipelines in customer environments in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stages: inventory → profile → extract/OCR → normalise/dedup → PII handling → quality gates/quarantine → incremental sync → lineage.
+- Gate rule: no ACL or low confidence means quarantine, not index.
+- Dedup by content hash, then fuzzy near-dupe detection; keep canonical + provenance.
+- Deletes propagate as tombstones within an SLA; freshness lag is monitored.
+- Metrics per source: parse success, OCR confidence, duplicates, PII hits, ACL coverage, quarantine rate.
+- Design for uncontrolled data: drift detection, graceful degradation, contracts where possible.

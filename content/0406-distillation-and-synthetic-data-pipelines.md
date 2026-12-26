@@ -7,61 +7,107 @@ order: 406
 
 > L17. Models, post-training & AI security latest (2026)
 
-## Why this matters
+## Definition
 
-Distillation and synthetic data pipelines is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Distillation trains a smaller student model on a larger teacher's outputs — answers, reasoning traces, preference labels or soft distributions — while synthetic data pipelines generate training/eval data programmatically with quality gates. Together they convert frontier-model capability into cheaper, faster, deployable models and data assets.
 
-## Core intuition
+## Intuition
 
-[P1] Frontier-to-small distillation, synthetic SFT/eval data, quality gates and contamination control. Exercise: distillation dataset plan with dedup + eval holdout.
+A big model is an expensive tutor. Distillation is the student taking notes: not copying the tutor's brain, but learning from its worked solutions on problems that matter. Quality depends on problem selection and answer verification, not raw volume of generated text.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Modes: sequence-level distillation (student SFT on teacher outputs), logit/distribution distillation (match teacher probabilities, needs logit access), rationale distillation (train on teacher reasoning traces, then answer-only or trace-then-answer), and preference distillation (teacher judges pairs for DPO). Synthetic pipelines: seed tasks → generate variations (self-instruct style) → filter (verifiers, dedup, quality classifiers, difficulty scoring) → train/eval splits with contamination control.
 
-- **[P1] Frontier-to-small distillation, synthetic SFT/eval data** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality gates and contamination control. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Distillation dataset plan with dedup + eval holdout** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+student_cost_per_query << teacher_cost;  training_cost = generation + filtering + training
+quality_gap = teacher_score - student_score on held-out task eval
+data_value ~= coverage x correctness x difficulty_match x diversity
+dedup: exact hash + near-dup (MinHash/embedding similarity) before training
+```
 
-## How to reason about it in an interview
+Contamination control: synthetic eval data must not leak into training; hold out seed tasks, check overlap against benchmarks, and keep provenance (teacher model/version, prompt, filters) per example. Licensing/terms of teacher outputs must permit training use. Curriculum: difficulty matched to student capacity — traces too hard teach mimicry without understanding; rejection sampling (keep only verified-correct teacher outputs) raises correctness.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Distillation and synthetic data pipelines into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Distillation and synthetic data pipelines                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Distil behaviour on your task distribution, not generic text    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Verification and dedup decide data value more than volume       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Held-out human eval; never grade student against teacher-       |
+| generated answers alone                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Provenance and licence check per dataset                        |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Distillation and synthetic data pipelines under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Distillation and synthetic data pipelines is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: distilling a frontier teacher into an 8B student for support-ticket classification+drafting. Generate 120k synthetic tickets across 40 categories with edge cases, teacher labels and drafts, verifier rules check format/policy, dedup removes 18%, human review samples 1% finding 96% label accuracy. Student SFT reaches 91% of teacher task score at 1/15 inference cost and 4x lower latency. Eval set is human-written held-out tickets, never synthetic, to avoid measuring agreement with teacher biases. Failure slice: rare categories with few seeds underperform — fix is targeted seed expansion, not more generic volume.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Needs | Strength | Risk |
+|---|---|---|---|
+| Sequence distillation | Teacher outputs | Simple, works via API | Student inherits teacher errors/style |
+| Logit distillation | Teacher logits access | Richer signal per example | Rarely available from closed APIs |
+| Rationale distillation | Teacher traces | Reasoning transfer | Verbose traces, unfaithful rationales |
+| Synthetic SFT data | Seed tasks + filters | Coverage of rare cases | Distribution mismatch, bias amplification |
+| Synthetic eval data | Generation + verification | Scale, regression suites | Contamination, measuring teacher agreement |
+| Human data | Annotators | Ground truth | Cost, speed, consistency |
+
+## Failure modes & traps
+
+- Training and evaluating on synthetic data from the same teacher: inflated scores, hidden real-world gap.
+- No dedup: near-identical examples overweight easy patterns, waste training compute.
+- Teacher errors distilled as ground truth, especially in rare/hard slices where teacher is weakest.
+- Terms/licence violations using teacher outputs for training where prohibited.
+- Student capacity mismatch: traces/reasoning beyond student ability produce fluent nonsense.
+- Synthetic distribution drift from real user inputs (length, language, messiness).
+- Provenance lost: cannot audit which teacher/version/filter produced a training example.
+
+## Interview follow-ups
+
+**Q1. Design a distillation pipeline.** Model answer: define task/eval first, seed coverage, teacher generation with verification, dedup/quality gates, student training, held-out human eval, slice analysis, iterate on weak categories.
+
+**Q2. Contamination control?** Model answer: hold out seeds/eval before generation, overlap checks vs benchmarks, provenance per example, synthetic eval never in training.
+
+**Q3. Rationale vs answer-only?** Model answer: traces help reasoning transfer but cost tokens and may be unfaithful; test both, consider trace training with answer-only inference via format control.
+
+**Q4. When distillation fails?** Model answer: student too small for task complexity, teacher weak in domain, distribution mismatch; measure quality gap per slice.
+
+**Q5. Synthetic data quality gates?** Model answer: verifiers where possible, classifier/judge filters with human audit samples, dedup, difficulty/diversity metrics, label-accuracy estimation.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Distil behaviour on your task distribution, not generic text.
+- Verification and dedup decide data value more than volume.
+- Held-out human eval; never grade student against teacher-generated answers alone.
+- Provenance and licence check per dataset.
+- Match difficulty to student capacity; expand seeds for weak slices.
+- Economics: generation+training cost vs inference savings at volume.
 
-## Mastery check
+Refresh cadence matters: as products, policies and user language drift, a distilled student freezes yesterday's teacher behaviour. Schedule periodic re-distillation or targeted fine-tuning with fresh real examples, monitor student-teacher disagreement on sampled production traffic as a drift signal, and keep the pipeline automated enough that refreshing is routine rather than a heroic project.
 
-- Explain Distillation and synthetic data pipelines in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Cost accounting should include teacher generation at scale, human audit sampling, filtering infrastructure and retraining cycles, amortised against inference savings over expected query volume. Distillation that saves money only after two years of traffic may still be right for latency or data-residency reasons, but the justification should be explicit rather than assumed from per-query price ratios.
+
+
+Finally, keep a human-labelled golden set untouched by every generation and filtering iteration; it is the only stable yardstick across teacher versions, student sizes and pipeline changes over time.

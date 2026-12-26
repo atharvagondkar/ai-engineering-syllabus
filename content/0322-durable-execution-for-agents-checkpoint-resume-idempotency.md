@@ -5,64 +5,100 @@ order: 322
 ---
 # Durable execution for agents: checkpoint, resume, idempotency
 
-> L11. Multi-agent systems engineering (2026)
+## Definition
 
-## Why this matters
+Durable execution means an agent run survives process crashes, deploys and machine failures, resuming from persisted state rather than restarting or vanishing. It rests on three mechanisms: checkpointing state after each step, resuming from the last checkpoint on recovery, and idempotent tools so that re-executing a step after a crash does not repeat side effects — no double payments, duplicate emails or double bookings.
 
-Durable execution for agents: checkpoint, resume, idempotency is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A long agent task is like a multi-day trek: you do not restart from base camp because you slept. You mark where you stopped, what you are carrying and what you already paid for. The hard part is the moment of the crash: if the process died just after charging a card but before recording that it charged, resuming naively charges again. Durable execution is mostly about surviving that ambiguity window honestly.
 
-[P0] Persist state per step; resume after crash; idempotent tools so retries don't double-act. Exercise: kill the process mid-run and resume to completion without duplicate side effects.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+After each step, persist a checkpoint: step index, agent state (messages, variables, plan progress), tool results so far, budget consumed and pending intent. On restart, load the latest checkpoint and continue. The ambiguity window — side effect performed, checkpoint not yet written — is closed by idempotency: every side-effecting tool call carries an idempotency key derived deterministically from run ID + step ID; the tool (or a deduplication layer in front of it) records keys and returns the original result for repeats instead of re-executing.
 
-## Deep dive
+```text
+checkpoint(run_id, step, state, budget_spent) after every step
+tool_call(key = hash(run_id, step, tool, args)):
+    if key in dedup_store: return stored_result
+    else: execute, store (key -> result), return result
+resume: load last checkpoint; re-issue in-flight step with SAME key
+guarantee: at-least-once execution + idempotent tools = effectively-once effects
+```
 
-- **[P0] Persist state per step** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Resume after crash** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Idempotent tools so retries don't double-act. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Kill the process mid-run and resume to completion without duplicate side effects** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Systems in this space — workflow engines like Temporal, or agent frameworks with built-in checkpointers (for example LangGraph persistence) — provide the machinery; your job is designing steps as resumable units, keeping state serialisable, and making every side effect idempotent or compensatable. Human-wait steps (approval, input-required) are checkpoints too: the run parks durably for hours or days, consuming no worker.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Durable execution for agents: checkpoint, resume, idempotency into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Durable execution for agents: checkpoint, resume, idempotency      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Checkpoint every step; resume from last checkpoint              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. At-least-once execution + idempotent tools = effectively-once   |
+| effects                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Idempotency keys deterministic: hash(run, step, tool)           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Human waits are parked checkpoints with TTLs                    |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Durable execution for agents: checkpoint, resume, idempotency under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an agent processing a 200-invoice batch, paying approved invoices. At invoice 137 the worker is killed during a deploy — after the payment API succeeded, before the checkpoint wrote. On resume, the step re-issues with the same idempotency key; the payment layer returns the original transaction ID without charging again. The batch completes with exactly 200 payments. Test protocol: kill the process at randomised points across 50 runs (hypothetical), assert zero duplicate payments and zero lost invoices. Without idempotency keys, the same test produces duplicates in roughly the fraction of runs where the crash lands in the ambiguity window — rare per run, certain at scale.
 
-- How would you measure whether Durable execution for agents: checkpoint, resume, idempotency is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Checkpoint storage choices follow run characteristics: a database row per checkpoint suits most systems, with object storage for large artifacts referenced by pointer rather than embedded. Retention matters too — checkpoints contain conversation and tool data, so they inherit privacy, encryption and deletion obligations, and completed runs should expire checkpoints on a defined schedule rather than accumulating a shadow copy of every interaction forever.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Crash behaviour | Duplicate risk | Complexity |
+| --- | --- | --- | --- |
+| In-memory run | Lost entirely | Restart duplicates work | Lowest |
+| Checkpoint only | Resume from last step | In-flight step may duplicate | Medium |
+| Checkpoint + idempotent tools | Resume safely | Effectively-once effects | Medium–high |
+| Workflow engine (Temporal-style) | Managed durability, timers, signals | Effectively-once with idempotent activities | Platform adoption |
+| Compensating transactions | Undo duplicates after fact | Window of incorrectness | High; not always possible |
+
+## Failure modes & traps
+
+- **Non-idempotent tools:** payment/email/booking calls without keys; the first crash in the ambiguity window double-acts.
+- **Checkpointing too rarely:** every 20 steps means replaying 19 steps of model spend and tool calls after each crash.
+- **Unserialisable state:** live objects, open connections or lambdas in agent state that cannot persist.
+- **Random idempotency keys:** generating a fresh key on retry defeats deduplication; keys must derive deterministically from run + step.
+- **State schema drift:** deploying new code that cannot read old checkpoints, stranding parked runs; version checkpoint schemas.
+- **No parked-run expiry:** approval waits accumulating forever, holding reservations; TTLs with defined terminal states.
+
+## Interview follow-ups
+
+**Q1. Why is checkpointing alone insufficient?** The crash can land after a side effect but before its checkpoint. Resume re-executes that step; only idempotency prevents the duplicate effect.
+
+**Q2. How do you derive idempotency keys?** Deterministically from run ID, step ID and tool identity — same step, same key, across crashes and retries. Stored with the result in a dedup layer.
+
+**Q3. What goes in a checkpoint?** Step index, serialisable agent state, tool results, budget consumed, pending intent — enough to resume without re-asking the model to reconstruct history.
+
+**Q4. Build or buy durability?** Workflow engines give timers, signals and replay; frameworks give checkpointers. Hand-rolling is justified only for narrow, well-understood runs.
+
+**Q5. How do you test durability?** Kill processes at randomised points, including mid-tool-call, and assert effectively-once side effects and completion across many runs.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Durable execution for agents: checkpoint, resume, idempotency in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Checkpoint every step; resume from last checkpoint.
+- At-least-once execution + idempotent tools = effectively-once effects.
+- Idempotency keys deterministic: hash(run, step, tool).
+- Human waits are parked checkpoints with TTLs.
+- Version checkpoint schemas; test by killing mid-run.

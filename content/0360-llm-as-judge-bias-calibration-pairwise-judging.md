@@ -1,68 +1,102 @@
 ---
-title: LLM-as-judge: bias, calibration, pairwise judging
+title: "LLM-as-judge: bias, calibration, pairwise judging"
 group: Latest — Dec 2026 update
 order: 360
 ---
 # LLM-as-judge: bias, calibration, pairwise judging
 
-> L14. Evals deep-dive: design, judges, agents, statistics (2026)
+## Definition
 
-## Why this matters
+LLM-as-judge uses a language model to score other models' outputs — pointwise against a rubric, or pairwise by choosing the better of two responses. It scales evaluation beyond human labelling capacity, but judges carry systematic biases: **position bias** (preferring the first/second answer), **verbosity bias** (preferring longer answers), **self-preference** (favouring outputs from the same model family), and style/format biases. Calibration is the process of measuring judge scores against human labels, correcting bias (order swapping, length control, ensemble judges), and establishing where judge verdicts are trustworthy enough to gate decisions.
 
-LLM-as-judge: bias, calibration, pairwise judging is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A judge model is a measurement instrument, and like any instrument it needs calibration against a reference standard. Uncalibrated judge scores feel precise — decimals, percentages — while encoding the judge's tastes. The failure mode is subtle: you optimise your system toward what the judge likes (longer, more structured, more confident answers) and ship something users like less. Treating judge design as measurement engineering — bias tests, agreement statistics, periodic human audits — is what separates evaluation from self-deception.
 
-[P0] Position/verbosity/self-preference bias, judge ensembles, pairwise vs pointwise, calibration curves vs human labels. Exercise: bias-test a judge with swapped positions and padded answers.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Formats: pointwise rubric scoring (absolute, comparable across time if judge pinned), pairwise comparison (relative, often more reliable per judgement; aggregate via win rates or Bradley–Terry/Elo-style models), and reference-based judging (compare against gold answer). Bias mitigations with evidence behind them:
 
-## Deep dive
+```
+Position bias:   judge each pair in both orders; count only consistent wins,
+                 or average. Inconsistency rate itself is a quality signal.
+Verbosity bias:  length-controlled analysis (win rate residualised on length
+                 difference, as in AlpacaEval's length-controlled metric);
+                 rubric instructions penalising padding help partially.
+Self-preference: judge from a different model family than the system under test;
+                 ensemble of judges from multiple families.
+Calibration:     human-labelled set -> judge agreement (kappa, accuracy on pairs),
+                 score-distribution comparison, threshold setting for pass/fail.
+```
 
-- **[P0] Position/verbosity/self-preference bias** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Judge ensembles** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pairwise vs pointwise, calibration curves vs human labels. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Bias-test a judge with swapped positions and padded answers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Pin judge model version, prompt and temperature (0 where possible); a silent judge upgrade invalidates trend lines. Report judge–human agreement alongside every judge-based metric, and re-audit on a fresh human sample periodically because both system outputs and judge behaviour drift.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break LLM-as-judge: bias, calibration, pairwise judging into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| LLM-as-judge: bias, calibration, pairwise judging                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Biases: position, verbosity, self-preference, style             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Swap orders; length-control win rates                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Calibrate against human labels                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pin judge model/prompt/temperature                              |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply LLM-as-judge: bias, calibration, pairwise judging under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: comparing prompt v1 vs v2 on 300 questions, pairwise judge prefers v2 in 58% of pairs. Bias checks: swapping order flips 14% of verdicts (position inconsistency); v2 answers average 22% longer, and length-controlled win rate falls to 52%; human raters on 80 pairs prefer v2 51% — within noise. Conclusion: v2 is mostly verbosity, not quality. Team adds rubric instruction penalising redundancy, caps answer length in the prompt, reruns: judge win rate 55%, order-flip rate 9%, human agreement on sample 54% preference with better satisfaction comments. Ship decision based on the calibrated picture, not the raw 58%.
 
-## Follow-up questions to expect
+Two further biases deserve explicit tests. Format bias favours markdown structure, bullet lists and headings independent of content; test by rendering the same answer in plain and formatted variants. Authority bias favours confident tone and citation-like artefacts even when citations are fabricated; test with confident-but-wrong versus hedged-but-right pairs. Judge reasoning order matters too: requiring the judge to cite evidence from each response before scoring improves agreement, while asking for the score first anchors the justification. For pairwise aggregation at scale, Bradley–Terry models convert win/loss records into ratings with uncertainty, but they assume transitivity that real preferences violate across task types — fit per slice where behaviour differs. Finally, budget judge spend like any inference cost: stratified sampling, smaller judges for screening with escalation on close calls, and caching verdicts for unchanged output pairs keep calibration affordable enough to run continuously rather than ceremonially.
 
-- How would you measure whether LLM-as-judge: bias, calibration, pairwise judging is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Format | Strength | Weakness | Use when |
+|---|---|---|---|
+| Pointwise rubric | Absolute scores, trendable | Scale drift, leniency | Regression gating |
+| Pairwise | Sensitive to small differences | No absolute quality level | A/B comparisons |
+| Reference-based | Grounded in gold | Needs gold answers | Factual tasks |
+| Human rating | Reference standard | Slow, expensive | Calibration, audits, high stakes |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Optimising to the judge (Goodhart):** iterative prompt tuning against one judge overfits its tastes. Rotate/audit with humans and held-out criteria.
+- **Judge = contestant:** same-family judge inflates own outputs; disclose and separate families.
+- **Unpinned judge versions:** provider updates the judge model; scores shift; team chases phantom regressions.
+- **Rubric-free judging:** "which is better?" without criteria maximises bias surface. Anchored rubrics and required reasoning before verdict improve agreement.
+- **Ignoring inconsistency:** high order-flip rates mean pairs are near-ties or judge is unreliable on this task; report ties/inconsistency, do not force verdicts.
+
+## Interview follow-ups
+
+**Q: How do you validate a judge?** A: Human-labelled calibration set spanning quality range; measure pairwise accuracy/kappa, position-flip rate, length correlation; set usage scope (gating vs advisory) based on agreement.
+
+**Q: Pairwise or pointwise for regression CI?** A: Pointwise rubric scores for stable thresholds; pairwise versus previous version for sensitivity on close calls. Both with pinned judge and prompts.
+
+**Q: Judge ensembles — worth it?** A: When stakes justify cost: majority vote across families reduces idiosyncratic bias; measure whether ensemble agreement with humans actually beats the best single judge on your calibration set.
+
+**Q: Cost control?** A: Judge a stratified sample, use smaller judges for screening and strong judges for borderline/gating, cache verdicts for unchanged outputs.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain LLM-as-judge: bias, calibration, pairwise judging in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Biases: position, verbosity, self-preference, style. Test each explicitly.
+- Swap orders; length-control win rates; separate judge family from contestant.
+- Calibrate against human labels; report agreement with every judge metric.
+- Pin judge model/prompt/temperature; re-audit periodically.
+- Pairwise for sensitivity, pointwise rubric for trendable gates.

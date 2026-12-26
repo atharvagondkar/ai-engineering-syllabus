@@ -7,61 +7,61 @@ order: 286
 
 > L8. Software & data foundations for AI engineering
 
-## Why this matters
+## Definition
+Cloud and deployment for AI engineering covers packaging services in Docker, orchestrating them (Kubernetes basics or managed container platforms), provisioning GPU instances, managing secrets and IAM, building CI/CD pipelines, and gating releases on evaluations. The goal is repeatable, observable, reversible deployment of AI systems whose behaviour depends on code, prompts, model versions and data — all of which must version and roll back together.
 
-Cloud and deployment is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Deploying an AI feature is not deploying a web page: the artefact includes prompts, model identifiers, retrieval indexes and guardrail configs, any of which can change behaviour as surely as code. GPU capacity is scarce and slow to start, model loading takes minutes, and a bad prompt can degrade quality without crashing anything. Deployment discipline therefore means treating quality as a release criterion and rollback as a first-class, rehearsed operation.
 
-## Core intuition
+## How it works
+Containerise: slim images, pinned dependencies, non-root user, health checks, config via environment, secrets injected from a manager at runtime — never baked into images. Compute choices: managed container services (Cloud Run/ECS/Fargate/Azure Container Apps style) for APIs and workers; Kubernetes (EKS/GKE/AKS) when you need scheduling control, GPU node pools, or platform standardisation; VMs for specialised GPU serving. GPU instances: match memory to model plus KV cache, consider spot/preemptible for batch with checkpointing, reserve capacity for latency-critical serving, and keep warm pools because cold starts include model download and load. IAM: least-privilege roles per service, workload identity instead of static keys, separate accounts/projects/subscriptions for blast-radius control, private networking for data stores and model endpoints. CI/CD: build, unit/contract tests, eval suite against golden sets, security scans, image signing, then progressive delivery — shadow mode (mirror traffic, compare), canary (small percentage), phased rollout with automatic rollback on error, latency, cost or quality-guardrail breaches. Infrastructure as code (Terraform/Pulumi/Bicep) versions the environment; GitOps reconciles desired state. Observability: metrics, logs, traces with model/prompt versions attached, dashboards per release, alerts tied to SLOs.
 
-Cloud and deployment: Docker, Kubernetes basics, GPU instances, secrets/IAM, CI/CD, eval-gated releases
+```
+release = code + prompt_version + model_version + index_version + guardrail_config
+promote if: tests pass AND eval_score >= threshold AND canary guardrails healthy
+rollback: previous release bundle redeployed as one unit, rehearsed regularly
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Cost governance: tags per team/feature, budgets and alerts, autoscaling on queue/KV signals for GPU services, scale-to-zero only where cold-start latency is acceptable.
 
-## Deep dive
+## Diagram
 
-- **Cloud and deployment** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Docker, Kubernetes basics, GPU instances, secrets/IAM, CI/CD** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval-gated releases** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Cloud and deployment into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  cloud & deployment (verify current service names/quotas):
+  app --> [container service / serverless] --> [managed LLM API
+          or self-hosted GPU endpoints] --> [vector store, queues,
+          object storage, secret manager, observability]
+  AWS / GCP / Azure equivalents exist for each box; choose by
+  data residency, GPU availability, egress cost, team fluency
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a support assistant ships a new prompt and model version. Old process: deploy Friday, quality complaints Monday, no way to tell which change hurt. New process: CI runs 600-case eval; candidate scores 91.2% vs current 90.4% with no slice regressions; shadow mode mirrors 10% of traffic for a day comparing outputs; canary at 5% watches task success, escalation rate, p95 latency and cost per conversation; automatic rollback triggers if escalation rises 2 points. The canary catches a billing-slice regression the golden set under-weighted; rollback completes in 4 minutes because the previous bundle is one artefact. GPU serving for an internal model uses a warm pool of two replicas plus queue-based autoscaling, after cold-start measurements showed 6-minute model loads. All figures hypothetical; the pattern is standard.
 
-Suppose a team must apply Cloud and deployment under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Reliability practice completes deployment: SLOs and error budgets for AI features, game days rehearsing provider outage and rollback, and capacity planning ahead of marketing launches that spike traffic. Multi-region decisions follow data-residency and latency needs, with tested failover rather than theoretical diagrams. Keep deployment frequency high and batch size small; AI changes are behaviour changes and deserve the same incremental discipline as code.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Platform | Strength | Weakness | Wins when |
+|---|---|---|---|
+| Managed containers | Fast start, low ops, scale to zero | Less GPU/scheduling control | APIs, workers, most AI services |
+| Kubernetes | Control, GPU scheduling, portability | Operational overhead | Platform teams, complex serving |
+| VMs | Full control, GPU choice | You own patching/scaling | Specialised inference |
+| Serverless functions | Event glue, zero idle cost | Timeouts, cold starts | Webhooks, light preprocessing |
+| Managed AI platforms | Integrated models/tools | Lock-in, cost | Speed, regulated hosting needs |
 
-- How would you measure whether Cloud and deployment is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Secrets in images, env files in repos, or over-privileged service accounts. Eval gates skipped under deadline pressure, then quality regressions ship silently. Prompt/model changes deployed without versioning, making incidents undebuggable. Autoscaling GPU services on CPU while queues grow. Cold starts ignored in latency SLOs. Rollback that restores code but not prompt/index versions. Single-region deployment for a business-critical assistant with no failover plan. Untagged spend discovered at invoice time.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: What makes AI deployment different?** A: Behaviour depends on prompts, models, indexes and data as well as code; quality evals join tests as release gates, and rollback restores the whole bundle.
+**Q: Kubernetes or managed containers?** A: Managed by default for speed and ops; Kubernetes when GPU scheduling, platform standards or portability justify the overhead.
+**Q: How do you roll out a model change safely?** A: Offline eval, shadow comparison, canary with quality/latency/cost guardrails, phased rollout, automatic rollback.
+**Q: How do you handle GPU cold starts?** A: Warm pools, pre-pulled images/weights, readiness gates, queueing with deadlines, capacity reservations for critical paths.
+**Q: How do you secure cloud AI workloads?** A: Least-privilege workload identity, secrets manager, private networking, separate accounts, signed images, audit logging.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Cloud and deployment in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Release bundle: code + prompt + model + index + guardrails, versioned together.
+- CI gates: tests, evals, scans; delivery: shadow → canary → phased, auto-rollback.
+- IAM least privilege, workload identity, secrets injected at runtime.
+- GPU: warm pools, queue/KV autoscaling, cold-start-aware SLOs.
+- IaC for environments; tags, budgets and alerts for cost control.

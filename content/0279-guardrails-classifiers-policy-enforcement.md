@@ -7,61 +7,61 @@ order: 279
 
 > L7. AI security, safety & governance engineering (2026)
 
-## Why this matters
+## Definition
+Guardrails are the enforcement layer around a model: input and output classifiers, policy engines and deterministic validators that allow, block, transform or escalate requests and responses according to rules the model does not control. They cover safety categories (harm, harassment, illicit behaviour), privacy (PII, secrets), scope (off-topic, competitor mentions), format and business policy (pricing claims, regulated advice). Formal or executable policy approaches express rules as code or logic that can be tested, versioned and audited, rather than as prose in a prompt.
 
-Guardrails: classifiers & policy enforcement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A system prompt asking the model to behave is a poster on the wall. Guardrails are the locks, the bouncer and the till that will not open without a code: mechanisms that work even when someone persuasive argues otherwise. Classifiers are trained bouncers with judgement and error rates; deterministic validators are turnstiles that never negotiate. Mature systems layer both, and measure the bouncer's false positives as carefully as the incidents they prevent, because blocking legitimate customers is also a failure.
 
-## Core intuition
+## How it works
+Pipeline placement: input guardrails screen user content and retrieved/tool content (injection, PII, disallowed requests) before the model sees it; output guardrails screen responses before users or downstream systems consume them; tool-call guardrails validate arguments before execution. Classifier options: small fine-tuned models (fast, cheap, narrow), LLM-as-judge (flexible, slower, itself injectable — isolate its input), provider moderation APIs, and rule/regex systems for exact patterns. Each classifier outputs scores; thresholds are tuned on labelled data to a chosen false-positive/false-negative operating point per category and action: allow, allow-with-transform (redact), block with safe completion, or escalate to human. Streaming complicates output checks: buffer-and-check adds latency, incremental checking risks emitting a violation before detection; choose per risk. Policy as code: rules in a versioned engine (for example OPA/Rego-style or typed Python) evaluated outside the model, with unit tests and change review. Red-teaming continuously probes the whole stack — jailbreaks, encoding tricks, multilingual attacks, multi-turn escalation — and findings become regression tests. Metrics: block rate, false-positive rate on legitimate traffic, bypass rate in red-team suites, latency added, escalation outcomes.
 
-Guardrails: input/output classifiers, policy enforcement outside the model, formal/executable policy awareness, red-teaming
+```
+decision = policy(category_scores, thresholds, context)
+  max score < t_allow -> allow
+  t_allow..t_block    -> transform or escalate
+  > t_block           -> block + safe completion + log
+tune thresholds on labelled set; report FPR/FNR per category, per language
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Guardrail logs feed eval sets: sampled blocked and allowed traffic is human-reviewed to recalibrate thresholds as attack patterns and legitimate use evolve.
 
-## Deep dive
+## Diagram
 
-- **Input/output classifiers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Policy enforcement outside the model** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Formal/executable policy awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Guardrails: classifiers & policy enforcement into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  guardrails & policy enforcement:
+  input --> [classifiers: PII, injection, policy, format]
+        --> [model] --> [output classifiers + schema validation]
+        --> [action gate: deterministic policy in code]
+  classifiers are probabilistic: tune thresholds on labelled
+  data, monitor false-positive cost, never sole control for money
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a retail bank assistant. Input classifier flags injection and credential-sharing; output checks block account numbers, unapproved rate claims and personalised financial advice, routing advice-seekers to a licensed-human path. Initial thresholds block 2.8% of legitimate queries — mostly customers quoting their own statements containing numbers that resemble cards. Tuning with context features (numbers the user provided about themselves vs model-generated) and a redact-instead-of-block action cuts false positives to 0.4% while red-team bypass stays under 1% on a 500-case suite. Latency added is 60 ms median using small classifiers in parallel with retrieval. Policy rules for rate claims live in code referencing the approved-rates service, so marketing updates propagate without prompt edits. Quarterly red-team exercises add new attack families to the regression suite.
 
-Suppose a team must apply Guardrails: classifiers & policy enforcement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Mechanism | Strength | Weakness | Use |
+|---|---|---|---|
+| Rules/regex/validators | Deterministic, auditable | Brittle to paraphrase | Formats, secrets, exact policy |
+| Small classifiers | Fast, cheap, calibrated scores | Narrow, need labelled data | Safety/PII/scope screening |
+| LLM judge | Nuanced, quick to adapt | Latency, cost, injectable | Complex policy, offline eval |
+| Provider moderation API | Managed, broad categories | Generic policy, data sharing | Baseline safety layer |
+| Policy-as-code engine | Testable, versioned, exact | Engineering effort | Business/regulatory rules |
 
-## Follow-up questions to expect
+## Failure modes & traps
+Guardrails only on user input while injection arrives via documents and tool outputs. Judge models reading untrusted content without isolation, so the payload instructs the judge to approve. Thresholds copied from a vendor default, never tuned to your false-positive cost. Blocking with a generic refusal that leaks which rule fired, teaching attackers to probe. No multilingual evaluation while users attack in other languages. Streaming output that emits the violation before the checker runs. Treating guardrail pass as proof of correctness — factuality needs grounding checks, not safety classifiers.
 
-- How would you measure whether Guardrails: classifiers & policy enforcement is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why not rely on the system prompt for policy?** A: Prompts are advisory and extractable; enforcement must live outside the model in classifiers, validators and policy code with tests.
+**Q: How do you tune classifier thresholds?** A: Labelled validation set per category/language, choose operating point by relative cost of false positives vs misses, monitor drift and recalibrate.
+**Q: How do you guard streaming output?** A: Incremental checks with small buffer for high-risk categories, or full buffering where harm cost outweighs latency; state the trade-off explicitly.
+**Q: How do you stop the judge being injected?** A: Isolate untrusted content as data with delimiters, restrict judge tools to none, use structured verdict schemas, and combine with deterministic checks.
+**Q: What does red-teaming add beyond classifiers?** A: It finds bypass families before attackers do and converts them into regression tests; guardrails without adversarial testing decay silently.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Guardrails: classifiers & policy enforcement in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Enforce outside the model: input, output and tool-call checkpoints.
+- Layer deterministic validators, small classifiers, judges, policy-as-code.
+- Tune thresholds per category/language; report FPR and bypass rate together.
+- Actions: allow, redact/transform, block with safe completion, escalate.
+- Red-team findings become CI regression tests; log and review sampled decisions.

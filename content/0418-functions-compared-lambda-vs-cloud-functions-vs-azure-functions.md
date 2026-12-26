@@ -7,61 +7,113 @@ order: 418
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Functions compared: Lambda vs Cloud Functions vs Azure Functions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Function platforms — AWS Lambda, Google Cloud Functions (2nd gen, on Cloud Run infrastructure), Azure Functions — run event-driven code snippets triggered by HTTP, queues, storage events, schedules and streams, billed per invocation and duration. In AI systems they implement tools, glue between services, document-processing steps and event reactions around the model, rather than hosting the model itself.
 
-## Core intuition
+## Intuition
 
-[P1] Event-driven glue, tool implementations as functions, timeouts/payload limits for LLM calls, durable orchestration. Exercise: MCP tool backed by a function with idempotency and DLQ.
+Agents need many small, bursty capabilities: fetch a record, convert a file, write a ticket, react to an upload. Functions give each capability an isolated, auto-scaling, pay-per-use home with its own IAM identity. The constraints — timeout, payload, cold start, statelessness — shape which tool designs fit.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Trigger → function instance (microVM/container) → handler with event payload → downstream calls. Scaling is per-invocation concurrency with account/region limits; provisioned concurrency/reserved capacity mitigates cold starts on Lambda, min instances on Google/Azure equivalents. Limits to design around (verify current values): max duration (Lambda 15 min; Google/Azure configurable tiers), payload sizes (synchronous HTTP limits in MB range), memory/CPU coupling (Lambda CPU scales with memory), ephemeral storage, VPC networking cold-start/ENI behaviour (largely improved), and package/image size.
 
-- **[P1] Event-driven glue** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool implementations as functions, timeouts/payload limits for LLM calls, durable orchestration. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP tool backed by a function with idempotency and DLQ** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+cost = invocations x request_fee + GB_seconds x duration_rate
+tool_latency = cold_start? + handler_time + downstream_time  (must fit agent tool timeout)
+idempotency: key = hash(business_operation_id); store result, return on duplicate delivery
+```
 
-## How to reason about it in an interview
+Event delivery is at-least-once for queues/streams: idempotency keys, deduplication stores and DLQs (dead-letter queues) with alarms are mandatory design elements. Durable orchestration (Step Functions, Workflows, Durable Functions) coordinates multi-step/long-running flows beyond single-function timeouts, with state, retries and human-approval waits.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Functions compared: Lambda vs Cloud Functions vs Azure Functions into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Functions compared: Lambda vs Cloud Functions vs Azure Functions   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Functions = event glue and agent tools, not model hosting       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. At-least-once delivery: idempotency + DLQ always                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Timeout/payload/cold-start limits shape tool design             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. One function, one least-privilege identity per tool             |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Functions compared: Lambda vs Cloud Functions vs Azure Functions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Functions compared: Lambda vs Cloud Functions vs Azure Functions is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical MCP tool backed by Lambda: `create_ticket` tool invoked by agent. API gateway/tool gateway authenticates agent token, function validates arguments against schema, checks idempotency table for operation ID (duplicate agent retry returns original ticket instead of creating second), calls ITSM API with vaulted credential via IAM-scoped secret access, writes audit record, returns ticket ID. Async failures go to DLQ with alarm; p95 latency 600 ms warm, cold start adds ~400 ms on idle — provisioned concurrency for business-hours profile. Payloads are small JSON; document conversion tool instead receives S3 event, processes file in function with ephemeral storage, writes result to bucket, emits completion event. Each tool gets its own function and least-privilege role.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | AWS Lambda | Google Cloud Functions | Azure Functions |
+|---|---|---|---|
+| Runtime base | Firecracker microVMs | Cloud Run (2nd gen) | App Service / container plans |
+| Triggers | API GW, SQS, S3, EventBridge, streams | HTTP, Pub/Sub, storage, Eventarc | HTTP, Service Bus, Blob, Event Grid, timers |
+| Max duration | 15 min | Tier-dependent (up to 60 min HTTP class) | Plan-dependent |
+| Cold-start control | Provisioned concurrency, SnapStart (Java) | Min instances | Premium plan / always-ready |
+| Orchestration | Step Functions | Workflows | Durable Functions |
+| Identity | IAM execution role | Service account | Managed identity |
+| AI fit | Tool functions, event glue, Bedrock integration | Vertex AI adjacent glue | Azure OpenAI adjacent glue |
+
+Verify current limits/pricing per platform before committing designs.
+
+## Failure modes & traps
+
+- Non-idempotent tools under at-least-once delivery creating duplicate tickets/orders/charges.
+- Function timeout shorter than downstream LLM/tool call; retries multiply cost and side effects.
+- Payload limits exceeded by base64 documents/images passed inline instead of object-storage references.
+- Cold starts in agent tool path breaching interaction latency; provisioned concurrency/min instances unbudgeted.
+- Over-privileged execution role shared across tools; one function compromise reaches everything.
+- No DLQ/alarm: poison events retry silently or vanish.
+- Synchronous chains of functions (function calling function calling function) accumulating latency and failure modes; use queues/orchestration.
+
+## Interview follow-ups
+
+**Q1. Design an MCP tool as a function.** Model answer: authenticated gateway, schema validation, idempotency store, least-privilege role, vaulted downstream credential, audit log, DLQ, latency budget including cold start.
+
+**Q2. Functions vs containers for tools?** Model answer: functions for bursty event glue and small tools; containers for sustained load, long duration, custom runtime/GPU, streaming.
+
+**Q3. Handle at-least-once delivery?** Model answer: idempotency keys on business operation, deduplication store, DLQ with alarms, safe retry semantics.
+
+**Q4. Long-running workflow?** Model answer: durable orchestration (Step Functions/Workflows/Durable Functions) with state, retries, human approval; functions as steps.
+
+**Q5. Cold-start strategy?** Model answer: provisioned concurrency/min instances on SLO paths, slim packages, runtime choice, measure cold p95 contribution.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Functions = event glue and agent tools, not model hosting.
+- At-least-once delivery: idempotency + DLQ always.
+- Timeout/payload/cold-start limits shape tool design; verify current values.
+- One function, one least-privilege identity per tool.
+- Pass object references, not inline documents.
+- Durable orchestration for multi-step/long-running flows.
 
-## Mastery check
+Observability per function closes the loop: structured logs with correlation IDs from agent trace to function invocation to downstream call, duration/cold-start metrics, error and DLQ alarms, and cost attribution per tool. When an agent action fails, the trace should show whether the model chose badly, the tool failed, or the downstream system rejected — three different fixes that look identical without instrumentation.
 
-- Explain Functions compared: Lambda vs Cloud Functions vs Azure Functions in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Security review for function-based tools includes dependency scanning of deployment packages, runtime version lifecycle (deprecated runtimes lose patching), and environment-variable hygiene. Small functions accumulate into a large attack surface precisely because each looks trivial; inventory, ownership and patching cadence must scale with count, not with individual function size.
+
+## Primary sources & fact-check
+
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -7,62 +7,109 @@ order: 426
 
 > L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps & vLLM on cloud (2026)
 
-## Why this matters
+## Definition
 
-Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Google Gemini Enterprise Agent Platform is Google Cloud's agent-building and agent-running platform, the evolution of Vertex AI: it unifies model access (Gemini models and Model Garden third-party/open models), agent development (Agent Studio low-code and the Agent Development Kit, ADK, code-first), Agent Runtime for deploying long-running stateful agents, Memory Bank for persistent agent memory, an agent/MCP registry for discovering tools and agents, and governance/observability (tracing, evaluation, policy). Where Vertex AI was framed around ML models and endpoints, the renamed platform is framed around agents as the deployable unit.
 
-## Core intuition
+## Intuition
 
-[P0] Agent Studio (low-code) + ADK (code-first), Agent Runtime (long-running stateful agents), Memory Bank, agent/MCP registry, Model Garden, governance/observability. Exercise: ADK agent deployed to Agent Runtime with Memory Bank and tracing. Source: Gemini Enterprise Agent Platform agents overview, Google Cloud docs (accessed Dec 2026; platform is the evolution of Vertex AI) https://cloud.google.com/gemini-enterprise-agent-platform/agents
+Google's bet is that the agent — not the model endpoint — is what enterprises deploy, govern, and pay for. So the platform packages the full loop: build an agent visually or in code, deploy it to a runtime that keeps sessions alive through long tool chains, give it memory across conversations, register its tools so other agents can find them, and watch its traces and eval scores centrally. If your estate is Google Cloud and your data already sits in BigQuery/GCS, the shortest path from prototype to governed production agent runs through this platform.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+ADK is the code-first framework: define agents, tools (Python functions, OpenAPI, MCP servers), sub-agent delegation, callbacks, and session/state handling, then deploy the same code locally or to Agent Runtime. Agent Studio offers the low-code counterpart for business builders, generating agents that still land on the same runtime and governance. Agent Runtime hosts agents with session persistence, scaling, and long-running execution; Memory Bank extracts and stores long-term memories (facts, preferences) scoped per user, retrieved into context at conversation start. The registry catalogues agents and MCP servers with metadata for discovery and access control. Model Garden provides the model catalogue — Gemini family plus partner and open models — with deployment options from serverless endpoints to dedicated instances. Grounding connects agents to enterprise data via Vertex AI Search and Google data sources with ACL-aware retrieval. Observability integrates tracing (OpenTelemetry-compatible), logging, and evaluation services that score responses and trajectories.
 
-- **[P0] Agent Studio (low-code) + ADK (code-first), Agent Runtime (long-running stateful agents), Memory Bank, agent/MCP registry, Model Garden, governance/observability. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **ADK agent deployed to Agent Runtime with Memory Bank and tracing. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Gemini Enterprise Agent Platform agents overview, Google Cloud docs (accessed Dec 2026** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Platform is the evolution of Vertex AI) https://cloud.google.com/gemini-enterprise-agent-platform/agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+build:   ADK code  OR  Agent Studio (low-code)  -> same agent definition
+deploy:  Agent Runtime (sessions, scaling, long-running state)
+memory:  Memory Bank (long-term facts per user) + session state (short-term)
+tools:   MCP servers / functions, discovered via registry, ACL'd per agent
+models:  Gemini + Model Garden; grounding via enterprise search
+govern:  traces, evals, policy, IAM (service account per agent)
+cost  =  model tokens + runtime consumption + memory/search operations
+```
 
-## How to reason about it in an interview
+Key design choices: ADK versus Studio (code review and CI favour ADK for production), memory scope and consent, tool registry governance (who may publish an MCP server other agents can call), and evaluation design — trajectory-level scoring, not just final-answer checks.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Google Gemini Enterprise Agent Platform deep-dive (evolution of    |
+| Vertex AI)                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Evolution of Vertex AI; agent is the deployable unit            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Build: ADK (code-first) or Agent Studio (low-code)              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Memory Bank = long-term per-user facts                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Registry catalogues agents and MCP servers                      |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a bank builds a relationship-manager copilot with ADK. The root agent delegates to sub-agents for portfolio lookup (BigQuery-backed tool), document Q&A (grounded search over product PDFs with ACLs), and meeting-note drafting. Deployed to Agent Runtime, sessions persist across a manager's day; Memory Bank retains client preferences ("prefers Hindi summaries", "quarterly review in March") with explicit consent and a deletion path. Tools are registered in the MCP registry with owners and scopes; the portfolio tool requires the manager's delegated identity so row-level security in BigQuery still applies. Evaluation: a 250-case golden set runs in CI on every ADK change; online evaluation samples 10% of sessions for groundedness. In this hypothetical, prep time per client meeting drops from 45 to 15 minutes, and the two production incidents in the first quarter are both tool-permission misconfigurations caught by trace review — illustrating that governance, not model quality, was the binding constraint.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Gemini Enterprise Agent Platform | AWS Bedrock + AgentCore | Microsoft Foundry Agent Service |
+|---|---|---|---|
+| Build | ADK (code) + Agent Studio (low-code) | Framework-agnostic on Runtime | Prompt agents + hosted agents, Copilot Studio |
+| Runtime | Agent Runtime, stateful sessions | Runtime microVM sessions | Hosted agent runtime |
+| Memory | Memory Bank | AgentCore Memory | Platform memory/threads |
+| Tools | MCP registry, function/OpenAPI tools | Gateway to MCP | MCP/A2A tools, connectors |
+| Data gravity | BigQuery, GCS, Google Workspace | S3, AWS data services | Microsoft 365, Azure data |
+| Best when | Google Cloud estate, Gemini models | AWS estate | Microsoft estate, Entra identity |
+
+## Failure modes & traps
+
+- **Studio-to-production gap**: a low-code agent with no version control, evals, or code review promoted straight to customers.
+- **Memory Bank over-retention**: storing sensitive client facts without consent, retention limits, or deletion tooling.
+- **Registry without governance**: any team publishing MCP tools that other agents call with broad service-account rights.
+- **Identity shortcut**: agent service account with project-wide data access instead of delegated user identity plus row-level security.
+- **Grounding assumed**: search connected but ACLs not synced, so answers cite documents the user cannot open.
+- **Rename confusion**: Vertex AI APIs, quotas, and docs migrating under new names; pin SDK versions and read migration notes.
+
+## Interview follow-ups
+
+**Q1. What changed from Vertex AI to Gemini Enterprise Agent Platform?** The deployable unit shifted from model endpoints to agents: ADK/Studio for building, Agent Runtime for stateful execution, Memory Bank, MCP/agent registry, and agent-level governance and evaluation.
+
+**Q2. ADK or Agent Studio for a production agent?** ADK when you need code review, CI eval gates, and complex delegation; Studio for rapid business-built agents under central governance. Both deploy to the same runtime.
+
+**Q3. How does Memory Bank differ from session state?** Session state is short-term conversation context; Memory Bank persists extracted long-term facts per user across sessions, with consent and deletion controls.
+
+**Q4. How do you secure tool access?** Per-agent service accounts, delegated user identity where data ACLs matter, registry approval for published MCP servers, and trace-level audit of every tool call.
+
+**Q5. How do you evaluate agents on this platform?** Golden datasets in CI, trajectory and groundedness scoring, online sampled evaluation, and promotion thresholds — measured per agent version.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Evolution of Vertex AI; agent is the deployable unit.
+- Build: ADK (code-first) or Agent Studio (low-code). Run: Agent Runtime, stateful and long-running.
+- Memory Bank = long-term per-user facts; session state = short-term context.
+- Registry catalogues agents and MCP servers; govern who publishes and who calls.
+- Models via Gemini + Model Garden; grounding via enterprise search with ACLs.
+- Per-agent identity, delegated user rights for data, traces + evals as launch gates.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Fact-check (2026-12-26): Gemini Enterprise Agent Platform is the evolution/rename of Vertex AI; current component names include Agent Runtime, Sessions and Agent Platform Memory Bank. Older Vertex AI / Agent Engine names in existing code and docs map onto these.
+
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -7,62 +7,108 @@ order: 386
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-Chunked prefill and TTFT/ITL control is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Chunked prefill splits a long prompt's prefill computation into bounded chunks scheduled across multiple engine steps, interleaved with decode steps for running sequences. It controls the interference between compute-heavy prefill and latency-sensitive decode, trading some time-to-first-token (TTFT) for protected inter-token latency (ITL).
 
-## Core intuition
+## Intuition
 
-[P0] Split long prefills across steps to protect decode latency; chunk-size tuning. Exercise: sweep chunk sizes and plot TTFT vs inter-token latency. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/
+Prefill of a 32k-token document is one huge matrix computation; decode is many small steps each expecting a token every few tens of milliseconds. Running the whole prefill at once is a truck blocking a junction: total traffic throughput is fine, but every waiting car misses its deadline. Chunking meters the truck through in slices so decode traffic keeps moving.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+In vLLM-style token-budget scheduling, each step has `max_num_batched_tokens`. Decode sequences consume one token each; remaining budget is filled with prefill chunks from waiting requests, possibly a partial chunk of one long prompt. The chunk size is effectively the budget left after decodes, often configured via the same knob.
 
-- **[P0] Split long prefills across steps to protect decode latency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Chunk-size tuning. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sweep chunk sizes and plot TTFT vs inter-token latency. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+prefill_steps   = ceil(prompt_tokens / chunk_tokens)
+TTFT_added      ~= prefill_steps x step_time(chunk + decodes) - single_prefill_time
+ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size
+```
 
-## How to reason about it in an interview
+Attention cost in prefill grows quadratically with prompt length in FLOPs, though FlashAttention-class kernels keep memory linear. Chunking does not reduce total prefill FLOPs; it redistributes them, and can slightly increase overhead because each chunk re-reads weights and attends over growing KV. Smaller chunks smooth ITL but delay TTFT and reduce prefill efficiency; larger chunks do the reverse. Prefix-cache hits shrink the tokens needing compute, reducing both TTFT and interference before chunking even applies.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Chunked prefill and TTFT/ITL control into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Disaggregated prefill/decode is the architectural alternative: separate pools so interference vanishes, at the cost of KV transfer and fleet complexity. Chunked prefill is the single-pool compromise most deployments should tune first.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Chunked prefill and TTFT/ITL control under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| Chunked prefill and TTFT/ITL control                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Prefill = compute-bound burst                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Chunk budget bounds worst-case ITL                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Sweep chunk size; optimise TTFT p95 + ITL p99 jointly under     |
+| realistic mix                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Limit concurrent long prefills                                  |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether Chunked prefill and TTFT/ITL control is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: 100 sequences decoding at 20 ms/step, a 16,000-token prompt arrives, prefill throughput 40k tokens/s on the GPU. Unchunked prefill takes ~400 ms, so every decoding user sees a ~400 ms token gap — an ITL p99 breach if the SLO is 100 ms. With a 2,048-token chunk budget, each mixed step takes roughly `2048/40000 = 51 ms` plus decode time, the prompt needs 8 steps, TTFT becomes ~450–500 ms including queueing, and worst ITL is ~70 ms. The prompt's owner pays ~100 ms extra TTFT so 100 other users keep their latency SLO. Sweeping chunk sizes 512/1k/2k/4k/8k and plotting TTFT p95 against ITL p99 finds the knee for your mix.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Setting | TTFT (long prompts) | ITL tail | Throughput | Risk |
+|---|---|---|---|---|
+| No chunking | Best | Worst spikes | Highest prefill efficiency | Decode SLO breaches |
+| Large chunks (8k+) | Good | Moderate spikes | High | Spikes under many long prompts |
+| Small chunks (512–1k) | Delayed | Smoothest | Lower, more overhead | Prefill queue grows, TTFT SLO breach |
+| Disaggregated pools | Good, isolated | Best isolation | Fleet-dependent | KV transfer, complexity, idle capacity |
+
+## Failure modes & traps
+
+- Tuning chunk size on short-prompt benchmarks where prefill never interferes; the problem only appears with long documents/RAG contexts.
+- Many simultaneous long prefills: even chunked, aggregate prefill demand starves decode budget; need admission limits on concurrent prefills.
+- Forgetting that TTFT includes queue wait: tiny chunks can push p95 TTFT past SLO while ITL looks beautiful.
+- Multimodal encoder work (vision/audio) bypassing the token budget and stalling steps unexpectedly.
+- Measuring mean ITL; chunking exists to fix p95/p99 spikes, so evaluate percentiles under load.
+- Chunking without prefix caching: repeatedly pre-filling shared system prompts wastes the budget chunking is trying to protect.
+
+## Interview follow-ups
+
+**Q1. What exactly does chunked prefill trade?** Model answer: a bounded increase in long-prompt TTFT and slight prefill efficiency loss, in exchange for bounded ITL spikes for decoding users.
+
+**Q2. How do you pick chunk size?** Model answer: sweep under production-like length mix and concurrency; plot TTFT p95 vs ITL p99; choose smallest chunk meeting TTFT SLO with margin, recheck after model/hardware changes.
+
+**Q3. Chunked prefill or disaggregation?** Model answer: chunking first — one pool, no KV transfer. Disaggregate when SLOs still conflict at scale and you can operate separate pools with fast interconnect.
+
+**Q4. Why not prioritise decode absolutely?** Model answer: prefills would starve, TTFT and queue time explode, and new requests never start; token budgets guarantee both classes progress.
+
+**Q5. How does prefix caching change tuning?** Model answer: cached prefix tokens skip compute, so effective prefill length shrinks; high hit rates allow larger chunks or smaller budgets at equal ITL.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Prefill = compute-bound burst; decode = latency-sensitive trickle. Chunking meters the burst.
+- Chunk budget bounds worst-case ITL; total prefill FLOPs unchanged.
+- Sweep chunk size; optimise TTFT p95 + ITL p99 jointly under realistic mix.
+- Limit concurrent long prefills; aggregate demand still starves decode.
+- Prefix caching first, chunking second, disaggregation when SLOs demand it.
+- Percentiles under load, never means on idle benchmarks.
 
-## Mastery check
+Also separate the two SLO owners when reporting: the long-prompt user experiences TTFT, while everyone already streaming experiences ITL. A single blended latency average hides the transfer of delay from one group to the other, which is precisely the policy decision chunking makes. Dashboards should show both percentiles side by side, split by prompt-length band.
 
-- Explain Chunked prefill and TTFT/ITL control in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+Fact-check (2026-12-26): in vLLM V1 chunked prefill is on by default whenever possible; the control knob is the per-step token budget (`max_num_batched_tokens`), with running decodes scheduled before waiting prefills fill the remainder.
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

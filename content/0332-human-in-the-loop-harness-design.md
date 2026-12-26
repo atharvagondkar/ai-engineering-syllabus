@@ -5,65 +5,108 @@ order: 332
 ---
 # Human-in-the-loop harness design
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Human-in-the-loop (HITL) harness design defines where a running agent pauses for human judgement — approval gates, clarification, steering, escalation — and how those interactions work operationally: queues, timeouts, safe defaults, audit and feedback into improvement. It is a harness feature, not a chat feature: the agent run parks durably, a human decides with full context, and execution resumes, redirects or stops based on that decision.
 
-Human-in-the-loop harness design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Autopilot with a pilot: the system flies the routine stretches and hands over for turbulence, ambiguous instructions or landing in bad weather. The design questions are aviation's questions — when does it hand over, how clearly does it present the situation, what happens if the pilot does not respond, and is every handover logged? An agent that asks about everything is a trainee who never soloes; one that never asks is a liability.
 
-[P1] Interrupt points, approval queues, steering mid-run, escalation thresholds, audit of human decisions. Exercise: approval queue with timeout-to-safe-default behaviour.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Interrupt points are designed, not improvised: before irreversible actions, when confidence is low, when policy requires approval, when the agent is stuck (no-progress), or on user request to steer mid-run. Each interrupt packages context for a fast human decision: proposed action, parameters, rationale, evidence, cost, reversibility and alternatives. Decisions — approve, edit, reject, redirect — resume the run from its checkpoint with the decision recorded.
 
-## Deep dive
+Operational design: approval queues with priority and SLA, routing by expertise/authority (amount thresholds map to approver seniority), timeout-to-safe-default (park or reject, never proceed), and escalation when queues age. Audit captures who decided what, when, with what context shown — essential in regulated settings and for learning: human edits and rejections are labelled data for evals and policy tuning.
 
-- **[P1] Interrupt points** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval queues** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Steering mid-run** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Escalation thresholds, audit of human decisions. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval queue with timeout-to-safe-default behaviour** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+interrupt(run, reason, proposal, evidence, risk):
+  park run durably; enqueue for approver(role by risk/amount)
+  decision in {approve, edit, reject, redirect} -> resume from checkpoint
+  timeout T -> safe default (park/reject) + escalate; never auto-proceed
+  log: proposal shown, decider, decision, latency — immutable
+metrics: approval rate, edit rate, time-to-decide, overturn rate by class
+```
 
-## How to reason about it in an interview
+Steering mid-run — a human injecting guidance without a full stop — suits long research or drafting tasks; implement as queued messages the loop checks between steps.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Human-in-the-loop harness design into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Human-in-the-loop harness design                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Designed interrupt points: irreversible, low-confidence, stuck, |
+| regulated                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Park durably; package proposal + evidence + cost for fast       |
+| decisions                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Queues with routing, SLA, escalation                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Log every decision immutably                                    |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-Suppose a team must apply Human-in-the-loop harness design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Human-in-the-loop harness design is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a claims-processing agent auto-approves claims under ₹10,000 with complete documents, queues ₹10,000–₹1,00,000 for adjuster approval with extracted evidence and fraud-score summary, and escalates above ₹1,00,000 or any fraud flag to senior adjusters. Approval queue SLA 4 business hours; timeout parks the claim and notifies the customer of delay rather than auto-paying. Hypothetical first month: 78% auto-processed, median approval time 22 minutes, edit rate 9% (mostly amount corrections) — edits clustered on one document type, prompting an extraction fix that cut edits to 4%. The audit log answers a regulator's question about a specific claim in minutes.
 
-## Common traps
+Accessibility of the approval interface matters under time pressure: mobile-friendly decisions, clear risk highlighting and one-tap approve/edit/reject keep median decision time low without sacrificing scrutiny. Approvers working from phones between meetings are the norm in operations teams, not an edge case.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| HITL mode | Human role | Latency added | Best for |
+| --- | --- | --- | --- |
+| Approval gate | Authorise proposed action | Minutes–hours | Irreversible/high-value actions |
+| Clarification | Supply missing information | User-paced | Ambiguous requests |
+| Steering | Redirect mid-run | Low | Long research/drafting |
+| Escalation | Take over entirely | Handoff time | Stuck, low-confidence, sensitive |
+| Post-hoc review | Audit samples after action | None upfront | Low-risk, high-volume quality control |
+| Co-pilot drafting | Edit agent output | Interactive | Writing, coding, analysis |
+
+## Failure modes & traps
+
+- **Approval fatigue:** gating so much that humans rubber-stamp; gate by risk and monitor edit rates.
+- **Context-free requests:** "Approve?" without proposal, evidence or cost; decisions become coin flips.
+- **Timeout-to-proceed:** silence treated as consent on irreversible actions.
+- **No queue ownership:** interrupts waiting on nobody in particular, SLA-free.
+- **Decisions not logged:** no audit, no learning signal, disputes unresolvable.
+- **Blocking workers:** threads held open awaiting humans instead of durable parking.
+
+## Interview follow-ups
+
+**Q1. Where do you place interrupt points?** Before irreversible/high-impact actions, on low confidence, on no-progress, and where regulation requires human authorisation — designed per action class, not ad hoc.
+
+**Q2. What does the approver see?** Exact proposal and parameters, rationale, evidence, cost, reversibility and alternatives — enough to decide in under a minute for routine cases.
+
+**Q3. What happens on timeout?** Safe default: park or reject with escalation. Silence is never consent for irreversible actions.
+
+**Q4. How do you avoid rubber-stamping?** Gate sparingly by risk, show evidence, track edit/overturn rates, and sample-audit approvals. A 100% approval rate is a warning sign.
+
+**Q5. How do human decisions improve the system?** Edits/rejections become eval cases and policy-tuning data; clusters of edits point at extraction or prompt fixes.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Designed interrupt points: irreversible, low-confidence, stuck, regulated.
+- Park durably; package proposal + evidence + cost for fast decisions.
+- Queues with routing, SLA, escalation; timeout parks, never proceeds.
+- Log every decision immutably; mine edits for improvements.
+- Monitor approval/edit rates — rubber-stamping is a failure mode.
 
-## Mastery check
-
-- Explain Human-in-the-loop harness design in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+HITL capacity planning is part of the design: forecast interrupt volume per thousand runs, staff queues to the SLA at peak rather than average, and degrade gracefully — narrowing auto-approval scope — when queues saturate, instead of letting waits silently stretch until users abandon the process.

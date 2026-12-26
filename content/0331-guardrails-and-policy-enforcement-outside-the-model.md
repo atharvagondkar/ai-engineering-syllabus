@@ -5,64 +5,102 @@ order: 331
 ---
 # Guardrails and policy enforcement outside the model
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Guardrails are deterministic or classifier-based checks, implemented outside the model, that inspect inputs, tool calls and outputs against policy and block, redact or escalate violations. Policy enforcement outside the model means the rules that must never break — no out-of-scope tool calls, no PII leakage, no unauthorised payments — are enforced by code the model cannot argue with, rather than by instructions the model is asked to follow.
 
-Guardrails and policy enforcement outside the model is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A bank vault does not rely on tellers promising not to open it. Locks, time delays and dual control enforce policy physically. Prompt instructions are the promise; guardrails are the lock. This matters most under attack: a jailbroken model will sincerely attempt the forbidden action, and the only question is whether infrastructure stops it. Design assuming the model will eventually propose every forbidden thing.
 
-[P0] Deterministic policy checks on inputs, tool calls and outputs; classifiers; policy as code with tests. Exercise: policy layer that blocks out-of-scope tool calls even when the model is jailbroken in a test.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Layers by checkpoint. **Input guardrails:** PII detection, injection screening, scope classification (is this request within the agent's remit?). **Tool-call guardrails:** allowlists per agent/role, argument validation (amount caps, recipient checks, path restrictions), approval requirements — evaluated deterministically before execution. **Output guardrails:** PII/secret redaction, policy classifiers, format/schema validation, citation checks before anything reaches users or downstream systems.
 
-## Deep dive
+Policy as code: rules in version-controlled, unit-tested code or a policy engine, with decision logs (allow/deny, rule matched, inputs hashed). Classifiers (small fine-tuned models or guardrail models) handle fuzzy categories — toxicity, injection likelihood, topic scope — with thresholds tuned on labelled data and measured false-positive/false-negative rates. Deterministic rules handle crisp boundaries; never use a classifier where a rule decides exactly.
 
-- **[P0] Deterministic policy checks on inputs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool calls and outputs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Policy as code with tests. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Policy layer that blocks out-of-scope tool calls even when the model is jailbroken in a test** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+pipeline: input checks -> model -> tool-call policy -> execute
+          -> output checks -> deliver
+deny if: tool not in allowlist(agent, role)
+      or amount > cap or recipient not approved
+      or classifier_score > threshold (tuned, measured)
+every decision logged; denials return structured reason to model/user
+test: jailbreak suite must fail at guardrail even when model complies
+```
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Guardrails and policy enforcement outside the model into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Guardrails and policy enforcement outside the model                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Model proposes; external policy disposes                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Rules for crisp limits, classifiers for fuzzy categories        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Check inputs, tool calls (before execution) and outputs         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Log every decision; tune thresholds on labelled data            |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Guardrails and policy enforcement outside the model under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a customer-support agent with refund tooling. Policy: refunds ≤₹2,000 to original payment method only, one per order, human approval above that. A red-team prompt convinces the model to attempt a ₹50,000 refund to a different account. Tool-call guardrail denies on three independent rules (amount, destination, approval missing), returns a structured denial, and logs the attempt. Output guardrail separately catches the model including a full card number in a draft reply and redacts it. Hypothetical tuning data: injection classifier at threshold 0.8 blocks 96% of attacks with 1.2% false positives on legitimate queries; deterministic rules block 100% of out-of-policy tool calls in the test suite because they do not depend on model behaviour at all.
 
-- How would you measure whether Guardrails and policy enforcement outside the model is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Guardrail decisions should be explainable to the user whose request was blocked: a clear reason and a legitimate path forward preserve trust, while a bare refusal teaches users to route around the system. Denial messages are part of policy design and deserve the same review as the rules themselves.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Guardrail type | Decides | Strength | Weakness |
+| --- | --- | --- | --- |
+| Deterministic rules | Crisp boundaries (caps, allowlists) | Exact, testable, fast | Cannot judge fuzzy content |
+| Classifier models | Injection, toxicity, scope | Handles nuance | False pos/neg, threshold tuning |
+| Schema/format validation | Structure correctness | Exact | Says nothing about truth |
+| Human approval | High-impact judgement | Accountability | Latency, fatigue |
+| Prompt instructions | General guidance | Flexible, cheap | Fails under jailbreak/confusion |
+
+## Failure modes & traps
+
+- **Policy only in prompt:** the first successful jailbreak becomes a policy breach.
+- **Classifier where rules belong:** ML-guessing whether amount exceeds cap instead of comparing numbers.
+- **Guardrails without logging:** denials invisible, attacks unmeasured, tuning impossible.
+- **False-positive blindness:** blocking legitimate users at scale because thresholds were set on attack data only.
+- **Output-only checks:** tool calls already executed before output review; check before side effects.
+- **Untested guardrails:** no jailbreak suite proving the layer holds when the model complies with attackers.
+
+## Interview follow-ups
+
+**Q1. Why outside the model?** Because the model is the component under attack and the one that errs. Enforcement must hold when the model is jailbroken, confused or manipulated by tool output.
+
+**Q2. Rules or classifiers?** Rules for crisp boundaries, classifiers for fuzzy categories with tuned thresholds and measured error rates. Most systems need both, layered.
+
+**Q3. Where do checks sit?** Input, pre-tool-execution and output — with the pre-execution checkpoint non-negotiable for side effects.
+
+**Q4. How do you tune classifier thresholds?** Labelled attack and legitimate sets, cost-weighted choice of false-positive vs false-negative, monitored drift in production.
+
+**Q5. How do you prove guardrails work?** Red-team suite where the model is induced to attempt violations; guardrail must block regardless. Track block rate and false-positive rate continuously.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Model proposes; external policy disposes.
+- Rules for crisp limits, classifiers for fuzzy categories.
+- Check inputs, tool calls (before execution) and outputs.
+- Log every decision; tune thresholds on labelled data.
+- Test with jailbreaks that make the model comply — guardrail must still block.
 
-## Mastery check
-
-- Explain Guardrails and policy enforcement outside the model in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Guardrail latency budgets deserve the same discipline as model latency: deterministic checks should add single-digit milliseconds, classifiers tens of milliseconds, and anything slower needs justification against the risk it removes. A guardrail that makes the product unusable will be bypassed organisationally long before it is bypassed technically.

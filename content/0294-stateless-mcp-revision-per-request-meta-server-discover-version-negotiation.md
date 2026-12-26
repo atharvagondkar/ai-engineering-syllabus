@@ -7,62 +7,67 @@ order: 294
 
 > L9. MCP deep-dive: protocol, transports, auth & security (2026)
 
-## Why this matters
+## Definition
+Newer MCP revisions move from session-based initialisation toward stateless requests: each request carries protocol version and client capabilities in its `_meta` field, servers advertise supported versions and capabilities via `server/discover`, and version mismatches surface as explicit errors such as UnsupportedProtocolVersionError that clients handle by retrying with a supported version. The goal is servers that scale behind load balancers without session affinity, and negotiation that is inspectable per request.
 
-Stateless MCP revision: per-request _meta, server/discover, version negotiation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Session-based protocols assume the same server remembers you between calls — fine for a subprocess, painful for a fleet of replicas where the next request lands elsewhere. Stateless design puts the relevant context in every envelope, like a well-addressed letter instead of a phone call that must not drop. Discovery becomes asking "what do you speak?" before or alongside the first request, and version negotiation becomes a clear, retryable error instead of a mysterious failure.
 
-## Core intuition
+## How it works
+Per-request `_meta` carries fields such as protocol version, client identity/capabilities and progress tokens, so any replica can process any request without stored session state. `server/discover` returns supported protocol versions, capabilities, server identity and instructions, letting hosts configure UI and policy before invoking tools. Negotiation flow: client sends request with its preferred version; server either processes it, or rejects with UnsupportedProtocolVersionError listing supported versions; client retries with a mutually supported version or reports incompatibility clearly. Capability handling is similarly per-request: if a tool needs elicitation and the client's declared capabilities omit it, the server must degrade or error explicitly rather than hang. Server implementers must treat `_meta` as untrusted input — validate versions and capabilities, never infer authorisation from client claims. Caching discovery results is fine with TTLs and invalidation on errors. Mixed fleets during upgrades need every replica to support overlapping version ranges, with metrics on version distribution before dropping old versions. Long-running work fits via task handles rather than held connections, keeping requests short and stateless.
 
-[P0] Newer revisions carry protocol version + client capabilities in every request's _meta and advertise support via server/discover; handle UnsupportedProtocolVersionError retries. Exercise: implement discovery + version fallback against two server versions. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture
+```
+request: { method: "tools/call", params: {...},
+           _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities": {...} } }
+server/discover -> { supportedVersions: [...], capabilities: {...}, serverInfo }
+mismatch -> UnsupportedProtocolVersionError { supported: [...] } -> client retries
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Exercise: implement discovery plus version fallback against two server versions and verify behaviour when capabilities are absent.
 
-## Deep dive
+## Diagram
 
-- **[P0] Newer revisions carry protocol version + client capabilities in every request's _meta and advertise support via server/discover** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Handle UnsupportedProtocolVersionError retries. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Implement discovery + version fallback against two server versions. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+  stateless MCP (2026-07-28):
+  every request carries _meta {io.modelcontextprotocol/
+    protocolVersion, .../clientCapabilities, clientInfo}
+  server/discover --> supported versions, capabilities, identity
+  mismatch --> UnsupportedProtocolVersionError --> client retries
+  no initialize handshake, no Mcp-Session-Id: any replica serves
+  any request behind a plain load balancer
+```
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Stateless MCP revision: per-request _meta, server/discover, version negotiation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
 ## Worked example (hypothetical)
+Hypothetical: a remote MCP gateway fronts twelve servers, each scaled to multiple replicas. Session-based clients pinned to replicas cause uneven load and failures during deploys when sessions die. Migrating to stateless requests: clients attach version/capabilities in `_meta`, replicas process any request, deploys drain without breaking in-flight work, and load balancing evens out. During rollout, older clients speaking the previous version receive UnsupportedProtocolVersionError from upgraded servers; the gateway translates the error into a clear upgrade prompt instead of a generic failure, and version metrics show when legacy traffic reaches zero so support can be dropped. A bug where a client declared elicitation support it had not implemented is caught because servers validate capability claims against actual behaviour and degrade to error messages users can act on.
 
-Suppose a team must apply Stateless MCP revision: per-request _meta, server/discover, version negotiation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Migration planning deserves care: publish supported version ranges, instrument clients to report their versions, and run compatibility tests against the oldest supported revision in CI. Documentation should state deprecation timelines plainly, with example error payloads clients can implement against. The stateless direction also simplifies testing — requests can be replayed against any replica, making load tests and incident reproduction far more faithful.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Aspect | Session initialisation | Stateless per-request |
+|---|---|---|
+| Server state | Per-client session stored | None required; context in `_meta` |
+| Load balancing | Affinity or shared store | Any replica serves any request |
+| Negotiation | Once at initialize | Discovery + per-request version, explicit errors |
+| Deploys | Sessions break or drain slowly | Rolling deploys are routine |
+| Overhead | Low after setup | Slightly larger requests, validation per call |
+| Debugging | Session history matters | Each request self-describing in logs |
 
-- How would you measure whether Stateless MCP revision: per-request _meta, server/discover, version negotiation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Trusting client-declared capabilities or identity in `_meta` for authorisation. Caching discovery forever, missing server upgrades or capability changes. Version fallback loops retrying without changing version. Mixed replica versions with non-overlapping support during deploys. Hiding state in server memory while claiming statelessness, breaking under load balancing. Error messages that do not list supported versions, leaving clients unable to recover.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why go stateless?** A: Horizontal scaling, load balancing, painless deploys and failure recovery without session affinity or shared stores.
+**Q: What belongs in `_meta`?** A: Protocol version, client capabilities/identity, progress tokens — validated as untrusted input, never as authorisation.
+**Q: How does version negotiation recover?** A: Server rejects with UnsupportedProtocolVersionError listing supported versions; client retries with a mutual version or surfaces incompatibility.
+**Q: What is server/discover for?** A: Advertising versions, capabilities and identity so hosts configure policy/UI before invoking tools.
+**Q: How do long-running tasks fit statelessness?** A: Durable task handles polled or notified separately, keeping individual requests short.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Stateless MCP revision: per-request _meta, server/discover, version negotiation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Per-request `_meta`: version + capabilities on every call; validate, never trust.
+- `server/discover` advertises versions/capabilities; cache with TTL.
+- UnsupportedProtocolVersionError lists supported versions; client retries once changed.
+- Stateless = any replica, rolling deploys, no affinity; hunt hidden server state.
+- Track client version distribution before dropping old protocol support.

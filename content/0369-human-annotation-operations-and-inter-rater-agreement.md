@@ -5,63 +5,95 @@ order: 369
 ---
 # Human annotation operations and inter-rater agreement
 
-> L14. Evals deep-dive: design, judges, agents, statistics (2026)
+## Definition
 
-## Why this matters
+Human annotation operations is the production system for trustworthy labels: task design, annotator recruitment and training, written guidelines with examples, quality control via gold-seed cases and dual labelling, adjudication of disagreements, agreement measurement, and cost/throughput management. Inter-rater agreement quantifies label consistency beyond chance — Cohen's kappa for two raters, Fleiss' kappa for many, Krippendorff's alpha for varied data types and missing labels, weighted kappa/ICC for ordinal scales. Agreement statistics diagnose whether the task definition itself is clear enough to label, before any model is judged against the labels.
 
-Human annotation operations and inter-rater agreement is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Labels feel like ground truth until two careful humans disagree on 25% of cases — then you learn the task was underspecified, not that one rater is careless. Annotation quality caps every downstream number: evals, judge calibration, fine-tuning data. Operations discipline — guidelines evolved from real disagreements, training with feedback, seeded gold cases, adjudication by experts — is what turns opinions into measurements. The agreement coefficient is the headline diagnostic: low kappa usually means fix the rubric/guidelines, not hire more raters.
 
-[P1] Annotator training, Cohen's/Fleiss' kappa, adjudication, gold-seed quality control, cost per label. Exercise: two-rater labelling round with kappa and guideline revision.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```
+Cohen's kappa:  k = (p_o - p_e) / (1 - p_e)
+  p_o = observed agreement, p_e = agreement expected by chance
+  Rough reading: <0.2 slight, 0.2-0.4 fair, 0.4-0.6 moderate,
+                 0.6-0.8 substantial, >0.8 almost perfect (context-dependent)
+Prevalence paradox: with rare positive class, high raw agreement can yield
+  low kappa; report raw agreement + per-class agreement alongside.
+```
 
-## Deep dive
+Operations pipeline: (1) pilot round on 50–100 cases, dual-labelled; (2) disagreement review → guideline revision with decision rules and examples for every recurring ambiguity; (3) annotator training + qualification set with known answers; (4) production labelling with gold seeds inserted blindly (5–10%) to monitor per-annotator accuracy and drift; (5) dual labelling on a sample (or full dual for high-stakes) with expert adjudication; (6) agreement and throughput/cost reporting per batch; guideline version stamped on every label. Cost model: cost per label = annotator time × rate + adjudication + management overhead; budget dual labelling where label error is expensive (golden sets, safety), single labelling with seed QC for bulk training data.
 
-- **[P1] Annotator training, Cohen's/Fleiss' kappa** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Gold-seed quality control, cost per label. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Two-rater labelling round with kappa and guideline revision** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Diagram
 
-## How to reason about it in an interview
+```text
++--------------------------------------------------------------------+
+| Human annotation operations and inter-rater agreement              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Kappa = (observed chance)/(1 chance)                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Pilot -> disagreement review -> guideline revision ->           |
+| train/qualify -> seeds + dual sample -> adjudicate                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Gold seeds 5-10% blind, per-annotator accuracy tracked over     |
+| time                                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Low agreement = fix definitions first, not more raters          |
++--------------------------------------------------------------------+
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Human annotation operations and inter-rater agreement into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Human annotation operations and inter-rater agreement under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: labelling 1,000 support answers as correct/incorrect. Pilot: two raters agree 78%, kappa 0.52. Disagreement review shows most conflicts are "correct but incomplete" — guidelines never defined completeness. Revised rubric splits into Correctness and Completeness dimensions with anchored examples. Re-pilot: agreement 89%, kappa 0.76. Production with 8% gold seeds: one annotator's seed accuracy drops to 71% mid-batch (fatigue/rushing); their labels since last good checkpoint are re-labelled, workload rebalanced. Final dataset ships with kappa 0.74, per-class agreement, guideline version 3, and adjudicated labels for all dual-labelled disagreements. Cost per final label, fully loaded, is roughly 2.3× the naive single-rater price — and the eval built on it can actually detect 3-point changes, which the pilot-quality labels could not.
 
-## Follow-up questions to expect
+Annotator sourcing is a strategic choice with quality consequences. Domain experts label slower and cost more but catch subtle errors general annotators miss; trained generalists with excellent guidelines often match experts on well-defined tasks at a fraction of the cost; internal staff bring product context but also product blind spots and opportunity cost. Many programmes layer them: generalists for volume, experts for adjudication, rubric design and audit samples. Language and cultural coverage must match the user base, because labelling quality collapses when annotators judge outputs in a language or dialect they do not natively command, and agreement statistics will show it if sliced by language. Scheduling matters too: annotation quality degrades with marathon sessions and rushed deadlines, so throughput targets should be set from pilot data at sustainable pace, with quality gates that pause intake when seed accuracy drops rather than pushing volume through a degraded pipeline.
 
-- How would you measure whether Human annotation operations and inter-rater agreement is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Setup | Label quality | Cost | Best for |
+|---|---|---|---|
+| Single rater, no QC | Unknown | Lowest | Bulk training data, low stakes |
+| Single + gold seeds | Monitored | Low–moderate | Large eval sets |
+| Dual + adjudication | High | ~2–3× | Golden sets, safety, judge calibration |
+| Expert-only labelling | Highest on hard cases | Highest, slow | Rubric design, adjudication, audits |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Guideline-free labelling:** raters invent private definitions; agreement collapses and labels encode rater identity. Pilot, revise, exemplify.
+- **Kappa without context:** prevalence paradox and ordinal scales need raw/per-class agreement and weighted statistics, not one number.
+- **Annotator drift and fatigue:** quality decays within long batches; seeds, breaks, batch size limits and feedback loops counter it.
+- **Adjudication by averaging:** for categorical labels, expert decision with reasoning beats majority vote among confused raters; record rationale into guidelines.
+- **Privacy and welfare:** production data in labelling queues needs access control and sanitisation; disturbing content (safety labelling) needs rotation, support and opt-outs.
+
+## Interview follow-ups
+
+**Q: Kappa is 0.45 — what do you do?** A: Inspect disagreements before anything else: usually rubric ambiguity or a missing dimension. Revise guidelines with examples, retrain, re-pilot. More raters on a broken definition only averages confusion.
+
+**Q: When is dual labelling worth 2–3× cost?** A: Golden sets gating releases, safety labels, judge calibration — anywhere label error directly causes wrong decisions. Bulk training data can rely on seeds and sampling.
+
+**Q: How do you price annotation?** A: Time-per-case from pilot × loaded rate, plus adjudication rate, QC overhead and rework. Quote cost per accepted label, not per attempted label.
+
+**Q: LLM pre-labelling with human correction?** A: Efficient for bulk work if humans genuinely review; risk is anchoring on model labels. Measure correction rates and agreement versus human-only samples.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Human annotation operations and inter-rater agreement in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Kappa = (observed − chance)/(1 − chance); report raw + per-class agreement too.
+- Pilot → disagreement review → guideline revision → train/qualify → seeds + dual sample → adjudicate.
+- Gold seeds 5–10% blind, per-annotator accuracy tracked over time.
+- Low agreement = fix definitions first, not more raters.
+- Version guidelines; stamp version on every label.

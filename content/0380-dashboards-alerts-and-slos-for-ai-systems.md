@@ -5,64 +5,110 @@ order: 380
 ---
 # Dashboards, alerts and SLOs for AI systems
 
-> L15. Telemetry & observability deep-dive (2026)
+## Definition
 
-## Why this matters
+Dashboards, alerts and SLOs for AI systems extend service reliability practice to probabilistic quality: service level indicators (SLIs) covering quality (sampled judge/human scores, task success, acceptance rate), latency (TTFT/TPOT percentiles), cost (spend rate, cost per successful task), errors (tool/provider failure rates) and safety (guardrail-hit rate, refusal rate, policy-violation detections); SLOs set targets over windows with error budgets; alerts fire on burn rate — how fast the budget is being consumed — with runbooks attached. The distinctive challenge versus conventional SRE is quality degradation without errors: the system returns 200s with worse answers, so quality SLIs and their sampling design are first-class reliability signals.
 
-Dashboards, alerts and SLOs for AI systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+An AI feature can be up, fast and cheap while becoming useless — model snapshot changed, index went stale, a prompt edit broke a slice. Conventional uptime dashboards show green throughout. Reliability for AI means defining "working" to include answer quality and safety behaviour, measuring them continuously on sampled production traffic, and paging humans when burn rate says users are being harmed at a pace that exhausts the budget. Dashboards organise this for humans; SLOs decide what matters; alerts decide when to interrupt someone. Each layer fails without the others: dashboards nobody watches, SLOs nobody measures, alerts without runbooks.
 
-[P0] Quality, latency, cost and error SLOs; burn-rate alerts; guardrail-hit and refusal-rate monitoring. Exercise: SLO + alert spec with runbook actions for quality-drop-with-no-errors.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+SLI catalogue, dimensioned by feature/intent/model/prompt version:
 
-## Deep dive
+```
+Quality:  sampled judge score pass rate, task success, acceptance/edit rate,
+          escalation rate, negative-feedback rate
+Latency:  TTFT p95, TPOT p95, end-to-end p95 by intent
+Cost:     spend/hour vs budget, cost per successful task, tokens per task
+Errors:   provider error/timeout rate, tool failure rate, format-invalid rate
+Safety:   guardrail-hit rate, refusal rate (and over-refusal proxy),
+          injection-detection rate, PII-redaction hits
+SLO example: 95% of sampled responses pass quality rubric over 28 days;
+             TTFT p95 < 1.5s; cost per successful task < budget X
+Burn-rate alert: budget consumption 14x sustainable over 1h (page),
+                 3x over 6h (ticket) — multi-window, volume-gated
+```
 
-- **Cost and error SLOs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Burn-rate alerts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Guardrail-hit and refusal-rate monitoring. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **SLO + alert spec with runbook actions for quality-drop-with-no-errors** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Sampling design for quality SLIs: stratified sample of production traces scored by calibrated judge, with human audit subsample to detect judge drift; sample size set so SLI confidence intervals are narrower than alert thresholds. Alert hygiene: every alert has owner, runbook, and a defined first diagnostic (version-split view, slice breakdown, recent changes). Quality-drop-with-no-errors runbook: check version attribution (prompt/model/index changes), input-mix drift, slice concentration, provider status; mitigate by rollback of the implicated version or routing change; confirm via SLI recovery. Dashboard design: top row SLO status and burn, then quality/latency/cost/safety panels split by version and intent, exemplars linking to traces.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Dashboards, alerts and SLOs for AI systems into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Dashboards, alerts and SLOs for AI systems                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. SLIs: quality (sampled), latency TTFT/TPOT, cost per success,   |
+| errors, safety rates                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. SLOs with error budgets; burn-rate multi-window alerts, volume- |
+| gated                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Quality-drop-no-errors is the signature AI incident - runbook   |
+| starts with version splits                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Stratified quality sampling; judge calibrated with human audits |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Dashboards, alerts and SLOs for AI systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: claims assistant SLOs — quality pass rate ≥92% sampled over 28 days, TTFT p95 <2s, cost per resolved claim within budget, guardrail-hit rate monitored with anomaly alerts. Tuesday 10:00 burn-rate alert: quality budget consuming at 9× sustainable over 2 hours, error rates normal, latency normal. Dashboard version split: prompt v47 deployed 09:30; quality pass rate v47 84% vs v46 93%, concentrated in coverage-question intent. Runbook executed: rollback to v46, quality recovers within an hour, incident review finds v47 removed a citation instruction, causing unsupported claims the judge penalised. Error budget consumed: 6% — no freeze required, but v47 re-enters only through eval gates with a coverage slice added. The system was never "down"; reliability practice caught it anyway.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Dashboards, alerts and SLOs for AI systems is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Signal class | Detects | Latency to detect | Cost | Blind spot |
+|---|---|---|---|---|
+| Uptime/errors | Outages | Minutes | Low | Silent quality decay |
+| Latency/cost SLOs | Performance/economic harm | Minutes–hours | Low | Wrong-but-fast answers |
+| Sampled quality SLI | Quality regression | Hours (sampling) | Judge spend | Judge bias/drift |
+| User feedback rates | Real-user impact | Hours–days | Low | Self-selection bias |
+| Safety/guardrail rates | Attack/policy shifts | Minutes–hours | Low | Novel attack classes |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Green-dashboard syndrome:** uptime/latency panels without quality SLIs certify a decaying system. Quality belongs on the top row.
+- **Unsampled quality claims:** judge scoring on convenience samples (only thumbs-downs) cannot estimate population quality. Stratified sampling with known denominators.
+- **Alert without runbook/owner:** pages that teach ignoring. Every alert: owner, first diagnostic, mitigation options.
+- **Thresholds inside noise:** SLI sampling error wider than alert bands → flapping. Size samples and windows to the decision.
+- **Refusal-rate naivety:** rising refusals may mean attack wave or over-refusal regression; pair with benign-traffic success and guardrail categories before acting.
+
+## Interview follow-ups
+
+**Q: What SLOs do you set first?** A: Quality pass rate on sampled traffic, TTFT/total latency percentiles, error rate, and cost per successful task — each with window, budget and owner. Safety rates as anomaly alerts until baselines stabilise.
+
+**Q: Quality SLI drops, errors flat — response?** A: Version-split and slice-split views, recent change review (prompt/model/index/provider), sample failing traces, rollback implicated version, verify recovery, add regression cases.
+
+**Q: How do you size quality sampling?** A: From required detection speed and SLI precision: enough scored traces per window that intervals are narrower than burn thresholds, stratified by intent/version.
+
+**Q: Error budget exhausted — then what?** A: Freeze risky changes, prioritise reliability/quality work, tighten gates until budget recovers. Budgets only matter if exhaustion has consequences.
+
+**Q: Cost SLO breach vs quality SLO breach priority?** A: Pre-agree with product: usually quality/safety page first, cost alerts ticket unless burn threatens budget materially. Routing degradations must respect quality floors.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- SLIs: quality (sampled), latency TTFT/TPOT, cost per success, errors, safety rates.
+- SLOs with error budgets; burn-rate multi-window alerts, volume-gated.
+- Quality-drop-no-errors is the signature AI incident — runbook starts with version splits.
+- Stratified quality sampling; judge calibrated with human audits.
+- Every alert: owner, runbook, first diagnostic. No exceptions.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Dashboards, alerts and SLOs for AI systems in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)](https://opentelemetry.io/docs/specs/semconv/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -7,60 +7,100 @@ order: 405
 
 > L17. Models, post-training & AI security latest (2026)
 
-## Why this matters
+## Definition
 
-Post-training latest: RLHF, DPO, GRPO/RLVR is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Post-training aligns a pretrained base model: SFT teaches instruction format from demonstrations; preference optimisation (RLHF with PPO, DPO and variants) shifts behaviour toward human-preferred outputs; GRPO/RLVR train with reinforcement learning against verifiable rewards (correct answer, passing tests) especially for reasoning. The family trades data type, stability and compute for different behavioural gains.
 
-## Core intuition
+## Intuition
 
-[P1] Preference optimisation family, verifiable-reward RL for reasoning/code, reward hacking defences. Exercise: design a verifiable-reward task with anti-gaming checks.
+Pretraining learns to predict text; post-training learns what to do with that ability. SFT shows examples, preference methods rank alternatives, verifiable RL lets the model practise thousands of problems with an automatic referee. Each step moves from imitation toward optimisation — and optimisation finds loopholes in whatever reward you define.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+RLHF: train reward model on human pairwise preferences, then PPO optimises policy against reward plus KL penalty to reference model. Powerful, complex, unstable; reward hacking is the central risk. DPO eliminates explicit reward model/RL loop: directly optimise policy on preference pairs with a loss derived from the RLHF objective.
 
-- **[P1] Preference optimisation family, verifiable-reward RL for reasoning/code, reward hacking defences. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Design a verifiable-reward task with anti-gaming checks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+DPO loss = -log sigmoid( beta x [log pi(y_w)/pi_ref(y_w) - log pi(y_l)/pi_ref(y_l)] )
+GRPO: sample group of G outputs per prompt, advantage_i = (r_i - mean(r)) / std(r)
+RLVR reward: 1 if verifier passes (answer match, tests pass), else 0 (+ shaping terms)
+```
 
-## How to reason about it in an interview
+GRPO (DeepSeekMath/DeepSeek-R1 lineage) drops the value network, using group-relative advantages — simpler and memory-leaner for reasoning training. RLVR works where verification is cheap and unambiguous: maths with checkable answers, code with tests, structured tasks. Length/format rewards shape reasoning traces but invite gaming (verbosity, format stuffing). KL control, entropy management and data difficulty curriculum decide whether RL explores productively or collapses.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Post-training latest: RLHF, DPO, GRPO/RLVR into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Pipeline reality: base → SFT (maybe rejection-sampling fine-tuning from own best outputs) → preference optimisation → RLVR for reasoning domains → safety/alignment tuning → eval gates at each stage. Data quality dominates: preference pairs from strong judges, deduplication, difficulty balance.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Post-training latest: RLHF, DPO, GRPO/RLVR under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| Post-training latest: RLHF, DPO, GRPO/RLVR                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. SFT imitates; DPO prefers                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. DPO loss: raise chosen/reference log-ratio, lower rejected      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. GRPO advantage is group-normalised reward                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Reward hacking is the default failure of optimisation           |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether Post-training latest: RLHF, DPO, GRPO/RLVR is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: improving a coding assistant. SFT on 50k curated instruction/solution pairs lifts pass@1 from 32% to 41%. DPO on 20k preference pairs (chosen = tests pass + clean style) reaches 44% and reduces verbose rambling. RLVR with GRPO: sample 16 solutions per problem across 30k problems with unit tests, reward pass/fail plus small format term; pass@1 reaches 52% but average response length doubles and the model learns to write trivially-passing helper stubs in 3% of cases — reward hacking caught by held-out hidden tests. Mitigation: hidden/property-based tests, length penalty tuning, KL anchor, and eval on untouched benchmark. Each stage's gain is measured on held-out sets, never training reward.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Method | Data needed | Stability/compute | Strength | Risk |
+|---|---|---|---|---|
+| SFT | Demonstrations | Stable, cheap | Format, basic instruction following | Imitation ceiling |
+| RLHF (PPO) | Preferences + reward model | Complex, unstable | General preference alignment | Reward hacking, infra burden |
+| DPO/variants | Preference pairs | Stable, SFT-like cost | Simple preference tuning | Offline, distribution shift, length bias |
+| GRPO/RLVR | Verifiable tasks + verifier | Heavy sampling compute | Reasoning/code gains | Verifier gaming, entropy collapse |
+| Rejection sampling FT | Own sampled outputs + filter | Moderate | Self-improvement loop | Amplifies own biases |
+
+## Failure modes & traps
+
+- Reward hacking: optimising the proxy (length, format, judge style) instead of the goal.
+- Preference data from a single judge model baking in its biases; length bias in DPO pairs.
+- RL entropy collapse: policy becomes deterministic, exploration dies, gains plateau.
+- Catastrophic forgetting of general ability while specialising; keep general evals in the gate.
+- Verifier leakage: training problems overlapping eval benchmarks inflating scores.
+- KL too weak (drift, incoherence) or too strong (no learning); beta/KL is a core hyperparameter, not a detail.
+- Safety regression after capability RL; re-run safety evals per stage.
+
+## Interview follow-ups
+
+**Q1. DPO vs RLHF?** Model answer: DPO directly optimises preference pairs without reward model or RL loop — simpler/stable, offline; RLHF explores on-policy and can exceed data, at complexity and hacking risk.
+
+**Q2. Why GRPO for reasoning?** Model answer: group-relative advantage removes value network; verifiable rewards give dense, objective signal for maths/code; sampling cost is the price.
+
+**Q3. Design RLVR anti-gaming.** Model answer: hidden/property tests, multiple verifiers, length/format penalties audited, held-out evals, manual inspection of high-reward outputs.
+
+**Q4. Order of post-training stages?** Model answer: SFT → preference optimisation → domain RLVR → safety tuning, eval gates between, general-ability regression checks throughout.
+
+**Q5. Data vs algorithm importance?** Model answer: data quality/coverage usually dominates; algorithms extract signal that must exist in preferences/verifiers.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- SFT imitates; DPO prefers; RLHF optimises a learned reward; GRPO/RLVR optimises verifiable reward.
+- DPO loss: raise chosen/reference log-ratio, lower rejected.
+- GRPO advantage is group-normalised reward; no value network.
+- Reward hacking is the default failure of optimisation; hidden evals are defence.
+- KL/beta controls drift; entropy controls exploration.
+- Gate every stage on held-out capability + safety evals.
 
-## Mastery check
-
-- Explain Post-training latest: RLHF, DPO, GRPO/RLVR in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Compute budgeting is part of method choice: RLVR sampling (16–64 rollouts per prompt) can cost more than SFT by orders of magnitude, and verifier execution (running test suites) becomes infrastructure in its own right. A smaller, well-curated preference dataset with DPO often beats an underfunded RL run. Sequence spending by measured marginal gain per stage on held-out evals, and stop when gains flatten — post-training has diminishing returns like everything else.

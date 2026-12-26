@@ -7,61 +7,109 @@ order: 388
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-KV-cache tiering, offloading and connectors is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+KV-cache tiering stores cached key/value blocks beyond GPU HBM — in CPU RAM, local NVMe, or a shared distributed store — and moves them back when a matching prefix or resumed session needs them. Connectors (vLLM's KV connector abstraction, LMCache-style systems, NIXL/Mooncake-class transfer layers) define how blocks are saved, looked up, transferred and evicted across tiers and instances.
 
-## Core intuition
+## Intuition
 
-[P1] CPU/filesystem KV offload, LMCache-style shared KV stores, connector abstractions (NIXL/Mooncake-class). Exercise: offload config + hit-rate/latency measurement on long-context workload. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/
+GPU memory is the fastest and scarcest tier; a long document's KV might be reused in five minutes by the next question, but holding it in HBM blocks active requests. Tiering is the same bargain as CPU cache hierarchies and OS swap: accept slower retrieval for a much larger effective cache, provided reuse probability justifies transfer cost.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+On block eviction or completion, blocks are written to the next tier keyed by their prefix hash. On a new request, lookup checks GPU, then CPU, then remote store; hits are transferred back (PCIe, NVLink, RDMA/TCP depending on tier) while suffix prefill proceeds or waits. Shared stores let one replica's prefill serve another's request, turning prefix caching into a fleet-wide asset — valuable when routing cannot guarantee session affinity.
 
-- **[P1] CPU/filesystem KV offload, LMCache-style shared KV stores, connector abstractions (NIXL/Mooncake-class). Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Offload config + hit-rate/latency measurement on long-context workload. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The decision is arithmetic:
 
-## How to reason about it in an interview
+```text
+KV_bytes        = tokens x 2 x layers x kv_heads x head_dim x dtype_bytes
+transfer_time   = KV_bytes / effective_bandwidth + lookup/queue latency
+recompute_time  = tokens / prefill_tokens_per_second
+tier_hit_wins   = transfer_time + overhead < recompute_time
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break KV-cache tiering, offloading and connectors into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+For a GQA model at 128 KB/token, 10k tokens is 1.28 GB. Over PCIe at an effective 25 GB/s that is ~51 ms; recomputing 10k tokens at 30k tokens/s is ~333 ms, so CPU offload wins clearly. Over a congested 5 GB/s network path it is ~256 ms plus queueing — marginal. MLA/compressed KV and FP8 cache shrink bytes and tilt the balance toward transfer.
 
-## Worked example (hypothetical)
+Policies matter: what to admit to each tier (long, likely-reused prefixes), eviction (LRU/LFU with size awareness), write behaviour (synchronous stalls decode; asynchronous risks losing blocks), and consistency when blocks are shared or mutated via copy-on-write.
 
-Suppose a team must apply KV-cache tiering, offloading and connectors under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++--------------------------------------------------------------------+
+| KV-cache tiering, offloading and connectors                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Tiering trades transfer latency for effective cache capacity    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Win condition: KV_bytes/bandwidth + lookup <                    |
+| tokens/prefill_rate                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Long prefixes + compressed KV + fast interconnect favour        |
+| offload                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Admit on reuse evidence; async, droppable writes                |
++--------------------------------------------------------------------+
+```
 
-- How would you measure whether KV-cache tiering, offloading and connectors is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a document-QA service, 8k-token documents, follow-up questions minutes apart, 200 active documents. GPU KV holds 40 documents' prefixes; CPU RAM (512 GB) can hold all 200 at ~1 GB each with room to spare. Without tiering, follow-ups on evicted documents repay ~270 ms prefill (8k at 30k tokens/s) and consume prefill capacity. With CPU offload, a hit costs ~40 ms transfer and frees GPU blocks for active decoding. If instead questions never repeat documents, offload writes waste PCIe bandwidth and CPU memory for zero hits — admission should require evidence of reuse, such as second access or session continuation.
+
+## Comparisons & trade-offs
+
+| Tier | Capacity | Hit latency | Shared across replicas | Best for |
+|---|---|---|---|---|
+| GPU HBM | GBs–tens of GB | Zero (already resident) | No | Active sequences, hot prefixes |
+| CPU RAM | Hundreds of GB | Tens of ms for GB-scale KV | Per node | Session resume, document follow-ups |
+| Local NVMe | TBs | Higher, wear/queueing | Per node | Very long contexts, cold prefixes |
+| Distributed store (LMCache/Mooncake-class) | Fleet-scale | Network-dependent | Yes | No session affinity, shared corpora |
+| Recompute | Unlimited | Full prefill cost | n/a | Unique prompts, fast prefill, slow network |
+
+## Failure modes & traps
+
+- Offloading everything: write traffic saturates PCIe/NIC and slows the decode it was meant to help.
+- Counting nominal bandwidth; effective transfer under load, with small blocks and lookup overhead, is far lower.
+- Stale or mismatched blocks after model/adapter/template change: keys must include model, LoRA, dtype and tokenizer/template version.
+- Cross-tenant blocks in a shared store without salted keys and access control — tiering widens the leakage surface.
+- Synchronous save on the critical path adding ITL spikes; saves should be async and droppable under pressure.
+- Eviction thrash: working set slightly larger than tier capacity causes constant transfer with few hits; measure hit rate per tier.
+
+## Interview follow-ups
+
+**Q1. When does offloading beat recompute?** Model answer: when transfer time at effective bandwidth plus lookup is below prefill recompute time, which favours long prefixes, compressed KV, fast interconnect and high reuse.
+
+**Q2. What belongs in CPU tier vs GPU?** Model answer: GPU for active and hot shared prefixes; CPU for session/document prefixes likely reused within minutes; admit on evidence, evict LRU with size awareness.
+
+**Q3. Why a shared KV store?** Model answer: removes session-affinity requirement, lets any replica reuse fleet prefills, and survives replica restarts — at network cost and isolation complexity.
+
+**Q4. How do connectors help?** Model answer: standard save/load/lookup interface decouples engine scheduler from storage/transfer implementation (CPU, disk, RDMA store), so tiers can evolve without engine forks.
+
+**Q5. What metrics decide success?** Model answer: per-tier hit rate (token-weighted), transfer latency p95, prefill tokens avoided, ITL impact during saves/loads, and cost per avoided prefill token.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Tiering trades transfer latency for effective cache capacity.
+- Win condition: `KV_bytes/bandwidth + lookup < tokens/prefill_rate`.
+- Long prefixes + compressed KV + fast interconnect favour offload.
+- Admit on reuse evidence; async, droppable writes; LRU/size-aware eviction.
+- Key blocks by model, adapter, dtype, template and tenant salt.
+- Measure token-weighted hit rate and ITL impact per tier.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain KV-cache tiering, offloading and connectors in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

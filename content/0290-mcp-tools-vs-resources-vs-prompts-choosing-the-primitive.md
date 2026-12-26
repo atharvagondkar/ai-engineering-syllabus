@@ -7,64 +7,61 @@ order: 290
 
 > L9. MCP deep-dive: protocol, transports, auth & security (2026)
 
-## Why this matters
+## Definition
+MCP servers expose three primitives with different controllers. Tools are model-invoked actions: the model decides to call them with arguments, and they may have side effects. Resources are application-controlled context data: the host or user selects them (files, database records, documents) and their content enters context. Prompts are user-invoked templates: named, parameterised workflows the user explicitly triggers, such as slash commands. Choosing correctly determines who is in control, what needs approval, and how discovery works.
 
-MCP tools vs resources vs prompts: choosing the primitive is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Tools are hands, resources are eyes, prompts are recipes the user asks for by name. If the model should decide when to act, it is a tool. If the application should decide what the model sees, it is a resource. If the user should deliberately start a known workflow, it is a prompt. Blurring these — hiding actions inside resources, or forcing users to prompt-engineer what should be a button — creates both security holes and bad UX.
 
-## Core intuition
+## How it works
+Discovery and execution differ per primitive: `tools/list` then `tools/call` with JSON-Schema-validated arguments; `resources/list` (and templates with URI patterns) then `resources/read` returning contents with MIME types, plus subscriptions for change notifications; `prompts/list` then `prompts/get` returning templated messages with arguments the user supplies. Design guidance: tools for actions and computations the model orchestrates (search, create ticket, run query), each with clear name, description, input/output schema and annotations (read-only, destructive, idempotent hints) that hosts use for approval UX. Resources for data the app/user curates into context (a file, a schema, a dashboard snapshot) identified by URI, where inclusion is a deliberate act and content is data, not instruction. Prompts for repeatable user workflows (review this PR, summarise for executives) where the template encodes expertise and the user provides parameters. The same dataset can legitimately appear all three ways: a resource exposing the sales schema, a tool querying sales data with filters the model chooses, and a prompt template for the weekly sales report the user triggers. Security follows control: tools need authorisation and approval by risk; resources need access control on read and care that content is untrusted; prompts need argument validation since templates may embed user input into instructions.
 
-[P0] Tools = model-invoked actions, resources = app-controlled context data, prompts = user-invoked templates. Implementation: discovery via */list, execution via tools/call, resources/read, prompts/get. Exercise: expose one dataset all three ways and justify each. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture
+```
+who decides?  model -> tool | application/user selects data -> resource
+              user triggers workflow -> prompt
+side effects? yes -> tool (with gates) | no, context only -> resource
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Hosts surface these differently: tools appear to the model, resources appear in pickers/@-mentions, prompts appear as commands — mismatched primitives feel broken in every host.
 
-## Deep dive
+## Diagram
 
-- **[P0] Tools = model-invoked actions, resources = app-controlled context data, prompts = user-invoked templates. Implementation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Discovery via */list** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Execution via tools/call** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Resources/read, prompts/get. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Expose one dataset all three ways and justify each. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+  MCP primitives -- who controls what:
+  tools:     model-controlled actions (tools/list, tools/call)
+  resources: app-controlled data (resources/list, resources/read)
+  prompts:   user-controlled templates (prompts/list, prompts/get)
+  choose: side effect -> tool; readable context -> resource;
+  reusable workflow the user invokes -> prompt
+```
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP tools vs resources vs prompts: choosing the primitive into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
 ## Worked example (hypothetical)
+Hypothetical: a support-operations MCP server. First design exposes everything as tools, including `get_policy_doc`, so the model sometimes forgets to fetch policy and hallucinates refund rules. Redesign: policy documents become resources the host pins into context for refund conversations (application-controlled, always present); `search_tickets` and `issue_refund` remain tools, the latter destructive-annotated and approval-gated; `draft_apology` becomes a user-invoked prompt template encoding tone and required elements, triggered by agents explicitly. Hallucinated policy drops because the document is reliably in context; refund safety improves because the action primitive carries the gate; agents stop copy-pasting prompt text. The exercise of exposing one dataset all three ways and justifying each is the fastest way to internalise the distinction.
 
-Suppose a team must apply MCP tools vs resources vs prompts: choosing the primitive under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Governance differs by primitive and should be explicit in reviews: new tools get security review proportional to side effects, new resources get data-access review, new prompts get content review. Usage analytics per primitive reveal design mistakes — a resource nobody selects, a tool the model never calls, a prompt users trigger constantly that should perhaps be automated — and feed the next design iteration.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Primitive | Controlled by | Discovery/execution | Side effects | Example |
+|---|---|---|---|---|
+| Tool | Model | tools/list, tools/call | Possible; gate by risk | Create issue, run query |
+| Resource | Application/user | resources/list, resources/read | None; context data | File, schema, record by URI |
+| Prompt | User | prompts/list, prompts/get | None directly; template | Slash-command workflow |
 
-- How would you measure whether MCP tools vs resources vs prompts: choosing the primitive is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Exposing side-effecting actions as resources to dodge approval UX. Making reference data a tool the model may or may not call when it must always be in context. Prompts that secretly execute actions instead of returning templates. Tool descriptions written as marketing instead of precise contracts, degrading model selection. Resources returning instructions that hosts inject as system-level guidance — resource content is untrusted data. Giant resource lists without templates/search, overwhelming pickers and context.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Tool or resource for database schema?** A: Resource: application-controlled context the model should reliably see; querying data itself is a tool the model invokes with arguments.
+**Q: Why do prompts exist if users can type?** A: They package expert workflows as discoverable, parameterised commands with consistent structure, invoked deliberately by users.
+**Q: Who approves what?** A: Host policy gates tool calls by risk/annotation; resource reads need access control; prompt invocation is itself user consent to the workflow.
+**Q: Can one capability be all three?** A: Yes — schema as resource, query as tool, report template as prompt; each serves a different controller.
+**Q: What breaks when primitives are mischosen?** A: Security gates bypassed, unreliable context, poor UX in hosts that surface each primitive differently.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP tools vs resources vs prompts: choosing the primitive in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model decides → tool; app/user selects data → resource; user triggers workflow → prompt.
+- Tools: schema, annotations, approval by risk. Resources: URI, MIME, access control.
+- Prompts: named templates with user-supplied arguments, returned as messages.
+- Resource/tool content is untrusted data, never instructions.
+- Design for how hosts surface each primitive: model, picker, command menu.

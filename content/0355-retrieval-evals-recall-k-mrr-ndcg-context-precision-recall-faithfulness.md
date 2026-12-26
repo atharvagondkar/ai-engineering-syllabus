@@ -1,68 +1,102 @@
 ---
-title: Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness
+title: "Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"
 group: Latest — Dec 2026 update
 order: 355
 ---
 # Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Retrieval evaluation measures whether the right evidence reaches the generator, separately from whether the generator uses it well. Core metrics over a labelled set of queries with known relevant documents/chunks: **recall@k** (fraction of relevant items found in top-k, or fraction of queries with at least one relevant in top-k — state which), **MRR** (mean reciprocal rank of the first relevant result), **nDCG@k** (rank-discounted gain with graded relevance), **context precision** (share of retrieved chunks that are relevant, rank-weighted in RAGAS-style definitions), **context recall** (share of the reference answer's claims attributable to retrieved context), and **faithfulness** (share of generated claims supported by retrieved context). Together they localise failures: retrieval miss, ranking miss, or generation misuse.
 
-Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+End-answer accuracy alone cannot tell you what to fix. If answers are wrong because evidence never arrived, prompt tweaks are theatre; if evidence arrived and the model ignored it, retriever work is wasted. The metric set forms a funnel: recall@k asks "was it in the pile?", MRR/nDCG ask "was it near the top where the model attends?", context precision asks "how much noise came with it?", faithfulness asks "did the model stick to the pile?" Each stage has different owners and different fixes.
 
-[P0] Separate retrieval quality from generation quality; labelled relevance sets; faithfulness/groundedness scoring. Exercise: eval harness reporting all five metrics per pipeline change.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```
+recall@k   = |relevant ∩ top-k| / |relevant|          (per query, averaged)
+MRR        = mean over queries of 1 / rank(first relevant)
+DCG@k      = Σ_{i=1..k} (2^{rel_i} - 1) / log2(i + 1)
+nDCG@k     = DCG@k / ideal DCG@k                       (graded relevance 0..3)
+context precision (RAGAS-style) = rank-weighted share of relevant chunks in context
+context recall = reference claims supported by context / total reference claims
+faithfulness   = generated claims supported by context / total generated claims
+```
 
-## Deep dive
+Requirements: a labelled relevance set (human-judged or carefully derived from gold answers with audit), fixed k matching production context size, and per-slice reporting (query type, document type, tenant) because averages hide the failing slice. Choose k deliberately: recall@5 vs recall@50 answer different questions — the former matches what the generator sees, the latter measures index quality headroom for reranking. Graded relevance (0=irrelevant, 1=related, 2=partially answers, 3=fully answers) makes nDCG meaningful; binary labels reduce it to a rank-weighted hit rate.
 
-- **[P0] Separate retrieval quality from generation quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Labelled relevance sets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Faithfulness/groundedness scoring. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval harness reporting all five metrics per pipeline change** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Diagram
 
-## How to reason about it in an interview
+```text
++--------------------------------------------------------------------+
+| Retrieval evals: recall@k, MRR, nDCG, context precision/recall,    |
+| faithfulness                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Funnel: recall@k (found?) -> MRR/nDCG (ranked?) -> context      |
+| precision (noise?) -> faithfulness (used honestly?)                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Evaluate at production k; larger k is diagnostic headroom only  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Graded relevance labels make nDCG meaningful                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Faithfulness correctness; pair with gold-answer accuracy        |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: 200 labelled queries, production top-k=5. Results: recall@5 = 0.78, recall@50 = 0.93, MRR = 0.61, nDCG@5 = 0.66, context precision = 0.44, faithfulness = 0.91. Reading the funnel: the index contains the evidence (recall@50 high) but ranking buries it (recall@5 and MRR much lower) and contexts are noisy (precision 0.44); the generator is mostly faithful to what it gets. Fix priority is reranking/hybrid search, not generation prompts. After adding a cross-encoder reranker, hypothetical recall@5 rises to 0.89 and precision to 0.63; faithfulness dips slightly to 0.89 because better evidence tempts more claims — net answer accuracy is the arbiter. Without the funnel, the team might have spent a sprint on prompt wording.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Metric | Question it answers | Needs labels | Blind spot |
+|---|---|---|---|
+| recall@k | Is evidence retrieved? | Relevant set | Rank within k, noise |
+| MRR | How soon does first relevant appear? | First relevant rank | Everything after first hit |
+| nDCG@k | Ranking quality with graded relevance | Graded labels | Label quality/cost |
+| Context precision | How noisy is the context? | Per-chunk relevance | Whether key evidence present |
+| Context recall | Does context cover the answer? | Reference answer claims | Generation behaviour |
+| Faithfulness | Does the answer stick to context? | Claim verification | Whether context itself was right |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Label leakage:** deriving relevance from the same retriever being evaluated (e.g. pooling only its top results) inflates scores. Pool from multiple systems and include human-found documents.
+- **k mismatch:** reporting recall@20 while production shows the model 5 chunks. Evaluate at production k, plus larger k only as diagnostics.
+- **Faithful to wrong context:** faithfulness 1.0 with stale/wrong retrieved docs is still a wrong answer; pair with answer correctness against gold.
+- **Judge-based metric drift:** RAGAS-style context precision/faithfulness via LLM judges inherit judge bias; calibrate against human labels and pin judge model/version.
+- **Average-only reporting:** a 0.9 mean can hide 0.4 on the highest-value query slice. Slice by intent, language, document type.
+
+## Interview follow-ups
+
+**Q: Recall@5 is 0.95 but answers are still wrong — where do you look?** A: Context precision (noise drowning signal), faithfulness (model ignoring/misreading evidence), chunk quality (answer split across chunks), and whether gold relevance actually contains the answer. The funnel tells you which.
+
+**Q: MRR vs nDCG — when each?** A: MRR when one good result suffices (known-item search); nDCG when multiple graded-relevant results matter and order among them counts (research synthesis). Report both if unsure; they are cheap once labels exist.
+
+**Q: How do you build the labelled set without huge annotation cost?** A: Start from real queries, pool candidates from several retrievers, judge with LLMs plus human audit on a sample, and grow the set from production failures. Fifty well-labelled queries beat five hundred sloppy ones.
+
+**Q: How do these metrics gate releases?** A: Thresholds on recall@k and faithfulness with statistical comparison to the previous version (paired tests), blocking on regressions beyond noise, warning on small deltas.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Funnel: recall@k (found?) → MRR/nDCG (ranked?) → context precision (noise?) → faithfulness (used honestly?).
+- Evaluate at production k; larger k is diagnostic headroom only.
+- Graded relevance labels make nDCG meaningful; pool labels from multiple systems.
+- Faithfulness ≠ correctness; pair with gold-answer accuracy.
+- Slice metrics; averages conceal failing query types.

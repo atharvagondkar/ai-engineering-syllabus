@@ -5,64 +5,101 @@ order: 316
 ---
 # Critic, reflection and debate patterns
 
-> L11. Multi-agent systems engineering (2026)
+## Definition
 
-## Why this matters
+Critic and reflection patterns add a review loop around generation: a model produces a draft, a critic (the same model in a fresh role, or another agent) attacks it against criteria, and the author revises. Debate extends this to multiple agents arguing opposing positions over rounds, with a judge selecting or synthesising the answer. All three trade extra compute for quality — and all three can also amplify shared errors, since critics and debaters often share the same base model and its misconceptions.
 
-Critic, reflection and debate patterns is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A writer with a tough editor improves; a writer whose editor shares all their blind spots just gets longer drafts. Reflection works when the critic has something the author lacked: explicit criteria, retrieved evidence, tool results, or a genuinely different perspective. Without that asymmetry, self-critique degenerates into the model politely agreeing with itself in more words, or worse, talking itself out of a correct answer.
 
-[P1] Self-critique loops and multi-agent debate; when they help vs amplify shared errors and cost. Exercise: debate on 20 questions with a judge; report accuracy gain per dollar.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Reflection loop: draft → critique against named criteria (factual claims cited? edge cases handled? format valid?) → revise → optionally re-critique, capped at 1–3 rounds; gains flatten fast and can reverse as the model over-edits. Debate: N agents (often 2–3) generate answers, read each other's, rebut over R rounds, then a judge picks the best or synthesises. Cost scales roughly as N×R model calls plus judging, so the honest metric is accuracy gain per dollar and per second versus spending the same compute on a stronger single model or self-consistency sampling.
 
-## Deep dive
+```text
+reflection: draft_0 -> critique(criteria) -> draft_1 -> ... cap rounds <= 3
+debate cost ≈ N agents x R rounds x tokens + judge
+report: Δaccuracy / Δcost  vs  single strong model, vs self-consistency(k)
+correlated-error risk: same base model => debaters share misconceptions,
+majority can be confidently wrong together
+```
 
-- **[P1] Self-critique loops and multi-agent debate** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When they help vs amplify shared errors and cost. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Debate on 20 questions with a judge** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Report accuracy gain per dollar** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Where it reliably helps: tasks with verifiable criteria (code with tests, maths with checkable steps, extraction against schema), and adversarial review (security critique, policy violation hunting) where the critic's job is finding faults, not confirming quality.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Critic, reflection and debate patterns into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Critic, reflection and debate patterns                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Critic needs criteria/tools/evidence asymmetry, else it         |
+| applauds itself                                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Cap reflection at 1-3 rounds                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Debate cost NxR + judge; report accuracy per dollar             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Same-model debaters share misconceptions                        |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Critic, reflection and debate patterns under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: debate on 20 hard reasoning questions, 3 agents × 2 rounds + judge, versus one strong model answering once. Single model: 13/20 correct, cost ₹18, 20 seconds. Debate: 15/20, cost ₹140, 95 seconds — accuracy +10 points at 7.8× cost. Self-consistency with 5 samples and majority vote: 14/20 at ₹90. On a different hypothetical set where all agents share a training-data misconception, debate goes 11/20 — worse than single — because two agents confidently reinforce the wrong premise and out-argue the correct one. Decision: deploy debate only for high-value, verifiable questions; use reflection with test-based criteria for code; skip both for routine queries.
 
-- How would you measure whether Critic, reflection and debate patterns is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+A disciplined evaluation protocol: fix a labelled set of at least 50–100 representative tasks, run single-model, reflection, debate and self-consistency variants at matched budgets, and plot accuracy against cost rather than reporting a single winner. Include tasks where the base model is known to hold a misconception, because that slice reveals correlated-error amplification that averages hide. Re-run the comparison whenever the base model changes; a pattern that paid off against a weaker model often becomes pure overhead once the single model improves.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Pattern | Extra calls | Helps most | Main risk |
+| --- | --- | --- | --- |
+| Self-reflection (same context) | 1–2 | Format, obvious omissions | Agreeing with itself |
+| Critic with criteria/tools | 2–4 | Verifiable tasks, fault-finding | Critic false alarms, over-editing |
+| Multi-agent debate + judge | 6–15 | Hard reasoning, contested answers | Correlated errors, cost blow-up |
+| Self-consistency sampling | k samples | Reasoning with majority signal | Majority shares misconception |
+| Stronger single model | 1 | General quality | Price/latency of frontier tier |
+
+## Failure modes & traps
+
+- **Critique without criteria:** "improve this" produces churn, not improvement.
+- **Over-reflection:** round 4 rewrites a correct answer into a wrong one; cap rounds and keep the best-scored draft.
+- **Debate theatre:** agents performing disagreement while sharing the same wrong premise; judge picks the most fluent, not the most correct.
+- **Cost denial:** reporting accuracy gain without cost/latency multiple.
+- **Judge bias:** judges favour longer, more confident, first-presented answers; randomise order and score against criteria.
+- **Reflection as security:** a critic prompt is not a guardrail; jailbroken authors produce jailbroken critiques.
+
+## Interview follow-ups
+
+**Q1. When does reflection actually help?** When the critic has asymmetric advantage: explicit criteria, tools, retrieved evidence or test results. Pure self-review in the same context adds little beyond format fixes.
+
+**Q2. Debate or self-consistency?** Measure both on your eval: debate adds rebuttal, self-consistency adds independent samples. Report accuracy per dollar; often sampling wins.
+
+**Q3. How do you stop over-editing?** Round cap, keep best draft by criteria score, and require the critic to cite a specific defect before a revision is accepted.
+
+**Q4. What breaks debate?** Correlated misconceptions across same-model debaters and a biased judge. Mitigate with diverse models, evidence requirements and criteria-based judging.
+
+**Q5. Where would you deploy a critic in production?** Fault-finding gates: security review of generated code, policy checks on drafts, citation verification — places where finding one defect pays for many calls.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Critic, reflection and debate patterns in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Critic needs criteria/tools/evidence asymmetry, else it applauds itself.
+- Cap reflection at 1–3 rounds; keep best-scored draft.
+- Debate cost ≈ N×R + judge; report Δaccuracy per dollar.
+- Same-model debaters share misconceptions; majority can be wrong together.
+- Best use: verifiable tasks and adversarial fault-finding.

@@ -7,62 +7,61 @@ order: 283
 
 > L8. Software & data foundations for AI engineering
 
-## Why this matters
+## Definition
+APIs and systems fluency covers designing and consuming the interfaces AI products depend on: REST and webhooks, authentication and OAuth, rate limits, retries with backoff, idempotency, queues and background jobs. Model calls are slow, expensive, rate-limited and occasionally failing network operations, so classic distributed-systems discipline — deadlines, retries, queues, exactly-once illusions — decides whether an AI feature is reliable.
 
-APIs and systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Calling a model API is not calling a function; it is sending work across a network to a busy, metered service that sometimes says "too many requests" or disappears mid-answer. Systems thinking means assuming failure and duplication: requests will be retried, webhooks will arrive twice or out of order, and downstream systems will be slower than you hope. Design so that the inevitable mess produces correct outcomes anyway.
 
-## Core intuition
+## How it works
+REST design: resource-oriented URLs, correct status codes, versioning, pagination, consistent error envelopes with machine-readable codes, and OpenAPI schemas that double as tool definitions for agents. Auth: API keys for service-to-service, OAuth 2.0 flows for user-delegated access (authorization code with PKCE for apps, client credentials for services), short-lived tokens with scopes, secrets in a manager. Rate limits: respect provider quotas with client-side token buckets, queue smoothing, and honour Retry-After headers; expose your own limits per tenant to protect budgets. Retries: only on retryable failures (timeouts, 429, 5xx), exponential backoff with jitter, capped attempts, overall deadline; never blindly retry non-idempotent operations. Idempotency: clients send idempotency keys; servers store key + result so duplicate requests return the original outcome instead of double-charging or double-booking. Webhooks: verify signatures, respond fast and process asynchronously, expect duplicates and reordering, reconcile with polling for critical state. Queues/background jobs: decouple slow AI work (document processing, batch generation) from request paths; workers with visibility timeouts, dead-letter queues, progress reporting, and exactly-once approximated by idempotent consumers.
 
-APIs and systems: REST/webhooks, auth/OAuth, rate limits, retries/backoff, idempotency, queues and background jobs
+```
+backoff(attempt) = min(cap, base * 2^attempt) + random_jitter
+retry only if: error in {timeout, 429, 5xx} AND attempts < max AND deadline remains
+idempotency: store(key, request_hash, response) -> replay returns stored response
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Streaming APIs (SSE) for token output need heartbeat, disconnect detection and resumability decisions. Observability: trace IDs propagated across services, latency/error metrics per dependency, alerts on saturation.
 
-## Deep dive
+## Diagram
 
-- **APIs and systems** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **REST/webhooks, auth/OAuth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retries/backoff** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Queues and background jobs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break APIs and systems into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  APIs & systems:
+  client --> [API: auth, idempotency keys, rate limits, versioning]
+        --> [queue for long work] --> [workers] --> [store]
+  streaming (SSE) for tokens/progress; webhooks for completion;
+  design errors clients can act on; paginate; never break v1
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a claims-intake product calls a document-AI API per upload and a payment API for settlements. Launch incidents: duplicate settlement when a client retries after a timeout; provider 429s during morning peak cascading into user-facing errors; webhook for document completion arriving before the upload record commits. Fixes: idempotency keys on settlement with stored responses; client-side rate limiter plus queue smoothing document jobs over minutes instead of bursting; webhook handler verifies signature, enqueues, returns 200 immediately, and the worker reconciles state idempotently; retries bounded by a 30-second deadline with jitter; dead-letter queue with alerting for poison documents. Error rate falls from 4% to 0.2% hypothetically, and finance stops seeing duplicate payments — the outcome that actually mattered.
 
-Suppose a team must apply APIs and systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+API evolution discipline protects consumers: additive changes by default, deprecation windows with usage telemetry, contract tests in consumer CI, and changelogs that state behavioural changes honestly. For agent-facing APIs, error messages and schemas are user interface for models — clear, consistent errors measurably improve agent recovery. Rate-limit and quota headers should tell clients exactly how to behave instead of forcing guesswork.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Pattern | Solves | Watch out |
+|---|---|---|
+| Sync request/response | Simplicity, immediate answer | Timeouts on slow AI work |
+| Queue + workers | Bursts, slow jobs, retries | Progress UX, ordering, DLQ operations |
+| Webhooks | Event notification without polling | Duplicates, ordering, signature verification |
+| Polling | Simplicity, reconciliation | Latency, wasted calls |
+| Streaming (SSE) | Perceived latency for generation | Disconnects, proxy buffering |
+| Idempotency keys | Safe retries | Storage, key scoping/expiry design |
 
-- How would you measure whether APIs and systems is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Retrying payments/bookings without idempotency. No deadlines, so retries multiply latency and cost during outages (retry storms). Treating webhook delivery as guaranteed and ordered. API keys in client-side code or mobile apps. Ignoring Retry-After and getting throttled harder. Unbounded queues hiding overload until memory or staleness explodes. Error responses that leak stack traces or provider internals. Versioning by breaking existing clients.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you make a payment call safely retryable?** A: Idempotency key per logical operation, server stores outcome, duplicates replay stored response; reconcile ambiguous states by querying status.
+**Q: 429 from your model provider — now what?** A: Backoff with jitter honouring Retry-After, client-side rate limiting, queue smoothing, fallback provider/model, budget-aware degradation.
+**Q: Webhooks vs polling?** A: Webhooks for timeliness with signature checks and async processing; polling as reconciliation for critical state; design for duplicates either way.
+**Q: OAuth vs API keys?** A: Keys for trusted service-to-service; OAuth scoped short-lived tokens when acting for users or third parties, with least-privilege scopes.
+**Q: When do you queue AI work?** A: When latency exceeds request budgets, bursts exceed quotas, or work must survive restarts; add progress, DLQ and idempotent workers.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain APIs and systems in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Every network call: timeout, deadline, bounded retries with jitter.
+- Retry only retryable errors; idempotency keys for side effects.
+- Honour rate limits client-side; smooth bursts with queues.
+- Webhooks: verify signature, ack fast, process async, expect duplicates.
+- Scoped short-lived tokens; secrets in a manager; trace IDs everywhere.

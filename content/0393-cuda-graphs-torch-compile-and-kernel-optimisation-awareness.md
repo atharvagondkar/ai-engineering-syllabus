@@ -7,61 +7,106 @@ order: 393
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-CUDA graphs, torch.compile and kernel optimisation awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+CUDA graphs capture a fixed sequence of GPU kernel launches into a replayable graph, eliminating per-kernel CPU launch overhead. `torch.compile` JIT-compiles PyTorch model code into fused kernels (via TorchInductor/Triton). Kernel optimisation — FlashAttention-class attention, fused RMSNorm/RoPE/MLP operations, persistent matmuls — reduces memory traffic and launch count inside the model. Serving engines such as vLLM combine all three, with piecewise/full graph modes and attention-backend selection.
 
-## Core intuition
+## Intuition
 
-[P1] Piecewise/full CUDA graphs, compilation trade-offs, attention backends (FlashAttention-class). Exercise: measure startup vs steady-state latency with graphs on/off.
+A decode step for a small model may launch hundreds of tiny kernels; the CPU spending 5–10 microseconds launching each can rival GPU execution. Graphs turn hundreds of launches into one replay. Compilation fuses elementwise chains so data stays in registers/SRAM instead of round-tripping HBM. Both attack overhead, not arithmetic — which is why gains are largest at small batch and small models.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+CUDA graphs require static shapes and memory addresses. Engines capture graphs for a set of batch sizes (padding smaller batches up to captured sizes) and replay per step. Piecewise graphs capture segments between operations that need dynamic behaviour (attention with variable KV lengths), while full graphs capture the whole step where supported. Capture costs startup time and memory for graph pools; changing LoRA adapters, batch shapes or sampling paths can force recapture or fallback to eager.
 
-- **[P1] Piecewise/full CUDA graphs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compilation trade-offs, attention backends (FlashAttention-class). Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Measure startup vs steady-state latency with graphs on/off** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+`torch.compile` traces/dynamo-captures Python model code, fuses operations and generates Triton kernels; compile time can be minutes, with caching across restarts. Graph breaks (data-dependent control flow, unsupported ops) split compilation and reduce gains.
 
-## How to reason about it in an interview
+```text
+step_time = GPU_kernel_time + launches x launch_overhead + CPU_scheduling
+graph_gain ~= launches_eliminated x launch_overhead / step_time
+memory_traffic_fused < sum of unfused intermediate reads/writes
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break CUDA graphs, torch.compile and kernel optimisation awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+FlashAttention tiles attention in SRAM, avoiding materialising the `seq x seq` score matrix in HBM — memory linear in sequence length, large speedups at long context. Attention backend choice (FlashAttention, FlashInfer, Triton, native) interacts with head dimension, dtype, sliding window, MLA and paged KV support; the fastest backend on one model may not support another's features.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply CUDA graphs, torch.compile and kernel optimisation awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| CUDA graphs, torch.compile and kernel optimisation awareness       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Graphs remove launch overhead                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Gains largest at small batch/model                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Static shapes required: padding and capture-size choice matter  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Startup cost (compile+capture) is part of autoscaling design    |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether CUDA graphs, torch.compile and kernel optimisation awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: 8B model, batch 8 decode, eager step 18 ms of which CPU launch/scheduling gaps total 6 ms (GPU idle bubbles). CUDA graphs cut launch overhead to near zero: step ~12.5 ms, ITL improves ~30%, throughput rises similarly. At batch 128, step is 45 ms mostly GPU compute; graphs save the same ~5 ms, about 11%. Compilation adds fusion gains in both cases but costs, say, 3 minutes startup — unacceptable for scale-to-zero cold starts unless compile cache is baked into the image and warmup is budgeted. Measure startup, steady-state and tail separately; optimising one can wreck another.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Technique | Attacks | Cost/risk | Best when |
+|---|---|---|---|
+| CUDA graphs (full) | Launch overhead | Static shapes, capture memory/time | Fixed decode shapes, small batch |
+| Piecewise graphs | Launch overhead with dynamic attention | Partial gains | Variable KV lengths, mixed features |
+| torch.compile | Fusion, memory traffic | Compile time, graph breaks, debug difficulty | Stable model code, long-lived replicas |
+| FlashAttention-class kernels | Attention HBM traffic | Feature/dtype constraints | Long context, supported head dims |
+| Eager mode | Nothing | Slowest steady state | Debugging, exotic models, fast iteration |
+
+## Failure modes & traps
+
+- Padding to captured batch sizes wasting compute at awkward batch distributions; capture sizes should match traffic.
+- Compile/capture time ignored in autoscaling: new replicas take minutes to serve, so scale-out lags bursts.
+- Silent fallback to eager after a config change, doubling ITL with no error; alert on graph/compile status metrics.
+- Numerical differences from fused kernels changing outputs slightly; validate quality, especially with quantisation stacked on top.
+- Multi-LoRA or structured-output paths breaking graph capture assumptions.
+- Benchmarking warm steady state only, while production has frequent restarts, canaries and scale events.
+
+## Interview follow-ups
+
+**Q1. Why do graphs help small batch most?** Model answer: launch overhead is fixed per kernel while GPU work per step shrinks with batch/model size, so overhead fraction grows.
+
+**Q2. Piecewise vs full graphs?** Model answer: full captures the entire step for maximum gain but needs static behaviour; piecewise leaves dynamic segments (attention) outside, trading some gain for flexibility.
+
+**Q3. torch.compile risks in production?** Model answer: startup/compile time, graph breaks, harder debugging, version sensitivity; mitigate with compile cache in image, warmup budget and eager fallback alerts.
+
+**Q4. How choose attention backend?** Model answer: check feature support (paged KV, sliding window, MLA, dtype, head dim), then benchmark TTFT/ITL at production context lengths on target GPU.
+
+**Q5. Cold start budget?** Model answer: image pull + weight load + compile + graph capture + warmup; each stage measured, cached or pre-warmed according to autoscaling SLO.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Graphs remove launch overhead; compile fuses ops; FlashAttention cuts HBM traffic.
+- Gains largest at small batch/model; measure at production batch distribution.
+- Static shapes required: padding and capture-size choice matter.
+- Startup cost (compile+capture) is part of autoscaling design.
+- Alert on silent eager fallback; validate numerics after enabling.
+- Backend support matrix first, benchmark second.
 
-## Mastery check
+A useful diagnostic is a GPU timeline trace: gaps between kernels indicate launch or CPU scheduling overhead that graphs can remove, while long saturated kernels indicate genuine compute or bandwidth limits that only better kernels, quantisation or parallelism will move. Optimising without that distinction wastes weeks — teams add graphs to a compute-bound workload, or rewrite kernels for a launch-bound one, and wonder why nothing changed.
 
-- Explain CUDA graphs, torch.compile and kernel optimisation awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

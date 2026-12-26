@@ -7,62 +7,107 @@ order: 413
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Cloud networking for AI designs VPC/VNet topology — subnets, route tables, NAT, firewalls/security groups, DNS, load balancers and API gateways — so model, data and tool tiers are private by default, egress is controlled, and only intended entry points are public. AWS VPC, Google VPC and Azure VNet implement the same ideas with different scoping (regional vs global VPC, subnet models, firewall constructs).
 
-## Core intuition
+## Intuition
 
-[P0] Private subnets for model/data tiers, egress control for agents/tools, DNS, load balancers and API gateways. Exercise: network diagram for a private RAG service with no public ingress to data tier.
+An AI service is a data-concentration machine: prompts, documents, embeddings and tool credentials flow through it. Network design decides what a compromised agent or stolen credential can reach. Private subnets and egress allow-lists are containment; public endpoints everywhere are an invitation.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Tiered subnets: public (load balancers only), private app (inference/agent services), private data (databases, vector stores, object-storage endpoints), each across availability zones. Security groups (AWS, stateful, instance-level), Google firewall rules (network-level, tag/service-account targets) and Azure NSGs/ASGs filter traffic; default deny inbound, explicit allows between tiers. Egress via NAT gateways with firewall/allow-list proxies for tool/API access — agents calling arbitrary internet URLs is an exfiltration channel, so destinations are allow-listed per workload. Private DNS zones resolve internal services; split-horizon prevents internal names leaking. API gateway/WAF fronts public APIs with auth, rate limiting and request validation; internal services use private load balancers.
 
-- **[P0] Private subnets for model/data tiers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Egress control for agents/tools, DNS** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Load balancers and API gateways. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Network diagram for a private RAG service with no public ingress to data tier** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+reachable(compromised_agent) = subnets routable x security-group allows x egress destinations
+design goal: data tier reachable only from app tier; internet egress only allow-listed FQDNs
+CIDR plan: size subnets for node/pod IP demand (K8s IP exhaustion is a classic outage)
+```
 
-## How to reason about it in an interview
+GPU inference specifics: high-bandwidth intra-cluster networking for tensor/expert parallelism (placement groups, RDMA fabrics) separate from service networking; model-weight downloads and dataset ingestion need planned egress/ingress bandwidth without exposing data tier.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Public only at edge; app/data tiers private across AZs          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Default-deny filtering; tier-to-tier allows explicit            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Egress allow-list by FQDN for agent/tool traffic                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Private endpoints + private DNS for data/model services         |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical private RAG service: public ALB+WAF → API gateway (auth, quotas) → agent service in private app subnets (3 AZs) → vector DB and document bucket via private endpoints in data subnets; model API reached via private endpoint; tool egress through NAT + FQDN allow-list proxy (CRM, ticketing domains only); no inbound internet to app/data tiers; DNS private zones for internal services; flow logs to security account. Compromised agent pod can reach vector DB (needed) but cannot exfiltrate to attacker URL (egress proxy denies), cannot reach other tenants' data services (security groups + IAM), and cannot be reached directly from internet. Each control is testable with reachability analyser / firewall rule tests in CI.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | AWS VPC | Google VPC | Azure VNet |
+|---|---|---|---|
+| Scope | Regional VPC, AZ subnets | Global VPC, regional subnets | Regional VNet, AZ-aware subnets |
+| Firewall | Security groups + NACLs | Firewall rules, hierarchical policies | NSGs + ASGs, Azure Firewall |
+| Egress control | NAT + Network Firewall / proxy | Cloud NAT + firewall / Secure Web Proxy | NAT gateway + Azure Firewall |
+| Private service access | PrivateLink endpoints | Private Service Connect, VPC-SC | Private Link endpoints |
+| Hub-spoke | Transit Gateway | Shared VPC / NCC | Virtual WAN / hub VNet peering |
+| Load balancing | ALB/NLB | Cloud Load Balancing (global) | App Gateway / Front Door / LB |
+
+## Failure modes & traps
+
+- Data tier in public subnet or security group `0.0.0.0/0` from debugging, never reverted.
+- Unrestricted egress: agent/tool compromise becomes exfiltration; NAT without FQDN filtering is not control.
+- CIDR exhaustion: Kubernetes pods consume IPs; undersized subnets block scaling during launch.
+- Single-AZ NAT/load balancer as hidden availability bottleneck.
+- DNS exfiltration and rebinding ignored while HTTP egress is filtered.
+- Flat network: dev, prod and data tiers mutually reachable; segmentation only on diagrams.
+- Flow logs disabled, making network forensics impossible after incident.
+
+## Interview follow-ups
+
+**Q1. Design network for private RAG.** Model answer: public edge only at ALB/WAF/gateway, private app/data subnets across AZs, private endpoints to data/model, allow-listed egress proxy, private DNS, flow logs.
+
+**Q2. Why control egress for agents?** Model answer: agents read untrusted content and hold data access; unrestricted egress completes exfiltration. Allow-list destinations per workload.
+
+**Q3. Security groups vs NACLs/firewall rules?** Model answer: stateful instance-level groups for tier-to-tier allows; stateless NACLs/firewall policies for subnet/network guardrails; default deny both.
+
+**Q4. Kubernetes IP planning?** Model answer: size subnets for nodes+pods at peak scale plus growth; consider overlay/CNI choices and secondary ranges before launch.
+
+**Q5. Prove segmentation?** Model answer: reachability analysis, automated rule tests in CI, flow-log review, penetration test from compromised-pod assumption.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Public only at edge; app/data tiers private across AZs.
+- Default-deny filtering; tier-to-tier allows explicit.
+- Egress allow-list by FQDN for agent/tool traffic.
+- Private endpoints + private DNS for data/model services.
+- Plan CIDRs for pod/IP growth; avoid single-AZ NAT.
+- Flow logs to security account; test reachability in CI.
 
-## Mastery check
+Network changes deserve the same change discipline as code: infrastructure-as-code, peer review for security-group and route changes, and automated detection of drift from declared topology. Most cloud network exposures are not design failures but drift — a temporary debugging rule that became permanent. Continuous configuration auditing against the intended design catches drift while it is still a finding, not a breach.
 
-- Explain Cloud networking for AI: VPC/VNet, subnets, NAT, firewalls in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

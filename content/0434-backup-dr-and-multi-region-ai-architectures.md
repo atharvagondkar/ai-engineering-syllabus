@@ -7,61 +7,107 @@ order: 434
 
 > L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps & vLLM on cloud (2026)
 
-## Why this matters
+## Definition
 
-Backup, DR and multi-region AI architectures is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Backup, disaster recovery (DR), and multi-region architecture define how an AI system survives failures from a single availability zone to a full region loss. Key parameters are RPO (recovery point objective: maximum data loss, in time) and RTO (recovery time objective: maximum downtime). For AI systems the assets to protect go beyond databases: vector indexes and their source documents, agent state and memory, prompts and eval datasets, model artefacts and fine-tunes, secrets/keys, and the IaC that rebuilds everything. Strategies range from backup-and-restore and pilot-light to warm standby and active-active multi-region.
 
-## Core intuition
+## Intuition
 
-[P1] RPO/RTO for vector stores/agent state/prompts, multi-region active-active vs pilot-light, model-endpoint failover. Exercise: DR game-day plan for a regional outage mid-agent-run.
+A region outage during an agent run is not like a web server dying: in-flight tasks hold state, tool calls may have partially executed, and users expect the agent to resume, not restart from zero. DR design therefore splits into data (what must not be lost), compute (where work resumes), and in-flight execution (how partial side effects are reconciled). The cheapest correct answer is usually asymmetric: strong protection for irreplaceable data (documents, state, prompts), fast rebuild for derivable assets (indexes can be re-embedded, at a price), and idempotent design so resumed work does not double-execute.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Classify assets by rebuild cost. Source documents and databases: replicate or back up cross-region with RPO in minutes. Vector indexes: either replicate (managed search cross-region features vary) or rebuild from source documents — rebuild time equals re-embedding throughput, which for tens of millions of chunks can be hours and real money, often justifying index snapshots/replication. Agent state: checkpoint to a replicated store so sessions resume in the failover region; tool side effects need idempotency keys so replay is safe. Model endpoints: managed APIs fail over by routing to another region's deployment (subject to model availability and residency); self-hosted models need GPU capacity in the DR region, which is the expensive part — pilot-light keeps minimal GPU footprint and scales on failover, accepting capacity-availability risk. Prompts, evals, and IaC live in Git, replicated by nature; secrets/keys need cross-region replication with residency-aware key placement.
 
-- **[P1] RPO/RTO for vector stores/agent state/prompts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Multi-region active-active vs pilot-light, model-endpoint failover. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **DR game-day plan for a regional outage mid-agent-run** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+RPO = max acceptable data loss (time);  RTO = max acceptable downtime
+rebuild_time_index = chunks / embedding_throughput_per_second  (+ index build time)
+DR cost tiers: backup-restore < pilot-light < warm standby < active-active
+failover decision: automated for AZ loss; human-confirmed for region loss
+                   (split-brain risk if the "dead" region is merely partitioned)
+game day metric: measured RTO/RPO in drill vs objectives; gap = backlog
+```
 
-## How to reason about it in an interview
+Active-active multi-region adds data-consistency complexity: multi-region writes for agent state (DynamoDB global tables, Cosmos multi-region, Spanner-class systems) with conflict resolution, and routing that keeps a user's session in one region. Many teams choose active-passive with tested promotion instead. Residency constraints bound failover geography: the DR region must be inside the same legal boundary as the primary.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Backup, DR and multi-region AI architectures into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Backup, DR and multi-region AI architectures                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. RPO = data loss budget; RTO = downtime budget                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Protect: documents, databases, vector index (snapshot vs re-    |
+| embed math), agent state, prompts/evals (Git), keys                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Idempotency keys make resumed agent work safe                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. DR region must satisfy residency and actually serve your models |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Backup, DR and multi-region AI architectures under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Backup, DR and multi-region AI architectures is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a document-intelligence platform runs primary in one region with RPO 15 minutes and RTO 2 hours. Documents replicate cross-region continuously (RPO ~1 minute in practice); the vector index (24 million chunks) snapshots every 6 hours to the DR region because full re-embedding at a hypothetical 8,000 chunks/second would take about 50 minutes plus index build — acceptable within RTO but snapshot restore is faster and cheaper. Agent state checkpoints replicate with the database; in-flight jobs requeue on failover with idempotency keys preventing duplicate downstream writes. Model access fails over to the same managed model in the DR region, verified quarterly because catalogue availability changes. Pilot-light GPU capacity (for a self-hosted reranker) scales from 2 to 16 nodes on failover, with the capacity risk explicitly accepted and mitigated by a small reservation. A game day kills the primary region in staging: measured RTO is 74 minutes, inside objective, but DNS TTLs and a forgotten queue configuration add 20 avoidable minutes — exactly the class of finding drills exist to produce.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Strategy | RTO | RPO | Cost | Complexity | Fit |
+|---|---|---|---|---|---|
+| Backup & restore | Hours | Backup interval | Lowest | Low | Internal tools, derivable data |
+| Pilot-light | Tens of minutes–hours | Minutes (replication) | Low-medium | Medium | Most production AI systems |
+| Warm standby | Minutes | Seconds-minutes | Medium-high | Medium-high | Customer-facing, strict SLO |
+| Active-active | Near zero | Near zero | Highest | Highest (consistency) | Global, revenue-critical |
+| Multi-AZ only | Minutes (AZ loss) | Near zero | Low | Low | Baseline; no region protection |
+
+## Failure modes & traps
+
+- **Untested backups**: restore never rehearsed; the first real restore discovers corruption, missing keys, or 9-hour timelines.
+- **Index forgotten**: documents backed up but vector index rebuild time exceeds RTO; snapshot or replicate the index.
+- **Failover breaks residency**: DR region outside the legal boundary; compliance breach during an incident.
+- **Model unavailable in DR region**: catalogue differs; failover design assumes a model that is not served there.
+- **Split-brain promotion**: partitioned primary keeps accepting writes while secondary promotes; fencing and human confirmation for region failover.
+- **GPU capacity assumed**: pilot-light scale-up fails because the DR region has no spare GPUs that day; reserve a floor.
+
+## Interview follow-ups
+
+**Q1. Design DR for a RAG + agent platform.** Replicate documents/state with minute-level RPO, snapshot or replicate the index, checkpoint agent state with idempotent replay, fail model routing to a verified in-boundary region, pilot-light GPU, and drill quarterly.
+
+**Q2. RPO/RTO — how do you choose values?** From business impact per hour of downtime/data loss, then pick the cheapest strategy tier meeting them; do not default to active-active.
+
+**Q3. Rebuild or replicate the vector index?** Compare re-embedding time/cost against snapshot/replication cost and RTO; large corpora usually justify snapshots.
+
+**Q4. What happens to in-flight agent runs on region loss?** State checkpoints resume sessions in the DR region; idempotency keys make tool replay safe; users see delay, not duplicated side effects.
+
+**Q5. Why human-confirm region failover?** To avoid split-brain when the primary is partitioned rather than dead; automate AZ failover, confirm region promotion.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- RPO = data loss budget; RTO = downtime budget. Strategy tiers: backup-restore, pilot-light, warm standby, active-active.
+- Protect: documents, databases, vector index (snapshot vs re-embed math), agent state, prompts/evals (Git), keys.
+- Idempotency keys make resumed agent work safe.
+- DR region must satisfy residency and actually serve your models; reserve GPU floor.
+- Game days measure real RTO/RPO; untested DR is a hypothesis.
+- Multi-AZ is baseline, not region DR.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Backup, DR and multi-region AI architectures in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

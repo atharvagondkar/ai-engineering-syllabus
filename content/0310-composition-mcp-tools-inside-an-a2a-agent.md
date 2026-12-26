@@ -5,65 +5,109 @@ order: 310
 ---
 # Composition: MCP tools inside an A2A agent
 
-> L10. A2A deep-dive & MCP↔A2A composition (2026)
+## Definition
 
-## Why this matters
+The standard composition is two axes: A2A horizontally between agents that delegate outcomes to each other, and MCP (Model Context Protocol) vertically between an agent and its own tools, data sources and prompts. An A2A agent receives a task from a peer, then internally uses MCP servers — a database tool, a search tool, a payments tool — to do the work, returning only the artifact. The peer never sees the tools; the tools never see the peer.
 
-Composition: MCP tools inside an A2A agent is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A law firm (the A2A agent) takes your case as a whole. Inside, its lawyers use a library, a filing system and a court portal (MCP tools). You do not get library credentials, and the library does not take instructions from you. This separation is what lets the firm swap its filing system without renegotiating your engagement, and lets you hire the firm without auditing every internal tool — while still holding the firm responsible for the outcome.
 
-[P0] The standard stack: agents talk A2A horizontally, each reaches its own tools/data over MCP vertically. Angle: credential scoping per layer, trace propagation across both. Exercise: A2A agent that internally uses two MCP servers, with end-to-end tracing. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Credential scoping differs per layer and must not bleed across. A2A layer: the caller's token authenticates the peer and scopes which skills it may invoke. MCP layer: the agent holds its own credentials for its tools, ideally per-tool least privilege — read-only database access, a payments tool that can quote but not execute without approval. The caller's token is never forwarded to MCP servers; if a tool needs user context, the agent mints or exchanges a narrowly-scoped token for that purpose.
 
-## Deep dive
+Tracing must cross both layers or debugging is guesswork: propagate a correlation ID from the inbound A2A task through every MCP tool call, so one trace shows peer request → agent steps → tool calls → artifact. Budgeting likewise: the A2A task budget (time, cost) subdivides into tool-call limits, so a misbehaving MCP server cannot consume the whole task.
 
-- **[P0] The standard stack** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Agents talk A2A horizontally, each reaches its own tools/data over MCP vertically. Angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Credential scoping per layer, trace propagation across both. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A agent that internally uses two MCP servers, with end-to-end tracing. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+peer --A2A(task, scoped token)--> agent --MCP(tool calls, own creds)--> tools
+peer <--A2A(artifact)------------- agent <--MCP(results)---------------- tools
+trace_id: constant across both layers; credentials: never cross layers
+budget(task) = model_cost + sum(tool_costs) <= cap, else stop + partial result
+```
 
-## How to reason about it in an interview
+Error translation matters: an MCP tool failure (timeout, schema error) is an internal detail; the A2A peer should receive a task state and a meaningful failure reason, not your database's raw error string, which leaks internals and helps attackers map your stack.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Composition: MCP tools inside an A2A agent into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Composition: MCP tools inside an A2A agent                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. A2A = agentagent outcomes; MCP = agenttools operations          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Credentials never cross layers                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. One trace ID end-to-end; budgets subdivide from task to tool    |
+| calls                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Translate errors at the boundary                                |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Composition: MCP tools inside an A2A agent under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Composition: MCP tools inside an A2A agent is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a support agent (A2A) delegates "resolve this billing dispute" to a finance agent. Internally the finance agent uses two MCP servers: `billing-db` (read invoices, read payment history) and `refunds` (propose refund; execution requires approval). The trace shows: task received, 3 billing queries (180 ms total), refund proposal of ₹1,499 created, approval gate hit, task paused in input-required for a human. The support agent sees only the pause and later the completed artifact. When the billing MCP server is swapped for a new version, only the finance agent changes; the support agent's integration is untouched. Hypothetical cost accounting: model ₹2.10 + tool calls ₹0.30 per task, attributed by trace ID.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Concern | A2A layer (horizontal) | MCP layer (vertical) |
+| --- | --- | --- |
+| Counterparty | Peer agent, possibly another org | Tool/data server you operate or trust |
+| Unit of work | Task with lifecycle states | Tool call, resource read, prompt |
+| Credentials | Caller token, per-skill scopes | Agent's own per-tool credentials |
+| Visibility | Artifact + status only | Full inputs/outputs in your trace |
+| Failure surface | Pauses, expiry, rejection | Timeouts, schema errors, partial data |
+| Change impact | Contract/version negotiation | Swap servers freely behind agent |
+
+## Failure modes & traps
+
+- **Token forwarding:** passing the peer's token into MCP tools, granting tools (and their logs) the peer's authority.
+- **Tool exposure through skills:** mirroring every MCP tool as an A2A skill, dissolving the opacity that made delegation safe.
+- **Trace break at the boundary:** separate IDs per layer, so a bad artifact cannot be traced to the tool call that caused it.
+- **Unbounded tool loops:** agent retries a failing MCP server until the A2A deadline dies with nothing returned.
+- **Leaking internals in errors:** raw SQL or stack traces in task failure messages.
+- **Shared MCP credentials across tenants:** one database credential for all callers, so tenant isolation depends on the model behaving.
+
+## Interview follow-ups
+
+**Q1. Why not expose tools directly to the peer via MCP and skip A2A?** Because then the peer drives your internals step by step: no outcome contract, no opacity, your tool permissions become their attack surface. A2A delegates judgement; MCP executes operations.
+
+**Q2. How do credentials flow?** They do not flow; each layer authenticates separately. Caller token scopes skills; agent's own credentials scope tools; exchange narrowly when user context must reach a tool.
+
+**Q3. How do you debug a bad artifact?** One trace ID across A2A task and MCP calls, showing inputs, tool results and model steps, with secrets redacted.
+
+**Q4. What if an MCP server is compromised?** Its results are untrusted data to the agent: schema-validate, sanity-check, and keep tool permissions least-privilege so compromise cannot reach beyond that tool's scope.
+
+**Q5. Can one MCP server serve several A2A agents?** Yes, with per-agent credentials and tenant isolation enforced in the server, not by trusting agents to filter.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- A2A = agent↔agent outcomes; MCP = agent↔tools operations.
+- Credentials never cross layers; exchange narrow tokens when needed.
+- One trace ID end-to-end; budgets subdivide from task to tool calls.
+- Translate errors at the boundary; do not leak internals.
+- Peers see artifacts, never your tool list.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Composition: MCP tools inside an A2A agent in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Fact-check (2026-12-26): MCP revision 2026-07-28 is stateless (no `initialize` handshake or protocol sessions; version/capabilities travel per request) and deprecates sampling, roots and protocol logging. Designs here must state which MCP revision they target; elicitation remains the client feature for asking the user.
+
+- [A2A Protocol specification (v1.0.0; `spec/a2a.proto` is the normative data model)](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery / Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+- [Model Context Protocol — Architecture overview (host/client/server; tools, resources, prompts; elicitation)](https://modelcontextprotocol.io/docs/draft/learn/architecture)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

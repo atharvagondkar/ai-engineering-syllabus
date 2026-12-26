@@ -5,64 +5,109 @@ order: 312
 ---
 # Agent gateway/router, AG-UI, ACP/ANP awareness
 
-> L10. A2A deep-dive & MCP↔A2A composition (2026)
+## Definition
 
-## Why this matters
+An agent gateway is the control plane between callers and a fleet of agents: it routes requests to the right agent or protocol, enforces authentication, policy, budgets and rate limits, and records traces. AG-UI (Agent–User Interaction protocol) standardises the other edge — streaming agent state, messages and tool activity to a frontend so UIs can render progress, approvals and partial results consistently. ACP (Agent Communication Protocol) and ANP (Agent Network Protocol) are alternative agent-to-agent protocol efforts to track alongside A2A and MCP; awareness means knowing they exist, what layer they target, and not betting architecture on any single one prematurely.
 
-Agent gateway/router, AG-UI, ACP/ANP awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Airports solved this: planes (agents) from many airlines, but one tower routes them, one set of gates boards passengers, and passengers see one departures board. Without the gateway, every client hard-codes every agent's address, credentials and quirks — an N×M integration mess. Without a UI protocol, every frontend reinvents how to show "agent is thinking, wants approval, produced a draft." The gateway and AG-UI are the tower and the departures board.
 
-[P1] Gateways route across agents/protocols with policy and budgets; AG-UI streams agent state to frontends; ACP/ANP are alternative agent protocols to track. Exercise: route one request through a gateway to two agents and render streaming state in a UI.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Gateway responsibilities: discovery and routing (capability matching against agent cards, health and load awareness, version routing), policy enforcement (who may invoke which agent/skill, data-residency rules), budget and rate control per caller and per agent, protocol translation (MCP host → A2A agent and back), and observability (one trace ID, cost attribution). Routing can be deterministic (rules, capability tags) or model-assisted (a router model picks the agent), with deterministic guardrails around either.
 
-## Deep dive
+AG-UI streams typed events — run started, text deltas, tool calls, state snapshots/deltas, human-input requests — over SSE or websockets, so the frontend renders agent state rather than scraping chat text. Shared state between agent and UI (the draft being edited, the form being filled) is synchronised as explicit state, not inferred from prose.
 
-- **[P1] Gateways route across agents/protocols with policy and budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **AG-UI streams agent state to frontends** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **ACP/ANP are alternative agent protocols to track. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Route one request through a gateway to two agents and render streaming state in a UI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+route(request) = argmax over agents [capability_match x health x policy_ok]
+                 subject to budget(caller) and residency(data) constraints
+gateway enforces: auth -> policy -> budget -> route -> trace -> meter
+AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
+              INPUT_REQUESTED, RUN_FINISHED   (frontend renders, never parses prose)
+```
 
-## How to reason about it in an interview
+Protocol landscape discipline: MCP (agent↔tools), A2A (agent↔agent), AG-UI (agent↔frontend) are complementary layers; ACP/ANP overlap the agent↔agent layer with different design centres (ACP from the BeeAI/Linux Foundation lineage, ANP emphasising decentralised identity and discovery). Track them, isolate them behind your gateway, and let the gateway absorb protocol churn.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent gateway/router, AG-UI, ACP/ANP awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Agent gateway/router, AG-UI, ACP/ANP awareness                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Gateway = routing + policy + budgets + tracing for an agent     |
+| fleet                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. AG-UI = typed event/state streaming from agent to frontend      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. MCP tools, A2A delegation, AG-UI frontend: complementary layers |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. ACP/ANP: track, do not hard-couple                              |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Agent gateway/router, AG-UI, ACP/ANP awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Agent gateway/router, AG-UI, ACP/ANP awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a bank runs 14 internal agents (KYC, disputes, credit memo, collections…). Clients integrate once with the gateway. A disputes request routes to the disputes agent v2 (v1 draining), with a per-caller budget of ₹50/day for the pilot team; when the KYC agent's error rate crosses 5% over 10 minutes, the gateway shifts traffic to a fallback and pages the owner. The agent console, built on AG-UI events, shows live state — documents extracted, approval requested — for whichever agent is running, with no per-agent frontend code. Adding a fifteenth agent is a registry entry, not fourteen client changes.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Layer/protocol | Connects | Primary job | Maturity posture |
+| --- | --- | --- | --- |
+| MCP | Agent ↔ tools/data | Tool calls, resources, prompts | Adopt; broad support |
+| A2A | Agent ↔ agent | Task delegation, lifecycle | Adopt for delegation |
+| AG-UI | Agent ↔ frontend | Streaming state/events to UI | Adopt for agent UIs |
+| ACP / ANP | Agent ↔ agent/network | Alternative comms/discovery models | Track; isolate behind gateway |
+| Agent gateway | Callers ↔ fleet | Routing, policy, budget, tracing | Build/buy as fleet grows past ~3 agents |
+
+## Failure modes & traps
+
+- **Gateway as dumb proxy:** routing without policy, budgets or tracing adds a hop and no control.
+- **Model router without guardrails:** a router LLM sending regulated data to an unapproved agent; constrain choices deterministically first.
+- **UI parsing prose:** frontends regex-scraping chat text for state instead of consuming typed events — brittle and unsafe for approvals.
+- **Protocol maximalism:** implementing every emerging protocol natively in every agent instead of translating at the gateway.
+- **Registry rot:** stale cards routing to dead agents; health checks and deregistration are gateway duties.
+- **Budget only at the edge:** per-caller caps but no per-agent caps, so one looping agent burns the fleet budget.
+
+## Interview follow-ups
+
+**Q1. When do you need an agent gateway?** Past a handful of agents or multiple caller teams: when routing, policy, budgets and tracing would otherwise be reimplemented per client. Below that, direct calls with shared libraries suffice.
+
+**Q2. How does AG-UI differ from just streaming tokens?** It streams typed events and shared state — tool calls, state deltas, input requests — so the UI can render approvals and structured progress, not only text.
+
+**Q3. A2A vs ACP vs ANP — which wins?** Unknown; they target overlapping layers with different governance. Isolate behind a gateway, adopt the one your partners support, and keep agent logic protocol-agnostic.
+
+**Q4. Deterministic or model-based routing?** Deterministic capability/policy filtering first; model choice only among allowed candidates, with the decision logged for audit.
+
+**Q5. What does the gateway meter?** Per caller, per agent, per skill: requests, tokens, cost, latency, error rate — the data for budgets, chargeback and health-based routing.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Gateway = routing + policy + budgets + tracing for an agent fleet.
+- AG-UI = typed event/state streaming from agent to frontend.
+- MCP tools, A2A delegation, AG-UI frontend: complementary layers.
+- ACP/ANP: track, do not hard-couple; translate at the gateway.
+- Route deterministically on policy; let models choose only within allowed sets.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Agent gateway/router, AG-UI, ACP/ANP awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Fact-check (2026-12-26): gateway designs must pin protocol revisions on both sides — A2A v1.0 (`A2A-Version: 1.0` on every request; empty means 0.3) and MCP (2026-07-28 stateless vs legacy handshake revisions) — rather than assuming one wire shape.
+
+- [A2A Protocol specification (v1.0.0; `spec/a2a.proto` is the normative data model)](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery / Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+- [Model Context Protocol — Architecture overview (host/client/server; tools, resources, prompts; elicitation)](https://modelcontextprotocol.io/docs/draft/learn/architecture)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

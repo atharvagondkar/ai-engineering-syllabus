@@ -1,67 +1,96 @@
 ---
-title: MAG and TAG: memory- and tool-augmented generation
+title: "MAG and TAG: memory- and tool-augmented generation"
 group: Latest — Dec 2026 update
 order: 347
 ---
 # MAG and TAG: memory- and tool-augmented generation
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Memory-Augmented Generation (MAG) and Tool-Augmented Generation (TAG) name two ways an LLM system reaches beyond its weights and the immediate prompt. MAG reads from and writes to persistent memory across sessions — user preferences, prior decisions, episodic summaries, profile facts — so generation is conditioned on accumulated state, not just the current conversation. TAG calls external tools at inference time — APIs, SQL databases, calculators, code execution, search — so generation is grounded in live, authoritative data rather than retrieved static text. Both sit alongside RAG in the augmentation taxonomy: RAG fetches documents, MAG fetches *remembered state*, TAG fetches *computed or live facts*. A production assistant typically routes each query (or sub-query) to some combination of the three.
 
-MAG and TAG: memory- and tool-augmented generation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Ask "what did we decide about the pricing experiment last week?" — no document corpus contains that; it lives in interaction history, so MAG. Ask "what is account 4471's current balance?" — no static document should answer that; it must be computed from the live ledger, so TAG. Ask "what does the refund policy say?" — RAG. Systems fail when one mechanism is stretched to cover another's job: stuffing balances into a vector index (stale, unauditable), or hoping the model remembers preferences it was never given a store for. The engineering skill is the router and the write policies, not the labels.
 
-[P1] MAG reads/writes persistent memory across sessions; TAG calls APIs/SQL/code at inference for live data. Exercise: router that chooses memory vs tool vs retrieval per query type.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+**MAG architecture:** memory tiers — working memory (current context), episodic (summaries of past sessions), semantic/profile (distilled facts: "prefers concise answers", "team uses metric X"), and procedural (learned routines/skills). Write path: extract candidate facts after interactions, deduplicate and reconcile conflicts ("moved to Berlin" supersedes "lives in Pune"), stamp provenance and timestamps, apply retention/consent rules. Read path: retrieve relevant memories by embedding + recency + importance scoring, inject with clear framing so the model treats them as fallible recollection, not ground truth.
 
-## Deep dive
+**TAG architecture:** tool registry with typed schemas; the model (or a planner) selects tools, emits structured arguments, a runtime validates permissions and executes, results return as observations, and the loop repeats until answerable. Key controls: least-privilege credentials per tool, idempotency keys for mutating calls, timeouts/retries, and result-size limits so a `SELECT *` cannot flood context.
 
-- **[P1] MAG reads/writes persistent memory across sessions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **TAG calls APIs/SQL/code at inference for live data. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Router that chooses memory vs tool vs retrieval per query type** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+**Routing:** classify the information need — static knowledge → RAG; user/session state → MAG; live/computed/authoritative → TAG; pure reasoning → none. Hybrid questions decompose: "Based on my usual risk tolerance (MAG), should I rebalance given today's prices (TAG) under the current policy (RAG)?"
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MAG and TAG: memory- and tool-augmented generation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| MAG and TAG: memory- and tool-augmented generation                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. RAG = documents, MAG = remembered state across sessions, TAG =  |
+| live tools/APIs/SQL/code                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. MAG needs write policy, conflict resolution, provenance,        |
+| deletion                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. TAG needs typed schemas, least privilege, idempotency, approval |
+| gates for mutations                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. The router is a first-class component: log and evaluate its     |
+| decisions                                                          |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply MAG and TAG: memory- and tool-augmented generation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical support assistant, three consecutive user turns. (1) "What's your return window?" → RAG over policy docs, answer 30 days with citation. (2) "And for the order I placed yesterday?" → TAG: `get_order(user_id, latest)` returns order date and status; combined with the policy, compute days remaining — arithmetic in code, not in the model's head. (3) "Remember I prefer email updates, not SMS." → MAG write: profile fact stored with timestamp and source; next session's notifications respect it, and the user can inspect/delete it. If turn 2 were answered from a nightly-exported document index instead of the orders API, a same-day cancellation would produce a confidently wrong answer — the classic TAG-vs-RAG freshness trap.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether MAG and TAG: memory- and tool-augmented generation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Dimension | RAG | MAG | TAG |
+|---|---|---|---|
+| Source | Static document corpus | Accumulated interaction state | Live systems/APIs |
+| Freshness | Index refresh cadence | Write-time | Real-time |
+| Personalisation | None by default | Core purpose | Via account data |
+| Auditability | Chunk citations | Provenance of stored facts | Tool-call logs |
+| Key risk | Retrieval misses, staleness | False/poisoned memories, privacy | Excessive agency, wrong arguments |
+| Cost driver | Indexing + retrieval | Extraction/reconciliation writes | API calls, latency chains |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Memory poisoning and false memories:** an extracted "fact" that was actually a hypothetical, a joke, or another person's detail gets stored and then confidently recalled. Mitigate with extraction confidence, user-visible memory, and easy deletion.
+- **Stale memory presented as current:** preferences and roles change; memories need timestamps, decay, and conflict resolution, plus phrasing that allows correction.
+- **Tool misuse:** wrong arguments, unnecessary mutating calls, or chaining tools to exfiltrate data. Schema validation, permission scoping and approval gates for irreversible actions are non-negotiable.
+- **Router errors:** sending a live-data question to RAG yields stale answers; sending a policy question to a tool yields whatever the API returns, uninterpreted. Log routing decisions and evaluate them as their own component.
+- **Privacy leakage across users:** memory retrieval without strict tenant isolation is a breach; test with cross-user probes.
+
+## Interview follow-ups
+
+**Q: How do you decide what gets written to memory?** A: Explicit user requests always; implicit facts only above an extraction-confidence threshold, excluding sensitive categories unless consented. Every write carries provenance and is user-inspectable and deletable.
+
+**Q: MAG vs simply keeping a long conversation history?** A: History is verbatim, unbounded and session-bound; memory is distilled, deduplicated, cross-session and queryable. History also cannot forget selectively, which privacy rules may require.
+
+**Q: How do you evaluate a TAG system?** A: Tool-selection accuracy, argument correctness, task completion, and recovery after tool errors — with mocked tools including failure injection, not just happy-path APIs.
+
+**Q: A query needs all three — how do you orchestrate?** A: Decompose into sub-questions, route each, then synthesise with source attribution per claim so memory-derived, tool-derived and document-derived statements are distinguishable.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MAG and TAG: memory- and tool-augmented generation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- RAG = documents, MAG = remembered state across sessions, TAG = live tools/APIs/SQL/code.
+- MAG needs write policy, conflict resolution, provenance, deletion; recall is fallible.
+- TAG needs typed schemas, least privilege, idempotency, approval gates for mutations.
+- The router is a first-class component: log and evaluate its decisions.
+- Never answer live authoritative questions from a static index.

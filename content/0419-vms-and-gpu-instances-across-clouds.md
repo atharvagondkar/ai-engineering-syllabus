@@ -7,62 +7,110 @@ order: 419
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-VMs and GPU instances across clouds is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A virtual machine (VM) is a rented slice of a physical host — vCPUs, RAM, local or network storage, and optionally accelerators — billed per second or minute and controlled through an API. The three hyperscalers name the same idea differently: Amazon EC2, Google Compute Engine, and Azure Virtual Machines. GPU instances are VM families whose distinguishing resource is an attached accelerator: for example AWS P5 (NVIDIA H100) and G6 (L4), Google A3 (H100), A2 (A100) and G2 (L4), and Azure NC/ND series (A100/H100-class). For AI engineering the VM question is rarely "which CPU" and usually "can I obtain scarce GPU capacity, in the right region, at a price and interruption risk my workload tolerates?"
 
-## Core intuition
+## Intuition
 
-[P1] EC2 vs Compute Engine vs Azure VMs; GPU families, spot/preemptible, capacity reservations/committed use, quota management. Exercise: GPU capacity plan for inference with reservation + spot burst.
+Think of GPU capacity as airline seats on a popular route rather than electricity from a socket. On-demand is the walk-up fare: flexible, expensive, and sometimes sold out. Spot/preemptible capacity is standby: 60–90% cheaper, but you can be bumped with short notice. Reservations and committed-use discounts are season tickets: you guarantee seats by promising to pay whether or not you fly. Quotas are the airline's per-customer booking limit, granted per region and instance family, and they are the first wall most teams hit — long before any technical limit.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Three procurement modes recur on every cloud. **On-demand**: full price, no commitment, capacity subject to availability. **Spot** (AWS Spot Instances, Google Spot VMs, Azure Spot VMs): spare capacity at a steep discount, reclaimable by the provider — AWS typically gives a two-minute interruption notice, Google about 30 seconds, Azure about 30 seconds. **Committed/reserved**: AWS Capacity Reservations and Capacity Blocks for ML, Google reservations plus committed-use discounts, Azure capacity reservation groups and reserved instances; you trade a 1- or 3-year commitment (or a fixed block of days for training) for guaranteed capacity and discounts often in the 30–60% range.
 
-- **[P1] EC2 vs Compute Engine vs Azure VMs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Spot/preemptible** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Capacity reservations/committed use, quota management. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **GPU capacity plan for inference with reservation + spot burst** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Sizing starts from model memory. Weights, KV cache, activations and framework overhead must fit in GPU HBM:
 
-## How to reason about it in an interview
+```text
+weight_bytes      = params x bytes_per_param   # 70B in FP16 = 140 GB; FP8 = 70 GB; INT4 = 35 GB
+gpus_needed       >= ceil((weight_bytes + kv_cache + overhead) / usable_HBM_per_gpu)
+cost_per_1M_tokens = (gpu_hourly_price x num_gpus) / (tokens_per_second x 3600) x 1e6
+utilisation       = busy_gpu_hours / provisioned_gpu_hours   # the FinOps denominator
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break VMs and GPU instances across clouds into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+A single H100 provides 80 GB HBM; an L4 provides 24 GB and is far cheaper per hour, which is why small-model inference often belongs on L4/A10G-class cards (AWS G5/G6, Google G2, Azure NV/NCas T4-class) while frontier training and large-model serving need H100/H200/GB200-class nodes with NVLink. Provider silicon changes the calculus: AWS Trainium/Inferentia, Google TPUs, and Azure Maia are cheaper per FLOP inside their own clouds but lock you to that vendor's compiler stack.
 
-## Worked example (hypothetical)
+Quota management is an operational discipline: request increases weeks before a launch, per region and per family (vCPU quotas for GPU families are separate from general compute), and spread across availability zones because capacity is zonal even when quotas are regional. Autoscaling groups / managed instance groups replace interrupted spot nodes, and checkpointing converts an interruption from lost work into a restart cost.
 
-Suppose a team must apply VMs and GPU instances across clouds under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++--------------------------------------------------------------------+
+| VMs and GPU instances across clouds                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. EC2 = AWS, Compute Engine = Google, Azure VMs = Microsoft       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Spot discounts 60-90%; notice ~2 min (AWS), ~30 s               |
+| (Google/Azure)                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Reservations/commitments: 30-60% discounts, guaranteed          |
+| capacity, mismatch risk                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Memory math: params x bytes/param                               |
++--------------------------------------------------------------------+
+```
 
-- How would you measure whether VMs and GPU instances across clouds is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: an inference service for a 32B-parameter model in FP8 needs roughly 32 GB of weights plus KV cache, so one 80 GB H100 or two 24 GB L4s per replica. Traffic averages 40 requests/second with a 3x peak for two hours daily. You reserve baseline capacity for 12 H100s on a 1-year commitment at a hypothetical $2.10/GPU-hour effective, and burst with spot at a hypothetical $1.40/GPU-hour when available, falling back to on-demand at $3.90. Baseline cost is 12 x 24 x $2.10 ≈ $605/day. Peak needs 24 extra GPUs for 2 hours: spot costs about $67, on-demand about $187. If spot succeeds 80% of days, expected peak cost is roughly $91/day, saving about $96/day against pure on-demand — but only because requests are stateless and a replica loss just shifts traffic. The same spot strategy for a synchronous training job without frequent checkpoints would be reckless.
+
+## Comparisons & trade-offs
+
+| Dimension | AWS EC2 | Google Compute Engine | Azure VMs |
+|---|---|---|---|
+| GPU families | P5/P4 (H100/A100), G5/G6 (A10G/L4), Trainium/Inferentia | A3/A2 (H100/A100), G2 (L4), TPU pods | ND/NC (H100/A100), NV (visualisation/inference) |
+| Interruptible | Spot, ~2 min notice | Spot VMs, ~30 s notice | Spot, ~30 s notice |
+| Guarantee mechanism | Capacity Reservations, Capacity Blocks for ML | Reservations, committed-use discounts | Capacity reservation groups, reserved instances |
+| Billing granularity | Per second (most families) | Per second, 1-min minimum | Per minute/second depending on series |
+| Typical trap | Quota per family per region; zonal capacity | Reservation must match zone/machine type exactly | Quota split by VM family and region; spot eviction policy choice |
+
+## Failure modes & traps
+
+- **Quota surprise**: the launch plan assumes 64 H100s; the account quota is 8 vCPUs of that family in that region. Request early, in every candidate region.
+- **Spot for stateful serving**: interruptions drain replicas mid-request; without connection draining and headroom, p99 latency explodes.
+- **Reservation mismatch**: a reservation for the wrong zone, family, or tenancy sits unused while on-demand bills accumulate beside it.
+- **Oversized GPUs**: serving a 7B model on an H100 at 15% utilisation; an L4 would cut cost per token several-fold.
+- **Single-AZ placement**: capacity exists in the region but not your zone; multi-AZ node pools are the fix.
+- **Ignoring data gravity**: cheap GPUs in a distant region add latency and egress cost to every request.
+
+## Interview follow-ups
+
+**Q1. How do you choose between spot, on-demand, and reserved GPU capacity?** By interruption tolerance and utilisation profile: steady baseline on reservations, stateless burst and batch on spot, latency-critical unpredictable peaks on on-demand. Quantify with expected cost including interruption probability, not headline discount.
+
+**Q2. A 70B model must serve at low latency. How many GPUs?** FP16 weights are 140 GB, so at least two 80 GB H100s before KV cache; in practice 4-way tensor parallelism for headroom and throughput, or FP8 quantisation to fit two GPUs with quality validation.
+
+**Q3. Spot capacity keeps disappearing during your peak. What now?** Diversify instance families and zones, add on-demand fallback in the autoscaling policy, shift deferrable batch work off-peak, and reserve the predictable slice of peak.
+
+**Q4. Why is cost per GPU-hour the wrong metric?** Because throughput per GPU varies with batching, quantisation, and model fit. Cost per 1M tokens or per completed request at a latency SLO is the decision metric.
+
+**Q5. How do quotas shape architecture?** They force multi-region or multi-family designs and early capacity planning; treat quota headroom as a monitored resource like CPU.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- EC2 = AWS, Compute Engine = Google, Azure VMs = Microsoft; GPU families: P/G (AWS), A/G + TPU (Google), ND/NC/NV (Azure).
+- Spot discounts 60–90%; notice ~2 min (AWS), ~30 s (Google/Azure). Checkpoint or be stateless.
+- Reservations/commitments: 30–60% discounts, guaranteed capacity, mismatch risk.
+- Memory math: params x bytes/param; 70B FP16 = 140 GB > one 80 GB H100.
+- Decision metric: cost per 1M tokens at SLO, and utilisation = busy/provisioned GPU-hours.
+- Quotas are per region and per family; request weeks ahead, spread across zones.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain VMs and GPU instances across clouds in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -7,61 +7,105 @@ order: 395
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-Multi-LoRA serving is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Multi-LoRA serving runs many low-rank adapters on one shared base model in a single engine, routing each request to its adapter (or none) and applying adapter weights during the forward pass. It enables per-tenant, per-task or per-language customisation without a full model replica per variant.
 
-## Core intuition
+## Intuition
 
-[P1] Many adapters on one base model, adapter routing/caching, per-tenant isolation. Exercise: serve 3 LoRA adapters concurrently and measure switching overhead.
+A LoRA adapter is a small delta — often tens of MB versus tens of GB for the base. Keeping one base model resident and swapping tiny deltas per request is like one printing press with interchangeable plates. The engineering challenge is batching requests that need different plates without serialising them.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+LoRA modifies a weight matrix as `W + (alpha/r) x B A`, where A/B are rank-r matrices. In serving, adapters for attention/MLP projections are stored in GPU memory pools; kernels (punica-style segmented operations) apply per-sequence adapter matmuls within a mixed batch, grouping sequences by adapter. Adapter loading is dynamic: register adapter, load weights to CPU/GPU cache, evict LRU under memory pressure.
 
-- **[P1] Many adapters on one base model** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Adapter routing/caching, per-tenant isolation. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Serve 3 LoRA adapters concurrently and measure switching overhead** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+adapter_bytes ~= sum over adapted layers of r x (in_dim + out_dim) x dtype_bytes
+7B model, r=16, all linear layers: roughly 50-150 MB per adapter (order of magnitude)
+max_resident_adapters = adapter_pool_bytes / avg_adapter_bytes
+```
 
-## How to reason about it in an interview
+Throughput cost grows with distinct adapters per batch (segmented kernels less efficient than one big matmul) and rank. Latency risks come from adapter cache misses: loading from disk/object storage into GPU can add hundreds of ms to TTFT. Isolation: adapter identity must bind to authenticated tenant; a request must never run another tenant's adapter, and adapter files themselves are supply-chain artefacts needing provenance checks.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multi-LoRA serving into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Multi-LoRA serving                                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. One base, many rank-r deltas                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Adapter size scales with rank and adapted layers                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Cache misses hit TTFT; pre-warm hot adapters, route with        |
+| affinity                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Enforce tenant-adapter authorisation and artefact provenance    |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Multi-LoRA serving under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Multi-LoRA serving is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: 50 enterprise tenants, each with a rank-16 adapter of 80 MB, base 8B FP8 model on one GPU. All adapters total 4 GB — resident simultaneously, no swapping. Traffic mixes tenants uniformly, so a batch of 64 contains ~35 distinct adapters; segmented LoRA kernels add a hypothetical 8% step time versus base-only. Alternative of 50 replicas is absurd; alternative of merging each adapter into a full model and swapping models is worse. If instead adapters were rank-64 at 320 MB and numbered 500, pool capacity and cache-miss TTFT dominate design: pre-warm hot tenants, cap rank by policy, and route by adapter affinity across replicas.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Memory | Switching cost | Isolation | Best for |
+|---|---|---|---|---|
+| Multi-LoRA one base | Base + small adapters | Near zero if resident | Logical, must enforce | Many tenants/tasks, one base |
+| Merged model per variant | Full model each | Replica per variant | Strong | Few variants, strict isolation |
+| Prompt-only customisation | None | None | Weak | Light tone/format differences |
+| Full fine-tune per tenant | Full model each | Deployment pipeline | Strong | Deep behaviour change, few tenants |
+| Adapter routing across replicas | Base per replica + subsets | Routing affinity | Logical | Large adapter catalogues |
+
+## Failure modes & traps
+
+- Adapter cache thrash: working set exceeds GPU pool, every request pays load latency; monitor hit rate per tenant.
+- Rank creep: tenants submit rank-128 adapters that blow memory and step time; enforce rank/size policy at registration.
+- Base-model upgrade invalidating all adapters; version adapters against base weights and tokenizer, retrain/revalidate on upgrade.
+- Cross-tenant adapter access via guessed adapter IDs; authorise adapter use like data access.
+- Quality interference assumptions: adapters do not interfere in mixed batches mathematically, but kernel bugs/version mismatches can; test mixed-batch equivalence.
+- Unverified adapter files (pickle-based weights) as code-execution risk; require safetensors and provenance signing.
+
+## Interview follow-ups
+
+**Q1. When multi-LoRA vs merged replicas?** Model answer: many variants, shared base, moderate isolation → multi-LoRA. Few variants, strict isolation or divergent bases → merged replicas.
+
+**Q2. What limits adapters per GPU?** Model answer: adapter pool memory, distinct adapters per batch kernel efficiency, and cache-miss latency; rank and target modules set adapter size.
+
+**Q3. How handle cold adapter TTFT?** Model answer: keep hot set resident, pre-warm on tenant activity signals, route with adapter affinity, and expose load time in metrics/SLOs.
+
+**Q4. Security model?** Model answer: authenticated tenant→adapter binding, signed safetensors artefacts, size/rank limits, audit of adapter registration and use.
+
+**Q5. Base model upgrade plan?** Model answer: adapters are versioned to base; canary new base with retrained/validated adapters, dual-serve during migration, never silently swap base under existing adapters.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- One base, many rank-r deltas; segmented kernels batch mixed adapters.
+- Adapter size scales with rank and adapted layers; pool memory caps residency.
+- Cache misses hit TTFT; pre-warm hot adapters, route with affinity.
+- Enforce tenant-adapter authorisation and artefact provenance.
+- Version adapters to base model; upgrades require revalidation.
+- Cap rank/size by policy before tenants discover rank 256.
 
-## Mastery check
+Capacity planning should model adapter popularity, not just count. A Zipf-like distribution — a few tenants generating most traffic — keeps the resident set small and hit rates high, while uniform traffic across hundreds of adapters stresses pool memory and segmented-kernel efficiency. Simulate both patterns before launch. Also decide the failure behaviour when an adapter is missing or corrupt: fail the request loudly, or fall back to base model silently? For tenant-customised behaviour, silent fallback can produce confidently wrong answers in the tenant's name; an explicit error with alerting is usually the safer contract, with fallback reserved for purely stylistic adapters where base behaviour is acceptable.
 
-- Explain Multi-LoRA serving in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

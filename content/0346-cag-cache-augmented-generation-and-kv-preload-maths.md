@@ -1,70 +1,102 @@
 ---
-title: CAG: cache-augmented generation and KV-preload maths
+title: "CAG: cache-augmented generation and KV-preload maths"
 group: Latest — Dec 2026 update
 order: 346
 ---
 # CAG: cache-augmented generation and KV-preload maths
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Cache-Augmented Generation (CAG; Chan et al., "Don't Do RAG: When Cache-Augmented Generation is All You Need", arXiv:2412.15605, 2024) removes retrieval entirely for bounded, relatively stable corpora: the entire knowledge base is loaded into a long-context model's context window once, its key–value (KV) cache is precomputed and kept resident, and each query is answered by appending the question to the cached prefix. Between queries the cache is truncated/reset back to the preloaded state so conversations do not contaminate each other. The paper showed CAG matching or beating RAG on their QA benchmarks when the corpus fits comfortably in context, with lower latency because there is no retrieval step and no per-query re-encoding of documents.
 
-CAG: cache-augmented generation and KV-preload maths is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+RAG exists because context windows used to be tiny. If your whole corpus is, say, 80k tokens and the model accepts 200k+, retrieval is an approximation you may no longer need: the model can attend to everything, including connections a retriever would never surface. Precomputing the KV cache turns the corpus into a fixed prefix you pay to encode once, not per query. The catch is symmetrical: everything must fit, the corpus must change slowly (any edit invalidates the cache), and attention over a huge prefix is not free or uniformly reliable — context rot means facts buried mid-context get used less reliably.
 
-[P0] Preload a bounded stable corpus into long context, precompute KV cache, answer retrieval-free; cache reset/truncation between queries. Maths: KV memory per token, preload amortisation vs per-query retrieval, context-rot limits. Exercise: CAG vs RAG bake-off on a bounded corpus with cost/latency/accuracy table. Source: Chan et al., Don't Do RAG: When Cache-Augmented Generation is All You Need (arXiv:2412.15605, 2024) https://arxiv.org/html/2412.15605v1
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+KV cache memory per token for a transformer:
 
-## Deep dive
+```
+bytes/token = 2 (K and V) × layers × kv_heads × head_dim × bytes_per_element
+Example (hypothetical 8B-class GQA model):
+  2 × 32 layers × 8 kv_heads × 128 dim × 2 bytes (fp16) = 131,072 B ≈ 128 KB/token
+  100k-token corpus → ~13 GB of KV cache
+  Same corpus on a 70B-class model (80 layers, 8 kv_heads, 128 dim):
+  2 × 80 × 8 × 128 × 2 = 320 KB/token → 32 GB for 100k tokens
+```
 
-- **[P0] Preload a bounded stable corpus into long context, precompute KV cache, answer retrieval-free** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cache reset/truncation between queries. Maths** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **KV memory per token, preload amortisation vs per-query retrieval, context-rot limits. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **CAG vs RAG bake-off on a bounded corpus with cost/latency/accuracy table. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Chan et al., Don't Do RAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **When Cache-Augmented Generation is All You Need (arXiv:2412.15605, 2024) https://arxiv.org/html/2412.15605v1** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Amortisation: preloading costs one prefill pass over `N` corpus tokens. Each query then pays prefill only for the question plus decode, attending over `N + q` cached positions. Compare RAG per query: embedding + search + prefill of retrieved chunks (say 4k tokens) every time. CAG wins on latency and simplicity when query volume is high and corpus stable; it loses when `N` approaches the context limit (no room for questions/output), when many distinct corpora/tenants each need their own resident cache (memory multiplies), or when updates are frequent (re-prefill `N` tokens per edit, or accept staleness). Prompt-caching APIs from hosted providers are the managed version of this idea: cached prefix tokens billed at a steep discount with a TTL, which changes the maths from GPU memory you own to cache-hit economics you rent.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break CAG: cache-augmented generation and KV-preload maths into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| CAG: cache-augmented generation and KV-preload maths               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. CAG: preload corpus -> precompute KV -> append query ->         |
+| truncate/reset between queries (arXiv:2412.15605)                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. KV bytes/token = 2 x layers x kv_heads x head_dim x             |
+| bytes/element                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Wins: corpus window, low churn, many queries, uniform ACLs      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Loses: big/churning/multi-tenant corpora, per-user permissions, |
+| citation rigour                                                    |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply CAG: cache-augmented generation and KV-preload maths under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a product manual of 60k tokens, 500 questions/day. RAG: each query prefills ~3k retrieved tokens → 1.5M prefill tokens/day, plus retrieval infrastructure and its failure modes. CAG: one 60k prefill at deploy (and on each manual revision, say weekly), then each query prefills only ~100 question tokens → 50k/day, a 30× reduction in prefill, at the cost of holding ~8–19 GB KV cache resident (model-dependent, per the formula above) and attending over 60k positions during decode, which raises per-token decode latency versus a 3k context. If the manual were 2M tokens, CAG is simply impossible in a 200k window and RAG (or hierarchical summarisation) is mandatory. Decision rule: corpus ≤ ~50% of context window, low churn, high query volume → CAG candidate; otherwise RAG.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether CAG: cache-augmented generation and KV-preload maths is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Dimension | CAG | RAG | Long-context, no cache |
+|---|---|---|---|
+| Corpus size limit | Must fit window with headroom | Effectively unbounded | Must fit window |
+| Per-query latency | Low prefill, slower decode over big prefix | Retrieval + chunk prefill | Full corpus prefill every query |
+| Freshness | Re-prefill on change | Incremental index updates | Always current |
+| Multi-tenant | Cache per tenant = memory blow-up | ACL-filtered shared index | Per-query isolation easy |
+| Failure mode | Context rot, stale cache | Retrieval misses | Cost |
+| Citations | Weak (no chunk IDs unless engineered) | Natural chunk citations | Weak |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Context rot:** accuracy on facts in the middle of a long prefix degrades; "it fits" ≠ "it is used". Test needle-style probes at multiple depths in your actual corpus.
+- **Cache invalidation bugs:** serving answers from a stale preloaded corpus after a document update, or failing to truncate between users so one user's conversation leaks into another's context — a privacy incident, not just a bug.
+- **Memory accounting:** KV cache competes with model weights and concurrent requests; one tenant's 13 GB cache can starve batching for everyone else.
+- **No permission granularity:** the whole corpus is in context for every query, so per-user ACLs inside the corpus cannot be enforced by retrieval filtering.
+- **Benchmark overgeneralisation:** the CAG paper's corpora fit in context by construction; real enterprise corpora usually do not.
+
+## Interview follow-ups
+
+**Q: When is CAG strictly better than RAG?** A: Bounded stable corpus well inside the window, high query volume, uniform access permissions, and questions needing cross-document synthesis that retrieval fragments. Then retrieval is pure overhead and error source.
+
+**Q: How do hosted prompt caches change the design?** A: You rent the prefix cache with a TTL and discounted cached-token pricing; design for cache-hit rate (stable prefix ordering, keep-alive traffic) instead of GPU memory, and handle cold-cache latency spikes.
+
+**Q: How do you cite sources in CAG?** A: Embed document/section markers in the preloaded text and instruct citation of markers, then verify cited markers exist; weaker than RAG's chunk IDs, so validate citation accuracy explicitly.
+
+**Q: Corpus grows past the window — migration path?** A: Partition by topic into multiple CAG caches with a router, or fall back to RAG over the full corpus with CAG for the hot subset. Measure the crossover before it is forced on you.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain CAG: cache-augmented generation and KV-preload maths in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- CAG: preload corpus → precompute KV → append query → truncate/reset between queries (arXiv:2412.15605).
+- KV bytes/token = 2 × layers × kv_heads × head_dim × bytes/element; ~128 KB/token for an 8B-class GQA model at fp16.
+- Wins: corpus ≪ window, low churn, many queries, uniform ACLs.
+- Loses: big/churning/multi-tenant corpora, per-user permissions, citation rigour.
+- Test context rot with depth probes; never assume fit = recall.

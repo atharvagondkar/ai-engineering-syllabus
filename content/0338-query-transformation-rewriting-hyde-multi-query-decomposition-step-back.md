@@ -5,64 +5,102 @@ order: 338
 ---
 # Query transformation: rewriting, HyDE, multi-query, decomposition, step-back
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Query transformation modifies the user's query before retrieval to close the gap between how people ask and how documents answer. Techniques include rewriting (clarifying, expanding abbreviations, adding context from conversation), HyDE (generating a hypothetical answer document and searching by its embedding), multi-query (generating several phrasings and fusing results), decomposition (splitting multi-part questions into sub-queries), and step-back (asking a more general question first to retrieve background principles).
 
-Query transformation: rewriting, HyDE, multi-query, decomposition, step-back is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+People ask librarians vague, context-dependent questions: "what about the second one?" A good librarian silently translates — resolving references, trying synonyms, splitting compound questions, and sometimes thinking "the answer probably looks like a policy clause about X" and searching for that. Query transformation automates the librarian's translation, at the cost of an extra model call and new ways to mistranslate.
 
-[P0] Rewrite/expand/decompose queries before retrieval; HyDE searches by hypothetical answer; step-back asks the general question first. Exercise: compare five transforms on a hard-query eval set.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+**Rewriting** uses conversation context to make queries standalone ("and for last year?" → "revenue for FY2025"), expands acronyms and fixes typos. **HyDE** prompts the model to write a plausible answer passage, embeds that passage, and retrieves by similarity to it — effective because hypothetical answers resemble real documents more than questions do; risk is hallucinated specifics steering retrieval. **Multi-query** generates 3–5 variants, retrieves for each, fuses with RRF, improving recall at multiplied retrieval cost. **Decomposition** splits "compare A and B on pricing and support" into sub-queries per aspect/entity, retrieving evidence for each. **Step-back** generates a general-principle query ("what determines refund eligibility?") alongside the specific one, retrieving grounding context.
 
-## Deep dive
+```text
+rewrite: q' = standalone(q, history); retrieve(q')
+HyDE: h = LLM("write a passage answering q"); retrieve(embed(h))
+multi-query: {q1..qn} -> retrieve each -> RRF fuse
+decomposition: q -> subqueries s_i -> retrieve each -> evidence per aspect
+step-back: q_general + q_specific -> retrieve both -> combined context
+cost: +1 LLM call (rewrite/HyDE) or n retrievals (multi/decomp); measure recall gain
+```
 
-- **[P0] Rewrite/expand/decompose queries before retrieval** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **HyDE searches by hypothetical answer** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Step-back asks the general question first. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compare five transforms on a hard-query eval set** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Route transforms by query type: conversational follow-ups need rewriting; vague questions benefit from HyDE; comparisons need decomposition. Applying all transforms to all queries burns latency and can hurt precision.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Query transformation: rewriting, HyDE, multi-query, decomposition, step-back into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Query transformation: rewriting, HyDE, multi-query, decomposition, |
+| step-back                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Rewrite for context, HyDE for vagueness, decompose comparisons  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Multi-query buys recall at multiplied retrieval cost            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Step-back retrieves principles                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Route transforms by query type                                  |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Query transformation: rewriting, HyDE, multi-query, decomposition, step-back under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: hard-query eval set of 300 questions where naive retrieval recall@10 is 58%. Rewriting conversational queries: +9 points on the follow-up subset. HyDE on vague questions: +7 points, but −3 on precise code-lookup queries (hallucinated specifics mislead), so HyDE is routed only to vague natural-language queries. Decomposition on comparison questions: answer completeness 64%→85%. Multi-query everywhere: +4 points recall at 4× retrieval cost and +300ms — adopted only for a deep-search mode. Step-back helps policy-interpretation questions (+6 faithfulness) and does nothing for factual lookups. The router, not any single transform, is the production win.
 
-- How would you measure whether Query transformation: rewriting, HyDE, multi-query, decomposition, step-back is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Latency budgeting decides where transforms run: a small fast model for rewriting conversational queries is usually sufficient and keeps added latency near 100–200ms, while HyDE generation quality matters more and may justify a stronger model. Cache transforms for repeated queries, and skip transformation entirely for queries that already retrieve with high confidence.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Transform | Fixes | Cost | Risk |
+| --- | --- | --- | --- |
+| Rewriting | Context-dependent, terse queries | 1 small LLM call | Rewriter drops a constraint |
+| HyDE | Question/document phrasing gap | 1 generation + embed | Hallucinated specifics steer search |
+| Multi-query | Phrasing variance, recall | n retrievals + fusion | Precision dilution, latency |
+| Decomposition | Multi-part/comparison questions | n retrievals, synthesis | Sub-queries miss interactions |
+| Step-back | Missing background principles | Extra retrieval | Generic context crowds specifics |
+
+## Failure modes & traps
+
+- **Transforming precise queries:** HyDE/rewrite damaging exact-code or identifier lookups that BM25 already nails.
+- **Constraint loss in rewriting:** "under ₹10,000, excluding taxes" simplified away.
+- **All transforms always:** latency and cost multiplied for marginal recall.
+- **No hard-query eval set:** transforms tuned on easy queries where nothing was broken.
+- **Decomposition without synthesis plan:** evidence per aspect retrieved, answer still one-sided.
+- **Unbounded variants:** multi-query generating 10 phrasings; cap at 3–5 with fusion.
+
+## Interview follow-ups
+
+**Q1. When does HyDE help and hurt?** Helps vague natural questions where answer-shaped text matches documents; hurts precise lookups where hallucinated details misdirect retrieval. Route by query type.
+
+**Q2. Rewriting vs multi-query?** Rewriting fixes one query's clarity/context; multi-query hedges phrasing variance with several retrievals. Different problems, sometimes combined.
+
+**Q3. How do you evaluate transforms?** Hard-query labelled set, recall@k and answer quality per transform per query type, latency/cost reported; route only where gains are real.
+
+**Q4. Decomposition risks?** Sub-queries losing interaction effects and synthesis favouring one aspect; require evidence coverage checks per sub-question.
+
+**Q5. Step-back in one line?** Retrieve general principles alongside specifics so the model grounds interpretation, not just facts.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Rewrite for context, HyDE for vagueness, decompose comparisons.
+- Multi-query buys recall at multiplied retrieval cost; cap variants.
+- Step-back retrieves principles; specifics still required.
+- Route transforms by query type; never transform precise lookups blindly.
+- Evaluate on hard queries, per type, with latency accounted.
 
-## Mastery check
-
-- Explain Query transformation: rewriting, HyDE, multi-query, decomposition, step-back in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Transform prompts are production code: version them, regression-test rewrites for constraint preservation, and log original plus transformed queries in traces. When retrieval quality shifts mysteriously, the transform layer is a prime suspect that only logs can convict or clear. Every transform should be individually disable-able by configuration so incidents can shed latency without a deploy.

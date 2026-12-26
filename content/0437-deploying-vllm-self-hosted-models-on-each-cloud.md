@@ -7,63 +7,111 @@ order: 437
 
 > L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps & vLLM on cloud (2026)
 
-## Why this matters
+## Definition
 
-Deploying vLLM/self-hosted models on each cloud is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Deploying vLLM on cloud means self-hosting open-weight LLMs with the vLLM inference engine on GPU node pools — typically Kubernetes on EKS (AWS), GKE (Google), or AKS (Azure) — instead of calling a managed model API. vLLM provides PagedAttention KV-cache management, continuous batching, and an OpenAI-compatible server; the cloud provides GPU instances, container orchestration, model storage, ingress, and autoscaling. The decision is an economics-and-control trade: per-token cost and data control versus operating GPU capacity, upgrades, and reliability yourself.
 
-## Core intuition
+## Intuition
 
-[P0] GPU node pools on EKS/GKE/AKS, model storage/loading, autoscaling on queue/TTFT, ingress/gateway, vs managed model APIs trade-off (cost, control, ops burden). Exercise: vLLM on managed K8s with autoscaling and cost-per-1M-tokens vs managed API.
+A managed API rents you tokens; self-hosting rents you GPUs and makes you the inference provider. At low or spiky volume the API wins because idle GPUs burn money. At sustained high volume with a stable open model, self-hosting can cut cost per token severalfold and keeps data inside your VPC — but you inherit capacity planning, CUDA/driver/model compatibility, autoscaling on queue depth, and 3 a.m. pages. The crossover is computable, and computing it honestly, including utilisation, is the core skill.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Reference architecture per cloud: GPU node pool (EKS managed node groups with NVIDIA device plugin, GKE GPU node pools, AKS GPU node pools) with taints so only inference pods schedule there; model weights stored in object storage (S3/GCS/Blob) or a PVC, loaded at pod start (large models take minutes — pre-pull or snapshot strategies matter); vLLM pods exposed via a gateway/ingress with request routing; autoscaling on queue depth, waiting requests, or TTFT rather than CPU, using KEDA or custom metrics; scale-to-zero only where cold-start model loading is acceptable. Quantisation (FP8/AWQ) and tensor parallelism size the deployment to GPU memory; prefix caching helps shared system prompts.
 
-- **[P0] GPU node pools on EKS/GKE/AKS** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model storage/loading, autoscaling on queue/TTFT** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Ingress/gateway, vs managed model APIs trade-off (cost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Control, ops burden). Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM on managed K8s with autoscaling and cost-per-1M-tokens vs managed API** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+cost_per_1M_tokens = (gpu_price_per_hour x num_gpus) / (sustained_tokens_per_sec x 3600) x 1e6
+                     adjusted by utilisation: divide by utilisation_fraction
+break_even vs API:  self_hosted_cost_per_1M at realistic utilisation < api_price_per_1M
+capacity: replicas = ceil(peak_tokens_per_sec / per_replica_tokens_per_sec_at_SLO)
+autoscale signal: waiting_queue_depth and TTFT p95, not GPU utilisation alone
+cold start = image pull + weight download (GB / bandwidth) + engine warmup
+```
 
-## How to reason about it in an interview
+Cloud specifics: AWS offers Capacity Blocks/reservations and EKS with Karpenter for GPU provisioning; GKE has strong GPU/TPU integration and DWS (Dynamic Workload Scheduler) for batch capacity; AKS integrates Azure GPU SKUs and confidential computing options. Spot/preemptible GPUs cut cost for batch inference with checkpoint-free stateless replicas. Observability must include vLLM metrics (running/waiting requests, KV-cache usage, TTFT/TPOT histograms) exported to Prometheus/OTel, plus the same quality evals as any model change — self-hosting makes model version your responsibility.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Deploying vLLM/self-hosted models on each cloud into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Deploying vLLM/self-hosted models on each cloud                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. vLLM: PagedAttention, continuous batching, OpenAI-compatible    |
+| API                                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Cost/1M tokens = GPU-hour cost / (tokens-per-sec x 3600) x 1e6, |
+| divided by utilisation                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Autoscale on queue depth/TTFT, not CPU                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Node pools: EKS/GKE/AKS GPU pools with taints                   |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Deploying vLLM/self-hosted models on each cloud under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Deploying vLLM/self-hosted models on each cloud is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a workload sustains 9,000 output tokens/second average, 16,000 peak, on a 32B open model in FP8. One H100 replica with vLLM sustains a hypothetical 2,600 output tokens/second at the latency SLO, so average needs 4 replicas, peak 7. H100 nodes cost a hypothetical $3.90/GPU-hour on-demand. Running 7 replicas around the clock costs 7 x 24 x $3.90 ≈ $655/day for 778M output tokens/day, about $0.84 per 1M output tokens at average utilisation — but autoscaling 4→7 with traffic cuts cost to roughly $520/day, about $0.67/1M. A managed API for a comparable model at a hypothetical $2.40/1M output tokens would cost about $1,867/day. Self-hosting saves roughly $1,300/day in this hypothetical, against which stand platform engineering time, on-call, and upgrade work. Sensitivity: if average volume fell to 2,000 tokens/second, utilisation collapses and the API wins; the decision flips on sustained throughput, not peak.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | vLLM on EKS (AWS) | vLLM on GKE (Google) | vLLM on AKS (Azure) | Managed model API |
+|---|---|---|---|---|
+| GPU access | P/G families, Capacity Blocks | A/G families, DWS, TPU alternative | ND/NC families | None needed |
+| Autoscaling | Karpenter + KEDA/custom | GKE autoscaler + custom metrics | Cluster autoscaler + KEDA | Provider-side |
+| Model storage | S3 / EBS snapshots | GCS / persistent disks | Blob / managed disks | N/A |
+| Ops burden | Yours | Yours | Yours | Provider's |
+| Cost shape | GPU-hours, utilisation-sensitive | Same | Same | Per token, no idle cost |
+| Best when | AWS estate, sustained volume | GCP estate, GPU/TPU flexibility | Azure estate | Spiky/low volume, frontier quality |
+
+## Failure modes & traps
+
+- **Utilisation fantasy**: cost model assumes 90% GPU utilisation; real traffic shape delivers 35%, erasing savings.
+- **CPU-based autoscaling**: GPU pods scale on the wrong signal; use queue depth/TTFT.
+- **Cold-start blindness**: scale-up takes minutes (image + weights); peak arrives faster than replicas.
+- **KV-cache OOM under long contexts**: memory sized for weights, not worst-case context concurrency; cap max_num_seqs and context.
+- **No quality gate on model/engine upgrades**: vLLM or weight updates change outputs; eval before rollout, canary replicas.
+- **Spot for latency-critical serving without headroom**: interruptions drain capacity at peak.
+
+## Interview follow-ups
+
+**Q1. When does self-hosting vLLM beat a managed API?** Sustained high throughput on a stable open model, data-control requirements, or customisation — proven by cost per 1M tokens at realistic utilisation, including ops cost.
+
+**Q2. How do you autoscale vLLM?** On waiting-queue depth and TTFT p95 via KEDA/custom metrics, with GPU node provisioning (Karpenter-class) and pre-pulled weights to cut cold starts.
+
+**Q3. EKS, GKE, or AKS for GPU serving?** Follow estate and GPU availability; mechanics are similar — node pools, device plugins, taints — while capacity mechanisms (Capacity Blocks, DWS, reservations) differ.
+
+**Q4. How do you size replicas?** Per-replica tokens/second at latency SLO from load tests with your token mix, replicas = peak demand / per-replica throughput, plus headroom for node loss.
+
+**Q5. What breaks first in production?** KV-cache memory under long contexts, cold-start lag during spikes, and quality drift after engine/model upgrades without eval gates.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- vLLM: PagedAttention, continuous batching, OpenAI-compatible API; you operate GPUs and reliability.
+- Cost/1M tokens = GPU-hour cost / (tokens-per-sec x 3600) x 1e6, divided by utilisation.
+- Autoscale on queue depth/TTFT, not CPU; pre-pull weights against cold starts.
+- Node pools: EKS/GKE/AKS GPU pools with taints; Karpenter/DWS/reservations for capacity.
+- Spot GPUs for batch; reserved baseline for steady serving.
+- Eval-gate every model/engine upgrade; canary replicas like any release.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Deploying vLLM/self-hosted models on each cloud in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

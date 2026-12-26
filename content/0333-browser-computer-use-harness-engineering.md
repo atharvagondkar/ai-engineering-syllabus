@@ -5,64 +5,100 @@ order: 333
 ---
 # Browser/computer-use harness engineering
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Browser/computer-use harness engineering is the infrastructure around a model that operates graphical interfaces: capturing page state (DOM, accessibility tree, screenshots), grounding model intent to concrete elements or coordinates, executing clicks/typing/navigation, verifying each action's effect, and isolating credentials and sessions. The model decides what to do; the harness makes actions reliable, observable and safe in an environment designed for humans, not APIs.
 
-Browser/computer-use harness engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Giving a model a browser is like giving a new employee a computer with no training on your systems: they can see screens and move a mouse, but they will click the wrong button, lose track of which tab they are in, and type passwords into the wrong field unless the environment helps. Harness engineering is the supervised workstation — labelled controls, checklists, verification after each step, and a locked drawer for credentials.
 
-[P1] DOM vs screenshot grounding, action verification, credential isolation, session persistence. Exercise: browser agent that verifies each action's effect before proceeding.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+State capture options: DOM/accessibility tree gives structured, text-addressable elements (robust grounding, cheap tokens) but misses canvas/visual layout; screenshots give full visual fidelity at high token cost and coordinate-grounding error; hybrid uses accessibility tree primarily, screenshots for verification or visual tasks. Grounding maps intent ("click Submit") to an element reference; the harness validates the element exists, is visible and enabled, then acts.
 
-## Deep dive
+Action verification closes the loop: after each action, capture new state and check expected effect (URL changed, element appeared, value entered) before proceeding; failed verification triggers recovery (retry, alternative element, backtrack, escalate) rather than blind continuation. Credential isolation: the model never sees passwords — a credential vault injects secrets into fields directly, sessions are scoped per task/user, and downloads/uploads pass through controlled paths. Step budgets, domain allowlists and approval gates for purchases/submissions bound the blast radius.
 
-- **[P1] DOM vs screenshot grounding** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Action verification** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Credential isolation, session persistence. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Browser agent that verifies each action's effect before proceeding** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+loop: capture state (a11y tree + optional screenshot)
+      model proposes action (element ref / coordinates + intent)
+      harness validates: element exists, visible, domain allowed, policy ok
+      execute -> capture new state -> verify expected effect
+      if unverified: recover (retry/alternate/backtrack) else continue
+credentials: vault-injected, never in model context; session per task
+```
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Browser/computer-use harness engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Browser/computer-use harness engineering                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Ground via accessibility tree                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Verify every action's effect before proceeding                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Credentials vault-injected, never in context or traces          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Domain allowlists, step budgets, approval for submissions       |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Browser/computer-use harness engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an agent filing expense reports in a legacy web portal with no API. Accessibility-tree grounding handles 90% of steps; screenshots verify the final totals page before submission, which requires human approval. Early version without verification submitted a report with a mis-entered amount because a field reformatted input silently; adding post-entry value checks caught the class. Hypothetical metrics after hardening: task success 71%→89%, median steps 34, zero credential exposures in traces because the vault injects the password and trace redaction masks field values. Domain allowlist blocks a redirect to an external site mid-task, parking the run for review.
 
-- How would you measure whether Browser/computer-use harness engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Popup and consent-dialog handling deserves explicit harness support: cookie banners, MFA prompts and session-expiry redirects are the most common reasons browser agents stall. Detecting these states structurally and routing them — dismiss, escalate for MFA, re-authenticate via vault — converts mysterious hangs into handled cases with metrics. Similarly, file downloads should land in a quarantined directory with type checks before any agent reads them, since a downloaded file is untrusted input exactly like a fetched web page.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| State capture | Grounding reliability | Token cost | Blind spots |
+| --- | --- | --- | --- |
+| DOM/accessibility tree | High; element references | Low–medium | Canvas, visual layout, overlays |
+| Screenshot + coordinates | Medium; pixel estimation | High | Small elements, similar buttons |
+| Hybrid (tree + screenshot verify) | Highest | Medium–high | Complexity |
+| API/tool instead of UI | Highest | Lowest | Only where APIs exist |
+
+## Failure modes & traps
+
+- **Unverified actions:** clicking and assuming; silent failures compound for dozens of steps.
+- **Credentials in context:** passwords typed by the model end up in traces and prompts; vault-inject instead.
+- **Coordinate-only grounding:** fragile to layout shifts, popups and resolution changes.
+- **No domain boundaries:** agent wandering to arbitrary sites, downloads or purchases.
+- **Session bleed:** shared browser profile mixing users' cookies and data.
+- **Infinite UI loops:** modal dialogs or pagination cycles; step budgets and repeated-state detection apply here too.
+
+## Interview follow-ups
+
+**Q1. DOM or screenshot grounding?** Accessibility tree first for reliability and cost; screenshots for visual verification and canvas-heavy interfaces. Hybrid is the production answer.
+
+**Q2. How do you verify actions?** Expected-effect checks after each step — URL, element presence, field values — with recovery paths on mismatch.
+
+**Q3. How are credentials handled?** Vault injection directly into fields, never in model context; per-task sessions; trace redaction.
+
+**Q4. When is computer use the wrong tool?** When an API exists. UI automation is the fallback for legacy/no-API systems, priced accordingly in reliability.
+
+**Q5. What bounds the blast radius?** Domain allowlists, step budgets, approval gates for submissions/purchases, download controls and full action logging.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Ground via accessibility tree; verify visually where it matters.
+- Verify every action's effect before proceeding.
+- Credentials vault-injected, never in context or traces.
+- Domain allowlists, step budgets, approval for submissions.
+- Prefer APIs; computer use is the legacy-system fallback.
 
-## Mastery check
-
-- Explain Browser/computer-use harness engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Evaluation needs a sandbox web environment with seeded tasks — forms, modals, pagination traps, session timeouts — run in CI on every harness or model change. Success rate, steps-to-complete and verification-catch rate on that suite predict production behaviour far better than demos on cooperative websites. Human takeover mid-task — handing the live session to a person and resuming after — should be a designed path, not a failure admission.

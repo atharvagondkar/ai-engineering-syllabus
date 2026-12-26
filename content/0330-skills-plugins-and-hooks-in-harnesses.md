@@ -5,64 +5,98 @@ order: 330
 ---
 # Skills, plugins and hooks in harnesses
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Skills are packaged procedural knowledge — typically a `SKILL.md`-style document with instructions, examples and optional scripts — that an agent loads when a task matches, rather than carrying in its system prompt permanently. Plugins bundle skills, tools and configuration into installable units. Hooks are deterministic code executed at lifecycle points (before/after tool calls, on session start, on compaction) that can inspect, modify or block actions. Skills inform the model; hooks constrain it.
 
-Skills, plugins and hooks in harnesses is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Skills are recipe cards pulled from the box when cooking that dish; hooks are the kitchen's safety interlocks — the oven that will not run with the door open regardless of what the recipe says. Progressive disclosure is the recipe-box principle: the agent sees skill names and one-line descriptions always (cheap), and loads full instructions only when relevant (expensive but focused). A system prompt containing every recipe ever written leaves no counter space to cook.
 
-[P1] Packaged procedural knowledge (SKILL.md-style), progressive disclosure, lifecycle hooks (pre/post tool), plugin trust and versioning. Exercise: write a skill + a pre-tool hook that blocks a dangerous command.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A skill declares a name, a trigger description ("use when preparing regulatory filings"), instructions, and optionally bundled scripts/resources. The harness lists available skills compactly; the model (or a router) selects matching skills and loads their full text into context. Good skills are narrow, tested, and versioned, with examples of correct output. Plugins package multiple skills plus MCP servers/tools and settings, distributed through marketplaces or internal registries — which makes plugin trust a supply-chain question: a plugin's skill text is instructions your agent will follow, and its scripts are code your harness will run.
 
-## Deep dive
+Hooks execute outside the model at defined points: pre-tool hooks can block dangerous commands, enforce policy or rewrite arguments; post-tool hooks can redact secrets from results, log, or trigger follow-ups; session hooks can inject context or run checks. Hooks are deterministic and testable — the right place for rules that must hold even if the model is jailbroken.
 
-- **[P1] Packaged procedural knowledge (SKILL.md-style)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Progressive disclosure, lifecycle hooks (pre/post tool)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plugin trust and versioning. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Write a skill + a pre-tool hook that blocks a dangerous command** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+context cost: skill index (names+descriptions, ~50 tokens each) always
+              + full skill text (500-3000 tokens) only when triggered
+hook(pre_tool): if command matches deny pattern -> block + structured reason
+hook(post_tool): redact secrets/PII from result before context entry
+plugin = skills + tools + hooks + config; treat as code: review, pin versions, sign
+```
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Skills, plugins and hooks in harnesses into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Skills, plugins and hooks in harnesses                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Skills = packaged procedures, progressively disclosed           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Hooks = deterministic enforcement outside the model             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Plugins = supply chain: review, pin, sandbox, eval              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Index cheap always; full skill text only when triggered         |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Skills, plugins and hooks in harnesses under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a finance agent with 30 skills (reconciliation, tax filing, audit prep…) would need roughly 45k tokens if all loaded; with progressive disclosure the index costs ~1.5k and the two triggered skills add 3k. A pre-tool hook blocks shell commands matching deletion patterns outside the workspace and any command containing credential-file paths; a post-tool hook redacts account numbers from tool results. In testing, a jailbreak attempt persuades the model to attempt a blocked command; the hook stops it deterministically and the attempt is logged. A third-party plugin update is pinned and diff-reviewed before rollout after a skill-text change is found to alter approval behaviour — supply-chain discipline applied to prose.
 
-- How would you measure whether Skills, plugins and hooks in harnesses is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Mechanism | Nature | Loaded when | Enforcement strength |
+| --- | --- | --- | --- |
+| System prompt rules | Static instructions | Always | Model goodwill |
+| Skills (SKILL.md) | Procedural knowledge | On task match | Model follows; testable outputs |
+| Plugins | Bundled skills/tools/hooks | Installed, versioned | Depends on contents; supply-chain risk |
+| Hooks | Deterministic code | Lifecycle events | Hard enforcement outside model |
+| Fine-tuning | Baked behaviour | Always | Strong but slow to change |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Skill bloat in prompt:** loading all skills always, recreating the context problem skills solve.
+- **Vague trigger descriptions:** skills firing on wrong tasks or never firing; test trigger accuracy.
+- **Unreviewed plugins:** third-party skill text instructing your agent, scripts running with your permissions.
+- **Hooks as suggestions:** policy implemented in skill text instead of a pre-tool hook that can actually block.
+- **Unversioned skills:** behaviour changes silently; pin, diff and eval skill updates like code.
+- **Hook side effects:** slow or buggy hooks breaking every tool call; hooks need timeouts, tests and fail-safe defaults.
+
+## Interview follow-ups
+
+**Q1. Skill or system prompt?** Skill when knowledge is task-specific and occasionally needed; system prompt for universal rules. Progressive disclosure keeps context for the task.
+
+**Q2. Skill or hook for a safety rule?** Hook, always: deterministic enforcement outside the model. Skills can explain the rule; hooks guarantee it.
+
+**Q3. How do you trust a plugin?** Review skill text and scripts, pin versions, verify signatures/source, run in sandbox with least privilege, eval before rollout.
+
+**Q4. How do you test skills?** Trigger accuracy on labelled tasks, output quality evals with/without the skill, and regression tests on updates.
+
+**Q5. What belongs in a hook?** Blocking dangerous commands, redacting secrets, enforcing budgets/policy, audit logging — deterministic checks at lifecycle points.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Skills = packaged procedures, progressively disclosed.
+- Hooks = deterministic enforcement outside the model.
+- Plugins = supply chain: review, pin, sandbox, eval.
+- Index cheap always; full skill text only when triggered.
+- Safety rules live in hooks, explanations live in skills.
 
-## Mastery check
-
-- Explain Skills, plugins and hooks in harnesses in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Skill authoring quality shows in examples: one worked example with correct output teaches format and judgement better than pages of abstract instruction, and a short "common mistakes" section prevents the errors previous runs actually made. Treat skills as living documents fed by failure traces, reviewed on the same cadence as code.

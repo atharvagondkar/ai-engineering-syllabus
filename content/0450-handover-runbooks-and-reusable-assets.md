@@ -7,61 +7,104 @@ order: 450
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Handover, runbooks and reusable assets is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Handover is the structured transfer of a deployed AI system from the FDE to the customer's team or the vendor's platform/steady-state team: runbooks, architecture and decision records, eval suites, dashboards, access and ownership transfer, training, and a defined support model. Reusable assets are the by-products packaged for the next engagement: reference implementations, prompt/tool libraries, integration connectors, eval templates, and deployment patterns. Handover quality decides whether a successful pilot becomes a durable system or decays when its builder leaves.
 
-## Core intuition
+## Intuition
 
-[P1] Handover to customer/platform teams, runbooks, reusable code/prompt libraries and reference implementations. Exercise: handover pack index for a deployed agent.
+Every FDE engagement ends — expansion, rotation, or completion — and the system's value must survive that ending. Knowledge concentrated in one person's head is an operational risk customers can smell; it also traps the FDE in perpetual support for old engagements. A disciplined handover converts tacit knowledge into artefacts and trained owners, and converts one-off build effort into reusable assets that make the next deployment faster. Both directions compound.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Handover pack contents: architecture diagram and data-flow map; decision log (why this model, thresholds, approval design); runbooks for common incidents (quality drop, integration outage, cost spike, access requests); eval suite with golden set ownership and refresh cadence; dashboards/alerts inventory with thresholds and rationale; access matrix (who owns which accounts, keys, and approvals) with transfer checklist; known limitations and backlog with priorities; support model (tiers, hours, escalation, SLAs) and commercial/renewal dates. Process: shadow period where the receiving team operates with FDE backup, reverse-shadow where they lead incidents and releases, then formal sign-off against a checklist. Training is role-based for operators, admins, and user champions, with recorded sessions and office hours tapering over weeks.
 
-- **[P1] Handover to customer/platform teams** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Reusable code/prompt libraries and reference implementations. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Handover pack index for a deployed agent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+handover readiness checklist:
+  [ ] runbooks tested by receiver on a simulated incident
+  [ ] eval suite runs in receiver's CI; golden set owner named
+  [ ] dashboards/alerts owned; thresholds documented with rationale
+  [ ] access transferred: accounts, keys rotated, vendor access removed/reduced
+  [ ] decision log + known limitations + prioritised backlog delivered
+  [ ] support model and escalation paths agreed and staffed
+  [ ] shadow -> reverse-shadow -> sign-off dates met
+reusable asset test: would this save the next FDE a week? package it with
+  README, config surface, eval examples, and known limitations
+```
 
-## How to reason about it in an interview
+Reusable assets need curation: generalise customer-specific code behind configuration, strip customer data and secrets, add tests and eval examples, and publish to an internal catalogue with owners. Prompt libraries and tool contracts version like code. The metric is reuse: how often assets are adopted and how much deployment time they save.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Handover, runbooks and reusable assets into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Handover, runbooks and reusable assets                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Pack: architecture, decisions, runbooks, evals, dashboards,     |
+| access, limitations, support model                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Shadow -> reverse-shadow -> sign-off                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Transfer access and rotate keys                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Eval suite must run in receiver CI with a named owner           |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Handover, runbooks and reusable assets under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Handover, runbooks and reusable assets is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: after expansion, an FDE hands a claims agent to the customer's platform team over four weeks. Week 1–2: pack assembly and operator training; the receiving team runs a simulated quality-drop incident from the runbook, finding two stale dashboard links fixed immediately. Week 3: reverse-shadow — customer team ships a prompt change through eval gates and canary while the FDE observes. Week 4: access transfer with key rotation, vendor break-glass access documented, sign-off against the checklist. Reusable assets extracted: the document-ingestion connector, approval-gate tool pattern, and eval template, each packaged with configuration and tests. In this hypothetical, the next insurance deployment reuses all three and reaches pilot launch three weeks faster; the original system runs two quarters without FDE intervention beyond quarterly reviews.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Handover element | Weak version | Strong version |
+|---|---|---|
+| Documentation | Wiki dump at exit | Pack built during engagement, tested |
+| Runbooks | Written, untested | Receiver-executed in simulation |
+| Evals | Files transferred | Running in receiver CI, owner named |
+| Access | Shared accounts persist | Transferred, keys rotated, vendor access reduced |
+| Training | One presentation | Role-based, shadow + reverse-shadow |
+| Reuse | Code copied ad hoc | Curated assets with owners and metrics |
+
+## Failure modes & traps
+
+- **Exit-week documentation**: pack assembled from memory under time pressure; gaps surface in first incident.
+- **Access never transferred**: vendor retains broad access; security finding and dependency.
+- **Eval suite orphaned**: golden set stale, gates bypassed; quality decays silently.
+- **No reverse-shadow**: receiver never operated the system before owning it.
+- **Assets with customer data/secrets**: reuse package leaks; sanitise and review before publishing.
+- **Support model undefined**: users keep calling the FDE; boundaries never form.
+
+## Interview follow-ups
+
+**Q1. What is in a handover pack for a deployed agent?** Architecture/data flows, decision log, tested runbooks, eval suite with owner, dashboards/alerts, access matrix, limitations/backlog, support model — verified by shadow and reverse-shadow.
+
+**Q2. How do you know handover succeeded?** Receiver ships a change and handles a simulated incident unaided; sign-off checklist complete; system runs a quarter without builder intervention.
+
+**Q3. How do you create reusable assets from bespoke work?** Generalise behind configuration, strip customer specifics, add tests/evals/README, publish with owner, track reuse.
+
+**Q4. Customer team lacks AI skills for ownership. Options?** Training plan, phased transfer, vendor steady-state support tier, simplified operations surface; do not hand over into a vacuum.
+
+**Q5. When do you start handover?** At pilot design: documentation, runbooks, and asset packaging are engagement habits, not exit tasks.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Handover, runbooks and reusable assets in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Pack: architecture, decisions, runbooks, evals, dashboards, access, limitations, support model.
+- Shadow → reverse-shadow → sign-off; receiver must operate before owning.
+- Transfer access and rotate keys; reduce vendor access deliberately.
+- Eval suite must run in receiver CI with a named owner.
+- Package reusable assets sanitised, tested, owned; measure reuse.
+- Handover starts at pilot design, not exit week.

@@ -5,62 +5,97 @@ order: 351
 ---
 # RAFT and retrieval-aware fine-tuning
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+RAFT (Retrieval-Augmented Fine-Tuning; Zhang et al., 2024, UC Berkeley/Microsoft) is a training recipe that teaches a model to answer from retrieved documents *in the presence of distractors*. Training examples contain a question, one "oracle" document that contains the answer, and several distractor documents that are topically related but do not answer it; some fraction of examples omit the oracle entirely, teaching the model to fall back on memorised knowledge or abstain appropriately. The target answer includes a chain-of-thought that quotes/cites the relevant document. RAFT is domain-specific fine-tuning for open-book QA: instead of hoping a general model copes with noisy retrieval, you train the coping behaviour explicitly.
 
-RAFT and retrieval-aware fine-tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Production retrieval is noisy: top-k always contains near-miss chunks. Base models trained mostly on clean text get distracted, blend distractor facts into answers, or ignore documents and answer from memory. RAFT's intuition, borrowed from how students prepare for open-book exams, is that reading comprehension under distraction is a trainable skill. Show the model thousands of examples where the answer must be extracted from one document among plausible decoys, with reasoning that points at the evidence, and it learns to select, cite and ignore.
 
-[P1] Train the model to answer from retrieved docs with distractors present, improving robustness to noisy retrieval. Exercise: fine-tune-lite or prompt-simulate RAFT data and test with distractor chunks.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Data construction: for each question (generated or collected), retrieve candidate documents; label the oracle (contains answer) and sample `k` distractors (paper uses varying counts). Mix proportions matter: the paper's recipe includes oracle-present examples as the majority and a minority (around 20% in some settings, parameterised as P) with only distractors, forcing memorisation/abstention behaviour. Fine-tune with SFT on answers containing reasoning plus verbatim citations. Reported results: RAFT outperformed both RAG-only and fine-tuning-only baselines on domain QA sets (PubMed, HotpotQA-style, Gorilla API tasks) in the paper's experiments.
 
-## Deep dive
+Design variables to tune on your data:
 
-- **[P1] Train the model to answer from retrieved docs with distractors present, improving robustness to noisy retrieval. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Fine-tune-lite or prompt-simulate RAFT data and test with distractor chunks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+distractors per example: 2-5 typical; match production top-k noise level
+oracle-absent fraction P: too high -> model ignores docs; too low -> hallucinates from distractors
+citation format in targets: verbatim quotes enable verification at inference
+base model + adapter (LoRA) vs full FT: LoRA usually sufficient for behaviour shaping
+```
 
-## How to reason about it in an interview
+RAFT complements, rather than replaces, retriever improvements: it raises the ceiling on how much retrieval noise the generator tolerates, which in turn lets you raise top-k for recall without precision collapse.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break RAFT and retrieval-aware fine-tuning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
+
+```text
++--------------------------------------------------------------------+
+| RAFT and retrieval-aware fine-tuning                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. RAFT: SFT with oracle + distractor documents                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Mine distractors from the production retriever for realistic    |
+| noise                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Raises tolerated retrieval noise -> enables higher top-k recall |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Evaluate accuracy + citation support + distractor               |
+| contamination, incl                                                |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply RAFT and retrieval-aware fine-tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: insurance claims assistant, retriever top-5 with measured precision@5 of 0.4 — on average 3 of 5 chunks are distractors. Baseline model answers blend wrong policy years' limits. RAFT data: 8,000 questions generated from policy documents; each example has 1 oracle chunk + 4 distractors retrieved by the production retriever (realistic noise, not random text); 15% oracle-absent with target behaviour "state that the provided documents do not specify, then answer from general policy knowledge flagged as such" — or abstain, per product policy. After LoRA fine-tuning, hypothetical eval: answer accuracy 71% → 84%, distractor-contamination errors (facts sourced from wrong chunk) down by two-thirds, citation precision up. The retriever did not change; the reader learned to read.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether RAFT and retrieval-aware fine-tuning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Fixes retrieval noise | Fixes missing knowledge | Cost | Risk |
+|---|---|---|---|---|
+| Better retriever/reranker | Partially (fewer distractors) | No | Moderate | Recall ceiling remains |
+| Prompting ("ignore irrelevant docs") | Slightly | No | Low | Inconsistent under pressure |
+| RAFT fine-tuning | Strongly | Partially (oracle-absent training) | Data + training | Overfit to doc style; refresh on corpus change |
+| Larger base model | Somewhat | Somewhat | High per query | Still distractible |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Distractor distribution mismatch:** training with random distractors while production distractors are near-duplicates (same policy, different year) teaches the wrong discrimination. Mine distractors with the real retriever.
+- **Memorisation leakage:** oracle-absent examples can teach the model to answer from training-set facts that later change; version the training data with the corpus and retrain on major updates.
+- **Citation theatre:** model learns citation format but cites the distractor; verify cited spans support claims in evaluation, not just citation presence.
+- **Catastrophic narrowing:** heavy RAFT on one document style degrades general chat/reasoning; use adapters, mix general instruction data, and regression-test off-domain behaviour.
+- **Answer leakage in generated questions:** synthetic questions that quote the oracle verbatim make training too easy; paraphrase and audit.
+
+## Interview follow-ups
+
+**Q: RAFT vs just improving the reranker?** A: Reranking reduces distractors; RAFT teaches robustness to those that remain and to oracle-absent cases. They compose: better retrieval lowers required robustness, RAFT raises tolerated noise, together permitting higher top-k recall.
+
+**Q: How do you choose the oracle-absent fraction?** A: Match production reality — measure how often top-k lacks the answer. Train slightly above that rate so abstention/fallback is well-learned, and define target behaviour by product policy (abstain vs flagged general answer).
+
+**Q: How do you evaluate RAFT honestly?** A: Held-out questions with production-retrieved contexts, scoring accuracy, citation support, and contamination rate; include oracle-absent slice separately. Compare same retriever, base vs RAFT model.
+
+**Q: When is RAFT not worth it?** A: Small query volume, rapidly changing corpus/style, or when retrieval precision is already high and errors are mostly missing-knowledge. Fine-tuning has a maintenance tail.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain RAFT and retrieval-aware fine-tuning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- RAFT: SFT with oracle + distractor documents; minority oracle-absent; answers cite evidence (2024).
+- Mine distractors from the production retriever for realistic noise.
+- Raises tolerated retrieval noise → enables higher top-k recall.
+- Evaluate accuracy + citation support + distractor contamination, incl. oracle-absent slice.
+- Version training data with corpus; watch general-capability regression.

@@ -7,62 +7,105 @@ order: 383
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-PagedAttention and KV-cache block management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+PagedAttention is vLLM's KV-cache memory management scheme: each sequence's key/value cache is stored in fixed-size blocks (pages) allocated on demand and located through a block table, instead of one contiguous preallocated buffer per request. It borrows virtual-memory paging from operating systems so cache memory is shared, reused and freed at block granularity.
 
-## Core intuition
+## Intuition
 
-[P0] KV cache in fixed-size blocks with block tables, copy-on-write sharing, fragmentation maths vs contiguous allocation. Exercise: compute KV memory for a model/context/batch and max concurrency. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/
+A request's final length is unknown at admission. Contiguous allocation must reserve for the maximum context or copy data when growing, wasting most of the scarcest resource on the GPU. Paging lets a 200-token answer use a few blocks while a 30k-token document analysis uses many, and both live in the same pool. Internal fragmentation is at most one partially filled block per sequence.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The KV cache stores, per layer, keys and values for every past token so decode attends without recomputing them. Its size is:
 
-- **[P0] KV cache in fixed-size blocks with block tables** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Copy-on-write sharing, fragmentation maths vs contiguous allocation. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Compute KV memory for a model/context/batch and max concurrency. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+KV bytes/token = 2 (K and V) x layers x kv_heads x head_dim x bytes_per_element
+blocks_needed  = ceil(sequence_tokens / block_size)      # block_size often 16 tokens
+waste/sequence < block_size tokens (last block only)
+```
 
-## How to reason about it in an interview
+Attention kernels read through the block table: logical block `i` of a sequence maps to a physical block in GPU memory, so blocks need not be contiguous. Reference counting enables sharing: sequences with a common prefix (system prompt, few-shot examples, beam branches, parallel samples) point at the same physical blocks. Copy-on-write applies when a shared block must be appended to — allocate a new block, copy, then write — exactly like OS page sharing after fork.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break PagedAttention and KV-cache block management into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+The block manager tracks free blocks, allocates during prefill and each decode step, and frees on completion or preemption. When free blocks run out, the scheduler preempts lower-priority sequences (recompute later or swap blocks to CPU) rather than crashing. Block size trades metadata/kernel efficiency against fragmentation: larger blocks improve memory-access regularity but waste more on short sequences and reduce prefix-sharing granularity.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply PagedAttention and KV-cache block management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| PagedAttention and KV-cache block management                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. KV/token = 2 x layers x kv_heads x head_dim x dtype_bytes       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Block table maps logical -> physical blocks                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Waste < 1 block per sequence                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Concurrency is usually KV-bound, not weight-bound, at long      |
+| context                                                            |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether PagedAttention and KV-cache block management is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical model: 32 layers, 8 KV heads (grouped-query attention), head_dim 128, FP16 cache. KV per token = `2 x 32 x 8 x 128 x 2 bytes = 131,072 bytes = 128 KB/token`. A 4,096-token sequence needs 512 MB. On an 80 GB GPU with 16 GB weights and overhead, roughly 60 GB for KV holds about 117 such sequences at full length — but real traffic mixes lengths, so paging admits many short requests into space a contiguous max-length reservation would strand. With 16-token blocks, worst-case waste is under 16 tokens (2 MB) per sequence, versus reserving 8,192 tokens for a request that stops at 300.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Scheme | Fragmentation | Sharing | Complexity | Notes |
+|---|---|---|---|---|
+| Contiguous max-length | Severe external + internal | None | Low | Simple kernels, poor concurrency |
+| Contiguous with growth/copy | Moderate | None | Medium | Copy cost on resize |
+| PagedAttention blocks | <1 block/sequence internal | Prefix, beam, sampling via refcount + CoW | Block table in kernel | vLLM default; enables APC |
+| Radix-tree prefix cache (SGLang) | Block/node level | Tree-structured prefix reuse + eviction | Tree management | Strong for branching/shared prefixes |
+
+## Failure modes & traps
+
+- Sizing concurrency from weights alone and ignoring KV: long-context traffic collapses throughput when blocks exhaust and preemptions thrash.
+- Assuming GQA/MLA savings without checking `kv_heads`: a full multi-head model can need 4–8x the KV of its GQA sibling.
+- Block size too large for short-chat workloads: fragmentation and coarse prefix reuse; too small: block-table overhead and kernel inefficiency.
+- Prefix sharing without tenant isolation: shared blocks must never leak content across tenants; use cache salts/namespaces where required.
+- Preemption storms: admitting too many long sequences causes recompute loops; admission control by token budget beats raw request count.
+- Forgetting activations, CUDA graphs, fragmentation outside the KV pool and multi-LoRA buffers when computing free memory (`gpu_memory_utilization` headroom exists for a reason).
+
+## Interview follow-ups
+
+**Q1. Why paging instead of a bigger contiguous buffer?** Model answer: unknown output lengths make contiguous reservation wasteful; paging bounds waste to one block per sequence and enables sharing and preemption at block granularity.
+
+**Q2. Compute max concurrency.** Model answer: KV bytes/token from layers, KV heads, head dim, dtype; free GPU memory after weights/overhead divided by per-sequence KV at expected length distribution — not just max context.
+
+**Q3. How do parallel samples share memory?** Model answer: sampled branches share prompt blocks by reference count; copy-on-write duplicates only the block being appended when branches diverge.
+
+**Q4. What happens when blocks run out mid-decode?** Model answer: scheduler preempts some sequences — recompute their KV later or swap to CPU — protecting others' latency; frequent preemption signals over-admission.
+
+**Q5. How does PagedAttention relate to prefix caching?** Model answer: paging is the mechanism; automatic prefix caching hashes full blocks so new requests reuse existing physical blocks for matching prefixes instead of recomputing prefill.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- KV/token = `2 x layers x kv_heads x head_dim x dtype_bytes`.
+- Block table maps logical → physical blocks; block size commonly 16 tokens.
+- Waste < 1 block per sequence; sharing via refcount + copy-on-write.
+- Concurrency is usually KV-bound, not weight-bound, at long context.
+- GQA/MQA/MLA cut KV by reducing effective KV heads/dimension.
+- Exhaustion → preemption (recompute/swap); control admission by tokens.
+- Paging enables prefix caching, beam search and parallel sampling efficiency.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain PagedAttention and KV-cache block management in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

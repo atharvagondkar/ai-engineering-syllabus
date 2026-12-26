@@ -7,64 +7,106 @@ order: 420
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Object/data services mapped across clouds is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Object/data services are the managed storage and database layer of a cloud: object stores for unstructured files (Amazon S3, Google Cloud Storage, Azure Blob Storage), relational databases (RDS/Aurora, Cloud SQL/AlloyDB, Azure SQL), key-value/document stores (DynamoDB, Firestore/Bigtable, Cosmos DB), and analytical warehouses (Redshift, BigQuery, Azure Synapse/Fabric). Mapping them across clouds means matching each AI workload — documents for RAG, agent state, usage analytics — to the service whose consistency model, query shape, and scaling behaviour fit, rather than translating product names one-to-one.
 
-## Core intuition
+## Intuition
 
-[P0] S3/GCS/Blob; RDS/Cloud SQL/Azure SQL; DynamoDB/Firestore/Cosmos DB; Redshift/BigQuery/Synapse-Fabric — choose per AI workload (documents, state, analytics). Exercise: data-layer design for RAG + agent state + usage analytics, mapped 3 ways.
+An AI system keeps four kinds of memory. The filing cabinet holds raw documents and model weights: cheap, durable, read in bulk — object storage. The notebook holds conversation and agent state: small items, read and written by key, latency-sensitive — a key-value store. The ledger holds accounts, billing, and permissions: relational, transactional, joins matter. The warehouse holds history for analysis: append-heavy, scanned in aggregate — a columnar analytics engine. Most architecture mistakes come from using one memory for another's job, such as querying analytics from the transactional database or storing agent checkpoints as blobs with no conditional writes.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Object stores offer effectively unlimited capacity, 11-nines-style durability claims, versioning, lifecycle tiering to colder classes, and strong read-after-write consistency on all three clouds today. Relational services differ in scaling: Aurora and AlloyDB separate storage from compute for faster failover and read replicas; Azure SQL Hyperscale does similar tiering. DynamoDB is a partitioned key-value store priced per request or provisioned capacity, with single-digit-millisecond latency and no joins; Firestore is document-oriented with real-time listeners; Cosmos DB offers tunable consistency levels from strong to eventual and multi-region writes. BigQuery is serverless columnar analytics billed largely by bytes scanned; Redshift is a provisioned or serverless warehouse with distribution/sort keys; Fabric/Synapse unifies lakehouse and warehouse over OneLake/ADLS.
 
-- **[P0] S3/GCS/Blob** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **RDS/Cloud SQL/Azure SQL** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **DynamoDB/Firestore/Cosmos DB** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Redshift/BigQuery/Synapse-Fabric — choose per AI workload (documents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **State, analytics). Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data-layer design for RAG + agent state + usage analytics, mapped 3 ways** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+RAG corpus bytes      = docs x avg_doc_bytes x (1 + parsed_text + embedding_overhead)
+embedding storage     = chunks x dims x 4 bytes        # 10M chunks x 1536 dims = ~61 GB FP32
+DynamoDB-style cost   = reads_millions x price_per_million + writes_millions x price + GB-months
+warehouse scan cost   = bytes_scanned_per_query x price_per_TB   # partition/cluster to cut this
+egress cost           = GB_leaving_cloud x price_per_GB          # often the silent line item
+```
 
-## How to reason about it in an interview
+Access patterns decide. Point lookups by partition key suit DynamoDB/Cosmos; ad-hoc SQL with joins suits relational; full scans and aggregations suit BigQuery/Redshift; large immutable artefacts suit object storage with pre-signed URLs so application servers never proxy bytes. Consistency needs stating explicitly: agent state usually wants conditional writes (compare-and-swap on a version) to avoid two workers overwriting a checkpoint, while usage analytics happily tolerates minutes of staleness.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Object/data services mapped across clouds into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Object/data services mapped across clouds                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Filing cabinet = S3/GCS/Blob                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Embedding bytes = chunks x dims x bytes                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Warehouse cost scales with bytes scanned: partition and cluster |
+| aggressively                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Agent state needs conditional writes + TTL                      |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Object/data services mapped across clouds under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Object/data services mapped across clouds is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a RAG assistant over 2 million documents averaging 200 KB is 400 GB in S3/GCS/Blob — trivially cheap, with lifecycle rules moving superseded versions to infrequent-access tiers. Chunking yields 18 million chunks; embeddings at 1,536 dimensions in FP32 are about 110 GB, or 55 GB in FP16, stored in the vector index rather than the object store. Agent state: 50,000 sessions/day, each writing 30 checkpoints of 4 KB, is 1.5 million writes/day — a DynamoDB/Firestore/Cosmos workload costing a few dollars daily on-demand, with TTLs expiring sessions after 30 days. Usage analytics: 5 million events/day at 1 KB is 5 GB/day into BigQuery/Redshift; a dashboard query scanning one day's partition reads ~5 GB, while an unpartitioned scan of a year reads ~1.8 TB and costs hundreds of times more. The mapping exercise is exactly this: same design, three vocabularies, with partition keys and lifecycle rules re-derived per cloud.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Workload | AWS | Google Cloud | Azure | Deciding factor |
+|---|---|---|---|---|
+| Documents/weights | S3 | Cloud Storage | Blob Storage | Lifecycle tiers, egress, event notifications |
+| Relational/ledger | RDS, Aurora | Cloud SQL, AlloyDB | Azure SQL | Failover speed, read scaling, licensing |
+| Agent state/key-value | DynamoDB | Firestore, Bigtable | Cosmos DB | Conditional writes, TTL, multi-region |
+| Analytics | Redshift | BigQuery | Synapse/Fabric | Bytes-scanned pricing vs provisioned |
+| Lake files | S3 + Lake Formation | GCS + BigLake | ADLS/OneLake | Open table formats (Iceberg/Delta) |
+
+## Failure modes & traps
+
+- **Hot partition**: all agent state keyed by one tenant id; throughput caps per partition throttle the busiest customer first. Add write-sharding suffixes.
+- **Analytics on the OLTP database**: dashboard scans evict the buffer cache and slow checkout; replicate to a warehouse.
+- **Embeddings in object storage queried by scan**: fine for batch, hopeless for interactive retrieval; use a vector index.
+- **Egress blindness**: multi-cloud designs that move terabytes daily between clouds pay more in transfer than compute.
+- **No TTL/versioning policy**: checkpoints and document versions grow forever; storage looks cheap until the bill and the restore time arrive.
+- **Consistency assumed, not chosen**: Cosmos eventual consistency or async replicas serving stale permissions after a revocation.
+
+## Interview follow-ups
+
+**Q1. Where do you store agent checkpoints, and why?** A key-value store with conditional writes and TTL (DynamoDB, Firestore, Cosmos DB): point access by session id, version-checked updates prevent lost writes, TTL cleans up. Object storage lacks cheap conditional-update semantics per item.
+
+**Q2. DynamoDB vs Aurora for a new AI product?** Aurora if access patterns are relational and evolving; DynamoDB if patterns are known, key-based, and scale is spiky. DynamoDB punishes unplanned queries; Aurora punishes extreme write scale.
+
+**Q3. How do you cut BigQuery costs?** Partition by date, cluster by tenant, select only needed columns, materialise repeated aggregates, and set maximum-bytes-billed guardrails per query.
+
+**Q4. What breaks when moving S3 to GCS?** Event notification semantics, IAM model, consistency history, signed-URL details, and egress during migration; the API surface looks similar but identity and lifecycle rules need rework.
+
+**Q5. How do you design for data you may need to delete per user?** Tenant/user keys on every record, crypto-shredding or per-user key deletion for blobs, and deletion propagation jobs into warehouses and vector indexes — designed in, not bolted on.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Filing cabinet = S3/GCS/Blob; notebook = DynamoDB/Firestore/Cosmos; ledger = Aurora/AlloyDB/Azure SQL; warehouse = Redshift/BigQuery/Fabric.
+- Embedding bytes = chunks x dims x bytes; 10M x 1536 x 4 ≈ 61 GB.
+- Warehouse cost scales with bytes scanned: partition and cluster aggressively.
+- Agent state needs conditional writes + TTL; analytics tolerates staleness.
+- Watch hot partitions, egress fees, and unbounded version growth.
+- Choose by access pattern and consistency need, not by product-name symmetry.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Object/data services mapped across clouds in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

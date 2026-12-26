@@ -7,61 +7,107 @@ order: 391
 
 > L16. vLLM & inference serving latest deep-dive (2026)
 
-## Why this matters
+## Definition
 
-Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Quantisation represents weights, activations or KV cache in lower-precision formats — FP8, FP4 variants (NVFP4, MXFP4), INT8/INT4 via AWQ/GPTQ, or GGUF files for llama.cpp-class runtimes — to cut memory, bandwidth and cost, ideally with negligible quality loss. The engineering task is choosing format, granularity and calibration per model and hardware, then proving quality on your own evals.
 
-## Core intuition
+## Intuition
 
-[P0] Weight/activation/KV quantisation formats, calibration, quality regression testing per format, hardware support matrix. Exercise: quantise a model two ways and eval quality + throughput.
+Decode reads every weight for every token, so halving weight bytes roughly halves the memory-bandwidth bottleneck and doubles capacity for KV cache. The risk is numeric: a few outlier weights/activations carry disproportionate importance, and naive rounding destroys them. Modern methods protect salient channels or use floating-point formats whose range matches the data.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Weight-only quantisation (AWQ, GPTQ) stores weights at 4/8 bits, dequantising to FP16/BF16 for compute; it mainly saves memory and bandwidth. AWQ identifies salient weight channels from activation magnitudes and scales them before quantising. GPTQ uses approximate second-order (Hessian) information to compensate rounding errors layer by layer. Both need calibration data representative of deployment inputs.
 
-- **[P0] Weight/activation/KV quantisation formats** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quality regression testing per format, hardware support matrix. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Quantise a model two ways and eval quality + throughput** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+FP8 (E4M3/E5M2) quantises weights and often activations/KV, enabling native FP8 tensor-core compute on Hopper-class and later GPUs — throughput gains beyond memory savings. FP4 formats (NVFP4 with micro-scaling, MXFP4 block formats) push further on Blackwell-class hardware, with block scales preserving local range. GGUF is a file/container format bundling quantisation schemes (Q4_K_M, Q8_0 etc.) optimised for CPU/edge inference in llama.cpp.
 
-## How to reason about it in an interview
+```text
+weight_bytes = params x bits/8  (+ scales/zero-points overhead)
+8B model: BF16 16 GB | FP8/INT8 8 GB | INT4/FP4 ~4-4.5 GB
+decode_ceiling_tokens_s ~= memory_bandwidth / weight_bytes_read_per_token (batch=1)
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Granularity matters: per-tensor scales are crude; per-channel/per-group (e.g. group 128) scales track local range at small overhead. KV-cache FP8 halves cache bytes, doubling context/concurrency, with usually small quality effect — test long-context retrieval specifically.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Bytes/token-step drive decode: fewer bits -> less bandwidth,    |
+| more KV room                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. FP8: balanced, native compute on recent GPUs                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. AWQ protects salient channels                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. GGUF = edge/CPU container and schemes, not a GPU serving format |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a 32B model in BF16 needs 64 GB weights — one 80 GB GPU leaves little KV room. FP8 weights (32 GB) plus FP8 KV free roughly half the card for cache, enabling far higher concurrency; INT4 AWQ (~17 GB) might fit a 24 GB card entirely. Quality gate: run your task eval (say 2,000 labelled cases) plus perplexity and long-context needle tests for BF16 vs FP8 vs AWQ-INT4. If FP8 loses 0.2 points and AWQ loses 1.5 points on extraction accuracy, and the product SLO allows 0.5, FP8 ships and AWQ does not — regardless of benchmark claims from the model card. Calibration set must include your languages, code, tables and tool-call formats, not generic web text.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Format/method | Bits | Compute benefit | Quality risk | Hardware/runtime |
+|---|---|---|---|---|
+| FP8 (W8A8, KV FP8) | 8 | Native tensor cores, bandwidth | Low–medium | Hopper+/recent GPUs, vLLM etc. |
+| NVFP4/MXFP4 | 4 | Highest on supporting GPUs | Medium, block scaling helps | Blackwell-class for native speed |
+| AWQ INT4 | 4 weight-only | Bandwidth/capacity | Medium; salient-channel protection | Broad GPU support |
+| GPTQ INT4 | 4 weight-only | Bandwidth/capacity | Medium; calibration-sensitive | Broad, mature tooling |
+| GGUF Q4/Q8 | 4–8 mixed | CPU/edge efficiency | Varies by scheme | llama.cpp, local/edge |
+
+## Failure modes & traps
+
+- Calibrating on generic text then deploying on code, finance tables or another language; activation outliers differ by domain.
+- Trusting average benchmark deltas while your tail task (exact extraction, tool JSON) degrades sharply.
+- Quantising KV cache without long-context retrieval tests; small per-token errors compound over 100k tokens.
+- Assuming 4-bit always faster: dequantisation overhead and kernel support decide; on some hardware FP8 beats INT4 end-to-end.
+- Forgetting scale/zero-point overhead and embedding/LM-head exclusions in memory maths.
+- Mixing quantised weights with LoRA adapters never tested together; adapter deltas may need higher precision.
+
+## Interview follow-ups
+
+**Q1. Weight-only vs weight+activation quantisation?** Model answer: weight-only saves memory/bandwidth, compute stays FP16; W8A8/FP8 also accelerates matmuls on supporting tensor cores but activation outliers make it harder.
+
+**Q2. AWQ vs GPTQ?** Model answer: AWQ scales salient channels identified from activations; GPTQ compensates rounding using Hessian approximations. Both need calibration; choose by measured quality/speed on your model and runtime.
+
+**Q3. How do you validate?** Model answer: task evals with confidence intervals, perplexity, long-context retrieval, structured-output validity, and latency/throughput on target hardware — per format, before rollout, with canary after.
+
+**Q4. Why quantise KV cache?** Model answer: halves cache bytes (FP8), raising concurrency/context; risk concentrated in long-context fidelity, so test retrieval at max context.
+
+**Q5. When is GGUF the answer?** Model answer: CPU/edge/local deployment with llama.cpp, where its mixed-precision schemes and mmap loading beat GPU-oriented formats.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Bytes/token-step drive decode: fewer bits → less bandwidth, more KV room.
+- FP8: balanced, native compute on recent GPUs. FP4: max compression, newer hardware.
+- AWQ protects salient channels; GPTQ compensates via Hessian; both need representative calibration.
+- GGUF = edge/CPU container and schemes, not a GPU serving format.
+- Gate every format on your task evals, structured-output validity and long-context tests.
+- Include scales overhead and unquantised layers in memory arithmetic.
 
-## Mastery check
+Before committing, run a controlled comparison on identical traffic replay: same prompts, arrival pattern, SLO thresholds and GPU count, reporting goodput, cost per successful request and p95/p99 latencies for each candidate configuration. Architectural elegance is not evidence; the replay either shows an SLO or cost advantage worth the operational complexity, or it does not.
 
-- Explain Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Primary sources & fact-check
+
+- [vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

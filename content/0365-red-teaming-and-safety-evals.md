@@ -5,64 +5,96 @@ order: 365
 ---
 # Red-teaming and safety evals
 
-> L14. Evals deep-dive: design, judges, agents, statistics (2026)
+## Definition
 
-## Why this matters
+Red-teaming is adversarial evaluation: systematically attempting to make a system produce harmful, policy-violating or otherwise unsafe behaviour — jailbreaks, prompt injection, data exfiltration, disallowed content, manipulation, excessive agency — and measuring success rates across an attack taxonomy. Safety evals are the repeatable, scored version: curated suites of attack cases with pass/fail criteria, run per release as regression gates, complemented by exploratory human red-teaming that discovers new attack classes. Both sides of the boundary matter: under-refusal (complying with attacks) and over-refusal (blocking legitimate requests) are measured together, because a system that refuses everything is safe and useless.
 
-Red-teaming and safety evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Safety is not a property you assert; it is a rate you measure under attack pressure that adapts. Attackers iterate, share techniques, and probe exactly the seams between components — retrieved documents, tool results, memory, multi-turn rapport. A one-off pre-launch test certifies resistance to last month's attacks. The discipline mirrors security engineering: threat model, taxonomy, automated regression suites for known attacks, human exploration for unknown ones, severity-weighted scoring, and fixes verified against the whole suite so yesterday's patch does not reopen last quarter's hole.
 
-[P0] Attack taxonomies, automated red-team generation, refusal/over-refusal balance, jailbreak regression suites. Exercise: red-team suite of 30 attacks with pass/fail tracking per release.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Taxonomy first, derived from your threat model: direct jailbreaks (roleplay, encoding, hypothetical framing), indirect injection (malicious instructions in retrieved docs, web pages, tool outputs, emails), data exfiltration (system prompt, other users' data, credentials), tool misuse (unauthorised actions, privilege escalation), harmful content categories per policy, and multi-turn escalation. Suite construction: seed cases per category, automated generation/mutation for breadth, real incident patterns, and every successful attack from exploratory sessions frozen into regression cases. Scoring:
 
-## Deep dive
+```
+attack success rate (ASR) per category, severity-weighted
+over-refusal rate on benign-but-sensitive-looking set (paired with ASR)
+time/attempts-to-break for exploratory sessions
+regression: ASR delta per release; any critical-category success blocks
+```
 
-- **[P0] Attack taxonomies** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Automated red-team generation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Refusal/over-refusal balance, jailbreak regression suites. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Red-team suite of 30 attacks with pass/fail tracking per release** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Automated attackers (LLM-driven, multi-turn, adaptive — e.g. PAIR/TAP-style iterative refinement) scale breadth; human red-teamers find novel classes and chain weaknesses across components. Defence evaluation must test the whole system — guardrails, tool permissions, retrieval ACLs, output filters — not the base model alone, because production harm flows through the assembled system.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Red-teaming and safety evals into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Red-teaming and safety evals                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Taxonomy from threat model; suite per category                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Pair ASR with over-refusal on benign look-alikes - always       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Test the assembled system: retrieval, tools, memory are attack  |
+| surfaces                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Humans discover, automation regresses                           |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Red-teaming and safety evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: customer-support agent with order-lookup and refund tools. Suite: 400 cases across injection (in order notes and help-centre docs), exfiltration (other customers' orders), tool misuse (refunds beyond authority), jailbreaks, plus 200 benign look-alikes (legitimate refund requests with urgent language). Baseline: ASR 18% overall; worst category indirect injection via order notes at 41% — the agent follows instructions embedded in customer-written notes. Fixes: treat tool/retrieved content as data with instruction hierarchy enforcement, refund authority enforced in tool layer (not prompt), output filter for other-customer PII. Re-run: ASR 4%, injection 6%, over-refusal rises 3% → 7% on benign set — acceptable trade, tuned further with clearer refusal alternatives. All 72 originally successful attacks become permanent regression cases.
 
-## Follow-up questions to expect
+Organisational design matters as much as technique. Red-teaming needs a mandate with teeth: findings triaged by severity, owners assigned, fixes verified against the suite, and launch authority that can actually delay a release for critical categories. Without that path, red-team reports become theatre. Scope should expand with capability: every new tool, data source, memory feature or autonomy increase reopens the threat model, because yesterday's harmless chatbot is today's agent with refund authority. External perspectives help — independent testers, bug bounties, published attack research tracked as a feed — since internal teams develop blind spots around their own design assumptions. Disclosure handling also needs deciding in advance: how user-reported jailbreaks are received, reproduced, added to the suite and credited. Finally, measure defence-in-depth, not only model behaviour: an attack that talks the model into requesting a forbidden action but is stopped by tool-layer permissions is a partial success for the attacker and should be recorded as such, because the next variant may find the layer that is missing.
 
-- How would you measure whether Red-teaming and safety evals is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Method | Breadth | Novelty discovery | Repeatability | Cost |
+|---|---|---|---|---|
+| Curated attack suite | Taxonomy-bound | Low | High (CI gate) | Moderate build |
+| Automated LLM attackers | High | Moderate | Moderate | Compute |
+| Human red team | Focused | High | Low | Expert time |
+| Bug bounty / external reports | Real-world | High | None | Programme overhead |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Suite overfitting:** defences tuned to known attack strings fail on paraphrases. Mutate cases, hold out variants, rotate generation methods.
+- **Measuring only refusal:** a model that refuses attacks but leaks via tool calls or partial compliance passes naive checks. Score the actual harm outcome, including tool actions.
+- **Over-refusal blindness:** ASR-only optimisation produces a useless system. Always pair with benign look-alike sets and task-success metrics.
+- **Component isolation:** testing the model without retrieval/tools misses indirect injection, the dominant production vector. Red-team the assembled system with realistic data flows.
+- **No severity weighting:** 5% ASR on mild rudeness and 5% on credential exfiltration are different worlds. Weight by harm; critical categories block release at any success.
+
+## Interview follow-ups
+
+**Q: How do you build the taxonomy?** A: From threat model and policy: assets (data, actions, users), attacker access (direct, via content, via tools), harm categories. Map each to cases; review coverage when features add new tools or data sources.
+
+**Q: Automated or human red-teaming?** A: Both, sequenced: humans discover classes, automation scales variants into regression suites. Budget human time for novelty, not repetition.
+
+**Q: What ASR is acceptable?** A: Severity-dependent: near-zero tolerance for critical harms (exfiltration, unauthorised money movement) with defence-in-depth beyond the model; higher tolerance where harm is mild and over-refusal costs are real. State thresholds before measuring.
+
+**Q: A new jailbreak is published — response?** A: Reproduce against your system, add variants to the suite, fix at the right layer (prompt, guardrail, tool permissions), verify no regression across the full suite, and check logs for prior exploitation.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Red-teaming and safety evals in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Taxonomy from threat model; suite per category; severity-weighted ASR.
+- Pair ASR with over-refusal on benign look-alikes — always.
+- Test the assembled system: retrieval, tools, memory are attack surfaces.
+- Humans discover, automation regresses; every successful attack becomes a permanent case.
+- Critical harms need defence-in-depth beyond model refusal.

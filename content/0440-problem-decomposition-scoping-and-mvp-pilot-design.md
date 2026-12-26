@@ -7,64 +7,103 @@ order: 440
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Problem decomposition, scoping and MVP/pilot design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Problem decomposition, scoping, and MVP/pilot design convert an ambiguous customer ask ("use AI in claims") into a bounded pilot: a specific workflow slice, explicit non-goals, a statement of work (SOW), success metrics with baselines, evaluation gates, and go/no-go criteria for expansion. Decomposition breaks the problem into sub-tasks classified by AI fit, integration needs, and risk; scoping chooses the smallest slice that proves measurable value; pilot design defines how proof will be judged before building starts.
 
-## Core intuition
+## Intuition
 
-[P0] Decompose ambiguous customer problems, scope a pilot with explicit non-goals, SOW, success metrics and acceptance criteria. Exercise: pilot SOW with metrics, eval gates and go/no-go criteria. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/
+Enterprise AI asks arrive as nouns, not problems. The FDE's first deliverable is a problem statement sharp enough to be wrong: which users, which workflow step, what baseline, what target, by when, and what is explicitly out. A pilot is an experiment with a budget, not a small launch: its job is to produce a decision — expand, pivot, or stop — with evidence. Pilots without pre-agreed decision criteria drift into indefinite demos that consume goodwill and never convert.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Decompose along the workflow: intake, context assembly, judgement/decision, drafting, approval, write-back, follow-up. For each sub-task score AI fit: input availability and quality, output verifiability (can a human or eval check it cheaply), error cost and reversibility, latency needs, and integration path. High fit plus high pain marks pilot candidates; high error cost demands human approval gates regardless of model quality. Scope the pilot to one user cohort, one workflow variant, and a fixed window (commonly 4–10 weeks), with non-goals written down ("no auto-approval above $X", "no legacy system write-back in phase 1").
 
-- **[P0] Decompose ambiguous customer problems** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scope a pilot with explicit non-goals, SOW** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Success metrics and acceptance criteria. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Pilot SOW with metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval gates and go/no-go criteria. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+pilot SOW skeleton:
+  problem + baseline metric (measured, not asserted)
+  cohort + workflow slice + non-goals
+  success metrics: primary (impact), quality (eval gates), adoption, guardrails
+  go/no-go thresholds and decision date; expansion trigger if met
+  data/access dependencies with owners and dates
+  risks: security review, data quality, integration, change management
+expected value test: P(success) x annualised impact > pilot cost + opportunity cost
+```
 
-## How to reason about it in an interview
+Success metrics need baselines measured before or during early pilot from system data, not recalled estimates. Eval gates (golden-set thresholds) and business metrics (cycle time, cost per case) are both required: quality without impact is a science project; impact claims without quality measurement are marketing. Change control is agreed upfront: new requests enter a backlog with costed trade-offs against timeline or scope, decided by named owners.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Problem decomposition, scoping and MVP/pilot design into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Problem decomposition, scoping and MVP/pilot design                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Decompose by workflow step; score pain x AI fit x error cost    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Pilot = bounded experiment: one cohort, one slice, 4-10 weeks,  |
+| written non-goals                                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Metrics: primary impact with measured baseline, eval quality    |
+| gates, adoption, guardrails                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pre-agree go/no-go thresholds, decision date, and expansion     |
+| trigger                                                            |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Problem decomposition, scoping and MVP/pilot design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Problem decomposition, scoping and MVP/pilot design is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a bank asks for "AI for loan operations". Decomposition finds four sub-tasks: document collection/chasing, data extraction from financial statements, credit memo drafting, and covenant monitoring. Extraction scores highest on pain x fit: analysts spend a measured 6.5 hours per file re-keying statements, outputs are verifiable against source documents, and errors are caught in existing review. Pilot scope: extraction for one loan segment, 15 analysts, 8 weeks. Non-goals: no credit decisions, no auto-write to the core banking system (draft output for analyst confirmation). Success: extraction time per file down 50%, field accuracy at least 97% on a 300-file golden set, analyst adoption at least 70% weekly, no increase in downstream correction rate. Go/no-go at week 8 against those numbers; expansion trigger is a second segment plus memo drafting. In this hypothetical the pilot hits 54% time reduction and 97.8% accuracy, making expansion a data-backed decision rather than a persuasion exercise.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Scoping choice | Advantage | Risk | Use when |
+|---|---|---|---|
+| Narrow slice, one cohort | Fast proof, clean measurement | May miss system-level value | Default pilot design |
+| Broad platform build first | Reusable foundation | Months before any evidence | Repeatable pattern already proven |
+| Shadow-mode pilot | Zero user risk, quality data | No adoption/impact signal | High error cost, trust deficit |
+| Human-in-loop pilot | Real impact with safety | Approval bottleneck | Consequential actions |
+| Full automation pilot | Maximum impact signal | Error blast radius | Low error cost, reversible actions |
+
+## Failure modes & traps
+
+- **Boiling the ocean**: pilot covers five workflows; nothing reaches measurable depth.
+- **No baseline**: improvement claimed against remembered numbers; finance rejects the expansion case.
+- **Non-goals unwritten**: scope creep arrives as "small additions" until the pilot is a programme.
+- **Metrics chosen after results**: thresholds fitted to whatever happened; go/no-go becomes theatre.
+- **Dependencies without owners/dates**: data access and security review stall the pilot silently.
+- **Success without expansion path**: pilot wins but no budget/owner for scale-up was ever identified.
+
+## Interview follow-ups
+
+**Q1. Decompose a vague enterprise AI ask.** Map workflow steps, score pain x AI fit x error cost per sub-task, pick the smallest high-value slice, define cohort, non-goals, metrics, eval gates, and go/no-go date.
+
+**Q2. What belongs in a pilot SOW?** Problem and baseline, scope and non-goals, success/quality/adoption metrics with thresholds, dependencies with owners, timeline, change control, expansion trigger.
+
+**Q3. How do you set success thresholds?** From baseline data and business value: the improvement that justifies expansion cost, plus quality floors from eval design; agreed with sponsor and users before build.
+
+**Q4. Sponsor wants a bigger pilot. Response?** Offer options with costed trade-offs: broader scope means longer timeline or weaker measurement; recommend narrow proof first with a pre-agreed expansion path.
+
+**Q5. Pilot misses thresholds. What now?** Honour the go/no-go: diagnose whether failure is model quality, data, workflow fit, or adoption; pivot scope or stop, with evidence documented either way.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Problem decomposition, scoping and MVP/pilot design in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Decompose by workflow step; score pain x AI fit x error cost.
+- Pilot = bounded experiment: one cohort, one slice, 4–10 weeks, written non-goals.
+- Metrics: primary impact with measured baseline, eval quality gates, adoption, guardrails.
+- Pre-agree go/no-go thresholds, decision date, and expansion trigger.
+- Dependencies need owners and dates; change control costed from day one.
+- Human approval wherever error cost is high, regardless of model confidence.

@@ -7,62 +7,104 @@ order: 453
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-FDE interview prep: motivation and customer case decomposition is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+FDE interview prep for motivation and customer case decomposition covers two interview components: why you want forward deployed work (embedded, customer-facing, ambiguous) rather than pure product engineering, and live case exercises where a vague enterprise AI ask must be decomposed into discovery questions, workflow analysis, pilot scope, success metrics, eval gates, and risks. Interviewers assess customer empathy, structured decomposition, commercial awareness, and whether you protect quality under ambiguity.
 
-## Core intuition
+## Intuition
 
-[P0] Why FDE, customer-problem decomposition cases, scoping under ambiguity, follow-up chains. Exercise: timed case — decompose a vague enterprise AI ask into pilot plan. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/
+The motivation question is a retention and fit test: FDE work involves travel, stakeholder politics, messy data, and building things that may never become product. Candidates who secretly want a quiet platform role churn; those who light up at customer problems and shipping under ambiguity thrive. The case test mirrors the job's first two weeks: given a foggy ask, can you ask the right questions, find the measurable pain, and scope a pilot that produces a decision?
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Motivation answer structure: specific attraction (customer proximity, end-to-end ownership, variety, seeing impact), evidence from your past (times you embedded with users, shipped under ambiguity, owned outcomes), realistic acknowledgement of costs (travel, context switching, bespoke work) with why they suit you, and connection to the company's model (frontier models needing deployment to create value). Avoid generic prestige answers and disparaging other roles.
 
-- **Customer-problem decomposition cases** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scoping under ambiguity, follow-up chains. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Timed case — decompose a vague enterprise AI ask into pilot plan. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Case decomposition framework: (1) clarify outcome and constraints — sponsor, users, timeline, budget, data/security boundaries; (2) map the workflow — steps, actors, systems, volumes, exception paths; (3) quantify pain per step — volume x time x rework; (4) assess AI fit and error cost per sub-task; (5) scope pilot — cohort, slice, non-goals, 4–10 weeks; (6) define success — baseline, impact metric, eval gates, adoption, go/no-go; (7) risks and dependencies — data access, security review, integration, change management; (8) expansion path if pilot succeeds.
 
-## How to reason about it in an interview
+```text
+timed case rhythm (45 min):
+  0-8 min: clarifying questions (outcome, users, constraints, data)
+  8-18: workflow decomposition + pain quantification (state assumptions)
+  18-30: pilot scope, non-goals, success metrics, eval gates
+  30-40: risks, dependencies, stakeholder/change plan
+  40-45: summary, go/no-go, expansion path, what you would validate first
+assumptions labelled; numbers estimated aloud; trade-offs named explicitly
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break FDE interview prep: motivation and customer case decomposition into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Follow-up chains probe depth: data is messier than assumed, sponsor wants full automation, eval fails, timeline halves. Strong answers adapt scope while holding eval/security gates, quantify trade-offs, and keep the decision structure intact.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply FDE interview prep: motivation and customer case decomposition under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| FDE interview prep: motivation and customer case decomposition     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Motivation: specific fit + past evidence + costs acknowledged + |
+| company model connection                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Case flow: clarify -> workflow map -> quantify pain -> AI       |
+| fit/error cost -> pilot scope/non-goals -> metrics/eval...         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Label assumptions, estimate numbers aloud, name trade-offs      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Approval gates wherever error cost is high                      |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether FDE interview prep: motivation and customer case decomposition is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical case prompt: "A hospital group wants AI to reduce clinician burnout. You have 45 minutes." Weak answer: propose a scribe product immediately. Strong decomposition: clarify which clinicians, which burnout drivers (documentation time, inbox load, scheduling), constraints (PHI, EHR integration, union considerations); map workflow and quantify — say documentation is 2 hours per clinician-day across 800 clinicians; assess AI fit — ambient scribe drafting with clinician sign-off scores high, autonomous inbox replies score low on error cost; scope pilot — 40 clinicians, two departments, 8 weeks, non-goal of autonomous patient messaging; success — documentation time down 30%, note quality gate on expert-reviewed sample, adoption 70% weekly, no increase in correction rate; risks — EHR integration access, consent/recording policy, security review; expansion — additional departments, then inbox drafting with approval. Numbers are labelled assumptions to validate in discovery. That structure, adapted under follow-ups, is what interviewers score.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Dimension | Weak signal | Strong signal |
+|---|---|---|
+| Motivation | Prestige, generic AI excitement | Specific fit, evidence, costs acknowledged |
+| Clarifying questions | Skips to solution | Outcome, users, constraints, data first |
+| Decomposition | Feature list | Workflow steps with pain quantification |
+| Pilot scope | Whole problem, no non-goals | Narrow slice, cohort, timeline, non-goals |
+| Success definition | "Users love it" | Baseline, impact + eval gates + adoption, go/no-go |
+| Risk handling | Ignored until prompted | Dependencies, security, change plan volunteered |
+
+## Failure modes & traps
+
+- **Solution-first**: pitching technology before understanding workflow and pain.
+- **No quantification**: pain and success in adjectives; no baselines or thresholds.
+- **Ignoring constraints**: PHI/security/data access discovered only under follow-up pressure.
+- **Full automation by default**: no approval gates where error cost is high.
+- **Motivation mismatch**: answers suggesting discomfort with travel, customers, or ambiguity.
+- **Brittle plan**: follow-up changes collapse the structure instead of triggering trade-offs.
+
+## Interview follow-ups
+
+**Q1. Why FDE rather than product engineering?** Customer proximity, end-to-end ownership, ambiguity and variety suit you, with past evidence; costs like travel acknowledged honestly.
+
+**Q2. Decompose this vague enterprise ask (live case).** Clarify, map workflow, quantify pain, assess AI fit/error cost, scope pilot with non-goals, metrics and eval gates, risks, expansion path.
+
+**Q3. Sponsor wants full automation immediately. Response?** Error-cost analysis, approval-gated pilot design, eval evidence path to autonomy, options with risks quantified.
+
+**Q4. Data access will take three months. Adapt.** Resequence pilot around available data, parallel-track access/security, adjust scope/metrics, communicate timeline options.
+
+**Q5. How do you know the pilot succeeded?** Pre-agreed impact metric versus baseline, eval gates, adoption, guardrails — judged at go/no-go date.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain FDE interview prep: motivation and customer case decomposition in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Motivation: specific fit + past evidence + costs acknowledged + company model connection.
+- Case flow: clarify → workflow map → quantify pain → AI fit/error cost → pilot scope/non-goals → metrics/eval gates → risks → expansion.
+- Label assumptions, estimate numbers aloud, name trade-offs.
+- Approval gates wherever error cost is high.
+- Follow-ups: adapt scope, hold quality/security gates.
+- Close with go/no-go structure and first validation steps.

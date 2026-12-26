@@ -5,64 +5,103 @@ order: 337
 ---
 # Rerankers: cross-encoders and LLM reranking
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Reranking is the precision stage of two-stage retrieval: a fast retriever (BM25, dense, hybrid) fetches a candidate set optimised for recall — say top-50 or top-100 — and a slower, more accurate reranker rescores each candidate against the query, promoting the best few into the context. Cross-encoders score query and passage jointly through a transformer; LLM rerankers use a language model to judge relevance, pointwise, pairwise or listwise.
 
-Rerankers: cross-encoders and LLM reranking is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A casting director first pulls fifty plausible headshots from the database (retrieval), then watches audition tapes of the fifty to pick five (reranking). The database search is fast and approximate; the audition is slow and discerning. Skipping auditions and casting from headshots is naive RAG's precision problem: the right chunk is often in the top-50 but not the top-5 that fit the prompt.
 
-[P0] Two-stage retrieval: recall with bi-encoders, precision with cross-encoder/LLM rerankers; latency budget per candidate. Exercise: rerank top-50 to top-5 and measure nDCG + added latency.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Bi-encoders embed query and passage separately, so relevance is a dot product of compressed summaries. Cross-encoders concatenate query and passage and let attention compare them token by token — far more accurate, but scoring must run per candidate, so cost scales with candidate count and passage length. LLM rerankers add reasoning ("does this passage answer the question, considering the date constraint?") at higher latency/cost and with position biases in listwise mode.
 
-## Deep dive
+Design variables: candidate depth (50 vs 200), final k (3–8 chunks), reranker model size, latency budget per candidate, and fallback if the reranker times out (use retrieval order). Measure nDCG@k or precision@k gain and end-answer faithfulness, not reranker scores in isolation.
 
-- **[P0] Two-stage retrieval** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Recall with bi-encoders, precision with cross-encoder/LLM rerankers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Latency budget per candidate. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Rerank top-50 to top-5 and measure nDCG + added latency** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+stage 1: retrieve top-N (N=50-200) for recall@N
+stage 2: rerank score(q, d_i) for each candidate; keep top-k (k=3-8)
+latency ≈ N x per-candidate cost (batch/parallelise); budget e.g. +150-400ms
+gain metric: nDCG@k reranked vs retrieval order; faithfulness delta
+if reranker timeout/error: fall back to retrieval order, log incident
+```
 
-## How to reason about it in an interview
+Distillation and small cross-encoders (tens to hundreds of millions of parameters) often capture most of the gain at a fraction of LLM-reranker cost; reserve LLM reranking for complex, constraint-heavy queries.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Rerankers: cross-encoders and LLM reranking into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Rerankers: cross-encoders and LLM reranking                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Retrieve wide for recall, rerank narrow for precision           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Cross-encoder joint scoring beats bi-encoder dot products       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Top-50 -> top-5 is a sane starting shape                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. LLM reranking for constraint-heavy queries only                 |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Rerankers: cross-encoders and LLM reranking under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Rerankers: cross-encoders and LLM reranking is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: policy search, hybrid retrieval top-50, cross-encoder rerank to top-5. Recall@50 is 91%, but precision@5 in retrieval order is 58%; after reranking, precision@5 rises to 83% and answer faithfulness from 84% to 93% on a labelled set. Added latency: 220ms p95 with batched scoring. An LLM listwise reranker adds 2 points more precision at 1.4s and 9× cost — rejected for standard queries, kept for a compliance mode where wrong-clause answers are expensive. Candidate depth test: top-20 loses 6 points of achievable precision; top-200 gains 1 point at double latency; top-50 stands.
 
-## Common traps
+Reranker training data quality mirrors embedding evaluation: pairs mined from clicks or judged relevance, with hard negatives that retrieval ranked highly but judges rejected, teach the cross-encoder exactly the distinctions production requires. Periodically refresh that data as the corpus and query mix drift, and monitor reranker score distributions for silent degradation between retraining cycles.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Reranker | Accuracy | Latency/cost | Notes |
+| --- | --- | --- | --- |
+| None (retrieval order) | Baseline | Zero added | Right chunk often below cutoff |
+| Small cross-encoder | High | +100–400ms, cheap | Best default; batch candidates |
+| Large cross-encoder | Higher | More compute | Diminishing returns test needed |
+| LLM pointwise | High, reasoning | Slow, costly per candidate | Constraint-heavy queries |
+| LLM listwise | High | One call, position bias | Shuffle/anchor to mitigate bias |
+| Late interaction (ColBERT) | High | Index-heavy | Rerank or retrieve, design choice |
+
+## Failure modes & traps
+
+- **Reranking a recall-poor set:** if the right chunk is not in top-50, no reranker invents it; fix retrieval first.
+- **Candidate depth by vibes:** 200 candidates "for safety" doubling latency for a point of precision.
+- **LLM reranker everywhere:** frontier-model cost on queries a small cross-encoder handles.
+- **No fallback:** reranker outage taking search down instead of degrading to retrieval order.
+- **Position bias unhandled:** listwise LLM favouring early candidates; shuffle and test.
+- **Measuring scores, not outcomes:** reranker confidence is not answer quality; track nDCG and faithfulness.
+
+## Interview follow-ups
+
+**Q1. Why two stages?** Recall needs cheap approximate search over everything; precision needs expensive joint scoring. Two stages buy both within latency budget.
+
+**Q2. Cross-encoder or LLM reranker?** Small cross-encoder by default; LLM when queries carry constraints/reasoning the cross-encoder cannot judge, proven by eval delta per cost.
+
+**Q3. How do you pick candidate depth?** Plot achievable precision vs depth on labelled data; stop where gains flatten against latency.
+
+**Q4. What if the reranker fails?** Fall back to retrieval order, log, alert on rate. Search degrades, never dies, because of the precision stage.
+
+**Q5. How do you evaluate reranking?** nDCG@k/precision@k on labelled queries plus downstream faithfulness, with latency p95 reported alongside.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Retrieve wide for recall, rerank narrow for precision.
+- Cross-encoder joint scoring beats bi-encoder dot products.
+- Top-50 → top-5 is a sane starting shape; tune by measurement.
+- LLM reranking for constraint-heavy queries only.
+- Fallback to retrieval order on reranker failure.
 
-## Mastery check
-
-- Explain Rerankers: cross-encoders and LLM reranking in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Domain fine-tuning of a small cross-encoder on your labelled query–passage pairs is often the highest-return reranking investment: in-domain vocabulary, document styles and relevance conventions are exactly what generic rerankers miss, and the resulting model stays cheap to serve.

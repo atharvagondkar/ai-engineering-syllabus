@@ -5,66 +5,99 @@ order: 321
 ---
 # Multi-agent failure modes: loops, cascades, cost blow-ups
 
-> L11. Multi-agent systems engineering (2026)
+## Definition
 
-## Why this matters
+Multi-agent systems fail in ways single agents cannot: delegation loops where agents hand work in circles, error cascades where one agent's mistake becomes every downstream agent's premise, duplicated work where several agents unknowingly do the same subtask, and cost blow-ups where fan-out multiplies spend beyond any budget. These are system-level failures — each agent may behave locally reasonably while the ensemble burns money, time or correctness.
 
-Multi-agent failure modes: loops, cascades, cost blow-ups is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Traffic jams are not caused by one bad driver; they emerge from many reasonable drivers interacting. Likewise, agent A delegating to B, B asking C, C delegating back to A is locally polite and globally infinite. The engineering response mirrors traffic engineering: limits, signals and circuit breakers designed at system level, because no individual agent can see the jam it is part of.
 
-[P0] Delegation loops, error cascades, duplicated work, runaway spend; stop conditions, budgets, circuit breakers, backpressure. Exercise: inject a failing worker and prove the system degrades gracefully within budget.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Catalogue the mechanisms. **Loops:** cyclic delegation or handoffs; detect via delegation-chain tracking (an agent may not delegate to an ancestor in its own chain), depth caps and repeated-state detection. **Cascades:** a wrong fact or artifact propagates because downstream agents trust upstream output; mitigate with verification at boundaries, provenance and confidence that decays across hops rather than resetting to certainty. **Duplication:** overlapping briefs; mitigate with a task registry claiming subtasks atomically. **Cost blow-ups:** exponential fan-out (each agent spawns three, depth four = 81 leaves) or retry storms; mitigate with global budgets enforced by the harness, per-node caps, backpressure (bounded queues, concurrency limits) and circuit breakers that open when error rates cross thresholds.
 
-## Deep dive
+```text
+global budget B: Σ spend(all agents) <= B, harness-enforced, hard stop
+fan-out bound: branching b, depth d => leaves b^d; cap b and d explicitly
+circuit breaker: if error_rate(window) > 20% -> open 60s, fail fast
+loop guard: delegation chain must be acyclic; max depth e.g. 4
+graceful degradation: partial results + labelled gaps, never silent hang
+```
 
-- **[P0] Delegation loops** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Error cascades** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Duplicated work, runaway spend** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Stop conditions** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Circuit breakers, backpressure. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Inject a failing worker and prove the system degrades gracefully within budget** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+The design principle is bounded everything: steps, depth, fan-out, spend, wall-clock, retries. Unbounded parameters in a multi-agent system are not flexibility; they are unpriced options the system will eventually exercise against you.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multi-agent failure modes: loops, cascades, cost blow-ups into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Multi-agent failure modes: loops, cascades, cost blow-ups          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Bound everything: depth, fan-out, steps, spend, time, retries   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Global budget harness-enforced                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Acyclic delegation chains; subtask registry against duplication |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Confidence decays across hops                                   |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Multi-agent failure modes: loops, cascades, cost blow-ups under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a research system where a supervisor spawns workers that may spawn sub-workers. A worker hitting an ambiguous source spawns three sub-workers; each, finding the same ambiguity, spawns three more. Depth was uncapped: 1→3→9→27 agents, spend reaching a hypothetical ₹6,800 before an operator killed the run, producing no synthesis. Fixes applied together: max depth 2, global budget ₹500 with harness hard-stop, subtask registry preventing duplicate claims, and a rule that ambiguity returns as a question to the parent instead of spawning. Re-run: 7 agents, ₹310, completed report with the ambiguity flagged. A chaos test then injects a worker that always errors: the circuit breaker opens after 5 failures, the supervisor synthesises from remaining workers and labels the gap.
 
-- How would you measure whether Multi-agent failure modes: loops, cascades, cost blow-ups is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Failure | Detection | Primary defence | Cost of defence |
+| --- | --- | --- | --- |
+| Delegation loop | Chain/depth tracking | Acyclic chain, depth cap | Legit deep chains blocked |
+| Error cascade | Boundary verification failures | Provenance, confidence decay, checks | Verification tokens/latency |
+| Duplicated work | Task registry collisions | Atomic subtask claiming | Registry complexity |
+| Cost blow-up | Spend metering vs budget | Global + per-node caps, fan-out limits | Truncated exploration |
+| Retry storm | Request rate spikes | Backoff, jitter, circuit breaker | Slower recovery |
+| Deadlock (agents waiting) | No-progress watchdog | Timeouts, partial-result return | Premature abandonment |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Prompt-only limits:** asking agents to "be economical" instead of harness-enforced budgets; models cannot see global spend.
+- **Retry without backoff:** every agent retrying a failing tool simultaneously, converting an outage into a self-inflicted DDoS.
+- **Confidence reset:** each hop treating upstream output as certain, so a guess becomes gospel by the third agent.
+- **No partial-result path:** systems that can only succeed completely or hang; degradation must be designed.
+- **Invisible fan-out:** sub-agent spawning not logged, so cost attribution and loop detection are impossible.
+- **Testing only the happy path:** never injecting a failing, looping or slow worker before production does it for you.
+
+## Interview follow-ups
+
+**Q1. What is your first defence against cost blow-ups?** A harness-enforced global budget with per-node caps and fan-out/depth limits. Prompts request; harnesses enforce.
+
+**Q2. How do you detect delegation loops?** Track the delegation chain per task; forbid delegating to an ancestor, cap depth, and watch for repeated states or subtask hashes.
+
+**Q3. How do cascades start and how are they stopped?** One agent's wrong output becomes others' premise. Boundary verification, provenance and decaying confidence stop a guess hardening into fact.
+
+**Q4. What does graceful degradation look like?** Circuit breaker opens, supervisor synthesises from completed work, gaps labelled, user informed — within budget, without hanging.
+
+**Q5. How do you test these failures?** Chaos injection: a worker that loops, one that always errors, one that is slow, one that returns confident nonsense; assert budget, latency and partial-result behaviour.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multi-agent failure modes: loops, cascades, cost blow-ups in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Bound everything: depth, fan-out, steps, spend, time, retries.
+- Global budget harness-enforced; prompts cannot see global spend.
+- Acyclic delegation chains; subtask registry against duplication.
+- Confidence decays across hops; verify at boundaries.
+- Circuit breakers + partial results = graceful degradation.

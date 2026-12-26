@@ -5,66 +5,106 @@ order: 306
 ---
 # Opaque-agent delegation design
 
-> L10. A2A deep-dive & MCP↔A2A composition (2026)
+## Definition
 
-## Why this matters
+Opaque-agent delegation means handing another agent an outcome to achieve — a goal, constraints and an expected artifact — without sharing your prompts, memory, tools, chain-of-thought or internal state, and without receiving theirs. The delegate is a black box behind a contract: you specify inputs, success criteria and budget; it returns a result you verify before acting on. A2A is built on exactly this premise, in contrast to frameworks where agents share a context window and effectively co-author one reasoning trace.
 
-Opaque-agent delegation design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Hiring a translator is opaque delegation: you send the document, deadline and glossary, and you check the returned translation. You do not sit inside their head, lend them your notebook, or let them read your diary "for context." Sharing everything feels collaborative but creates coupling: their prompt injection becomes your prompt injection, their memory leak becomes yours, and neither side can change internals without breaking the other. Opacity is what lets two teams — or two vendors — improve independently.
 
-[P0] Delegate outcomes, not internals: no shared memory/prompts/tools across the boundary. Angle: what context to send, data-minimisation, result verification before acting. Exercise: delegate a subtask to an opaque agent and validate its artifact against a schema + eval. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+A delegation packet contains five things: the objective in outcome terms ("produce a reconciliation report for March, discrepancies > ₹10,000 flagged"), the minimum data required, explicit constraints (deadline, budget, data-handling rules, what must not be done), the artifact schema expected back, and how success will be checked. Data minimisation is a design step, not a courtesy: every field sent is a field that can leak, be logged by a third party, or be memorised into another tenant's context.
 
-## Deep dive
+Verification is the other half. Because you cannot inspect reasoning, you verify the artifact: schema validation, deterministic checks (totals recompute, citations resolve, dates in range), an eval or rubric score, and provenance metadata (which agent, which taskId, when). Only after verification does the result enter your own state or trigger side effects.
 
-- **[P0] Delegate outcomes, not internals** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **No shared memory/prompts/tools across the boundary. Angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What context to send** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Data-minimisation, result verification before acting. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Delegate a subtask to an opaque agent and validate its artifact against a schema + eval. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+delegate(objective, minimal_data, constraints, schema, budget)
+  -> artifact
+accept iff schema_valid(artifact)
+        AND deterministic_checks(artifact) pass
+        AND rubric_score(artifact) >= threshold
+        AND cost <= budget AND latency <= deadline
+else: reject / retry with feedback / escalate — never silently use
+```
 
-## How to reason about it in an interview
+Budget the boundary: tokens, wall-clock, money and number of clarification rounds. An opaque delegate that can ask unlimited follow-ups or run unbounded tools converts your fixed-price subtask into an open-ended liability.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Opaque-agent delegation design into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Opaque-agent delegation design                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Send outcomes + constraints + schema                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Minimise data: every field sent is a field that can leak        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Verify artifacts deterministically before any side effect       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Bound budget, deadline and clarification rounds in the contract |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Opaque-agent delegation design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Opaque-agent delegation design is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: your support agent delegates "draft a refund decision" to a specialist agent run by another team. You send the order summary, policy version and refund cap — not the full chat history with the customer's address and payment hints. The delegate returns a structured artifact: decision, amount, policy clause cited, confidence. Your harness checks amount ≤ cap, clause exists in the cited policy version, and decision ∈ {approve, deny, escalate}. In a trial of 200 cases (hypothetical), 6 artifacts fail schema or clause checks and are routed to humans; the other 194 proceed. Without verification, those 6 — including one citing a repealed clause — would have moved money.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Style | Coupling | Debuggability | Security surface | Best for |
+| --- | --- | --- | --- | --- |
+| Opaque delegation (A2A-style) | Low; contract only | Artifact-level; internals hidden | Small, minimised payloads | Cross-team/vendor, regulated data |
+| Shared-context multi-agent | High; common prompt/memory | Full trace visible | Injection propagates freely | One team, one codebase, prototypes |
+| Direct tool call (MCP-style) | Medium; schema-bound | Deterministic inputs/outputs | Tool permissions | Known operations, no judgement needed |
+| Human handoff | Low | Human explains | Human judgement | High stakes, ambiguous criteria |
+
+## Failure modes & traps
+
+- **Context dumping:** sending the whole conversation "so it has everything" leaks PII and anchors the delegate on irrelevant or poisoned content.
+- **Trusting fluent artifacts:** a well-formatted report can contain invented numbers; unverified acceptance is the classic opaque-delegation failure.
+- **Underspecified success:** "research competitors" with no schema or criteria returns unusable prose and no way to reject it objectively.
+- **No budget or deadline:** the delegate loops, and you discover the cost on the invoice.
+- **Acting before verifying:** wiring the artifact straight into a payment or email tool removes the only checkpoint opacity allows.
+- **Leaking through feedback:** retry messages that reveal your full internal state gradually dissolve the boundary.
+
+## Interview follow-ups
+
+**Q1. What context do you send an opaque agent?** The minimum sufficient for the outcome: objective, relevant data extracts, constraints, output schema. If a field would embarrass you in their logs, it does not go.
+
+**Q2. How do you trust a result you cannot inspect?** You do not trust; you verify — schema, recomputed totals, resolvable citations, rubric evals, and sampling human review to calibrate the automated checks.
+
+**Q3. When is opacity the wrong choice?** When tight iterative co-reasoning is the point — pair-programming-style tasks inside one trust boundary — or when latency budget cannot afford serialised handoffs.
+
+**Q4. How do you handle a delegate that needs clarification?** Bounded input-required rounds with specific questions; if it still cannot proceed, it returns a partial artifact plus what is missing, rather than guessing.
+
+**Q5. Who is accountable for a bad artifact?** The delegating system that acted on it. Opacity transfers execution, not responsibility, which is why verification and audit logs sit on your side.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Send outcomes + constraints + schema; keep prompts, memory and tools private.
+- Minimise data: every field sent is a field that can leak.
+- Verify artifacts deterministically before any side effect.
+- Bound budget, deadline and clarification rounds in the contract.
+- Opacity = independent evolution + smaller blast radius, paid for with verification work.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Opaque-agent delegation design in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [A2A Protocol specification (v1.0.0; `spec/a2a.proto` is the normative data model)](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery / Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

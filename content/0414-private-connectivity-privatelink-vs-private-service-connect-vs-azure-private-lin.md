@@ -7,60 +7,113 @@ order: 414
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Private connectivity services expose managed cloud services inside your VPC/VNet via private endpoints, so traffic to model APIs, storage and databases never traverses the public internet: AWS PrivateLink, Google Private Service Connect (PSC) with VPC Service Controls perimeters, and Azure Private Link. They are the network half of data-exfiltration defence; IAM is the other half.
 
-## Core intuition
+## Intuition
 
-[P0] Private endpoints to managed AI/data services, VPC Service Controls perimeters on Google Cloud, data-exfiltration controls. Exercise: prove a compromised agent cannot exfiltrate to a public endpoint in your design.
+Calling a managed AI API over its public endpoint sends prompts across the internet path and, worse, lets any compromised workload call any public endpoint — including an attacker's. Private endpoints invert this: the service gets a private IP in your network, DNS resolves internally, and public paths can be denied outright.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Endpoint types: interface endpoints (ENI/private IP per AZ, AWS/Azure style) for APIs; gateway endpoints (route-table entries, AWS S3/DynamoDB); PSC endpoints/attachments (Google) connecting consumer VPC to producer service. Endpoint policies restrict which resources/principals may use the endpoint (AWS endpoint policies, Azure NSG/private-endpoint policies, Google VPC-SC perimeters defining data boundaries around projects/services with ingress/egress rules).
 
-- **[P0] Private endpoints to managed AI/data services, VPC Service Controls perimeters on Google Cloud, data-exfiltration controls. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prove a compromised agent cannot exfiltrate to a public endpoint in your design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+VPC Service Controls deserve emphasis: perimeters around Google Cloud projects/services block data exfiltration even with valid credentials — API calls from inside cannot copy data to projects outside the perimeter. Equivalent intent on AWS/Azure combines endpoint policies, SCPs/Azure Policy denying public endpoints, and resource policies with network conditions (`aws:SourceVpce`, network rules).
 
-## How to reason about it in an interview
+```text
+exfiltration_paths = public_endpoints_reachable + cross_account_copies + egress_destinations
+private_connectivity_goal: data/model services reachable only via endpoints inside boundary
+test: from compromised workload, attempt public API call and external copy -> must fail
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+DNS is the silent dependency: private hosted zones must resolve service names to endpoint IPs in every VPC/account; misresolution silently falls back to public paths if not denied.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------------------------------------------------+
+| Private connectivity: PrivateLink vs Private Service Connect vs    |
+| Azure Private Link                                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Private endpoints put managed services on private IPs           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Endpoint/resource policies scope what the private path may      |
+| reach                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. VPC-SC perimeters block credential-based exfiltration on Google |
+| Cloud                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. DNS correctness decides whether traffic actually uses endpoints |
++--------------------------------------------------------------------+
+```
 
-## Follow-up questions to expect
 
-- How would you measure whether Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: agent platform must prove a compromised agent cannot exfiltrate documents. Design: document bucket policy denies access except via specific VPC endpoint; model API via interface endpoint with endpoint policy allowing only the production model; egress proxy allow-lists two SaaS tool domains; DNS private zones for all service endpoints; SCP denies creating public endpoints or disabling flow logs. Red-team test from agent pod: direct internet curl fails (no route/proxy deny), public S3 endpoint call fails (bucket policy source-endpoint condition), copy to external account fails (policy + SCP), DNS tunnelling blocked by resolver policy. Evidence: test script output plus flow logs, repeated in CI on infrastructure changes.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Dimension | AWS PrivateLink | Google PSC + VPC-SC | Azure Private Link |
+|---|---|---|---|
+| Endpoint form | Interface (ENI) / gateway endpoints | PSC endpoints, service attachments | Private endpoints (NIC) |
+| Data boundary | Endpoint + resource policies, SCPs | VPC-SC perimeters (strong exfiltration control) | Private endpoint + NSG/policy |
+| DNS | Private hosted zones | Private DNS zones / PSC DNS | Private DNS zones |
+| Cost drivers | Per-endpoint-hour + data processing, per AZ | Endpoint + data processing | Per-endpoint + data |
+| Gotcha | Endpoint sprawl cost across AZs/accounts | Perimeter design complexity, dry-run needed | DNS zone linking across VNets/subscriptions |
+
+## Failure modes & traps
+
+- Private endpoint created but public endpoint still enabled and reachable; both paths must be governed.
+- DNS resolving to public IP in some accounts/VPCs, silently bypassing endpoints.
+- Endpoint policies wildcarded, allowing any resource through the private path.
+- Endpoint cost surprise: per-AZ per-service endpoints across many accounts multiply.
+- VPC-SC perimeter enforced without dry-run, breaking legitimate pipelines.
+- Private connectivity treated as authorisation: network path does not replace IAM scoping.
+
+## Interview follow-ups
+
+**Q1. Prove agent cannot exfiltrate.** Model answer: private endpoints only, resource policies bound to endpoint, egress allow-list, DNS control, SCP/policy denying public paths, red-team tests from workload.
+
+**Q2. PrivateLink vs VPC peering?** Model answer: PrivateLink exposes a specific service privately without network merging/CIDR overlap; peering joins networks broadly.
+
+**Q3. What does VPC-SC add?** Model answer: data-boundary perimeters blocking exfiltration via APIs even with valid credentials, beyond network routing.
+
+**Q4. DNS failure mode?** Model answer: service name resolves publicly in some VPC, bypassing endpoint; private zones everywhere plus deny-public policies and resolution tests.
+
+**Q5. Cost control?** Model answer: consolidate endpoints, choose AZ footprint deliberately, gateway endpoints where free/cheaper, monitor data-processing charges.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Private endpoints put managed services on private IPs; deny public paths too.
+- Endpoint/resource policies scope what the private path may reach.
+- VPC-SC perimeters block credential-based exfiltration on Google Cloud.
+- DNS correctness decides whether traffic actually uses endpoints.
+- Network privacy complements, never replaces, IAM least privilege.
+- Red-team from compromised workload; automate the tests.
 
-## Mastery check
+Migration sequencing matters: inventory public-endpoint dependencies first, enable private endpoints and DNS, shift traffic, then deny public paths with policy — in that order, with dry-run/audit modes where available. Reversing the order breaks production in ways that pressure teams into permanent exceptions, which is how private-connectivity programmes quietly fail.
 
-- Explain Private connectivity: PrivateLink vs Private Service Connect vs Azure Private Link in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Operational visibility for private connectivity includes endpoint health, DNS resolution monitoring from each VPC/VNet, and flow-log analysis confirming traffic actually traverses private paths. A misrouted public path that still works functionally will never be reported by users; only deliberate monitoring distinguishes intended privacy from accidental exposure.
+
+## Primary sources & fact-check
+
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

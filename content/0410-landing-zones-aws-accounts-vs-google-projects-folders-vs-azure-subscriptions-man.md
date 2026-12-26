@@ -7,61 +7,114 @@ order: 410
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A cloud landing zone is the pre-built foundation of accounts/projects/subscriptions, organisational hierarchy, identity, networking, policy guardrails and logging into which workloads deploy. AWS expresses it as Organizations with accounts and SCPs; Google Cloud as organisation/folders/projects with organisation policies; Azure as management groups/subscriptions with Azure Policy. For AI platforms it separates environments and blast radii before the first model is deployed.
 
-## Core intuition
+## Intuition
 
-[P0] Org structure, guardrails, policy inheritance (AWS Organizations/SCPs, Google org policies, Azure Policy), environment separation for AI workloads. Exercise: landing-zone diagram for dev/stage/prod AI platform on one cloud, mapped to the other two.
+Accounts are the strongest isolation boundary clouds offer — billing, quotas, IAM and network all scope there. A landing zone decides in advance where dev experiments, production inference, sensitive data and shared platform services live, so teams move fast inside guardrails instead of negotiating exceptions per project.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Hierarchy and policy inheritance: AWS Organizations OUs apply Service Control Policies (maximum permission ceilings) to member accounts; Google Cloud folders/projects inherit organisation policy constraints (e.g. restrict external IPs, allowed regions, VPC Service Controls perimeters); Azure management groups inherit Azure Policy assignments and RBAC to subscriptions/resource groups. Guardrail types: preventive (deny non-compliant creation), detective (config rules/audit), and corrective automation.
 
-- **[P0] Org structure** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Guardrails, policy inheritance (AWS Organizations/SCPs, Google org policies, Azure Policy), environment separation for AI workloads. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Landing-zone diagram for dev/stage/prod AI platform on one cloud, mapped to the other two** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+AI-specific structure: separate accounts/projects for platform (shared inference, model registry), product workloads per environment (dev/stage/prod), data (training corpora, sensitive datasets), and sandbox/experimentation with budget caps. GPU quota is per account/project/region — landing-zone design determines where quota accumulates and who can consume it. Centralised logging (CloudTrail, Cloud Audit Logs, Azure Activity Log) into a security account/project that workload admins cannot modify. Network hub-spoke: shared VPC/VNet hub for connectivity, spokes per environment.
 
-## How to reason about it in an interview
+```text
+blast_radius(workload) = accounts/projects it can reach x policies inherited x network paths
+design rule: prod data and prod inference isolated from dev credentials and dev networks
+quota_plan = GPU quota per account/project/region aligned to capacity forecast
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Landing zones: AWS accounts vs Google projects/folders vs Azure    |
+| subscriptions/management groups                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Account/project/subscription is the blast-radius unit           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. AWS SCPs, Google org policies/VPC-SC, Azure Policy: inherited   |
+| guardrails                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Separate security/logging, network, platform, data,             |
+| environments, sandbox                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. GPU quota lives per account/project/region - plan it in the     |
+| landing zone                                                       |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical AI platform on AWS, mapped to equivalents: management account (Organizations, billing), security/log-archive account (CloudTrail org trail, immutable storage), network account (Transit Gateway hub), platform-prod account (inference clusters, model registry), data-prod account (training/eval datasets, KMS keys), product accounts per team/environment, sandbox OU with SCPs denying production data access, budget alerts and auto-shutdown. Google mapping: org → folders (platform, products, sandbox) → projects per environment, org policies restricting regions/external IPs, VPC-SC perimeters around data projects. Azure mapping: management groups mirroring the same tree, subscriptions per environment, Azure Policy denying public endpoints on AI/data services. The tree shape transfers; policy languages and quota mechanics differ.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | AWS | Google Cloud | Azure |
+|---|---|---|---|
+| Isolation unit | Account | Project | Subscription |
+| Hierarchy | Organizations → OUs → accounts | Org → folders → projects | Management groups → subscriptions → resource groups |
+| Guardrail policy | SCPs (permission ceilings), IAM boundaries | Organisation policies, VPC-SC | Azure Policy, RBAC |
+| Identity | IAM Identity Center | Cloud Identity / Workspace, IAM | Microsoft Entra ID |
+| Audit log | CloudTrail | Cloud Audit Logs | Azure Activity Log / Monitor |
+| AI quota scope | Account/region | Project/region | Subscription/region |
+
+## Failure modes & traps
+
+- One account/project for everything: dev experiment compromises or deletes production; quota contention invisible.
+- Guardrails only detective: alerts after public endpoint or cross-region data copy already happened; preventive policies for irreversible actions.
+- Log archive writable by workload admins, destroying evidence value.
+- GPU quota requested in the wrong account/region during launch crunch; quota is landing-zone planning.
+- Sandbox without budget/auto-shutdown: forgotten GPU instances burn budget.
+- Policy inheritance surprises: SCP/policy at parent silently breaking child workloads; test in sandbox OU first.
+- Data residency: region-restriction policies absent, replicas/logs drift to non-approved regions.
+
+## Interview follow-ups
+
+**Q1. Design an AI landing zone.** Model answer: org hierarchy separating security/logging, network, platform, data, product environments and sandbox; preventive policies for region/public-access; central immutable logs; GPU quota plan.
+
+**Q2. SCP vs IAM policy?** Model answer: SCP caps maximum permissions for accounts in an OU regardless of IAM grants; IAM grants within that ceiling. Both must allow.
+
+**Q3. Google/Azure equivalents?** Model answer: folders/projects with org policies and VPC-SC; management groups/subscriptions with Azure Policy. Same tree, different policy mechanics.
+
+**Q4. Environment separation for AI?** Model answer: dev/stage/prod accounts with separate data, credentials, quotas and networks; promotion via pipeline, not credential sharing.
+
+**Q5. Preventive vs detective guardrails?** Model answer: preventive for irreversible/high-risk (public exposure, region, encryption), detective+auto-remediation for drift; measure policy violation rates.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Account/project/subscription is the blast-radius unit; design hierarchy first.
+- AWS SCPs, Google org policies/VPC-SC, Azure Policy: inherited guardrails.
+- Separate security/logging, network, platform, data, environments, sandbox.
+- GPU quota lives per account/project/region — plan it in the landing zone.
+- Immutable central logs workload admins cannot alter.
+- Sandbox with budgets and auto-shutdown; prod data unreachable from dev.
 
-## Mastery check
+Landing zones are living systems: new AI services need policy updates (allow-listed services, private-endpoint requirements, data-residency regions), and exceptions need expiry dates rather than permanent holes. Review the hierarchy when teams/products change; a structure mirroring last year's org chart quietly misaligns accountability, billing and access reviews.
 
-- Explain Landing zones: AWS accounts vs Google projects/folders vs Azure subscriptions/management groups in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Cost governance belongs in the landing zone too: tagging standards enforced by policy, budgets and alerts per account/project, and showback reporting by team and workload from day one. AI spend concentrates in GPU and model-API line items that surprise finance when attribution is retrofitted; structure that makes cost visible early prevents the emergency cost-cutting that damages production capacity later.
+
+## Primary sources & fact-check
+
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

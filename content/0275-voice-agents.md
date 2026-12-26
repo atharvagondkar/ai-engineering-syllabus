@@ -7,61 +7,59 @@ order: 275
 
 > L6. Models, post-training & inference (2026)
 
-## Why this matters
+## Definition
+Voice agents conduct spoken conversations: automatic speech recognition (ASR) transcribes the user, a language model reasons and calls tools, text-to-speech (TTS) speaks the reply — or a realtime speech-to-speech model handles audio natively. Engineering centres on the latency budget, turn-taking, interruption (barge-in), telephony integration, and graceful recovery when recognition fails. It is the modality where a few hundred milliseconds decide whether the product feels human or broken.
 
-Voice agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Conversation has a rhythm: humans respond within roughly 200–500 ms of a turn ending, and silence beyond about a second feels like a dropped call. A voice agent is therefore a relay race where every handoff — endpointing, transcription, model first token, speech synthesis first audio — must be overlapped and streamed. The intelligence of the reply matters less than users think; the timing, the ability to be interrupted, and not talking over the caller matter more.
 
-## Core intuition
+## How it works
+Pipeline architecture: streaming ASR emits partial transcripts; voice activity detection and endpointing decide the user finished (silence threshold plus semantic cues); the LLM streams tokens; TTS synthesises sentence-by-sentence so audio starts before the full reply exists. Latency budget example:
 
-Voice agents: ASR/TTS, realtime speech-to-speech, turn-taking, interruption/barge-in, telephony, latency budget
+```
+endpointing 300ms + ASR final 100ms + LLM TTFT 400ms + TTS first audio 200ms
++ network/telephony 100ms  ~= 1.1s perceived response time (target < ~1s)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Speech-to-speech models collapse ASR+LLM+TTS into one audio-native model, cutting latency and preserving prosody, but historically offering weaker tool calling, harder transcript-based debugging, and less control over exact wording for compliance scripts. Barge-in: when user speech is detected during playback, stop TTS immediately, truncate the conversation history to what was actually heard, and process the interruption. Telephony adds SIP/PSTN integration, codecs (8 kHz narrowband degrades ASR), DTMF handling, call recording consent, and number provisioning via providers. Robustness features: confirmation of critical entities (amounts, dates, names spelled back), fallback to keypad or SMS link, human transfer with context summary, and handling background noise, accents and code-switching languages in ASR evaluation. Guardrails: spoken disclosures, no sensitive data read aloud without authentication, recording and retention policy.
 
-## Deep dive
+## Diagram
 
-- **Realtime speech-to-speech** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Interruption/barge-in** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Latency budget** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Voice agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  voice agents:
+  mic --> [VAD/endpoint] --> [streaming ASR] --> [LLM+tools]
+        --> [streaming TTS] --> speaker; barge-in interrupts TTS
+  budget: time_to_first_audio ~= 1s or it feels broken
+  evals: WER, task success, turn-taking, latency percentiles;
+  telephony adds codecs, noise, DTMF, compliance recording
+```
 
 ## Worked example (hypothetical)
+Hypothetical: appointment-booking voice agent for clinics, 5,000 calls/day. First version waits for full ASR, full LLM reply, then full TTS: perceived response 3.2 s, callers repeat themselves, task completion 58%. Streaming redesign: partial ASR, endpointing at 350 ms silence with semantic check, LLM streaming into sentence-level TTS, filler acknowledgement ("Let me check that") when a tool call exceeds 600 ms. Perceived response falls to 0.9 s, completion rises to 79%. Barge-in handling fixes the top complaint (agent talking over callers). Remaining failures: names misheard (add spelling confirmation), noisy environments (offer SMS fallback), and a compliance script that must be verbatim — implemented as pre-recorded/TTS-fixed text the model cannot paraphrase. Cost per completed booking is tracked against human-agent cost, not per minute alone.
 
-Suppose a team must apply Voice agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Conversation design deserves equal billing with engineering: short sentences, one question at a time, explicit signposting when looking things up, and recovery phrases that acknowledge misunderstanding without blaming the caller. Test with real phone calls, background noise and varied accents from the first prototype, and record (with consent) failure calls for weekly review. Voice quality metrics should include interruption rate and repeat-request rate, which expose design flaws latency numbers hide.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Architecture | Latency | Control/debuggability | Tool use | Wins when |
+|---|---|---|---|---|
+| ASR → LLM → TTS pipeline | Higher, tunable per stage | Full transcripts, verbatim control | Strong | Compliance, complex tools, analytics |
+| Speech-to-speech model | Lowest, natural prosody | Opaque, wording drift | Improving, varies | Natural conversation, low latency priority |
+| Hybrid (S2S + text sidecar) | Low | Partial transcripts | Moderate | Balanced products |
+| IVR + voice agent fallback | Predictable | High | Limited | Regulated, simple intents |
 
-- How would you measure whether Voice agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Optimising model quality while response latency makes callers hang up. Endpointing too aggressive, cutting off slow speakers; too patient, adding dead air. History containing text the user never heard because barge-in truncation was skipped, confusing later turns. Reading account numbers aloud without authentication. ASR evaluated only on clean studio audio, failing on phone codecs, accents and noise. No escape hatch to a human, trapping callers in loops. Forgetting recording consent and retention rules per jurisdiction.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Where does voice latency go?** A: Endpointing, ASR finalisation, LLM TTFT, TTS first audio, network; stream and overlap every stage, budget each in milliseconds.
+**Q: Pipeline vs speech-to-speech?** A: Pipeline for control, transcripts, verbatim compliance and tools; S2S for latency and prosody; hybrid when both matter.
+**Q: How do you handle barge-in correctly?** A: Stop playback on detected speech, truncate history to heard portion, treat interruption as new turn, measure interruption success rate.
+**Q: How do you confirm critical data by voice?** A: Read back amounts/dates, spell names, use DTMF or SMS confirmation for high-stakes fields, log confirmations.
+**Q: What metrics define success?** A: Task completion, perceived response latency, interruption handling, ASR word error rate by slice, transfer rate, cost per completed task.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Voice agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Human turn gap ~200–500 ms; perceived response target under ~1 s.
+- Stream everything: partial ASR, token streaming, sentence-level TTS.
+- Barge-in: stop audio, truncate history to what was heard.
+- Verbatim compliance text bypasses model paraphrase.
+- Evaluate ASR on telephony audio, accents, noise — not studio recordings.

@@ -5,64 +5,106 @@ order: 323
 ---
 # Agent loop design: step budget, stop conditions, error recovery
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+The agent loop — perceive, plan, act, observe, repeat — is where autonomy is bounded. Loop design specifies the step budget (maximum iterations), token/time/money budgets, stop conditions (goal achieved, no progress, budget exhausted, human intervention), and error recovery (how tool failures, malformed outputs and dead ends are handled). A well-designed loop guarantees termination with the best available result; a poorly designed one loops until someone notices the bill.
 
-Agent loop design: step budget, stop conditions, error recovery is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A Roomba that never decides the room is clean, never notices it is stuck under the sofa, and never returns to charge is not autonomous — it is lost. Good loop design gives the agent a definition of done, a sense of progress, and permission to stop and report partial results. Stopping well is a feature users feel: "I checked 8 of 10 sources; two timed out; here is what I found" beats a spinner followed by a timeout error.
 
-[P0] Perceive–plan–act–observe loop with max steps, token/time budgets, no-progress detection and graceful partial-result return. Exercise: harness that stops a looping agent and returns a useful partial answer.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Each iteration: assemble context, call the model, execute requested tools, append observations, check stop conditions. Budgets are enforced by the harness, not the prompt: max steps (commonly 10–50 depending on task), token cap, wall-clock cap, spend cap. Stop conditions include explicit completion (model signals done with a final artifact), criteria met (verifier passes), no-progress detection (same tool + same arguments repeated, state hash unchanged over k steps, findings not growing), and budget exhaustion triggering graceful partial-result return.
 
-## Deep dive
+Error recovery is tiered: transient tool errors retry with backoff (bounded); malformed model output gets a structured repair prompt (bounded); tool misuse gets an error observation the model can learn from within the run; repeated identical failure escalates — change strategy, ask human, or stop with partial results. Every recovery path consumes budget, so recovery cannot become its own infinite loop.
 
-- **[P0] Perceive–plan–act–observe loop with max steps** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Token/time budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **No-progress detection and graceful partial-result return. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Harness that stops a looping agent and returns a useful partial answer** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+while steps < max_steps and tokens < cap and time < deadline:
+    action = model(context)
+    if action is final: verify criteria; return artifact
+    observation = execute(action)  # errors become observations, not crashes
+    if repeated(action, k=3) or state_hash unchanged: no_progress -> stop/escalate
+    steps += 1
+return partial_result(findings_so_far, gaps_labelled, budget_report)
+```
 
-## How to reason about it in an interview
+Progress metrics should be task-shaped: sources covered, subtasks completed, criteria passing — not merely steps consumed.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent loop design: step budget, stop conditions, error recovery into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Agent loop design: step budget, stop conditions, error recovery    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Bound steps, tokens, time and spend in the harness              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Stop on done-criteria, no-progress, or budget - with partial    |
+| results                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Tool errors become observations                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Detect repeated actions/state hashes to catch loops early       |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -> fix -> re-run (back to step 1) ----+
+```
 
-Suppose a team must apply Agent loop design: step budget, stop conditions, error recovery under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Agent loop design: step budget, stop conditions, error recovery is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a research agent with max 25 steps, 120-second deadline and a ₹60 spend cap. On a well-posed query it finishes in 11 steps. On a query whose key source is down, it retries twice with backoff, tries a mirror, then at step 19 the no-progress detector fires — three searches returned identical result sets — and the loop stops, returning findings from 6 sources with the missing source labelled and spend ₹41. Compare the unbounded version, which in testing ran 140 steps and ₹380 before a human killed it, returning nothing. The bounded loop's partial answer was rated useful by reviewers; the unbounded run's eventual answer never existed.
 
-## Common traps
+Loop telemetry closes the design loop: log steps used, stop reason, budget consumption and recovery events per run, then review distributions weekly. A rising share of no-progress stops signals a tool or prompt regression; budgets consistently exhausted at the cap suggest the cap, the task decomposition or the model needs revisiting. Stop-reason histograms are among the cheapest, most honest health metrics an agent system produces.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Stop mechanism | Catches | Risk |
+| --- | --- | --- |
+| Max steps | All loops, eventually | Cutting off near-complete work |
+| Token/spend cap | Cost blow-ups | Mid-step truncation |
+| Deadline | Latency violations | Slow-but-valuable runs killed |
+| No-progress detection | Stuck/looping agents | False positives on legit repetition |
+| Criteria/verifier pass | Premature "done" claims | Verifier cost and bias |
+| Human interrupt | Judgement calls | Availability, latency |
+
+## Failure modes & traps
+
+- **Budget in the prompt only:** "you have 20 steps" with no harness enforcement; the model loses count by step 30.
+- **Errors as crashes:** tool exceptions killing the run instead of becoming observations the model can route around.
+- **Retry without limit or backoff:** hammering a down service and burning the step budget on one tool.
+- **No partial-result path:** budget exhaustion returning an error instead of findings-so-far with labelled gaps.
+- **Done = model says so:** accepting completion claims without criteria checks on consequential tasks.
+- **No-progress blindness:** identical tool calls repeating; detect repeated action hashes and unchanged state.
+
+## Interview follow-ups
+
+**Q1. How do you choose step budget?** From task data: distribution of steps in successful runs, set cap at a high percentile plus margin, and revisit as the model or tools change. Budget is a measured parameter, not a guess.
+
+**Q2. What happens when budget exhausts mid-task?** Graceful partial return: findings, gaps, spend report. Design the artifact format so partial results are first-class.
+
+**Q3. How do you detect no progress?** Repeated action hashes, unchanged state/findings over k steps, and criteria pass-rate flatlining; then escalate or stop.
+
+**Q4. How are tool errors handled?** As structured observations with retry guidance; bounded retries with backoff for transient errors, strategy change for persistent ones.
+
+**Q5. Who enforces budgets — model or harness?** Harness, always. The model may be informed of remaining budget to plan, but enforcement cannot depend on its arithmetic or goodwill.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent loop design: step budget, stop conditions, error recovery in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Bound steps, tokens, time and spend in the harness.
+- Stop on done-criteria, no-progress, or budget — with partial results.
+- Tool errors become observations; retries bounded with backoff.
+- Detect repeated actions/state hashes to catch loops early.
+- Set budgets from successful-run distributions, revisit often.

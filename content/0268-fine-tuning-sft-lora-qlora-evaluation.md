@@ -7,62 +7,57 @@ order: 268
 
 > L6. Models, post-training & inference (2026)
 
-## Why this matters
+## Definition
+Supervised fine-tuning (SFT) continues training a pretrained model on curated input–output examples so its behaviour — format, style, domain vocabulary, task procedure — matches your specification. LoRA (Low-Rank Adaptation) freezes base weights and trains small low-rank adapter matrices; QLoRA additionally quantises the frozen base to 4-bit so a large model can be fine-tuned on a single modest GPU. Evaluation compares the tuned model against the base model and against prompting/RAG alternatives on held-out data.
 
-Fine-tuning: SFT, LoRA/QLoRA & evaluation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Prompting is giving a brilliant new hire a briefing note every morning; SFT is sending them through your training programme so the procedure becomes habit. LoRA is teaching that programme as a removable overlay: swap adapters to swap behaviours, keep the base model shared. QLoRA is fitting the whole training room into a smaller office by compressing the reference library. Fine-tuning changes behaviour and format reliably; it is a poor way to inject frequently changing facts, which belong in retrieval.
 
-## Core intuition
+## How it works
+Data curation dominates outcomes: deduplicate, remove PII and leaked test data, balance slices, write outputs in exactly the target format, and prefer 1,000 excellent examples over 100,000 noisy ones for style/format tasks; capability tasks need more. Format as chat templates matching inference exactly — template mismatch is a silent killer. Split train/validation/test before any augmentation, and keep a contamination check against your golden set. LoRA injects trainable matrices A and B into attention/MLP projections:
 
-Fine-tuning: SFT dataset curation, LoRA/QLoRA, instruction tuning, catastrophic forgetting, eval vs base model
+```
+W' = W + (alpha / r) * B A      r = rank (often 8-64), alpha ~ 2r
+trainable params per matrix = r * (d_in + d_out)   vs d_in * d_out full
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Typical starting points: rank 16–32, learning rate 1e-4 to 2e-4 for LoRA (higher than full fine-tuning's ~1e-5 to 2e-5), 2–3 epochs, cosine schedule, packing or masking prompt tokens so loss is computed on completions. QLoRA loads the base in 4-bit NF4 with double quantisation and paged optimisers, cutting memory roughly fourfold versus bf16 weights. Catastrophic forgetting — losing general abilities or safety behaviour — is mitigated with lower learning rates, fewer epochs, mixing general instruction data, and evaluating guardrail slices. Serve adapters merged or hot-swapped (multi-LoRA serving) depending on tenancy.
 
-## Deep dive
+## Diagram
 
-- **SFT dataset curation, LoRA/QLoRA** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Instruction tuning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Catastrophic forgetting** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval vs base model** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Fine-tuning: SFT, LoRA/QLoRA & evaluation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  fine-tuning path:
+  [curate SFT data] --> [train: full FT or LoRA/QLoRA adapters]
+        --> [eval vs base: target + guardrail slices]
+        --> [serve: merge adapter or load per-tenant]
+  LoRA params = r*(d+k) per matrix; QLoRA = 4-bit frozen base
+  ship only if it beats prompt/RAG baseline on cost-adjusted quality
+```
 
 ## Worked example (hypothetical)
+Hypothetical: extracting structured fields from invoices. Base 8B model with few-shot prompting: 88% field accuracy, 900 output tokens of reasoning, invalid JSON 4% of the time. SFT on 6,000 labelled invoices with LoRA rank 32 for 3 epochs: 96.5% field accuracy, outputs exactly the JSON schema in ~180 tokens, invalid JSON 0.2%. Cost per 10,000 invoices falls because output tokens drop fivefold, and latency p95 falls from 3.1s to 0.7s. But a held-out slice of a new invoice layout scores 81%, worse than base-plus-prompt at 85% — the tune overfit layouts. Fix: augment with layout variations, add 10% general instruction data, and route low-confidence extractions to the base model. Decision recorded with eval version and rollback adapter.
 
-Suppose a team must apply Fine-tuning: SFT, LoRA/QLoRA & evaluation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Approach | Memory/compute | Behaviour change | Risk | Wins when |
+|---|---|---|---|---|
+| Prompting/few-shot | None | Weak-moderate, per-request token cost | Prompt drift, injection | Prototyping, changing spec |
+| LoRA | Low; adapters MBs | Strong format/style/task | Forgetting, data quality | Most production SFT |
+| QLoRA | Lowest; 4-bit base | Similar to LoRA | Slight quality loss, slower steps | Single-GPU training of big models |
+| Full fine-tune | Highest | Strongest, can shift knowledge | Forgetting, cost, storage per version | Large data, deep domain shift |
 
-## Follow-up questions to expect
+## Failure modes & traps
+Training on outputs generated by the model itself without filtering, amplifying its errors. Leakage: test examples (or near-duplicates) in training, inflating scores. Teaching facts that change monthly, then watching the model confidently recite stale values. Evaluating only on in-distribution data and missing regression on safety, refusal, or general chat. Too many epochs: training loss falls while held-out quality collapses. Mismatched chat template or special tokens between training and serving. Forgetting licence terms for base model derivatives and for teacher-generated data.
 
-- How would you measure whether Fine-tuning: SFT, LoRA/QLoRA & evaluation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Fine-tune or RAG?** A: RAG for changing/private facts with citations; fine-tune for format, style, procedure and latency/cost at scale; often both — tuned model that consumes retrieved context well.
+**Q: How much data do you need?** A: Hundreds for format, thousands for a robust task, tens of thousands for capability shifts; quality and slice coverage matter more than raw count, verified by a learning-curve check on validation.
+**Q: How do you detect catastrophic forgetting?** A: Fixed regression suite: general capability spot checks, safety/refusal slices, and neighbouring tasks, run against base and tuned models before release.
+**Q: Why does LoRA work with so few parameters?** A: Task adaptation lies in a low intrinsic dimension; low-rank updates capture most of the change while the frozen base retains general knowledge.
+**Q: How do you prove the tune beat prompting?** A: Same golden set, same scoring, report quality, format validity, latency, cost per success and slice regressions for base+prompt, base+RAG and tuned variants.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Fine-tuning: SFT, LoRA/QLoRA & evaluation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- LoRA: W' = W + (alpha/r)BA; r 8–64, LR ~1e-4–2e-4, 2–3 epochs starting point.
+- QLoRA: 4-bit NF4 frozen base + LoRA adapters; ~4x memory saving vs bf16.
+- Mask prompt tokens; match chat template exactly between train and serve.
+- Facts that change → retrieval; behaviour/format → SFT.
+- Always eval vs base model, including safety and out-of-distribution slices.

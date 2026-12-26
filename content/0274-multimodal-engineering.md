@@ -7,62 +7,61 @@ order: 274
 
 > L6. Models, post-training & inference (2026)
 
-## Why this matters
+## Definition
+Multimodal engineering builds systems that perceive and produce more than text: vision-language models (VLMs) reading documents, screenshots and photos; document AI combining OCR, layout analysis and extraction; image generation and editing; audio and video understanding. The engineering core is preprocessing, resolution/token budgeting, grounding outputs to source regions, and evaluating per-modality failure modes rather than trusting a single demo.
 
-Multimodal engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A VLM is like a colleague who can look at the same screen as you — powerful, but their eyesight has quirks: small print blurs, dense tables scramble, and they may describe what usually is there rather than what is there. Traditional OCR is a careful transcriptionist who reads characters exactly but understands nothing. Production document systems combine both: OCR for exact text and coordinates, VLM for layout understanding and reasoning, validators for truth. Knowing which eye to trust for which field is the craft.
 
-## Core intuition
+## How it works
+Images enter VLMs as visual tokens: the image is split into patches, encoded, and projected into the language model's embedding space. Cost and quality scale with resolution — many models tile large images, so a 4K screenshot may consume thousands of tokens and still lose small text if downscaled. Preprocessing therefore matters: crop to relevant regions, deskew and enhance scans, render PDF pages at sufficient DPI (often 200–300), preserve tables as structured text alongside the image, and pass page numbers and coordinates so answers can cite regions. Document pipelines typically run OCR (with bounding boxes and confidence), layout detection, then VLM extraction against a schema, then deterministic validation (totals, checksums, date logic) and human review below confidence thresholds. Image generation/editing adds prompt design, seed/consistency control, safety filters and provenance watermarking. Video understanding samples frames (often 1 fps or scene-based) plus audio transcript, trading temporal detail against token cost; events between sampled frames are invisible unless sampling adapts.
 
-Multimodal engineering: vision-language models, document AI, image generation/editing, video understanding awareness
+```
+image token cost ~ tiles * tokens_per_tile   (e.g. 4 tiles * 256 = 1024 tokens)
+extraction confidence = f(OCR confidence, VLM self-consistency, validator pass)
+route to human if confidence < threshold tuned to error cost
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Evaluation needs modality-specific golden sets: scanned vs born-digital documents, rotated/low-contrast images, handwriting, charts, screenshots at production resolution. Metrics: field-level extraction accuracy, grounding accuracy (does the cited box contain the value?), hallucination rate on absent fields, and latency/cost per page.
 
-## Deep dive
+## Diagram
 
-- **Multimodal engineering** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Vision-language models, document AI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Image generation/editing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Video understanding awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multimodal engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  multimodal engineering:
+  inputs: text | image | audio | video | documents
+        --> [encoders -> shared representation] --> [LLM core]
+        --> outputs: text | structured fields | audio | image
+  engineering: preprocessing per modality, token cost per image/
+  minute, evals per modality pair, graceful text fallback
+```
 
 ## Worked example (hypothetical)
+Hypothetical: processing 20,000 supplier invoices/month. Pure VLM extraction: 92% field accuracy, but totals fields hallucinated on 3% of low-quality scans and no coordinates for audit. Hybrid pipeline: OCR with boxes, VLM schema extraction constrained to OCR text, validator checking line items sum to total within 0.01, confidence routing. Field accuracy rises to 97.5%; 6% of invoices go to human review, mostly genuinely ambiguous scans; every extracted field carries a bounding box auditors can click. Cost per invoice is hypothetically $0.03 versus $0.45 for full manual entry. A screenshot-understanding feature in the same product fails initially because images are downscaled to 768px wide, making 11px text illegible; cropping UI regions before sending fixes accuracy without changing models — a preprocessing win, not a model win.
 
-Suppose a team must apply Multimodal engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Accessibility and internationalisation are multimodal concerns too: alt-text quality for generated images, OCR accuracy across scripts and languages, and VLM performance on non-Western document layouts all need slices in the golden set. Store original media with retention rules, since images and audio carry biometric and location metadata; strip EXIF data and govern face-containing content explicitly rather than discovering it in an audit.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Wins when |
+|---|---|---|---|
+| OCR + rules/templates | Exact text, coordinates, cheap | Brittle to layout variety | Fixed forms, high volume |
+| VLM direct | Layout reasoning, flexible | Hallucination, token cost, no exact boxes | Varied documents, QA over images |
+| Hybrid OCR+VLM+validators | Accuracy + auditability | Pipeline complexity | Regulated document processing |
+| Specialised doc-AI service | Managed, prebuilt models | Cost, residency, customisation limits | Standard doc types, fast start |
+| Image generation models | Creative assets, editing | Consistency, safety, provenance | Marketing/design workflows |
 
-- How would you measure whether Multimodal engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Downscaling destroying small text, then blaming the model. Asking for values absent from the document and accepting invented ones; require nulls and evidence boxes. Evaluating on clean demo PDFs while production is phone photos of crumpled paper. Ignoring per-page token cost until a 200-page document blows the budget; page-filter with retrieval first. No PII handling for images containing faces, signatures or ID documents. Video answers about moments between sampled frames stated with false confidence.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: VLM or OCR for invoices?** A: Hybrid: OCR for exact characters and coordinates, VLM for layout/semantics, validators for arithmetic, humans below confidence threshold.
+**Q: How do you control image token cost?** A: Crop regions, right-size resolution to text size, page-filter documents, cache repeated images, measure tokens per page in evals.
+**Q: How do you detect hallucinated fields?** A: Require evidence bounding boxes, cross-check against OCR text, self-consistency sampling, validators, and absent-field tests in the golden set.
+**Q: What breaks in video understanding?** A: Temporal sampling gaps, audio-visual misalignment, long-video token cost; mitigate with scene detection, transcript alignment, hierarchical summarisation.
+**Q: How do you evaluate multimodal systems?** A: Stratified golden sets by quality/layout/modality, field-level and grounding metrics, hallucination rate, cost/latency per item.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multimodal engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Visual tokens scale with tiles/resolution; crop before you upscale model size.
+- OCR = exact text + boxes; VLM = layout + reasoning; validators = truth checks.
+- Require evidence coordinates and nullable fields; route low confidence to humans.
+- Render documents at 200–300 DPI; test on production-quality images, not demos.
+- Video: frame sampling rate defines what can possibly be seen; align transcript.

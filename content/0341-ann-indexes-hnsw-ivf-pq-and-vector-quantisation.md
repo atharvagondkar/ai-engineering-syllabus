@@ -5,64 +5,99 @@ order: 341
 ---
 # ANN indexes: HNSW, IVF, PQ and vector quantisation
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Approximate nearest neighbour (ANN) indexes find vectors close to a query without scanning every vector, trading a small recall loss for orders-of-magnitude speed. HNSW builds a navigable small-world graph; IVF partitions vectors into clusters and searches only nearby clusters; product quantisation (PQ) compresses vectors into short codes for memory efficiency; scalar and binary quantisation reduce per-dimension precision, typically with rescoring of top candidates at full precision.
 
-ANN indexes: HNSW, IVF, PQ and vector quantisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Finding a friend in a city: exact search knocks on every door. HNSW is a road network — highways between distant neighbourhoods, streets within them — letting you zoom from city scale to the right door in few hops. IVF divides the city into districts and searches only the few districts nearest your target. Quantisation is describing each address approximately — "near the river, north side" — enough to shortlist, then verifying exact addresses for finalists.
 
-[P1] Approximate nearest neighbour trade-offs: recall vs latency vs memory; scalar/binary quantisation and rescoring. Exercise: tune HNSW ef/M and plot recall–latency–memory curves.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+**HNSW:** layered graph; upper layers sparse with long links, bottom layer dense. Parameters: M (links per node, commonly 16–32; higher = better recall, more memory), efConstruction (build-time search width), efSearch (query-time width; higher = recall up, latency up). **IVF:** k-means partitions into nlist clusters; query probes nprobe nearest clusters — recall rises with nprobe, latency with it. IVF-PQ combines partitioning with PQ compression for very large corpora.
 
-## Deep dive
+**Quantisation:** scalar quantisation float32→int8 gives 4× compression with small recall loss; binary quantisation gives 32× with larger loss, viable with oversampling and rescoring; PQ splits vectors into subvectors each coded by a codebook centroid. Rescoring pattern: retrieve 4–10× candidates with compressed vectors, rescore with full-precision vectors stored on disk or in RAM.
 
-- **[P1] Approximate nearest neighbour trade-offs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Recall vs latency vs memory** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scalar/binary quantisation and rescoring. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tune HNSW ef/M and plot recall–latency–memory curves** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+memory = N x dims x bytes: 100M x 1024 x 4B = 410GB float32
+  int8 -> 102GB; binary -> 13GB (+ full vectors for rescoring if kept)
+HNSW recall/latency knob: efSearch (query), M (memory/recall), efConstruction (build)
+IVF knob: nprobe/nlist fraction searched
+evaluate: recall@10 vs exact search, p95 latency, memory — plot the curve, pick the knee
+```
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break ANN indexes: HNSW, IVF, PQ and vector quantisation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| ANN indexes: HNSW, IVF, PQ and vector quantisation                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. HNSW graph: M connectivity, efSearch recall/latency knob        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. IVF: search nprobe of nlist clusters                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. int8 = 4x smaller, binary = 32x                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Always measure recall vs exact ground truth                     |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply ANN indexes: HNSW, IVF, PQ and vector quantisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: 50M chunks, 1024 dims. Exact float32 storage 205GB — too much RAM. HNSW with int8 scalar quantisation and rescoring: index ~55GB, recall@10 97% of exact, p95 latency 18ms at efSearch=100. Raising efSearch to 200: recall 98.5%, latency 31ms — chosen for a quality tier, not the default. Binary quantisation variant: 8GB index, recall@10 93% after rescoring top-100 — adopted for a cost-sensitive archive search. IVF-PQ alternative reaches similar recall with slower build and trickier incremental updates; HNSW wins on update behaviour for this workload. All figures hypothetical; the curve-plotting method is the deliverable.
 
-- How would you measure whether ANN indexes: HNSW, IVF, PQ and vector quantisation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Index | Recall/latency | Memory | Updates | Best for |
+| --- | --- | --- | --- | --- |
+| HNSW | Excellent both | High (graph + vectors) | Good incremental inserts | Default up to ~100M vectors |
+| IVF (flat) | Tunable via nprobe | Vectors only | Rebalance clusters periodically | Large corpora, batch builds |
+| IVF-PQ | Good, compressed | Very low | Rebuild/retrain codebooks | Billion-scale, memory-bound |
+| Scalar quantisation + rescore | Small recall loss | 4× smaller | Easy | RAM reduction, low risk |
+| Binary quantisation + rescore | Larger loss, oversample | 32× smaller | Easy | Massive corpora, cost tiers |
+| Exact flat | Perfect recall | Full vectors, slow scan | Trivial | Small corpora (<~1M), ground truth |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Tuning without ground truth:** no exact-search recall baseline, so "fast" hides silent recall collapse.
+- **efSearch folklore:** copying parameters from blogs instead of plotting recall–latency on your data.
+- **Memory amnesia:** graph overhead and metadata forgotten in capacity planning.
+- **Quantisation without rescoring:** binary codes used as final scores where precision matters.
+- **Update blindness:** index chosen for build speed, then incremental inserts/deletes degrade it.
+- **Filter interaction:** metadata filters applied after ANN returning too few results — filter-aware search needed.
+
+## Interview follow-ups
+
+**Q1. HNSW or IVF?** HNSW default for recall/latency and incremental updates at moderate scale; IVF/IVF-PQ when memory or billion-scale economics dominate and batch rebuilds are acceptable.
+
+**Q2. What do M and efSearch control?** M: graph connectivity — recall and memory. efSearch: query-time exploration width — recall versus latency, tunable per query/tier.
+
+**Q3. How does quantisation keep quality?** Oversample candidates with compressed vectors, rescore finalists at full precision; measure recall against exact search.
+
+**Q4. How do you tune an ANN index?** Plot recall@k vs p95 latency vs memory on representative data; pick the knee for your tier; re-tune as corpus grows.
+
+**Q5. When is exact search right?** Small corpora, ground-truth generation for evals, and high-stakes niches where recall loss is unacceptable and scan cost is affordable.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- HNSW graph: M connectivity, efSearch recall/latency knob.
+- IVF: search nprobe of nlist clusters; PQ compresses vectors.
+- int8 = 4× smaller, binary = 32×; rescore finalists full-precision.
+- Always measure recall vs exact ground truth.
+- Plot recall–latency–memory; choose the knee per tier.
 
-## Mastery check
-
-- Explain ANN indexes: HNSW, IVF, PQ and vector quantisation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Index build time and rebuild strategy belong in capacity plans: a graph that takes six hours to build needs blue-green index swaps for model or parameter changes, while incremental-friendly setups can roll changes gradually. Decide the swap mechanism before the corpus outgrows the maintenance window. Benchmark with production-like filters and concurrency, not single-threaded unfiltered queries, or the chosen parameters will disappoint under real load.

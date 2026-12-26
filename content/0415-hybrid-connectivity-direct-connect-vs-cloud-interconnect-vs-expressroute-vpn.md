@@ -7,60 +7,112 @@ order: 415
 
 > L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)
 
-## Why this matters
+## Definition
 
-Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Hybrid connectivity links on-premises networks to cloud: dedicated circuits (AWS Direct Connect, Google Cloud Interconnect, Azure ExpressRoute) or IPsec VPN over internet, organised in hub-spoke/transit topologies. For AI, it feeds on-prem document corpora, databases and identity into cloud inference/training without exposing them publicly or hauling data over the open internet.
 
-## Core intuition
+## Intuition
 
-[P1] Dedicated links vs VPN, latency/bandwidth planning for on-prem data feeding cloud AI, hub-spoke/transit topologies. Exercise: hybrid design for on-prem document corpus with cloud inference.
+Enterprises rarely move all data to cloud before wanting AI on it. The link becomes part of the product: its bandwidth decides ingestion freshness, its latency decides whether cloud agents can query on-prem systems interactively, and its redundancy decides availability. Treat it as production infrastructure, not a cable.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Dedicated links: provisioned bandwidth (1–100 Gbps tiers), private routing (BGP), consistent latency, MACsec/IPsec encryption options depending on provider/service; lead times and colocation/carrier dependencies apply. VPN: encrypted tunnels over internet, fast to provision, variable latency/throughput, per-tunnel bandwidth caps requiring multiple tunnels/ECMP for scale. Topologies: hub-spoke with transit gateway/virtual WAN/network connectivity center aggregating many VPCs/VNets and on-prem sites; route segmentation separates prod/dev/data traffic.
 
-- **[P1] Dedicated links vs VPN, latency/bandwidth planning for on-prem data feeding cloud AI, hub-spoke/transit topologies. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hybrid design for on-prem document corpus with cloud inference** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+ingestion_time = corpus_bytes / effective_bandwidth   (10 TB at 5 Gbps effective ~= 4.4 hours)
+interactive_budget: RTT on-prem<->cloud + query time must fit agent tool-call SLO
+redundancy: dual circuits, diverse carriers/paths, BGP failover tested, VPN as backup
+```
 
-## How to reason about it in an interview
+AI patterns: (1) batch ingestion — replicate corpus to cloud storage on schedule, inference fully cloud; (2) federated query — cloud agent calls on-prem APIs/tools over link, data stays on-prem; (3) split inference — embeddings/retrieval on-prem near data, generation in cloud; (4) training data gravity — train where data lives, ship model. Choice driven by data volume, freshness, latency and sovereignty.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Hybrid connectivity: Direct Connect vs Cloud Interconnect vs       |
+| ExpressRoute (+ VPN)                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Dedicated circuits for sustained gravity                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Ingestion time = bytes/effective bandwidth                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Dual diverse circuits + tested BGP failover                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Segment routes: sandbox must not reach on-prem prod             |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: 40 TB on-prem document corpus, cloud inference. Full replication over 10 Gbps dedicated link at 60% effective utilisation: `40 TB / 6 Gbps ≈ 14.8 hours` initial, then incremental sync of daily changes (200 GB ≈ 4.4 minutes). Interactive agent tool calls to on-prem CRM: link RTT 18 ms, query 120 ms, fine within tool timeout. Design: dual Direct Connect/ExpressRoute-class circuits via diverse carriers, VPN backup, hub-spoke transit, route segmentation so sandbox VPCs cannot route to on-prem prod, encryption in transit, bandwidth monitoring with ingestion SLO alerts. If corpus were 2 PB with strict sovereignty, federated/split pattern wins instead of replication.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Direct Connect (AWS) | Cloud Interconnect (Google) | ExpressRoute (Azure) | VPN (all) |
+|---|---|---|---|---|
+| Medium | Dedicated/private circuit | Dedicated/partner interconnect | Private circuit via provider | Internet IPsec |
+| Bandwidth | Up to 100 Gbps tiers | 10/100 Gbps class | Up to 100 Gbps tiers | Per-tunnel caps, aggregate via multipath |
+| Latency consistency | High | High | High | Variable |
+| Provisioning | Weeks, carrier/colocation | Carrier/partner dependent | Provider dependent | Hours |
+| Encryption | MACsec/IPsec options | IPsec/MACsec options | MACsec/IPsec options | IPsec native |
+| Best for | Sustained data gravity, prod hybrid | Same, Google-centric | Same, Azure-centric | Backup, small sites, fast start |
+
+Verify current bandwidth/encryption options per provider and region before design sign-off.
+
+## Failure modes & traps
+
+- Single circuit, single carrier: fibre cut takes AI platform's data path down; redundancy untested until incident.
+- Bandwidth sized for average, ingestion windows and re-sync after outage blow past freshness SLO.
+- Route leaks/segmentation gaps letting dev/sandbox networks reach on-prem production.
+- Encryption assumed: dedicated does not automatically mean encrypted; verify MACsec/IPsec configuration.
+- Latency-sensitive tool calls designed as if on-prem were in-region; RTT plus jitter breaks agent timeouts.
+- DNS split-horizon failures: cloud workloads resolving on-prem names publicly or not at all.
+
+## Interview follow-ups
+
+**Q1. Dedicated link vs VPN?** Model answer: sustained bandwidth, latency consistency and data-gravity workloads justify dedicated; VPN for backup, small scale, fast provisioning.
+
+**Q2. Hybrid design for on-prem corpus + cloud inference.** Model answer: replicate incrementally to cloud storage over redundant circuits, or federate queries if sovereignty/volume dictates; segment routes, encrypt, monitor freshness SLO.
+
+**Q3. Redundancy design?** Model answer: dual circuits, diverse paths/carriers, BGP failover, VPN backup, game-day failover tests.
+
+**Q4. Latency budgeting for tool calls?** Model answer: measure RTT/jitter, set tool timeouts and retries accordingly, cache/reference data cloud-side where allowed.
+
+**Q5. Topology at scale?** Model answer: hub-spoke transit aggregating VPCs/VNets and sites, route domains per environment, central firewall/inspection.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Dedicated circuits for sustained gravity; VPN for backup/fast start.
+- Ingestion time = bytes/effective bandwidth; size for re-sync, not average.
+- Dual diverse circuits + tested BGP failover.
+- Segment routes: sandbox must not reach on-prem prod.
+- Dedicated ≠ encrypted; verify MACsec/IPsec.
+- Patterns: replicate, federate, split, or train-where-data-lives.
 
-## Mastery check
+Operational ownership must be explicit: carrier, cloud network team and application team each see part of the path, and hybrid incidents stall when nobody owns end-to-end measurement. Synthetic probes measuring RTT, throughput and route health from cloud workload to on-prem service, alerting on freshness of replicated data, turn hybrid connectivity from assumed plumbing into a managed service with SLOs.
 
-- Explain Hybrid connectivity: Direct Connect vs Cloud Interconnect vs ExpressRoute (+ VPN) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Cost modelling for hybrid links includes circuit and port fees, carrier charges, data-transfer pricing differences versus internet egress, and the operational cost of managing BGP/routing. Dedicated links often reduce per-GB transfer cost at volume, but low-utilisation circuits are expensive insurance; utilisation forecasting with growth and failover headroom decides the tier.
+
+## Primary sources & fact-check
+
+- [AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

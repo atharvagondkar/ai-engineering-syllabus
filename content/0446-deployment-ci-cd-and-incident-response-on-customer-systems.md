@@ -7,62 +7,105 @@ order: 446
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Deployment, CI/CD and incident response on customer systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Deployment, CI/CD, and incident response on customer systems covers how FDE-built AI reaches production inside customer infrastructure and what happens when it misbehaves: release processes compatible with customer change control, eval-gated pipelines, rollback authority, on-call boundaries between vendor and customer, and incident communication. The AI-specific incidents are quality drops, cost spikes, and unsafe actions — often without any system being "down" — so detection and response must watch behaviour, not only availability.
 
-## Core intuition
+## Intuition
 
-[P1] Release process in customer infra, on-call boundaries, incident comms, rollback authority. Exercise: incident runbook + customer comms template for a quality-drop incident.
+In vendor SaaS, you deploy when ready and page your own team. In customer systems, releases negotiate with change windows, security approvals, and freezes; incidents involve two organisations, two status pages, and users who blame the tool in front of them. Pre-agreeing release mechanics, rollback authority, and incident roles before launch converts the first incident from a political negotiation into an executed plan.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Release design: artefacts versioned and signed; environments (dev/staging/prod) inside customer boundary where required; pipeline gates include unit tests, eval suites, security scans, and customer approval steps; deployment patterns (canary by cohort, feature flags, blue/green) sized to customer change policy; rollback tested, including prompt/model/index versions independently. Incident design: severity definitions covering quality and safety, not only downtime; detection via quality/cost/latency alerts and user reports; roles (incident commander, customer liaison, comms owner) named per side; communication templates with cadence; post-incident review with action items tracked to closure.
 
-- **[P1] Release process in customer infra** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **On-call boundaries** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incident comms, rollback authority. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incident runbook + customer comms template for a quality-drop incident** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+incident severity sketch (AI system):
+  SEV1: unsafe actions / data exposure / full outage -> kill switch, exec comms
+  SEV2: quality drop beyond gate threshold / major workflow broken
+  SEV3: degraded latency/cost, partial feature loss
+  SEV4: cosmetic, single-user issues
+response loop: detect (alerts + reports) -> triage severity -> mitigate
+  (rollback / flag off / route to human) -> communicate on cadence
+  -> root cause -> eval case added -> fix gated by regression suite
+rollback authority: pre-agreed who can revert without approval, and how fast
+```
 
-## How to reason about it in an interview
+On-call boundaries need explicit RACI: vendor FDE/platform team versus customer IT/application owners, hours of coverage, escalation paths, and access for debugging (break-glass procedures). Quality incidents need a playbook distinct from outages: freeze changes, compare current metrics against gate baselines, check for upstream changes (model version, data pipeline, source system), sample failing cases, roll back the suspect change, and add failures to the golden set before re-release.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Deployment, CI/CD and incident response on customer systems into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Deployment, CI/CD and incident response on customer systems        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Releases: signed artefacts, eval gates, customer approvals,     |
+| canary, independent rollback per version type                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Severity covers unsafe actions, quality drops, cost spikes -    |
+| not only downtime                                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Detect with quality/cost/escalation alerts                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Pre-agree rollback authority, incident roles, comms templates,  |
+| on-call RACI                                                       |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Deployment, CI/CD and incident response on customer systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Deployment, CI/CD and incident response on customer systems is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: three weeks after launch, a claims agent's escalation rate jumps from 12% to 23% over two hours; availability is perfect. Quality alerting (judge scores on sampled traces, escalation-rate monitor) pages the FDE before the customer notices. Triage finds a model-provider version change rolled out that morning altered extraction behaviour on scanned documents. Mitigation: routing pins back to the previous model version under pre-agreed rollback authority, escalation rate normalises within 40 minutes. Communication follows the template: initial notice at 30 minutes with impact and mitigation, update at resolution, written summary next day. Post-incident actions: model versions pinned with upgrade eval gates, scanned-document slice added to the golden set, provider change notifications subscribed. In this hypothetical, the customer's trust increases after the incident because detection, authority, and communication were designed before they were needed.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Dimension | Vendor SaaS | Customer systems |
+|---|---|---|
+| Release cadence | Vendor-controlled, frequent | Change windows, approvals, freezes |
+| Rollback | Vendor executes instantly | Pre-agreed authority required |
+| On-call | Vendor team | Split RACI, break-glass access |
+| Incident comms | Vendor status page | Joint templates, customer channels |
+| Detection | Vendor telemetry | Customer-boundary telemetry, shared alerts |
+| Quality incidents | Vendor eval monitoring | Joint baselines and gate thresholds |
+
+## Failure modes & traps
+
+- **Availability-only monitoring**: quality collapse with green dashboards; alert on judge scores, escalation, cost.
+- **Rollback authority unclear**: incident waits for approvals while users absorb damage.
+- **Model/prompt versions unpinned**: upstream change silently alters behaviour; pin and gate upgrades.
+- **No joint incident roles**: two organisations debugging in parallel without a commander or comms owner.
+- **Failures not added to evals**: same regression ships again next release.
+- **Change-freeze surprise**: release plan collides with customer freeze calendar; plan around it.
+
+## Interview follow-ups
+
+**Q1. Design release process inside a customer environment.** Signed versioned artefacts, eval/security gates, customer approval steps, canary by cohort, tested rollback of code/prompt/model/index independently.
+
+**Q2. Quality drops but nothing is down. Response?** Quality alerts trigger triage: compare against gate baselines, check upstream model/data changes, sample failures, roll back suspect change, communicate, add eval cases.
+
+**Q3. How do you split on-call with the customer?** Explicit RACI, coverage hours, escalation paths, break-glass access, joint incident roles and comms templates agreed pre-launch.
+
+**Q4. Who can roll back, and how fast?** Pre-agreed authority for defined triggers, exercised without committee approval; rehearsed in game days.
+
+**Q5. What goes in incident communication?** Impact, scope, mitigation, next update time; cadence honoured even when the update is "still investigating".
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Deployment, CI/CD and incident response on customer systems in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Releases: signed artefacts, eval gates, customer approvals, canary, independent rollback per version type.
+- Severity covers unsafe actions, quality drops, cost spikes — not only downtime.
+- Detect with quality/cost/escalation alerts; availability alone is blind.
+- Pre-agree rollback authority, incident roles, comms templates, on-call RACI.
+- Pin model versions; gate upgrades with evals.
+- Every incident adds golden-set cases before re-release.

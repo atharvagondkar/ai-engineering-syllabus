@@ -7,63 +7,59 @@ order: 285
 
 > L8. Software & data foundations for AI engineering
 
-## Why this matters
+## Definition
+Classical ML engineering is building predictive models on structured data — scikit-learn pipelines, gradient boosting (XGBoost/LightGBM), logistic regression — with rigorous train/validation/test discipline, leakage prevention, probability calibration, threshold selection by cost, model serving, and drift monitoring. In finance and operations these models still outperform LLMs on tabular prediction: cheaper, faster, calibrated, explainable, and auditable.
 
-Classical ML engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+An LLM is a generalist who has read the library; a gradient-boosted tree is a specialist who has studied your ledger for years. For "will this transaction be fraud?" or "will this customer churn?", the specialist wins because the signal lives in your structured history, not in language. The engineering craft is less about exotic algorithms and more about honest evaluation: most production failures are leakage, miscalibration, or thresholds chosen by habit rather than cost.
 
-## Core intuition
+## How it works
+Frame the problem: target definition, prediction time, label delay (fraud labels arrive weeks later), and the decision the score drives. Split data respecting time — train on the past, validate on the future — because random splits leak future patterns and overstate performance. Build features available at prediction time only; audit each feature for leakage (information from after the event, or derived from the label). Baseline first: logistic regression or a simple rule; then gradient boosting with sensible hyperparameters, early stopping on validation. Evaluate with metrics matching the decision: PR-AUC for rare positives, ROC-AUC for ranking, and always the confusion matrix at candidate thresholds in money terms.
 
-Classical ML engineering: scikit-learn/XGBoost, leakage, calibration, threshold/cost analysis, model serving, drift monitoring
+```
+expected_cost(threshold) = FP * cost_FP + FN * cost_FN + review_volume * cost_review
+calibration: among cases scored 0.8, ~80% should be positive (reliability curve, Brier score)
+precision = TP/(TP+FP)   recall = TP/(TP+FN)   choose threshold by cost, not F1 habit
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Calibration (Platt/isotonic) matters when scores feed pricing, limits or expected-loss maths; ranking metrics alone hide miscalibration. Handle imbalance with class weights, threshold choice and PR metrics rather than naive oversampling that distorts probabilities. Serving: package model plus preprocessing as one pipeline artefact, version it, expose a REST endpoint with input validation, log features and scores for monitoring. Drift monitoring tracks feature distributions (PSI), score distributions, and outcome rates as labels mature; retraining triggers combine schedule, drift thresholds and performance decay, with champion-challenger evaluation before promotion. Explainability: feature importance, SHAP values for individual decisions, reason codes for regulated declines.
 
-## Deep dive
+## Diagram
 
-- **Classical ML engineering** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Scikit-learn/XGBoost** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Threshold/cost analysis** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model serving** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Drift monitoring** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Classical ML engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  classical ML engineering:
+  tabular problem --> [features + gradient boosting/logistic]
+        --> often beats LLM on cost, latency, calibration
+  hybrid: ML scores (fraud/credit/churn) + LLM explains/acts
+  keep: train/serve consistency, drift monitoring, champion/
+  challenger -- the LLM stack still needs these disciplines
+```
 
 ## Worked example (hypothetical)
+Hypothetical: card-fraud model scoring 2M transactions/day, fraud rate 0.08%. A model with ROC-AUC 0.97 sounds excellent, yet at a threshold catching 80% of fraud it flags 0.6% of transactions — 12,000 alerts/day, precision near 11%, overwhelming analysts. Cost analysis: fraud loss avoided per catch averages $180 hypothetically, analyst review costs $6, false decline costs $25 in lost margin and churn risk. Optimising expected cost instead of F1 selects a threshold with 68% recall, 0.15% alert rate and auto-decline only above a high-precision band, with mid-band step-up authentication. Calibration check shows scores of 0.9 correspond to 62% actual fraud, so isotonic calibration is applied before scores feed expected-loss reporting. Label delay of 30 days means performance monitoring uses early signals (decline outcomes, customer reports) plus mature-label evaluation monthly.
 
-Suppose a team must apply Classical ML engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Model | Strength | Weakness | Wins when |
+|---|---|---|---|
+| Logistic regression | Calibrated, explainable, robust | Linear boundaries | Regulated scoring, small data, baseline |
+| Random forest | Non-linear, low tuning | Larger, slower, calibration | Mixed tabular data |
+| XGBoost/LightGBM | Best tabular accuracy usually | Tuning, explainability effort | Fraud, credit, churn, ranking |
+| Neural net on tabular | Embeddings for high-cardinality | Data hungry, finicky | Huge data, entity embeddings |
+| LLM | Language understanding | Cost, calibration, latency | Text-heavy, unstructured inputs |
 
-## Follow-up questions to expect
+## Failure modes & traps
+Leakage: features encoding the outcome, random splits on time-series, target encoding computed on full data. Optimising accuracy on imbalanced data — predicting "never fraud" scores 99.92%. Threshold at 0.5 by default instead of by cost. Uncalibrated scores used as probabilities in financial maths. No label-delay plan, so monitoring declares victory before outcomes arrive. Serving preprocessing that differs from training. Drift ignored until losses spike; retraining on data polluted by the model's own decisions (feedback loops, e.g. only approved loans have outcomes — reject inference problem).
 
-- How would you measure whether Classical ML engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: Why time-based splits?** A: Production predicts the future from the past; random splits leak future information and inflate estimates, especially with drift and repeated entities.
+**Q: How do you choose a threshold?** A: Minimise expected cost using FP/FN/review costs and operational capacity, then sanity-check precision/recall and customer impact at that point.
+**Q: ROC-AUC vs PR-AUC for fraud?** A: PR-AUC is more informative with rare positives because ROC can look strong while precision is unusable.
+**Q: What is calibration and why care?** A: Predicted probabilities matching observed frequencies; required when scores drive pricing, limits or expected-loss calculations.
+**Q: How do you monitor a model with delayed labels?** A: Feature/score drift (PSI), early proxy outcomes, mature-label evaluation on a lagged cadence, champion-challenger before replacement.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Classical ML engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Time-based splits; audit every feature for leakage at prediction time.
+- Threshold by expected cost: FP, FN and review costs in money.
+- PR-AUC for rare positives; calibration curve and Brier score for probabilities.
+- Ship preprocessing + model as one versioned pipeline; log features/scores.
+- Monitor PSI drift, score shift, mature outcomes; champion-challenger promotion.

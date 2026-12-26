@@ -7,61 +7,101 @@ order: 448
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Executive communication, demos and status reporting is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Executive communication, demos, and status reporting are how FDEs keep sponsors informed and decisions moving: narratives tied to business metrics, demos designed to prove value honestly, and status that surfaces risks and blockers early. The audience is time-poor and decision-oriented; the artefact is usually a short update, a steering-committee session, or a demo on real customer cases. Done well, it converts technical progress into continued funding, access, and expansion decisions.
 
-## Core intuition
+## Intuition
 
-[P0] Exec narratives tied to business metrics, demo design, honest status (risks/blockers), steering committees. Exercise: exec update deck outline for a pilot at week 4 with mixed results.
+Executives do not fund activity; they fund outcomes and risk reduction. An update listing features shipped forces them to guess why it matters, while an update leading with metric movement, decisions needed, and risks with owners lets them act in minutes. Demos carry the same burden: a polished script proves the team can rehearse, whereas live performance on the customer's own unseen cases, with failures handled transparently, proves the system can be trusted.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Structure exec updates as: outcome headline (metric versus baseline and target), evidence (adoption, quality gates, impact), risks/blockers with owners and dates, decisions needed with options and recommendation, next milestones. Keep a consistent metric set across updates so trends are visible; changing metrics mid-pilot reads as hiding. Demo design: use real customer cases, ideally drawn live or randomly; show the workflow end-to-end including approval/escalation; include a known limitation and its mitigation; end with the metrics and the decision being asked. Steering committees need pre-reads, decision logs, and explicit escalation paths for blocked dependencies (data access, security review, staffing).
 
-- **[P0] Exec narratives tied to business metrics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Demo design, honest status (risks/blockers), steering committees. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Exec update deck outline for a pilot at week 4 with mixed results** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+exec update skeleton (1 page / 10 minutes):
+  headline: pilot metric vs baseline vs target, on track / at risk / off track
+  evidence: adoption %, quality gate results, impact (time/cost), user quotes (real)
+  risks & blockers: each with owner, date, mitigation, escalation if needed
+  decisions needed: options, trade-offs, recommendation, decision date
+  next milestones: dated, owned, tied to go/no-go criteria
+demo rules: real cases, unseen where possible; show approval + failure handling;
+            report gate metrics; close with the ask
+```
 
-## How to reason about it in an interview
+Honest status is a trust asset: mixed results reported early with a plan preserve credibility; surprises at the steering committee destroy it. Quantify impact in the customer's units (hours, cycle time, cost per case, risk reduced) with baselines stated, and separate measured results from projections. Tailor depth: sponsors get outcomes and decisions, working-level stakeholders get detail, and both get the same numbers.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Executive communication, demos and status reporting into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Executive communication, demos and status reporting                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Lead with outcome metric versus baseline/target                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Consistent metric set across updates                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Risks/blockers with owners and dates                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Demo on real unseen cases; show escalation and a known          |
+| limitation                                                         |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Executive communication, demos and status reporting under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Executive communication, demos and status reporting is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: week-4 pilot update for a support-agent deployment with mixed results. Headline: handling time down 22% against a 30% target — at risk. Evidence: adoption 68% of eligible agents, quality gate passed (task success 91% versus 90% threshold), but refund-related cases escalate at twice the expected rate, dragging the average. Risk: integration access for the billing system, owned by customer IT, needed by week 6 or scope slips. Decision needed: approve billing-system access expedite, or accept pilot scope reduction to non-refund cases with revised target. Recommendation with trade-offs stated. Demo: three live tickets drawn from that morning's queue, one escalated correctly with reasoning shown. In this hypothetical, the sponsor expedites access in the meeting because the decision was framed with options and consequences — the update did its job, which is producing decisions, not applause.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Format | Strength | Weakness | Use for |
+|---|---|---|---|
+| 1-page written update | Async, auditable, trendable | No live Q&A | Weekly sponsor rhythm |
+| Steering committee | Decisions, escalation | Scheduling cost | Milestones, blockers, go/no-go |
+| Live demo on real cases | Trust, tangibility | Failure risk live | Proof points, expansion asks |
+| Dashboard link | Always current | Nobody reads without narrative | Supporting evidence |
+| Deep-dive session | Technical scrutiny | Exec time cost | Security/architecture reviewers |
+
+## Failure modes & traps
+
+- **Activity reporting**: features shipped, meetings held; no metric movement or decisions.
+- **Metric switching**: new measures each update; trends and accountability vanish.
+- **Scripted demo only**: executives discount it; first production surprise confirms their scepticism.
+- **Risks hidden until late**: blockers surface at go/no-go when options are gone.
+- **Projections as results**: forecast impact presented as measured; finance finds out.
+- **No explicit ask**: update ends without decisions, owners, or dates; momentum stalls.
+
+## Interview follow-ups
+
+**Q1. Structure an exec update for a pilot at week 4 with mixed results.** Headline metric versus target, evidence (adoption/quality/impact), risks with owners, decisions with options and recommendation, dated milestones.
+
+**Q2. How do you demo to executives honestly?** Real unseen cases, end-to-end workflow including escalation, known limitation shown, gate metrics reported, close with the decision ask.
+
+**Q3. How do you report bad news?** Early, quantified, with cause analysis, mitigation plan, options, and what you need from them; never surprise a steering committee.
+
+**Q4. Which metrics belong in every update?** The pilot's agreed set: primary impact, adoption, quality gates, guardrails — consistent across updates for trend visibility.
+
+**Q5. Sponsor disengaged. What do you do?** Shorten to decisions and outcomes, tie to their stated priorities, use champions' results, and escalate blockers with options rather than complaints.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Executive communication, demos and status reporting in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Lead with outcome metric versus baseline/target; activity is supporting detail.
+- Consistent metric set across updates; trends build credibility.
+- Risks/blockers with owners and dates; decisions with options and recommendation.
+- Demo on real unseen cases; show escalation and a known limitation.
+- Separate measured results from projections, always.
+- Every update ends with asks, owners, and dates.

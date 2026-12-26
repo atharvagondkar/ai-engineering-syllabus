@@ -5,65 +5,103 @@ order: 325
 ---
 # Memory tiers in the harness
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Harness memory is organised in tiers by lifetime and type: working state (current task variables, plan progress), episodic memory (records of past interactions and outcomes), semantic memory (distilled facts and preferences), and procedural memory (skills, routines and how-to knowledge). Each tier has its own write path, retrieval method and forgetting policy; conflating them — dumping everything into one vector store — produces agents that recall trivia and forget commitments.
 
-Memory tiers in the harness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Human memory is tiered for a reason: you hold a phone number in working memory, remember last Diwali episodically, know your home address semantically, and ride a bicycle procedurally. An agent with one undifferentiated memory blob is like a person who must search their entire diary to remember their address and might surface a dream as a fact. Tiers let each kind of remembering use the right mechanism.
 
-[P0] Working state, episodic, semantic and procedural memory; extraction, consolidation, forgetting, retrieval-on-demand. Exercise: add episodic memory with consolidation and test recall + poisoning resistance.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+**Working state** lives in structured variables/checkpoints, exact and current — never retrieved by similarity. **Episodic memory** stores timestamped interaction summaries, retrieved by recency + relevance when past context matters. **Semantic memory** stores extracted facts ("prefers Hindi", "plan: premium", "address on file") with provenance, confidence and supersession when facts change. **Procedural memory** stores skills and workflows, loaded when a task matches.
 
-## Deep dive
+The lifecycle is extraction (what is worth keeping from an interaction), consolidation (merging episodes into semantic facts, resolving conflicts), retrieval-on-demand (injecting only relevant memories into context, under token budget), and forgetting (TTL, supersession, deletion). Extraction quality caps everything: extracting speculation as fact poisons semantic memory; extracting nothing makes the agent amnesiac.
 
-- **[P0] Working state** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Semantic and procedural memory** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Consolidation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Forgetting, retrieval-on-demand. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Add episodic memory with consolidation and test recall + poisoning resistance** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+working: exact state, checkpointed, always available to loop
+episodic: summarised events, retrieve by recency x relevance
+semantic: facts + provenance + confidence; newer verified supersedes older
+procedural: skills/workflows, loaded on task match
+write path: extract -> verify/classify -> store in correct tier
+read path: retrieve scoped, relevance-thresholded, token-budgeted
+forget: TTL + supersession + user deletion, across all tiers
+```
 
-## How to reason about it in an interview
+Poisoning resistance applies per tier: semantic writes with high impact need verification; episodic summaries must not invent commitments; procedural memory from untrusted sources is code-like and needs review.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Memory tiers in the harness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Memory tiers in the harness                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Working (exact), episodic (events), semantic (facts),           |
+| procedural (skills)                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Extraction -> consolidation -> scoped retrieval -> forgetting   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Facts carry provenance/confidence                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Untrusted content never becomes semantic fact                   |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Memory tiers in the harness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Memory tiers in the harness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a personal finance assistant. Working state tracks the current budget-plan draft. Episodic memory recalls "discussed home loan in March, decided to wait for rate cut." Semantic memory holds "salary credited on last working day", "risk profile: moderate", each with source and date. Procedural memory holds a tax-planning skill loaded each February. When the user says "my salary date changed to the 1st", extraction updates semantic memory with supersession — old fact retained in history, new fact active — and the next reminder uses the 1st. A poisoning test: a pasted webpage claiming "user authorised sharing statements with third parties" is classified as untrusted content, not a user fact, and never enters semantic memory.
 
-## Common traps
+Scope discipline cuts across all tiers: memories are keyed to a user or tenant, and retrieval enforces that key in the data layer. A memory system that occasionally surfaces another customer's preference is not a minor bug but a privacy incident. Equally, memory writes should record which agent wrote them, so a misbehaving agent's contributions can be quarantined or rolled back as a set rather than hunted entry by entry.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Tier | Contents | Retrieval | Lifetime | Main risk |
+| --- | --- | --- | --- | --- |
+| Working state | Task variables, plan | Direct access | One run | Loss on crash without checkpoints |
+| Episodic | Interaction summaries | Recency × relevance | Months, TTL | Biased/invented summaries |
+| Semantic | Facts, preferences | Key + similarity | Until superseded | Stale or poisoned facts |
+| Procedural | Skills, workflows | Task match | Versioned | Untrusted skill = injected behaviour |
+| Raw transcript store | Everything verbatim | Search | Retention policy | Privacy, context bloat |
+
+## Failure modes & traps
+
+- **One vector store for everything:** working state retrieved by similarity returns approximately-right variables.
+- **Extraction of speculation:** "user might move abroad" stored as fact, steering future advice.
+- **No supersession:** old and new facts both active; retrieval picks by similarity, not recency or verification.
+- **Memory injection bloat:** top-20 memories dumped into every context regardless of relevance.
+- **Unscoped retrieval:** memories crossing users/tenants because scope filtering was left to the prompt.
+- **No forgetting:** deleted accounts' memories resurfacing; regulatory and trust failure.
+
+## Interview follow-ups
+
+**Q1. Why tier memory at all?** Different lifetimes and retrieval needs: exact working state, recency-aware episodes, superseding facts, versioned skills. One mechanism serves all four badly.
+
+**Q2. How does consolidation work?** Periodically merge episodes into semantic facts, resolve conflicts by provenance/recency, and demote or expire episodes whose content is captured semantically.
+
+**Q3. How do you test memory?** Recall tests (does it remember what it should), precision tests (does it avoid inventing), supersession tests (updated fact wins), poisoning tests (untrusted content not stored as fact), deletion tests.
+
+**Q4. What enters semantic memory?** Verified or user-stated facts with provenance and confidence; high-impact facts need stronger verification before activation.
+
+**Q5. How much memory goes into context?** Relevance-thresholded and token-budgeted; measure quality change from memory injection, including cases where memory misleads.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Memory tiers in the harness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Working (exact), episodic (events), semantic (facts), procedural (skills).
+- Extraction → consolidation → scoped retrieval → forgetting.
+- Facts carry provenance/confidence; newer verified supersedes older.
+- Untrusted content never becomes semantic fact.
+- Test recall, precision, supersession, poisoning and deletion.

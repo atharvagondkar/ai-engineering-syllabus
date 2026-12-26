@@ -5,64 +5,102 @@ order: 376
 ---
 # Token, cost and latency instrumentation (TTFT/TPOT)
 
-> L15. Telemetry & observability deep-dive (2026)
+## Definition
 
-## Why this matters
+Token, cost and latency instrumentation is the measurement layer that makes AI systems economically and experientially manageable: per-call accounting of input, output, cache-read/write and reasoning tokens; cost attribution by feature, tenant, user cohort and task using provider pricing; and latency decomposition into time-to-first-token (TTFT), time-per-output-token (TPOT, also ITL — inter-token latency), total duration, and queue/tool time within agent runs. These signals attach to traces as attributes and aggregate into metrics, enabling cost-per-successful-task, budget alerts, model-routing decisions and latency SLOs grounded in data rather than invoices discovered monthly.
 
-Token, cost and latency instrumentation (TTFT/TPOT) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+In conventional software, marginal cost per request is near zero and latency is mostly your code. In LLM systems, every request burns metered tokens on someone else's pricing table, reasoning models spend invisibly before answering, cache hits change unit economics by an order of magnitude, and user-perceived speed depends on streaming dynamics, not total time. Teams without this instrumentation cannot answer basic questions: What does a successful task cost? Which feature drives spend? Did the model switch help latency or just move it? Instrumentation turns those from finance-department surprises into engineering variables.
 
-[P0] Per-call input/output/cache/reasoning tokens, cost attribution per feature/user/task, TTFT and time-per-output-token percentiles. Exercise: cost-per-successful-task report from trace data. Source: OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Per-call capture: provider-reported usage where available (input/output tokens, cached tokens, reasoning tokens), requested vs served model, streaming timestamps (request start, first token, each chunk or sampled chunk times, completion). Derived measures:
 
-## Deep dive
+```
+TTFT  = t_first_token - t_request_start        (queue + prefill + network)
+TPOT  = (t_last - t_first) / (output_tokens - 1)   (decode speed per token)
+Cost  = input_fresh*P_in + input_cached*P_cache + output*P_out
+        (+ reasoning tokens billed as output on most providers)
+Cost per successful task = total cost incl. failures/retries / successful tasks
+```
 
-- **[P0] Per-call input/output/cache/reasoning tokens** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost attribution per feature/user/task, TTFT and time-per-output-token percentiles. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost-per-successful-task report from trace data. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Attribution dimensions: feature, tenant/cohort, task type, prompt version, model — stamped as span attributes and low-cardinality metric dimensions. Percentiles, not averages: TTFT/TPOT p50/p95/p99 by model and slice, with volume minimums. Agent runs aggregate child spans: total tokens/cost per run, split model vs tool vs retrieval time, so optimisation targets the actual bottleneck. Pricing tables versioned and joined at analysis time; store raw token counts immutably so historical cost can be recomputed when prices change. Budget controls: burn-rate alerts, per-tenant quotas, and routing policies (cheap model first, escalate on low confidence) evaluated against measured cost/quality trade-offs.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Token, cost and latency instrumentation (TTFT/TPOT) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Token, cost and latency instrumentation (TTFT/TPOT)                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Capture provider usage: fresh/cached input, output, reasoning   |
+| tokens                                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. TTFT = queue+prefill; TPOT = decode pace                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Cost per successful task is the headline economic metric        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cache hit rate is a first-class optimisation variable           |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Token, cost and latency instrumentation (TTFT/TPOT) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: support assistant, 200k calls/day. Instrumentation reveals: input tokens dominate cost (long retrieved contexts), cache hit rate only 18% because prompt prefixes vary per request (timestamps embedded early), reasoning tokens tripled after a model switch, TTFT p95 2.8s driven by prefill of 12k-token contexts, TPOT healthy at 28ms. Actions: move volatile fields after the stable prefix and enable prompt caching (hit rate 18% → 74%, input cost down ~55%), trim retrieved context from 12 chunks to 6 with reranking (TTFT p95 → 1.4s, quality flat on eval suite), cap reasoning effort for simple intents. Cost per successful resolution falls 48% with acceptance unchanged. None of these levers was visible from the monthly invoice total.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether Token, cost and latency instrumentation (TTFT/TPOT) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Measure | Reveals | Hides | Primary consumer |
+|---|---|---|---|
+| Total duration | End-to-end wait | Streaming experience, phase split | SLOs |
+| TTFT | Perceived responsiveness, prefill load | Completion time | UX, capacity |
+| TPOT/ITL | Decode throughput | Queue/prefill delays | Serving optimisation |
+| Token counts by type | Cost drivers, cache effectiveness | Quality | FinOps, routing |
+| Cost per successful task | Economic viability | Failure harm beyond cost | Product decisions |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Estimated tokens:** client-side tokeniser estimates diverge from provider billing, especially with tools/images/reasoning. Prefer provider-reported usage; reconcile against invoices.
+- **Cache blindness:** lumping cached and fresh input tokens hides the biggest optimisation lever and misprices features.
+- **Average latency:** means conceal tail experiences and slice differences. Percentiles by model/intent/tenant.
+- **Cost without quality:** cheapest routing that tanks success raises cost per successful task. Always pair cost with quality/success metrics.
+- **Attribution gaps:** background jobs, retries and subagents unlabelled → spend that belongs to no feature. Stamp dimensions at run creation, propagate to children.
+
+## Interview follow-ups
+
+**Q: TTFT is high, TPOT fine — diagnosis?** A: Prefill-bound: long contexts, cache misses, queueing, or cold starts. Check input token distribution, cache hit rate and provider queue signals before touching decode settings.
+
+**Q: How do you attribute cost to features in a shared agent?** A: Feature/tenant dimensions stamped on the root span and inherited; child model/tool spans aggregate upward; pricing joined at query time with versioned tables.
+
+**Q: Cost per task vs cost per successful task?** A: The latter includes failures, retries and verification — the true unit economics. Optimising the former can reward cheap failure.
+
+**Q: How do budgets enforce themselves?** A: Burn-rate alerts, per-tenant quotas with graceful degradation (smaller model, shorter context), and routing policies tested against quality gates.
+
+**Q: What do you store raw vs aggregated?** A: Raw token counts and timestamps on spans (sampled retention), aggregated histograms long-term; recompute cost from raw counts when prices change.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Capture provider usage: fresh/cached input, output, reasoning tokens; served model.
+- TTFT = queue+prefill; TPOT = decode pace; percentiles by slice, never bare averages.
+- Cost per successful task is the headline economic metric.
+- Cache hit rate is a first-class optimisation variable; design prefixes for it.
+- Version pricing tables; store raw counts for recomputation.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Token, cost and latency instrumentation (TTFT/TPOT) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)](https://opentelemetry.io/docs/specs/semconv/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

@@ -7,65 +7,106 @@ order: 438
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-FDE role and operating model vs SWE, solutions architect, customer success, consulting is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A Forward Deployed Engineer (FDE) is an engineer embedded with a customer to take frontier AI models into production inside that customer's workflows: owning discovery, problem decomposition, system design, build, evaluation, deployment, and adoption. The role originated at Palantir and is now used by frontier AI labs and AI product companies whose models need deep integration to deliver value. Success is measured by production adoption and workflow impact — hours saved, cycle time cut, revenue or risk moved — not by demos delivered or features shipped into a roadmap.
 
-## Core intuition
+## Intuition
 
-[P0] FDEs embed with customers to take frontier models into production: own discovery, scoping, system design, build and rollout; success = production adoption and workflow impact. Exercise: one-page role comparison + where FDE sits in an org chart. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/
+Frontier models are general; enterprise value is specific. The gap between "the model can summarise documents" and "claims adjusters trust and use this every day inside their case system" is filled with workflow knowledge, data plumbing, evaluation, security review, and change management. FDEs exist to close that gap at customer speed, while feeding what they learn back into the product. The role blends engineer, product manager, and consultant, but the differentiator is that the FDE writes and ships production code and stays accountable for outcomes after launch.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The operating model has three loops. The customer loop: embed with users and sponsors, map workflows, scope a pilot with measurable success criteria, build and evaluate iteratively, deploy into the customer's environment, drive adoption, and expand to adjacent workflows. The product loop: convert repeated field patterns into platform features, reference implementations, and model feedback; flag where bespoke work should become product or be refused. The commercial loop: tie technical milestones to contract value — pilot success criteria, expansion triggers, renewal evidence — in partnership with account teams.
 
-- **[P0] FDEs embed with customers to take frontier models into production** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Own discovery** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **System design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build and rollout** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Success = production adoption and workflow impact. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **One-page role comparison + where FDE sits in an org chart. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+FDE engagement arc:
+  discover (workflow, data, constraints, measurable pain)
+  -> scope pilot (non-goals, eval gates, SOW, go/no-go)
+  -> build + evaluate (golden set, hardening, security review)
+  -> deploy + adopt (training, champions, usage metrics)
+  -> expand or hand over (runbooks, reusable assets, roadmap feedback)
+success metric stack: adoption (weekly active users / eligible users),
+  workflow impact (cycle time, cost per case), quality (eval + escalation rate),
+  commercial (expansion, renewal) -- in that causal order
+```
 
-## How to reason about it in an interview
+Staffing models vary: one FDE per strategic customer, pods pairing FDE with product/ML engineers, or a central FDE team rotating across accounts. Travel and on-site embedding are common in postings (often up to roughly half the time), because trust and workflow access are built in person. The role's tension is deliberate: customer-specific urgency versus product generality. Good FDE organisations make that tension explicit with criteria for bespoke work and a path for field learnings to change the roadmap.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break FDE role and operating model vs SWE, solutions architect, customer success, consulting into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| FDE role and operating model vs SWE, solutions architect, customer |
+| success, consulting                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. FDE = embedded engineer owning discovery -> build -> eval ->    |
+| deploy -> adoption                                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Three loops: customer, product feedback, commercial value       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Pilot needs measurable criteria, eval gates, non-goals, go/no-  |
+| go before build                                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Metrics stack: adoption, cycle time/cost per case,              |
+| quality/escalation, expansion                                      |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply FDE role and operating model vs SWE, solutions architect, customer success, consulting under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether FDE role and operating model vs SWE, solutions architect, customer success, consulting is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an FDE embeds with a logistics firm whose dispatchers manually re-plan routes after disruptions, taking about 50 minutes per incident across 120 incidents weekly. Discovery shows the pain is not route optimisation maths but gathering constraints scattered across email, a TMS, and spreadsheets. The pilot scopes one disruption type, with success defined as median re-plan time under 15 minutes and dispatcher acceptance above 70% within 8 weeks. The FDE builds an agent that assembles constraints, proposes re-plans with explanations, and writes back to the TMS only after dispatcher approval; evaluation uses 200 historical incidents as a golden set. Launch reaches 85% weekly adoption among eligible dispatchers and 13-minute median re-plan time. The field learning — constraint assembly, not optimisation, is the bottleneck — becomes a product feature for the next three customers. Measured this way, the engagement is a product investment with a customer attached, not consulting hours.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Role | Primary output | Owns code? | Success metric | Time horizon |
+|---|---|---|---|---|
+| Forward Deployed Engineer | Production AI in customer workflow | Yes, ships and operates | Adoption + workflow impact | Pilot to expansion |
+| Software Engineer (product) | Platform/product features | Yes | Roadmap delivery, system quality | Quarters |
+| Solutions Architect | Designs, proofs of concept, guidance | Sometimes prototypes | Deal technical win, architecture quality | Pre-sales cycle |
+| Customer Success | Adoption, renewals, relationships | No | Retention, expansion, health scores | Contract term |
+| Consultant | Recommendations, delivered projects | Varies | Billable delivery, client satisfaction | Engagement |
+| ML/AI Engineer (central) | Models, evals, platform capability | Yes | Model quality, platform leverage | Quarters |
+
+## Failure modes & traps
+
+- **Demo-ware**: impressive prototype, no eval gates, security review, or adoption plan; dies after the steering committee.
+- **Bespoke trap**: every customer request built as one-off code; the FDE becomes a contract dev shop and product learns nothing.
+- **Sponsor-only discovery**: building for the executive's slide instead of the user's workflow; adoption fails quietly.
+- **No measurable pilot**: success defined as "users like it"; expansion and renewal have no evidence base.
+- **Heroics without handover**: system only the FDE can operate; departure equals outage.
+- **Ignoring the commercial loop**: technical win that never converts to expansion because value was never quantified for buyers.
+
+## Interview follow-ups
+
+**Q1. How is an FDE different from a solutions architect or consultant?** The FDE owns production outcomes: discovers, builds, deploys, and drives adoption with code accountability, whereas architects design and advise and consultants deliver scoped projects without long-term product feedback duties.
+
+**Q2. How do you measure FDE success?** Adoption among eligible users, workflow impact metrics, quality/escalation rates, then commercial expansion — in causal order, agreed before the pilot.
+
+**Q3. When do you refuse bespoke customer work?** When it serves one customer, blocks platform leverage, or breaks eval/security standards; offer configuration, roadmap path, or a priced exception with explicit trade-offs.
+
+**Q4. How do field learnings reach the product roadmap?** Structured feedback memos, repeated-pattern tracking across accounts, reference implementations, and direct collaboration with product/research on evals and features.
+
+**Q5. What makes the role hard?** Ambiguity, stakeholder politics, messy data and legacy systems, deadline pressure against quality gates, and context switching across engagements.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain FDE role and operating model vs SWE, solutions architect, customer success, consulting in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- FDE = embedded engineer owning discovery → build → eval → deploy → adoption; success is workflow impact.
+- Three loops: customer, product feedback, commercial value.
+- Pilot needs measurable criteria, eval gates, non-goals, go/no-go before build.
+- Metrics stack: adoption, cycle time/cost per case, quality/escalation, expansion.
+- Bespoke work needs explicit criteria; repeated patterns become product.
+- Handover and reusable assets are part of the job, not an afterthought.

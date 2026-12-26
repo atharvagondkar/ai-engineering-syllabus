@@ -7,61 +7,102 @@ order: 403
 
 > L17. Models, post-training & AI security latest (2026)
 
-## Why this matters
+## Definition
 
-SSM/Mamba and hybrid architectures is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+State-space models (SSMs) such as Mamba process sequences with a recurrent state updated per token, giving linear-time sequence modelling and constant-size state instead of a growing KV cache. Hybrid architectures interleave SSM/mixer layers with attention layers to combine efficient long-context processing with attention's exact recall.
 
-## Core intuition
+## Intuition
 
-[P2] State-space models, linear attention, hybrid transformer-SSM designs and their serving implications. Exercise: briefing note — what would change in your serving stack if hybrids win.
+Attention remembers everything verbatim and pays quadratically. An SSM is a running summary — a fixed-size state that compresses history as it streams, like a Kalman filter or RNN with learned, input-dependent dynamics (selective scan in Mamba). Compression is the point and the risk: summarised history cannot always answer "what was the exact 50,000th token?"
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Classical SSM: continuous state `h'(t) = A h(t) + B x(t)`, output `y = C h + D x`, discretised for sequences. Mamba makes B, C and step size input-dependent (selective), letting the model choose what to remember or forget per token, and implements a hardware-aware parallel scan for training. Inference is recurrent: per token, update state of size `layers x d_state x d_inner` — independent of sequence length.
 
-- **[P2] State-space models** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Linear attention, hybrid transformer-SSM designs and their serving implications. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Briefing note — what would change in your serving stack if hybrids win** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+attention KV memory: O(context_len)     decode cost/token: O(context_len)
+SSM state memory:    O(layers x state_dim x hidden)   decode cost/token: O(1) in context
+training: parallel scan O(seq_len) work with hardware-aware tiling
+```
 
-## How to reason about it in an interview
+Hybrids (Jamba, Zamba, and later designs) mix mostly SSM layers with occasional attention layers, sometimes MoE experts too. Attention layers restore exact retrieval/copying; SSM layers carry long-range compressed context cheaply. Serving implications: state management replaces KV blocks — state is per-sequence fixed size, prefix caching works differently (state snapshots at positions, not reusable token blocks), continuous batching must handle state tensors, and speculative/parallel decoding assumptions change.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break SSM/Mamba and hybrid architectures into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| SSM/Mamba and hybrid architectures                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. SSM: recurrent fixed state, O(1) decode in context, linear      |
+| training                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Attention: exact memory, KV and decode cost grow with context   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Hybrids interleave both; ratio trades recall vs efficiency      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Serving: state management replaces KV paging for SSM layers     |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply SSM/Mamba and hybrid architectures under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether SSM/Mamba and hybrid architectures is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: 128k-context document chat. Pure attention GQA model KV at 120 KB/token needs ~15 GB per session; 10 sessions saturate a GPU's cache. A hybrid with attention every 8th layer cuts KV roughly 8x for attention layers plus fixed SSM state (say 50 MB/session), allowing far higher concurrency — if quality holds. The evaluation that decides: needle-in-haystack exact retrieval, multi-hop document QA, code completion with distant definitions, and perplexity. Hybrids typically pass most, pure SSMs historically struggle with exact copying/retrieval tasks. Serving stack changes: scheduler tracks state slots, prefix reuse via state checkpointing at document boundaries, and no PagedAttention for SSM layers.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Aspect | Transformer attention | Pure SSM/Mamba | Hybrid |
+|---|---|---|---|
+| Decode cost vs context | Linear growth | Constant | Mostly constant, attention layers grow |
+| Memory per session | KV grows with context | Fixed state | Small KV + fixed state |
+| Exact recall/copying | Excellent | Weak–moderate | Good via attention layers |
+| Training parallelism | Matmul-friendly | Parallel scan | Mixed kernels |
+| Serving ecosystem | Mature (vLLM etc.) | Growing | Engine support varies |
+| Long-context economics | Expensive | Excellent | Strong compromise |
+
+## Failure modes & traps
+
+- Assuming constant state means free quality: compression loses exact detail; test retrieval/copying explicitly.
+- Serving engines lacking optimised SSM kernels/state management, erasing theoretical gains.
+- Prefix caching assumptions broken: SSM state cannot be block-shared like KV; design state snapshots.
+- Fine-tuning/adapter ecosystem thinner than transformers; LoRA targets and tooling differ.
+- Hybrid ratio chosen by benchmark perplexity while production needs exact recall.
+- State precision/quantisation effects accumulating over very long streams.
+
+## Interview follow-ups
+
+**Q1. Why SSMs for long context?** Model answer: linear training, constant state and per-token decode cost independent of context, versus attention KV/compute growth.
+
+**Q2. Why hybrids instead of pure SSM?** Model answer: attention layers restore exact retrieval and copying that compressed state loses; hybrids keep most efficiency.
+
+**Q3. Serving changes if hybrids win?** Model answer: state-slot scheduling instead of KV blocks for SSM layers, state snapshot caching, new kernels, revised capacity maths (fixed per-session state).
+
+**Q4. How evaluate?** Model answer: needle retrieval, long-document QA, copying/code tasks, perplexity, plus throughput/concurrency at target context on real engine support.
+
+**Q5. Selective scan in one line?** Model answer: input-dependent SSM parameters let the model selectively remember/forget per token, implemented with hardware-aware parallel scan.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- SSM: recurrent fixed state, O(1) decode in context, linear training.
+- Attention: exact memory, KV and decode cost grow with context.
+- Hybrids interleave both; ratio trades recall vs efficiency.
+- Serving: state management replaces KV paging for SSM layers.
+- Validate exact-retrieval tasks, not just perplexity.
+- Engine/kernel maturity decides realised gains.
 
-## Mastery check
+For platform planning, treat architecture shifts as option value: keep model-serving interfaces engine-agnostic, avoid hard-coding KV-block assumptions into routing/caching layers, and periodically benchmark hybrid models on your own long-context workload. If hybrids cross your quality bar, the capacity economics at long context are compelling enough that being able to adopt them quickly is a genuine competitive advantage.
 
-- Explain SSM/Mamba and hybrid architectures in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Research velocity is a planning factor: SSM and hybrid designs are evolving faster than transformer serving, with new state sizes, gating schemes and kernel implementations appearing regularly. Adopting a hybrid model therefore includes tracking its specific engine support and re-benchmarking on upgrades, rather than assuming the maturity curve of the transformer ecosystem. Teams with long-context cost pain should pilot hybrids on a bounded workload now, building operational familiarity while transformer serving remains the safe default for general traffic.

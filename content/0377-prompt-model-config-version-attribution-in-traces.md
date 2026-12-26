@@ -5,64 +5,106 @@ order: 377
 ---
 # Prompt/model/config version attribution in traces
 
-> L15. Telemetry & observability deep-dive (2026)
+## Definition
 
-## Why this matters
+Version attribution is stamping every trace and span with the exact versions that produced it: prompt template version (or content hash), model requested and model snapshot actually served, harness/agent code version, retrieval index version, tool schema versions, sampling parameters, feature flags and experiment assignments. When quality, cost or latency shifts, attribution lets you bisect the change to a specific version boundary by filtering traces, instead of guessing among simultaneous changes. It is the AI-system analogue of build IDs in crash reports: without it, production behaviour is irreproducible and regressions are unassignable.
 
-Prompt/model/config version attribution in traces is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+AI systems change along more axes than conventional software, and several axes change without you: providers update model snapshots behind stable aliases, prompts are edited in dashboards, indexes rebuild nightly, flags flip for cohorts. When Monday's answers are worse than Friday's, the candidate causes multiply. Version attribution converts that investigation from archaeology into a query: group sampled quality scores by prompt version, model snapshot and index version; the dimension along which the break aligns is your culprit. Teams skip it because everything works today; they pay for it during the first unexplained regression.
 
-[P0] Every span carries prompt template version, model snapshot actually served, harness/config version for regression bisection. Exercise: bisect a quality drop to a prompt version using trace filters. Source: OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+What to stamp, where:
 
-## Deep dive
+```
+Root/run span:  app release, harness version, experiment/flag assignments,
+                tenant/cohort, feature, config bundle version/hash
+Model spans:    prompt template id+version (or hash of rendered prompt),
+                requested model, served model snapshot, temperature/top_p,
+                max tokens, tool schema version
+Retrieval spans: index name+version, embedding model version, reranker version,
+                top-k and filter parameters
+Tool spans:     tool name+schema version, downstream service version if known
+```
 
-- **[P0] Every span carries prompt template version** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model snapshot actually served, harness/config version for regression bisection. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Bisect a quality drop to a prompt version using trace filters. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Implementation principles: versions are immutable identifiers (semantic version or content hash), never mutable labels like "latest" or "prod"; stamping happens in instrumentation libraries/harness, not by developer discipline per call site; attributes propagate to child spans and into metrics dimensions (low-cardinality versions are safe dimensions) and eval records, so offline and online data join on versions. Prompt content itself is stored by reference (template registry) with hash verification, respecting privacy — the version ID plus registry gives reproducibility without copying user data into traces. Deployment practice: canary releases differ by exactly one version dimension where possible; dashboards default to version-split views during rollouts; rollback means reverting a version pointer, and traces confirm which version actually served after rollback.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Prompt/model/config version attribution in traces into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Prompt/model/config version attribution in traces                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Stamp prompt, served model, harness, index, tool schema, flags  |
+| - immutably                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Automatic stamping in harness/libraries                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Version-split dashboards are the regression bisection tool      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Mutable labels ("latest", "prod") destroy attribution           |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Prompt/model/config version attribution in traces under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: sampled quality score drops 4 points over a weekend; no application deploy occurred. Version-split analysis: prompt version constant, index version changed Saturday 02:00 (nightly rebuild with a new embedding model version — an infrastructure change nobody announced), served model snapshot constant. Slice by index version: old index 88%, new index 81%, concentrated in table-heavy documents the new embedding handles worse. Rollback to previous index version restores 88%; embedding upgrade re-enters through eval gates with a table-document slice added. Total diagnosis time with attribution: under an hour. Without it: days of prompt archaeology while users absorb the regression.
 
-## Follow-up questions to expect
+Attribution also enables controlled experimentation on AI behaviour. When prompt or model variants run as experiments, version stamps define the arms precisely and join exposure to quality, cost and latency outcomes without bespoke logging per experiment. This only works if assignment is stamped at run creation and immutable for the run's duration; mid-run flag flips that change behaviour without changing stamps poison analysis. The same stamps support incident forensics months later: given a user complaint with a timestamp, filtering traces by cohort and version reconstructs exactly what system they experienced, which matters for regulated advice, financial calculations and safety incidents where a vague recollection is not a sufficient record. Retention of version metadata should therefore outlive payload retention: small, non-sensitive, and disproportionately valuable when questions arrive late.
 
-- How would you measure whether Prompt/model/config version attribution in traces is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Practice | Bisection power | Overhead | Risk |
+|---|---|---|---|
+| No version stamping | None | Zero | Unexplainable regressions |
+| App release only | Coarse | Minimal | Misses prompt/model/index changes |
+| Full dimension stamping | Precise | Instrumentation discipline | Cardinality if versions explode |
+| Content hashes everywhere | Exact reproducibility | Storage/privacy care | Hash without registry is opaque |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Mutable labels:** "prod prompt" edited in place destroys history. Immutable versions with pointers; edits create new versions.
+- **Requested-model-only logging:** provider snapshot changes invisible. Capture served model from response metadata.
+- **Partial propagation:** subagents/tools missing version attributes break joins. Stamp at harness level, inherit by default, test with fixture traces.
+- **Flag/experiment omission:** cohort differences masquerade as regressions. Stamp assignments on the root span.
+- **Version cardinality explosion:** per-request unique versions (timestamps as versions) ruin metric dimensions. Versions change on deploy/config events, not per request.
+
+## Interview follow-ups
+
+**Q: Minimum viable attribution?** A: Prompt version, served model snapshot, app/harness release, index version — stamped automatically. Add tool schema and flag dimensions as the system grows.
+
+**Q: Prompt edited in a vendor dashboard — how do you cope?** A: Sync prompts into version control/registry, deploy by version ID, hash rendered templates in traces to detect out-of-band edits.
+
+**Q: How does attribution interact with evals?** A: Eval records carry the same version dimensions, so offline scores and online quality join cleanly; regression gates compare version tuples, not vibes.
+
+**Q: Rollback verification?** A: After reverting a version pointer, filter traces by timestamp and version to confirm traffic actually moved; stale caches/config propagation show up immediately.
+
+**Q: Privacy limits?** A: Version IDs and hashes, not content. Rendered prompts with user data stay out of traces unless opt-in capture with redaction is justified.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Stamp prompt, served model, harness, index, tool schema, flags — immutably.
+- Automatic stamping in harness/libraries; inherit to child spans.
+- Version-split dashboards are the regression bisection tool.
+- Mutable labels ("latest", "prod") destroy attribution; use versions/hashes.
+- Join eval and production data on version tuples.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Prompt/model/config version attribution in traces in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)](https://opentelemetry.io/docs/specs/semconv/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

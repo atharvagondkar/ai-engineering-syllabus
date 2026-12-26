@@ -7,62 +7,82 @@ order: 263
 
 > L5. Evals, observability & LLMOps (2026)
 
-## Why this matters
+## Definition
 
-LLMOps: versioning, deploys & monitoring is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+LLMOps is the operational discipline for AI features in production: versioning every behaviour-determining artifact (prompts, models, retrieval config, tools, guardrails), deploying changes through shadow/canary stages with quality gates, monitoring quality, cost, latency, and drift continuously, and running incident playbooks with fast rollback when behaviour degrades. It extends DevOps/MLOps to systems whose behaviour changes when text changes and whose failures are statistical, not just crashes.
 
-## Core intuition
+## Intuition
 
-LLMOps: prompt/model/config versioning, shadow/canary deploys, rollback, drift and quality monitoring, incident playbooks
+A prompt edit is a production deploy with blast radius equal to a code release, but teams routinely ship it like a typo fix. LLMOps closes that gap: every change is versioned, evaluated before exposure, rolled out gradually while quality metrics watch, and reversible in minutes. The monitoring half matters equally — AI features degrade silently (drift, provider changes, corpus staleness) without throwing errors, so quality itself must be a monitored signal with alerts.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Versioned bundle: a release is a tuple (prompt_version, model_snapshot, retrieval_config, tool_schemas, guardrail_config, sampling_params) recorded on every trace, so any behaviour can be attributed to an exact configuration. Deploy pipeline: offline eval gates (golden/edge/adversarial suites, regression thresholds) → shadow mode (new version runs on live traffic, outputs logged not served, compared) → canary (1–5% served, quality/cost/latency/error metrics vs control) → gradual ramp → full. Rollback is a pointer flip to the previous bundle, rehearsed, not improvised.
 
-- **Prompt/model/config versioning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Shadow/canary deploys** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Drift and quality monitoring** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incident playbooks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+release = {prompt_v, model_snapshot, retrieval_cfg, tools_v, guardrails_v, params}
+gate: eval_delta >= -epsilon per slice; canary: quality/cost/latency within bounds
+monitor: quality proxies (accept/edit/escalate rates, judge sampling),
+         drift (input distribution, retrieval relevance, refusal rate),
+         cost per task, p95 latency, error/tool-failure rates
+alert -> playbook: rollback bundle / disable feature flag / route to fallback model
+```
 
-## How to reason about it in an interview
+Monitoring quality without ground truth: proxy metrics (acceptance, edit distance, escalation, CSAT), sampled LLM-judge scoring of live traffic, human review queues for flagged cases, and drift detection on inputs and retrieved-context relevance. Provider risk: model aliases change, endpoints deprecate, rate limits bite — pin snapshots, maintain a tested fallback model route, and alert on provider error/latency shifts. Incident playbooks predefine responses for quality drop, cost spike, provider outage, and safety incident (guardrail breach), each with owner, first actions, and rollback criteria. Feature flags per AI capability allow disabling a misbehaving agent tool or feature without a deploy.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break LLMOps: versioning, deploys & monitoring into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+  LLMOps lifecycle:
+  [prompt/model/config versioned] --> [eval gate in CI]
+        --> [canary deploy] --> [monitor: quality/cost/latency]
+        --> [feedback -> dataset] --> next version
+  rollback = repoint to previous release bundle; every artefact
+  (index, adapter, prompt) versioned together
+```
 
-Suppose a team must apply LLMOps: versioning, deploys & monitoring under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a summarisation feature, weekly prompt iterations. Pipeline: PR changes prompt v22→v23; CI runs 400-case eval suite, gate requires no slice down >1 point — passes (+1.8 overall). Shadow 24h: judge-scored quality +2.1 vs v22 on live distribution, cost +3%. Canary 5% for 48h: acceptance rate 78.4% vs 76.9% control, p95 latency flat, no error change. Ramp to 100%. Two weeks later, provider silently updates the model behind the alias; sampled judge scores drop 5 points and refusal rate doubles — alert fires, on-call pins the previous snapshot (kept in config), quality restores within 30 minutes, incident review adds alias-change detection via response model-id monitoring. The system worked because versions, gates, and quality monitoring existed before the incident.
 
-- How would you measure whether LLMOps: versioning, deploys & monitoring is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Practice | Prevents | Cost |
+|---|---|---|
+| Versioned release bundle on every trace | Unattributable behaviour | Config discipline |
+| Eval gates in CI | Regressions reaching users | Suite maintenance, CI time |
+| Shadow mode | Live-distribution surprises | Double inference on shadow traffic |
+| Canary with quality metrics | Full-blast-radius failures | Traffic splitting, metric plumbing |
+| Sampled judge monitoring | Silent quality drift | Judge cost, calibration |
+| Model snapshot pinning + fallback route | Provider-change incidents | Delayed upgrades, dual testing |
+| Feature flags per capability | Emergency deploys | Flag hygiene |
+| Incident playbooks | Improvised response | Writing/rehearsing them |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Prompt/model changes shipped without eval gates or version records; degradation discovered via user complaints.
+- Canary judged on errors/latency only; quality regression sails through because nothing crashed.
+- No rollback rehearsal: pointer exists, nobody has flipped it, dependencies moved on.
+- Monitoring averages while a tenant/language slice collapses; slice quality metrics like evals.
+- Fallback model route untested; outage day reveals prompt incompatibility.
+- Drift alerts with no owner or playbook; dashboards admired, incidents unhandled.
+
+## Interview follow-ups
+
+**Q1. What gets versioned in an LLM release?** Prompt, model snapshot, retrieval config, tool schemas, guardrails, sampling params — as one bundle stamped on traces.
+
+**Q2. Shadow vs canary?** Shadow runs new version on live inputs without serving outputs (safe comparison); canary serves a small percentage with quality/cost/latency gates before ramp.
+
+**Q3. How do you monitor quality without labels?** Proxy metrics (accept/edit/escalate), sampled calibrated judges, human review queues, drift detection on inputs/retrieval/refusals — sliced by version and segment.
+
+**Q4. Provider changes the model behind an alias. Defence?** Pin snapshots, monitor response model ids and quality proxies, alert, roll back pin, maintain tested fallback route.
+
+**Q5. Incident playbook essentials?** Predefined triggers, owners, first actions, rollback criteria for quality drop, cost spike, outage, safety breach — rehearsed, with feature flags for instant disable.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain LLMOps: versioning, deploys & monitoring in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Release bundle versioned and stamped on traces; rollback is a rehearsed pointer flip.
+- Pipeline: eval gates → shadow → canary with quality metrics → ramp.
+- Monitor quality proxies, drift, cost/task, latency, errors — sliced, alerted, owned.
+- Pin model snapshots; tested fallback route; feature flags per capability.
+- Playbooks for quality drop, cost spike, outage, safety incident.

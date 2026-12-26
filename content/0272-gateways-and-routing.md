@@ -7,63 +7,62 @@ order: 272
 
 > L6. Models, post-training & inference (2026)
 
-## Why this matters
+## Definition
+An AI gateway is the control plane between applications and model providers: one API surface enforcing authentication, rate limits, budgets, logging, caching and policy, while routing each request to a chosen model or provider with fallback. Routing decides which model handles a request based on task type, difficulty, cost, latency, residency and provider health. Together they turn scattered provider SDK calls into a governed, observable platform.
 
-Gateways and routing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Without a gateway, every team hardcodes provider keys, retries and model names, and a provider outage or price change becomes an archaeology project. The gateway is an air-traffic control tower: planes (requests) declare destination and priority, the tower assigns runways (models) by weather (provider health), size (difficulty) and cost, and reroutes around storms. Routing is the assignment logic; the gateway is where it is enforced and measured.
 
-## Core intuition
+## How it works
+Request flow: authenticate caller and attribute cost to a team/feature; apply input policy and PII checks; consult cache (exact-match for deterministic calls, semantic cache for near-duplicate prompts with similarity threshold and TTL); select route — static rules (task tag to model), difficulty classifier or confidence cascade (small model first, escalate on low confidence), latency-aware or cost-aware scoring; call provider with timeout, retry with exponential backoff and jitter only on retryable errors, circuit breaker per provider/model to fail fast during outages; stream tokens through while logging usage, latency, finish reason and trace IDs. Fallback chains must preserve semantics: a fallback model needs the same tools, schema support and context length, or the request should fail loudly rather than degrade silently.
 
-Gateways and routing: multi-provider fallback, rate limits, circuit breakers, semantic caching, latency budgets, streaming
+```
+route_score = w_q * expected_quality - w_c * cost - w_l * p95_latency
+retry budget: max 2-3 attempts, backoff 0.5s * 2^n + jitter, total deadline enforced
+circuit breaker: open after e.g. 50% errors in 1 min; half-open probe after cooldown
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Semantic caching is powerful and dangerous: embedding similarity above, say, 0.95 may still flip meaning on negation or numbers, so restrict to low-risk intents, include tenant and permission scope in the cache key, and never cache personalised or permission-dependent answers across users. Rate limiting protects both provider quotas and budgets: per-team token budgets with alerts at 50/80/100% prevent runaway agent loops from becoming invoices.
 
-## Deep dive
+## Diagram
 
-- **Gateways and routing** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Multi-provider fallback** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Circuit breakers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Semantic caching** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Latency budgets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Gateways and routing into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  gateway & routing:
+  app --> [AI gateway: auth, rate limit, cache, logging, FinOps]
+              | route by task/cost/latency/health
+              +--> provider A model    +--> provider B model
+              +--> self-hosted small   +--> fallback on outage
+  one API surface; provider swap without app redeploy;
+  gateway is also the policy enforcement point
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a platform serving 2M requests/day across three products. Baseline: all traffic to a frontier model, $1,900/day, p95 latency 2.8 s, one provider outage causing 40 minutes downtime. After gateway rollout: a classifier routes 65% simple requests to a small model, semantic cache absorbs 12% repeated FAQs, frontier handles the rest; blended cost $640/day, p95 latency 1.6 s. During a later provider incident the circuit breaker opens within a minute and traffic fails over to a second provider; error rate peaks at 1.8% instead of 100%. A runaway agent loop is stopped by a per-feature daily token budget at 03:00, alerting instead of billing. All figures hypothetical, but the shape — routing plus caching plus budgets — is the standard win.
 
-Suppose a team must apply Gateways and routing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Governance features complete the gateway: per-team API keys with scoped model access, prompt/response logging policies that differ by data classification, and shadow routing that mirrors a slice of traffic to a candidate model for comparison without user impact. Version routing rules like code, with review and rollback, because a routing change is a behaviour change. Dashboards should show quality guardrails beside cost so savings that degrade outcomes are visible immediately.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Pattern | Benefit | Cost/risk |
+|---|---|---|
+| Static task routing | Predictable, easy to eval | Misses per-request difficulty variation |
+| Confidence cascade | Best cost-quality frontier | Router errors; two models to maintain |
+| Multi-provider fallback | Availability, price leverage | Behaviour differences between providers |
+| Semantic cache | Large savings on repeated intents | Stale/wrong hits, permission leakage if keyed badly |
+| Exact cache | Safe for deterministic calls | Low hit rate on free-form chat |
 
-- How would you measure whether Gateways and routing is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Retrying non-idempotent tool calls and double-charging or double-booking. Fallback to a model without tool/schema support, producing plausible garbage. Semantic cache keyed without tenant/permissions, leaking one user's answer to another. No overall deadline, so retries stack latency beyond user patience while still billing. Logging full prompts with PII into gateway analytics. Routing on a difficulty classifier that was never evaluated, sending hard cases to the weak model. Single gateway as unmonitored point of failure with no bypass plan.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you choose routing thresholds?** A: Offline evaluation of router accuracy and cascade quality/cost across thresholds on the golden set, then shadow mode, then gradual rollout with guardrail metrics.
+**Q: When is semantic caching unsafe?** A: Personalised, permission-dependent, time-sensitive or number-sensitive answers; mitigate with intent allowlists, tenant-scoped keys, TTLs and similarity thresholds validated on labelled pairs.
+**Q: How do circuit breakers and retries interact?** A: Retries handle transient errors per request; breakers stop hammering a failing provider and trigger fallback; both bounded by an overall deadline and retry budget.
+**Q: What must fallback models guarantee?** A: Same interface contract — context, tools, structured output, safety behaviour — verified by contract tests in CI.
+**Q: How do you attribute cost?** A: Gateway tags every request with team/feature/user, logs tokens and model, and reports cost per successful task per feature.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Gateways and routing in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Gateway = auth, budgets, policy, cache, routing, fallback, logging in one plane.
+- Cascade: small model + confidence threshold + frontier escalation.
+- Backoff with jitter, max attempts, overall deadline; breakers per provider/model.
+- Cache keys include tenant + permissions + model/prompt version; TTL always.
+- Contract-test fallbacks; monitor cost per success, not just tokens.

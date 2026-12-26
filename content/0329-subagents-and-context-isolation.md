@@ -5,64 +5,101 @@ order: 329
 ---
 # Subagents and context isolation
 
-> L12. Harness engineering deep-dive (2026)
+## Definition
 
-## Why this matters
+Subagents are child agents spawned by a main agent to handle a bounded subtask in a fresh, isolated context window, returning a distilled result. Isolation is the point: the subagent's exploration — file dumps, search results, dead ends — never pollutes the main context, and the main agent's history does not bias or bloat the subagent's work. The main agent briefs, budgets and integrates; the subagent executes and reports.
 
-Subagents and context isolation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A senior engineer delegating research to an intern: "Find how our three competitors price enterprise tiers; bring me a table with sources." The intern reads forty pages; the engineer reads one table. If instead the engineer read all forty pages personally, their working memory for the actual decision would be crowded out. Subagents protect the main context for judgement by pushing volume work into disposable contexts.
 
-[P1] Spawn subagents with fresh context for subtasks; return distilled results; cost/quality trade-off. Exercise: research task split across 3 subagents vs single context; compare.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The brief is a contract: objective, inputs, constraints, output format, budget (steps/tokens/time) and what evidence to cite. The subagent runs its own loop with its own tools — often a cheaper model suffices for search/extraction — and returns a structured report. The parent verifies (citations resolve, schema valid, spot-checks) before integrating, because a distilled report can distil errors as efficiently as facts.
 
-## Deep dive
+```text
+parent context cost without subagent: O(all exploration tokens), retained all run
+with subagent: brief (~200 tokens) + report (~500-1500 tokens)
+subagent cost: exploration tokens at subagent model price, then discarded
+win iff report quality adequate AND parent context saved > coordination overhead
+parallel subagents: latency = max(subagent latencies) + integration
+```
 
-- **[P1] Spawn subagents with fresh context for subtasks** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Return distilled results** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost/quality trade-off. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Research task split across 3 subagents vs single context** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Choose subagents for volume-heavy, self-contained subtasks: research sweeps, codebase exploration, log analysis, document extraction. Keep tightly-coupled, iterative work in the main context where shared state changes every step.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Subagents and context isolation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Subagents and context isolation                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Fresh context per subtask; parent receives distilled report     |
+| only                                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Brief = objective + inputs + schema + evidence + budget         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Parallelise independent subagents                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cheaper models for volume work                                  |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Subagents and context isolation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a main agent drafting an investment memo spawns three subagents in parallel — financials extraction, competitor scan, regulatory scan — each briefed with schema and 15-step budget on a mid-tier model. Each explores 30–60k tokens of source material; reports return at roughly 1k tokens each with citations. Parent context grows by ~3.5k tokens instead of ~140k, synthesis quality improves because the parent reasons over findings rather than raw dumps, and wall-clock is 2 minutes versus a hypothetical 7 serially. Total spend is higher than a single-agent run that truncates sources, but lower than a single frontier-model run reading everything — and the eval shows fewer missed regulatory items.
 
-- How would you measure whether Subagents and context isolation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Nested spawning needs a depth limit for the same reason delegation does: subagents spawning subagents multiplies cost and dilutes accountability. Most harnesses cap depth at one or two and require the parent to approve deeper fan-out explicitly, with budgets subdivided at each level so the total remains bounded by the original run's cap.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Parent context | Cost | Latency | Risk |
+| --- | --- | --- | --- | --- |
+| Main agent does everything | Bloated by exploration | Frontier tokens for volume work | Serial | Context overflow, distraction |
+| Subagents (isolated) | Brief + distilled report | Cheaper model for volume | Parallelisable | Report omits crucial nuance |
+| Context compaction | Compressed history | Summary calls | Serial | Loss compounds over repeats |
+| Retrieval into main context | Chunks injected | Embedding + tokens | Fast | Retrieval misses, chunk bloat |
+| Supervisor–workers (persistent roles) | Reports funnel | 2–5× | Parallel | Heavier machinery than needed |
+
+## Failure modes & traps
+
+- **Vague briefs:** "research competitors" returns unusable prose; specify questions, schema, sources and budget.
+- **Unverified reports:** integrating subagent findings without citation checks imports hallucinations at one remove.
+- **Subagent sprawl:** spawning for trivial subtasks where coordination costs more than doing it inline.
+- **Context leakage into briefs:** pasting the parent's whole history into the brief, defeating isolation and leaking sensitive data.
+- **No budget per subagent:** one child's exploration spiral consumes the run's spend.
+- **Serial spawning:** launching subagents one at a time when they are independent, paying latency for no reason.
+
+## Interview follow-ups
+
+**Q1. Subagent or compaction?** Subagents prevent bloat; compaction cures it. Volume-heavy subtasks go to subagents; the main thread compacts as it grows.
+
+**Q2. What goes in a brief?** Objective, inputs, constraints, output schema, evidence requirements and budget — self-contained, because the subagent cannot see parent context.
+
+**Q3. Which model for subagents?** Sized to subtask: cheaper models for search/extraction, stronger for analysis. Parent keeps the strongest reasoning for integration.
+
+**Q4. How do you trust the report?** Schema validation, citation resolution, spot-checks against sources, and confidence/gap fields required in the report format.
+
+**Q5. When do subagents hurt?** Tightly-coupled iterative work, tiny subtasks, or when nuance loss in distillation outweighs context saved.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Fresh context per subtask; parent receives distilled report only.
+- Brief = objective + inputs + schema + evidence + budget.
+- Parallelise independent subagents; verify citations before integrating.
+- Cheaper models for volume work; parent context reserved for judgement.
+- Isolation prevents bloat; compaction manages what remains.
 
-## Mastery check
-
-- Explain Subagents and context isolation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+A useful accounting habit: report context saved alongside spend. Teams often track subagent cost but not the parent-context tokens avoided, which biases decisions against isolation even when total cost and quality both improve. Measure both sides of the ledger on the same eval set, including synthesis quality, before setting spawn thresholds in the harness.

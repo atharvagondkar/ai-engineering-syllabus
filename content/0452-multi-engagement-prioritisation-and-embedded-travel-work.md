@@ -7,62 +7,102 @@ order: 452
 
 > L20. Forward Deployed Engineering (FDE) syllabus (2026)
 
-## Why this matters
+## Definition
 
-Multi-engagement prioritisation and embedded/travel work is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Multi-engagement prioritisation is how an FDE allocates finite time across several customer deployments at different stages, plus embedded/travel work, without dropping quality gates or burning out. It combines portfolio management (stage, risk, value per engagement), weekly planning against milestones, context-switching discipline, and sustainable pace practices. Postings commonly involve substantial travel — often up to roughly half the time — because embedding with customers is core to the role.
 
-## Core intuition
+## Intuition
 
-[P1] Portfolio of customers, context switching, travel cadence (postings commonly up to ~50%), sustainable pace. Exercise: weekly prioritisation framework across 3 engagements. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/
+FDE work is bursty: a launch week, an incident, and a steering committee can collide across three accounts. Without explicit prioritisation, the loudest customer wins and quiet engagements drift until they become emergencies. The discipline is treating attention as the scarce resource: allocate by milestone criticality and risk, protect deep-work blocks for building, communicate availability honestly, and keep every engagement's next milestone and blocker visible in one portfolio view.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Maintain a portfolio board per engagement: stage (discovery, pilot, launch, expansion, handover), next milestone with date, top risk/blocker, sponsor health, and hours needed this week. Prioritise with a simple scoring pass: deadline criticality, value at stake (expansion, renewal, reference), risk if neglected, and unblocking leverage (one hour that frees a customer team for a week). Plan weeks around fixed points first — customer meetings, launch windows, travel — then protect build blocks; batch context switches by dedicating half/full days per engagement rather than interleaving hourly. Travel cadence is designed, not endured: cluster on-site days around workshops, launches, and relationship moments; remote for build and routine syncs; buffer recovery after heavy travel weeks.
 
-- **[P1] Portfolio of customers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Context switching, travel cadence (postings commonly up to ~50%), sustainable pace. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Weekly prioritisation framework across 3 engagements. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+weekly allocation sketch:
+  list engagements: milestone, date, risk, value, hours needed
+  score ~ deadline_pressure x value_at_stake x neglect_risk
+  allocate: fixed customer commitments -> critical-path work -> build blocks
+            -> feedback/assets -> buffer (15-20% unallocated for incidents)
+  communicate: each sponsor knows this week's focus and next milestone
+context-switch cost: each switch ~30-60 min refocus; batch by half-days
+sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
+  no-heroics rule: escalate overload before quality gates slip
+```
 
-## How to reason about it in an interview
+Escalation is part of the system: when portfolio load exceeds capacity, options are sequencing engagements, adding FDE/pod support, renegotiating milestones, or declining new scope — raised early with evidence from the portfolio board, not after a missed launch. Documentation habits (decision logs, status notes per engagement) reduce switch cost and make cover possible during leave or illness.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multi-engagement prioritisation and embedded/travel work into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Multi-engagement prioritisation and embedded/travel work           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Portfolio board: stage, next milestone/date, top risk, value,   |
+| hours needed                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Score by deadline pressure x value x neglect risk               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Batch by half-days; context switches cost 30-60 minutes each    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cluster travel around workshops/launches                        |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Multi-engagement prioritisation and embedded/travel work under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Multi-engagement prioritisation and embedded/travel work is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an FDE carries three engagements — a bank pilot at week 6 with go/no-go in 2 weeks, a retailer launching to 500 users next week, and a logistics discovery starting. Weekly planning scores the retailer launch highest (fixed date, user-facing risk), bank pilot second (decision deadline, expansion value), discovery third (flexible). Allocation: retailer gets launch-day presence on-site plus two build/fix blocks; bank gets eval-gate preparation and sponsor update; discovery gets one workshop day and interview scheduling, with its deeper work sequenced after launch. Buffer absorbs a retailer integration incident without touching bank milestones. Sponsor communication sets expectations: logistics sponsor knows discovery deepens the following week and why. In this hypothetical, all three milestones hold because prioritisation was explicit and communicated, not because the FDE worked heroic hours.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness | Fit |
+|---|---|---|---|
+| Portfolio board + weekly scoring | Explicit trade-offs, early escalation | Planning overhead | Default for 2+ engagements |
+| Loudest-customer-first | Feels responsive | Quiet engagements become emergencies | Never sustainable |
+| Fixed days per engagement | Low switch cost, predictability | Inflexible during incidents | Stable portfolios |
+| Pod/team coverage | Resilience, specialisation | Coordination cost | Strategic accounts |
+| Single-engagement focus | Depth, relationships | Poor leverage, key-person risk | Largest deployments |
+
+## Failure modes & traps
+
+- **Overcommitment**: four active pilots, all milestones slip; cap concurrency and escalate early.
+- **Context-switch shredding**: hourly interleaving destroys build productivity; batch by half-days.
+- **Travel without design**: scattered on-site days, exhaustion, no recovery; cluster around value moments.
+- **Silent neglect**: quiet engagement drifts; portfolio board makes neglect visible weekly.
+- **Heroics as strategy**: quality gates and health traded for dates; unsustainable and risky.
+- **No cover documentation**: leave or illness stalls engagements; decision logs enable handover.
+
+## Interview follow-ups
+
+**Q1. How do you prioritise across three engagements?** Portfolio board with stage/milestone/risk/value, weekly scoring by deadline pressure and neglect risk, protected build blocks, buffer for incidents, sponsor communication.
+
+**Q2. How do you handle travel-heavy embedding sustainably?** Cluster on-site days around workshops/launches, remote build time, recovery buffers, honest availability setting.
+
+**Q3. Two customers have same-week launches. Response?** Escalate early with portfolio evidence: sequence, add pod support, or renegotiate one milestone with options; never silently split attention.
+
+**Q4. How do you reduce context-switching cost?** Half/full-day batching, per-engagement notes and decision logs, consistent tooling and templates.
+
+**Q5. Signs you are overloaded, and what then?** Milestone slippage, gate shortcuts, sponsor surprises; escalate with options before quality drops.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multi-engagement prioritisation and embedded/travel work in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Portfolio board: stage, next milestone/date, top risk, value, hours needed.
+- Score by deadline pressure x value x neglect risk; allocate weekly with 15–20% buffer.
+- Batch by half-days; context switches cost 30–60 minutes each.
+- Cluster travel around workshops/launches; protect recovery and build blocks.
+- Cap concurrent active pilots; escalate overload with options early.
+- Decision logs per engagement enable cover and reduce switch cost.

@@ -5,64 +5,102 @@ order: 366
 ---
 # Regression CI for prompts, models and harnesses
 
-> L14. Evals deep-dive: design, judges, agents, statistics (2026)
+## Definition
 
-## Why this matters
+Regression CI applies continuous-integration discipline to AI system changes: every change to a prompt, model version, retrieval configuration, tool schema or harness code triggers automated evaluation against versioned suites, with gates that block, warn or pass based on statistically meaningful quality deltas. Because LLM outputs are stochastic and judges are noisy, the engineering differs from unit-test CI: suites are tiered by cost (fast smoke subsets per commit, full suites nightly or pre-release), comparisons are paired against the previous version, flaky cases are managed explicitly, and thresholds distinguish blocking regressions from noise.
 
-Regression CI for prompts, models and harnesses is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Prompts are code that nobody versions like code. A wording tweak that fixes one complaint silently breaks three other behaviours; a provider model update shifts tone, refusal rates and tool-calling reliability overnight. Without automated gates, quality management is anecdote-driven — whoever tested last, wins. Eval CI makes quality a merge criterion: changes carry evidence, regressions are caught before users find them, and the suite accumulates every past failure as a permanent guard. The cost is real (judge calls, latency, flakiness management), so tiering and statistical rigour decide whether the system is trusted or bypassed.
 
-[P0] Eval gates in CI, flaky-eval handling, cost-aware subsets, blocking vs warning thresholds. Exercise: CI job that fails a deliberately degraded prompt.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Pipeline design:
 
-## Deep dive
+```
+On change (prompt/model/config/harness diff):
+  Tier 1 smoke: 50-150 critical cases, deterministic checks + cheap judge,
+                minutes, blocks merge on critical failures
+  Tier 2 full:  golden set + safety suite + trajectory evals,
+                pre-release/nightly, paired comparison vs baseline
+  Tier 3 deep:  simulation suites, red-team variants, human audit sample,
+                weekly or on major version bumps
+Gating logic:
+  block: critical-slice regression, safety ASR increase, deterministic failures
+  warn:  small aggregate deltas within/near noise band
+  pass:  deltas within tolerance; report effect sizes with confidence intervals
+```
 
-- **[P0] Eval gates in CI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Flaky-eval handling** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost-aware subsets, blocking vs warning thresholds. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **CI job that fails a deliberately degraded prompt** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Flakiness handling: run stochastic cases multiple times or set temperature 0 where representative; track per-case pass rates and quarantine chronically flaky cases for repair rather than letting them train the team to ignore red builds. Cost control: cache judge verdicts for unchanged outputs, sample large suites intelligently (stratified subsets with known detection power), use smaller judges for screening. Version everything: prompts, model snapshots, dataset, rubric, judge — a score without versions is not reproducible. Provider model changes are treated as code changes: pin versions where possible, and run Tier 2 before adopting new snapshots.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Regression CI for prompts, models and harnesses into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Regression CI for prompts, models and harnesses                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Tier suites by cost: smoke per commit, full pre-release, deep   |
+| periodically                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Paired comparisons, slice-level gates, confidence intervals -   |
+| not raw deltas                                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Version prompts, models, data, rubrics, judges                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Manage flakiness explicitly or the gate will be ignored         |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Regression CI for prompts, models and harnesses under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: team edits a support prompt to be "more concise". Tier 1 smoke passes. Tier 2 paired comparison on 800 cases: aggregate score 86.1% → 85.7% (within noise), but dispute-resolution slice drops 88% → 79% — concise answers omit required disclosure text. Gate blocks with slice-level report; prompt revised to exempt compliance disclosures; slice recovers to 87%, aggregate 86.4%. Separately, provider announces a model snapshot update; Tier 2 run against the new snapshot shows tool-argument accuracy down 3 points, so adoption is delayed pending a tool-description fix. Both incidents would previously have shipped on vibes.
 
-## Follow-up questions to expect
+Suite composition should mirror risk, not just traffic. Alongside the golden set, CI typically carries a safety/regression suite (every past jailbreak and policy failure), a tool-call suite with mocked tools, format/schema contract tests that run deterministically without judges, and cost/latency assertions so a quality gain bought at triple the tokens is a deliberate decision. Test data management becomes real engineering: fixtures for retrieval corpora and tool responses must be versioned with the suite, or results drift for reasons unrelated to the change under test. Reporting quality determines adoption: a red build should show which slices regressed, example failing cases with diffs against baseline behaviour, and effect sizes with intervals — not a single percentage. Teams that invest in this reporting get engineers who trust and use the gate; teams that emit opaque scores get override culture, after which the suite might as well not exist.
 
-- How would you measure whether Regression CI for prompts, models and harnesses is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Gate style | Sensitivity | False alarms | Cost/latency | Trust risk |
+|---|---|---|---|---|
+| Single aggregate threshold | Low (slice regressions hide) | Moderate | Low | Silent slice breakage |
+| Slice-level paired gates | High | Managed via CIs | Moderate | Complexity |
+| Human review per change | High judgement | Low | Very high, slow | Bottleneck, inconsistency |
+| No gates, online monitoring only | Post-hoc | — | Low upfront | Users find regressions |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Flaky-suite fatigue:** nondeterministic failures train engineers to merge on red. Measure flakiness, quarantine and fix; a gate ignored is worse than none.
+- **Noise-chasing:** blocking on 0.3-point moves within confidence intervals. Use paired tests and minimum effect sizes; warn instead of block in the noise band.
+- **Suite staleness:** CI guards yesterday's behaviour while product moved on. Feed production failures into the suite continuously; review coverage quarterly.
+- **Judge drift inside CI:** unpinned judge model changes scores without any system change. Pin and version the judge like any dependency.
+- **Cost blow-up:** full judge-scored suites on every commit price teams out of running them. Tier ruthlessly; smoke subsets must still cover critical slices.
+
+## Interview follow-ups
+
+**Q: What belongs in Tier 1 smoke?** A: Critical-path and safety cases, deterministic format/tool checks, and representatives of each major slice — sized to run in minutes with known detection limits.
+
+**Q: How do you handle stochastic outputs in CI?** A: Temperature control where representative, repeated runs with pass-rate thresholds for inherently variable cases, paired comparisons, and flakiness tracking per case.
+
+**Q: Prompt change vs model change — same pipeline?** A: Same suites and gates; model changes additionally warrant Tier 3 depth (simulation, safety, cost/latency profiling) because blast radius is larger.
+
+**Q: When may a red gate be overridden?** A: Documented exception with owner, reason, compensating monitoring and expiry — never silently. Override rate itself is a health metric for the suite.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Regression CI for prompts, models and harnesses in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Tier suites by cost: smoke per commit, full pre-release, deep periodically.
+- Paired comparisons, slice-level gates, confidence intervals — not raw deltas.
+- Version prompts, models, data, rubrics, judges; provider updates are code changes.
+- Manage flakiness explicitly or the gate will be ignored.
+- Every production failure becomes a permanent regression case.

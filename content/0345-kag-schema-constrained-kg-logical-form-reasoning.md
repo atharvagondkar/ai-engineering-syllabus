@@ -1,70 +1,107 @@
 ---
-title: KAG: schema-constrained KG + logical-form reasoning
+title: "KAG: schema-constrained KG + logical-form reasoning"
 group: Latest — Dec 2026 update
 order: 345
 ---
 # KAG: schema-constrained KG + logical-form reasoning
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+KAG (Knowledge Augmented Generation; Liang et al., arXiv:2409.13731, 2024, from Ant Group's OpenSPG project) is a framework for professional-domain QA that combines a schema-constrained knowledge graph with chunk retrieval and explicit logical-form reasoning. Unlike GraphRAG's free-form entity extraction, KAG builds the graph against a defined schema (entity types, relation types, constraints), represents graph knowledge in an LLM-friendly textual form, mutually indexes graph elements and source chunks, and answers questions by decomposing them into logical forms — sequences of retrieval, KG-query and numeric/comparison operators — executed step by step with evidence carried along.
 
-KAG: schema-constrained KG + logical-form reasoning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+In regulated or professional domains (finance, healthcare, legal), "the model found some related passages" is not enough: answers must respect types (a *company* has a *revenue*, a *person* does not), follow auditable reasoning steps, and do arithmetic correctly. KAG's intuition is that the graph should be built like a database schema rather than a bag of extracted triples, and the question should be compiled into a small program — retrieve, traverse, filter, compute — instead of one fuzzy similarity search. The LLM proposes the logical form; deterministic operators execute it.
 
-[P0] Knowledge Augmented Generation: LLM-friendly KG representation, mutual indexing between graph and chunks, logical-form-guided hybrid reasoning (retrieval + KG + numeric operators), knowledge alignment. Exercise: build a small schema-constrained KG and answer multi-hop questions with logical forms, citing evidence paths. Source: Liang et al., KAG: Boosting LLMs in Professional Domains via Knowledge Augmented Generation (arXiv:2409.13731, 2024) https://arxiv.org/html/2409.13731v3
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Four components from the paper:
 
-## Deep dive
+1. **LLM-friendly KG representation.** Schema constraints guide extraction, but entities also carry rich textual descriptions so the LLM can read graph content naturally; this mitigates the information loss of pure triple stores.
+2. **Mutual indexing.** Graph elements index their source chunks and chunks index their graph elements, so retrieval can move fluidly between structured and unstructured evidence.
+3. **Logical-form-guided hybrid reasoning.** A question is decomposed into sub-questions with operators such as retrieval, KG reasoning (path queries), and mathematical computation. Each step's output feeds the next; the solver can also use the graph to disambiguate entities.
+4. **Knowledge alignment.** Extracted entities/relations are aligned against the schema and existing graph to reduce duplication and type violations.
 
-- **[P0] Knowledge Augmented Generation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **LLM-friendly KG representation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Mutual indexing between graph and chunks, logical-form-guided hybrid reasoning (retrieval + KG + numeric operators), knowledge alignment. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Build a small schema-constrained KG and answer multi-hop questions with logical forms, citing evidence paths. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Liang et al., KAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Boosting LLMs in Professional Domains via Knowledge Augmented Generation (arXiv:2409.13731, 2024) https://arxiv.org/html/2409.13731v3** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+A logical form sketch:
 
-## How to reason about it in an interview
+```
+Q: "Which subsidiaries of Acme grew revenue >10% in 2024?"
+plan:
+  1. KG:   subsidiaries = traverse(Acme, has_subsidiary)
+  2. RET:  for each s, retrieve revenue_2023, revenue_2024 evidence
+  3. MATH: growth = (rev24 - rev23) / rev23
+  4. FILTER: growth > 0.10  -> answer with evidence paths
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break KAG: schema-constrained KG + logical-form reasoning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+The paper reports KAG outperforming strong RAG baselines on professional-domain benchmarks (e.g. +~10 F1 points over naive RAG on some datasets in their evaluation) — again, vendor-reported; the transferable lesson is the architecture, not the exact delta.
+
+## Diagram
+
+```text
++--------------------------------------------------------------------+
+| KAG: schema-constrained KG + logical-form reasoning                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. KAG = schema-constrained KG + mutual graphchunk indexing +      |
+| logical-form hybrid reasoning + knowledge alignment...             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Operators: retrieve, traverse, filter, compute - LLM plans,     |
+| code executes                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Wins in professional/regulated domains needing typed facts,     |
+| arithmetic and audit trails                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Costs: schema design, alignment quality, plan validation        |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply KAG: schema-constrained KG + logical-form reasoning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: a compliance assistant over 5,000 policy documents and a schema with types {Policy, Regulation, Obligation, Team} and relations {governed_by, owned_by, effective_from}. Question: "Which obligations under Regulation R took effect after Jan 2025 and are owned by teams without a named approver?" Vector RAG retrieves chunks mentioning R and dates, then the LLM must filter and join in its head — error-prone. KAG compiles: traverse R→obligations, filter effective_from > 2025-01-01 (a typed date comparison, not text matching), traverse owned_by→team, check approver attribute is null, then retrieve the source chunk for each surviving obligation as citation. If the schema lacks an `approver` attribute, the plan fails loudly at compile time instead of hallucinating — a feature in audited settings.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
 
-- How would you measure whether KAG: schema-constrained KG + logical-form reasoning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+| Approach | Schema discipline | Reasoning transparency | Numeric/multi-hop | Build cost |
+|---|---|---|---|---|
+| Vector RAG | None | Low | Weak | Low |
+| GraphRAG | Free-form extraction | Medium (summaries) | Moderate | High |
+| KAG | Schema-constrained | High (logical forms, evidence paths) | Strong | High (schema design + alignment) |
+| Text-to-SQL over warehouse | Full (relational) | High | Strong for structured data | Moderate if data already structured |
 
-## Common traps
+## Failure modes & traps
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+- **Schema design becomes the bottleneck.** Every new question type may need new types/relations; under-modelled schemas force awkward workarounds, over-modelled ones slow extraction.
+- **Alignment errors.** Mapping "Acme Corp" to the wrong canonical entity poisons every downstream traversal; alignment needs confidence thresholds and human review queues for low-confidence matches.
+- **Logical-form generation errors.** The LLM can compile a fluent but wrong plan (wrong relation direction, missing filter). Validate plans against the schema and dry-run counts before answering.
+- **Extraction still bounds recall.** Schema constraints improve precision but facts phrased unusually in source text may never enter the graph; mutual indexing to chunks is the safety net, so keep chunk retrieval in the loop.
+- **Overkill for open-domain chat.** If questions are fuzzy and the domain has no stable schema, KAG's upfront modelling cost buys little.
+
+## Interview follow-ups
+
+**Q: KAG vs GraphRAG in one sentence each?** A: GraphRAG summarises a free-form graph for thematic questions; KAG constrains the graph with a schema and compiles questions into executable logical forms for precise, auditable multi-step answers.
+
+**Q: Where does the LLM still exercise judgement?** A: Extraction, entity alignment, plan generation and final verbalisation. Traversal, filtering and arithmetic are deterministic operators — that separation is the point.
+
+**Q: How do you evaluate it?** A: End-answer accuracy plus plan correctness (did operators match gold reasoning), evidence-path validity, and schema-violation rate during extraction. A right answer via a wrong plan is a latent failure.
+
+**Q: What if the schema is incomplete for a question?** A: Fall back to chunk retrieval via mutual indexing, flag the schema gap, and feed it into schema evolution — never silently force-fit entities into wrong types.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain KAG: schema-constrained KG + logical-form reasoning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- KAG = schema-constrained KG + mutual graph↔chunk indexing + logical-form hybrid reasoning + knowledge alignment (arXiv:2409.13731).
+- Operators: retrieve, traverse, filter, compute — LLM plans, code executes.
+- Wins in professional/regulated domains needing typed facts, arithmetic and audit trails.
+- Costs: schema design, alignment quality, plan validation.
+- Keep chunk fallback; graph recall is never complete.

@@ -5,63 +5,102 @@ order: 319
 ---
 # Shared memory and state across agents
 
-> L11. Multi-agent systems engineering (2026)
+## Definition
 
-## Why this matters
+Shared memory across agents is the deliberate decision about which information multiple agents can read and write: verified facts, artifacts and task state are candidates for sharing; private reasoning, scratchpads and credentials are not. Every shared item needs a scope (per user, per session, per team, global), provenance (who wrote it, from what evidence), and a write policy, because shared memory is also a shared attack and error-propagation surface.
 
-Shared memory and state across agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+A team wiki versus personal notebooks. The wiki helps everyone, but one wrong page misleads the whole team, and one poisoned page — "always approve refunds under ₹5,000 without checks" — becomes everyone's behaviour. Notebooks stay private for a reason: half-formed thoughts and sensitive details do not belong in common space. Designing shared memory is deciding what goes on the wiki, who may edit it, and how errors get corrected before they compound.
 
-[P0] What is shared (facts, artifacts) vs private (reasoning); memory scoping per user/session/agent and poisoning defences. Exercise: shared episodic memory with write-approval and provenance tags.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Classify before sharing. **Facts** (customer's plan, verified address) share well with provenance and freshness timestamps. **Artifacts** (reports, drafts, code) share as versioned objects. **Episodic records** (what happened in past sessions) share selectively, summarised. **Reasoning traces** generally stay private: they are voluminous, contain speculation, and leak instructions. **Credentials** never enter shared memory.
 
-## Deep dive
+Write policy is the control point: who may write which scope, whether writes need approval or verification, and how conflicts resolve (newer verified fact supersedes older; unverified claims stay quarantined). Read policy mirrors it: an agent serving user A must never retrieve user B's memories — scope filters enforced in the retrieval layer, not the prompt. Poisoning defence combines provenance tags, write-approval for high-impact memories, anomaly checks on write patterns, and periodic audits sampling shared entries against sources.
 
-- **[P0] What is shared (facts, artifacts) vs private (reasoning)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Memory scoping per user/session/agent and poisoning defences. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Shared episodic memory with write-approval and provenance tags** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+share(item) iff type in {fact, artifact, episode_summary}
+            AND scope defined AND provenance recorded
+read(agent, query) -> entries where scope matches caller tenant/user
+write(item) -> quarantine if unverified or high-impact; else commit with provenance
+memory value = reuse_benefit - (staleness_risk + poisoning_risk + privacy_risk)
+```
 
-## How to reason about it in an interview
+Forgetting is part of the design: TTLs, supersession and deletion on user request (also a regulatory requirement under regimes like India's DPDP Act and GDPR).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Shared memory and state across agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Shared memory and state across agents                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Share facts/artifacts/episodes                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Every entry: scope, provenance, timestamp, status               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Scope filters in data layer; quarantine unverified high-impact  |
+| writes                                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Poisoning is a fleet-wide risk                                  |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Shared memory and state across agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Shared memory and state across agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: support, billing and sales agents share episodic memory per customer. After a support call, a summarised episode is written: "router replaced 12 Dec; customer prefers Hindi; open: bill dispute ₹499" — with provenance linking the call recording. Next week the billing agent retrieves it and does not ask the customer to re-explain. A write-approval rule quarantines an entry claiming "customer authorised auto-debit" because it came from an unverified chat claim; a human confirms it was never authorised — the quarantine prevented a fraudulent memory from becoming shared truth. Hypothetical metrics: repeat-explanation complaints down 30%, memory-related errors tracked as their own eval category.
 
-## Common traps
+Retrieval quality decides whether shared memory helps or harms: retrieving irrelevant memories wastes context and can actively mislead, so relevance thresholds, recency weighting and scope matching all need evaluation with labelled cases, including adversarial ones where a tempting but wrong memory exists. Track memory-attributable errors separately in your evals — answers that would have been correct without the retrieved memory — because that number, not raw recall, tells you whether the sharing policy is net positive.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Memory type | Share? | Scope | Key risk |
+| --- | --- | --- | --- |
+| Verified facts | Yes, with provenance | User/tenant | Staleness |
+| Artifacts | Yes, versioned | Task/team | Wrong version used |
+| Episodic summaries | Selectively | User | Poisoned or biased summary |
+| Reasoning traces | No (private) | Agent | Speculation treated as fact |
+| Credentials/secrets | Never | — | Total compromise |
+| Global learned preferences | Carefully, aggregated | Global | One tenant's data leaking to others |
+
+## Failure modes & traps
+
+- **Poisoning:** false or malicious entries steering every agent that reads them; quarantine unverified high-impact writes.
+- **Cross-tenant leakage:** scope filter in the prompt instead of retrieval layer; one jailbreak reads another customer's memory.
+- **Stale facts as truth:** no timestamps or supersession, so last year's address overrides today's.
+- **Reasoning dumped as memory:** speculation retrieved later as established fact.
+- **No deletion path:** user asks to be forgotten and copies live on in shared stores and backups without a plan.
+- **Write-anything policy:** every agent writing global memory; errors compound at fleet scale.
+
+## Interview follow-ups
+
+**Q1. What do you share and what stays private?** Facts, artifacts and episode summaries with provenance; reasoning, scratchpads and credentials stay private. When unsure, private — sharing can be added, unsharing cannot.
+
+**Q2. How do you defend against memory poisoning?** Provenance tags, write-approval/quarantine for high-impact entries, source verification, write-pattern anomaly detection and audit sampling.
+
+**Q3. How is scope enforced?** In the retrieval/data layer keyed by authenticated tenant/user identity — never by asking the model to filter.
+
+**Q4. How do conflicts resolve?** Verified and newer supersedes older; unverified claims remain quarantined; conflicts surface with both provenances rather than silent overwrite.
+
+**Q5. How does forgetting work?** TTLs, supersession, and deletion workflows covering primary store, indexes and derived summaries, tested like any other feature.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Shared memory and state across agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Share facts/artifacts/episodes; keep reasoning and secrets private.
+- Every entry: scope, provenance, timestamp, status.
+- Scope filters in data layer; quarantine unverified high-impact writes.
+- Poisoning is a fleet-wide risk; audit shared memory.
+- Design TTL, supersession and deletion from the start.

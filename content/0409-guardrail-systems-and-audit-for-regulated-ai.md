@@ -7,63 +7,103 @@ order: 409
 
 > L17. Models, post-training & AI security latest (2026)
 
-## Why this matters
+## Definition
 
-Guardrail systems and audit for regulated AI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Guardrail systems are the policy-enforcement layer around an AI application: input classifiers, output validators, tool-call policy engines, human review queues and immutable audit trails that together keep behaviour within legal, safety and business rules — and produce evidence that they did, for regulated deployments.
 
-## Core intuition
+## Intuition
 
-[P1] Input/output classifiers, policy engines, human review queues, immutable audit trails, evidence for governance. Exercise: guardrail + audit design for a money-moving agent action.
+A model is probabilistic; regulated processes need deterministic boundaries. Guardrails convert policy ("never move money without dual approval", "never disclose another customer's data", "medical advice requires disclaimer and escalation") into code paths that execute regardless of what the model generates. The audit trail converts "trust us" into reconstructable evidence.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Layers: (1) input guardrails — PII detection, injection/abuse classifiers, topic/policy routing, authentication context; (2) generation constraints — structured outputs, allow-listed tools, scoped credentials; (3) output guardrails — policy classifiers, factuality/grounding checks, PII/secret scanning, format validation; (4) action guardrails — policy engine evaluating tool calls (amount limits, destination allow-lists, dual approval, velocity checks); (5) human review — queues with SLAs for flagged or high-risk cases; (6) audit — append-only log of inputs (or hashes), model/prompt versions, guardrail decisions, tool calls, approvals and outputs.
 
-- **[P1] Input/output classifiers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Policy engines** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Human review queues** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Immutable audit trails, evidence for governance. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Guardrail + audit design for a money-moving agent action** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+decision = policy_engine(action, actor, context, risk_signals) -> allow | deny | escalate
+false_positive_cost = blocked_legitimate x friction;  false_negative_cost = allowed_harm x severity
+tune thresholds by expected cost, per policy category, not one global threshold
+```
 
-## How to reason about it in an interview
+Guardrail models themselves need evaluation: precision/recall per category, latency budget (classifiers in series add up; run in parallel where possible), drift monitoring as language and attacks evolve. Evidence design: tamper-evident storage (WORM/object-lock), retention per regulation, replay capability — given logged inputs and versions, reproduce the decision. Privacy tension: audit logs contain sensitive content; encrypt, access-control and redact with legal retention rules.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Guardrail systems and audit for regulated AI into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Guardrail systems and audit for regulated AI                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Policy as code: input, output, action and audit layers          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Model proposes; policy engine disposes - server-side            |
+| enforcement                                                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Tune thresholds by asymmetric harm costs per category           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Human approval with exact payloads, tiered by risk              |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Guardrail systems and audit for regulated AI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Guardrail systems and audit for regulated AI is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: agent authorised to issue refunds up to a limit. Policy: refunds ≤ $50 auto-approve with order verification; $50–500 require human approval with exact payload; >$500 denied to agent channel; velocity cap 3 refunds/customer/day; destination must be original payment method. Guardrails: input classifier flags social-engineering patterns; tool-call policy engine enforces amount/destination/velocity server-side; output scan prevents card-number disclosure; every decision logged with actor, model version, policy version and approval identity. Metrics: auto-approval rate, escalation precision (fraction of escalations humans reject), false-block rate from appeals, audit completeness checks. The model can propose; only the policy engine disposes.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Component | Catches | Cost/risk | Notes |
+|---|---|---|---|
+| Input classifiers | Abuse, injection, PII, off-topic | False positives block users | Parallelise; per-category thresholds |
+| Output validators | Policy-violating, leaking, malformed output | Latency, over-blocking | Deterministic checks before ML classifiers |
+| Tool-call policy engine | Unauthorised actions | Policy authoring completeness | Server-side, model-independent |
+| Human review queue | Ambiguous/high-risk cases | Staffing, latency, fatigue | Risk-tiered; exact-payload approval |
+| Immutable audit | Evidence, forensics | Storage, privacy of logs | WORM, versioned, replayable |
+| Post-hoc monitoring | Drift, novel attacks | Harm already occurred | Feeds guardrail updates |
+
+## Failure modes & traps
+
+- Guardrails only in the prompt ("you must never...") with no enforcement layer.
+- Classifier thresholds tuned for accuracy instead of asymmetric harm costs.
+- Human review as rubber stamp: summaries instead of payloads, no time/SLA design, approval fatigue.
+- Audit logs mutable, incomplete (missing guardrail decisions/versions) or inaccessible during incident.
+- Latency stacking: five serial classifiers adding seconds; budget and parallelise.
+- Policy versioning absent: cannot prove which rules were in force on a given date.
+- Guardrail bypass via encoding, language switching or multi-turn gradual escalation untested.
+
+## Interview follow-ups
+
+**Q1. Design guardrails for a money-moving agent.** Model answer: scoped tools, server-side policy engine with limits/velocity/destination rules, tiered human approval, output scanning, immutable audit with versions.
+
+**Q2. Threshold tuning?** Model answer: per-category expected-cost optimisation using false-positive friction vs false-negative harm; monitor appeals and incidents to recalibrate.
+
+**Q3. Audit evidence requirements?** Model answer: append-only/WORM storage, actor/model/prompt/policy versions, inputs or hashes, decisions and approvals, retention and replay capability.
+
+**Q4. Guardrail latency budget?** Model answer: deterministic checks first, classifiers parallel, small distilled models, cache decisions; measure added p95 per layer.
+
+**Q5. Human review design?** Model answer: risk-tiered queues, exact payloads, reviewer tooling with context, SLAs, quality sampling of approvals, fatigue management.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Policy as code: input, output, action and audit layers.
+- Model proposes; policy engine disposes — server-side enforcement.
+- Tune thresholds by asymmetric harm costs per category.
+- Human approval with exact payloads, tiered by risk.
+- Immutable, versioned, replayable audit trail.
+- Evaluate guardrails themselves: precision/recall, latency, drift.
 
-## Mastery check
+Governance cadence keeps guardrails alive: policy changes reviewed like code, guardrail eval sets refreshed with new attack and edge cases, incident post-mortems feeding new rules, and periodic evidence drills proving audit retrieval works before a regulator or customer asks. A guardrail system that cannot demonstrate its own operation under scrutiny fails its regulated purpose even if it blocks attacks well.
 
-- Explain Guardrail systems and audit for regulated AI in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+
+Regulatory mapping should be explicit: which guardrail implements which obligation (data protection, consumer protection, sector rules), who owns it, and what evidence proves operation. This traceability turns audits from archaeology into lookup, and reveals obligations with no implementing control before an external reviewer does. Keep the mapping versioned alongside policy code so historical evidence aligns with the rules then in force.

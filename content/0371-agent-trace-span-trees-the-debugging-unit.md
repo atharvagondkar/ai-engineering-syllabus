@@ -1,70 +1,109 @@
 ---
-title: Agent trace span trees: the debugging unit
+title: "Agent trace span trees: the debugging unit"
 group: Latest — Dec 2026 update
 order: 371
 ---
 # Agent trace span trees: the debugging unit
 
-> L15. Telemetry & observability deep-dive (2026)
+## Definition
 
-## Why this matters
+An agent trace is the structured record of one agent run as a tree of spans: a root span for the task, child spans for each agent step, model call, tool execution, retrieval operation and subagent invocation, each with start/end times, status, and attributes (model, token counts, tool name, arguments/results references, errors). Parent–child structure mirrors the control flow — a subagent's spans nest under the step that spawned it; parallel tool calls appear as siblings. The trace is the debugging unit because agent failures are sequential and contextual: understanding them requires reconstructing what the agent saw, decided and did, in order, not just reading its final output.
 
-Agent trace span trees: the debugging unit is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Debugging an agent from its final answer is like debugging a program from its exit code. The answer is wrong — was retrieval empty, did the model misread good evidence, did a tool return an error that was ignored, did a subagent hallucinate a fact the parent trusted? Each cause has a different fix and owner. A span tree turns the run into an inspectable artefact: walk the tree, find the first span where reality diverged from expectation, and you have localised the bug. Teams that instrument traces early debug in minutes; teams that rely on print statements and reproduction debug in days, when they can reproduce at all.
 
-[P0] One trace per run; spans for agent, model, tool, retrieval, subagent; parent/child structure mirrors the loop. Exercise: instrument an agent and reconstruct a failure from its trace alone. Source: OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Span design for agents (aligned with OpenTelemetry GenAI conventions): operation types such as invoke_agent, chat (model call), execute_tool, retrieval; attributes for provider/model, input/output token counts (including cache and reasoning splits), finish reasons, tool name, error type; events for notable moments (guardrail hit, approval requested, retry). Content capture (prompts, tool arguments/results) is opt-in and redacted, stored by reference where large. Essential properties:
 
-## Deep dive
+```
+Trace ID:    one per run, propagated to subagents and tool calls;
+             user feedback and eval verdicts attach to it
+Causality:   parent span IDs encode spawn/call relationships, incl. async
+Timing:      start/end per span -> latency breakdown (model vs tool vs queue)
+Attribution: prompt template version, model snapshot, harness/config version
+             on relevant spans for regression bisection
+Status:      ok / error with error type; retries as linked spans or events
+```
 
-- **[P0] One trace per run** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Spans for agent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retrieval, subagent** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Parent/child structure mirrors the loop. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Instrument an agent and reconstruct a failure from its trace alone. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **OpenTelemetry, Building an Agent Harness for OTel Instrumentation with GenAI Semantic Conventions (2026) https://opentelemetry.io/blog/2026/agent-harness-genai-instrumentation/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Sampling and retention: capture all traces' structure/metrics, sample content-heavy payloads, retain failures longer than successes. Trace data feeds trajectory evals, cost attribution, drift monitoring and incident review — one instrumentation investment, many consumers.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent trace span trees: the debugging unit into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Agent trace span trees: the debugging unit                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. One trace per run; spans for                                    |
+| agent/model/tool/retrieval/subagent                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Attributes: tokens (incl; cache/reasoning), timing, status,     |
+| versions, errors                                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Content capture opt-in, redacted, sampled                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Trace = debugging unit, eval input, cost ledger, incident       |
+| record                                                             |
++--------------------------------------------------------------------+
+```
+
 
 ## Worked example (hypothetical)
 
-Suppose a team must apply Agent trace span trees: the debugging unit under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Hypothetical: research agent returns a confident report with a fabricated statistic. Trace walk: root span 42s, 11 steps. Retrieval spans at steps 2–4 return relevant documents with scores; model span at step 5 synthesises; tool span at step 7 (calculator) shows an error — division by zero — followed by model span at step 8 producing the statistic anyway, uncited. Root cause localised: error-recovery behaviour, not retrieval. Fix: harness policy that tool errors must be surfaced in the next model input with explicit handling instruction, plus a verification step for numeric claims. The failing trace becomes a trajectory-eval case. Without the tree, the team would likely have tuned retrieval prompts for a week.
 
-## Follow-up questions to expect
+Trace data also becomes a product analytics asset beyond debugging. Aggregated span trees reveal which tools agents actually use versus those built, where step budgets are consumed, which subagent patterns correlate with success, and how behaviour differs across task types and user cohorts. These aggregates guide roadmap decisions: deprecating unused tools, investing in the retrieval source that carries successful runs, redesigning the step where failures cluster. Retention design should anticipate these uses: structured span attributes kept long-term in a warehouse, payloads short-term under stricter control. Privacy review belongs at instrumentation design time, not after a warehouse full of prompts exists; deciding which attributes are safe to aggregate, which need hashing, and which must never be stored is far cheaper before collection begins. Done well, the trace store is simultaneously the debugger, the eval corpus, the cost ledger and the behaviour analytics platform.
 
-- How would you measure whether Agent trace span trees: the debugging unit is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Observability approach | Reconstruction power | Cost | Blind spot |
+|---|---|---|---|
+| Final output + logs | Low | Low | Causality, intermediate state |
+| Flat event log | Moderate | Low | Nesting/parallelism unclear |
+| Span tree (OTel-style) | High | Instrumentation effort | Content redaction trade-offs |
+| Full session replay | Highest | Storage, privacy risk | Scale, sensitive data |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- **Orphaned subagent spans:** missing context propagation breaks the tree exactly where complexity lives. Propagate trace context through every spawn, queue and tool boundary; test it.
+- **Content over-capture:** storing raw prompts/tool payloads with personal data creates a breach target. Redact, reference, sample, and set retention by sensitivity.
+- **Missing version attribution:** traces without prompt/model/config versions cannot bisect regressions. Stamp versions at span creation.
+- **Clock and ordering confusion:** async spans need monotonic timing and explicit links; wall-clock alone misorders parallel work.
+- **Trace volume cost:** verbose spans on every run price out retention. Structure always, payloads sampled, failures kept.
+
+## Interview follow-ups
+
+**Q: What spans do you emit for a minimal agent?** A: Root invoke_agent, chat per model call, execute_tool per tool call, retrieval per search, child invoke_agent per subagent — with tokens, timing, status and version attributes.
+
+**Q: How do traces support evals?** A: Trajectory judges score span trees; deterministic checks scan for loops, permission violations and error-ignoring; failing production traces become eval cases with full context.
+
+**Q: Privacy approach for trace content?** A: Opt-in content capture, redaction processors, access control, short retention for payloads, longer for aggregated metrics. Structure and metrics rarely need raw content.
+
+**Q: First debugging step with a bad answer?** A: Open the trace, find the first span diverging from expectation — retrieval, tool result, model decision — and fix at that layer instead of prompt-tweaking blindly.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- One trace per run; spans for agent/model/tool/retrieval/subagent; parent IDs encode causality.
+- Attributes: tokens (incl. cache/reasoning), timing, status, versions, errors.
+- Content capture opt-in, redacted, sampled; failures retained longer.
+- Trace = debugging unit, eval input, cost ledger, incident record.
+- Propagate context across async/subagent boundaries or the tree breaks.
 
-## Mastery check
+## Primary sources & fact-check
 
-- Explain Agent trace span trees: the debugging unit in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- [OpenTelemetry semantic conventions (GenAI conventions now live in their own repository; pin the version you emit)](https://opentelemetry.io/docs/specs/semconv/)
+
+*Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.*

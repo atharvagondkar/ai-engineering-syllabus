@@ -5,64 +5,99 @@ order: 315
 ---
 # Planner–executor–verifier separation
 
-> L11. Multi-agent systems engineering (2026)
+## Definition
 
-## Why this matters
+Planner–executor–verifier separation splits an agent system into three roles with different jobs and, ideally, different contexts: the planner decomposes the goal into steps with explicit success criteria; the executor carries steps out with tools; the verifier independently checks results against the criteria before they are accepted. The separation exists because an agent grading its own work shares its own blind spots — the same misunderstanding that produced a wrong result will approve it.
 
-Planner–executor–verifier separation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Construction separates architect, builder and building inspector for a reason. The builder who poured the concrete is the worst person to certify it cured properly — not from dishonesty, but because checking your own work replays your own assumptions. An independent verifier with the blueprint and a checklist catches the missing rebar. In agent systems, "independent" means fresh context, criteria written before execution, and preferably deterministic checks wherever the domain allows.
 
-[P1] Separate planning, execution and independent verification roles; verifier checks against explicit criteria. Exercise: add a verifier stage and measure false-success rate before/after.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+The planner emits a plan where each step carries acceptance criteria in checkable form: "refund amount equals invoice total minus shipping; policy clause cited exists." The executor works step by step, returning artifacts and evidence. The verifier — a separate model call with only the criteria, the artifact and evidence, not the executor's reasoning — returns pass/fail per criterion with reasons. Failures route back for repair with the verifier's findings, bounded by a retry budget; repeated failure escalates.
 
-## Deep dive
+```text
+plan = [(step, criteria_i)]           # criteria fixed BEFORE execution
+for step: artifact = executor(step); verdict = verifier(criteria_i, artifact, evidence)
+accept step iff all criteria pass; else repair (<= R retries) or escalate
+false_success_rate = P(verifier passes | artifact actually wrong)
+measure it: seed known-bad artifacts, count verifier approvals
+```
 
-- **[P1] Separate planning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Execution and independent verification roles** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Verifier checks against explicit criteria. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Add a verifier stage and measure false-success rate before/after** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Verifier design is the crux: deterministic checks first (schema, arithmetic, citation resolution, tests passing), model judgement only for genuinely semantic criteria, and criteria phrased so a strict checker can decide. A verifier prompt that asks "does this look good?" approves almost everything; one that checks five named criteria catches real defects.
 
-## How to reason about it in an interview
+## Diagram
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Planner–executor–verifier separation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
++--------------------------------------------------------------------+
+| Planner-executor-verifier separation                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Plan with criteria first; execute                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Verifier gets criteria + artifact + evidence, not executor      |
+| reasoning                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Deterministic checks before model judgement                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Measure false-success with seeded bad artifacts                 |
++--------------------------------------------------------------------+
+```
 
-## Worked example (hypothetical)
 
-Suppose a team must apply Planner–executor–verifier separation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a data-migration agent moves customer records between systems. Planner criteria per batch: row count matches source, checksums of key fields match, no nulls in mandatory columns, sample of 20 records field-identical. Executor runs the migration and reports success. The verifier recomputes counts and checksums independently and finds batch 7 short by 312 rows — the executor's own report said "completed" because its query silently truncated at a page limit. False-success caught before cutover. Across a hypothetical 40 batches, the verifier rejects 3; without it, all 3 would have reached production. Cost: verifier calls add roughly 15% tokens, buying detection of the exact failure class — silent partial completion — that hurts most.
 
-- How would you measure whether Planner–executor–verifier separation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Role separation also clarifies model selection and permissions. The planner needs strong reasoning but no tool access; the executor needs tools but can often be a cheaper, faster model following a good plan; the verifier needs strictness and access to evidence stores, but must not hold write permissions that let it quietly fix — and thereby hide — defects. Granting each role only the capabilities its job requires turns an organisational pattern into a security boundary as well, limiting what a prompt-injected executor can reach and what a fooled verifier can approve into production.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Arrangement | Independence | Cost | Catches | Misses |
+| --- | --- | --- | --- | --- |
+| Executor self-check | None | Lowest | Obvious slips | Own misconceptions |
+| Separate verifier model | Context-level | +10–30% tokens | Criteria violations, partial work | Shared model biases |
+| Deterministic checks | Full | Engineering time | Arithmetic, schema, counts | Semantic quality |
+| Human verifier | Full | Slow, expensive | Judgement calls | Scale |
+| Planner=verifier, executor separate | Partial | Medium | Plan–result mismatch | Bad criteria themselves |
+
+## Failure modes & traps
+
+- **Verifier sees executor reasoning:** it anchors on the justification and approves; give criteria + artifact + evidence only.
+- **Vague criteria:** "high quality summary" cannot fail; write criteria that can.
+- **Criteria written after execution:** goalposts move to wherever the artifact landed.
+- **Repair loops without budget:** executor and verifier argue forever; cap retries and escalate with both views attached.
+- **Verifier as rubber stamp:** unmeasured false-success rate; seed known-bad artifacts to calibrate.
+- **All-model verification:** using an LLM to check arithmetic a script could recompute exactly.
+
+## Interview follow-ups
+
+**Q1. Why not let the executor verify itself?** Correlated errors: the misunderstanding that caused the defect also approves it. Fresh context plus pre-written criteria breaks the correlation, measurably lowering false-success.
+
+**Q2. What makes a good criterion?** Checkable by a strict stranger: numeric equality, existence of cited source, test suite green, field present. If it cannot fail, it is decoration.
+
+**Q3. Same model for verifier?** Acceptable with fresh context; a different model family reduces shared bias further. Deterministic checks beat both where applicable.
+
+**Q4. What happens on verifier rejection?** Bounded repair loop with findings fed back, then escalation to human or partial-result return — never silent acceptance after retries exhaust.
+
+**Q5. How do you measure verifier quality?** Seed known-bad artifacts and measure catch rate; seed known-good ones and measure false-rejection. Report both before trusting the gate.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Planner–executor–verifier separation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Plan with criteria first; execute; verify independently; repair bounded.
+- Verifier gets criteria + artifact + evidence, not executor reasoning.
+- Deterministic checks before model judgement.
+- Measure false-success with seeded bad artifacts.
+- Separation costs ~10–30% tokens; buys detection of silent partial failure.

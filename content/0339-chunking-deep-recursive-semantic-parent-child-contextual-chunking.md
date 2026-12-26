@@ -5,64 +5,104 @@ order: 339
 ---
 # Chunking deep: recursive, semantic, parent–child, contextual chunking
 
-> L13. RAG taxonomy deep-dive: every type, when each wins (2026)
+## Definition
 
-## Why this matters
+Chunking splits documents into retrievable units; its parameters — size, overlap, boundary rules — bound retrieval quality before any model runs. Recursive chunking splits hierarchically by separators (headings, paragraphs, sentences) to a target size. Semantic chunking cuts where embedding similarity between adjacent sentences drops, following topic shifts. Parent–child (small-to-big) retrieval indexes small child chunks for precise matching but returns larger parent passages for context. Contextual chunking prepends an LLM-written situating summary to each chunk before embedding, so isolated chunks carry their document context.
 
-Chunking deep: recursive, semantic, parent–child, contextual chunking is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
 
-## Core intuition
+Cutting a cake for guests versus blending it into smoothies. Chunk too large and every serving contains flavours nobody asked for, diluting relevance; too small and a bite lacks context — "it increased by 4%" with no idea what "it" is. Parent–child is serving a tasting spoon to identify the dish, then bringing the full plate. Contextual chunking labels each slice: "from the Q3 report, section on churn" — so the slice makes sense alone on the table.
 
-[P0] Chunk size/overlap trade-offs, structure-aware splitting, small-to-big retrieval, LLM-written context prepended per chunk. Exercise: chunking ablation measuring recall@k and answer quality.
+## How it works / Formal theory
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Size/overlap trade-off: smaller chunks match queries precisely but fragment meaning; larger chunks preserve context but dilute embeddings and waste prompt tokens. Common starting ranges: 256–512 tokens for precise QA, 512–1024 for narrative documents, overlap 10–20% to avoid boundary losses — then measure. Structure-aware splitting respects headings, tables, code blocks and lists; splitting a table mid-row destroys it regardless of token counts.
 
-## Deep dive
+Parent–child decouples matching unit from reading unit: children of ~128–256 tokens indexed, parents of ~1024 returned. Contextual chunking (popularised by Anthropic's contextual retrieval) generates 50–100 token context per chunk with a cheap model, prepended before embedding and BM25 indexing; reported retrieval failure reductions are substantial, at ingestion-time LLM cost per chunk.
 
-- **[P0] Chunk size/overlap trade-offs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Structure-aware splitting** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Small-to-big retrieval, LLM-written context prepended per chunk. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Chunking ablation measuring recall@k and answer quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+recursive: split by [headings > paragraphs > sentences] until size <= target
+semantic: cut where cos(embed(s_i), embed(s_{i+1})) < threshold
+parent-child: index child (small), return parent (large) on match
+contextual: chunk' = LLM_context(doc, chunk) + chunk; embed(chunk')
+evaluate: recall@k + answer quality across size/overlap/strategy grid
+```
 
-## How to reason about it in an interview
+Chunk metadata — document, section path, page, date, ACL — travels with every chunk; retrieval filtering and citations depend on it.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Chunking deep: recursive, semantic, parent–child, contextual chunking into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++--------------------------------------------------------------------+
+| Chunking deep: recursive, semantic, parent-child, contextual       |
+| chunking                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Start recursive structure-aware, 256-512 tokens, 10-20% overlap |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Parent-child: small match, large read                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Contextual chunking: LLM situating prefix, ingestion cost for   |
+| recall                                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Never split tables/code by token count alone                    |
++--------------------------------------------------------------------+
+```
 
-Suppose a team must apply Chunking deep: recursive, semantic, parent–child, contextual chunking under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Chunking deep: recursive, semantic, parent–child, contextual chunking is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: 12k policy documents, chunking ablation on 400 labelled queries. Fixed 1024-token chunks: recall@5 68%. Recursive structure-aware 512/overlap 64: 76%. Parent–child (child 192, parent 1024): 81% recall with better faithfulness from fuller context. Contextual chunking on recursive 512: 84% recall, ingestion cost a hypothetical ₹0.35 per chunk with a small model and prompt caching — accepted for the policy corpus, rejected for a fast-changing news corpus where re-chunking cost recurs daily. Semantic chunking: 77%, no better than recursive here, at higher ingestion complexity. The grid, not fashion, decides.
 
-## Common traps
+Chunking interacts with access control and freshness: chunks inherit document ACLs, and document updates must invalidate exactly their chunks — no orphaned chunks from superseded versions answering queries. Deterministic chunk IDs derived from document version make incremental updates and deletions tractable instead of full re-ingestion.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Strategy | Strength | Weakness | Ingestion cost |
+| --- | --- | --- | --- |
+| Fixed size + overlap | Simple, predictable | Boundary/context breaks | Minimal |
+| Recursive structure-aware | Respects document structure | Depends on clean structure | Low |
+| Semantic | Topic-coherent chunks | Threshold tuning, compute | Medium (embeddings) |
+| Parent–child | Precise match, full context | Index/storage duplication | Low–medium |
+| Contextual | Chunks self-situating, big recall gains | LLM call per chunk | High at ingestion, cheap at query |
+
+## Failure modes & traps
+
+- **Tables/code split blindly:** token-count slicing destroying structured content.
+- **Overlap excess:** 50% overlap doubling index size and near-duplicate results crowding top-k.
+- **Chunks without metadata:** no section/date/ACL, so filtering and citation impossible.
+- **One size for all corpora:** contracts, chats and manuals chunked identically.
+- **Contextual chunking stale context:** document updated, chunk contexts describing the old version.
+- **Tuning by intuition:** no ablation grid; chunking folklore instead of recall numbers.
+
+## Interview follow-ups
+
+**Q1. How do you choose chunk size?** Ablation grid over size/overlap/strategy measuring recall@k and answer quality on labelled queries from the actual corpus.
+
+**Q2. Parent–child in one line?** Match on small children for precision, read parents for context — decoupling retrieval unit from reading unit.
+
+**Q3. When is contextual chunking worth it?** Stable, high-value corpora where ingestion cost amortises over many queries; less so for volatile corpora re-ingested daily.
+
+**Q4. Semantic vs recursive?** Semantic follows topic shifts but needs threshold tuning; recursive exploits structure cheaply. Measure; structure-aware recursive is the strong default.
+
+**Q5. What metadata must chunks carry?** Source document, section path, date/version, ACL/tenant, chunk position — for filtering, citation and freshness.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+- Start recursive structure-aware, 256–512 tokens, 10–20% overlap; then ablate.
+- Parent–child: small match, large read.
+- Contextual chunking: LLM situating prefix, ingestion cost for recall.
+- Never split tables/code by token count alone.
+- Metadata per chunk enables filtering, citation, freshness.
 
-## Mastery check
-
-- Explain Chunking deep: recursive, semantic, parent–child, contextual chunking in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Re-chunking is a migration, not a tweak: changing strategy means re-embedding the corpus and re-validating retrieval, so version chunking configurations and keep the previous index until the new one proves itself on the labelled set. Report chunk-length distributions per corpus; a long tail of tiny fragments usually signals parsing problems upstream. Chunk boundaries should also respect language boundaries in multilingual documents, since mixed-language chunks embed poorly for both languages.

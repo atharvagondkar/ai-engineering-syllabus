@@ -7,63 +7,60 @@ order: 281
 
 > L7. AI security, safety & governance engineering (2026)
 
-## Why this matters
+## Definition
+Governance engineering turns AI policy and regulation into working systems: a model/use-case inventory, risk tiering, eval evidence requirements, approval workflows, audit trails, incident response, and monitoring that prove controls operate continuously. It translates frameworks and laws — EU AI Act risk categories, India's DPDP Act, MAS FEAT principles in Singapore finance, NIST AI RMF, ISO/IEC 42001 — into technical artefacts engineers produce and auditors can inspect.
 
-Governance engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Governance fails when it is a slide deck; it works when it is a pipeline. If launching a high-risk use case requires eval evidence, the deployment system should refuse promotion without it, the way CI refuses failing tests. The engineer's job is to make the compliant path the easiest path: templates, automated evidence collection, and gates at the points where decisions are actually made — data access, model promotion, tool permissions, customer launch.
 
-## Core intuition
+## How it works
+Start with inventory: every AI use case, owner, purpose, data classes, model/provider, autonomy level, affected users, risk tier. Risk tiering drives controls: low-risk internal summarisation needs basic logging; high-risk (credit, hiring, health, biometric, safety-critical) triggers impact assessments, human oversight design, bias/fairness evaluation, and senior approval. Eval evidence packs bundle golden-set results, slice analysis, red-team findings, guardrail metrics, data provenance and known limitations — versioned with the exact model/prompt/config they describe. Approval workflows are staged: data access, prototype, limited pilot, production, material change; each stage has named approvers and expiry/review dates. Runtime governance: monitoring quality, drift, cost, incidents; kill switches; user disclosure that they interact with AI where required; appeal/human-review channels for consequential decisions. Incident response playbooks cover quality collapse, data leakage, harmful output, provider outage and regulatory notification timelines. Regulatory mapping examples: EU AI Act obligations scale by risk category with documentation, logging and human-oversight duties for high-risk systems and transparency duties for chatbots/synthetic content; DPDP emphasises consent, purpose limitation and breach notification for personal data; MAS FEAT stresses fairness, ethics, accountability and transparency in financial AI. Engineers implement these as data minimisation, consent checks, fairness metrics, decision logs and explainability artefacts.
 
-Governance engineering: model inventory, eval evidence, approval workflows, incident response, EU AI Act/DPDP/MAS FEAT technical implications
+```
+risk_tier(use_case) -> required evidence + approvers + monitoring + review cadence
+promotion gate: eval_pack complete AND approvals current AND monitoring live
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Metrics for governance itself: inventory coverage, overdue reviews, eval-gate bypasses, incident time-to-detect/respond, audit finding closure.
 
-## Deep dive
+## Diagram
 
-- **Governance engineering** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Model inventory** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Eval evidence** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Approval workflows** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Incident response, EU AI Act/DPDP/MAS FEAT technical implications** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Governance engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+  governance engineering:
+  policy (risk tier per use case) --> controls in code:
+  approval gates, audit logs, eval thresholds, data rules
+        --> evidence generated automatically (traces, reports)
+        --> review cadence + incident process
+  governance that lives in documents only, governs nothing
+```
 
 ## Worked example (hypothetical)
+Hypothetical: a lender adds an LLM to summarise credit files and draft decline reasons. Risk tiering classifies it high-risk: it influences credit decisions and generates customer-facing reasons. Controls implemented: model inventory entry with owner and data classes; fairness evaluation across protected-group proxies on 2,000 historical files; requirement that decline reasons cite verifiable file facts and pass a groundedness check; human underwriter approves every decline; decision logs retain inputs, model version, output and approver for audit; customer disclosure and appeal route; quarterly re-evaluation and drift monitoring on approval rates by segment. When a provider model update shifts reason wording, the material-change gate forces re-approval before production. The launch takes two extra weeks and passes audit without findings — governance as engineering, not paperwork after the fact.
 
-Suppose a team must apply Governance engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Culture determines whether governance survives deadline pressure. Publish the inventory and review outcomes internally, celebrate teams that surface risks early, and measure governance service levels — review turnaround times — so compliance is not a bottleneck teams route around. Train product and engineering leads on tiering with worked examples from their own roadmap, and revisit tiers as autonomy, scale or regulation changes.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Framework/law | Focus | Engineering artefacts |
+|---|---|---|
+| EU AI Act | Risk-tiered obligations, transparency | Classification, technical docs, logging, human oversight |
+| DPDP Act (India) | Personal data consent, purpose, breaches | Consent checks, minimisation, breach playbooks |
+| MAS FEAT | Fairness, ethics, accountability, transparency in finance | Fairness metrics, decision logs, governance boards |
+| NIST AI RMF | Govern/map/measure/manage functions | Risk register, measurement plans, monitoring |
+| ISO/IEC 42001 | AI management system | Policies, audits, continual improvement |
 
-- How would you measure whether Governance engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Inventory that misses shadow AI adopted by teams directly. Risk tiering by model instead of use case — the same model is low-risk for drafts, high-risk for credit. Eval evidence detached from the deployed version. Approvals with no expiry, surviving model and data changes. Human oversight that is nominal: approvers without time, information or authority. Logging everything including PII, creating a new breach target. Treating regulation as legal's problem until launch week.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: How do you make governance real for engineers?** A: Encode gates in deployment pipelines, automate evidence collection, template the artefacts, and make compliant paths faster than workarounds.
+**Q: How do you tier risk?** A: By use-case impact: affected rights, reversibility, autonomy, data sensitivity, scale; tier drives evidence, approvers, monitoring and review cadence.
+**Q: What is in an eval evidence pack?** A: Golden-set and slice results, fairness analysis, red-team findings, guardrail metrics, data provenance, limitations, exact versions evaluated.
+**Q: How do you handle a material model change?** A: Re-run evidence, re-approve at the tier's level, staged rollout, compare monitoring against pre-change baselines.
+**Q: What does good human oversight look like?** A: Approvers with context, time and authority, meaningful override rates monitored, and accountability assigned to a named owner.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Governance engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Inventory every use case with owner, data, autonomy, risk tier.
+- Tier by use-case impact; controls and evidence scale with tier.
+- Promotion gates check eval pack, approvals, monitoring — in the pipeline.
+- Decision logs, disclosure, appeal routes for consequential outputs.
+- Material changes re-trigger evidence and approval; reviews expire.

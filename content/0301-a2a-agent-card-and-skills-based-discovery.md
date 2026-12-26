@@ -7,68 +7,68 @@ order: 301
 
 > L10. A2A deep-dive & MCP↔A2A composition (2026)
 
-## Why this matters
+## Definition
+In the Agent2Agent (A2A) protocol, an Agent Card is the JSON document an agent publishes to describe itself: identity, provider, skills, endpoint interfaces, capabilities, input/output modes and authentication requirements. Clients discover cards via a well-known URI (`/.well-known/agent-card.json`), registries, or direct configuration, then select agents by skill. In v1.0, `supportedInterfaces[]` carries URL, protocol binding and protocol version per interface, `capabilities.extendedAgentCard` signals a richer authenticated card, and signed cards use JWS with RFC 8785 canonicalisation.
 
-A2A Agent Card and skills-based discovery is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+An Agent Card is a business card plus a menu plus a door policy: who I am, what I can do, where to reach me, what credentials to bring. Discovery is how a client agent finds a specialist it has never met — the travel agent locating a payments agent by skill rather than hardcoding endpoints. Because cards drive trust and routing decisions, a spoofed card is a forged business card that redirects work and data to an impostor.
 
-## Core intuition
+## How it works
+Card contents: name, description, version, provider organisation, documentation URL, skills array (each with ID, name, description, tags, examples, input/output modes), capabilities (streaming, push notifications, extended card), supported interfaces with protocol bindings (JSON-RPC, gRPC, HTTP/JSON) and versions, security schemes and requirements, and default input/output modes. Discovery paths: well-known URI on the agent's domain for public agents; curated registries/catalogs for ecosystems; direct configuration for private deployments. Clients fetch, validate schema, verify TLS and, for signed cards, JWS signatures over the canonicalised JSON; then match required skills, check auth compatibility, and cache with TTLs and refresh on errors. Extended Agent Cards: after authentication, clients may fetch a fuller card revealing additional skills or endpoints not shown publicly — progressive disclosure for enterprise agents. Skill design matters: descriptions and examples are read by client models for routing, so write them as precise capability statements with boundaries, not marketing; tags support programmatic filtering. Versioning: card version plus interface protocol versions let clients negotiate; breaking skill changes need new skill IDs or versions, not silent edits. Trust: allowlist endpoints for sensitive work, pin expected provider identity, monitor card changes like tool-list diffs in MCP.
 
-[P0] Agent Card JSON describes identity, skills, endpoint, capabilities and auth; discovery via well-known URI, registry or direct config. Angle: card spoofing — verify TLS/signature and allowlist endpoints. Exercise: publish a card and build a client that discovers and calls it. v1.0: supportedInterfaces[] carries url/protocolBinding/protocolVersion per interface; capabilities.extendedAgentCard; signed cards via JWS + RFC 8785 canonicalisation; discovery at /.well-known/agent-card.json. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/
+```json
+{ "name": "Payments Agent", "version": "1.2.0",
+  "supportedInterfaces": [{ "url": "https://pay.example/a2a",
+    "protocolBinding": "JSONRPC", "protocolVersion": "1.0" }],
+  "capabilities": { "streaming": true, "extendedAgentCard": true },
+  "skills": [{ "id": "issue_refund", "name": "Issue refund",
+    "tags": ["payments", "refunds"], "examples": ["Refund order 123"] }],
+  "securitySchemes": { "oauth": { "type": "oauth2", "...": "..." } } }
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Exercise: publish a card and build a client that discovers, verifies and calls the agent by skill.
 
-## Deep dive
+## Diagram
 
-- **[P0] Agent Card JSON describes identity** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Capabilities and auth** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Discovery via well-known URI, registry or direct config. Angle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Card spoofing — verify TLS/signature and allowlist endpoints. Exercise** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Publish a card and build a client that discovers and calls it. v1.0** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **SupportedInterfaces[] carries url/protocolBinding/protocolVersion per interface** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Capabilities.extendedAgentCard** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Signed cards via JWS + RFC 8785 canonicalisation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Discovery at /.well-known/agent-card.json. Source** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+  A2A discovery:
+  GET /.well-known/agent-card.json -->
+  Agent Card {name, provider, version, skills[], capabilities
+    {streaming, pushNotifications, extendedAgentCard},
+    supportedInterfaces[{url, protocolBinding, protocolVersion}],
+    security schemes, signatures}
+  card = contract: advertise only what you actually honour
+```
 
-## How to reason about it in an interview
-
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A Agent Card and skills-based discovery into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+> Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.
 
 ## Worked example (hypothetical)
+Hypothetical: a procurement orchestrator needs three specialists: sourcing, legal review and payments. Each publishes an Agent Card at its well-known URI; the orchestrator's registry syncs cards nightly, verifies signatures, and indexes skills. A purchase request routes by skill tags: sourcing agent for quotes, legal agent for contract review (extended card, visible only after enterprise authentication, reveals a privileged clause-analysis skill), payments agent for settlement. When the payments agent rotates its endpoint, the card updates and clients pick it up on refresh without redeployment. A lookalike card on a typosquatted domain fails signature and allowlist checks and is quarantined with an alert. Routing accuracy is evaluated like tool selection: given tasks, does the orchestrator pick the right agent and skill?
 
-Suppose a team must apply A2A Agent Card and skills-based discovery under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Registry operations for Agent Cards mirror MCP vetting: curation, signature verification, change monitoring, and removal of stale or malicious entries. Clients should log which card version drove routing decisions, so misrouting incidents can be traced to card content. Skill taxonomy governance — shared tags and naming conventions — prevents an ecosystem of incompatible labels that defeats discovery.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Discovery method | Strength | Risk |
+|---|---|---|
+| Well-known URI | Decentralised, standard | Spoofing without signature/allowlist checks |
+| Registry/catalog | Search, curation, ratings | Registry becomes trust bottleneck |
+| Direct configuration | Full control, private agents | No dynamic discovery |
+| Extended card (authenticated) | Progressive disclosure of sensitive skills | Complexity, auth before full picture |
+| Signed cards (JWS) | Tamper evidence, provider identity | Key management and verification discipline |
 
-- How would you measure whether A2A Agent Card and skills-based discovery is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Trusting card contents without TLS/signature/allowlist verification. Vague skill descriptions causing misrouting, or inflated skills the agent cannot actually perform. Stale cached cards pointing at dead endpoints. Public cards revealing sensitive internal capabilities that belong in the extended card. Breaking skill/interface changes without version bumps. Clients hardcoding one interface binding while agents offer several with different versions.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q: What is in an Agent Card?** A: Identity, provider, skills with examples/tags, supported interfaces with bindings/versions, capabilities, security schemes and modes.
+**Q: How does discovery work?** A: Well-known URI, registries or direct config; fetch, validate, verify signature/TLS, match skills, cache with TTL.
+**Q: Why signed cards?** A: Tamper evidence and provider authenticity so routing/data are not redirected to impostors; JWS over RFC 8785 canonical JSON.
+**Q: What is the extended Agent Card?** A: A richer card revealed after authentication, keeping sensitive skills/endpoints out of public view.
+**Q: How do you write good skills?** A: Precise capability statements with boundaries, tags and examples, evaluated by routing accuracy.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain A2A Agent Card and skills-based discovery in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Card = identity + skills + interfaces + capabilities + auth requirements.
+- Discover via /.well-known/agent-card.json, registry or config; verify before trust.
+- v1.0: supportedInterfaces[] with binding/version; signed cards via JWS + RFC 8785.
+- Extended card after auth for sensitive skills; cache with TTL, diff changes.
+- Skill descriptions drive routing — write and evaluate them precisely.
