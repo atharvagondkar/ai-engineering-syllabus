@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,87 @@
 </aside>
 <main><article><h1 id="openai-compatible-serving-routing-and-autoscaling">OpenAI-compatible serving, routing and autoscaling</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>OpenAI-compatible serving, routing and autoscaling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] vllm serve endpoints, KV-cache-aware routing, queue-aware autoscaling, cold-start and model-loading time. Exercise: autoscaling policy from queue depth + TTFT SLO. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] vllm serve endpoints, KV-cache-aware routing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Queue-aware autoscaling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cold-start and model-loading time. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Autoscaling policy from queue depth + TTFT SLO. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break OpenAI-compatible serving, routing and autoscaling into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply OpenAI-compatible serving, routing and autoscaling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether OpenAI-compatible serving, routing and autoscaling is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>OpenAI-compatible serving exposes chat/completions/embeddings APIs in the de-facto OpenAI request/response format (as <code>vllm serve</code> and similar engines do), behind a router/load balancer that distributes requests across replicas, with autoscaling driven by queue depth, latency SLOs and GPU capacity signals rather than CPU utilisation.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Compatibility buys ecosystem: SDKs, agent frameworks and eval tools speak this API, so swapping models or vendors is a base-URL change. The hard part is not the JSON shape; it is routing requests to replicas holding warm prefix caches, shedding load before queues explode, and scaling GPU replicas whose cold start is measured in minutes.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The API layer handles auth, rate limits, request validation, streaming (SSE) and usage accounting. Routers can be round-robin, least-queue, or prefix/KV-cache-aware: hash prompt prefixes to replicas likely holding cached blocks, balanced against queue length. Session affinity helps multi-turn cache reuse but risks hot spots.</p>
+<p>Autoscaling signals: waiting queue depth and queue time, TTFT/ITL percentiles, running sequences vs capacity, KV utilisation, tokens/s per replica. CPU is nearly irrelevant. Scale-up must anticipate cold start: image pull, weight download/load, compile/graph capture, warmup — often 2–10 minutes for large models unless weights are cached on node-local disk and images pre-pulled.</p>
+<pre><code>required_replicas = ceil(peak_token_demand_per_s / goodput_tokens_per_s_per_replica x headroom)
+queue_time_budget = TTFT_SLO - prefill_time - network_time
+scale_trigger: predicted queue time &gt; budget for N minutes, or queue depth &gt; threshold</code></pre>
+<p>Admission control protects SLOs: bounded queues, per-tenant concurrency/token quotas, load shedding with 429/503 and retry-after, priority classes for interactive vs batch traffic.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| OpenAI-compatible serving, routing and autoscaling                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. OpenAI-compatible API is the ecosystem interface                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Route for cache warmth with queue guardrails                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Autoscale on queue time and SLO goodput, never CPU              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cold start is minutes: pre-warm, cache weights, keep a replica  |
+| floor                                                              |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: peak 300 requests/s, average 800 prompt + 250 output tokens, replica goodput at SLO is 6,000 output tokens/s with TTFT p95 under 600 ms. Output demand is 75,000 tokens/s, needing ~13 replicas plus headroom → 16. Cold start 4 minutes means autoscaling reacting to queue depth alone breaches TTFT during a 2x traffic spike; mitigation is predictive/pre-warmed capacity for known peaks, minimum replica floor, and shedding batch traffic first. Prefix-aware routing raising cache hit rate from 40% to 70% cuts prefill demand materially, effectively adding replicas for free — measure hit rate by route.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Routing/scaling approach</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Round-robin</td><td>Simple, even load</td><td>Destroys prefix-cache locality</td><td>Stateless short prompts</td></tr>
+<tr><td>Least-queue / latency-aware</td><td>Protects TTFT</td><td>Ignores cache warmth</td><td>Heterogeneous replica load</td></tr>
+<tr><td>Prefix-cache-aware</td><td>Higher hit rate, less prefill</td><td>Hot spots, router complexity</td><td>Shared system prompts, multi-turn</td></tr>
+<tr><td>Session affinity</td><td>Warm KV/history</td><td>Imbalance, failover pain</td><td>Stateful chat</td></tr>
+<tr><td>Queue/SLO autoscaling</td><td>Scales on real bottleneck</td><td>Cold-start lag</td><td>GPU fleets generally</td></tr>
+<tr><td>CPU-based autoscaling</td><td>Familiar</td><td>Wrong signal entirely</td><td>Never for GPU inference</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain OpenAI-compatible serving, routing and autoscaling in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0396-multimodal-embedding-and-pooling-serving.html'>&larr; Multimodal, embedding and pooling serving</a><a class='next' href='0398-inference-benchmarking-throughput-latency-cost-done-right.html'>Inference benchmarking: throughput, latency, cost done right &rarr;</a></nav>
+<li>Compatibility assumed complete: tool-call formats, structured-output fields, logprobs, seed and streaming chunk details differ across engines; contract-test your clients.</li>
+<li>Autoscaling on GPU utilisation: a GPU can be 100% busy while queues breach SLO, or busy with preemption thrash producing little goodput.</li>
+<li>Unbounded queues converting overload into universal timeout instead of fast rejection for some requests.</li>
+<li>Cold-start blindness: scale-out decisions ignoring weight-load/compile minutes.</li>
+<li>Streaming connections held through load balancers with idle timeouts killing long generations.</li>
+<li>Token accounting gaps: usage fields must reconcile for billing/quotas, including cached tokens and reasoning tokens.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Routing strategy for agent traffic?</strong> Model answer: prefix-aware with queue-length guardrails — score replicas by cached-prefix match minus queue penalty; cap affinity to avoid hot spots.</p>
+<p><strong>Q2. Autoscaling signal?</strong> Model answer: queue time/depth plus TTFT SLO burn and per-replica goodput; predictive floor for known peaks given cold-start lag.</p>
+<p><strong>Q3. Overload behaviour?</strong> Model answer: bounded queues, priority shedding (batch first), per-tenant quotas, fast 429 with retry-after; protect interactive SLO goodput.</p>
+<p><strong>Q4. Cold-start reduction?</strong> Model answer: node-local weight cache, pre-pulled images, compile/graph cache in image, warmup requests, minimum warm replicas.</p>
+<p><strong>Q5. Compatibility risks?</strong> Model answer: tool calling, structured outputs, streaming semantics and usage accounting vary; maintain contract tests against the exact engine version.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>OpenAI-compatible API is the ecosystem interface; verify tool/structured/streaming details.</li>
+<li>Route for cache warmth with queue guardrails; affinity without caps hot-spots.</li>
+<li>Autoscale on queue time and SLO goodput, never CPU.</li>
+<li>Cold start is minutes: pre-warm, cache weights, keep a replica floor.</li>
+<li>Bounded queues and priority shedding beat universal timeouts.</li>
+<li>Reconcile token usage including cached/reasoning tokens.</li>
+</ul>
+<p>Multi-model and multi-version serving adds another routing dimension: canary deployments send a small percentage of traffic to a new model/engine version, shadow traffic duplicates requests for comparison without user impact, and per-tenant model pinning keeps regulated customers on validated versions. Each needs its own capacity accounting — shadow traffic is real GPU load, canaries need enough volume for statistically meaningful latency and quality comparison, and pinned tenants fragment the fleet. Rollback must be a routing change, not a redeployment, which means keeping the previous version warm until the canary is proven. Version every response with model and engine build identifiers in headers or metadata so client bug reports can be tied to the exact serving stack that produced them.</p>
+<p>Client-side resilience completes the serving contract: SDKs and agent frameworks should implement bounded retries with jitter only for idempotent requests, respect retry-after signals, and surface queueing delays distinctly from generation errors. A perfectly tuned server fleet still fails users if clients retry storms amplify overload or treat a 429 shed-load response as a fatal error instead of a scheduling signal.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0396-multimodal-embedding-and-pooling-serving.html'>&larr; Multimodal, embedding and pooling serving</a><a class='next' href='0398-inference-benchmarking-throughput-latency-cost-done-right.html'>Inference benchmarking: throughput, latency, cost done right &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

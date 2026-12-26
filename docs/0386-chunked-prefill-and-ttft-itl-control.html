@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,85 @@
 </aside>
 <main><article><h1 id="chunked-prefill-and-ttft-itl-control">Chunked prefill and TTFT/ITL control</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Chunked prefill and TTFT/ITL control is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Split long prefills across steps to protect decode latency; chunk-size tuning. Exercise: sweep chunk sizes and plot TTFT vs inter-token latency. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Split long prefills across steps to protect decode latency</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Chunk-size tuning. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sweep chunk sizes and plot TTFT vs inter-token latency. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Chunked prefill and TTFT/ITL control into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Chunked prefill and TTFT/ITL control under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Chunked prefill and TTFT/ITL control is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Chunked prefill splits a long prompt's prefill computation into bounded chunks scheduled across multiple engine steps, interleaved with decode steps for running sequences. It controls the interference between compute-heavy prefill and latency-sensitive decode, trading some time-to-first-token (TTFT) for protected inter-token latency (ITL).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Prefill of a 32k-token document is one huge matrix computation; decode is many small steps each expecting a token every few tens of milliseconds. Running the whole prefill at once is a truck blocking a junction: total traffic throughput is fine, but every waiting car misses its deadline. Chunking meters the truck through in slices so decode traffic keeps moving.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>In vLLM-style token-budget scheduling, each step has <code>max_num_batched_tokens</code>. Decode sequences consume one token each; remaining budget is filled with prefill chunks from waiting requests, possibly a partial chunk of one long prompt. The chunk size is effectively the budget left after decodes, often configured via the same knob.</p>
+<pre><code>prefill_steps   = ceil(prompt_tokens / chunk_tokens)
+TTFT_added      ~= prefill_steps x step_time(chunk + decodes) - single_prefill_time
+ITL_worst       ~= step_time(max chunk + decodes)   # bounded by chunk size</code></pre>
+<p>Attention cost in prefill grows quadratically with prompt length in FLOPs, though FlashAttention-class kernels keep memory linear. Chunking does not reduce total prefill FLOPs; it redistributes them, and can slightly increase overhead because each chunk re-reads weights and attends over growing KV. Smaller chunks smooth ITL but delay TTFT and reduce prefill efficiency; larger chunks do the reverse. Prefix-cache hits shrink the tokens needing compute, reducing both TTFT and interference before chunking even applies.</p>
+<p>Disaggregated prefill/decode is the architectural alternative: separate pools so interference vanishes, at the cost of KV transfer and fleet complexity. Chunked prefill is the single-pool compromise most deployments should tune first.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Chunked prefill and TTFT/ITL control                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Prefill = compute-bound burst                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Chunk budget bounds worst-case ITL                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Sweep chunk size; optimise TTFT p95 + ITL p99 jointly under     |
+| realistic mix                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Limit concurrent long prefills                                  |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 100 sequences decoding at 20 ms/step, a 16,000-token prompt arrives, prefill throughput 40k tokens/s on the GPU. Unchunked prefill takes ~400 ms, so every decoding user sees a ~400 ms token gap — an ITL p99 breach if the SLO is 100 ms. With a 2,048-token chunk budget, each mixed step takes roughly <code>2048/40000 = 51 ms</code> plus decode time, the prompt needs 8 steps, TTFT becomes ~450–500 ms including queueing, and worst ITL is ~70 ms. The prompt's owner pays ~100 ms extra TTFT so 100 other users keep their latency SLO. Sweeping chunk sizes 512/1k/2k/4k/8k and plotting TTFT p95 against ITL p99 finds the knee for your mix.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Setting</th><th>TTFT (long prompts)</th><th>ITL tail</th><th>Throughput</th><th>Risk</th></tr></thead><tbody>
+<tr><td>No chunking</td><td>Best</td><td>Worst spikes</td><td>Highest prefill efficiency</td><td>Decode SLO breaches</td></tr>
+<tr><td>Large chunks (8k+)</td><td>Good</td><td>Moderate spikes</td><td>High</td><td>Spikes under many long prompts</td></tr>
+<tr><td>Small chunks (512–1k)</td><td>Delayed</td><td>Smoothest</td><td>Lower, more overhead</td><td>Prefill queue grows, TTFT SLO breach</td></tr>
+<tr><td>Disaggregated pools</td><td>Good, isolated</td><td>Best isolation</td><td>Fleet-dependent</td><td>KV transfer, complexity, idle capacity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Chunked prefill and TTFT/ITL control in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0385-continuous-batching-in-depth.html'>&larr; Continuous batching in depth</a><a class='next' href='0387-automatic-prefix-caching-apc.html'>Automatic prefix caching (APC) &rarr;</a></nav>
+<li>Tuning chunk size on short-prompt benchmarks where prefill never interferes; the problem only appears with long documents/RAG contexts.</li>
+<li>Many simultaneous long prefills: even chunked, aggregate prefill demand starves decode budget; need admission limits on concurrent prefills.</li>
+<li>Forgetting that TTFT includes queue wait: tiny chunks can push p95 TTFT past SLO while ITL looks beautiful.</li>
+<li>Multimodal encoder work (vision/audio) bypassing the token budget and stalling steps unexpectedly.</li>
+<li>Measuring mean ITL; chunking exists to fix p95/p99 spikes, so evaluate percentiles under load.</li>
+<li>Chunking without prefix caching: repeatedly pre-filling shared system prompts wastes the budget chunking is trying to protect.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What exactly does chunked prefill trade?</strong> Model answer: a bounded increase in long-prompt TTFT and slight prefill efficiency loss, in exchange for bounded ITL spikes for decoding users.</p>
+<p><strong>Q2. How do you pick chunk size?</strong> Model answer: sweep under production-like length mix and concurrency; plot TTFT p95 vs ITL p99; choose smallest chunk meeting TTFT SLO with margin, recheck after model/hardware changes.</p>
+<p><strong>Q3. Chunked prefill or disaggregation?</strong> Model answer: chunking first — one pool, no KV transfer. Disaggregate when SLOs still conflict at scale and you can operate separate pools with fast interconnect.</p>
+<p><strong>Q4. Why not prioritise decode absolutely?</strong> Model answer: prefills would starve, TTFT and queue time explode, and new requests never start; token budgets guarantee both classes progress.</p>
+<p><strong>Q5. How does prefix caching change tuning?</strong> Model answer: cached prefix tokens skip compute, so effective prefill length shrinks; high hit rates allow larger chunks or smaller budgets at equal ITL.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Prefill = compute-bound burst; decode = latency-sensitive trickle. Chunking meters the burst.</li>
+<li>Chunk budget bounds worst-case ITL; total prefill FLOPs unchanged.</li>
+<li>Sweep chunk size; optimise TTFT p95 + ITL p99 jointly under realistic mix.</li>
+<li>Limit concurrent long prefills; aggregate demand still starves decode.</li>
+<li>Prefix caching first, chunking second, disaggregation when SLOs demand it.</li>
+<li>Percentiles under load, never means on idle benchmarks.</li>
+</ul>
+<p>Also separate the two SLO owners when reporting: the long-prompt user experiences TTFT, while everyone already streaming experiences ITL. A single blended latency average hides the transfer of delay from one group to the other, which is precisely the policy decision chunking makes. Dashboards should show both percentiles side by side, split by prompt-length band.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): in vLLM V1 chunked prefill is on by default whenever possible; the control knob is the per-step token budget (<code>max_num_batched_tokens</code>), with running decodes scheduled before waiting prefills fill the remainder.</p>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0385-continuous-batching-in-depth.html'>&larr; Continuous batching in depth</a><a class='next' href='0387-automatic-prefix-caching-apc.html'>Automatic prefix caching (APC) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

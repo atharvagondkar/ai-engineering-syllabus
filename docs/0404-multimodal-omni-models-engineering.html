@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,83 @@
 </aside>
 <main><article><h1 id="multimodal-omni-models-engineering">Multimodal/omni models engineering</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multimodal/omni models engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Unified text/image/audio/video models, realtime speech-to-speech, modality routing. Exercise: latency budget for a realtime voice pipeline.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Unified text/image/audio/video models</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Realtime speech-to-speech, modality routing. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency budget for a realtime voice pipeline</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multimodal/omni models engineering into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multimodal/omni models engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multimodal/omni models engineering is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multimodal/omni models accept and/or produce multiple modalities — text, image, audio, video — in one model, from vision-language chat to realtime speech-to-speech. Engineering them means budgeting encoder tokens, streaming audio pipelines, modality routing and latency across perception, reasoning and generation stages.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A text model has one input type and one output stream. An omni model is a pipeline of senses and voices sharing a brain: images become token grids, audio becomes frame streams, speech output must begin before the full answer exists. User-perceived quality is dominated by latency and synchronisation as much as model intelligence.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Vision encoders (ViT-style) patchify images into embeddings projected into LLM space; resolution controls token count quadratically. Audio encoders produce frames at fixed rates (e.g. 25–50 tokens/s after compression). Native omni models tokenise audio directly and generate audio tokens decoded by a vocoder/codec, enabling speech-to-speech without separate ASR/TTS, at the cost of harder control, evaluation and text grounding.</p>
+<p>Realtime voice pipeline budget:</p>
+<pre><code>response_latency = endpointing + ASR/encode + LLM TTFT + first audio chunk synthesis + network/jitter buffer
+human turn-taking gap ~= 200-500 ms; &gt;1 s feels broken
+audio_tokens = duration_s x tokens_per_second; image_tokens ~ (H/patch)x(W/patch)</code></pre>
+<p>Streaming design: voice activity detection and endpointing decide when the user finished; partial ASR/transcripts start LLM prefill early; TTS streams sentence/chunk-wise; barge-in cancels generation when the user interrupts. Modality routing sends text-only traffic to cheaper text models, image questions to VLM, realtime audio to omni/speech stack, based on input type, latency SLO and cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Multimodal/omni models engineering                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Count encoder tokens (image/audio/video) in prefill, KV and     |
+| cost                                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Voice latency is a pipeline budget                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Cascade = control/logging; native omni = latency/prosody        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Stream everything: partials, clause-level TTS, barge-in         |
+| cancellation                                                       |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical realtime voice agent: endpointing 300 ms after speech ends, encoder/ASR finalisation 150 ms, LLM TTFT 400 ms (with partial-transcript prefill overlap saving 200 ms), first TTS chunk 180 ms, network/jitter 80 ms. Total perceived gap ≈ 1.1 s — too slow. Optimisations: speculative prefill on partials, smaller/faster model for first response with reasoning in background, streaming TTS at clause level, regional deployment cutting network RTT. Target under ~700 ms for acceptable conversation. Meanwhile a document-image question tolerates 3 s TTFT but needs high resolution: routing by modality and SLO, not one pipeline for everything.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Strength</th><th>Weakness</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Cascaded ASR→LLM→TTS</td><td>Modular, text control/logging, best components</td><td>Latency adds up, prosody/emotion loss</td><td>Enterprise voice, compliance, text records</td></tr>
+<tr><td>Native speech-to-speech omni</td><td>Lowest latency, paralinguistic cues</td><td>Control/eval harder, cost</td><td>Consumer realtime conversation</td></tr>
+<tr><td>VLM (image+text)</td><td>Document/screenshot understanding</td><td>Image tokens inflate prefill/KV</td><td>Support, extraction, accessibility</td></tr>
+<tr><td>Modality routing to specialists</td><td>Cost/quality per task</td><td>Router complexity</td><td>Mixed production traffic</td></tr>
+<tr><td>Video understanding</td><td>Temporal reasoning</td><td>Frame tokens explode cost</td><td>Short clips, sampled frames</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multimodal/omni models engineering in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0403-ssm-mamba-and-hybrid-architectures.html'>&larr; SSM/Mamba and hybrid architectures</a><a class='next' href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>Post-training latest: RLHF, DPO, GRPO/RLVR &rarr;</a></nav>
+<li>Image resolution defaults producing thousands of tokens per image, destroying TTFT/cost budgets.</li>
+<li>Voice pipeline latency budgeted per component in isolation, missing endpointing and jitter buffers.</li>
+<li>No barge-in handling: agent talks over user, conversation feels broken regardless of answer quality.</li>
+<li>Transcript/logging gaps in native audio models breaking compliance, QA and eval.</li>
+<li>Video frame sampling missing the decisive moment or flooding context with near-duplicate frames.</li>
+<li>Accent/language/dialect performance untested; average WER hides subgroup failure.</li>
+<li>Prompt injection via image text/audio instructions — multimodal inputs are untrusted content too.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Cascaded vs native speech-to-speech?</strong> Model answer: cascade for control, logging, component choice and compliance; native for latency/prosody. Hybrid: native front with text-side guardrails/logging where possible.</p>
+<p><strong>Q2. Latency budget for voice?</strong> Model answer: endpointing+encode+TTFT+first-audio+network under ~700 ms target; overlap stages with partials and streaming synthesis.</p>
+<p><strong>Q3. Image token cost control?</strong> Model answer: resolution policy by task, tiling only when needed, encoder-output caching, count image tokens in capacity/pricing.</p>
+<p><strong>Q4. Modality routing design?</strong> Model answer: classify input/SLO/cost, route text→text model, image→VLM, realtime audio→speech stack; fallback paths per modality.</p>
+<p><strong>Q5. Multimodal safety/eval?</strong> Model answer: injection via image/audio text, subgroup ASR quality, hallucination grounding tests, transcript audit trails.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Count encoder tokens (image/audio/video) in prefill, KV and cost.</li>
+<li>Voice latency is a pipeline budget; endpointing and jitter count.</li>
+<li>Cascade = control/logging; native omni = latency/prosody.</li>
+<li>Stream everything: partials, clause-level TTS, barge-in cancellation.</li>
+<li>Route by modality and SLO to specialist models.</li>
+<li>Multimodal inputs are untrusted: injection and subgroup evals required.</li>
+</ul>
+<p>Product metrics should be modality-specific: voice measures turn-gap latency, interruption handling and task completion per call; vision measures grounding accuracy and extraction field accuracy; video measures temporal localisation. A single blended "multimodal quality" score hides which sense is failing. Instrument each stage's latency and error rate separately so optimisation targets the actual bottleneck rather than the most visible model.</p>
+<p>Data governance expands with each modality: voice recordings, images and video carry biometric and location metadata, consent requirements and retention rules stricter than text logs. Capture, redaction and deletion pipelines must handle raw media and derived transcripts/embeddings alike, with access controls reflecting that a voiceprint or face image is identifying in ways a text prompt may not be. Modality expansion without governance expansion is a compliance incident waiting for its trigger.</p>
+<p>Accessibility is a genuine multimodal dividend when engineered deliberately: captions, audio description, image alt-text and voice interfaces widen who can use the product, provided quality is evaluated with the users who depend on them.</p></article><nav class='pager'><a href='0403-ssm-mamba-and-hybrid-architectures.html'>&larr; SSM/Mamba and hybrid architectures</a><a class='next' href='0405-post-training-latest-rlhf-dpo-grpo-rlvr.html'>Post-training latest: RLHF, DPO, GRPO/RLVR &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,81 @@
 </aside>
 <main><article><h1 id="mla-sparse-attention-and-long-context-serving">MLA, sparse attention and long-context serving</h1>
 <blockquote>L17. Models, post-training &amp; AI security latest (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MLA, sparse attention and long-context serving is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Multi-head latent attention KV compression, sliding-window/sparse attention, context-parallel serving. Exercise: KV-memory maths comparing MHA/GQA/MLA at 128k context.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Multi-head latent attention KV compression</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sliding-window/sparse attention, context-parallel serving. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>KV-memory maths comparing MHA/GQA/MLA at 128k context</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MLA, sparse attention and long-context serving into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MLA, sparse attention and long-context serving under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MLA, sparse attention and long-context serving is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>MLA (multi-head latent attention), sparse/sliding-window attention and context parallelism are techniques for serving very long contexts without KV-cache memory and attention compute exploding. MLA compresses keys/values into a low-dimensional latent vector per token; sparse attention restricts which positions each token attends to; context parallelism shards the sequence across GPUs.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Standard attention remembers every token in full detail and compares every new token against all of them: memory grows linearly, compute quadratically with context. Long-context serving attacks both: store a compressed summary per token (MLA), look at only relevant windows (sparse), or split the remembering across machines (context parallelism).</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Multi-head attention (MHA) caches K and V per head: <code>2 x layers x heads x head_dim</code> values/token. Grouped-query attention (GQA) shares KV heads across query-head groups, cutting cache by the group factor. MLA (DeepSeek-style) projects K/V into a shared latent vector of dimension much smaller than total head dimension, caching only the latent (plus a small RoPE key component); per-head K/V are reconstructed during attention, with absorption tricks folding reconstruction into query/output projections for efficiency.</p>
+<p>Sliding-window attention limits each token to the last W tokens (plus sometimes global/sink tokens), bounding KV and compute; layers may alternate local and global attention. Sparse patterns (block-sparse, learned selection, NSA-style compressed+selected+window branches) retrieve relevant blocks for long-range dependence.</p>
+<pre><code>KV/token MHA: 2 x L x H x d        GQA: 2 x L x H_kv x d
+KV/token MLA: L x (d_latent + d_rope)   # often several-x smaller than MHA
+attention FLOPs/token (decode) ~= 2 x context_len x hidden (order of magnitude)
+context parallelism: shard seq across P GPUs, ring-exchange KV blocks</code></pre>
+<p>Context parallelism (ring attention) splits sequence positions across GPUs; each computes attention for its query shard against KV blocks circulated around the ring, overlapping communication with compute. It serves contexts whose KV or prefill compute exceeds one GPU.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| MLA, sparse attention and long-context serving                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. KV/token formulas decide long-context feasibility               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. MLA compresses KV latently; GQA shares heads                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Sliding/sparse bounds cost, risks long-range recall - test      |
+| retrieval                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Context parallelism shards sequence                             |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical comparison at 128k context, 60 layers, hidden 5,120, FP8 KV. MHA with 40 heads x 128 dim: KV/token = <code>2x60x40x128 = 614,400</code> bytes ≈ 600 KB; one 128k sequence needs ~79 GB — a whole GPU for one user. GQA with 8 KV heads: ~120 KB/token, ~15.7 GB per sequence. MLA with latent+rope ~576 dims/layer: <code>60x576 = 34,560</code> bytes/token, ~4.4 GB per 128k sequence. These are illustrative magnitudes, but they explain why MLA/GQA models can offer long context at viable concurrency while MHA models cannot, and why context length pricing must reflect KV occupancy, not just tokens processed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Technique</th><th>KV saving</th><th>Compute saving</th><th>Quality risk</th><th>Complexity</th></tr></thead><tbody>
+<tr><td>GQA/MQA</td><td>Group factor (4–8x)</td><td>Bandwidth mainly</td><td>Low, trained-in</td><td>Low</td></tr>
+<tr><td>MLA</td><td>Large, latent compression</td><td>Bandwidth; absorption helps</td><td>Trained-in architecture</td><td>Medium kernels</td></tr>
+<tr><td>Sliding window</td><td>Bounded by window</td><td>Bounded attention</td><td>Long-range loss if pure</td><td>Low–medium</td></tr>
+<tr><td>Sparse/block selection</td><td>Pattern-dependent</td><td>Large at long context</td><td>Missed relevant tokens</td><td>High</td></tr>
+<tr><td>Context parallelism</td><td>Shards across GPUs</td><td>Parallel prefill</td><td>None (exact)</td><td>High, comms</td></tr>
+<tr><td>KV quantisation (FP8)</td><td>2x</td><td>Bandwidth</td><td>Small, test retrieval</td><td>Low</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain MLA, sparse attention and long-context serving in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0401-moe-serving-and-routing.html'>&larr; MoE serving and routing</a><a class='next' href='0403-ssm-mamba-and-hybrid-architectures.html'>SSM/Mamba and hybrid architectures &rarr;</a></nav>
+<li>Advertising 1M context while KV capacity allows two concurrent such requests; concurrency at max context is the real spec.</li>
+<li>Sliding-window models failing tasks needing exact long-range recall (needle retrieval) despite good perplexity.</li>
+<li>MLA kernel support gaps in serving engines forcing slow fallback paths.</li>
+<li>Prefill compute at 128k+ dominating TTFT even when KV fits; chunked prefill and CP address different halves.</li>
+<li>Position-encoding extrapolation beyond trained length degrading quality silently.</li>
+<li>Pricing long context by input tokens only, ignoring KV occupancy blocking other tenants for the session duration.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. MLA vs GQA?</strong> Model answer: GQA shares KV heads; MLA caches a compressed latent and reconstructs per-head K/V, typically smaller cache with strong quality, but needs architecture/kernel support.</p>
+<p><strong>Q2. Serve 128k context to many users — plan?</strong> Model answer: KV maths first, GQA/MLA model, FP8 KV, prefix caching for shared docs, admission by KV tokens, pricing/quotas by context occupancy, CP only if single-GPU limits bind.</p>
+<p><strong>Q3. Sparse attention risk?</strong> Model answer: relevant distant tokens excluded; validate with needle/retrieval and long-document QA evals, not just perplexity.</p>
+<p><strong>Q4. When context parallelism?</strong> Model answer: prefill/KV exceeds one GPU or TTFT at extreme context needs parallel prefill; pay ring communication complexity.</p>
+<p><strong>Q5. Why does decode slow as context grows?</strong> Model answer: each step reads entire KV cache; bandwidth-bound attention cost scales linearly with context per token.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>KV/token formulas decide long-context feasibility; compute before promising.</li>
+<li>MLA compresses KV latently; GQA shares heads; both trained-in.</li>
+<li>Sliding/sparse bounds cost, risks long-range recall — test retrieval.</li>
+<li>Context parallelism shards sequence; exact but communication-heavy.</li>
+<li>FP8 KV stacks with all of the above.</li>
+<li>Spec = concurrency at context length, not max context alone.</li>
+</ul>
+<p>Capacity governance matters as much as kernels: per-tenant context quotas, maximum concurrent long-context sessions, and pricing that reflects KV occupancy-time prevent a handful of 200k-token sessions from evicting hundreds of ordinary chats. Expose context-length distribution and KV occupancy by tenant in dashboards; long-context features fail commercially when their true resource cost stays invisible until the fleet saturates.</p></article><nav class='pager'><a href='0401-moe-serving-and-routing.html'>&larr; MoE serving and routing</a><a class='next' href='0403-ssm-mamba-and-hybrid-architectures.html'>SSM/Mamba and hybrid architectures &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

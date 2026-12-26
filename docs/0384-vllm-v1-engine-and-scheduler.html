@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="vllm-v1-engine-and-scheduler">vLLM V1 engine and scheduler</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>vLLM V1 engine and scheduler is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Decoupled API/tokenisation from EngineCore, iteration-level scheduling, token-budget scheduling mixing prefill+decode. Exercise: trace scheduler behaviour under mixed short/long requests and tune max-num-batched-tokens. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Decoupled API/tokenisation from EngineCore</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Iteration-level scheduling, token-budget scheduling mixing prefill+decode. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trace scheduler behaviour under mixed short/long requests and tune max-num-batched-tokens. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break vLLM V1 engine and scheduler into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply vLLM V1 engine and scheduler under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether vLLM V1 engine and scheduler is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The vLLM V1 engine is a re-architecture of vLLM's serving core that separates the API/tokenisation front end from a lean EngineCore process running the scheduler and model executor, with iteration-level, token-budget scheduling that can mix prefill and decode work in one step. It is the default engine in recent vLLM releases and the base for features like chunked prefill and prefix caching.</p>
+<h2 id="intuition">Intuition</h2>
+<p>V0 grew organically: scheduling, sampling and detokenisation shared paths that added CPU overhead per token. V1 treats the GPU step as the scarce unit and everything else as pipeline stages feeding it. If the GPU waits for Python bookkeeping, throughput and inter-token latency both suffer, especially for small models and short outputs where CPU time rivals GPU time.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Requests arrive through an OpenAI-compatible server or offline LLM class. The front end tokenises, applies chat templates and manages streaming/detokenisation. EngineCore owns the KV block manager, scheduler and worker execution (single- or multi-process, with tensor/pipeline parallel workers). Communication between front end and core uses efficient IPC (ZeroMQ-style messaging in the design) so tokenisation of new prompts overlaps GPU decode of running sequences.</p>
+<p>Each engine step, the scheduler builds a batch under a token budget (<code>max_num_batched_tokens</code>) and sequence cap (<code>max_num_seqs</code>): running decode sequences contribute one token each; waiting prefills contribute chunks up to the remaining budget. This unifies prefill and decode scheduling — there is no strict phase separation — so a long prompt need not stall all decodes, and short prefills fill budget left by decodes.</p>
+<pre><code>step_tokens = decode_seqs x 1 + sum(prefill_chunks) &lt;= max_num_batched_tokens
+step_time  ~= f(step_tokens, batch_seqs, KV length)   # attention grows with context
+goodput    = requests meeting TTFT/ITL SLO per second, not raw tokens/s</code></pre>
+<p>Prefix-cache hits reduce prefill tokens actually computed; the scheduler accounts cached tokens separately from compute tokens. Preemption occurs when KV blocks are insufficient: lowest-priority/latest sequences are paused for recompute. Structured-output grammar state, LoRA adapter selection and multimodal encoder outputs are carried as per-request state the scheduler must respect when forming batches.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| vLLM V1 engine and scheduler                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. V1 = decoupled API/tokenisation + EngineCore + token-budget     |
+| scheduler                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. One step mixes decode tokens and prefill chunks under           |
+| max_num_batched_tokens                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Bigger budget: better prefill throughput, worse ITL tail        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. max_num_seqs must respect KV block capacity or preemption       |
+| thrashes                                                           |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: <code>max_num_batched_tokens=8192</code>, 120 sequences decoding, and a new 6,000-token prompt arriving. A phase-separated engine might run the whole prefill as one step, delaying 120 decodes by the full prefill time. V1-style budgeting can schedule, say, 2,048 prefill tokens plus 120 decode tokens per step across three steps, bounding the added inter-token latency per step while still admitting the prompt. Raising the budget to 32,768 improves prefill throughput/TTFT for long prompts but makes each step longer, worsening decode ITL tails; lowering it to 2,048 smooths ITL but queues prefills. The tuning knob is therefore an SLO dial, not a free throughput win.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>vLLM V0 style</th><th>vLLM V1</th></tr></thead><tbody>
+<tr><td>Process model</td><td>More coupled engine/server paths</td><td>Front end decoupled from EngineCore</td></tr>
+<tr><td>Scheduling</td><td>Prefill/decode phases more distinct</td><td>Token-budget, mixed prefill+decode steps</td></tr>
+<tr><td>CPU overhead</td><td>Higher per-token bookkeeping</td><td>Leaner core loop, async tokenisation/detokenisation</td></tr>
+<tr><td>Feature base</td><td>Legacy features</td><td>Chunked prefill, APC, structured outputs integrated</td></tr>
+<tr><td>Tuning focus</td><td>Batch size, block management</td><td><code>max_num_batched_tokens</code>, <code>max_num_seqs</code>, KV capacity</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain vLLM V1 engine and scheduler in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0383-pagedattention-and-kv-cache-block-management.html'>&larr; PagedAttention and KV-cache block management</a><a class='next' href='0385-continuous-batching-in-depth.html'>Continuous batching in depth &rarr;</a></nav>
+<li>Setting <code>max_num_batched_tokens</code> huge for benchmark throughput, then missing ITL SLOs in production mixed traffic.</li>
+<li><code>max_num_seqs</code> beyond KV capacity: scheduler admits, preempts, recomputes — throughput collapses while GPU looks busy.</li>
+<li>Ignoring front-end CPU: tokenising many long prompts or detokenising streams can bottleneck before the GPU does; scale API workers separately.</li>
+<li>Assuming V1 defaults suit every model: multimodal, encoder-decoder or pooling workloads have different step costs and limits.</li>
+<li>Upgrading across versions without re-benchmarking; scheduler and default flags change behaviour and latency profiles.</li>
+<li>Measuring only tokens/s on uniform prompts; mixed length distributions expose scheduling pathologies uniform tests hide.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What problem did V1 solve?</strong> Model answer: CPU overhead and rigid phase scheduling. Decoupled front end/core plus token-budget mixed scheduling keeps the GPU fed and bounds decode stalls from prefills.</p>
+<p><strong>Q2. How do you tune <code>max_num_batched_tokens</code>?</strong> Model answer: sweep under realistic length mix, plotting TTFT and ITL p95/p99 against throughput; pick the knee where ITL SLO holds with margin, not the throughput peak.</p>
+<p><strong>Q3. Why can throughput rise while user latency worsens?</strong> Model answer: larger steps amortise overhead but each decode waits longer between tokens; goodput under SLO is the metric that captures both.</p>
+<p><strong>Q4. Where does tokenisation run and why?</strong> Model answer: front-end processes, overlapped with GPU work, so prompt processing does not block the engine core loop.</p>
+<p><strong>Q5. How does the scheduler handle KV exhaustion?</strong> Model answer: admission by block availability, preemption of lower-priority sequences for recompute, and backpressure via waiting queue — visible as queue time in metrics.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>V1 = decoupled API/tokenisation + EngineCore + token-budget scheduler.</li>
+<li>One step mixes decode tokens and prefill chunks under <code>max_num_batched_tokens</code>.</li>
+<li>Bigger budget: better prefill throughput, worse ITL tail. Smaller: smoother ITL, slower admission.</li>
+<li><code>max_num_seqs</code> must respect KV block capacity or preemption thrashes.</li>
+<li>Watch queue time, TTFT, ITL percentiles and preemptions, not just tokens/s.</li>
+<li>Re-benchmark defaults after every vLLM upgrade.</li>
+</ul>
+<p>Operationally, expose scheduler metrics — running/waiting sequences, KV block utilisation, preemption count, step token distribution — on the same dashboard as TTFT and ITL. When latency regresses after a config or version change, those series show whether the cause is admission pressure, KV exhaustion, front-end CPU saturation or a genuine kernel slowdown, instead of leaving the team guessing from end-to-end timings alone.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): vLLM V1's scheduler is a unified token budget (<code>{request_id: num_tokens}</code>), not separate prefill/decode phases; chunked prefill is enabled by default whenever possible in V1.</p>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0383-pagedattention-and-kv-cache-block-management.html'>&larr; PagedAttention and KV-cache block management</a><a class='next' href='0385-continuous-batching-in-depth.html'>Continuous batching in depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

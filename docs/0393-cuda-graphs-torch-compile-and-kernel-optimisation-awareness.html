@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,84 @@
 </aside>
 <main><article><h1 id="cuda-graphs-torch-compile-and-kernel-optimisation-awareness">CUDA graphs, torch.compile and kernel optimisation awareness</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>CUDA graphs, torch.compile and kernel optimisation awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Piecewise/full CUDA graphs, compilation trade-offs, attention backends (FlashAttention-class). Exercise: measure startup vs steady-state latency with graphs on/off.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Piecewise/full CUDA graphs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Compilation trade-offs, attention backends (FlashAttention-class). Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Measure startup vs steady-state latency with graphs on/off</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break CUDA graphs, torch.compile and kernel optimisation awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply CUDA graphs, torch.compile and kernel optimisation awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether CUDA graphs, torch.compile and kernel optimisation awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>CUDA graphs capture a fixed sequence of GPU kernel launches into a replayable graph, eliminating per-kernel CPU launch overhead. <code>torch.compile</code> JIT-compiles PyTorch model code into fused kernels (via TorchInductor/Triton). Kernel optimisation — FlashAttention-class attention, fused RMSNorm/RoPE/MLP operations, persistent matmuls — reduces memory traffic and launch count inside the model. Serving engines such as vLLM combine all three, with piecewise/full graph modes and attention-backend selection.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A decode step for a small model may launch hundreds of tiny kernels; the CPU spending 5–10 microseconds launching each can rival GPU execution. Graphs turn hundreds of launches into one replay. Compilation fuses elementwise chains so data stays in registers/SRAM instead of round-tripping HBM. Both attack overhead, not arithmetic — which is why gains are largest at small batch and small models.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>CUDA graphs require static shapes and memory addresses. Engines capture graphs for a set of batch sizes (padding smaller batches up to captured sizes) and replay per step. Piecewise graphs capture segments between operations that need dynamic behaviour (attention with variable KV lengths), while full graphs capture the whole step where supported. Capture costs startup time and memory for graph pools; changing LoRA adapters, batch shapes or sampling paths can force recapture or fallback to eager.</p>
+<p><code>torch.compile</code> traces/dynamo-captures Python model code, fuses operations and generates Triton kernels; compile time can be minutes, with caching across restarts. Graph breaks (data-dependent control flow, unsupported ops) split compilation and reduce gains.</p>
+<pre><code>step_time = GPU_kernel_time + launches x launch_overhead + CPU_scheduling
+graph_gain ~= launches_eliminated x launch_overhead / step_time
+memory_traffic_fused &lt; sum of unfused intermediate reads/writes</code></pre>
+<p>FlashAttention tiles attention in SRAM, avoiding materialising the <code>seq x seq</code> score matrix in HBM — memory linear in sequence length, large speedups at long context. Attention backend choice (FlashAttention, FlashInfer, Triton, native) interacts with head dimension, dtype, sliding window, MLA and paged KV support; the fastest backend on one model may not support another's features.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| CUDA graphs, torch.compile and kernel optimisation awareness       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Graphs remove launch overhead                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Gains largest at small batch/model                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Static shapes required: padding and capture-size choice matter  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Startup cost (compile+capture) is part of autoscaling design    |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 8B model, batch 8 decode, eager step 18 ms of which CPU launch/scheduling gaps total 6 ms (GPU idle bubbles). CUDA graphs cut launch overhead to near zero: step ~12.5 ms, ITL improves ~30%, throughput rises similarly. At batch 128, step is 45 ms mostly GPU compute; graphs save the same ~5 ms, about 11%. Compilation adds fusion gains in both cases but costs, say, 3 minutes startup — unacceptable for scale-to-zero cold starts unless compile cache is baked into the image and warmup is budgeted. Measure startup, steady-state and tail separately; optimising one can wreck another.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Technique</th><th>Attacks</th><th>Cost/risk</th><th>Best when</th></tr></thead><tbody>
+<tr><td>CUDA graphs (full)</td><td>Launch overhead</td><td>Static shapes, capture memory/time</td><td>Fixed decode shapes, small batch</td></tr>
+<tr><td>Piecewise graphs</td><td>Launch overhead with dynamic attention</td><td>Partial gains</td><td>Variable KV lengths, mixed features</td></tr>
+<tr><td>torch.compile</td><td>Fusion, memory traffic</td><td>Compile time, graph breaks, debug difficulty</td><td>Stable model code, long-lived replicas</td></tr>
+<tr><td>FlashAttention-class kernels</td><td>Attention HBM traffic</td><td>Feature/dtype constraints</td><td>Long context, supported head dims</td></tr>
+<tr><td>Eager mode</td><td>Nothing</td><td>Slowest steady state</td><td>Debugging, exotic models, fast iteration</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain CUDA graphs, torch.compile and kernel optimisation awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0392-parallelism-tensor-pipeline-expert-data-context.html'>&larr; Parallelism: tensor, pipeline, expert, data, context</a><a class='next' href='0394-structured-outputs-and-grammar-constrained-decoding-in-serving.html'>Structured outputs and grammar-constrained decoding in serving &rarr;</a></nav>
+<li>Padding to captured batch sizes wasting compute at awkward batch distributions; capture sizes should match traffic.</li>
+<li>Compile/capture time ignored in autoscaling: new replicas take minutes to serve, so scale-out lags bursts.</li>
+<li>Silent fallback to eager after a config change, doubling ITL with no error; alert on graph/compile status metrics.</li>
+<li>Numerical differences from fused kernels changing outputs slightly; validate quality, especially with quantisation stacked on top.</li>
+<li>Multi-LoRA or structured-output paths breaking graph capture assumptions.</li>
+<li>Benchmarking warm steady state only, while production has frequent restarts, canaries and scale events.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why do graphs help small batch most?</strong> Model answer: launch overhead is fixed per kernel while GPU work per step shrinks with batch/model size, so overhead fraction grows.</p>
+<p><strong>Q2. Piecewise vs full graphs?</strong> Model answer: full captures the entire step for maximum gain but needs static behaviour; piecewise leaves dynamic segments (attention) outside, trading some gain for flexibility.</p>
+<p><strong>Q3. torch.compile risks in production?</strong> Model answer: startup/compile time, graph breaks, harder debugging, version sensitivity; mitigate with compile cache in image, warmup budget and eager fallback alerts.</p>
+<p><strong>Q4. How choose attention backend?</strong> Model answer: check feature support (paged KV, sliding window, MLA, dtype, head dim), then benchmark TTFT/ITL at production context lengths on target GPU.</p>
+<p><strong>Q5. Cold start budget?</strong> Model answer: image pull + weight load + compile + graph capture + warmup; each stage measured, cached or pre-warmed according to autoscaling SLO.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Graphs remove launch overhead; compile fuses ops; FlashAttention cuts HBM traffic.</li>
+<li>Gains largest at small batch/model; measure at production batch distribution.</li>
+<li>Static shapes required: padding and capture-size choice matter.</li>
+<li>Startup cost (compile+capture) is part of autoscaling design.</li>
+<li>Alert on silent eager fallback; validate numerics after enabling.</li>
+<li>Backend support matrix first, benchmark second.</li>
+</ul>
+<p>A useful diagnostic is a GPU timeline trace: gaps between kernels indicate launch or CPU scheduling overhead that graphs can remove, while long saturated kernels indicate genuine compute or bandwidth limits that only better kernels, quantisation or parallelism will move. Optimising without that distinction wastes weeks — teams add graphs to a compute-bound workload, or rewrite kernels for a launch-bound one, and wonder why nothing changed.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0392-parallelism-tensor-pipeline-expert-data-context.html'>&larr; Parallelism: tensor, pipeline, expert, data, context</a><a class='next' href='0394-structured-outputs-and-grammar-constrained-decoding-in-serving.html'>Structured outputs and grammar-constrained decoding in serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

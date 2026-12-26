@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,87 @@
 </aside>
 <main><article><h1 id="kv-cache-tiering-offloading-and-connectors">KV-cache tiering, offloading and connectors</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>KV-cache tiering, offloading and connectors is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] CPU/filesystem KV offload, LMCache-style shared KV stores, connector abstractions (NIXL/Mooncake-class). Exercise: offload config + hit-rate/latency measurement on long-context workload. Source: vLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] CPU/filesystem KV offload, LMCache-style shared KV stores, connector abstractions (NIXL/Mooncake-class). Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Offload config + hit-rate/latency measurement on long-context workload. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM docs, Disaggregated Prefilling (stable, accessed Dec 2026) https://docs.vllm.ai/en/stable/features/disagg_prefill/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break KV-cache tiering, offloading and connectors into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply KV-cache tiering, offloading and connectors under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether KV-cache tiering, offloading and connectors is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>KV-cache tiering stores cached key/value blocks beyond GPU HBM — in CPU RAM, local NVMe, or a shared distributed store — and moves them back when a matching prefix or resumed session needs them. Connectors (vLLM's KV connector abstraction, LMCache-style systems, NIXL/Mooncake-class transfer layers) define how blocks are saved, looked up, transferred and evicted across tiers and instances.</p>
+<h2 id="intuition">Intuition</h2>
+<p>GPU memory is the fastest and scarcest tier; a long document's KV might be reused in five minutes by the next question, but holding it in HBM blocks active requests. Tiering is the same bargain as CPU cache hierarchies and OS swap: accept slower retrieval for a much larger effective cache, provided reuse probability justifies transfer cost.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>On block eviction or completion, blocks are written to the next tier keyed by their prefix hash. On a new request, lookup checks GPU, then CPU, then remote store; hits are transferred back (PCIe, NVLink, RDMA/TCP depending on tier) while suffix prefill proceeds or waits. Shared stores let one replica's prefill serve another's request, turning prefix caching into a fleet-wide asset — valuable when routing cannot guarantee session affinity.</p>
+<p>The decision is arithmetic:</p>
+<pre><code>KV_bytes        = tokens x 2 x layers x kv_heads x head_dim x dtype_bytes
+transfer_time   = KV_bytes / effective_bandwidth + lookup/queue latency
+recompute_time  = tokens / prefill_tokens_per_second
+tier_hit_wins   = transfer_time + overhead &lt; recompute_time</code></pre>
+<p>For a GQA model at 128 KB/token, 10k tokens is 1.28 GB. Over PCIe at an effective 25 GB/s that is ~51 ms; recomputing 10k tokens at 30k tokens/s is ~333 ms, so CPU offload wins clearly. Over a congested 5 GB/s network path it is ~256 ms plus queueing — marginal. MLA/compressed KV and FP8 cache shrink bytes and tilt the balance toward transfer.</p>
+<p>Policies matter: what to admit to each tier (long, likely-reused prefixes), eviction (LRU/LFU with size awareness), write behaviour (synchronous stalls decode; asynchronous risks losing blocks), and consistency when blocks are shared or mutated via copy-on-write.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| KV-cache tiering, offloading and connectors                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Tiering trades transfer latency for effective cache capacity    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Win condition: KV_bytes/bandwidth + lookup &lt;                    |
+| tokens/prefill_rate                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Long prefixes + compressed KV + fast interconnect favour        |
+| offload                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Admit on reuse evidence; async, droppable writes                |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a document-QA service, 8k-token documents, follow-up questions minutes apart, 200 active documents. GPU KV holds 40 documents' prefixes; CPU RAM (512 GB) can hold all 200 at ~1 GB each with room to spare. Without tiering, follow-ups on evicted documents repay ~270 ms prefill (8k at 30k tokens/s) and consume prefill capacity. With CPU offload, a hit costs ~40 ms transfer and frees GPU blocks for active decoding. If instead questions never repeat documents, offload writes waste PCIe bandwidth and CPU memory for zero hits — admission should require evidence of reuse, such as second access or session continuation.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Tier</th><th>Capacity</th><th>Hit latency</th><th>Shared across replicas</th><th>Best for</th></tr></thead><tbody>
+<tr><td>GPU HBM</td><td>GBs–tens of GB</td><td>Zero (already resident)</td><td>No</td><td>Active sequences, hot prefixes</td></tr>
+<tr><td>CPU RAM</td><td>Hundreds of GB</td><td>Tens of ms for GB-scale KV</td><td>Per node</td><td>Session resume, document follow-ups</td></tr>
+<tr><td>Local NVMe</td><td>TBs</td><td>Higher, wear/queueing</td><td>Per node</td><td>Very long contexts, cold prefixes</td></tr>
+<tr><td>Distributed store (LMCache/Mooncake-class)</td><td>Fleet-scale</td><td>Network-dependent</td><td>Yes</td><td>No session affinity, shared corpora</td></tr>
+<tr><td>Recompute</td><td>Unlimited</td><td>Full prefill cost</td><td>n/a</td><td>Unique prompts, fast prefill, slow network</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain KV-cache tiering, offloading and connectors in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0387-automatic-prefix-caching-apc.html'>&larr; Automatic prefix caching (APC)</a><a class='next' href='0389-disaggregated-prefill-decode-and-encode.html'>Disaggregated prefill/decode (and encode) &rarr;</a></nav>
+<li>Offloading everything: write traffic saturates PCIe/NIC and slows the decode it was meant to help.</li>
+<li>Counting nominal bandwidth; effective transfer under load, with small blocks and lookup overhead, is far lower.</li>
+<li>Stale or mismatched blocks after model/adapter/template change: keys must include model, LoRA, dtype and tokenizer/template version.</li>
+<li>Cross-tenant blocks in a shared store without salted keys and access control — tiering widens the leakage surface.</li>
+<li>Synchronous save on the critical path adding ITL spikes; saves should be async and droppable under pressure.</li>
+<li>Eviction thrash: working set slightly larger than tier capacity causes constant transfer with few hits; measure hit rate per tier.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When does offloading beat recompute?</strong> Model answer: when transfer time at effective bandwidth plus lookup is below prefill recompute time, which favours long prefixes, compressed KV, fast interconnect and high reuse.</p>
+<p><strong>Q2. What belongs in CPU tier vs GPU?</strong> Model answer: GPU for active and hot shared prefixes; CPU for session/document prefixes likely reused within minutes; admit on evidence, evict LRU with size awareness.</p>
+<p><strong>Q3. Why a shared KV store?</strong> Model answer: removes session-affinity requirement, lets any replica reuse fleet prefills, and survives replica restarts — at network cost and isolation complexity.</p>
+<p><strong>Q4. How do connectors help?</strong> Model answer: standard save/load/lookup interface decouples engine scheduler from storage/transfer implementation (CPU, disk, RDMA store), so tiers can evolve without engine forks.</p>
+<p><strong>Q5. What metrics decide success?</strong> Model answer: per-tier hit rate (token-weighted), transfer latency p95, prefill tokens avoided, ITL impact during saves/loads, and cost per avoided prefill token.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tiering trades transfer latency for effective cache capacity.</li>
+<li>Win condition: <code>KV_bytes/bandwidth + lookup &lt; tokens/prefill_rate</code>.</li>
+<li>Long prefixes + compressed KV + fast interconnect favour offload.</li>
+<li>Admit on reuse evidence; async, droppable writes; LRU/size-aware eviction.</li>
+<li>Key blocks by model, adapter, dtype, template and tenant salt.</li>
+<li>Measure token-weighted hit rate and ITL impact per tier.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0387-automatic-prefix-caching-apc.html'>&larr; Automatic prefix caching (APC)</a><a class='next' href='0389-disaggregated-prefill-decode-and-encode.html'>Disaggregated prefill/decode (and encode) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

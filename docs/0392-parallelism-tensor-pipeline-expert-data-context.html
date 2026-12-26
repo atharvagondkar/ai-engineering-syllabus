@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,84 @@
 </aside>
 <main><article><h1 id="parallelism-tensor-pipeline-expert-data-context">Parallelism: tensor, pipeline, expert, data, context</h1>
 <blockquote>L16. vLLM &amp; inference serving latest deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Parallelism: tensor, pipeline, expert, data, context is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] TP/PP/EP/DP/CP selection by model shape and interconnect; MoE expert parallelism and load balancing. Exercise: parallelism plan for a dense and an MoE model on 8 GPUs with maths.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] TP/PP/EP/DP/CP selection by model shape and interconnect</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MoE expert parallelism and load balancing. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Parallelism plan for a dense and an MoE model on 8 GPUs with maths</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Parallelism: tensor, pipeline, expert, data, context into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Parallelism: tensor, pipeline, expert, data, context under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Parallelism: tensor, pipeline, expert, data, context is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Model parallelism splits a model across GPUs: tensor parallelism (TP) shards individual layers/matrices, pipeline parallelism (PP) assigns layer ranges to stages, expert parallelism (EP) places MoE experts on different devices, data parallelism (DP) replicates the model for independent requests, and context parallelism (CP) shards sequence length. Serving design picks the combination that fits memory while minimising communication on the available interconnect.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Each strategy splits a different dimension and pays a different communication tax. TP communicates every layer — needs NVLink-class bandwidth. PP communicates activations between stages — tolerates slower links but creates pipeline bubbles. DP communicates nothing per request — perfect scaling until one replica cannot fit or latency demands sharding. Choose the cheapest split that satisfies memory and latency.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>TP shards attention heads and MLP columns/rows; each layer needs all-reduce of partial results, typically twice per layer. PP splits layers into stages; micro-batches flow through, with bubble fraction roughly <code>(stages-1)/(microbatches+stages-1)</code> in training; in serving, PP adds stage latency and complicates scheduling but crosses nodes more gracefully. EP routes tokens to expert-owning GPUs via all-to-all; imbalance creates stragglers. CP shards tokens for very long contexts, exchanging KV/attention partials (ring-attention style). DP replicates whole models (possibly each replica itself TP/PP-sharded) behind a router.</p>
+<pre><code>memory_per_gpu ~= (weights + KV + activations) / shard_factor + replicated_parts
+TP_comm_per_token ~= layers x 2 all-reduces x hidden_size x dtype_bytes (order of magnitude)
+latency_step = compute_time + comm_time;  comm_time = bytes / link_bandwidth + hops x latency</code></pre>
+<p>Rules of thumb: fit on one GPU if possible (DP across replicas); TP within a node over NVLink for large dense models; PP across nodes when TP group exceeds node size; EP for MoE with expert placement and load balancing; CP only when context length itself breaks memory/latency.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Parallelism: tensor, pipeline, expert, data, context               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. DP first if it fits; TP within NVLink node                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. TP tax: all-reduce per layer on decode critical path            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Memory/GPU = sharded weights+KV plus replicated parts - count   |
+| both                                                               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Communication bytes/token scale with layers x hidden size       |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 70B model, FP8 weights 70 GB, KV and overhead need 40 GB at target concurrency. One 80 GB GPU cannot hold it. TP=2 over NVLink: ~35 GB weights per GPU, KV sharded by heads, all-reduce traffic per token roughly <code>80 layers x 2 x 8192 hidden x 1 byte ≈ 1.3 MB/token</code> before reduction efficiencies — trivial bandwidth at 50 tokens/s per sequence but multiplied by batch. TP=8 across nodes over 25 GB/s Ethernet would make all-reduce latency dominate decode steps. Alternative: quantise to INT4 (~35 GB) and run DP replicas on single GPUs if quality passes — often the best serving answer is avoiding parallelism entirely.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Splits</th><th>Communication</th><th>Latency effect</th><th>Use when</th></tr></thead><tbody>
+<tr><td>DP</td><td>Requests</td><td>None per token</td><td>None; scales throughput</td><td>Model fits one GPU/replica</td></tr>
+<tr><td>TP</td><td>Matrices/heads</td><td>All-reduce every layer</td><td>Low on NVLink, bad on Ethernet</td><td>Large model within a node</td></tr>
+<tr><td>PP</td><td>Layers</td><td>Activations between stages</td><td>Adds stage latency/bubbles</td><td>Model exceeds node, slower links</td></tr>
+<tr><td>EP</td><td>MoE experts</td><td>All-to-all token routing</td><td>Straggler-sensitive</td><td>MoE serving at scale</td></tr>
+<tr><td>CP</td><td>Sequence</td><td>KV/attention exchange</td><td>Helps huge contexts</td><td>100k+ token contexts</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Parallelism: tensor, pipeline, expert, data, context in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0391-quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf.html'>&larr; Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</a><a class='next' href='0393-cuda-graphs-torch-compile-and-kernel-optimisation-awareness.html'>CUDA graphs, torch.compile and kernel optimisation awareness &rarr;</a></nav>
+<li>TP across slow interconnect: all-reduce latency per layer destroys ITL while GPUs idle waiting.</li>
+<li>Sharding KV incorrectly in estimates: KV shards with TP heads, but embeddings, norms and some buffers replicate.</li>
+<li>PP stage imbalance: embedding/LM-head or uneven layer costs make one stage the bottleneck.</li>
+<li>EP hot experts: routing imbalance leaves some GPUs saturated, others idle; need placement/replication of popular experts.</li>
+<li>DP replicas with uneven prefix-cache warmth causing latency variance by route.</li>
+<li>Parallelism degree chosen for training reused for serving; serving favours latency and replica count over huge shard groups.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. 70B model, 8x80 GB node — layout?</strong> Model answer: consider FP8 TP=2 or TP=4 replicas (DP across groups) for throughput/latency balance, versus TP=8 single replica for max KV/concurrency; decide by SLO goodput measurement.</p>
+<p><strong>Q2. Why is TP sensitive to interconnect?</strong> Model answer: all-reduce in every layer, twice per layer, on the critical path of each decode step; latency multiplies by layer count.</p>
+<p><strong>Q3. MoE parallelism plan?</strong> Model answer: EP for experts with all-to-all over fast fabric, TP/DP for attention parts, expert replication for hot experts, capacity/load monitoring per expert.</p>
+<p><strong>Q4. When PP over TP?</strong> Model answer: crossing node boundaries or very large models where TP group would span slow links; PP communicates far less per token.</p>
+<p><strong>Q5. How does quantisation change the plan?</strong> Model answer: smaller weights may eliminate sharding entirely, enabling DP replicas — usually better latency, fault isolation and scaling than a sharded giant.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>DP first if it fits; TP within NVLink node; PP across nodes; EP for MoE; CP for extreme context.</li>
+<li>TP tax: all-reduce per layer on decode critical path.</li>
+<li>Memory/GPU = sharded weights+KV plus replicated parts — count both.</li>
+<li>Communication bytes/token scale with layers x hidden size.</li>
+<li>Quantisation can remove the need for parallelism; test quality first.</li>
+<li>Optimise SLO goodput per GPU, not maximum model size per replica.</li>
+</ul>
+<p>Before committing, run a controlled comparison on identical traffic replay: same prompts, arrival pattern, SLO thresholds and GPU count, reporting goodput, cost per successful request and p95/p99 latencies for each candidate configuration. Architectural elegance is not evidence; the replay either shows an SLO or cost advantage worth the operational complexity, or it does not.</p>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0391-quantisation-latest-fp8-nvfp4-mxfp4-awq-gptq-gguf.html'>&larr; Quantisation latest: FP8, NVFP4/MXFP4, AWQ, GPTQ, GGUF</a><a class='next' href='0393-cuda-graphs-torch-compile-and-kernel-optimisation-awareness.html'>CUDA graphs, torch.compile and kernel optimisation awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
