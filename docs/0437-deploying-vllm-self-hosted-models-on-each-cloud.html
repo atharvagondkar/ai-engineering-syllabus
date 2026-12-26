@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,91 @@
 </aside>
 <main><article><h1 id="deploying-vllm-self-hosted-models-on-each-cloud">Deploying vLLM/self-hosted models on each cloud</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Deploying vLLM/self-hosted models on each cloud is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] GPU node pools on EKS/GKE/AKS, model storage/loading, autoscaling on queue/TTFT, ingress/gateway, vs managed model APIs trade-off (cost, control, ops burden). Exercise: vLLM on managed K8s with autoscaling and cost-per-1M-tokens vs managed API.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] GPU node pools on EKS/GKE/AKS</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Model storage/loading, autoscaling on queue/TTFT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ingress/gateway, vs managed model APIs trade-off (cost</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Control, ops burden). Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>VLLM on managed K8s with autoscaling and cost-per-1M-tokens vs managed API</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Deploying vLLM/self-hosted models on each cloud into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Deploying vLLM/self-hosted models on each cloud under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Deploying vLLM/self-hosted models on each cloud is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Deploying vLLM on cloud means self-hosting open-weight LLMs with the vLLM inference engine on GPU node pools — typically Kubernetes on EKS (AWS), GKE (Google), or AKS (Azure) — instead of calling a managed model API. vLLM provides PagedAttention KV-cache management, continuous batching, and an OpenAI-compatible server; the cloud provides GPU instances, container orchestration, model storage, ingress, and autoscaling. The decision is an economics-and-control trade: per-token cost and data control versus operating GPU capacity, upgrades, and reliability yourself.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A managed API rents you tokens; self-hosting rents you GPUs and makes you the inference provider. At low or spiky volume the API wins because idle GPUs burn money. At sustained high volume with a stable open model, self-hosting can cut cost per token severalfold and keeps data inside your VPC — but you inherit capacity planning, CUDA/driver/model compatibility, autoscaling on queue depth, and 3 a.m. pages. The crossover is computable, and computing it honestly, including utilisation, is the core skill.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Reference architecture per cloud: GPU node pool (EKS managed node groups with NVIDIA device plugin, GKE GPU node pools, AKS GPU node pools) with taints so only inference pods schedule there; model weights stored in object storage (S3/GCS/Blob) or a PVC, loaded at pod start (large models take minutes — pre-pull or snapshot strategies matter); vLLM pods exposed via a gateway/ingress with request routing; autoscaling on queue depth, waiting requests, or TTFT rather than CPU, using KEDA or custom metrics; scale-to-zero only where cold-start model loading is acceptable. Quantisation (FP8/AWQ) and tensor parallelism size the deployment to GPU memory; prefix caching helps shared system prompts.</p>
+<pre><code>cost_per_1M_tokens = (gpu_price_per_hour x num_gpus) / (sustained_tokens_per_sec x 3600) x 1e6
+                     adjusted by utilisation: divide by utilisation_fraction
+break_even vs API:  self_hosted_cost_per_1M at realistic utilisation &lt; api_price_per_1M
+capacity: replicas = ceil(peak_tokens_per_sec / per_replica_tokens_per_sec_at_SLO)
+autoscale signal: waiting_queue_depth and TTFT p95, not GPU utilisation alone
+cold start = image pull + weight download (GB / bandwidth) + engine warmup</code></pre>
+<p>Cloud specifics: AWS offers Capacity Blocks/reservations and EKS with Karpenter for GPU provisioning; GKE has strong GPU/TPU integration and DWS (Dynamic Workload Scheduler) for batch capacity; AKS integrates Azure GPU SKUs and confidential computing options. Spot/preemptible GPUs cut cost for batch inference with checkpoint-free stateless replicas. Observability must include vLLM metrics (running/waiting requests, KV-cache usage, TTFT/TPOT histograms) exported to Prometheus/OTel, plus the same quality evals as any model change — self-hosting makes model version your responsibility.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Deploying vLLM/self-hosted models on each cloud                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. vLLM: PagedAttention, continuous batching, OpenAI-compatible    |
+| API                                                                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Cost/1M tokens = GPU-hour cost / (tokens-per-sec x 3600) x 1e6, |
+| divided by utilisation                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Autoscale on queue depth/TTFT, not CPU                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Node pools: EKS/GKE/AKS GPU pools with taints                   |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a workload sustains 9,000 output tokens/second average, 16,000 peak, on a 32B open model in FP8. One H100 replica with vLLM sustains a hypothetical 2,600 output tokens/second at the latency SLO, so average needs 4 replicas, peak 7. H100 nodes cost a hypothetical $3.90/GPU-hour on-demand. Running 7 replicas around the clock costs 7 x 24 x $3.90 ≈ $655/day for 778M output tokens/day, about $0.84 per 1M output tokens at average utilisation — but autoscaling 4→7 with traffic cuts cost to roughly $520/day, about $0.67/1M. A managed API for a comparable model at a hypothetical $2.40/1M output tokens would cost about $1,867/day. Self-hosting saves roughly $1,300/day in this hypothetical, against which stand platform engineering time, on-call, and upgrade work. Sensitivity: if average volume fell to 2,000 tokens/second, utilisation collapses and the API wins; the decision flips on sustained throughput, not peak.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>vLLM on EKS (AWS)</th><th>vLLM on GKE (Google)</th><th>vLLM on AKS (Azure)</th><th>Managed model API</th></tr></thead><tbody>
+<tr><td>GPU access</td><td>P/G families, Capacity Blocks</td><td>A/G families, DWS, TPU alternative</td><td>ND/NC families</td><td>None needed</td></tr>
+<tr><td>Autoscaling</td><td>Karpenter + KEDA/custom</td><td>GKE autoscaler + custom metrics</td><td>Cluster autoscaler + KEDA</td><td>Provider-side</td></tr>
+<tr><td>Model storage</td><td>S3 / EBS snapshots</td><td>GCS / persistent disks</td><td>Blob / managed disks</td><td>N/A</td></tr>
+<tr><td>Ops burden</td><td>Yours</td><td>Yours</td><td>Yours</td><td>Provider's</td></tr>
+<tr><td>Cost shape</td><td>GPU-hours, utilisation-sensitive</td><td>Same</td><td>Same</td><td>Per token, no idle cost</td></tr>
+<tr><td>Best when</td><td>AWS estate, sustained volume</td><td>GCP estate, GPU/TPU flexibility</td><td>Azure estate</td><td>Spiky/low volume, frontier quality</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Deploying vLLM/self-hosted models on each cloud in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0436-multi-cloud-hybrid-and-portability-vs-lock-in.html'>&larr; Multi-cloud, hybrid and portability vs lock-in</a><a class='next' href='0438-fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consult.html'>FDE role and operating model vs SWE, solutions architect, customer success, consulting &rarr;</a></nav>
+<li><strong>Utilisation fantasy</strong>: cost model assumes 90% GPU utilisation; real traffic shape delivers 35%, erasing savings.</li>
+<li><strong>CPU-based autoscaling</strong>: GPU pods scale on the wrong signal; use queue depth/TTFT.</li>
+<li><strong>Cold-start blindness</strong>: scale-up takes minutes (image + weights); peak arrives faster than replicas.</li>
+<li><strong>KV-cache OOM under long contexts</strong>: memory sized for weights, not worst-case context concurrency; cap max_num_seqs and context.</li>
+<li><strong>No quality gate on model/engine upgrades</strong>: vLLM or weight updates change outputs; eval before rollout, canary replicas.</li>
+<li><strong>Spot for latency-critical serving without headroom</strong>: interruptions drain capacity at peak.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When does self-hosting vLLM beat a managed API?</strong> Sustained high throughput on a stable open model, data-control requirements, or customisation — proven by cost per 1M tokens at realistic utilisation, including ops cost.</p>
+<p><strong>Q2. How do you autoscale vLLM?</strong> On waiting-queue depth and TTFT p95 via KEDA/custom metrics, with GPU node provisioning (Karpenter-class) and pre-pulled weights to cut cold starts.</p>
+<p><strong>Q3. EKS, GKE, or AKS for GPU serving?</strong> Follow estate and GPU availability; mechanics are similar — node pools, device plugins, taints — while capacity mechanisms (Capacity Blocks, DWS, reservations) differ.</p>
+<p><strong>Q4. How do you size replicas?</strong> Per-replica tokens/second at latency SLO from load tests with your token mix, replicas = peak demand / per-replica throughput, plus headroom for node loss.</p>
+<p><strong>Q5. What breaks first in production?</strong> KV-cache memory under long contexts, cold-start lag during spikes, and quality drift after engine/model upgrades without eval gates.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>vLLM: PagedAttention, continuous batching, OpenAI-compatible API; you operate GPUs and reliability.</li>
+<li>Cost/1M tokens = GPU-hour cost / (tokens-per-sec x 3600) x 1e6, divided by utilisation.</li>
+<li>Autoscale on queue depth/TTFT, not CPU; pre-pull weights against cold starts.</li>
+<li>Node pools: EKS/GKE/AKS GPU pools with taints; Karpenter/DWS/reservations for capacity.</li>
+<li>Spot GPUs for batch; reserved baseline for steady serving.</li>
+<li>Eval-gate every model/engine upgrade; canary replicas like any release.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/">vLLM docs — V1 user guide (unified token-budget scheduler; chunked prefill on by default where possible)</a></li>
+<li><a href="https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/">vLLM docs — Automatic Prefix Caching (full-block, parent-chained hashes; SHA-256 default since v0.11)</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0436-multi-cloud-hybrid-and-portability-vs-lock-in.html'>&larr; Multi-cloud, hybrid and portability vs lock-in</a><a class='next' href='0438-fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consult.html'>FDE role and operating model vs SWE, solutions architect, customer success, consulting &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

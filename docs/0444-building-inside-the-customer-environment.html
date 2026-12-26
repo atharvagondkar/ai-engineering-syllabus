@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,85 @@
 </aside>
 <main><article><h1 id="building-inside-the-customer-environment">Building inside the customer environment</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Building inside the customer environment is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Customer cloud account/VPC/on-prem deployment, restricted networks, procurement constraints, security review and evidence. Exercise: deployment plan for a no-egress customer VPC.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Customer cloud account/VPC/on-prem deployment</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Restricted networks</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Procurement constraints</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Security review and evidence. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Deployment plan for a no-egress customer VPC</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Building inside the customer environment into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Building inside the customer environment under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Building inside the customer environment is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Building inside the customer environment means deploying the AI system within the customer's own cloud account, VPC/VNet, or on-premises infrastructure, under their network, identity, and data controls — rather than in the vendor's SaaS. Variants range from vendor-managed deployment in a customer cloud account, through customer-operated deployment of vendor software, to fully air-gapped/on-prem installs. Constraints typically include restricted or no internet egress, private connectivity to model endpoints, customer-managed encryption keys, procurement-approved services only, and a security review with evidence requirements.</p>
+<h2 id="intuition">Intuition</h2>
+<p>For regulated enterprises, data gravity and sovereignty often decide deployment topology before features do: the data cannot leave, so the software must come to the data. That inverts normal SaaS assumptions — no phoning home for telemetry, no silent auto-upgrades, no vendor-side debugging access, model access possibly via private endpoints or self-hosted weights. FDEs who design for this from day one ship; those who discover it in week six restart.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Deployment design starts with a constraint inventory: network topology (egress rules, proxies, private endpoints, DNS), identity federation (Entra ID/Okta/SAML, service accounts), approved service catalogue, data classification and residency, key management (CMEK/HSM), logging destinations (customer SIEM), and change-control process. Architecture adapts: containerised services deployable via the customer's IaC/GitOps, model access through private endpoints (Azure Private Link, AWS PrivateLink, Google Private Service Connect) or self-hosted models where external calls are banned, artefact distribution through customer-approved registries with signed images, and offline-capable licensing/telemetry (aggregated, opt-in, or none). Upgrades become negotiated events: versioned releases, customer-approved windows, rollback plans, and compatibility with their platform versions.</p>
+<pre><code>no-egress design checklist:
+  model calls: private endpoint OR self-hosted weights inside boundary
+  artefacts: signed images via customer registry mirror; SBOM provided
+  telemetry: customer SIEM/log store; vendor access = break-glass, approved, audited
+  secrets/keys: customer KMS/HSM; vendor never holds plaintext
+  updates: versioned, customer-scheduled, rollback tested; no auto-upgrade
+  support: runbooks + diagnostic bundles the customer can generate and share
+evidence pack: architecture diagram, data-flow map, pen-test summary,
+  sub-processor list, encryption/identity design, retention/deletion behaviour</code></pre>
+<p>Security review is a workstream with owners and dates, not a formality: questionnaire, architecture review, penetration test or evidence review, data-protection assessment, and procurement/legal (DPA/BAA, liability, exit terms). Parallel-track it with the pilot build using a reference architecture pre-approved pattern where possible. Operationally, define who patches what, who is on call, and how incidents are debugged without vendor access — diagnostic bundles, customer-run health checks, and joint incident bridges.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Building inside the customer environment                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Constraint inventory first: network/egress, identity, approved  |
+| services, keys, logging, change control                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Private endpoints or self-hosted models                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Telemetry to customer SIEM; vendor access break-glass,          |
+| approved, audited                                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Security review parallel-tracked from day one with an evidence  |
+| pack                                                               |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank requires the agent platform inside its Azure subscription, no internet egress, Entra ID identity, CMEK encryption, logs to its Sentinel SIEM. Design: hosted agents run in the bank's VNet with private endpoints to Azure OpenAI/Foundry models in-region; container images are signed and mirrored into the bank's registry; the vendor's update channel is replaced by monthly versioned releases the bank deploys through its own GitOps after staging validation. Telemetry stays in Sentinel; the vendor receives only aggregated, customer-approved usage counts for billing. Security review runs in parallel with pilot build: architecture and data-flow evidence in week 2, pen-test evidence and DPIA in week 5, approval in week 7 — inside the pilot timeline because it started on day one. In this hypothetical, the same deployment pattern then repeats at two more banks with configuration changes only, because the FDE packaged it as a reference architecture rather than a one-off.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Topology</th><th>Data control</th><th>Vendor ops burden</th><th>Upgrade speed</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Vendor SaaS (multi-tenant)</td><td>Lowest for customer</td><td>Lowest</td><td>Fastest</td><td>Non-regulated, standard use</td></tr>
+<tr><td>Vendor-managed in customer cloud</td><td>High</td><td>Medium</td><td>Medium</td><td>Regulated, cloud-mature customers</td></tr>
+<tr><td>Customer-operated software</td><td>Highest</td><td>Highest (support complexity)</td><td>Slowest</td><td>Sovereign/air-gapped needs</td></tr>
+<tr><td>Hybrid: control plane vendor, data plane customer</td><td>High for data</td><td>Medium</td><td>Medium</td><td>Common enterprise compromise</td></tr>
+<tr><td>Self-hosted models in customer VPC</td><td>Highest</td><td>High (GPU ops)</td><td>Slow</td><td>No external model calls allowed</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Building inside the customer environment in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Egress assumed</strong>: design depends on public model APIs/telemetry; network policy blocks launch.</li>
+<li><strong>Security review started late</strong>: pilot built, approval takes a quarter; momentum and budget die.</li>
+<li><strong>Auto-upgrade expectations</strong>: vendor ships weekly, customer change control allows monthly; version skew chaos.</li>
+<li><strong>Debugging without access</strong>: no diagnostic bundle or runbook; incidents stall on access requests.</li>
+<li><strong>Keys and secrets mishandled</strong>: vendor-held keys inside customer boundary defeat the topology's purpose.</li>
+<li><strong>One-off snowflake deployment</strong>: every customer install unique; support cost explodes.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design deployment for a no-egress customer VPC.</strong> Private model endpoints or self-hosted weights, signed artefacts via customer registry, customer KMS, logs to customer SIEM, versioned customer-scheduled upgrades, diagnostic bundles for support.</p>
+<p><strong>Q2. How do you survive enterprise security review?</strong> Start day one, parallel-track with build, evidence pack (architecture, data flows, pen test, sub-processors), reference architecture reuse, named owners and dates.</p>
+<p><strong>Q3. SaaS versus customer-cloud deployment trade-offs?</strong> Data control and residency versus upgrade speed, ops burden, and feature parity; hybrid control/data plane splits are the common compromise.</p>
+<p><strong>Q4. How do upgrades work without vendor access?</strong> Versioned releases, staging validation by customer, scheduled windows, tested rollback, compatibility matrix.</p>
+<p><strong>Q5. Who operates what?</strong> Explicit RACI: patching, on-call, incident bridge, capacity, model updates; ambiguity here becomes the first incident's second problem.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Constraint inventory first: network/egress, identity, approved services, keys, logging, change control.</li>
+<li>Private endpoints or self-hosted models; signed images via customer registry; SBOM.</li>
+<li>Telemetry to customer SIEM; vendor access break-glass, approved, audited.</li>
+<li>Security review parallel-tracked from day one with an evidence pack.</li>
+<li>Versioned, customer-scheduled upgrades with rollback; no auto-upgrade assumptions.</li>
+<li>Package as reference architecture; avoid snowflake installs.</li>
 </ul></article><nav class='pager'><a href='0443-messy-data-pipelines-in-customer-environments.html'>&larr; Messy-data pipelines in customer environments</a><a class='next' href='0445-rapid-prototyping-to-production-hardening.html'>Rapid prototyping to production hardening &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

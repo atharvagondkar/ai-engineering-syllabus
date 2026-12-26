@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,85 @@
 </aside>
 <main><article><h1 id="handover-runbooks-and-reusable-assets">Handover, runbooks and reusable assets</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Handover, runbooks and reusable assets is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Handover to customer/platform teams, runbooks, reusable code/prompt libraries and reference implementations. Exercise: handover pack index for a deployed agent.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Handover to customer/platform teams</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Reusable code/prompt libraries and reference implementations. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Handover pack index for a deployed agent</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Handover, runbooks and reusable assets into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Handover, runbooks and reusable assets under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Handover, runbooks and reusable assets is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Handover is the structured transfer of a deployed AI system from the FDE to the customer's team or the vendor's platform/steady-state team: runbooks, architecture and decision records, eval suites, dashboards, access and ownership transfer, training, and a defined support model. Reusable assets are the by-products packaged for the next engagement: reference implementations, prompt/tool libraries, integration connectors, eval templates, and deployment patterns. Handover quality decides whether a successful pilot becomes a durable system or decays when its builder leaves.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every FDE engagement ends — expansion, rotation, or completion — and the system's value must survive that ending. Knowledge concentrated in one person's head is an operational risk customers can smell; it also traps the FDE in perpetual support for old engagements. A disciplined handover converts tacit knowledge into artefacts and trained owners, and converts one-off build effort into reusable assets that make the next deployment faster. Both directions compound.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Handover pack contents: architecture diagram and data-flow map; decision log (why this model, thresholds, approval design); runbooks for common incidents (quality drop, integration outage, cost spike, access requests); eval suite with golden set ownership and refresh cadence; dashboards/alerts inventory with thresholds and rationale; access matrix (who owns which accounts, keys, and approvals) with transfer checklist; known limitations and backlog with priorities; support model (tiers, hours, escalation, SLAs) and commercial/renewal dates. Process: shadow period where the receiving team operates with FDE backup, reverse-shadow where they lead incidents and releases, then formal sign-off against a checklist. Training is role-based for operators, admins, and user champions, with recorded sessions and office hours tapering over weeks.</p>
+<pre><code>handover readiness checklist:
+  [ ] runbooks tested by receiver on a simulated incident
+  [ ] eval suite runs in receiver's CI; golden set owner named
+  [ ] dashboards/alerts owned; thresholds documented with rationale
+  [ ] access transferred: accounts, keys rotated, vendor access removed/reduced
+  [ ] decision log + known limitations + prioritised backlog delivered
+  [ ] support model and escalation paths agreed and staffed
+  [ ] shadow -&gt; reverse-shadow -&gt; sign-off dates met
+reusable asset test: would this save the next FDE a week? package it with
+  README, config surface, eval examples, and known limitations</code></pre>
+<p>Reusable assets need curation: generalise customer-specific code behind configuration, strip customer data and secrets, add tests and eval examples, and publish to an internal catalogue with owners. Prompt libraries and tool contracts version like code. The metric is reuse: how often assets are adopted and how much deployment time they save.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Handover, runbooks and reusable assets                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Pack: architecture, decisions, runbooks, evals, dashboards,     |
+| access, limitations, support model                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Shadow -&gt; reverse-shadow -&gt; sign-off                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Transfer access and rotate keys                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Eval suite must run in receiver CI with a named owner           |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: after expansion, an FDE hands a claims agent to the customer's platform team over four weeks. Week 1–2: pack assembly and operator training; the receiving team runs a simulated quality-drop incident from the runbook, finding two stale dashboard links fixed immediately. Week 3: reverse-shadow — customer team ships a prompt change through eval gates and canary while the FDE observes. Week 4: access transfer with key rotation, vendor break-glass access documented, sign-off against the checklist. Reusable assets extracted: the document-ingestion connector, approval-gate tool pattern, and eval template, each packaged with configuration and tests. In this hypothetical, the next insurance deployment reuses all three and reaches pilot launch three weeks faster; the original system runs two quarters without FDE intervention beyond quarterly reviews.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Handover element</th><th>Weak version</th><th>Strong version</th></tr></thead><tbody>
+<tr><td>Documentation</td><td>Wiki dump at exit</td><td>Pack built during engagement, tested</td></tr>
+<tr><td>Runbooks</td><td>Written, untested</td><td>Receiver-executed in simulation</td></tr>
+<tr><td>Evals</td><td>Files transferred</td><td>Running in receiver CI, owner named</td></tr>
+<tr><td>Access</td><td>Shared accounts persist</td><td>Transferred, keys rotated, vendor access reduced</td></tr>
+<tr><td>Training</td><td>One presentation</td><td>Role-based, shadow + reverse-shadow</td></tr>
+<tr><td>Reuse</td><td>Code copied ad hoc</td><td>Curated assets with owners and metrics</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Handover, runbooks and reusable assets in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Exit-week documentation</strong>: pack assembled from memory under time pressure; gaps surface in first incident.</li>
+<li><strong>Access never transferred</strong>: vendor retains broad access; security finding and dependency.</li>
+<li><strong>Eval suite orphaned</strong>: golden set stale, gates bypassed; quality decays silently.</li>
+<li><strong>No reverse-shadow</strong>: receiver never operated the system before owning it.</li>
+<li><strong>Assets with customer data/secrets</strong>: reuse package leaks; sanitise and review before publishing.</li>
+<li><strong>Support model undefined</strong>: users keep calling the FDE; boundaries never form.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What is in a handover pack for a deployed agent?</strong> Architecture/data flows, decision log, tested runbooks, eval suite with owner, dashboards/alerts, access matrix, limitations/backlog, support model — verified by shadow and reverse-shadow.</p>
+<p><strong>Q2. How do you know handover succeeded?</strong> Receiver ships a change and handles a simulated incident unaided; sign-off checklist complete; system runs a quarter without builder intervention.</p>
+<p><strong>Q3. How do you create reusable assets from bespoke work?</strong> Generalise behind configuration, strip customer specifics, add tests/evals/README, publish with owner, track reuse.</p>
+<p><strong>Q4. Customer team lacks AI skills for ownership. Options?</strong> Training plan, phased transfer, vendor steady-state support tier, simplified operations surface; do not hand over into a vacuum.</p>
+<p><strong>Q5. When do you start handover?</strong> At pilot design: documentation, runbooks, and asset packaging are engagement habits, not exit tasks.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Pack: architecture, decisions, runbooks, evals, dashboards, access, limitations, support model.</li>
+<li>Shadow → reverse-shadow → sign-off; receiver must operate before owning.</li>
+<li>Transfer access and rotate keys; reduce vendor access deliberately.</li>
+<li>Eval suite must run in receiver CI with a named owner.</li>
+<li>Package reusable assets sanitised, tested, owned; measure reuse.</li>
+<li>Handover starts at pilot design, not exit week.</li>
 </ul></article><nav class='pager'><a href='0449-scope-timeline-negotiation-and-saying-no.html'>&larr; Scope/timeline negotiation and saying no</a><a class='next' href='0451-field-learnings-into-product-model-roadmap.html'>Field learnings into product/model roadmap &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

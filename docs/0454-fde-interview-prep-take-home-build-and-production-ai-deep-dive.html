@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,61 +481,88 @@
 </aside>
 <main><article><h1 id="fde-interview-prep-take-home-build-and-production-ai-deep-dive">FDE interview prep: take-home build and production AI deep dive</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>FDE interview prep: take-home build and production AI deep dive is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Build a working agent/RAG system with evals and README; deep dive on architecture, failure modes, cost/latency, security. Exercise: take-home with eval report and demo script. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Build a working agent/RAG system with evals and README</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Deep dive on architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Failure modes</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cost/latency, security. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Take-home with eval report and demo script. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break FDE interview prep: take-home build and production AI deep dive into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply FDE interview prep: take-home build and production AI deep dive under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether FDE interview prep: take-home build and production AI deep dive is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>FDE interview prep for take-home builds and production AI deep dives covers two technical components: a take-home exercise building a working agent or RAG system with evaluations and documentation, and a deep-dive discussion of a production AI system you built — architecture, failure modes, cost/latency, security, and what you would change. Assessors look for working software, eval discipline, production thinking, and honest reflection, weighted above algorithmic cleverness.</p>
+<h2 id="intuition">Intuition</h2>
+<p>The take-home simulates the FDE's first build: ambiguous brief, limited time, need to show judgement about scope, quality measurement, and communication — not just code. The deep dive tests whether your production experience is real: people who operated systems know where they break, what they cost, and which decisions they regret. Preparing artefacts and numbers in advance — eval reports, architecture diagrams, cost breakdowns — separates credible candidates from narrators.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Take-home structure that scores well: working system end-to-end on a narrow slice; README covering problem framing, architecture, how to run, design decisions and trade-offs, evaluation methodology with results, known limitations, and next steps; eval harness with a small golden set (30–100 cases) reporting task success/quality metrics and failure examples; sensible production touches within timebox — input validation, error handling, logging/tracing, cost awareness, basic guardrails. Timebox ruthlessly: a complete narrow system with evals beats a broad unfinished one. Demo script: 5-minute walkthrough including a failure case and how the system handles it.</p>
+<pre><code>take-home deliverable checklist:
+  [ ] runs end-to-end from README instructions in minutes
+  [ ] narrow slice done well; scope decisions stated
+  [ ] eval: golden set, metrics, results table, failure analysis
+  [ ] architecture diagram + trade-offs + limitations + next steps
+  [ ] production touches: errors, logging, guardrails, cost estimate
+  [ ] demo script incl. one failure/escalation path
+deep-dive preparation per past system:
+  architecture, scale numbers, latency/cost per task, eval design,
+  top 3 failure modes + mitigations, security/identity design,
+  hardest trade-off, what you would redo</code></pre>
+<p>Deep-dive answers should quantify: requests/day, tokens and cost per task, p95 latency, eval scores before/after key changes, incident examples with detection and fix. Expect follow-ups on scaling 10x, cost reduction, security threats (prompt injection, data leakage), and model migration. Honest limitations and lessons score higher than flawless narratives.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| FDE interview prep: take-home build and production AI deep dive    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Take-home: narrow complete system + eval report + README with   |
+| trade-offs/limitations                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Golden set 30-100 cases incl                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Production touches: validation, errors, logging, guardrails,    |
+| cost per task                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Demo includes a failure/escalation path                         |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical take-home: "Build an agent that answers questions over these 200 support documents, with citations." Strong submission: ingestion pipeline with chunking rationale, hybrid retrieval, citation-enforced answers with refusal on out-of-scope questions, golden set of 60 questions (including 10 unanswerable) showing answer accuracy 87%, citation correctness 95%, refusal precision 90%, failure analysis grouping errors into retrieval misses versus reasoning slips, cost estimate per 1,000 queries, and README limitations (no ACLs, English only, index rebuild manual). Demo shows two successes, one refusal, one failure with diagnosis. In the deep dive, the candidate discusses a past production agent: 30k tasks/day, $0.11 cost per task, p95 latency 5.8 s, eval gate design, a prompt-injection incident and the policy-layer fix, and the caching decision they would revisit. Numbers and artefacts make both halves credible.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Weak signal</th><th>Strong signal</th></tr></thead><tbody>
+<tr><td>Scope</td><td>Broad, unfinished</td><td>Narrow, complete, decisions stated</td></tr>
+<tr><td>Evals</td><td>None or vibes</td><td>Golden set, metrics, failure analysis</td></tr>
+<tr><td>README</td><td>Run instructions only</td><td>Framing, trade-offs, limitations, next steps</td></tr>
+<tr><td>Production thinking</td><td>Happy path only</td><td>Errors, logging, guardrails, cost</td></tr>
+<tr><td>Deep dive</td><td>Feature narration</td><td>Numbers, failures, incidents, regrets</td></tr>
+<tr><td>Demo</td><td>Scripted successes</td><td>Failure/escalation path included</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain FDE interview prep: take-home build and production AI deep dive in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>&larr; FDE interview prep: motivation and customer case decomposition</a><a class='next' href='0455-fde-interview-prep-behavioural-ownership-and-ambiguity.html'>FDE interview prep: behavioural ownership and ambiguity &rarr;</a></nav>
+<li><strong>No eval report</strong>: quality asserted, not measured; the core FDE skill unproven.</li>
+<li><strong>README neglect</strong>: assessors cannot run or understand the system; judgement invisible.</li>
+<li><strong>Over-scoping</strong>: half-built breadth instead of complete depth within timebox.</li>
+<li><strong>Happy-path demo</strong>: no failure handling shown; production readiness doubted.</li>
+<li><strong>Unquantified deep dive</strong>: no scale/cost/latency/eval numbers; experience sounds theoretical.</li>
+<li><strong>Defensiveness on limitations</strong>: hiding weaknesses instead of analysing them.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Walk through your take-home design decisions.</strong> Problem framing, scope slice, architecture, trade-offs, eval results with failure analysis, limitations, next steps.</p>
+<p><strong>Q2. How did you evaluate quality?</strong> Golden set construction, metrics chosen and why, results, error taxonomy, what you would improve with more time.</p>
+<p><strong>Q3. Deep dive: hardest production failure you owned?</strong> Detection, impact, root cause, mitigation, eval case added, systemic fix.</p>
+<p><strong>Q4. How would this scale 10x, and what breaks first?</strong> Bottleneck analysis across model throughput, retrieval, queues, cost; specific mitigations per layer.</p>
+<p><strong>Q5. Security threats to your system and defences?</strong> Prompt injection, data leakage, tool authorisation, PII handling; layered controls outside the model.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Take-home: narrow complete system + eval report + README with trade-offs/limitations.</li>
+<li>Golden set 30–100 cases incl. unanswerable/adversarial; report metrics and failures.</li>
+<li>Production touches: validation, errors, logging, guardrails, cost per task.</li>
+<li>Demo includes a failure/escalation path.</li>
+<li>Deep dive: quantify scale, latency, cost, evals; incidents and regrets ready.</li>
+<li>Honest limitations with analysis outscore flawless narratives.</li>
+</ul>
+<p>One more preparation habit pays off in both components: rehearse explaining your system to a non-technical stakeholder in two minutes and to a principal engineer in ten, using the same facts at different depths. FDE interviews deliberately switch audiences mid-conversation, and candidates who can only operate at one altitude look risky for customer-facing work.</p></article><nav class='pager'><a href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>&larr; FDE interview prep: motivation and customer case decomposition</a><a class='next' href='0455-fde-interview-prep-behavioural-ownership-and-ambiguity.html'>FDE interview prep: behavioural ownership and ambiguity &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

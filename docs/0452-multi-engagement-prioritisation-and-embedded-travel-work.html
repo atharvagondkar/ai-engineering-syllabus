@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,83 @@
 </aside>
 <main><article><h1 id="multi-engagement-prioritisation-and-embedded-travel-work">Multi-engagement prioritisation and embedded/travel work</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multi-engagement prioritisation and embedded/travel work is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Portfolio of customers, context switching, travel cadence (postings commonly up to ~50%), sustainable pace. Exercise: weekly prioritisation framework across 3 engagements. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Portfolio of customers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Context switching, travel cadence (postings commonly up to ~50%), sustainable pace. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Weekly prioritisation framework across 3 engagements. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multi-engagement prioritisation and embedded/travel work into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multi-engagement prioritisation and embedded/travel work under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multi-engagement prioritisation and embedded/travel work is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multi-engagement prioritisation is how an FDE allocates finite time across several customer deployments at different stages, plus embedded/travel work, without dropping quality gates or burning out. It combines portfolio management (stage, risk, value per engagement), weekly planning against milestones, context-switching discipline, and sustainable pace practices. Postings commonly involve substantial travel — often up to roughly half the time — because embedding with customers is core to the role.</p>
+<h2 id="intuition">Intuition</h2>
+<p>FDE work is bursty: a launch week, an incident, and a steering committee can collide across three accounts. Without explicit prioritisation, the loudest customer wins and quiet engagements drift until they become emergencies. The discipline is treating attention as the scarce resource: allocate by milestone criticality and risk, protect deep-work blocks for building, communicate availability honestly, and keep every engagement's next milestone and blocker visible in one portfolio view.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Maintain a portfolio board per engagement: stage (discovery, pilot, launch, expansion, handover), next milestone with date, top risk/blocker, sponsor health, and hours needed this week. Prioritise with a simple scoring pass: deadline criticality, value at stake (expansion, renewal, reference), risk if neglected, and unblocking leverage (one hour that frees a customer team for a week). Plan weeks around fixed points first — customer meetings, launch windows, travel — then protect build blocks; batch context switches by dedicating half/full days per engagement rather than interleaving hourly. Travel cadence is designed, not endured: cluster on-site days around workshops, launches, and relationship moments; remote for build and routine syncs; buffer recovery after heavy travel weeks.</p>
+<pre><code>weekly allocation sketch:
+  list engagements: milestone, date, risk, value, hours needed
+  score ~ deadline_pressure x value_at_stake x neglect_risk
+  allocate: fixed customer commitments -&gt; critical-path work -&gt; build blocks
+            -&gt; feedback/assets -&gt; buffer (15-20% unallocated for incidents)
+  communicate: each sponsor knows this week's focus and next milestone
+context-switch cost: each switch ~30-60 min refocus; batch by half-days
+sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
+  no-heroics rule: escalate overload before quality gates slip</code></pre>
+<p>Escalation is part of the system: when portfolio load exceeds capacity, options are sequencing engagements, adding FDE/pod support, renegotiating milestones, or declining new scope — raised early with evidence from the portfolio board, not after a missed launch. Documentation habits (decision logs, status notes per engagement) reduce switch cost and make cover possible during leave or illness.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Multi-engagement prioritisation and embedded/travel work           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Portfolio board: stage, next milestone/date, top risk, value,   |
+| hours needed                                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Score by deadline pressure x value x neglect risk               |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Batch by half-days; context switches cost 30-60 minutes each    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cluster travel around workshops/launches                        |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an FDE carries three engagements — a bank pilot at week 6 with go/no-go in 2 weeks, a retailer launching to 500 users next week, and a logistics discovery starting. Weekly planning scores the retailer launch highest (fixed date, user-facing risk), bank pilot second (decision deadline, expansion value), discovery third (flexible). Allocation: retailer gets launch-day presence on-site plus two build/fix blocks; bank gets eval-gate preparation and sponsor update; discovery gets one workshop day and interview scheduling, with its deeper work sequenced after launch. Buffer absorbs a retailer integration incident without touching bank milestones. Sponsor communication sets expectations: logistics sponsor knows discovery deepens the following week and why. In this hypothetical, all three milestones hold because prioritisation was explicit and communicated, not because the FDE worked heroic hours.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Portfolio board + weekly scoring</td><td>Explicit trade-offs, early escalation</td><td>Planning overhead</td><td>Default for 2+ engagements</td></tr>
+<tr><td>Loudest-customer-first</td><td>Feels responsive</td><td>Quiet engagements become emergencies</td><td>Never sustainable</td></tr>
+<tr><td>Fixed days per engagement</td><td>Low switch cost, predictability</td><td>Inflexible during incidents</td><td>Stable portfolios</td></tr>
+<tr><td>Pod/team coverage</td><td>Resilience, specialisation</td><td>Coordination cost</td><td>Strategic accounts</td></tr>
+<tr><td>Single-engagement focus</td><td>Depth, relationships</td><td>Poor leverage, key-person risk</td><td>Largest deployments</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multi-engagement prioritisation and embedded/travel work in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Overcommitment</strong>: four active pilots, all milestones slip; cap concurrency and escalate early.</li>
+<li><strong>Context-switch shredding</strong>: hourly interleaving destroys build productivity; batch by half-days.</li>
+<li><strong>Travel without design</strong>: scattered on-site days, exhaustion, no recovery; cluster around value moments.</li>
+<li><strong>Silent neglect</strong>: quiet engagement drifts; portfolio board makes neglect visible weekly.</li>
+<li><strong>Heroics as strategy</strong>: quality gates and health traded for dates; unsustainable and risky.</li>
+<li><strong>No cover documentation</strong>: leave or illness stalls engagements; decision logs enable handover.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you prioritise across three engagements?</strong> Portfolio board with stage/milestone/risk/value, weekly scoring by deadline pressure and neglect risk, protected build blocks, buffer for incidents, sponsor communication.</p>
+<p><strong>Q2. How do you handle travel-heavy embedding sustainably?</strong> Cluster on-site days around workshops/launches, remote build time, recovery buffers, honest availability setting.</p>
+<p><strong>Q3. Two customers have same-week launches. Response?</strong> Escalate early with portfolio evidence: sequence, add pod support, or renegotiate one milestone with options; never silently split attention.</p>
+<p><strong>Q4. How do you reduce context-switching cost?</strong> Half/full-day batching, per-engagement notes and decision logs, consistent tooling and templates.</p>
+<p><strong>Q5. Signs you are overloaded, and what then?</strong> Milestone slippage, gate shortcuts, sponsor surprises; escalate with options before quality drops.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Portfolio board: stage, next milestone/date, top risk, value, hours needed.</li>
+<li>Score by deadline pressure x value x neglect risk; allocate weekly with 15–20% buffer.</li>
+<li>Batch by half-days; context switches cost 30–60 minutes each.</li>
+<li>Cluster travel around workshops/launches; protect recovery and build blocks.</li>
+<li>Cap concurrent active pilots; escalate overload with options early.</li>
+<li>Decision logs per engagement enable cover and reduce switch cost.</li>
 </ul></article><nav class='pager'><a href='0451-field-learnings-into-product-model-roadmap.html'>&larr; Field learnings into product/model roadmap</a><a class='next' href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>FDE interview prep: motivation and customer case decomposition &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

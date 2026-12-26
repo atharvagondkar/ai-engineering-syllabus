@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,61 +481,85 @@
 </aside>
 <main><article><h1 id="rapid-prototyping-to-production-hardening">Rapid prototyping to production hardening</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Rapid prototyping to production hardening is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Prototype fast to learn, then harden: auth, evals, observability, error handling, load, supportability — knowing what to throw away. Exercise: hardening checklist applied to a prototype agent. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Prototype fast to learn, then harden</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Observability</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Error handling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Load, supportability — knowing what to throw away. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Hardening checklist applied to a prototype agent. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Rapid prototyping to production hardening into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Rapid prototyping to production hardening under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Rapid prototyping to production hardening is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Rapid prototyping to production hardening is the FDE discipline of building fast to learn — days, with real customer data and users — then systematically hardening the surviving prototype into a production system: authentication and authorisation, evaluation gates, observability, error handling, load behaviour, security controls, and supportability. Equally important is knowing what to throw away: prototype shortcuts that must be rewritten rather than patched, and prototype features users did not value.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A prototype answers "is this valuable and feasible?"; production answers "can strangers rely on this at scale, safely, for a year?" Confusing the two is the classic FDE failure in both directions: gold-plating a prototype nobody wants, or scaling a demo that lacks auth, evals, and error handling into a trust-destroying launch. The skill is sequencing: learn the riskiest unknowns first with the cheapest build, then harden in order of risk once value is proven.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Prototype phase (days to ~2 weeks): narrow workflow slice, real but bounded data, hard-coded where safe, human-in-loop by default, success measured by user behaviour and eval signal on real cases. Explicitly log shortcuts taken (auth stubbed, single tenant, no retries) as hardening debt with owners. Hardening phase works a checklist by risk: identity and authorisation (SSO, per-user/per-agent permissions, ACL-correct retrieval), eval gates in CI, observability (traces, cost/latency/quality dashboards, alerts), reliability (timeouts, retries with backoff, idempotency, queueing for long tasks, graceful degradation when models/tools fail), data protection (PII handling, retention, deletion), load and cost testing at expected peak multiples, and supportability (runbooks, admin tooling, audit logs).</p>
+<pre><code>hardening checklist (risk-ordered):
+  [ ] authN/authZ: SSO, least privilege, ACL-correct data access
+  [ ] eval gates: golden set in CI, slice thresholds, regression blocking
+  [ ] observability: traces, quality/cost/latency dashboards, alerts
+  [ ] reliability: timeouts, retries+jitter, idempotency, DLQ, degradation modes
+  [ ] data: PII redaction, retention/deletion, encryption, audit log
+  [ ] load/cost: peak x3 test, per-tenant budgets, rate-limit behaviour
+  [ ] support: runbooks, kill switch, rollback, on-call ownership
+throw-away test: if fixing a shortcut costs &gt;60% of rewrite, rewrite it cleanly</code></pre>
+<p>Timeboxing protects both phases: prototype has a decision date (proceed, pivot, stop); hardening has a launch gate (checklist complete or risks explicitly accepted by named owners). Stakeholder communication keeps the distinction visible — demo applause is not launch approval, and the hardening timeline is quoted before the prototype creates unrealistic expectations.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Rapid prototyping to production hardening                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Prototype learns value/feasibility                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Log every shortcut as hardening debt with an owner              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Harden by risk: auth/ACLs, eval gates, observability,           |
+| reliability, data, load/cost, support                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Timebox both phases; launch gate decides, not demo applause     |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an FDE prototypes a procurement-contract assistant in 6 days: uploaded contracts, extraction of key clauses, Q&amp;A with citations, tested by 8 procurement managers on real agreements. Signal is strong: clause lookup time falls from ~25 minutes to ~4, and users ask for portfolio-wide search. Hardening over the next 5 weeks: SSO with group-based ACLs so contracts are visible only to owning teams, golden set of 350 contracts with lawyer-labelled clauses gating CI at 95% extraction accuracy, traces and cost dashboards, queue-based ingestion with DLQ for parse failures, PII/redaction rules for personal data in contracts, load test at 3x month-end peak, and a kill switch plus rollback runbook. Two prototype components are discarded: the single-tenant data model and a hard-coded prompt chain, rewritten rather than patched. Launch to 120 users passes the gate review; the prototype's 6 days bought the evidence that justified 5 weeks of hardening.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Prototype</th><th>Production</th></tr></thead><tbody>
+<tr><td>Goal</td><td>Learn value/feasibility</td><td>Reliable value at scale</td></tr>
+<tr><td>Users</td><td>Named pilot cohort</td><td>All eligible users, self-serve</td></tr>
+<tr><td>Auth/data</td><td>Bounded, supervised</td><td>SSO, ACLs, retention/deletion</td></tr>
+<tr><td>Quality</td><td>Spot evals, user feedback</td><td>CI eval gates, online monitoring</td></tr>
+<tr><td>Reliability</td><td>Happy path + manual recovery</td><td>Retries, idempotency, degradation, SLOs</td></tr>
+<tr><td>Support</td><td>FDE in the room</td><td>Runbooks, on-call, audit logs</td></tr>
+<tr><td>Lifespan</td><td>Days-weeks, disposable</td><td>Quarters-years, maintained</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Rapid prototyping to production hardening in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Demo scaled directly</strong>: prototype lacks auth/evals/error handling; launch incident destroys trust.</li>
+<li><strong>Gold-plated prototype</strong>: months building platform before validating value with users.</li>
+<li><strong>Shortcut debt unlogged</strong>: stubbed auth and single-tenancy forgotten until security review.</li>
+<li><strong>Hardening without eval gates</strong>: reliable system confidently producing wrong answers.</li>
+<li><strong>No throw-away decisions</strong>: prototype architecture patched indefinitely; rewrite cost only grows.</li>
+<li><strong>Expectation mismatch</strong>: stakeholders assume demo date equals launch date; quote hardening upfront.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you go from prototype to production?</strong> Timeboxed prototype on real data/users, logged shortcuts, risk-ordered hardening checklist, launch gate with eval thresholds, explicit rewrite decisions.</p>
+<p><strong>Q2. What is on your hardening checklist?</strong> Auth/ACLs, eval gates, observability, reliability patterns, data protection, load/cost testing, supportability — ordered by risk for the deployment.</p>
+<p><strong>Q3. When do you throw prototype code away?</strong> When fixing shortcuts approaches rewrite cost, or the architecture cannot meet auth/scale/eval requirements; keep learnings, prompts, and eval sets.</p>
+<p><strong>Q4. How do you prevent demo-to-launch expectation gaps?</strong> Name phases and dates upfront: prototype decision date, hardening duration, launch gate criteria.</p>
+<p><strong>Q5. What do you measure in the prototype phase?</strong> User behaviour on real cases, task time/quality delta, eval signal, and willingness to change workflow — not applause.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Prototype learns value/feasibility; production earns reliance at scale.</li>
+<li>Log every shortcut as hardening debt with an owner.</li>
+<li>Harden by risk: auth/ACLs, eval gates, observability, reliability, data, load/cost, support.</li>
+<li>Timebox both phases; launch gate decides, not demo applause.</li>
+<li>Rewrite when fixing costs approach rewrite cost; keep evals and learnings.</li>
+<li>Quote hardening timeline before the prototype sets expectations.</li>
 </ul></article><nav class='pager'><a href='0444-building-inside-the-customer-environment.html'>&larr; Building inside the customer environment</a><a class='next' href='0446-deployment-ci-cd-and-incident-response-on-customer-systems.html'>Deployment, CI/CD and incident response on customer systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

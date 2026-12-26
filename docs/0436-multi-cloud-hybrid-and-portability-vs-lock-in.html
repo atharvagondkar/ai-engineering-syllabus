@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,90 @@
 </aside>
 <main><article><h1 id="multi-cloud-hybrid-and-portability-vs-lock-in">Multi-cloud, hybrid and portability vs lock-in</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multi-cloud, hybrid and portability vs lock-in is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Portable layers (containers, OTel, MCP/A2A, IaC) vs managed-service lock-in; migration strategies and exit costs. Exercise: portability audit of an agent stack with lock-in score per layer.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Portable layers (containers, OTel, MCP/A2A, IaC) vs managed-service lock-in</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Migration strategies and exit costs. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Portability audit of an agent stack with lock-in score per layer</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multi-cloud, hybrid and portability vs lock-in into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multi-cloud, hybrid and portability vs lock-in under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multi-cloud, hybrid and portability vs lock-in is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multi-cloud architecture runs workloads across two or more cloud providers; hybrid combines cloud with on-premises or edge. Portability is the degree to which a system can move between environments without major rework, and lock-in is the cost — technical, contractual, and operational — of leaving. For AI systems the portable layers are typically containers/Kubernetes, OpenTelemetry, MCP/A2A protocols, and open model weights; the locking layers are managed agent platforms, proprietary data services, IAM models, and model catalogues. The engineering task is choosing lock-in deliberately, layer by layer, with exit costs estimated.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every managed service is a trade: velocity and reliability now, migration cost later. Multi-cloud as insurance against a provider failure or price rise sounds prudent, but running everything twice doubles operational surface and usually means using the lowest common denominator of both clouds. The pragmatic pattern is portable core, native edges: keep agent code, prompts, evals, and data formats portable; use managed services where they clearly win; and maintain a credible exit plan for the layers that would hurt most — data and identity — rather than pretending the whole stack is cloud-agnostic.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Score lock-in per layer: compute (containers portable; serverless/functions less so), orchestration (Kubernetes portable-ish, managed agent runtimes not), data (open formats — Parquet, Iceberg/Delta, Postgres — portable; DynamoDB/Cosmos/BigQuery semantics not), AI platform (model APIs differ in behaviour even behind similar schemas; prompts tuned per model), identity (IAM models fundamentally different), observability (OTel portable), networking (egress pricing punishes cross-cloud data flow), and commercial terms (commitments, egress fees on exit). Migration cost estimation includes data transfer out, dual-running period, re-platforming engineering, re-evaluation of model behaviour, and re-certification/compliance evidence.</p>
+<pre><code>lock_in_score(layer) = migration_engineering + data_egress + dual_run_cost
+                     + behaviour_revalidation (evals) + compliance_rework
+portability investments with best return:
+  containers + Kubernetes manifests, OTel instrumentation, MCP tool contracts,
+  open table formats, prompts/evals in Git, model-abstraction layer with eval gates
+anti-pattern: abstraction layer over every cloud API -&gt; you maintain a private cloud
+egress math: TB_to_move x price_per_GB can exceed a year of compute savings</code></pre>
+<p>Legitimate multi-cloud drivers: customer-mandated deployment in their cloud (common for FDE-style enterprise AI), residency/sovereignty coverage, GPU capacity availability, acquisition inheritance, and negotiating leverage. Hybrid drivers: data gravity on-prem, latency at edge, regulatory isolation. In each case the architecture usually partitions by tenant/region/workload rather than splitting one workload's hot path across clouds, because cross-cloud latency, egress, and consistency costs punish chatty designs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Multi-cloud, hybrid and portability vs lock-in                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Portable: containers/K8s, OTel, MCP/A2A, open formats           |
+| (Parquet/Iceberg), prompts/evals in Git                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Locking: managed agent platforms, proprietary data services,    |
+| IAM, model catalogues/behaviour                                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Exit cost = engineering + egress + dual-run + revalidation +    |
+| compliance                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Partition multi-cloud by tenant/region/workload                 |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an agent vendor audits portability layer by layer. Agent code runs in containers with MCP tools: portable, 2 weeks to redeploy elsewhere. Prompts/evals in Git: portable, but model behaviour revalidation needs a 3-week eval programme per new model. Data: documents in object storage (portable formats), state in DynamoDB (key design portable to Cosmos/Firestore with rework), analytics in BigQuery (SQL dialect and pricing model differ). Identity: IAM roles and policies — full rewrite per cloud. Managed agent runtime and memory: proprietary, replacement is a build project. Egress: 180 TB of documents at a hypothetical $0.05/GB is about $9,000 — trivial beside engineering. Total credible exit estimate: 4–6 months for a small team. Decision: stay single-cloud for the core product, invest in the portable layers (containers, OTel, MCP, open formats), and support customer-cloud deployment as a packaged variant — the audit converts lock-in anxiety into a priced, monitored risk.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Benefit</th><th>Cost</th><th>When it wins</th></tr></thead><tbody>
+<tr><td>Single cloud, native services</td><td>Velocity, depth, discounts</td><td>Highest exit cost</td><td>Most products, early/mid stage</td></tr>
+<tr><td>Portable core, native edges</td><td>Credible exit, most velocity</td><td>Abstraction discipline</td><td>Default recommendation</td></tr>
+<tr><td>Active multi-cloud</td><td>Resilience, leverage, coverage</td><td>2x ops, LCD features</td><td>Regulated/global, customer-mandated</td></tr>
+<tr><td>Hybrid (cloud + on-prem/edge)</td><td>Data gravity, latency, isolation</td><td>Operational complexity</td><td>Enterprise/industrial deployments</td></tr>
+<tr><td>Customer-cloud deployment</td><td>Sales unlock, data stays put</td><td>Per-customer ops burden</td><td>Enterprise AI vendors</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multi-cloud, hybrid and portability vs lock-in in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0435-compliance-evidence-soc-2-hipaa-gdpr-india-dpdp.html'>&larr; Compliance evidence: SOC 2, HIPAA, GDPR, India DPDP</a><a class='next' href='0437-deploying-vllm-self-hosted-models-on-each-cloud.html'>Deploying vLLM/self-hosted models on each cloud &rarr;</a></nav>
+<li><strong>Lowest-common-denominator architecture</strong>: avoiding every managed service to stay portable, shipping slower forever to save a hypothetical migration.</li>
+<li><strong>Abstraction-layer trap</strong>: building a private cloud API over three providers; maintenance exceeds lock-in cost.</li>
+<li><strong>Data gravity ignored</strong>: compute ports in weeks, petabytes and egress fees take quarters.</li>
+<li><strong>Model behaviour assumed portable</strong>: same prompt, different model, different quality; re-evaluation is mandatory.</li>
+<li><strong>Cross-cloud hot path</strong>: chatty calls between clouds add latency, egress, and failure modes.</li>
+<li><strong>Commitment lock-in</strong>: multi-year spend commitments signed without exit analysis.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Should we go multi-cloud for resilience?</strong> Rarely for resilience alone: multi-region within one cloud covers most failures cheaper. Multi-cloud wins for customer mandate, sovereignty, capacity, or leverage — priced against doubled ops.</p>
+<p><strong>Q2. Which layers do you keep portable?</strong> Containers, OTel, MCP tool contracts, open data formats, prompts/evals in Git; accept native services at the edges with documented exit costs.</p>
+<p><strong>Q3. How do you estimate lock-in?</strong> Per layer: engineering, egress, dual-run, model revalidation, compliance rework — summed into an exit timeline leadership can weigh.</p>
+<p><strong>Q4. What breaks when moving an agent between clouds?</strong> Identity model, managed runtime/memory, data-service semantics, model behaviour; agent code and tools port if built on containers and MCP.</p>
+<p><strong>Q5. How does hybrid change the design?</strong> Partition by data gravity and latency; keep hot paths local, sync asynchronously, and design for disconnected operation at the edge.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Portable: containers/K8s, OTel, MCP/A2A, open formats (Parquet/Iceberg), prompts/evals in Git.</li>
+<li>Locking: managed agent platforms, proprietary data services, IAM, model catalogues/behaviour.</li>
+<li>Exit cost = engineering + egress + dual-run + revalidation + compliance.</li>
+<li>Partition multi-cloud by tenant/region/workload; never split the hot path.</li>
+<li>Default: single cloud, portable core, native edges, priced exit plan.</li>
+<li>Customer-cloud and sovereignty are the strongest multi-cloud drivers.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS docs — Amazon Bedrock AgentCore overview (Harness, Runtime, Memory, Gateway, Identity and companion services)</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud docs — Gemini Enterprise Agent Platform, agents overview (Agent Runtime, Sessions, Memory Bank)</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service? (prompt, voice-based prompt and hosted agents)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0435-compliance-evidence-soc-2-hipaa-gdpr-india-dpdp.html'>&larr; Compliance evidence: SOC 2, HIPAA, GDPR, India DPDP</a><a class='next' href='0437-deploying-vllm-self-hosted-models-on-each-cloud.html'>Deploying vLLM/self-hosted models on each cloud &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

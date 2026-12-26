@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,83 @@
 </aside>
 <main><article><h1 id="messy-data-pipelines-in-customer-environments">Messy-data pipelines in customer environments</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Messy-data pipelines in customer environments is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Data quality, access negotiation, PII handling, incremental sync, lineage; designing for data you don't control. Exercise: pipeline plan for messy documents with quality gates and quarantine.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Data quality</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Access negotiation, PII handling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Incremental sync, lineage</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Designing for data you don't control. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pipeline plan for messy documents with quality gates and quarantine</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Messy-data pipelines in customer environments into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Messy-data pipelines in customer environments under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Messy-data pipelines in customer environments is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Messy-data pipelines in customer environments are the ingestion and preparation systems that turn a customer's real documents and records — scanned PDFs, inconsistent spreadsheets, duplicate CRM entries, PII-laden emails, schema-drifting exports — into data an AI system can safely use. Core elements are access negotiation, profiling, parsing/OCR, deduplication, PII detection and handling, quality gates with quarantine, incremental sync, and lineage. The premise: you do not control the source data, its quality, or its change cadence, so the pipeline must be defensive by design.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Demo data is clean because someone cleaned it. Customer data has five years of merged companies, three CRM migrations, and a folder named "final_v2_REAL". Retrieval quality, extraction accuracy, and agent trust all cap out at data quality, which is why FDEs spend disproportionate time here. The pipeline's job is not to make data perfect; it is to make quality visible, measurable, and improving — quarantining the worst, flagging uncertainty, and never silently feeding garbage to the model or leaking PII into indexes and logs.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pipeline stages: (1) access and inventory — sources, owners, permissions, refresh cadence, retention rules; (2) profiling — volume, formats, null rates, duplicate rates, PII prevalence, sampled manual inspection; (3) extraction — parsers per format, OCR for scans with confidence scores, table extraction, metadata capture (source, owner, ACL, timestamps); (4) normalisation — schema mapping, entity resolution/dedup (exact hash plus fuzzy matching), language detection; (5) PII/sensitive-data handling — detection, redaction or tokenisation where required, ACL propagation into the index; (6) quality gates — records failing checks (parse failure, low OCR confidence, missing ACL, stale beyond threshold) go to quarantine with reasons, not into the index; (7) incremental sync — change detection via timestamps/hashes/CDC, tombstones for deletes, reprocessing on parser/model upgrades; (8) lineage and metrics — every chunk traceable to source version, quality dashboards per source.</p>
+<pre><code>quality metrics per source:
+  parse_success_rate, ocr_confidence_p10, duplicate_rate, pii_hit_rate,
+  acl_coverage (% records with enforceable permissions), freshness_lag_p95
+gate rule: index only if parse_ok AND acl_present AND confidence &gt;= threshold
+           else quarantine with reason code; quarantine rate is a reported metric
+dedup: content_hash exact match first; fuzzy (shingle/MinHash) for near-dupes;
+       keep canonical version + provenance of merged copies
+sync: watermark per source; deletes propagate as tombstones within SLA</code></pre>
+<p>Design for data you do not control means contracts where possible (schema, cadence, change notice), schema-drift detection where not, and graceful degradation: if a source breaks, serve stale-but-labelled data or exclude the source with an alert, rather than failing the whole assistant. PII handling follows the customer's regulatory posture: minimise, redact before indexing where the use case allows, encrypt, restrict index access by source ACL, and include pipeline stores in deletion workflows.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Messy-data pipelines in customer environments                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Stages: inventory -&gt; profile -&gt; extract/OCR -&gt; normalise/dedup  |
+| -&gt; PII handling -&gt; quality gates/quarantine -&gt;...                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Gate rule: no ACL or low confidence means quarantine, not index |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Dedup by content hash, then fuzzy near-dupe detection           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Deletes propagate as tombstones within an SLA                   |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a pilot ingests 1.4 million documents from SharePoint, a file share, and email archives. Profiling finds 18% exact duplicates, 11% scanned PDFs needing OCR, 6% of files with no clear owner/ACL, and PII (national ids, account numbers) in 9% of sampled documents. Pipeline design: hash dedup removes duplicates keeping canonical copies; OCR with confidence gating sends sub-0.85-confidence pages to quarantine for review; ACL-less documents are excluded from the index until owners assign permissions — a decision the sponsor initially resists until shown that indexing them would expose HR files to all staff. PII detection redacts account numbers before indexing while preserving searchable context. Incremental sync runs hourly with tombstone propagation inside 4 hours. After six weeks, quarantine rate falls from 14% to 5% as owners fix sources, and retrieval eval recall improves 9 points from dedup and ACL-correct indexing alone, before any model change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Advantage</th><th>Risk/cost</th><th>Use when</th></tr></thead><tbody>
+<tr><td>Index everything, clean later</td><td>Fast start</td><td>PII/ACL exposure, poor retrieval</td><td>Never for enterprise data</td></tr>
+<tr><td>Quality gates + quarantine</td><td>Safe, measurable improvement</td><td>Slower coverage growth</td><td>Default</td></tr>
+<tr><td>Redact PII pre-index</td><td>Privacy by design</td><td>Loses some search utility</td><td>Regulated/sensitive corpora</td></tr>
+<tr><td>ACL-filter at query time only</td><td>Simpler ingestion</td><td>Leakage via counts/snippets if buggy</td><td>Only with pre-filtering enforced</td></tr>
+<tr><td>Full re-ingest on change</td><td>Simple correctness</td><td>Cost/time at scale</td><td>Small corpora</td></tr>
+<tr><td>Incremental sync + tombstones</td><td>Fresh, efficient</td><td>Watermark/CDC complexity</td><td>Production default</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Messy-data pipelines in customer environments in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>ACL-less documents indexed</strong>: permission model silently defaults to everyone; breach by ingestion.</li>
+<li><strong>PII into embeddings/logs</strong>: redaction skipped; deletion requests become unanswerable.</li>
+<li><strong>Duplicates dominate retrieval</strong>: top-k filled with copies of one document; dedup is a quality feature.</li>
+<li><strong>OCR confidence ignored</strong>: garbled text indexed as fact; gate and quarantine low-confidence pages.</li>
+<li><strong>Deletes not propagated</strong>: removed documents remain answerable; tombstone SLA required.</li>
+<li><strong>No lineage</strong>: wrong answer cannot be traced to source version; trust and debugging both fail.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Design a pipeline for messy customer documents.</strong> Inventory/profile first, parse+OCR with confidence, dedup, PII handling, ACL propagation, quality gates with quarantine, incremental sync with tombstones, lineage and per-source quality metrics.</p>
+<p><strong>Q2. Documents without clear permissions — index them?</strong> No: quarantine until owners assign ACLs; indexing with default-open access is a breach waiting for a query.</p>
+<p><strong>Q3. How do you handle PII in the corpus?</strong> Detect, minimise/redact before indexing where possible, encrypt, enforce source ACLs at retrieval, and include pipeline stores in deletion workflows.</p>
+<p><strong>Q4. How do you keep the index fresh and correct?</strong> Incremental sync with watermarks/CDC, tombstones for deletes within SLA, reprocessing on parser upgrades, freshness-lag monitoring.</p>
+<p><strong>Q5. How do you prove data quality is improving?</strong> Per-source metrics: parse success, duplicate rate, quarantine rate, ACL coverage, freshness lag — trended and reviewed with data owners.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Stages: inventory → profile → extract/OCR → normalise/dedup → PII handling → quality gates/quarantine → incremental sync → lineage.</li>
+<li>Gate rule: no ACL or low confidence means quarantine, not index.</li>
+<li>Dedup by content hash, then fuzzy near-dupe detection; keep canonical + provenance.</li>
+<li>Deletes propagate as tombstones within an SLA; freshness lag is monitored.</li>
+<li>Metrics per source: parse success, OCR confidence, duplicates, PII hits, ACL coverage, quarantine rate.</li>
+<li>Design for uncontrolled data: drift detection, graceful degradation, contracts where possible.</li>
 </ul></article><nav class='pager'><a href='0442-enterprise-integration-crm-erp-itsm-hris-and-legacy-systems.html'>&larr; Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</a><a class='next' href='0444-building-inside-the-customer-environment.html'>Building inside the customer environment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,88 @@
 </aside>
 <main><article><h1 id="field-learnings-into-product-model-roadmap">Field learnings into product/model roadmap</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Field learnings into product/model roadmap is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Turning deployment patterns into platform features, bespoke vs platform decisions, feedback quality to product/research. Exercise: field-feedback memo converting 3 customer hacks into platform proposals. Source: OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Turning deployment patterns into platform features</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Bespoke vs platform decisions, feedback quality to product/research. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Field-feedback memo converting 3 customer hacks into platform proposals. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>OpenAI Forward Deployed Engineer job post (accessed Dec 2026) https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Field learnings into product/model roadmap into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Field learnings into product/model roadmap under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Field learnings into product/model roadmap is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Field learnings into product/model roadmap is the feedback system by which FDE deployment experience changes what the vendor builds: repeated customer patterns become platform features, integration connectors, eval suites, or model improvements, while one-off needs stay configuration or are declined. It includes structured field-feedback memos, pattern tracking across accounts, bespoke-versus-platform decision criteria, and direct collaboration with product and research teams on capabilities and failure modes observed in production.</p>
+<h2 id="intuition">Intuition</h2>
+<p>FDEs see the future of the product before anyone else: the integration every customer needs, the failure mode evals missed, the workflow that actually matters. Without a feedback system, those insights die in engagement notes and every deployment re-solves the same problems. With one, each customer deployment makes the product better for the next — the compounding advantage that justifies the FDE model's cost.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Capture learnings in a standard memo format: customer context (anonymised where needed), workflow and pain, what was built as workaround, evidence (frequency across accounts, impact metrics, failure examples), and proposal (feature, connector, eval, model feedback, documentation). Track patterns in a shared registry so the third occurrence of a workaround triggers a platform discussion automatically. Decision criteria for bespoke versus platform: how many customers share the need, strategic value, build/maintain cost, whether configuration or extension points suffice, and roadmap fit. Model feedback needs concrete artefacts: failing examples with expected behaviour, eval cases, and severity — research teams act on reproducible cases, not adjectives.</p>
+<pre><code>field-feedback memo:
+  pattern observed + accounts affected (count, segments)
+  workaround built + its maintenance cost per deployment
+  evidence: metrics, failure examples, eval cases attached
+  proposal: platform feature / connector / eval / model fix / docs
+  expected leverage: deployments saved x time, or quality delta
+bespoke vs platform test:
+  platform if: &gt;=3 accounts share need OR strategic segment blocker
+               AND workaround cost recurs per deployment
+  configure if: extension point covers it; decline if: single-account,
+               roadmap-conflicting, or unsafe</code></pre>
+<p>Cadence matters: weekly FDE-product sync for pattern triage, monthly roadmap input with quantified leverage, and closed-loop communication back to FDEs and customers when learnings ship. FDEs also validate product changes in the field: beta features deployed with friendly customers, eval results reported back. Incentives must reward contribution — asset reuse and roadmap impact counted in FDE reviews — or delivery pressure crowds feedback out.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Field learnings into product/model roadmap                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Memo format: pattern, accounts affected, workaround cost,       |
+| evidence, proposal, leverage                                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Registry: third occurrence of a workaround triggers platform    |
+| discussion                                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Platform if pattern repeats and cost recurs                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Model feedback = labelled failure cases and evals, not          |
+| adjectives                                                         |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: across three insurance deployments, FDEs each build a workaround for scanned-document extraction failures: confidence gating plus human-review queue routing. The third FDE files a field memo quantifying it: workaround costs about 2.5 weeks per deployment, affects all document-heavy segments, and failure examples show systematic errors on low-quality scans. Product decision: build extraction-confidence routing as a platform feature with a review-queue integration; research receives 400 labelled failure cases, improving the extraction model's scan robustness in the next release. Deployment time for the next four insurance customers drops by roughly two weeks each, and the workaround code is retired. In this hypothetical, the memo's quantified leverage — accounts affected, recurring cost, attached eval cases — is what moved it from anecdote to roadmap.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Feedback channel</th><th>Strength</th><th>Weakness</th><th>Use for</th></tr></thead><tbody>
+<tr><td>Field memo + registry</td><td>Quantified, trackable patterns</td><td>Writing discipline needed</td><td>Platform/feature proposals</td></tr>
+<tr><td>FDE-product sync</td><td>Fast triage, context</td><td>Meeting cost</td><td>Weekly pattern review</td></tr>
+<tr><td>Eval cases to research</td><td>Reproducible model feedback</td><td>Curation effort</td><td>Model failure modes</td></tr>
+<tr><td>Beta deployments</td><td>Real validation</td><td>Customer coordination</td><td>Pre-release features</td></tr>
+<tr><td>Anecdotes in chat</td><td>Zero friction</td><td>Untrackable, unpersuasive</td><td>Early signal only</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Field learnings into product/model roadmap in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0450-handover-runbooks-and-reusable-assets.html'>&larr; Handover, runbooks and reusable assets</a><a class='next' href='0452-multi-engagement-prioritisation-and-embedded-travel-work.html'>Multi-engagement prioritisation and embedded/travel work &rarr;</a></nav>
+<li><strong>Learnings stay in engagement notes</strong>: patterns never aggregate; workarounds rebuilt forever.</li>
+<li><strong>Anecdote without evidence</strong>: product cannot prioritise; attach metrics and failure cases.</li>
+<li><strong>Everything becomes platform</strong>: roadmap bloated with single-customer features; apply decision criteria.</li>
+<li><strong>No closed loop</strong>: FDEs stop contributing when feedback vanishes silently.</li>
+<li><strong>Customer-confidential leakage</strong>: memos must anonymise and respect data agreements.</li>
+<li><strong>Delivery pressure crowds out feedback</strong>: incentives must count roadmap impact and reuse.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you turn field work into roadmap input?</strong> Standard memos with pattern frequency, workaround cost, evidence and eval cases; registry tracking; weekly triage; quantified leverage for prioritisation.</p>
+<p><strong>Q2. Bespoke or platform — decision criteria?</strong> Accounts sharing the need, recurring workaround cost, strategic fit, configuration sufficiency; platform when pattern repeats, configure or decline otherwise.</p>
+<p><strong>Q3. What does research need from the field?</strong> Reproducible failure examples with expected behaviour, eval cases, severity and frequency — not general quality complaints.</p>
+<p><strong>Q4. How do you keep feedback flowing under delivery pressure?</strong> Lightweight memo format, registry automation, incentives counting reuse/roadmap impact, closed-loop reporting.</p>
+<p><strong>Q5. Example of a field learning that changed the product?</strong> Structure: pattern across accounts, workaround cost, evidence, proposal, shipped change, measured leverage.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Memo format: pattern, accounts affected, workaround cost, evidence, proposal, leverage.</li>
+<li>Registry: third occurrence of a workaround triggers platform discussion.</li>
+<li>Platform if pattern repeats and cost recurs; configure/decline otherwise.</li>
+<li>Model feedback = labelled failure cases and evals, not adjectives.</li>
+<li>Weekly triage, monthly roadmap input, closed loop to FDEs/customers.</li>
+<li>Incentivise contribution; anonymise customer-confidential detail.</li>
+</ul>
+<p>A final discipline is credit and visibility: when a field learning ships, name the deployments and customers (with permission) that surfaced it, in release notes and internal reviews. That recognition is not vanity; it is the incentive engine that keeps busy FDEs filing memos, and it gives sponsors evidence that their deployment improves the platform they bought into, strengthening renewal conversations.</p></article><nav class='pager'><a href='0450-handover-runbooks-and-reusable-assets.html'>&larr; Handover, runbooks and reusable assets</a><a class='next' href='0452-multi-engagement-prioritisation-and-embedded-travel-work.html'>Multi-engagement prioritisation and embedded/travel work &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
