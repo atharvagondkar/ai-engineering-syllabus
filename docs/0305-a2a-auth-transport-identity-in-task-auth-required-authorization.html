@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,63 +480,87 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="a2a-auth-transport-identity-in-task-auth-required-authorization">A2A auth: transport identity, in-task auth-required, authorization</h1>
-<blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>A2A auth: transport identity, in-task auth-required, authorization is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Identity lives at HTTP layer (Bearer/OAuth, mTLS, API keys declared in the card); secondary credentials via auth-required state; server authorizes per skill/action. Exercise: two agents with scoped tokens and a denied-skill test. v1.0: mTLS security schemes, modern OAuth (device code, PKCE; implicit/password removed), TASK_STATE_AUTH_REQUIRED, multi-tenancy tenant field. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Identity lives at HTTP layer (Bearer/OAuth, mTLS, API keys declared in the card)</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Secondary credentials via auth-required state</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Server authorizes per skill/action. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Two agents with scoped tokens and a denied-skill test. v1.0</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MTLS security schemes, modern OAuth (device code, PKCE</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Implicit/password removed), TASK_STATE_AUTH_REQUIRED, multi-tenancy tenant field. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break A2A auth: transport identity, in-task auth-required, authorization into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply A2A auth: transport identity, in-task auth-required, authorization under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether A2A auth: transport identity, in-task auth-required, authorization is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Agent2Agent (A2A) authentication is layered. Transport identity answers <em>who is calling</em> at the HTTP/gRPC boundary, using mechanisms declared in the Agent Card's security schemes: OAuth 2.0 bearer tokens, API keys, or mutual TLS (mTLS). In-task authentication handles a second, downstream credential the remote agent needs mid-execution — for example a user's consent to read their calendar — by pausing the task in <code>TASK_STATE_AUTH_REQUIRED</code> rather than failing it. Authorization is separate again: the server decides, per skill and per action, whether that authenticated caller may invoke it. Authentication proves identity; it never by itself grants a skill.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Think of entering a hospital. Showing staff ID at the door (transport identity) gets you into the building, not into the pharmacy. If a procedure needs the patient's own consent, work pauses while consent is obtained — that is auth-required, a resumable pause, not an error. And even staff with consent are checked against role: a nurse and a surgeon hold different permissions. Collapsing these three checks into "the request had a valid token" is how an agent that was allowed to summarise documents ends up able to issue refunds.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The Agent Card advertises <code>securitySchemes</code> (for example an OAuth2 scheme with authorization-code + PKCE, device code for headless clients, or an mTLS scheme in A2A v1.0) and which schemes each skill requires. The client obtains a token from the identity provider — never from the agent itself — and presents it on every request. The server validates signature, issuer, audience, expiry and scopes before any task is created. Modern OAuth only: implicit and resource-owner password grants are deprecated in v1.0 (removed from the recommended flows) because tokens leak through URLs and agents should never handle user passwords — do not offer them.</p>
+<p>If execution later needs credentials the transport token does not carry, the server transitions the task to <code>TASK_STATE_AUTH_REQUIRED</code> and describes what is needed; the client supplies it out of band by default (not as ordinary task-message content, unless an extension or prior agreement defines an in-band flow) and resumes the same taskId. Authorization then runs server-side per skill: scope checks, tenant checks (v1.0 adds a tenant field for multi-tenancy), and resource-level checks such as "this caller may read account A, not account B."</p>
+<pre><code>allow = valid_token(iss, aud, exp, signature)
+        AND scope ⊇ required_scopes(skill)
+        AND tenant(caller) == tenant(resource)
+        AND resource_policy(caller, action, resource)
+if downstream_credential_missing and task_started:
+    state -&gt; TASK_STATE_AUTH_REQUIRED   # pause, do not fail, do not guess</code></pre>
+<p>Token hygiene matters more with agents than with browsers: short lifetimes (5–15 minutes for access tokens is a common target), audience-restricted tokens so a token minted for agent X cannot be replayed at agent Y, and no token forwarding — the remote agent exchanges or mints its own downstream token rather than passing yours along, which would hand it your full authority.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| A2A auth: transport identity, in-task auth-required, authorization |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Three layers: transport identity -&gt; in-task auth-required pause |
+| -&gt; per-skill authorization                                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Card declares schemes; IdP issues tokens                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. v1.0: mTLS schemes, PKCE/device code, implicit/password         |
+| deprecated - do not offer, TASK_STATE_AUTH_REQUIRED,...            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Short-lived, audience-bound tokens                              |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a travel-planning agent calls a payments agent. The card declares OAuth2 with scopes <code>quote:read</code> and <code>payment:execute</code>, plus mTLS for service identity. The planner's token carries only <code>quote:read</code>, so quoting succeeds and a payment attempt returns an authorization error before any task starts — the denied-skill test you should write first. For a real booking, the user approves in their banking app; the payments agent had paused the task in auth-required, receives the resulting credential, re-checks that the amount equals the quoted amount, and only then executes. If approval never arrives within, say, 10 minutes, the task expires cleanly with no charge and an auditable terminal state.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Proves</th><th>Strengths</th><th>Weaknesses</th></tr></thead><tbody>
+<tr><td>OAuth2 bearer (PKCE/device)</td><td>User or client identity + scopes</td><td>Fine-grained scopes, revocation, standard IdPs</td><td>Token theft = impersonation until expiry</td></tr>
+<tr><td>mTLS</td><td>Workload identity, both directions</td><td>No bearer secret to leak, strong service auth</td><td>Certificate rotation/ops burden, no user context</td></tr>
+<tr><td>API key</td><td>Possession of a shared secret</td><td>Trivial to implement</td><td>No scopes, no expiry discipline, leaks in logs</td></tr>
+<tr><td>In-task auth-required</td><td>Downstream/user consent mid-task</td><td>Least privilege, consent at point of need</td><td>Extra round trips, tasks must be resumable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain A2A auth: transport identity, in-task auth-required, authorization in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0304-a2a-streaming-sse-and-push-notifications.html'>&larr; A2A streaming (SSE) and push notifications</a><a class='next' href='0306-opaque-agent-delegation-design.html'>Opaque-agent delegation design &rarr;</a></nav>
+<li><strong>Confusing discovery with trust:</strong> fetching a card over HTTPS proves the domain, not that the skills are safe or the scopes honest.</li>
+<li><strong>Scope creep in one token:</strong> minting a single broad token "to avoid auth-required pauses" destroys least privilege.</li>
+<li><strong>Audience confusion:</strong> accepting tokens issued for a different service enables replay across agents.</li>
+<li><strong>Failing instead of pausing:</strong> returning an error when a credential is missing forces clients to restart tasks and duplicate side effects.</li>
+<li><strong>Logging credentials:</strong> bearer tokens or auth-required payloads in traces turn observability into a credential store.</li>
+<li><strong>Tenant check after retrieval:</strong> filtering by tenant in the prompt rather than in the authorization layer leaks cross-tenant data.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why not just put all credentials in the first request?</strong> Because the client often cannot know what the remote agent will need, and pre-sharing broad credentials violates data minimisation. Auth-required lets consent be scoped to the actual action, amount and moment.</p>
+<p><strong>Q2. mTLS or OAuth for agent-to-agent calls?</strong> Both, for different questions: mTLS authenticates the workload, OAuth carries user identity and scopes. Internal service meshes often do mTLS plus a short-lived scoped token.</p>
+<p><strong>Q3. How do you test authorization?</strong> Denied-skill tests: a token with <code>quote:read</code> attempting payment must fail before task creation; expired, wrong-audience and cross-tenant tokens must each fail distinctly and be logged without secrets.</p>
+<p><strong>Q4. What if the user never completes auth-required?</strong> The task sits paused until a TTL, then terminates in a defined state with no side effects, and the client can surface "waiting for approval" rather than a spinner forever.</p>
+<p><strong>Q5. Where does authorization logic live?</strong> Server-side, deterministic code in front of skill execution — never in the model's prompt, because a jailbroken model must not be able to talk its way past a scope check.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Three layers: transport identity → in-task auth-required pause → per-skill authorization.</li>
+<li>Card declares schemes; IdP issues tokens; agent never collects passwords.</li>
+<li>v1.0: mTLS schemes, PKCE/device code, implicit/password deprecated — do not offer, <code>TASK_STATE_AUTH_REQUIRED</code>, tenant field.</li>
+<li>Short-lived, audience-bound tokens; exchange, never forward.</li>
+<li>Test the denial path first: wrong scope, wrong tenant, wrong audience, expired.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): in A2A v1.0 the implicit and resource-owner password OAuth flows are deprecated in the proto / removed from the recommended flows — do not offer them. In-task credentials are supplied out of band by default, not as ordinary task-message content, unless an extension or prior agreement says otherwise.</p>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification (v1.0.0; <code>spec/a2a.proto</code> is the normative data model)</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery / Agent Card</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0304-a2a-streaming-sse-and-push-notifications.html'>&larr; A2A streaming (SSE) and push notifications</a><a class='next' href='0306-opaque-agent-delegation-design.html'>Opaque-agent delegation design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,61 +480,89 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa">Composition: A2A agent wrapped as an MCP tool (and vice versa)</h1>
-<blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Composition: A2A agent wrapped as an MCP tool (and vice versa) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Expose a remote A2A agent as a single MCP tool for hosts that only speak MCP; conversely an MCP server can delegate via A2A. Angle: task-to-tool-call mapping, async mismatch, error translation. Exercise: build the wrapper and compare latency/failure modes vs native A2A.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Expose a remote A2A agent as a single MCP tool for hosts that only speak MCP</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Conversely an MCP server can delegate via A2A. Angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Task-to-tool-call mapping</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Async mismatch, error translation. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Build the wrapper and compare latency/failure modes vs native A2A</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Composition: A2A agent wrapped as an MCP tool (and vice versa) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Composition: A2A agent wrapped as an MCP tool (and vice versa) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Composition: A2A agent wrapped as an MCP tool (and vice versa) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Wrapper composition bridges protocol ecosystems. An A2A agent wrapped as an MCP tool appears to an MCP-only host as a single callable tool — say <code>research_company(name)</code> — while internally the wrapper creates an A2A task, waits or polls, handles pauses, and returns the artifact as the tool result. Conversely, an MCP server can delegate to A2A agents behind one of its tools. The wrapper's real job is impedance matching: mapping a synchronous, schema-bound tool call onto an asynchronous, stateful task lifecycle without lying about either.</p>
+<h2 id="intuition">Intuition</h2>
+<p>It is a power adapter between plug standards. The adapter does not change the electricity, but it must handle voltage differences honestly or something burns. A tool call expects an answer in seconds with a typed result; an A2A task may pause for human input, run for an hour, or fail partially. A wrapper that pretends the task is a quick function call will time out, duplicate work on retry, or silently drop the clarifying question the remote agent asked.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>The mapping decisions: <strong>Invocation</strong> — tool arguments become the A2A message; include an idempotency key derived from the tool-call ID so host retries do not spawn duplicate tasks. <strong>Waiting</strong> — block with a deadline for short tasks, or return a task handle immediately and expose a companion <code>get_result(task_id)</code> tool for long ones; streaming progress can map to MCP progress notifications where supported. <strong>Pauses</strong> — input-required cannot be answered inside a tool call, so either fail with a structured "needs input: …" result the host model can relay, or hold the task and let a follow-up tool call resume it. <strong>Errors</strong> — translate task failure states into MCP tool errors with codes the host can act on, distinguishing retryable (timeout, rate limit) from terminal (rejected, invalid input).</p>
+<pre><code>tool_call(args, call_id) -&gt; create A2A task(idempotency=call_id)
+  wait up to T_block (e.g. 25s):
+    completed  -&gt; return artifact (schema-checked)
+    input/auth-required -&gt; return structured pause result + task_id
+    still working -&gt; return {status: running, task_id}  # poll via get_result
+  host retry with same call_id -&gt; same task, no duplicate side effects</code></pre>
+<p>The reverse wrapper — MCP server delegating via A2A — suits hosts that want one governed endpoint: the server enforces auth, budgets and allowlists centrally, then fans out to specialist agents.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Composition: A2A agent wrapped as an MCP tool (and vice versa)     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Wrapper = impedance matching: sync tool call async task         |
+| lifecycle                                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Start/poll/answer tool trio for long or pausable tasks          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Idempotency key per tool call                                   |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Translate errors preserving retryable/terminal/pause            |
+| distinctions                                                       |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: your IDE assistant speaks only MCP, but the compliance-checking agent your team built speaks A2A and takes 2–8 minutes per review. Wrapped naively as a blocking tool, every call hits the host's 60-second timeout and the model retries, creating three duplicate review tasks. Wrapped properly: <code>start_compliance_review(diff)</code> returns a task handle in under a second; <code>get_review(task_id)</code> polls; when the agent pauses to ask "is this customer-facing?", the poll result carries the question and <code>answer_review(task_id, answer)</code> resumes it. Hypothetical result: zero duplicate tasks, review latency unchanged, and the host model can do other work while waiting.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>Native A2A</th><th>A2A wrapped as MCP tool</th><th>MCP server delegating via A2A</th></tr></thead><tbody>
+<tr><td>Host requirement</td><td>A2A client</td><td>Any MCP host</td><td>Any MCP host</td></tr>
+<tr><td>Async/pauses</td><td>First-class states</td><td>Mapped to handles/pause results</td><td>Hidden behind server logic</td></tr>
+<tr><td>Latency overhead</td><td>Baseline</td><td>Polling interval adds delay</td><td>Extra hop, central control</td></tr>
+<tr><td>Failure clarity</td><td>Rich task states</td><td>Compressed into tool errors</td><td>Server translates</td></tr>
+<tr><td>Governance</td><td>Per-client</td><td>Wrapper enforces</td><td>Centralised auth/budget</td></tr>
+<tr><td>Best for</td><td>Agent-to-agent products</td><td>Reaching MCP-only hosts fast</td><td>Enterprise gateway pattern</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Composition: A2A agent wrapped as an MCP tool (and vice versa) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0310-composition-mcp-tools-inside-an-a2a-agent.html'>&larr; Composition: MCP tools inside an A2A agent</a><a class='next' href='0312-agent-gateway-router-ag-ui-acp-anp-awareness.html'>Agent gateway/router, AG-UI, ACP/ANP awareness &rarr;</a></nav>
+<li><strong>Blocking forever:</strong> holding the tool call open for a long task until host timeout and duplicate retries.</li>
+<li><strong>No idempotency:</strong> each retry creates a new task with new side effects and new cost.</li>
+<li><strong>Swallowing pauses:</strong> converting input-required into a generic error, so the clarifying question never reaches a human.</li>
+<li><strong>Schema drift:</strong> artifact shape changes break the tool's declared output schema; version both sides together.</li>
+<li><strong>Credential confusion:</strong> wrapper forwards host credentials to the remote agent instead of using its own scoped identity.</li>
+<li><strong>Orphaned tasks:</strong> host abandons the handle; wrapper must expire or cancel tasks nobody polls.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When is wrapping worth it versus native A2A?</strong> When the host ecosystem is MCP-only or you need one governed gateway. You pay with compressed error semantics and polling latency; if both sides speak A2A, skip the adapter.</p>
+<p><strong>Q2. How do you map async tasks to tool calls?</strong> Handle pattern: start returns task_id, poll returns status/artifact/pause-question, answer resumes. Block only under a short deadline for genuinely fast tasks.</p>
+<p><strong>Q3. How do retries stay safe?</strong> Idempotency key from the tool-call ID stored with the task; a retry returns the existing task instead of creating a new one.</p>
+<p><strong>Q4. What errors must survive translation?</strong> Retryable vs terminal, pause questions, and budget/deadline exhaustion — the host model needs these to decide its next step.</p>
+<p><strong>Q5. Who owns auth in the wrapper?</strong> The wrapper authenticates to the A2A agent with its own scoped credentials and authorises MCP callers separately; credentials do not pass through.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Wrapper = impedance matching: sync tool call ↔ async task lifecycle.</li>
+<li>Start/poll/answer tool trio for long or pausable tasks; block only briefly.</li>
+<li>Idempotency key per tool call; expire orphaned tasks.</li>
+<li>Translate errors preserving retryable/terminal/pause distinctions.</li>
+<li>Wrapper holds its own credentials; nothing passes through.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): same MCP revision note as 0310 — 2026-07-28 removes the handshake/session model and deprecates sampling/roots/logging, so a wrapper must not assume a long-lived MCP session unless it pins a legacy (&lt;=2025-11-25) revision.</p>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification (v1.0.0; <code>spec/a2a.proto</code> is the normative data model)</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery / Agent Card</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/draft/learn/architecture">Model Context Protocol — Architecture overview (host/client/server; tools, resources, prompts; elicitation)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0310-composition-mcp-tools-inside-an-a2a-agent.html'>&larr; Composition: MCP tools inside an A2A agent</a><a class='next' href='0312-agent-gateway-router-ag-ui-acp-anp-awareness.html'>Agent gateway/router, AG-UI, ACP/ANP awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,62 +480,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="context-engineering-for-harnesses">Context engineering for harnesses</h1>
-<blockquote>L12. Harness engineering deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Context engineering for harnesses is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] What enters the window each step: system prompt, tool schemas, retrieved docs, history, scratchpad; ordering, authority, freshness, yield per token. Exercise: instrument context composition per step and cut tokens 30% without quality loss.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] What enters the window each step</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>System prompt</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Retrieved docs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>History, scratchpad</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Freshness, yield per token. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Instrument context composition per step and cut tokens 30% without quality loss</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Context engineering for harnesses into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Context engineering for harnesses under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Context engineering for harnesses is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Context engineering is the harness discipline of deciding, at every step, exactly what enters the model's context window: system prompt, tool schemas, retrieved documents, conversation history, scratchpad and tool results — in what order, with what authority labels, and at what token cost. It supersedes prompt engineering as the operative skill because in agent systems the prompt is a small, static fraction of a large, dynamically assembled context.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A surgeon's tray: the right instruments, laid out in order, nothing extraneous, sharps handled with care. Dumping the whole supply cupboard on the tray does not make surgery better; it makes the right tool harder to find and contamination likelier. Models behave similarly — irrelevant or stale context dilutes attention, contradictory instructions confuse, and untrusted text placed where instructions live becomes instructions.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Inventory the context budget by component and measure yield per token: which components actually change decisions? Typical assembly order: system instructions (highest authority), tool schemas, task specification, retrieved evidence (labelled untrusted data), history (summarised as it ages), recent tool results, current observation. Authority labelling is security-critical: content from tools, documents and web pages is data, never instructions, and the harness marks it as such structurally, not by hoping the model infers it.</p>
+<p>Freshness and ordering matter: models attend unevenly across long contexts (lost-in-the-middle effects), so critical constraints belong at the start and end, evidence near the question it supports. Tool schemas for 40 tools can consume thousands of tokens every step; load schemas on demand or prune to relevant tools per phase. History management — summarise, extract structured state, drop raw tool outputs after extracting findings — keeps the window for signal.</p>
+<pre><code>context = system + tools(relevant subset) + task + evidence(labelled data)
+        + history(summarised) + recent_results + observation
+yield_per_token(component) = quality_delta_when_removed / tokens(component)
+optimise: cut lowest-yield components first; re-eval after each cut
+hard rules: untrusted content labelled data; constraints at edges;
+            secrets never enter context; PII minimised per step</code></pre>
+<p>Instrument composition per step — token counts by component, logged with the trace — or optimisation is guesswork.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Context engineering for harnesses                                  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Assemble context deliberately per step                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Authority labels: system &gt; user &gt; tool/document data (never     |
+| instructions)                                                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Prune tool schemas, summarise history, cap and rerank evidence  |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Constraints at context edges                                    |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a support agent's context averaged 28k tokens per step: system 2k, 46 tool schemas 9k, full history 8k, retrieved docs 6k, tool results 3k. Instrumentation plus ablation showed: pruning tool schemas to the 8 relevant per phase saved 7k with no quality change; summarising history older than 6 turns saved 5k; capping retrieved docs at 4 chunks with reranking saved 2k and slightly improved accuracy. Result: 14k tokens per step, hypothetical 48% cost reduction, latency down, eval pass rate unchanged at 87%. The exercise — cut tokens 30% without quality loss — succeeded because measurement preceded cutting.</p>
+<p>Context assembly should be versioned like code: templates, ordering rules and pruning policies change behaviour as surely as model swaps, so they belong in version control with eval gates on changes. When quality regresses, the first diagnostic question is what the context actually contained at the failing step — which is answerable only if composition snapshots are stored with traces, redacted appropriately.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Component</th><th>Typical bloat</th><th>Control</th><th>Risk if cut too far</th></tr></thead><tbody>
+<tr><td>Tool schemas</td><td>All tools, every step</td><td>Phase-based subsets, on-demand load</td><td>Model cannot find needed tool</td></tr>
+<tr><td>History</td><td>Raw transcript forever</td><td>Summarise + structured state</td><td>Lost commitments/details</td></tr>
+<tr><td>Retrieved docs</td><td>Top-20 chunks unfiltered</td><td>Rerank, cap, dedupe</td><td>Missing key evidence</td></tr>
+<tr><td>Tool results</td><td>Full payloads verbatim</td><td>Shape/truncate, extract findings</td><td>Lost detail for follow-ups</td></tr>
+<tr><td>System prompt</td><td>Accumulated rules</td><td>Periodic pruning, evals</td><td>Removed rule prevented a past incident*</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<p>*Test removals against evals; rules often exist because of a past incident.</p>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Context engineering for harnesses in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Untrusted text as instructions:</strong> tool/document content entering context unlabelled, enabling injection.</li>
+<li><strong>Schema bloat:</strong> dozens of tool definitions crowding out evidence and confusing tool choice.</li>
+<li><strong>Stale history dominance:</strong> early conversation outweighing current task state; summarise and extract state.</li>
+<li><strong>Middle burial:</strong> critical constraints placed mid-context where attention is weakest.</li>
+<li><strong>Secrets/PII in context:</strong> credentials or full customer records pasted in "for completeness", then logged in traces.</li>
+<li><strong>Cutting blind:</strong> token reduction without ablation evals, discovering quality loss from users.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Context engineering vs prompt engineering?</strong> Prompt engineering crafts static instructions; context engineering manages the full dynamic window per step — composition, order, authority, freshness and cost.</p>
+<p><strong>Q2. How do you find what to cut?</strong> Instrument tokens by component, ablate one component at a time against an eval set, cut lowest yield-per-token first.</p>
+<p><strong>Q3. How do you handle untrusted content?</strong> Structural labelling as data, instruction hierarchy enforcement, and policy checks before tool calls — never relying on the model to distinguish.</p>
+<p><strong>Q4. Where do constraints go in a long context?</strong> At the edges — system prompt and near the current task — with evidence adjacent to the question it supports.</p>
+<p><strong>Q5. How many tools should be in context?</strong> As few as the phase needs; large tool sets degrade selection accuracy and burn tokens. Route or load on demand.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Assemble context deliberately per step; instrument by component.</li>
+<li>Authority labels: system &gt; user &gt; tool/document data (never instructions).</li>
+<li>Prune tool schemas, summarise history, cap and rerank evidence.</li>
+<li>Constraints at context edges; evidence near its question.</li>
+<li>Optimise yield per token with ablation evals, not vibes.</li>
 </ul></article><nav class='pager'><a href='0323-agent-loop-design-step-budget-stop-conditions-error-recovery.html'>&larr; Agent loop design: step budget, stop conditions, error recovery</a><a class='next' href='0325-memory-tiers-in-the-harness.html'>Memory tiers in the harness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

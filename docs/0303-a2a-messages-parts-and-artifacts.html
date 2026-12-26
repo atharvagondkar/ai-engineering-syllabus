@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,62 +481,55 @@
 </aside>
 <main><article><h1 id="a2a-messages-parts-and-artifacts">A2A messages, parts and artifacts</h1>
 <blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>A2A messages, parts and artifacts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Messages are turns; artifacts are typed outputs; both are composed of text/data/file parts. Angle: modality negotiation via default input/output modes. Exercise: exchange a structured-data artifact plus a file artifact between two agents. v1.0: unified Part (text/raw/url/data member discrimination, mediaType, filename), ROLE_USER/ROLE_AGENT, extensions[] on messages/artifacts. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Messages are turns</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Artifacts are typed outputs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Both are composed of text/data/file parts. Angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Modality negotiation via default input/output modes. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Exchange a structured-data artifact plus a file artifact between two agents. v1.0</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Unified Part (text/raw/url/data member discrimination, mediaType, filename), ROLE_USER/ROLE_AGENT, extensions[] on messages/artifacts. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break A2A messages, parts and artifacts into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>A2A communication is built from messages, parts and artifacts. Messages are conversational turns between client and agent (roles ROLE_USER and ROLE_AGENT in v1.0). Artifacts are the typed outputs a task produces — documents, datasets, structured results. Both are composed of parts: a unified Part type discriminated by member — text, raw bytes, URL reference, or structured data — with mediaType and filename metadata, and extensions can annotate messages and artifacts.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Messages are the conversation; artifacts are the deliverables. A research agent may chat through clarifications (messages) and finally hand over a report PDF and a data table (artifacts). Parts are the envelope contents: a paragraph, a file, a link, a JSON object. Keeping deliverables distinct from chatter lets clients store, version, render and audit outputs without scraping conversation transcripts.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Message structure: role, parts array, optional task/context references, metadata and extensions. A client sends a message to start or continue a task; the agent replies with messages (status, questions in input-required) and ultimately artifacts on completion, though artifacts can also stream incrementally as they are produced. Part types: text for natural language; data for structured JSON values (forms, records, chart data); raw for inline bytes (base64) suited to small files; url for referenced files suited to large outputs stored in object storage with signed, expiring links. mediaType declares format (application/pdf, text/csv, image/png) so clients render and validate correctly; filename aids saving. Modality negotiation: Agent Card defaultInputModes/defaultOutputModes plus per-skill modes declare what each side accepts — a client that cannot render video should not receive it; agents should honour requested output modes or error clearly. Artifact identity: artifactId, name, description, parts, and append semantics for streaming chunks of one artifact versus new artifacts. Extensions allow domain metadata (citations, confidence, provenance) without breaking core schema; unknown extensions must be ignorable. Security: validate media types and sizes, scan files, treat artifact content as untrusted, expire URLs, and authorise artifact retrieval per task owner. Size discipline: inline raw parts for small payloads, URLs for large; negotiate limits to avoid memory blowups on either side.</p>
+<pre><code>Message { role, parts: [Part], taskId?, contextId?, extensions[] }
+Part = { text } | { data: {...} } | { raw: base64, mediaType, filename }
+     | { url, mediaType, filename }
+Artifact { artifactId, name, parts: [Part], extensions[] }  // deliverable, streamable</code></pre>
+<p>Exercise: exchange a structured-data artifact plus a file artifact between two agents, with mode negotiation and validation.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  A2A messages, parts, artifacts:
+  Message {messageId, role: ROLE_USER | ROLE_AGENT, parts[]}
+  Part = exactly one of text | raw bytes | url | data (JSON),
+         + mediaType
+  Artifact {artifactId, parts[]} = the deliverable of a task,
+  streamable in chunks (append, lastChunk)</code></pre>
+<blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply A2A messages, parts and artifacts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether A2A messages, parts and artifacts is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a financial-analysis agent receives a message with a text part ("analyse Q3 variance") and a data part containing account filters. It replies with a message asking which cost centres to include (input-required), receives the answer, then streams an artifact: first a data part with variance table JSON the client renders as an interactive grid, then a URL part pointing to a signed PDF report in object storage, mediaType application/pdf, with an extensions entry carrying citation sources for figures. The client stores artifacts against the task for audit, renders the table natively, and offers the PDF for download — no transcript scraping. A second client that declared text-only output modes receives a text summary artifact instead of PDF, per negotiation.</p>
+<p>Client rendering responsibilities should be specified per media type: sandbox HTML, never auto-execute code artifacts, preview documents safely, and warn before downloading executables. Artifact versioning matters when agents revise outputs — keep prior versions addressable for audit and diffing. Accessibility applies to artifacts too: text alternatives for images and structured data alongside visual charts.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Element</th><th>Purpose</th><th>Design notes</th></tr></thead><tbody>
+<tr><td>Message</td><td>Conversational turn</td><td>Role, parts, task/context refs</td></tr>
+<tr><td>Artifact</td><td>Task deliverable</td><td>ID, name, streamable/appendable, auditable</td></tr>
+<tr><td>Text part</td><td>Natural language</td><td>Default mode, always safe</td></tr>
+<tr><td>Data part</td><td>Structured JSON</td><td>Schemas, validation, native rendering</td></tr>
+<tr><td>Raw part</td><td>Small inline files</td><td>Base64 overhead; size limits</td></tr>
+<tr><td>URL part</td><td>Large referenced files</td><td>Signed expiring links, access control</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Burying deliverables in message text, forcing clients to parse prose. Inline raw parts for huge files exhausting memory. URL artifacts with permanent public links to sensitive outputs. Ignoring declared input/output modes and sending unrenderable modalities. Missing mediaType/filename, breaking client handling. Extensions required for basic comprehension, breaking interoperability. Unvalidated artifact content executed or rendered unsafely by clients.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Message vs artifact?</strong> A: Messages are turns; artifacts are typed deliverables with identity, stored and audited independently of conversation.</p>
+<p><strong>Q: Raw vs URL parts?</strong> A: Raw inline bytes for small payloads; URL references with signed expiring links for large files.</p>
+<p><strong>Q: How does modality negotiation work?</strong> A: Agent Card and skill input/output modes declare accepted media types; agents honour client modes or error explicitly.</p>
+<p><strong>Q: What are extensions for?</strong> A: Domain metadata like citations/confidence without breaking core schema; unknown extensions must be safely ignorable.</p>
+<p><strong>Q: How do you secure artifacts?</strong> A: Owner-scoped retrieval, signed expiring URLs, media-type/size validation, malware scanning, untrusted-content handling.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain A2A messages, parts and artifacts in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Messages = turns (ROLE_USER/ROLE_AGENT); artifacts = deliverables with IDs.</li>
+<li>Unified Part: text, data, raw, url — plus mediaType and filename.</li>
+<li>Negotiate input/output modes via card/skills; honour or error clearly.</li>
+<li>Large outputs by URL with signed expiry; small inline as raw.</li>
+<li>Validate and scan artifact content; scope retrieval to task owner.</li>
 </ul></article><nav class='pager'><a href='0302-a2a-task-lifecycle-and-states.html'>&larr; A2A task lifecycle and states</a><a class='next' href='0304-a2a-streaming-sse-and-push-notifications.html'>A2A streaming (SSE) and push notifications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

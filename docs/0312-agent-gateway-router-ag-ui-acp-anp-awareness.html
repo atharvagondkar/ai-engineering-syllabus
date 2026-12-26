@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,87 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="agent-gateway-router-ag-ui-acp-anp-awareness">Agent gateway/router, AG-UI, ACP/ANP awareness</h1>
-<blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Agent gateway/router, AG-UI, ACP/ANP awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Gateways route across agents/protocols with policy and budgets; AG-UI streams agent state to frontends; ACP/ANP are alternative agent protocols to track. Exercise: route one request through a gateway to two agents and render streaming state in a UI.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Gateways route across agents/protocols with policy and budgets</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>AG-UI streams agent state to frontends</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>ACP/ANP are alternative agent protocols to track. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Route one request through a gateway to two agents and render streaming state in a UI</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Agent gateway/router, AG-UI, ACP/ANP awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Agent gateway/router, AG-UI, ACP/ANP awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Agent gateway/router, AG-UI, ACP/ANP awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>An agent gateway is the control plane between callers and a fleet of agents: it routes requests to the right agent or protocol, enforces authentication, policy, budgets and rate limits, and records traces. AG-UI (Agent–User Interaction protocol) standardises the other edge — streaming agent state, messages and tool activity to a frontend so UIs can render progress, approvals and partial results consistently. ACP (Agent Communication Protocol) and ANP (Agent Network Protocol) are alternative agent-to-agent protocol efforts to track alongside A2A and MCP; awareness means knowing they exist, what layer they target, and not betting architecture on any single one prematurely.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Airports solved this: planes (agents) from many airlines, but one tower routes them, one set of gates boards passengers, and passengers see one departures board. Without the gateway, every client hard-codes every agent's address, credentials and quirks — an N×M integration mess. Without a UI protocol, every frontend reinvents how to show "agent is thinking, wants approval, produced a draft." The gateway and AG-UI are the tower and the departures board.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Gateway responsibilities: discovery and routing (capability matching against agent cards, health and load awareness, version routing), policy enforcement (who may invoke which agent/skill, data-residency rules), budget and rate control per caller and per agent, protocol translation (MCP host → A2A agent and back), and observability (one trace ID, cost attribution). Routing can be deterministic (rules, capability tags) or model-assisted (a router model picks the agent), with deterministic guardrails around either.</p>
+<p>AG-UI streams typed events — run started, text deltas, tool calls, state snapshots/deltas, human-input requests — over SSE or websockets, so the frontend renders agent state rather than scraping chat text. Shared state between agent and UI (the draft being edited, the form being filled) is synchronised as explicit state, not inferred from prose.</p>
+<pre><code>route(request) = argmax over agents [capability_match x health x policy_ok]
+                 subject to budget(caller) and residency(data) constraints
+gateway enforces: auth -&gt; policy -&gt; budget -&gt; route -&gt; trace -&gt; meter
+AG-UI events: RUN_STARTED, TEXT_DELTA, TOOL_CALL, STATE_DELTA,
+              INPUT_REQUESTED, RUN_FINISHED   (frontend renders, never parses prose)</code></pre>
+<p>Protocol landscape discipline: MCP (agent↔tools), A2A (agent↔agent), AG-UI (agent↔frontend) are complementary layers; ACP/ANP overlap the agent↔agent layer with different design centres (ACP from the BeeAI/Linux Foundation lineage, ANP emphasising decentralised identity and discovery). Track them, isolate them behind your gateway, and let the gateway absorb protocol churn.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Agent gateway/router, AG-UI, ACP/ANP awareness                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Gateway = routing + policy + budgets + tracing for an agent     |
+| fleet                                                              |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. AG-UI = typed event/state streaming from agent to frontend      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. MCP tools, A2A delegation, AG-UI frontend: complementary layers |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. ACP/ANP: track, do not hard-couple                              |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a bank runs 14 internal agents (KYC, disputes, credit memo, collections…). Clients integrate once with the gateway. A disputes request routes to the disputes agent v2 (v1 draining), with a per-caller budget of ₹50/day for the pilot team; when the KYC agent's error rate crosses 5% over 10 minutes, the gateway shifts traffic to a fallback and pages the owner. The agent console, built on AG-UI events, shows live state — documents extracted, approval requested — for whichever agent is running, with no per-agent frontend code. Adding a fifteenth agent is a registry entry, not fourteen client changes.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Layer/protocol</th><th>Connects</th><th>Primary job</th><th>Maturity posture</th></tr></thead><tbody>
+<tr><td>MCP</td><td>Agent ↔ tools/data</td><td>Tool calls, resources, prompts</td><td>Adopt; broad support</td></tr>
+<tr><td>A2A</td><td>Agent ↔ agent</td><td>Task delegation, lifecycle</td><td>Adopt for delegation</td></tr>
+<tr><td>AG-UI</td><td>Agent ↔ frontend</td><td>Streaming state/events to UI</td><td>Adopt for agent UIs</td></tr>
+<tr><td>ACP / ANP</td><td>Agent ↔ agent/network</td><td>Alternative comms/discovery models</td><td>Track; isolate behind gateway</td></tr>
+<tr><td>Agent gateway</td><td>Callers ↔ fleet</td><td>Routing, policy, budget, tracing</td><td>Build/buy as fleet grows past ~3 agents</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Agent gateway/router, AG-UI, ACP/ANP awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0311-composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa.html'>&larr; Composition: A2A agent wrapped as an MCP tool (and vice versa)</a><a class='next' href='0313-supervisor-orchestrator-worker-architecture.html'>Supervisor / orchestrator–worker architecture &rarr;</a></nav>
+<li><strong>Gateway as dumb proxy:</strong> routing without policy, budgets or tracing adds a hop and no control.</li>
+<li><strong>Model router without guardrails:</strong> a router LLM sending regulated data to an unapproved agent; constrain choices deterministically first.</li>
+<li><strong>UI parsing prose:</strong> frontends regex-scraping chat text for state instead of consuming typed events — brittle and unsafe for approvals.</li>
+<li><strong>Protocol maximalism:</strong> implementing every emerging protocol natively in every agent instead of translating at the gateway.</li>
+<li><strong>Registry rot:</strong> stale cards routing to dead agents; health checks and deregistration are gateway duties.</li>
+<li><strong>Budget only at the edge:</strong> per-caller caps but no per-agent caps, so one looping agent burns the fleet budget.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When do you need an agent gateway?</strong> Past a handful of agents or multiple caller teams: when routing, policy, budgets and tracing would otherwise be reimplemented per client. Below that, direct calls with shared libraries suffice.</p>
+<p><strong>Q2. How does AG-UI differ from just streaming tokens?</strong> It streams typed events and shared state — tool calls, state deltas, input requests — so the UI can render approvals and structured progress, not only text.</p>
+<p><strong>Q3. A2A vs ACP vs ANP — which wins?</strong> Unknown; they target overlapping layers with different governance. Isolate behind a gateway, adopt the one your partners support, and keep agent logic protocol-agnostic.</p>
+<p><strong>Q4. Deterministic or model-based routing?</strong> Deterministic capability/policy filtering first; model choice only among allowed candidates, with the decision logged for audit.</p>
+<p><strong>Q5. What does the gateway meter?</strong> Per caller, per agent, per skill: requests, tokens, cost, latency, error rate — the data for budgets, chargeback and health-based routing.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Gateway = routing + policy + budgets + tracing for an agent fleet.</li>
+<li>AG-UI = typed event/state streaming from agent to frontend.</li>
+<li>MCP tools, A2A delegation, AG-UI frontend: complementary layers.</li>
+<li>ACP/ANP: track, do not hard-couple; translate at the gateway.</li>
+<li>Route deterministically on policy; let models choose only within allowed sets.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<p>Fact-check (2026-12-26): gateway designs must pin protocol revisions on both sides — A2A v1.0 (<code>A2A-Version: 1.0</code> on every request; empty means 0.3) and MCP (2026-07-28 stateless vs legacy handshake revisions) — rather than assuming one wire shape.</p>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification (v1.0.0; <code>spec/a2a.proto</code> is the normative data model)</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery / Agent Card</a></li>
+<li><a href="https://modelcontextprotocol.io/docs/draft/learn/architecture">Model Context Protocol — Architecture overview (host/client/server; tools, resources, prompts; elicitation)</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0311-composition-a2a-agent-wrapped-as-an-mcp-tool-and-vice-versa.html'>&larr; Composition: A2A agent wrapped as an MCP tool (and vice versa)</a><a class='next' href='0313-supervisor-orchestrator-worker-architecture.html'>Supervisor / orchestrator–worker architecture &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

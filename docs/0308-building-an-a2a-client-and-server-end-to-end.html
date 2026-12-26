@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,64 +480,88 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="building-an-a2a-client-and-server-end-to-end">Building an A2A client and server end-to-end</h1>
-<blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Building an A2A client and server end-to-end is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Implement card serving, message send, task get/cancel, streaming; test conformance and error shapes. Exercise: ship a minimal A2A server wrapping an existing agent and a separate client that drives it. v1.0 operations: SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, GetExtendedAgentCard; three bindings JSON-RPC, gRPC, HTTP+JSON with equivalence; a2a.proto is normative source of truth. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Implement card serving</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Task get/cancel, streaming</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Test conformance and error shapes. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Ship a minimal A2A server wrapping an existing agent and a separate client that drives it. v1.0 operations</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, GetExtendedAgentCard</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Three bindings JSON-RPC, gRPC, HTTP+JSON with equivalence</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2a.proto is normative source of truth. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Building an A2A client and server end-to-end into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Building an A2A client and server end-to-end under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Building an A2A client and server end-to-end is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Building an A2A system means implementing both sides of the Agent2Agent protocol: a server that publishes an Agent Card, accepts messages, manages task lifecycle and streams updates; and a client that discovers the card, authenticates, sends work, follows task state and consumes artifacts. In A2A v1.0 the core operations are <code>SendMessage</code>, <code>SendStreamingMessage</code>, <code>GetTask</code>, <code>ListTasks</code>, <code>CancelTask</code>, <code>SubscribeToTask</code> and <code>GetExtendedAgentCard</code>, available over three equivalent bindings — JSON-RPC, gRPC and HTTP+JSON — with <code>a2a.proto</code> as the normative source of truth.</p>
+<h2 id="intuition">Intuition</h2>
+<p>It is like opening a restaurant that also sends out for catering. The menu (Agent Card) must match what the kitchen actually serves; orders (tasks) need tickets with states — received, cooking, waiting on the customer, served, cancelled; and the customer needs ways to check status, watch progress, or cancel. Most beginner implementations build the cooking and forget the ticket system, then discover that real clients need status, cancellation and error shapes more than they need clever reasoning.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Server side, in order: (1) serve the Agent Card at the well-known discovery path, declaring skills, input/output modes, security schemes and protocol version; (2) authenticate every request against those schemes before creating work; (3) implement message send — create or resume a task, run your agent logic asynchronously, persist state transitions; (4) implement get/list/cancel with owner checks; (5) stream state and artifact updates via SSE for <code>SendStreamingMessage</code>/<code>SubscribeToTask</code>; (6) return protocol-shaped errors, not stack traces.</p>
+<p>Client side: fetch and validate the card, negotiate version (<code>A2A-Version</code> header), obtain credentials, send the message with a contextId for conversation grouping, then either stream updates or poll <code>GetTask</code> with backoff. Handle input-required and auth-required pauses as first-class outcomes, not exceptions.</p>
+<pre><code>client: GET card -&gt; validate skills/security -&gt; auth
+        SendStreamingMessage(msg, contextId)
+server: create task(submitted) -&gt; working -&gt; [input/auth-required]*
+        -&gt; completed(artifacts) | failed | canceled
+client: render status updates; on pause, collect answer/credential,
+        resume same taskId; on terminal, verify artifact schema
+polling fallback: GetTask every 1s -&gt; 2s -&gt; 5s (jitter), stop at terminal</code></pre>
+<p>Conformance is testable: task state transitions must be legal, artifacts must carry parts with correct media types, cancellation must actually stop work (or honestly report it cannot), and error codes must match the spec so other vendors' clients interoperate with your server.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Building an A2A client and server end-to-end                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Operations: SendMessage, SendStreamingMessage, GetTask,         |
+| ListTasks, CancelTask, SubscribeToTask, GetExtendedAgentCard       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Three bindings (JSON-RPC, gRPC, HTTP+JSON)                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Card must match reality: skills, modes, security schemes,       |
+| version                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Persist tasks; stream progress                                  |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: you wrap an existing invoice-extraction agent as an A2A server. Day one: card with one skill <code>extract_invoice</code>, OAuth2 security, JSON-RPC binding. A separate client sends a PDF reference; the server creates a task, streams <code>working</code>, then completes with a structured artifact (vendor, total, line items). Tests you write before calling it done: unauthenticated request rejected; cancel mid-extraction stops the job and frees the worker; a second client with a different tenant cannot <code>GetTask</code> the first client's task; streaming client that disconnects can reconnect and fetch final state. Hypothetical load check: 50 concurrent tasks, p95 first-status-update under 500 ms, no task stuck in <code>working</code> after worker crash because state is persisted and a reaper fails stale tasks.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Binding</th><th>Strengths</th><th>Weaknesses</th><th>Choose when</th></tr></thead><tbody>
+<tr><td>JSON-RPC over HTTP</td><td>Simple, debuggable, universal</td><td>Verbose, manual streaming via SSE</td><td>Default; cross-vendor interop</td></tr>
+<tr><td>gRPC</td><td>Typed, efficient, native streaming</td><td>Tooling, browser friction</td><td>Internal high-volume services</td></tr>
+<tr><td>HTTP+JSON (REST-ish)</td><td>Familiar to web teams, cacheable discovery</td><td>Mapping discipline needed</td><td>Existing REST estate</td></tr>
+<tr><td>Polling <code>GetTask</code></td><td>Works everywhere, simple client</td><td>Latency, request volume</td><td>Short tasks, restricted networks</td></tr>
+<tr><td>Streaming SSE</td><td>Live progress, fewer requests</td><td>Connection management, proxies</td><td>Long tasks, rich UX</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Building an A2A client and server end-to-end in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0307-a2a-multi-turn-and-input-required-flows.html'>&larr; A2A multi-turn and input-required flows</a><a class='next' href='0309-a2a-security-gaps-and-trust-boundaries.html'>A2A security gaps and trust boundaries &rarr;</a></nav>
+<li><strong>Card lies:</strong> advertising skills, modes or security the server does not implement; clients fail in ways you cannot debug.</li>
+<li><strong>Synchronous-only design:</strong> holding the HTTP request open for a 10-minute task; proxies and clients time out and retry, duplicating work.</li>
+<li><strong>In-memory task store:</strong> deploys and crashes orphan every in-flight and paused task.</li>
+<li><strong>Cancel that does not cancel:</strong> acknowledging <code>CancelTask</code> while the worker keeps spending tokens or moves money.</li>
+<li><strong>Invented error shapes:</strong> returning HTML 500s or free-text errors that break other clients' handling.</li>
+<li><strong>No owner checks on get/list:</strong> taskIds become bearer capabilities anyone can enumerate.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What is the minimum viable A2A server?</strong> Card endpoint, authenticated <code>SendMessage</code>, persisted task states, <code>GetTask</code>, <code>CancelTask</code>, spec-shaped errors. Streaming next; extended card when authenticated clients need more detail.</p>
+<p><strong>Q2. Streaming or polling?</strong> Streaming for long tasks and UX; polling as fallback. Design the client to survive stream drops by re-fetching task state, since the task — not the connection — is the source of truth.</p>
+<p><strong>Q3. How do you wrap an existing agent?</strong> Adapter layer: translate A2A messages to your agent's input, map its outputs to artifacts, map its pauses to input/auth-required, and keep protocol code out of agent logic.</p>
+<p><strong>Q4. How do you test conformance?</strong> Golden request/response fixtures per operation, illegal state-transition tests, cross-tenant access tests, and an interop check with a client you did not write.</p>
+<p><strong>Q5. What breaks first in production?</strong> Stuck <code>working</code> tasks after crashes and duplicate submissions on client retry — solve with persisted state, stale-task reaping and idempotency keys.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Operations: SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, GetExtendedAgentCard.</li>
+<li>Three bindings (JSON-RPC, gRPC, HTTP+JSON); <code>a2a.proto</code> is normative.</li>
+<li>Card must match reality: skills, modes, security schemes, version.</li>
+<li>Persist tasks; stream progress; poll as fallback; cancel for real.</li>
+<li>Authenticate first, owner-check every task access, spec-shaped errors.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification (v1.0.0; <code>spec/a2a.proto</code> is the normative data model)</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery / Agent Card</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0307-a2a-multi-turn-and-input-required-flows.html'>&larr; A2A multi-turn and input-required flows</a><a class='next' href='0309-a2a-security-gaps-and-trust-boundaries.html'>A2A security gaps and trust boundaries &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

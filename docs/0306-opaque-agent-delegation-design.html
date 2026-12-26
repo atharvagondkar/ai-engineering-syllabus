@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,62 +480,85 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="opaque-agent-delegation-design">Opaque-agent delegation design</h1>
-<blockquote>L10. A2A deep-dive &amp; MCP↔A2A composition (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Opaque-agent delegation design is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Delegate outcomes, not internals: no shared memory/prompts/tools across the boundary. Angle: what context to send, data-minimisation, result verification before acting. Exercise: delegate a subtask to an opaque agent and validate its artifact against a schema + eval. Source: A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Delegate outcomes, not internals</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>No shared memory/prompts/tools across the boundary. Angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What context to send</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Data-minimisation, result verification before acting. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Delegate a subtask to an opaque agent and validate its artifact against a schema + eval. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A2A Protocol What's New in v1.0 (v1.0.1 docs, accessed Dec 2026) https://a2a-protocol.org/v1.0.1/whats-new-v1/</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Opaque-agent delegation design into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Opaque-agent delegation design under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Opaque-agent delegation design is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Opaque-agent delegation means handing another agent an outcome to achieve — a goal, constraints and an expected artifact — without sharing your prompts, memory, tools, chain-of-thought or internal state, and without receiving theirs. The delegate is a black box behind a contract: you specify inputs, success criteria and budget; it returns a result you verify before acting on. A2A is built on exactly this premise, in contrast to frameworks where agents share a context window and effectively co-author one reasoning trace.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Hiring a translator is opaque delegation: you send the document, deadline and glossary, and you check the returned translation. You do not sit inside their head, lend them your notebook, or let them read your diary "for context." Sharing everything feels collaborative but creates coupling: their prompt injection becomes your prompt injection, their memory leak becomes yours, and neither side can change internals without breaking the other. Opacity is what lets two teams — or two vendors — improve independently.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>A delegation packet contains five things: the objective in outcome terms ("produce a reconciliation report for March, discrepancies &gt; ₹10,000 flagged"), the minimum data required, explicit constraints (deadline, budget, data-handling rules, what must not be done), the artifact schema expected back, and how success will be checked. Data minimisation is a design step, not a courtesy: every field sent is a field that can leak, be logged by a third party, or be memorised into another tenant's context.</p>
+<p>Verification is the other half. Because you cannot inspect reasoning, you verify the artifact: schema validation, deterministic checks (totals recompute, citations resolve, dates in range), an eval or rubric score, and provenance metadata (which agent, which taskId, when). Only after verification does the result enter your own state or trigger side effects.</p>
+<pre><code>delegate(objective, minimal_data, constraints, schema, budget)
+  -&gt; artifact
+accept iff schema_valid(artifact)
+        AND deterministic_checks(artifact) pass
+        AND rubric_score(artifact) &gt;= threshold
+        AND cost &lt;= budget AND latency &lt;= deadline
+else: reject / retry with feedback / escalate — never silently use</code></pre>
+<p>Budget the boundary: tokens, wall-clock, money and number of clarification rounds. An opaque delegate that can ask unlimited follow-ups or run unbounded tools converts your fixed-price subtask into an open-ended liability.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Opaque-agent delegation design                                     |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Send outcomes + constraints + schema                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Minimise data: every field sent is a field that can leak        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Verify artifacts deterministically before any side effect       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Bound budget, deadline and clarification rounds in the contract |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: your support agent delegates "draft a refund decision" to a specialist agent run by another team. You send the order summary, policy version and refund cap — not the full chat history with the customer's address and payment hints. The delegate returns a structured artifact: decision, amount, policy clause cited, confidence. Your harness checks amount ≤ cap, clause exists in the cited policy version, and decision ∈ {approve, deny, escalate}. In a trial of 200 cases (hypothetical), 6 artifacts fail schema or clause checks and are routed to humans; the other 194 proceed. Without verification, those 6 — including one citing a repealed clause — would have moved money.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Style</th><th>Coupling</th><th>Debuggability</th><th>Security surface</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Opaque delegation (A2A-style)</td><td>Low; contract only</td><td>Artifact-level; internals hidden</td><td>Small, minimised payloads</td><td>Cross-team/vendor, regulated data</td></tr>
+<tr><td>Shared-context multi-agent</td><td>High; common prompt/memory</td><td>Full trace visible</td><td>Injection propagates freely</td><td>One team, one codebase, prototypes</td></tr>
+<tr><td>Direct tool call (MCP-style)</td><td>Medium; schema-bound</td><td>Deterministic inputs/outputs</td><td>Tool permissions</td><td>Known operations, no judgement needed</td></tr>
+<tr><td>Human handoff</td><td>Low</td><td>Human explains</td><td>Human judgement</td><td>High stakes, ambiguous criteria</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Opaque-agent delegation design in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0305-a2a-auth-transport-identity-in-task-auth-required-authorization.html'>&larr; A2A auth: transport identity, in-task auth-required, authorization</a><a class='next' href='0307-a2a-multi-turn-and-input-required-flows.html'>A2A multi-turn and input-required flows &rarr;</a></nav>
+<li><strong>Context dumping:</strong> sending the whole conversation "so it has everything" leaks PII and anchors the delegate on irrelevant or poisoned content.</li>
+<li><strong>Trusting fluent artifacts:</strong> a well-formatted report can contain invented numbers; unverified acceptance is the classic opaque-delegation failure.</li>
+<li><strong>Underspecified success:</strong> "research competitors" with no schema or criteria returns unusable prose and no way to reject it objectively.</li>
+<li><strong>No budget or deadline:</strong> the delegate loops, and you discover the cost on the invoice.</li>
+<li><strong>Acting before verifying:</strong> wiring the artifact straight into a payment or email tool removes the only checkpoint opacity allows.</li>
+<li><strong>Leaking through feedback:</strong> retry messages that reveal your full internal state gradually dissolve the boundary.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. What context do you send an opaque agent?</strong> The minimum sufficient for the outcome: objective, relevant data extracts, constraints, output schema. If a field would embarrass you in their logs, it does not go.</p>
+<p><strong>Q2. How do you trust a result you cannot inspect?</strong> You do not trust; you verify — schema, recomputed totals, resolvable citations, rubric evals, and sampling human review to calibrate the automated checks.</p>
+<p><strong>Q3. When is opacity the wrong choice?</strong> When tight iterative co-reasoning is the point — pair-programming-style tasks inside one trust boundary — or when latency budget cannot afford serialised handoffs.</p>
+<p><strong>Q4. How do you handle a delegate that needs clarification?</strong> Bounded input-required rounds with specific questions; if it still cannot proceed, it returns a partial artifact plus what is missing, rather than guessing.</p>
+<p><strong>Q5. Who is accountable for a bad artifact?</strong> The delegating system that acted on it. Opacity transfers execution, not responsibility, which is why verification and audit logs sit on your side.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Send outcomes + constraints + schema; keep prompts, memory and tools private.</li>
+<li>Minimise data: every field sent is a field that can leak.</li>
+<li>Verify artifacts deterministically before any side effect.</li>
+<li>Bound budget, deadline and clarification rounds in the contract.</li>
+<li>Opacity = independent evolution + smaller blast radius, paid for with verification work.</li>
+</ul>
+<h2 id="primary-sources-fact-check">Primary sources &amp; fact-check</h2>
+<ul>
+<li><a href="https://a2a-protocol.org/dev/specification/">A2A Protocol specification (v1.0.0; <code>spec/a2a.proto</code> is the normative data model)</a></li>
+<li><a href="https://a2a-protocol.org/latest/topics/agent-discovery/">A2A Protocol — Agent Discovery / Agent Card</a></li>
+</ul>
+<p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0305-a2a-auth-transport-identity-in-task-auth-required-authorization.html'>&larr; A2A auth: transport identity, in-task auth-required, authorization</a><a class='next' href='0307-a2a-multi-turn-and-input-required-flows.html'>A2A multi-turn and input-required flows &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
