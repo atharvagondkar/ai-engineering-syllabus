@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,79 @@
 </aside>
 <main><article><h1 id="reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hurts-cost-latency">Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Reasoning models are LLMs trained (often with RL on verifiable problems) to generate extended internal chain-of-thought before answering. Test-time compute is the inference budget spent thinking: thinking tokens, self-consistency samples, search/verification passes. Thinking budgets cap or allocate that spend per request based on task difficulty and value.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Some problems need scratch paper: multi-step maths, code debugging, planning, constraint satisfaction. Others need a reflex: classification, extraction, formatting. Reasoning models trade latency and cost for accuracy on hard problems; spending thinking tokens on easy tasks burns money and time, and can even hurt — overthinking simple questions, talking itself out of correct answers, or producing verbose rationalisation.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Training: RL with verifiable rewards (maths answers, code tests) plus SFT on reasoning traces teaches decomposition, backtracking, self-checking. Inference scaling: accuracy improves roughly log-linearly with thinking tokens/samples up to saturation:</p>
+<pre><code>Self-consistency: sample k chains, majority vote → accuracy ↑, cost ×k
+Best-of-n with verifier: generate n, score, pick best → verifier quality caps gains
+Budget forcing: minimum/maximum thinking tokens per request difficulty tier</code></pre>
+<p>Routing is the engineering core: classify request difficulty/value, allocate budget tiers (e.g., 0 / 2k / 16k thinking tokens), escalate only when confidence low or verification fails. Latency arithmetic: thinking tokens decode sequentially; 8k thinking tokens at 80 tok/s = 100 s — unacceptable interactively, fine for async analysis. Cost: thinking tokens billed as output tokens typically; a 10× thinking budget is ~10× cost. Evaluation must measure accuracy per dollar/second, not accuracy alone, on representative task mix — benchmarks of hard problems overstate reasoning value for typical product traffic dominated by easy requests.</p>
+<p>Reasoning traces are not faithful explanations necessarily; they are computation substrate. Do not present raw traces as audit justification without verification.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------+
+| Request                        |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Difficulty / stakes?           |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Set thinking budget            |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Reason + verify                |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Answer within cost/latency cap |
++--------------------------------+
+                 |
+               `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: coding assistant. Task mix: 60% autocomplete/small edits, 30% function implementation, 10% hard debugging. Non-reasoning model: pass rates 92% / 71% / 38%, latency ~2 s, cost $0.01/request avg. Reasoning model max budget everywhere: 93% / 84% / 67%, latency 25 s avg, cost $0.14/request — 14× cost, UX damage on easy tasks. Routed design: easy → fast model; medium → reasoning 2k budget; hard → reasoning 12k + test-execution verification loop. Blended: pass 92% / 82% / 65%, latency 4.1 s avg, cost $0.035/request. Routing captures most accuracy gain at quarter of naive cost. Difficulty classifier errors monitored; user override ("think harder") provided.</p>
+<p>Product UX for reasoning needs progress signalling, cancellation, and async patterns for long thinks: show status, stream partial results where safe, allow background completion with notification for minute-scale budgets. Caching reasoning results for repeated/similar problems, and distilling reasoning traces into faster models for recurring task types, convert test-time compute into training-time investment when patterns stabilise. Budget governance — per-user/team quotas, cost dashboards by task type — prevents silent spend growth as usage scales.</p>
+<p>Distinguish reasoning from retrieval/tool use: thinking longer does not supply missing facts; hard-but-factual tasks need grounding first, reasoning second.</p>
+<p>Set maximum budgets as hard caps with graceful degradation: answer with best-so-far rather than timing out silently.</p>
+<p>Report cost and latency distributions (p50/p95) alongside accuracy in every reasoning-model evaluation; means hide tail pain.</p>
+<p>User-facing controls for effort level, where offered, need sensible defaults so most users never think about budgets.</p>
+<p>Benchmarks should publish budget alongside score; an accuracy number without thinking-token spend is incomplete information for engineering decisions.</p>
+<p>Routing thresholds deserve periodic recalibration as models and prices change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Accuracy on hard</th><th>Latency/cost</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Fast model, no thinking</td><td>Baseline</td><td>Lowest</td><td>Classification, extraction, chat</td></tr>
+<tr><td>Reasoning, fixed high budget</td><td>Highest</td><td>10–50× cost, slow</td><td>Async analysis, hard problems</td></tr>
+<tr><td>Routed budgets</td><td>Near-highest blended</td><td>Moderate</td><td>Mixed product traffic</td></tr>
+<tr><td>Self-consistency k samples</td><td>↑ via voting</td><td>×k cost</td><td>Verifiable-answer tasks</td></tr>
+<tr><td>Verifier/best-of-n</td><td>↑ if verifier strong</td><td>×n + verifier</td><td>Code/maths with tests</td></tr>
+<tr><td>Tool-augmented reasoning</td><td>↑ grounding</td><td>Tool latency</td><td>Calculation, retrieval, execution</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Reasoning everywhere by default; budgets set by benchmark marketing rather than task-mix economics; thinking tokens leaking into user-visible output inappropriately; latency SLOs blown by tail thinking lengths (cap and stream progress); reasoning traces trusted as explanations/audit; overthinking degrading simple tasks; cost forecasting ignoring thinking-token billing. Also evaluation only on hard benchmarks, then surprise at product-level ROI.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. When does reasoning help most?</strong> Multi-step verifiable problems: maths, code, planning, logic; gains saturate with budget.</p>
+<p><strong>Q2. When does it hurt?</strong> Easy/reflex tasks: cost, latency, overthinking errors, verbosity.</p>
+<p><strong>Q3. Budget routing design?</strong> Difficulty/value classifier, tiered caps, confidence-based escalation, user override, accuracy-per-dollar evaluation.</p>
+<p><strong>Q4. Self-consistency vs longer chain?</strong> Parallel samples + vote vs sequential depth; voting suits multiple solution paths, depth suits long dependencies.</p>
+<p><strong>Q5. Verifier role?</strong> Tests/reward models select among candidates; verifier quality and gaming resistance cap system gains.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Reasoning = trained chain-of-thought + test-time compute spend; accuracy ~log in budget, saturating.</li>
+<li>Thinking tokens decode sequentially and bill as output: latency/cost arithmetic first.</li>
+<li>Route by difficulty/value; measure accuracy per dollar/second on real task mix.</li>
+<li>Self-consistency/best-of-n multiply cost; verifiers cap gains.</li>
+<li>Traces are computation, not faithful audit explanations.</li>
 </ul></article><nav class='pager'><a href='0029-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>&larr; Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</a><a class='next' href='0031-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,58 @@
 </aside>
 <main><article><h1 id="rnn-lstm-to-transformers-why-attention-won">RNN/LSTM to Transformers (why attention won)</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RNN/LSTM to Transformers (why attention won) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>RNN/LSTM to Transformers (why attention won) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state RNN/LSTM to Transformers (why attention won) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RNN/LSTM to Transformers (why attention won) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RNN/LSTM to Transformers (why attention won) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RNN/LSTM to Transformers (why attention won) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Recurrent neural networks (RNNs) process sequences step by step, maintaining a hidden state h_t = f(h_{t−1}, x_t). LSTMs/GRUs add gating to preserve information over longer spans. Transformers (2017, "Attention Is All You Need") drop recurrence entirely: self-attention lets every position directly attend to every other, with positional encodings supplying order.</p>
+<h2 id="intuition">Intuition</h2>
+<p>An RNN reads like a person with a notebook, updating notes each word — sequential, forgetful over long distances, impossible to parallelise across time. Attention reads the whole page at once and, for each word, looks directly at the relevant other words. Path length between any two tokens drops from O(n) recurrent steps to O(1) attention hop, and training parallelises across positions on GPUs. That combination — shorter gradient paths plus hardware-friendly parallelism — is why attention won.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<pre><code>RNN:  h_t = tanh(W_h h_{t−1} + W_x x_t + b)     # gradients through t steps → vanish/explode
+LSTM: gates i,f,o control cell state c_t = f⊙c_{t−1} + i⊙g_t  # additive path preserves gradient
+Attention: Attn(Q,K,V) = softmax(QKᵀ/√d_k) V    # all positions in parallel</code></pre>
+<p>Complexity: RNN O(n·d²) compute but n sequential steps; self-attention O(n²·d) compute, O(1) sequential depth per layer, memory O(n²) for attention matrix (mitigated by FlashAttention IO-aware tiling, sparse/linear variants). Training throughput on modern accelerators favours dense matmuls over sequential small ops, so transformers scaled to billions of parameters and trillions of tokens while RNNs plateaued. Scaling laws (loss vs parameters/data/compute power laws) were discovered and exploited in the transformer regime. Inference asymmetry: decoder transformers generate sequentially token by token (KV cache avoids recomputation), while training is parallel via teacher forcing with causal masks.</p>
+<p>LSTM gating deserves respect: forget/input/output gates with additive cell state were the first practical fix for vanishing gradients, dominating translation/speech 2014–2017. Attention began as an add-on to RNN seq2seq (Bahdanau) before replacing recurrence entirely.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+---------------------------------+
+| Sequence modelling              |
++---------------------------------+
+                 |
+                 v
++- [RNN: step-by-step state]
++- [LSTM: gated cell state]
+`- [Transformer: parallel attention]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: training on sequences length 1,024, batch 64. RNN: 1,024 sequential steps, each a small matmul — GPU utilisation poor, wall-clock dominated by step count; doubling length doubles time and worsens forgetting. Transformer: attention matrix 1,024² ≈ 1M entries per head per sequence — trivially parallel matmuls; doubling length quadruples attention compute but stays parallel. At length 128k, attention matrix is 16B entries — infeasible naively, hence FlashAttention (never materialises full matrix), sliding-window, and other long-context techniques. The engineering story is hardware–algorithm co-design: attention matched GPU strengths (dense linear algebra) while recurrence fought them.</p>
+<p>The transition also changed what data scale means. RNN-era translation used millions of sentence pairs; transformer pretraining uses trillions of tokens with self-supervised objectives, and capabilities emerge with scale in ways small recurrent models never showed. Optimisation changed too: Adam, warmup schedules, layer norm, and residual streams are transformer-era training infrastructure as important as attention itself. For sequence tasks today, the practical question is rarely RNN vs transformer in the abstract; it is pretrained transformer adaptation vs specialised architecture, given data volume, latency, streaming constraints, and context length. Knowing the history explains current defaults and where they might break.</p>
+<p>Bidirectional encoders (BERT-style) were another transformer dividend impossible for causal RNN generation: reading context from both sides transformed classification, extraction, and retrieval, and encoder models still power embedding systems today.</p>
+<p>Inference economics differ as well: an LSTM carries a fixed-size state and processes streaming input in constant memory per step, while a decoder transformer carries a KV cache growing with context. For always-on streaming transcription or on-device sequence tasks, that memory profile can decide architecture even when transformer accuracy leads. Hybrid designs — convolutional or recurrent front-ends with attention layers — exploit both profiles.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>RNN/LSTM</th><th>Transformer</th></tr></thead><tbody>
+<tr><td>Sequential steps (train)</td><td>O(n)</td><td>O(1) per layer</td></tr>
+<tr><td>Token-to-token path</td><td>O(n)</td><td>O(1)</td></tr>
+<tr><td>Compute vs length</td><td>O(n·d²)</td><td>O(n²·d) attention</td></tr>
+<tr><td>Parallelism</td><td>Across batch only</td><td>Across positions + batch</td></tr>
+<tr><td>Long-range memory</td><td>Gating helps, still fades</td><td>Direct attention, context-limited</td></tr>
+<tr><td>Streaming/inference state</td><td>Fixed-size hidden state</td><td>KV cache grows with context</td></tr>
+<tr><td>Data efficiency (small)</td><td>Often better</td><td>Needs scale/pretraining</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Assuming transformers are universally superior: tiny datasets, strict streaming with fixed memory, or very long sequences with limited compute can still favour recurrent/state-space models (Mamba-style SSMs revive recurrence with parallel training). Quadratic attention cost surprises at long context. Positional encoding extrapolation failure beyond trained lengths. Also historical revisionism: LSTMs were not "bad" — they were compute-serial in a parallel-hardware era, and their gating ideas persist inside modern architectures.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why did attention win?</strong> O(1) token path length, parallel training on GPUs, scaling behaviour with data/parameters.</p>
+<p><strong>Q2. LSTM vs vanilla RNN?</strong> Gated additive cell state preserves gradients/information over longer spans.</p>
+<p><strong>Q3. Transformer weakness?</strong> O(n²) attention compute/memory; KV cache growth; data hunger without pretraining.</p>
+<p><strong>Q4. How is order represented without recurrence?</strong> Positional encodings/embeddings (sinusoidal, learned, RoPE rotary, ALiBi biases).</p>
+<p><strong>Q5. When choose recurrent/SSM today?</strong> Streaming fixed-state inference, very long sequences, small-data regimes, edge latency/memory limits.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain RNN/LSTM to Transformers (why attention won) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>RNN h_t=f(h_{t−1},x_t): sequential, vanishing gradients. LSTM gates fix partially.</li>
+<li>Attention softmax(QKᵀ/√d)V: parallel, O(1) path, O(n²) cost.</li>
+<li>Hardware fit (dense matmuls) + scaling laws drove transformer dominance.</li>
+<li>FlashAttention avoids materialising n² matrix; KV cache trades memory for decode speed.</li>
+<li>SSMs/hybrids revisit recurrence for long-context efficiency.</li>
 </ul></article><nav class='pager'><a href='0018-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>&larr; Tokenisation (BPE), word embeddings to contextual embeddings</a><a class='next' href='0020-attention-and-self-attention-intuition.html'>Attention and self-attention intuition &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

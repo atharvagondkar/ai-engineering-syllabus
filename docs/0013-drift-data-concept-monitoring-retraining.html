@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,72 @@
 </aside>
 <main><article><h1 id="drift-data-concept-monitoring-retraining">Drift (data/concept), monitoring, retraining</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Drift (data/concept), monitoring, retraining is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Drift (data/concept), monitoring, retraining — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Drift (data/concept), monitoring, retraining in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Drift (data/concept), monitoring, retraining into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Drift (data/concept), monitoring, retraining under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Drift (data/concept), monitoring, retraining is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Data (covariate) drift: input distribution P(x) changes. Concept drift: the relationship P(y|x) changes — same inputs, different outcomes. Label/prior drift: P(y) changes. Monitoring detects these via input statistics, score distributions, and realised performance as labels mature. Retraining refreshes the model on recent data, on a schedule or triggered by drift/performance thresholds.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Models are snapshots of a moving world. Attackers adapt, customer mix shifts, a product launch changes behaviour, seasonality rotates. Drift monitoring is the smoke detector; retraining is one response — but retraining on drifted, mislabelled, or feedback-contaminated data can automate the fire. Diagnose first: is it data pipeline breakage, genuine population change, or relationship change?</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Distribution comparison metrics:</p>
+<pre><code>PSI = Σ (actual% − expected%) · ln(actual%/expected%)   # &lt;0.1 stable, 0.1–0.25 watch, &gt;0.25 major shift (rule of thumb)
+KS statistic: max |F1(x) − F2(x)| for numeric features
+Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code></pre>
+<p>Monitor layers: (1) data quality — freshness, null rates, schema; (2) feature drift — PSI/KS per feature vs training reference; (3) score drift — score distribution, alert/approval rates; (4) performance — precision/recall/AUC/calibration on matured labels, by segment; (5) business outcomes — loss rates, conversion. Concept drift detection (ADWIN, Page–Hinkley) watches error streams. Retraining strategies: scheduled (weekly/monthly), triggered (PSI or performance breach), continual/online learning for fast domains. Champion–challenger validation gates every retrain; a retrained model is a new model, not an automatic promotion. Beware feedback loops: model decisions shape future training data (blocked fraud never labelled), so naive retraining amplifies blind spots; exploration data and analyst labels counteract.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------+
+| Live inputs + scores   |
++------------------------+
+             |
+             v
++------------------------+
+| Drift monitors PSI/KS  |
++------------------------+
+             |
+             v
++------------------------+
+| Alert + diagnose cause |
++------------------------+
+             |
+             v
++------------------------+
+| Retrain / rollback     |
++------------------------+
+             |
+             v
++------------------------+
+| Re-baseline reference  |
++------------------------+
+             |
+           &lt;-- repeat until stop condition / budget</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: fraud model, monthly retraining. Week 3 after launch: approval rate stable, but feature PSI for "device age" jumps to 0.31 and score distribution shifts down. Investigation: a mobile app release changed device-ID reset behaviour — data drift from instrumentation, not attackers. Retraining immediately would learn the artefact; instead the feature is fixed upstream, backfilled, and model held. Two months later, realised recall on matured labels falls 71%→63% with stable feature PSI: concept drift — a new fraud ring mimics good behaviour. Response: analyst-confirmed labels fast-tracked, retrain with recent-window weighting, challenger beats champion on last-14-days holdout (PR-AUC 0.58 vs 0.51), promoted with canary. Same symptom family, opposite correct responses — diagnosis is the skill.</p>
+<p>Retraining data-window choice is a bias–variance trade-off in time: long windows give volume but mix stale regimes; short windows track current concept but starve rare classes. Exponential time-decay weighting is a middle path. Validation for retrained models must use the most recent matured period as holdout, not random folds spanning the training window, otherwise the challenger comparison flatters whichever model memorised older regimes. Champion–challenger in shadow, then canary, applies to every retrain — including "routine" scheduled ones, because routine retrains are exactly where silent pipeline changes slip through. Document each retrain: data window, label maturity, feature versions, holdout metrics, promotion decision. When drift is caused by the model's own decisions (feedback), retraining cadence alone cannot fix it; exploration data and counterfactual evaluation are required.</p>
+<p>Alert design should combine magnitude, persistence, and segment concentration: PSI above 0.25 for three consecutive days in a high-volume segment pages the owner; a one-day spike during a known campaign annotates the dashboard. Drift monitors without runbooks produce either panic retrains or ignored warnings — each alert needs a named first diagnostic step.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Drift type</th><th>Signature</th><th>Detection</th><th>Response</th></tr></thead><tbody>
+<tr><td>Data/covariate</td><td>P(x) shifts, P(y\</td><td>x) intact</td><td>PSI/KS per feature</td><td>Fix pipeline or retrain if genuine</td></tr>
+<tr><td>Concept</td><td>Errors rise, inputs stable</td><td>Performance on matured labels</td><td>Retrain recent data, new features</td></tr>
+<tr><td>Label/prior</td><td>Base rate shifts</td><td>Label-rate monitoring</td><td>Recalibrate, threshold review</td></tr>
+<tr><td>Pipeline breakage</td><td>Nulls/freshness/schema alerts</td><td>Data-quality checks</td><td>Fix upstream; do not retrain</td></tr>
+<tr><td>Seasonal</td><td>Predictable cyclic shifts</td><td>Calendar-aware baselines</td><td>Seasonal features, like-for-like compares</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Retraining on a broken pipeline and baking the bug in; monitoring only aggregate performance while a segment collapses; PSI thresholds treated as physical law rather than heuristics (sample size matters); retraining cadence slower than label delay, so models always train on stale regimes; automatic promotion without challenger validation; ignoring calibration drift while AUC holds — downstream expected-loss maths breaks quietly. Also alert fatigue: drift dashboards nobody owns, thresholds firing weekly until ignored.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Data vs concept drift — distinguish?</strong> Feature PSI moves with stable conditional performance → data drift. Performance decays with stable inputs → concept drift. Often both; segment analysis helps.</p>
+<p><strong>Q2. Retraining trigger design?</strong> Scheduled baseline plus triggered path on performance/PSI breach, gated by challenger evaluation on recent holdout and canary rollout.</p>
+<p><strong>Q3. Labels delayed 60 days — monitor performance how?</strong> Proxy metrics (alert rates, analyst confirmations, early signals), input/score drift as leading indicators, matured-label performance as lagging truth.</p>
+<p><strong>Q4. PSI interpretation?</strong> Rule of thumb &lt;0.1 stable, 0.1–0.25 moderate, &gt;0.25 large; always inspect which bins moved and whether pipeline or population caused it.</p>
+<p><strong>Q5. Online learning risks?</strong> Poisoning, feedback loops, instability; needs guardrails, validation, rollback — most teams use frequent batch retraining instead.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Drift (data/concept), monitoring, retraining in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>P(x) drift vs P(y|x) drift vs P(y) drift: different signatures, different fixes.</li>
+<li>PSI &lt;0.1 / 0.1–0.25 / &gt;0.25 heuristic bands; inspect bins, check pipeline first.</li>
+<li>Monitor data quality → features → scores → performance → business outcomes, by segment.</li>
+<li>Retrained model = challenger; promote only after recent-holdout win + canary.</li>
+<li>Feedback loops contaminate retraining data; keep exploration/analyst labels flowing.</li>
 </ul></article><nav class='pager'><a href='0012-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>&larr; Data pipelines, feature stores, training vs serving, batch vs real-time inference</a><a class='next' href='0014-champion-challenger.html'>Champion–challenger &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

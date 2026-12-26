@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,57 @@
 </aside>
 <main><article><h1 id="encoder-vs-decoder-vs-encoder-decoder-models">Encoder vs decoder vs encoder–decoder models</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Encoder vs decoder vs encoder–decoder models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Encoder vs decoder vs encoder–decoder models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Encoder vs decoder vs encoder–decoder models in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Encoder vs decoder vs encoder–decoder models into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Encoder vs decoder vs encoder–decoder models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Encoder vs decoder vs encoder–decoder models is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Encoder-only models (BERT family) read input bidirectionally and produce representations for classification, extraction, and embeddings. Decoder-only models (GPT family) generate tokens autoregressively with causal masking. Encoder–decoder models (T5, BART, Whisper-style) encode a source sequence and decode a target sequence conditioned on it via cross-attention.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Encoder = reader, decoder = writer, encoder–decoder = translator with separate reading and writing stacks. Reading benefits from seeing the whole input, including what follows a word; writing must not see the future it is predicting. Architecture follows task shape: label/extract/embed → encoder; open-ended generation/chat → decoder; transform one sequence into another (translate, summarise, transcribe) → encoder–decoder or decoder with the source in context.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<pre><code>Encoder: bidirectional self-attention, no causal mask; pretrain masked-LM: predict masked tokens
+Decoder: causal mask; pretrain next-token: max Σ log P(x_t | x_&lt;t)
+Enc–Dec: encoder bidirectional; decoder causal + cross-attention (Q from decoder, K/V from encoder)</code></pre>
+<p>Pretraining objectives shape abilities: masked-LM gives strong representations but no generation; causal LM gives generation and, at scale, in-context learning; span-corruption (T5) bridges both. Parameter/compute allocation differs: encoder–decoder spends parameters on both stacks; decoder-only spends all on one stack and treats source as prompt prefix, which at large scale proved simpler and more general — hence modern LLMs are overwhelmingly decoder-only, while encoders persist for embeddings/classification where bidirectional reading and small size win on cost/latency. Inference: encoder = one forward pass, fixed cost; decoder = sequential generation, cost per output token; encoder–decoder = one encode + sequential decode.</p>
+<p>Fine-tuning heads: encoder + classification head (CLS pooling), token-classification head (NER), span heads (extractive QA); decoder fine-tuning is just continued next-token training on formatted examples (instruction tuning). Embedding models are usually encoders (or decoder last-token pooling) trained contrastively.</p>
+<p>Context handling differs too: decoder-only models must fit source + target in one context window, so long-document summarisation competes with output budget; encoder–decoder separates source length (encoder) from target length (decoder), historically better for very long inputs. Modern long-context decoders narrowed this advantage, at quadratic prefill cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------+
+| Transformer family         |
++----------------------------+
+               |
+               v
++- [Encoder: bidirectional]
++- [Decoder: causal, generates]
+`- [Enc-Dec: cross-attention]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: three product needs. (1) Classify 2M support tickets/day into 40 categories, latency 50 ms: fine-tuned encoder (110M params), one forward pass, ~8 ms on GPU batch, macro-F1 0.87, cost negligible vs LLM API. (2) Draft agent replies: decoder LLM, generation quality matters, 600 output tokens, seconds latency acceptable. (3) Translate help-centre articles EN→HI with terminology control: encoder–decoder translation model or large decoder LLM; evaluation on terminology accuracy and fluency decides; encoder–decoder often cheaper per article at volume. One organisation, three architectures — chosen by task shape and unit economics, not fashion.</p>
+<p>Serving profiles reinforce the split: encoders batch efficiently and run on modest GPUs or CPUs with quantisation, suiting embedded classification inside existing services; decoders need KV-cache management, continuous batching, and GPU fleets. Architecture selection therefore appears in infrastructure budgets, not only accuracy tables. Multimodal models blur lines — vision encoder feeding a decoder LLM is encoder–decoder in spirit — but the reading/writing distinction still clarifies where compute and latency accumulate.</p>
+<p>A practical selection heuristic: if output length is bounded and label space fixed, start encoder; if output is open-ended language, start decoder; if input and output are both sequences in different modalities/languages with fidelity requirements, evaluate encoder–decoder against decoder-with-context on faithfulness and unit cost. Revisit as volume grows — prototypes favour decoder flexibility, production volume often favours specialised encoders.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>Encoder-only</th><th>Decoder-only</th><th>Encoder–decoder</th></tr></thead><tbody>
+<tr><td>Attention</td><td>Bidirectional</td><td>Causal</td><td>Bidirectional + causal + cross</td></tr>
+<tr><td>Pretraining</td><td>Masked LM</td><td>Next-token LM</td><td>Span corruption / denoising</td></tr>
+<tr><td>Best at</td><td>Classify, extract, embed</td><td>Generate, chat, reason, code</td><td>Translate, summarise, ASR</td></tr>
+<tr><td>Inference cost</td><td>One pass</td><td>Per output token</td><td>Encode once + per token</td></tr>
+<tr><td>Examples</td><td>BERT, ModernBERT, embedding models</td><td>GPT, Llama, Claude-class</td><td>T5, BART, Whisper</td></tr>
+<tr><td>Scaling story</td><td>Representations plateau for generation</td><td>Dominant at frontier scale</td><td>Strong for conditioned transforms</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Using a frontier decoder LLM for high-volume classification an encoder does cheaper, faster, and more consistently; using encoder embeddings from a model never trained for retrieval similarity; assuming decoder-only prompting beats fine-tuned encoder on narrow extraction with abundant labels — often it does not, on accuracy or cost; ignoring output-length cost in decoder designs; cross-attention models fed source longer than encoder limit silently truncating. Also label-space drift: encoder classifiers need retraining for new categories, while decoder prompting adapts instantly — flexibility has value where taxonomy churns.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why are frontier LLMs decoder-only?</strong> Single stack, simple scaling, generation + in-context learning; source-as-prefix generalises across tasks.</p>
+<p><strong>Q2. When encoder over LLM?</strong> High-volume classification/extraction/embeddings: latency, cost, determinism, calibrated probabilities.</p>
+<p><strong>Q3. Cross-attention role?</strong> Decoder queries attend to encoder keys/values, conditioning generation on source representation.</p>
+<p><strong>Q4. Masked vs causal pretraining?</strong> Masked: bidirectional representation. Causal: generation. Objective determines downstream strengths.</p>
+<p><strong>Q5. Summarise 200-page document — architecture?</strong> Long-context decoder with chunking/retrieval, or encoder–decoder with hierarchical encoding; evaluate faithfulness, not just fluency.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Encoder vs decoder vs encoder–decoder models in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Encoder reads bidirectionally (classify/embed); decoder writes causally (generate); enc–dec transforms.</li>
+<li>Objectives: masked-LM vs next-token vs span corruption.</li>
+<li>Cost: encoder one pass; decoder per output token — unit economics drive choice.</li>
+<li>Narrow task + labels + volume → fine-tuned encoder often beats prompted LLM.</li>
+<li>Taxonomy churn favours decoder prompting flexibility.</li>
 </ul></article><nav class='pager'><a href='0020-attention-and-self-attention-intuition.html'>&larr; Attention and self-attention intuition</a><a class='next' href='0022-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>Transfer learning and pre-training/fine-tuning paradigm &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

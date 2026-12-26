@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,72 @@
 </aside>
 <main><article><h1 id="transfer-learning-and-pre-training-fine-tuning-paradigm">Transfer learning and pre-training/fine-tuning paradigm</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Transfer learning and pre-training/fine-tuning paradigm is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Transfer learning and pre-training/fine-tuning paradigm — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Transfer learning and pre-training/fine-tuning paradigm in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Transfer learning and pre-training/fine-tuning paradigm into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Transfer learning and pre-training/fine-tuning paradigm under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Transfer learning and pre-training/fine-tuning paradigm is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Transfer learning reuses representations learned on one task/domain for another. The modern paradigm: pretrain a large model self-supervised on broad data, then adapt to specific tasks via fine-tuning (updating weights on task data), parameter-efficient methods (LoRA, adapters), or prompting/in-context learning (no weight updates).</p>
+<h2 id="intuition">Intuition</h2>
+<p>Pretraining is general education; fine-tuning is job training; prompting is giving instructions to an educated hire. Before this paradigm, every NLP/vision task trained from scratch on its own labelled data — expensive and data-starved. Now the expensive general capability is amortised across thousands of downstream tasks, and labelled-data needs fell by orders of magnitude.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Pretraining objectives: next-token prediction (decoders), masked modelling (encoders), contrastive image–text (CLIP), masked image modelling (MAE). Scaling laws relate loss to parameters/data/compute; compute-optimal training balances model size and token count (Chinchilla-style ~20 tokens/parameter as a reference point, though inference-cost considerations now favour smaller models trained longer). Adaptation spectrum:</p>
+<pre><code>Prompting / few-shot: 0 weight updates, capability from context
+LoRA: ΔW = BA, rank r≪d; train ~0.1–1% params, merge or swap adapters
+Full fine-tuning: update all weights; max adaptation, max cost/risk</code></pre>
+<p>Catastrophic forgetting: fine-tuning on narrow data degrades general abilities; mitigations include low LR, few epochs, mixing general data, LoRA's constrained update. Negative transfer: source domain too different (pretrained on English web, fine-tune on specialised codes) can hurt vs training smaller from scratch. Domain-adaptive pretraining (continue pretraining on in-domain unlabelled text) bridges gaps. Evaluation must use held-out task data untouched by adaptation, and check for benchmark contamination in pretraining corpora.</p>
+<p>Data efficiency numbers: BERT-era fine-tuning reached strong classification with 1k–10k labels vs 100k+ from scratch; LLM few-shot often matches fine-tuning with 0–50 examples for format-following, while fine-tuning wins on consistency, latency (shorter prompts), and narrow distribution mastery.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------------+
+| Pretrain on broad corpus     |
++------------------------------+
+                |
+                v
++------------------------------+
+| Base model                   |
++------------------------------+
+                |
+                v
++------------------------------+
+| Prompt / adapter / fine-tune |
++------------------------------+
+                |
+                v
++------------------------------+
+| Task eval                    |
++------------------------------+
+                |
+                v
++------------------------------+
+| Deploy adapted model         |
++------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: classify insurance claim narratives into 25 categories, 6,000 labelled examples. From-scratch TF-IDF + logistic: macro-F1 0.62. Frozen encoder embeddings + logistic: 0.74. Fine-tuned encoder: 0.81. Prompted frontier LLM few-shot: 0.79, but $0.004/document and 900 ms vs encoder $0.00002 and 10 ms at 500k docs/month — LLM cost $2,000/month and latency risk vs encoder ~$10/month. Decision: fine-tuned encoder in production, LLM used offline to label ambiguous cases and bootstrap training data for new categories (distillation loop). Transfer learning here is an economics decision as much as accuracy.</p>
+<p>Governance follows adaptation choice: prompting sends data to the model provider per call; fine-tuning sends training data once but creates a derived artefact with its own retention and deletion questions; LoRA adapters are small, auditable, and deletable per customer, which suits multi-tenant products. Data-residency and privacy reviews should evaluate the adaptation path, not only the base model. Versioning must bind base model + adapter/fine-tune + prompt template together, since changing any one changes behaviour.</p>
+<p>Continual adaptation adds a further choice: periodic retraining on fresh labelled data versus retrieval/prompt updates for changing knowledge. Fine-tuning teaches behaviour and format durably but knowledge baked into weights stales; retrieval updates facts without retraining. Most production systems combine both: fine-tune for behaviour, retrieve for facts, and evaluate each layer separately so regressions are attributable.</p>
+<p>Base-model upgrades restart adaptation validation: a LoRA adapter trained on version N does not transfer to N+1, and prompts tuned for one model may regress on its successor. Treat base-model migration as a project with evaluation gates, not a config flip.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Adaptation</th><th>Data needed</th><th>Cost</th><th>Strength</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Prompting/few-shot</td><td>0–50 examples</td><td>Per-call tokens</td><td>Instant, flexible</td><td>Variance, prompt length cost</td></tr>
+<tr><td>LoRA/PEFT</td><td>100s–100ks</td><td>Low training, swappable</td><td>Many tasks, one base</td><td>Capacity ceiling</td></tr>
+<tr><td>Full fine-tuning</td><td>1k–1M+</td><td>High, per-task model</td><td>Max task mastery</td><td>Forgetting, maintenance</td></tr>
+<tr><td>Frozen features + head</td><td>100s–10ks</td><td>Minimal</td><td>Fast, stable</td><td>Representation mismatch</td></tr>
+<tr><td>Train from scratch</td><td>100k+ typically</td><td>High</td><td>Full control, no licence issues</td><td>Data hunger, weaker features</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Fine-tuning on tiny/noisy data and destroying base capability; evaluating on data seen in fine-tuning; ignoring licence terms of pretrained weights for commercial use; assuming bigger base model always transfers better (domain match can beat scale); prompt-only solution whose per-call cost explodes at volume where fine-tuned small model would be 100× cheaper; adapter sprawl without versioning/governance. Also data contamination: fine-tuning on test-like examples inflates reported gains.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. LoRA intuition?</strong> Weight update is low-rank: ΔW=BA with small r; train A,B only, freeze base; merge for serving or hot-swap adapters.</p>
+<p><strong>Q2. Fine-tune vs prompt decision?</strong> Volume × per-call cost, consistency/latency needs, label availability, taxonomy churn, data-privacy constraints.</p>
+<p><strong>Q3. Catastrophic forgetting mitigation?</strong> Low LR, early stop, LoRA, replay/mixed data, evaluate general capability after tuning.</p>
+<p><strong>Q4. Negative transfer example?</strong> Source domain mismatch; check frozen-feature baseline vs from-scratch before committing.</p>
+<p><strong>Q5. Distillation role?</strong> Large teacher labels data / generates rationales; small student fine-tuned for cheap serving.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Transfer learning and pre-training/fine-tuning paradigm in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Pretrain self-supervised broadly; adapt via prompt → LoRA → full fine-tune spectrum.</li>
+<li>LoRA ΔW=BA, r small: ~0.1–1% trainable params, swappable adapters.</li>
+<li>Transfer cuts labelled-data needs 10–100×; verify domain match, watch forgetting.</li>
+<li>At volume, fine-tuned small model often beats prompted frontier model on cost/latency.</li>
+<li>Licence + contamination checks are part of model selection.</li>
 </ul></article><nav class='pager'><a href='0021-encoder-vs-decoder-vs-encoder-decoder-models.html'>&larr; Encoder vs decoder vs encoder–decoder models</a><a class='next' href='0023-nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment.html'>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

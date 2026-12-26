@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,68 @@
 </aside>
 <main><article><h1 id="labels-and-label-delay-quality">Labels and label delay/quality</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Labels and label delay/quality is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Labels and label delay/quality — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Labels and label delay/quality in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Labels and label delay/quality into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Labels and label delay/quality under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Labels and label delay/quality is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A label is the recorded outcome a supervised model learns to predict: fraud confirmed, loan defaulted within 12 months, ticket escalated. Label delay is the gap between prediction time and when the outcome becomes known. Label quality covers correctness, consistency, completeness, and whether the label definition matches the decision you actually need to make.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Models learn the label you give them, not the truth you intend. If "fraud" means "customer filed a chargeback", the model learns chargeback propensity — including friendly fraud and excluding fraud victims who never noticed. If labels arrive 90 days late, your freshest training data describes last quarter's attackers. Label design is product design: window, inclusion rules, and adjudication process define the model's worldview.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Formalise a label as y = g(events in (t, t+W]) for observation window W. Short W gives fresher data but censors slow outcomes (a loan defaulting at month 13 labelled good under W=12); long W delays training and mixes regimes. Censoring-aware methods (survival analysis, inverse-propensity weighting for delayed feedback in conversion models) model P(label observed by now). Label noise: if labels flip with probability η, achievable accuracy caps near 1−η and probability estimates shrink toward 0.5; robust losses, confident-learning pruning (remove examples where model strongly disagrees with label), and duplicate adjudication help. Inter-rater agreement (Cohen's κ) measures human label consistency:</p>
+<pre><code>κ = (p_o − p_e) / (1 − p_e)   # observed vs chance agreement; κ&gt;0.8 strong, &lt;0.4 weak</code></pre>
+<p>Weak supervision (Snorkel-style labelling functions) combines heuristic votes into probabilistic labels when hand-labelling is slow. Proxy labels (clicks for relevance, chargebacks for fraud) introduce bias that must be documented. Delayed-feedback corrections in ads/conversion modelling estimate delay distribution and reweight recent examples rather than discarding them.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------+
+| Event occurs         |
++----------------------+
+            |
+            v
++----------------------+
+| Label window matures |
++----------------------+
+            |
+            v
++----------------------+
+| Label quality audit  |
++----------------------+
+            |
+            v
++----------------------+
+| Trainable dataset    |
++----------------------+
+            |
+            v
++----------------------+
+| Monitor label delay  |
++----------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: card fraud labels come from chargebacks, median delay 45 days, 90th percentile 110 days. Training on transactions from the last 60 days with labels as-of today mislabels roughly half of eventual fraud as legitimate — the model learns that recent attack patterns are safe. Options: (1) train only on data older than 120 days — clean labels, stale patterns; (2) two-model approach: mature-label model for core risk plus rapid unsupervised anomaly layer for new patterns; (3) delay-aware weighting, down-weighting recent negatives by estimated label-maturity probability. The team picks (2)+(3): offline PR-AUC on mature data 0.62, and new-pattern detection latency falls from ~45 days to ~2 days via anomaly alerts reviewed by analysts whose confirmations become fast labels. Label pipeline redesign beat model tuning by an order of magnitude.</p>
+<p>Label governance deserves the same rigour as model governance: a versioned label definition document, change log, maturity distribution monitoring, and label-rate dashboards by segment and vintage. Sudden label-rate jumps usually indicate operational changes — new dispute codes, collections policy shifts, annotation vendor changes — not world changes, and training across such a break without a regime indicator teaches contradictory mappings. Vintage analysis (grouping by origination month and tracking outcome curves) separates genuine risk change from label-maturity artefacts. For human labelling, invest in guidelines with worked edge cases, gold-standard seed items injected into queues to measure annotator accuracy continuously, and adjudication paths for disagreement; paying for double-labelling on a 5–10% sample is cheap insurance because it quantifies the noise ceiling every model metric must be read against. Where labels are scarce, active learning — labelling examples near the decision boundary or where models disagree — typically reaches target quality with far fewer labels than random sampling, provided the sampling bias is accounted for in evaluation sets, which must remain randomly drawn.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Label source</th><th>Speed</th><th>Quality</th><th>Bias/risk</th></tr></thead><tbody>
+<tr><td>Human adjudication</td><td>Slow, costly</td><td>Highest with guidelines + κ checks</td><td>Annotator drift, inconsistency</td></tr>
+<tr><td>Operational outcomes (chargeback, default)</td><td>Delayed weeks–months</td><td>Real but proxy-shaped</td><td>Censoring, policy-dependent</td></tr>
+<tr><td>User feedback (clicks, reports)</td><td>Fast</td><td>Noisy, sparse</td><td>Position/popularity bias, manipulation</td></tr>
+<tr><td>Heuristic/weak labels</td><td>Fast, scalable</td><td>Moderate</td><td>Encodes rule blind spots</td></tr>
+<tr><td>Model-generated (pseudo-labels)</td><td>Fast</td><td>Self-confirming</td><td>Amplifies existing errors</td></tr>
+<tr><td>Synthetic/simulated</td><td>Instant</td><td>As good as simulator</td><td>Reality gap</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Training on immature labels and calling recent data "clean"; label definition drift when operations change dispute codes mid-dataset; leakage through labels derived from post-decision processes; class imbalance worsened by discarding unlabelled/pending cases non-randomly; annotator guidelines that leave edge cases undefined so κ collapses on exactly the hard examples; evaluating against noisy labels and chasing improvements smaller than label noise. Also feedback loops: model blocks transactions, blocked transactions never generate fraud labels, so the model never learns it was wrong — selective labels problem, mitigated by exploration buckets and analyst review of blocked samples.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Labels take 90 days; how do you ship sooner?</strong> Mature-window training, proxy/fast labels for a companion model, anomaly layer, delay-aware weighting; be explicit about which decisions each model may drive.</p>
+<p><strong>Q2. Measure label quality?</strong> Double-label a sample, compute κ, adjudicate disagreements, audit label definition against decision need, track label rates over time for drift.</p>
+<p><strong>Q3. Noisy labels — robust training?</strong> Label smoothing, robust losses, confident-learning pruning, early stopping before memorising noise, ensembling.</p>
+<p><strong>Q4. Selective labels?</strong> Outcomes observed only for actions taken (approved loans, shown items). Mitigate with exploration, reject inference (carefully), propensity logging.</p>
+<p><strong>Q5. Window choice for default label?</strong> Trade censoring vs freshness; align W with business loss horizon (e.g., 12 months for annual provisioning) and validate sensitivity to W.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Labels and label delay/quality in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>y = g(events in (t, t+W]); W trades censoring against freshness.</li>
+<li>Median/90th-percentile label delay belongs in every model card.</li>
+<li>κ&gt;0.8 strong agreement; audit hard cases, not just averages.</li>
+<li>Proxy labels teach proxy behaviour; document the gap.</li>
+<li>Blocked/declined cases generate no labels — design exploration to learn from them.</li>
 </ul></article><nav class='pager'><a href='0005-features-feature-engineering-leakage.html'>&larr; Features, feature engineering, leakage</a><a class='next' href='0007-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,69 @@
 </aside>
 <main><article><h1 id="offline-vs-online-performance-gaps">Offline vs online performance gaps</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Offline vs online performance gaps is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Offline vs online performance gaps — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Offline vs online performance gaps in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Offline vs online performance gaps into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Offline vs online performance gaps under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Offline vs online performance gaps is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>The offline–online gap is the discrepancy between model performance measured on historical holdout data and realised performance in production. Causes cluster into: leakage inflating offline scores, distribution shift between training period and live traffic, training–serving skew, feedback/selection effects, metric mismatch (offline metric ≠ business outcome), and implementation bugs.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Offline evaluation answers "would this model have scored history well?" Production asks "does this system, deciding live, with these features arriving at this latency, under current attacker/user behaviour, improve outcomes?" Every clause difference is a gap source. Experienced engineers budget for the gap and instrument to attribute it, rather than treating launch-day disappointment as bad luck.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Decompose the gap systematically. Leakage: features unavailable at prediction time, target-derived fields, duplicates across split — offline AUC 0.97 → online 0.78 classics. Shift: covariate/concept drift between train window and now; time-based splits estimate this honestly (train Jan–Mar, test Apr) vs random splits that flatter. Skew: feature logic differs offline/online; replay tests compare values. Selection/feedback: offline data generated by previous policy (only approved loans labelled; only shown items clicked) — offline metrics reward mimicking the old policy. Metric mismatch: AUC improves while precision@capacity or expected cost worsens; ranking metric vs thresholded decision. Latency/timeouts: feature fetch failures defaulting values online that never defaulted offline. Delayed labels make online performance initially unmeasurable, tempting proxy overconfidence.</p>
+<p>Quantify with a launch checklist: time-split holdout performance, shadow-mode score/feature distribution comparison (PSI offline vs live), swap-set predicted vs realised decision changes, canary outcome deltas. Each check isolates one gap source.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------------+
+| Offline metric               |
++------------------------------+
+                |
+                v
++------------------------------+
+| Check leakage + split design |
++------------------------------+
+                |
+                v
++------------------------------+
+| Check shift + serving skew   |
++------------------------------+
+                |
+                v
++------------------------------+
+| Shadow on live traffic       |
++------------------------------+
+                |
+                v
++------------------------------+
+| Online metric                |
++------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: recommendation model, offline NDCG@10 +6% over champion. Live A/B: click-through −2%, conversion flat. Attribution: (1) offline labels were clicks under champion's ranking — position bias: items champion showed first got clicks; challenger learned to mimic placement, not relevance. (2) Serving feature "item popularity last hour" computed in batch offline but streaming online with a bug double-counting — skew. (3) Latency +40 ms reduced impressions per session. Fixes: inverse-propensity weighting for position bias, replay-based skew tests in CI, latency budget enforcement. Relaunch: NDCG offline +3% (honest), CTR +1.8% live. The smaller offline number was the real one.</p>
+<p>A mature team maintains an offline–online correlation record: for each launch, predicted offline delta vs realised online delta, by gap source found. Over time this calibrates how much offline improvement is needed to justify launch risk in that system, and which diagnostics predict disappointment. Counterfactual evaluation methods — inverse propensity scoring, doubly robust estimators — estimate new-policy value from logged data when propensities are recorded, narrowing the gap before live exposure. Simulation environments help for sequential systems but carry their own reality gap. The deepest lesson is that the model is not the system: thresholds, capacity, human review queues, fallback paths, latency budgets, and user adaptation all sit between score quality and business outcome, and each interface is a place where offline promise can leak away.</p>
+<p>Budget explicitly for gap closure in project plans: shadow period, canary, and one iteration cycle after first live read are normal engineering, not signs of failure. Teams that promise launch dates from offline metrics alone systematically overcommit.</p>
+<p>Launch reviews should compare predicted versus realised impact explicitly, assign each gap component an owner, and feed corrections into the next iteration rather than treating variance as unexplained noise. That habit compounds: teams with gap accounting improve their offline evaluation design every launch, while teams without it repeat the same surprises with new model names.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Gap source</th><th>Offline symptom</th><th>Online symptom</th><th>Diagnostic</th></tr></thead><tbody>
+<tr><td>Leakage</td><td>Suspiciously high AUC</td><td>Collapse at launch</td><td>Single-feature audit, lineage</td></tr>
+<tr><td>Distribution shift</td><td>Random-split ≫ time-split</td><td>Gradual decay</td><td>Time-split eval, PSI monitoring</td></tr>
+<tr><td>Training–serving skew</td><td>Clean validation</td><td>Immediate score shift</td><td>Replay comparison</td></tr>
+<tr><td>Selection/feedback bias</td><td>Mimics old policy well</td><td>No outcome improvement</td><td>Propensity logging, exploration</td></tr>
+<tr><td>Metric mismatch</td><td>AUC up</td><td>Cost/capacity worse</td><td>Operating-point economics</td></tr>
+<tr><td>Latency/fallbacks</td><td>Not measured offline</td><td>Timeouts, defaults</td><td>Shadow latency + default-rate metrics</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Random splits on temporal/grouped data; evaluating on data the model trained on via repeated test peeking; offline metric chosen for convenience (accuracy) rather than decision economics; ignoring that online system includes thresholds, rules, capacity, and human reviewers — the model is one component; attributing all gap to "drift" without isolating skew/leakage; launching full traffic so gap discovery becomes incident. Also Goodhart effects: teams optimising the offline benchmark until it decouples from user value.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Offline AUC 0.95, online 0.80 — first checks?</strong> Leakage audit, time-split re-evaluation, feature replay skew test, score distribution PSI shadow vs offline.</p>
+<p><strong>Q2. Prevent position-bias gaps?</strong> Log propensities/positions, IPS-weighted training/evaluation, randomised exploration slice for unbiased data.</p>
+<p><strong>Q3. Why time-based splits?</strong> Mimic deployment: train on past, test on future; random splits leak future regime information.</p>
+<p><strong>Q4. Metric mismatch example?</strong> AUC up, precision@analyst-capacity down because gains concentrated beyond reviewable ranks; evaluate at operating point.</p>
+<p><strong>Q5. Role of shadow mode?</strong> Isolates engineering/skew/distribution gaps with zero user risk before canary measures outcome gaps.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Offline vs online performance gaps in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Gap sources: leakage, shift, skew, selection bias, metric mismatch, latency/fallbacks.</li>
+<li>Time-split (and group-split) evaluation is the honest offline baseline.</li>
+<li>Shadow + replay tests isolate skew before users are exposed.</li>
+<li>Evaluate at the operating point: precision@capacity, expected cost, approval rate.</li>
+<li>Offline win = hypothesis; canary outcome = evidence.</li>
 </ul></article><nav class='pager'><a href='0014-champion-challenger.html'>&larr; Champion–challenger</a><a class='next' href='0016-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>Working with data scientists/ML engineers (framing target variables, feasibility, timelines) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

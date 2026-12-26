@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,72 @@
 </aside>
 <main><article><h1 id="confusion-matrices-in-fraud-credit-terms">Confusion matrices in fraud/credit terms</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Confusion matrices in fraud/credit terms is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Confusion matrices in fraud/credit terms — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Confusion matrices in fraud/credit terms in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Confusion matrices in fraud/credit terms into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Confusion matrices in fraud/credit terms under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Confusion matrices in fraud/credit terms is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>A confusion matrix cross-tabulates predicted vs actual outcomes: true positives (TP), false positives (FP), false negatives (FN), true negatives (TN). In fraud: TP = fraud caught, FP = good customer blocked/challenged, FN = fraud approved, TN = good transaction approved. In credit: predicting default, TP = defaulter declined, FP = good borrower declined (lost revenue, fairness risk), FN = defaulter approved (credit loss), TN = good borrower approved.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every cell has a price and an owner. Fraud FN is direct loss plus chargeback fees; FP is friction, abandoned purchases, support calls, and churn. Credit FN is principal loss net of recovery; FP is foregone interest margin and possibly discriminatory exclusion. Executives do not fund AUC; they fund cell movements. Translating model changes into cell counts × unit costs is how ML work gets approved.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>From the matrix derive precision, recall, FPR, specificity, and expected value:</p>
+<pre><code>Value = TP·(loss avoided) − FP·(friction cost) − FN·(loss incurred) − review costs
+Credit expected loss = PD × LGD × EAD   (probability of default × loss given default × exposure)
+Fraud catch rate = TP/(TP+FN)  (= recall) ;  false-positive rate = FP/(FP+TN)
+Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)</code></pre>
+<p>Multi-action systems generalise the matrix: approve / step-up authentication / manual review / block — a 4×2 outcome table where step-up converts some FP friction into TP catches at a challenge cost. Swap-set analysis compares champion vs challenger by which applicants/transactions change decision and their observed outcomes. Because outcomes for declined/blocked cases are unobserved (selective labels), cell counts for FP in credit are partly estimated via reject inference or exploration approvals — state that uncertainty.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+------------------------------+
+| Transaction scored           |
++------------------------------+
+                |
+                v
++------------------------------+
+| Above threshold? flag/review |
++------------------------------+
+                |
+                v
++------------------------------+
+| TP caught | FP friction      |
++------------------------------+
+                |
+                v
++------------------------------+
+| Below: approve               |
++------------------------------+
+                |
+                v
++------------------------------+
+| FN loss | TN clean           |
++------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 100,000 loan applications/month, 6% would default. Current policy approves 78,000; among approved, 2,340 default (bad rate 3.0%). Matrix (predict default = decline): TP=3,660, FN=2,340, FP=18,340, TN=75,660. Precision 16.6%, recall 61%. Challenger model at same approval rate: FN falls to 1,950, TP rises to 4,050. At average loss per default $4,200 (LGD×EAD), monthly saving = 390×$4,200 ≈ $1.64M, with approval rate unchanged — a swap-set win. Alternatively hold bad rate constant and approve 2,800 more good borrowers (FP→TN): at $650 lifetime margin each, +$1.82M/month. Same model improvement, two business translations; leadership chooses growth vs loss reduction. Reporting only "AUC +0.02" would have hidden both.</p>
+<p>Time dimension complicates cells: fraud FN discovered 60 days later restates last month's matrix, so operational reporting should use matured vintages and clearly mark provisional cells. Adversarial adaptation also moves cells — after a blocking rule tightens, attackers probe amounts just below thresholds, converting TP into FN in adjacent segments; matrix monitoring by amount band, channel, and merchant category catches this migration. In credit, macroeconomic shifts move base rates: in a downturn the same score cutoff yields more FN because PDs rise across the book, which is why score-to-PD calibration and cutoff policy are reviewed against vintage bad rates, not set once. Fairness analysis is cell analysis by protected segment: approval-rate ratios, FP-rate parity, and bad-rate parity can conflict mathematically when base rates differ, so teams must choose and document which fairness criterion governs, with legal/compliance input, rather than discovering the trade-off after launch.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Cell</th><th>Fraud meaning</th><th>Credit meaning</th><th>Primary cost</th></tr></thead><tbody>
+<tr><td>TP</td><td>Fraud blocked</td><td>Defaulter declined</td><td>Review/step-up cost only</td></tr>
+<tr><td>FP</td><td>Good customer blocked</td><td>Good borrower declined</td><td>Friction, lost margin, fairness</td></tr>
+<tr><td>FN</td><td>Fraud approved</td><td>Defaulter approved</td><td>Chargeback/loss, collections</td></tr>
+<tr><td>TN</td><td>Good approved</td><td>Good approved</td><td>None; revenue earned</td></tr>
+<tr><td>Step-up/review</td><td>Challenge issued</td><td>Manual underwriting</td><td>Ops cost, delay, conversion drop</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Optimising catch rate while FP volume exceeds review capacity, so alerts auto-expire unreviewed; quoting precision without base rate (precision collapses when fraud rate halves seasonally); treating declined applicants as confirmed bads in training data — policy labels masquerading as outcomes; ignoring that FP costs differ by segment (blocking a 10-year customer vs a new account); averaging cells across channels hiding a broken segment; and forgetting second-order effects: aggressive blocking trains fraudsters to probe thresholds, shifting tomorrow's matrix.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Model improves recall 5 points, precision halves — ship?</strong> Compute cell movements × unit costs and capacity impact; ship only if expected value positive at feasible alert volume.</p>
+<p><strong>Q2. Credit FP cost estimation?</strong> Foregone margin on declined good borrowers, estimated via exploration approvals/reject inference; include fairness monitoring by segment.</p>
+<p><strong>Q3. Why multi-action matrices?</strong> Step-up/review converts binary errors into cheaper intermediate actions; optimise the full action policy, not one threshold.</p>
+<p><strong>Q4. Swap-set analysis?</strong> Compare decisions changed between policies and their outcomes; isolates incremental value at constant approval/alert rate.</p>
+<p><strong>Q5. Base rate halves; matrix impact?</strong> At fixed threshold, TP halves, FP roughly constant → precision drops sharply; recalibrate threshold or accept new operating point explicitly.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Confusion matrices in fraud/credit terms in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Name each cell in business language with a unit cost; value = Σ cells × costs.</li>
+<li>Catch rate = recall; bad rate among approved = FN/(TN+FN); EL = PD×LGD×EAD.</li>
+<li>Compare models at constant approval/alert rate via swap sets.</li>
+<li>Declined/blocked outcomes are unobserved — FP counts carry estimation uncertainty.</li>
+<li>Step-up/review actions turn binary errors into a priced policy ladder.</li>
 </ul></article><nav class='pager'><a href='0007-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>&larr; Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a><a class='next' href='0009-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

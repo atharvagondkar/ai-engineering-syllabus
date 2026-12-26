@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,72 @@
 </aside>
 <main><article><h1 id="precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning">Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>For a scored classifier at a threshold: precision = TP/(TP+FP) — of flagged items, how many were truly positive; recall (TPR) = TP/(TP+FN) — of true positives, how many were flagged; F1 is their harmonic mean. ROC curves plot TPR vs FPR across thresholds; PR curves plot precision vs recall. AUC summarises ranking quality. Calibration asks whether predicted probability 0.3 means ~30% event rate. Threshold tuning converts scores into decisions under costs and capacity.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Precision is the cost of crying wolf; recall is the cost of silence. ROC-AUC asks: if I pick a random positive and random negative, how often does the positive score higher? PR-AUC focuses on the positive class, which matters when positives are rare: with 0.1% fraud, a model can have ROC-AUC 0.98 while precision at usable recall is 5%, drowning analysts. Calibration is separate from ranking: a model can rank perfectly while its probabilities are all twice too high — fine for sorting a queue, dangerous for pricing risk.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<pre><code>Precision = TP/(TP+FP)      Recall = TP/(TP+FN)      FPR = FP/(FP+TN)
+F1 = 2PR/(P+R)              Fβ = (1+β²)PR/(β²P+R); β&gt;1 weights recall more
+ROC-AUC = P(score(pos) &gt; score(neg)) + ½P(equal)
+Expected cost(t) = C_FP·FP(t) + C_FN·FN(t)   → choose t minimising cost
+Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</code></pre>
+<p>Calibration tools: reliability diagrams, expected calibration error (ECE), Brier score = mean((p−y)²), Platt scaling (logistic on scores), isotonic regression (non-parametric, needs data). Threshold selection must also respect capacity: if analysts review 500 alerts/day, threshold = score at rank 500 on expected volume, and precision@500 is the operating metric. Curves are threshold-free summaries; deployment is a single point on the curve, so report the point, its confusion counts, and its cost.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------+
+| Scores + labels       |
++-----------------------+
+            |
+            v
++-----------------------+
+| ROC / PR curves       |
++-----------------------+
+            |
+            v
++-----------------------+
+| Calibration check     |
++-----------------------+
+            |
+            v
++-----------------------+
+| Cost-based threshold  |
++-----------------------+
+            |
+            v
++-----------------------+
+| Confusion counts live |
++-----------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 1,000,000 transactions/day, fraud rate 0.1% (1,000 frauds). Model ROC-AUC 0.98, PR-AUC 0.55. At threshold 0.5: TP=700, FP=2,300, FN=300 → precision 23%, recall 70%, F1 0.35. Analyst capacity is 1,000 alerts/day: raising threshold to flag top 1,000 gives TP=520, FP=480 → precision 52%, recall 52%. If average fraud loss is $180 and review cost $6/alert, expected daily value: threshold 0.5 catches 700×180=$126k at review cost 3,000×6=$18k but exceeds capacity — infeasible. Capacity point: 520×180=$93.6k, cost $6k. Auto-blocking above 0.95 (TP=210, FP=15) adds friction cost per false block, say $25 → $375 friction to prevent $37.8k. The "best F1" threshold is operationally irrelevant; cost-and-capacity thresholding is the engineering answer.</p>
+<p>Uncertainty quantification matters at the operating point: with 520 TP and 480 FP, precision 52% has a standard error near √(0.52·0.48/1000) ≈ 1.6 points, so week-to-week wiggles of 2 points are noise. Bootstrap the validation set for curve/AUC intervals, and use DeLong or bootstrap tests before claiming one model beats another. Segment-level curves are equally important: global AUC 0.98 can hide a channel or geography at 0.85 where losses concentrate. Threshold policy may legitimately differ by segment when costs differ — high-value transactions warrant lower review thresholds — but each segment threshold needs its own capacity accounting and fairness review. Finally, scores drift: monitor score distribution, alert volume, and realised precision/recall as labels mature; a fixed threshold on a drifting score distribution is a silently changing policy, so many teams govern by alert-rate bands with automatic threshold adjustment inside approved limits.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Metric</th><th>Question answered</th><th>Misleads when</th></tr></thead><tbody>
+<tr><td>Accuracy</td><td>Overall correctness</td><td>Imbalance: 99.9% by predicting all-negative</td></tr>
+<tr><td>ROC-AUC</td><td>Ranking across all thresholds</td><td>Rare positives; FPR scale hides FP volume</td></tr>
+<tr><td>PR-AUC / AP</td><td>Positive-class ranking</td><td>Comparing across different base rates</td></tr>
+<tr><td>F1</td><td>Balanced P/R at one threshold</td><td>Costs asymmetric; capacity constrained</td></tr>
+<tr><td>Precision@k</td><td>Quality of reviewable queue</td><td>k not tied to real capacity</td></tr>
+<tr><td>Brier / ECE</td><td>Probability honesty</td><td>Ranking poor but calibrated, or vice versa</td></tr>
+<tr><td>Expected cost</td><td>Business outcome at threshold</td><td>Cost estimates wrong or unstated</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Reporting ROC-AUC for rare-event systems without precision at operating point; tuning threshold on test data; optimising F1 when FN costs 100× FP (use Fβ or explicit costs); assuming scores are probabilities without calibration checks — tree/boosting scores often are not; threshold chosen offline collapsing when volume/base rate shifts seasonally (fixed threshold, alert flood); comparing PR-AUC across datasets with different prevalence. Calibration drift after retraining silently breaks downstream expected-loss calculations that consume probabilities.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. ROC vs PR curve?</strong> PR when positives rare and FP volume matters; ROC when classes balanced or FPR is the governed quantity. Report both plus operating point.</p>
+<p><strong>Q2. Choose a threshold?</strong> Minimise expected cost with stated C_FP/C_FN, subject to capacity; validate on validation set; monitor alert volume after launch.</p>
+<p><strong>Q3. Calibrate a boosting model?</strong> Hold-out Platt or isotonic; check ECE/reliability by segment; recalibrate after drift or retraining.</p>
+<p><strong>Q4. F1 vs F2?</strong> Fβ with β&gt;1 weights recall more — screening contexts where misses dominate. Prefer explicit costs when estimable.</p>
+<p><strong>Q5. AUC 0.98 but business unhappy?</strong> Likely precision at capacity is poor, threshold infeasible, or calibration broken; inspect confusion counts at operating point.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 harmonic mean.</li>
+<li>Rare positives → PR-AUC + precision@capacity, not ROC-AUC alone.</li>
+<li>Threshold: p &gt; C_FP/(C_FP+C_FN) for calibrated scores; respect review capacity.</li>
+<li>Calibration ≠ ranking: check ECE/Brier; fix with Platt/isotonic on holdout.</li>
+<li>Always report confusion counts at the deployed threshold.</li>
 </ul></article><nav class='pager'><a href='0006-labels-and-label-delay-quality.html'>&larr; Labels and label delay/quality</a><a class='next' href='0008-confusion-matrices-in-fraud-credit-terms.html'>Confusion matrices in fraud/credit terms &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

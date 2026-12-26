@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,60 @@
 </aside>
 <main><article><h1 id="speech-asr-tts-speaker-diarisation-wake-word">Speech (ASR, TTS, speaker diarisation, wake word)</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Speech (ASR, TTS, speaker diarisation, wake word) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Speech (ASR, TTS, speaker diarisation, wake word) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Speech (ASR, TTS, speaker diarisation, wake word) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Speech (ASR, TTS, speaker diarisation, wake word) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Speech (ASR, TTS, speaker diarisation, wake word) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Speech (ASR, TTS, speaker diarisation, wake word) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>ASR (automatic speech recognition) converts audio to text. TTS (text-to-speech) synthesises speech from text. Speaker diarisation segments audio by who spoke when. Wake-word detection listens continuously for a trigger phrase on-device. Adjacent: speaker verification (voice biometrics), language identification, speech enhancement/noise suppression.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Speech is messy: accents, code-switching, background noise, overlapping talk, far-field microphones, telephony compression (8 kHz). Systems that demo well on clean read speech degrade on real calls. Latency defines usability: conversational agents need streaming ASR partials and fast TTS first-audio, while offline transcription can use large models and diarisation passes.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Modern ASR: encoder (Conformer/Transformer, Whisper-style encoder–decoder) over log-mel spectrogram frames (25 ms window, 10 ms hop); CTC or attention-decoder output; language-model rescoring for domain vocabulary. Metric word error rate:</p>
+<pre><code>WER = (substitutions + deletions + insertions) / reference words</code></pre>
+<p>Report WER by accent/language/noise segment; character error rate for languages where word boundaries are fuzzy. Streaming ASR trades accuracy for latency (chunked attention, partial hypotheses, endpointing to detect utterance end). TTS: neural vocoders (HiFi-GAN-style) or autoregressive codec models; metrics MOS (mean opinion score), intelligibility, prosody naturalness; voice cloning raises consent/deepfake controls. Diarisation: voice-activity detection → speaker embeddings (x-vectors) → clustering; metric diarisation error rate (missed speech + false alarm + speaker confusion). Wake word: tiny always-on model (≤ few MB), metric false accepts per hour vs false reject rate, on-device for privacy/power; larger model verifies after trigger.</p>
+<p>Domain adaptation: custom vocabulary/biasing for names, product terms, alphanumeric codes; fine-tuning on in-domain accented speech; punctuation/casing restoration and inverse text normalisation ("twenty five" → "25") for downstream NLP.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------+
+| Audio                 |
++-----------------------+
+            |
+            v
++- [Wake word (on-device)]
++- [ASR + diarisation]
++- [LLM / dialogue]
+`- [TTS speech out]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: Hindi–English code-switched support calls, 8 kHz telephony. Generic ASR WER 24% overall, 31% on code-switched segments, names/numbers worst. Improvements: fine-tune on 300 hours transcribed in-domain calls (WER → 16%), vocabulary biasing for product names, number formatting post-processor. Downstream intent classification on transcripts: accuracy 82% → 89%. Streaming agent variant: partial transcripts at 300 ms, endpointing silence threshold 600 ms, TTS first audio 400 ms — total perceived response ~1.3 s. Diarisation on agent+customer channels is trivial (separate channels); conference recordings need clustering, DER 12% driven by overlap segments. Evaluation set stratified by accent, noise, and call type prevents aggregate WER from hiding failing segments.</p>
+<p>Accessibility and inclusion are speech-system quality dimensions: performance across accents, speech impairments, elderly speakers, and noisy environments determines who can use voice channels at all. Offer non-voice fallbacks, measure segment WER, and include diverse speakers in evaluation sets by design rather than discovering exclusion after launch.</p>
+<p>Speech data governance mirrors biometrics: voice recordings are personal data, voiceprints are biometric identifiers, and retention/consent rules apply to call recordings used for training. De-identification of transcripts does not anonymise the audio itself; treat recordings and transcripts as separate risk classes.</p>
+<p>Barge-in handling — user interrupting TTS playback — is a defining voice-agent behaviour: detect speech during playback, stop audio promptly, and treat the interruption as the next utterance. Systems without barge-in feel broken regardless of ASR accuracy.</p>
+<p>Evaluation sets must refresh as products, vocabulary, and user populations change; a frozen WER benchmark gradually stops representing production audio, especially after channel or device-mix shifts.</p>
+<p>Measure end-to-end task success, not only component WER, before declaring a speech system production-ready.</p>
+<p>Operational monitoring should track audio-quality indicators — signal-to-noise ratio, clipping, silence ratio — alongside WER proxies, because many apparent model regressions are capture-path changes in devices, codecs, or call routing.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Component</th><th>Metric</th><th>Latency profile</th><th>Key trade-off</th></tr></thead><tbody>
+<tr><td>Streaming ASR</td><td>WER, partial stability</td><td>200–500 ms partials</td><td>Accuracy vs responsiveness</td></tr>
+<tr><td>Offline ASR</td><td>WER</td><td>Batch, minutes</td><td>Model size vs throughput cost</td></tr>
+<tr><td>TTS</td><td>MOS, intelligibility</td><td>First-audio &lt;500 ms target</td><td>Naturalness vs latency/cost</td></tr>
+<tr><td>Diarisation</td><td>DER</td><td>Offline mostly</td><td>Overlap handling</td></tr>
+<tr><td>Wake word</td><td>FA/hour vs FRR</td><td>Always-on, on-device</td><td>Sensitivity vs false triggers</td></tr>
+<tr><td>Voice biometrics</td><td>EER, FAR/FRR</td><td>Seconds</td><td>Security vs convenience, spoofing</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Evaluating WER only on clean speech; ignoring code-switching and accent segments; ASR errors on numbers/names corrupting downstream actions (amounts, account IDs — confirm critical fields); TTS voice cloning without consent controls enabling fraud; wake-word false accepts recording private audio (privacy incident); endpointing cutting off slow speakers; diarisation speaker labels treated as identities. Also telephony reality: 8 kHz narrowband, packet loss, echo — test on production-like audio, not studio recordings.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. WER interpretation?</strong> Edit distance over reference words; can exceed 100% with insertions; segment by accent/noise/domain.</p>
+<p><strong>Q2. Streaming vs offline ASR?</strong> Streaming: chunked, partials, endpointing, latency budget. Offline: full context, larger models, diarisation, best WER.</p>
+<p><strong>Q3. Improve domain ASR?</strong> In-domain fine-tuning data, vocabulary biasing, LM rescoring, audio quality (noise suppression), post-processing normalisation.</p>
+<p><strong>Q4. Wake-word design?</strong> Tiny on-device model, FA/hour vs FRR operating point, second-stage verification, privacy by local processing.</p>
+<p><strong>Q5. Voice-agent latency budget?</strong> ASR partials + endpointing + LLM first token + TTS first audio; stream every stage, target ~1 s perceived response.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Speech (ASR, TTS, speaker diarisation, wake word) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>WER=(S+D+I)/N; report by accent/noise/code-switch segment.</li>
+<li>ASR stack: mel features → Conformer/Transformer → CTC/attention decode → normalisation.</li>
+<li>Diarisation DER; wake word FA/hour vs FRR, on-device.</li>
+<li>Confirm critical entities (amounts, IDs) — ASR errors concentrate there.</li>
+<li>Test on production audio conditions: narrowband, noise, overlap.</li>
 </ul></article><nav class='pager'><a href='0024-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>&larr; Computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC — with bias/privacy caveats)</a><a class='next' href='0026-diffusion-models-for-image-generation-at-concept-level.html'>Diffusion models for image generation at concept level &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
