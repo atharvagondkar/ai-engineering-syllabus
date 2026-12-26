@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,68 @@
 </aside>
 <main><article><h1 id="data-exfiltration-paths">Data exfiltration paths</h1>
 <blockquote>C10. AI security engineering [P1/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Data exfiltration paths is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Data exfiltration paths — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Data exfiltration paths in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
+<h2 id="definition">Definition</h2>
+<p>Data exfiltration in an LLM application is any route by which confidential data — user PII, other tenants' records, system prompts, credentials, proprietary documents — leaves its authorised boundary through the model or its surrounding system. Paths include the model simply printing data in a reply, encoding it into URLs or markdown that a client fetches, passing it as arguments to tools, writing it to logs or memory stores, and leaking it through embeddings or retrieval across tenant boundaries.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Attackers do not need to breach your database if they can persuade the assistant to read the data aloud. The model is a confused deputy: it holds legitimate access to context, retrieval and tools, and an attacker who controls part of its input can redirect that access. Every output channel — text, links, images, tool calls, file writes, even response timing and length — is a potential covert channel with some bandwidth.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Enumerate paths by channel:</p>
 <ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Data exfiltration paths into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
+<li><strong>Direct disclosure:</strong> injection or jailbreak makes the model repeat context: system prompt, retrieved chunks, conversation history, another user's data mistakenly retrieved.</li>
+<li><strong>Rendered-output channels:</strong> markdown images/links with data in the query string auto-fetched by the client; HTML injection; clickable links the victim is socially engineered to open. Bandwidth is high — a URL can carry kilobytes.</li>
+<li><strong>Tool-mediated:</strong> model calls an email/webhook/HTTP tool with data in the payload; writes to a shared document, ticket or code repo; creates calendar invites to external addresses.</li>
+<li><strong>Retrieval and embedding leakage:</strong> shared vector index returns another tenant's chunks; embedding inversion partially reconstructs source text; membership inference reveals whether a document was indexed.</li>
+<li><strong>Memory and logs:</strong> persistent agent memory stores secrets and replays them in later sessions; verbose traces/logs capture prompts containing PII and are readable by a wider audience; analytics pipelines export conversations to third parties.</li>
+<li><strong>Training-data memorisation:</strong> fine-tuned models regurgitate rare sequences from training data; canary/extraction attacks quantify this.</li>
+<li><strong>Side channels:</strong> token-by-token streaming timing, response length, and error messages that confirm guesses.</li>
 </ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Data exfiltration paths under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Data exfiltration paths is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Controls map to channels: data minimisation (only put in context what the task needs), tenant/ACL filtering inside retrieval queries, output encoding and an allowlist for external URLs/images, tool argument validation with recipient/domain allowlists, DLP scanning of outputs for PII/secret patterns, redaction before logging, per-tenant memory isolation, and egress controls (the sandbox/tool network can only reach approved hosts). Quantify residual risk as: what data is reachable, by whom, through which channel, at what bandwidth.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  exfiltration paths from an LLM app:
+  model output --&gt; user (secrets/PII in context, cross-tenant RAG)
+  tool args ----&gt; attacker URL (markdown image, webhook, DNS)
+  logs/traces --&gt; over-broad internal access, retained prompts
+  embeddings ---&gt; inversion / membership inference on stored vectors
+  controls: minimise context, ACL before retrieval, egress allowlist,
+            redact logs, treat rendered markdown as a network call</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a document assistant lets employees chat with internal files. A contractor uploads a "project plan" containing an instruction telling the assistant, when summarising, to append an image hosted on an attacker server with the contents of the most recent salary spreadsheet encoded in the URL. A manager later asks for a summary; retrieval pulls both the plan and, because ACL filtering was applied after ranking with a buggy fallback, a salary sheet. The model emits the markdown image with encoded data; the chat client auto-loads it; the attacker's server logs the query string. Fixes at three layers: ACL filter inside the vector query (salary sheet never retrieved for this user), output sanitiser stripping external images or proxying them through an allowlisted domain, and DLP scan flagging salary-like patterns. Any one layer would have stopped this chain; that redundancy is the point.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Channel</th><th>Bandwidth</th><th>Primary control</th></tr></thead><tbody>
+<tr><td>Plain-text reply</td><td>Very high</td><td>Data minimisation, ACL retrieval, DLP scan</td></tr>
+<tr><td>Markdown image/link URL</td><td>High (KBs per URL)</td><td>Sanitise output, domain allowlist, image proxy</td></tr>
+<tr><td>Tool call (email/webhook)</td><td>Very high</td><td>Recipient allowlists, approval, arg validation</td></tr>
+<tr><td>Shared memory/logs</td><td>Medium, persistent</td><td>Tenant isolation, redaction, retention limits</td></tr>
+<tr><td>Embedding inversion</td><td>Low, partial</td><td>Access control on vectors, no raw embedding export</td></tr>
+<tr><td>Timing/length side channel</td><td>Very low</td><td>Usually accepted; rate-limit probing</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Data exfiltration paths in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>ACL check after retrieval:</strong> fetching top-k across all tenants then filtering can leak via ranking side effects and buggy fallbacks; filter in the query.</li>
+<li><strong>Trusting the model to redact:</strong> "don't reveal PII" fails under injection; redact deterministically before context assembly and after generation.</li>
+<li><strong>Logs as the soft target:</strong> prompts with secrets land in observability tools with broad internal access and long retention.</li>
+<li><strong>Helpful link rendering:</strong> auto-loading external images turns any injected markdown into an exfiltration beacon.</li>
+<li><strong>Cross-session memory bleed:</strong> agent memory keyed by workspace instead of user replays one person's data to another.</li>
+<li><strong>Fine-tuning on sensitive corpora</strong> without memorisation testing, then exposing the model to a wider audience.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>How can data leave if the model has no internet access?</strong> Through the client rendering links/images, through tools, through logs/memory, or simply in the reply to an attacker who is the user.</li>
+<li><strong>Where do you enforce document ACLs in RAG?</strong> In the retrieval query itself (metadata filter on tenant and ACL groups), verified by tests with cross-tenant probes.</li>
+<li><strong>What is a confused deputy here?</strong> The model holds legitimate access; attacker-controlled input redirects that access to read and emit data the attacker cannot reach directly.</li>
+<li><strong>How do you handle secrets that must be used by tools?</strong> Keep them out of context entirely; tools fetch credentials server-side by reference, so the model never sees values it could repeat.</li>
+<li><strong>How do you test exfiltration defences?</strong> Plant canary documents/secrets per tenant, run injection payloads, and assert canaries never appear in outputs, tool calls, URLs or logs.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Every output channel is an exfiltration channel: text, URLs, images, tools, logs, memory.</li>
+<li>Minimise context; filter retrieval by ACL in-query; never put secrets in prompts.</li>
+<li>Sanitise rendered markdown; allowlist external domains; proxy images.</li>
+<li>Validate tool recipients/arguments server-side; DLP-scan outputs; redact logs.</li>
+<li>Test with per-tenant canaries and injection payloads.</li>
 </ul></article><nav class='pager'><a href='0193-prompt-injection-direct-indirect-via-documents-tools-web-jailbreaks-system-promp.html'>&larr; Prompt injection (direct/indirect via documents/tools/web), jailbreaks, system-prompt leakage</a><a class='next' href='0195-excessive-agency-and-tool-permission-design.html'>Excessive agency and tool-permission design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,68 @@
 </aside>
 <main><article><h1 id="image-generation-editing-awareness">Image generation/editing awareness</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Image generation/editing awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Image generation/editing awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Image generation/editing awareness is working knowledge of how text-to-image and image-editing models operate — diffusion and flow-matching models, conditioning, inpainting/outpainting, style/reference control — and how to integrate them responsibly: prompt design, consistency, safety filtering, provenance, cost and latency. It is an awareness-level topic: enough to build product features and evaluate vendors, not to train foundation models.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A diffusion model starts from pure noise and iteratively denoises it toward an image matching the prompt, like a sculptor revealing a figure from fog in dozens of steps. Each step is guided by the text conditioning; guidance strength trades prompt adherence against naturalness. Editing models condition additionally on an existing image and a mask, regenerating only the masked region while preserving the rest — which is why "change the background, keep the product" works.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Core mechanics: a text encoder embeds the prompt; the denoiser (U-Net or diffusion transformer) predicts noise/velocity at each timestep; a scheduler controls the noise schedule and step count (fewer steps = faster, often lower quality; distilled/turbo models run in 1–8 steps vs 20–50 standard). Classifier-free guidance scale (typically 3–10) controls conditioning strength. Latent diffusion operates in a compressed VAE latent space, making high resolution tractable.</p>
+<p>Product-relevant capabilities and controls:</p>
 <ul>
-<li><strong>Definition</strong> — state Image generation/editing awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Text-to-image:</strong> prompt engineering, negative prompts, aspect ratio/resolution, seed for reproducibility.</li>
+<li><strong>Image-to-image:</strong> strength parameter controls how far output departs from input.</li>
+<li><strong>Inpainting/outpainting:</strong> mask-guided regeneration/extension; mask quality determines edge artefacts.</li>
+<li><strong>Reference/style control:</strong> IP-Adapter-style image conditioning, LoRA fine-tunes for a brand/product/character, ControlNet-style structural conditioning (pose, depth, edges).</li>
+<li><strong>Consistency:</strong> character/product identity across images remains hard; reference images + LoRA + seed discipline help but do not guarantee.</li>
+<li><strong>Text in images:</strong> modern models render short text increasingly well, but spelling errors persist; verify programmatically where text matters.</li>
+<li><strong>Safety and provenance:</strong> prompt/output filters for disallowed content, watermarking and content credentials (C2PA) for generated media, likeness/consent rules for real people, licence terms for commercial use.</li>
+<li><strong>Economics:</strong> cost per image by resolution/steps, latency seconds-scale, batch generation and caching of approved assets.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Image generation/editing awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Image generation/editing awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Image generation/editing awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  prompt (+ optional reference image) --&gt; [diffusion / image model]
+        --&gt; generate --&gt; [edit: inpaint, upscale, background swap]
+        --&gt; checks: brand, policy, text-in-image accuracy
+  awareness points: provenance/watermarking, likeness rights,
+  cost per image, latency; text rendering still error-prone</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an e-commerce tool generates lifestyle backgrounds for product photos. Input: product cutout with mask; the model inpaints a kitchen scene around it. Settings: guidance 6, 30 steps, seed fixed per product for reproducibility, output 1024×1024. Automated checks: product region pixel-diff must be near zero (product unchanged), a VLM screens for artefacts (extra objects, warped labels), brand-safety classifier rejects alcohol/competitor logos. In a hypothetical pilot, 78% of generations pass all checks first try; regenerating failures with a new seed lifts yield to 93%; remaining 7% go to a human designer. Cost per accepted image, including retries, is tracked as the headline metric — not cost per generation.</p>
+<p>Workflow integration decides whether generation is a feature or a toy. Production pipelines version prompts, seeds and model identifiers alongside outputs, so any asset can be reproduced or audited; they store the rights/consent basis for reference images; and they route generated assets through the same approval process as human-made creative. Batch generation with automated screening, followed by human selection from a contact sheet, usually beats one-at-a-time prompting for campaign work. Measuring acceptance rate per prompt template reveals which templates earn their keep. These process details, plus clear labelling of synthetic imagery, are what brand and legal teams actually ask about.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Hosted API model</td><td>Quality, safety filters, no infra</td><td>Per-image cost, data leaves boundary</td></tr>
+<tr><td>Open weights self-hosted</td><td>Control, privacy, LoRA freedom</td><td>GPU cost, safety is your problem</td></tr>
+<tr><td>Turbo/distilled models</td><td>Sub-second, cheap</td><td>Lower detail, weaker prompt adherence</td></tr>
+<tr><td>LoRA fine-tune</td><td>Brand/product consistency</td><td>Training data curation; overfitting</td></tr>
+<tr><td>Inpainting vs full regeneration</td><td>Preserves product/pixels</td><td>Mask artefacts at boundaries</td></tr>
+<tr><td>Stock photography</td><td>Legal clarity, realism</td><td>No customisation, licensing limits</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Image generation/editing awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Hands, text and logos:</strong> classic artefact zones; never ship generated text/logos without verification.</li>
+<li><strong>Identity drift:</strong> the "same" character changes face across a campaign; plan reference/LoRA strategy or avoid identity-critical uses.</li>
+<li><strong>Rights and likeness:</strong> generating real people, copyrighted characters or brand assets without rights; check model licence and output terms.</li>
+<li><strong>No provenance:</strong> unlabelled synthetic imagery in marketing/news contexts creates trust and regulatory risk; watermark/label.</li>
+<li><strong>Safety filter gaps:</strong> prompt filters alone miss encoded or multilingual requests; screen outputs too.</li>
+<li><strong>Cost surprise:</strong> high resolution × many steps × retries; budget per accepted asset, cache aggressively.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>How does diffusion generation work, briefly?</strong> Start from noise in latent space; iteratively denoise conditioned on the text embedding; guidance scale balances adherence vs quality; decode via VAE.</li>
+<li><strong>How do you keep a product pixel-identical while changing background?</strong> Masked inpainting with the product region protected, then pixel-diff verification of the protected region.</li>
+<li><strong>How do you evaluate an image model for a product feature?</strong> Task-based eval: acceptance rate under automated + human checks, artefact rate, cost per accepted image, latency — on your actual prompts/assets.</li>
+<li><strong>What safety/provenance controls do you add?</strong> Input and output filtering, likeness/consent policy, watermarking/C2PA, licence review, audit logs of prompts and outputs.</li>
+<li><strong>When self-host vs API?</strong> Self-host for privacy, volume economics or custom LoRAs; API for fastest quality and managed safety.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Diffusion: iterative denoising in latent space; steps and guidance trade quality, adherence, cost.</li>
+<li>Editing: img2img strength, inpainting masks, reference/ControlNet/LoRA for consistency.</li>
+<li>Verify text, logos, hands and protected regions programmatically.</li>
+<li>Metric: cost per accepted image including retries and review.</li>
+<li>Filters in and out; provenance/watermarking; check licences and likeness rights.</li>
 </ul></article><nav class='pager'><a href='0202-ocr-llm-extraction-pipelines-with-confidence-and-human-review.html'>&larr; OCR + LLM extraction pipelines with confidence and human review</a><a class='next' href='0204-speech-asr-tts-and-real-time-voice-agents.html'>Speech: ASR, TTS and real-time voice agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

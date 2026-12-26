@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,63 @@
 </aside>
 <main><article><h1 id="mixture-of-experts">Mixture-of-experts</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Mixture-of-experts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Mixture-of-experts — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Mixture-of-experts in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Mixture-of-experts into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Mixture-of-experts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Mixture-of-experts is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Mixture-of-experts (MoE) is a neural architecture in which feed-forward layers are replaced by many parallel "expert" sub-networks, and a learned router (gating network) activates only a few experts per token. Total parameters can be enormous — hundreds of billions — while active parameters per token stay modest, decoupling model capacity from per-token compute. Most frontier open and closed models now use sparse MoE designs.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A dense model is one generalist who must know everything and think about everything for every word. An MoE model is a hospital: hundreds of specialists on staff, but each patient sees only the two or three relevant ones. The hospital's total knowledge is vast, yet each consultation is quick. The router is triage — and like triage, if it sends everyone to the same popular specialist, queues form while others idle.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>In each MoE layer, the router scores experts for a token and selects top-k (commonly k=1, 2 or 8 of 64–256 experts). The token's representation is processed by the chosen experts and combined weighted by router probabilities:</p>
+<pre><code>g = softmax(W_router x)          # scores over E experts
+top-k experts selected; y = sum_i g_i * Expert_i(x)
+active_params ≈ attention + k * expert_size   (&lt;&lt; total_params)</code></pre>
+<p>Training challenges: load balancing (auxiliary losses or bias adjustments prevent router collapse onto few experts), expert capacity limits (tokens dropped or rerouted when an expert is oversubscribed), and communication overhead in distributed training (all-to-all token dispatch across GPUs). Inference implications: memory must hold all experts (weights are large even if compute is sparse), so serving needs big-memory GPUs or expert parallelism across devices; batching matters because different tokens activate different experts — small batches underutilise hardware. Quantisation and expert offloading help fit models. Quality-wise, MoE gives more capacity per FLOP than dense models, which is why frontier labs adopted it; routing also yields mild specialisation (experts correlate with languages/domains) though not cleanly interpretable skills.</p>
+<p>For builders, MoE mostly surfaces as: model cards quoting total vs active parameters (e.g. "235B total, 22B active"), pricing/latency reflecting active compute, and self-hosting memory requirements reflecting total size.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  token x --&gt; [router: g = softmax(W_router x)] --&gt; top-k experts
+              +---------+ +---------+ +---------+
+              | expert 1| | expert 7| | expert23|  (of E total)
+              +----+----+ +----+----+ +----+----+
+                   +--- weighted sum ---+--&gt; next layer
+  total params huge, active params per token small;
+  risks: routing collapse, expert load imbalance, memory footprint</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical comparison: a dense 70B model vs an MoE model with 240B total and 24B active parameters. Per-token FLOPs scale roughly with active parameters, so the MoE model costs about one-third the compute per token while often matching or beating the dense model on knowledge-heavy benchmarks. But weights at 2 bytes/parameter need ~480GB for MoE vs ~140GB for dense — the MoE model needs more GPUs just to hold it, and at low batch sizes those GPUs idle. A provider serving thousands of concurrent requests batches tokens across experts efficiently and wins; a team self-hosting for ten users pays for memory it barely uses and may be better served by the dense model or an API. Same architecture, opposite conclusions depending on serving scale.</p>
+<p>For API consumers, MoE surfaces through behaviour rather than architecture diagrams: strong knowledge and multilingual performance at mid-tier prices, occasional inconsistency attributable to routing, and context/pricing tiers reflecting active compute. Fine-tuning offerings on MoE models may restrict which components train, affecting how much behaviour can shift. When evaluating MoE against dense alternatives, benchmark on your tasks at your batch/latency profile, and include tail latency — expert dispatch can widen p95 even when median speed impresses. Architecture awareness informs the questions; measurement still decides.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Architecture</th><th>Capacity per FLOP</th><th>Memory footprint</th><th>Serving profile</th></tr></thead><tbody>
+<tr><td>Dense</td><td>Baseline</td><td>= active params</td><td>Simple, predictable</td></tr>
+<tr><td>Sparse MoE (top-k)</td><td>High</td><td>Total params (large)</td><td>Needs batching/expert parallelism</td></tr>
+<tr><td>MoE + quantisation</td><td>High</td><td>Reduced (4/8-bit experts)</td><td>Quality trade-offs to validate</td></tr>
+<tr><td>Small dense specialist</td><td>Low general capacity</td><td>Tiny</td><td>Cheap, fast, narrow</td></tr>
+<tr><td>Ensemble of models</td><td>High but k× compute</td><td>Sum of models</td><td>Simple, expensive</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Mixture-of-experts in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Reading total params as compute:</strong> a 240B MoE with 24B active is not 3.4x a 70B dense model in cost or capability per token.</li>
+<li><strong>Underestimating memory:</strong> self-hosting plans based on active params run out of GPU memory loading all experts.</li>
+<li><strong>Router collapse/load imbalance:</strong> training or fine-tuning pathologies where few experts dominate; watch expert utilisation metrics.</li>
+<li><strong>Fine-tuning surprises:</strong> LoRA on MoE models interacts with routing; small datasets can skew expert balance.</li>
+<li><strong>Latency variance:</strong> expert dispatch across devices adds communication; tail latency differs from dense models at same throughput.</li>
+<li><strong>Assuming expert = skill:</strong> routing specialisation is statistical, not a clean module you can swap or audit easily.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>Why does MoE improve capacity per FLOP?</strong> Only top-k experts compute per token, so total knowledge capacity grows with expert count while per-token compute stays near the active subset.</li>
+<li><strong>What does the router do and what goes wrong?</strong> It scores and selects experts per token; without load-balancing, routing collapses onto few experts, wasting capacity and causing bottlenecks.</li>
+<li><strong>Total vs active parameters — why both matter?</strong> Active drives compute/latency/pricing; total drives memory and hosting footprint.</li>
+<li><strong>When is MoE a poor self-hosting choice?</strong> Low concurrency: you pay memory for all experts while batching is too small to utilise them; dense or API may be cheaper.</li>
+<li><strong>How does MoE affect fine-tuning?</strong> Adapter placement and router behaviour need care; monitor expert utilisation and validate quality per domain after tuning.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>MoE: many experts, router activates top-k per token; capacity decouples from compute.</li>
+<li>Active params → FLOPs/latency/price; total params → memory/hosting.</li>
+<li>Load balancing prevents router collapse; expert parallelism serves at scale.</li>
+<li>Batching efficiency decides whether MoE economics actually materialise.</li>
+<li>Most frontier models are MoE; read model cards accordingly.</li>
 </ul></article><nav class='pager'><a href='0210-small-specialised-decision-system-one-models.html'>&larr; Small/specialised/decision (“System One”) models</a><a class='next' href='0212-state-space-models-mamba-awareness.html'>State-space models (Mamba) awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

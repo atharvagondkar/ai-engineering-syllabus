@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,69 @@
 </aside>
 <main><article><h1 id="energy-and-compute-constraints">Energy and compute constraints</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Energy and compute constraints is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Energy and compute constraints — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Energy and compute constraints are the physical limits shaping AI: GPU/accelerator supply, data-centre power and cooling, grid interconnection queues, memory bandwidth, and the cost and carbon intensity of electricity. They determine where models can be trained and served, what inference costs, how fast capacity grows, and why efficiency engineering is a first-order product concern rather than an afterthought.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Software people are used to compute being an API call away. Frontier AI runs into physics: a large training cluster draws power like a small city, transformers and grid connections take years, and every token generated converts electricity into heat. When power is the bottleneck, questions change from "can we build it?" to "where, at what energy price, and is this workload worth its watts?"</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Key quantities and relationships:</p>
 <ul>
-<li><strong>Definition</strong> — state Energy and compute constraints in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Training compute</strong> scales roughly as 6 × parameters × tokens FLOPs; frontier runs reach 10^25–10^26 FLOPs, requiring tens of thousands of accelerators for months.</li>
+<li><strong>Inference dominates lifetime energy</strong> for successful products: a model trained once serves billions of requests, so per-token efficiency (quantisation, distillation, routing, caching, batching) matters more than training efficiency at scale.</li>
+<li><strong>Power density:</strong> modern AI racks draw 40–120+ kW vs ~5–10 kW for traditional servers, forcing liquid cooling and new facility designs; power usage effectiveness (PUE) measures overhead beyond IT load.</li>
+<li><strong>Memory bandwidth</strong> often binds inference: generating tokens requires streaming model weights from memory, so tokens/second ≈ memory bandwidth / bytes per token — hence quantisation and MoE active-parameter economics.</li>
+<li><strong>Carbon intensity</strong> varies by grid and hour; siting, renewable procurement and workload shifting (batch jobs to green hours/regions) change emissions per token materially.</li>
+<li><strong>Supply chain:</strong> accelerator fabrication, advanced packaging and high-bandwidth memory concentrate in few suppliers/regions, creating geopolitical and lead-time constraints.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Energy and compute constraints into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Energy and compute constraints under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Energy and compute constraints is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>For product engineers, constraints surface as: inference price/latency by region, capacity quotas and rate limits, model choice trade-offs (small vs frontier), batch vs real-time pricing, and sustainability reporting requirements from enterprise customers and regulators.</p>
+<pre><code>tokens_per_second ≈ memory_bandwidth / (active_params x bytes_per_param)
+energy_per_request = power_draw x latency / batch_efficiency</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  demand: tokens/day x energy/token = power draw x utilisation
+  constraints stack: GPU supply -&gt; datacentre power -&gt; grid connect
+                     -&gt; cooling/water -&gt; carbon budget
+  engineering levers: smaller models, quantisation, batching,
+  caching, routing, scheduling to cleaner/cheaper energy windows</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a product serves 100 million LLM requests/month averaging 800 output tokens. A frontier model costs $10 per million output tokens → $800k/month. Routing 75% of requests to a small model at $0.80 per million, with quality gates, cuts spend to roughly $260k/month. In energy terms, if the frontier serving stack draws an allocated 0.9 kWh per million output tokens (hypothetical), monthly inference energy falls from ~72 MWh to ~25 MWh. The same routing decision is simultaneously a margin decision, a capacity decision (fewer scarce GPUs) and a carbon decision — which is why efficiency work gets executive attention. A further lever: shifting nightly batch summarisation to a region/hour with lower-carbon power cuts emissions without changing models at all.</p>
+<p>Grid realities also shape product geography. Data-centre power is allocated years ahead in many regions, so capacity launches follow substations and cooling water as much as customer demand; inference may run far from users, trading latency against available megawatts. Enterprises increasingly ask vendors for per-workload energy and carbon reporting, making metering part of the product surface. For individual engineers, the actionable habits are mundane but compounding: choose the smallest model that passes evals, cache aggressively, batch offline work, set token budgets, and delete idle GPU resources. Efficiency is also resilience — a system that needs half the compute survives capacity crunches and price rises that kill wasteful competitors.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Saves</th><th>Trade-off</th></tr></thead><tbody>
+<tr><td>Model routing (small first)</td><td>Cost, energy, latency</td><td>Quality risk; routing complexity</td></tr>
+<tr><td>Quantisation (8/4-bit)</td><td>Memory, bandwidth, energy</td><td>Small quality loss; validation needed</td></tr>
+<tr><td>Distillation</td><td>Permanent efficiency</td><td>Training effort; capability ceiling</td></tr>
+<tr><td>Prompt/response caching</td><td>Repeated compute</td><td>Staleness; cache management</td></tr>
+<tr><td>Batching / batch APIs</td><td>Utilisation, price</td><td>Latency</td></tr>
+<tr><td>Region/time shifting</td><td>Carbon, sometimes price</td><td>Data residency, latency</td></tr>
+<tr><td>Longer reasoning</td><td>Accuracy on hard tasks</td><td>Energy/cost per answer rises</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Energy and compute constraints in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Ignoring inference lifetime:</strong> optimising training cost while serving burns 100x more over the product's life.</li>
+<li><strong>Rebound effects:</strong> efficiency gains spent on more usage (longer contexts, more agents) — total energy still rises; decide intentionally.</li>
+<li><strong>Carbon accounting games:</strong> annual renewable certificates vs actual hourly grid intensity; report methodology honestly.</li>
+<li><strong>Capacity naivety:</strong> launching a viral feature without quota/rate-limit planning against scarce accelerator supply.</li>
+<li><strong>Efficiency without quality gates:</strong> quantisation/routing shipped without evals, silently degrading answers.</li>
+<li><strong>Latency-energy confusion:</strong> fastest configuration often wastes energy; batching trades latency for efficiency.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>Why does inference dominate energy at scale?</strong> Training is one-off; serving billions of requests multiplies per-token energy indefinitely.</li>
+<li><strong>How does memory bandwidth limit token generation?</strong> Each token streams active weights from memory; tokens/sec is bounded by bandwidth divided by bytes read per token — quantisation and sparsity help.</li>
+<li><strong>What levers cut cost and carbon together?</strong> Routing to small models, caching, quantisation, distillation, batching, and carbon-aware scheduling.</li>
+<li><strong>What is PUE?</strong> Power usage effectiveness: total facility power divided by IT power; lower is better, modern AI facilities target ~1.1–1.3.</li>
+<li><strong>How do constraints affect product decisions?</strong> Model choice, regional deployment, rate limits, batch vs real-time design, and pricing all reflect power/compute scarcity.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Power, cooling, accelerators and memory bandwidth are hard constraints.</li>
+<li>Inference lifetime energy dwarfs training for successful products.</li>
+<li>Efficiency stack: routing, quantisation, distillation, caching, batching.</li>
+<li>Carbon depends on grid and hour; siting/scheduling matter.</li>
+<li>Measure cost, latency, quality and energy per task together.</li>
 </ul></article><nav class='pager'><a href='0218-synthetic-data-scaling.html'>&larr; Synthetic-data scaling</a><a class='next' href='0220-capability-evaluation-and-ai-safety-research-awareness.html'>Capability evaluation and AI safety research awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

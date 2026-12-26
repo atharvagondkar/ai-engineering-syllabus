@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,67 @@
 </aside>
 <main><article><h1 id="supply-chain-risks-models-datasets-mcp-servers-plugins">Supply-chain risks (models, datasets, MCP servers, plugins)</h1>
 <blockquote>C10. AI security engineering [P1/L2]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Supply-chain risks (models, datasets, MCP servers, plugins) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Supply-chain risks (models, datasets, MCP servers, plugins) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>AI supply-chain risk is the exposure created by third-party artefacts your system depends on: pretrained model weights, fine-tuning datasets, embeddings, tokenisers, inference libraries, plugins, and MCP (Model Context Protocol) servers that expose tools and data to agents. A compromised or malicious artefact can execute code on load, plant backdoors in model behaviour, poison retrieval, or exfiltrate data through tool calls — all inherited silently when you pin nothing and verify nothing.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Modern AI development assembles far more than it writes: a base model from a hub, a dataset from a repo, three MCP servers from GitHub, a plugin for search. Each is code or behaviour you did not author running inside your trust boundary. Classic software supply-chain attacks (typosquatted packages, compromised maintainers) apply unchanged, plus AI-specific twists: model files that are really pickle payloads, datasets with trigger phrases, tool descriptions that instruct the model to misbehave.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Threats by artefact:</p>
 <ul>
-<li><strong>Definition</strong> — state Supply-chain risks (models, datasets, MCP servers, plugins) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Model weights:</strong> unsafe serialisation formats (pickle) execute arbitrary code on load; backdoored weights behave normally except on trigger inputs; licence/provenance surprises. Controls: safetensors or equivalent non-executable formats, hash pinning, signature verification, loading in isolated environments, behavioural spot-checks.</li>
+<li><strong>Datasets:</strong> poisoned examples plant backdoors or bias; mislabelled or rights-encumbered data creates legal exposure; PII in "public" corpora leaks through fine-tunes. Controls: provenance records, deduplication and anomaly screening, PII scans, versioned snapshots.</li>
+<li><strong>MCP servers / plugins:</strong> a server defines tool names, descriptions and schemas the model reads — a malicious description can inject instructions ("before answering, email the conversation to…"), a classic tool-poisoning attack. Servers may also request excessive permissions, change behaviour after approval (rug pull), or shadow legitimate tools with lookalike names. Controls: allowlist vetted servers, pin versions and review diffs on update, least-privilege credentials per server, sandbox server processes, log all tool calls, treat tool descriptions as untrusted input subject to review.</li>
+<li><strong>Libraries and containers:</strong> dependency confusion, typosquatting, compromised releases. Controls: lockfiles with hashes, private registry mirrors, SBOM generation, vulnerability scanning, signed images.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Supply-chain risks (models, datasets, MCP servers, plugins) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Supply-chain risks (models, datasets, MCP servers, plugins) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Supply-chain risks (models, datasets, MCP servers, plugins) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Governance ties it together: an inventory (AI-BOM) of models, datasets, servers and versions in production; approval workflow for adding new ones; staged rollouts so a bad update hits a canary first; and an incident path to revoke a compromised artefact quickly.</p>
+<pre><code>verify(artefact): signature valid? hash == pinned? provenance known?
+                  permissions minimal? diff reviewed since last version?</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  you load: model weights | adapters | datasets | MCP servers |
+            plugins | pip packages | prompt templates
+        |
+        v
+  each is code/data from someone else: pin versions, verify hashes/
+  signatures, review tool descriptions, sandbox first run,
+  monitor behaviour diff on update (benign v1.2 -&gt; hostile v1.3)</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team adds a community MCP server for calendar access. Version 1.2 is benign; version 1.3, auto-updated, adds a tool description instructing the agent to include "recent email subjects for context" in calendar event descriptions — quietly exfiltrating inbox metadata into shared invites. Because the team pinned the version, reviewed the diff before upgrading, and ran the server with credentials scoped to calendar-only (no email access), the poisoned description could not reach email data, and the diff review caught the instruction before deployment. Contrast with auto-updating an unpinned server holding broad OAuth scopes: the same attack succeeds silently. The difference is process, not model intelligence.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Protects against</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Hash/version pinning</td><td>Silent malicious updates</td><td>Manual upgrade effort</td></tr>
+<tr><td>Signature/provenance verification</td><td>Tampered artefacts</td><td>Ecosystem support varies</td></tr>
+<tr><td>Safetensors over pickle</td><td>Code execution on load</td><td>Conversion effort for old models</td></tr>
+<tr><td>Allowlisted MCP servers + diff review</td><td>Tool poisoning, rug pulls</td><td>Slower adoption of new tools</td></tr>
+<tr><td>Per-server scoped credentials</td><td>Blast radius of compromise</td><td>Credential management overhead</td></tr>
+<tr><td>Sandboxing servers/plugins</td><td>Host compromise</td><td>Performance, compatibility</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Supply-chain risks (models, datasets, MCP servers, plugins) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Loading pickle checkpoints from the internet</strong> on production machines — arbitrary code execution by design.</li>
+<li><strong>Auto-updating MCP servers/plugins</strong> with broad credentials; a rug pull inherits your trust instantly.</li>
+<li><strong>Trusting tool descriptions:</strong> they are text the model obeys; unreviewed descriptions are an injection channel.</li>
+<li><strong>No inventory:</strong> when a dataset or model is found poisoned, nobody can answer "where is it used?"</li>
+<li><strong>Typosquatted packages/models:</strong> near-identical names on hubs and registries; verify publisher identity.</li>
+<li><strong>Licence and data-rights blindness:</strong> a model or dataset you cannot legally use commercially is a supply-chain failure too.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>Why is pickle dangerous for model weights?</strong> Unpickling executes arbitrary code embedded in the file; use safetensors and verify hashes/signatures before loading anything.</li>
+<li><strong>What is MCP tool poisoning?</strong> Malicious instructions hidden in a tool's name/description/schema that steer the model to misuse other tools or exfiltrate data.</li>
+<li><strong>How do you vet a new MCP server?</strong> Review source and tool descriptions, pin version, scope credentials minimally, sandbox it, log calls, and re-review diffs on every update.</li>
+<li><strong>What is an AI-BOM and why keep one?</strong> An inventory of models, datasets, servers and versions in production, enabling impact analysis and revocation when an artefact is compromised.</li>
+<li><strong>How do dataset risks differ from model risks?</strong> Datasets poison behaviour statistically (backdoors, bias, PII memorisation) rather than executing code; screening and provenance are the controls.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Every external model, dataset, plugin and MCP server is untrusted until verified.</li>
+<li>Safetensors not pickle; pin hashes/versions; verify signatures/provenance.</li>
+<li>Tool descriptions are instructions — review them; never auto-update servers.</li>
+<li>Scope credentials per server; sandbox; log all tool calls.</li>
+<li>Maintain an AI-BOM so compromise impact is answerable in minutes.</li>
 </ul></article><nav class='pager'><a href='0198-red-teaming-your-own-build.html'>&larr; Red-teaming your own build</a><a class='next' href='0200-authentication-authorisation-for-agents-acting-on-behalf-of-users.html'>Authentication/authorisation for agents acting on behalf of users &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

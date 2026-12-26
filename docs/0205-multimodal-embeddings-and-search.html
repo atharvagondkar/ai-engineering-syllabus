@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,62 @@
 </aside>
 <main><article><h1 id="multimodal-embeddings-and-search">Multimodal embeddings and search</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multimodal embeddings and search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Multimodal embeddings and search — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Multimodal embeddings and search in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multimodal embeddings and search into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multimodal embeddings and search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multimodal embeddings and search is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Multimodal embeddings map different modalities — text, images, audio, video frames, documents — into a shared vector space where semantic similarity is measured by distance, typically cosine similarity. Multimodal search uses that space for cross-modal retrieval: text query to images, image query to products, screenshot to documentation, audio clip to transcripts. CLIP-style contrastive models are the canonical example; newer models embed interleaved image-text and longer documents.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A text embedding answers "what does this mean?"; a multimodal embedding answers "what does this mean, whatever form it arrived in?" A photo of a red running shoe and the phrase "red running shoes" land near each other, so one index serves both. The catch: the shared space captures broad semantics well but fine detail — exact text in an image, counts, small differences between similar products — poorly, which is why production systems rerank and combine signals.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Contrastive training (CLIP and successors) pulls matched image-text pairs together and pushes unmatched pairs apart in a joint space, usually with normalised vectors so cosine similarity is a dot product:</p>
+<pre><code>sim(a, b) = (a · b) / (||a|| ||b||)
+retrieve: top-k by sim(query_vector, index_vectors)  # ANN index: HNSW/IVF</code></pre>
+<p>System design around the embedding: chunk documents into pages/regions, embed images at sensible resolution, store metadata for filtering (tenant, date, type), and use approximate nearest neighbour indexes for scale. Hybrid retrieval combines vector similarity with keyword/BM25 over OCR text and metadata, then a reranker (cross-encoder or VLM) re-scores the top candidates with full attention to the query. For document search, page-image embeddings (ColPali-style late interaction) can outperform OCR-then-embed because layout and visuals survive.</p>
+<p>Evaluation uses retrieval metrics — recall@k, MRR, nDCG — on labelled query sets per modality pair (text→image, image→image, text→document page), plus downstream task success. Watch embedding-model versioning: changing models requires re-embedding the corpus; mixing vectors from two models in one index is meaningless.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  text ----+--&gt; [multimodal embedding model] --&gt; one vector space
+  image ---+            |                         |        |
+  audio ---+            v                         v        v
+                   text query              image results  audio
+  cross-modal search: query in one modality, retrieve in another
+  check: alignment quality per modality pair, not just text-text</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a marketplace lets shoppers search by photo. A user uploads a picture of a chair; the image is embedded and matched against 2 million product images. Raw top-10 recall of "same or near-identical product" is 71% in offline tests; failures are lookalike chairs in different colours/materials. Adding metadata filters (category predicted by a classifier), colour extraction, and a VLM reranker over the top 50 lifts precision@10 from 58% to 84% at +180ms latency. Text search shares the same index: "mid-century walnut chair" retrieves product images directly, and hybrid BM25 over titles catches brand/model strings embeddings blur. The team tracks recall@50 (candidate generation) separately from precision@10 (reranking) so regressions are attributable.</p>
+<p>Index engineering choices follow from scale and update patterns. HNSW indexes give fast approximate search with good recall but are memory-heavy and awkward to update continuously; IVF-style partitioning suits very large static corpora; product quantisation compresses vectors at some recall cost. Multimodal corpora add a wrinkle: images, pages and audio segments have different embedding distributions, so per-modality normalisation and separate indexes with score calibration sometimes beat one mixed index. Deduplication matters commercially too — near-duplicate product images or document pages crowding the top-k waste reranker budget and user attention, so clustering or maximal-marginal-relevance diversification improves perceived quality. Finally, embedding drift monitoring — tracking similarity distributions and retrieval overlap week over week — catches silent corpus or model changes before users report that search 'feels worse'.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Joint multimodal embedding</td><td>One index, cross-modal queries</td><td>Fine detail, exact text, counting weak</td></tr>
+<tr><td>OCR/caption then text embedding</td><td>Strong on text-heavy docs; cheap</td><td>Loses visual layout; caption errors</td></tr>
+<tr><td>Late-interaction page embeddings</td><td>Layout-aware document retrieval</td><td>Larger index, higher compute</td></tr>
+<tr><td>Hybrid vector + BM25</td><td>Semantics plus exact terms</td><td>Two systems to tune and fuse</td></tr>
+<tr><td>VLM reranking top-k</td><td>Best precision on shortlist</td><td>Latency/cost per query</td></tr>
+<tr><td>Metadata/classifier filters</td><td>Hard constraints honoured</td><td>Classifier errors exclude results</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multimodal embeddings and search in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Fine-grained blindness:</strong> near-duplicate products differing in one detail embed almost identically; rerank or use attribute extraction.</li>
+<li><strong>Text-in-image ignored:</strong> screenshots and documents whose meaning is textual retrieve poorly without OCR hybrid.</li>
+<li><strong>Modality gap:</strong> image and text vectors occupy slightly different regions, biasing cross-modal scores; calibrate thresholds per query type.</li>
+<li><strong>Stale/mixed embeddings:</strong> corpus embedded with model v1, queries with v2 — silent quality collapse. Version and re-embed.</li>
+<li><strong>No ACL filtering:</strong> multimodal index leaks other tenants' images/documents just like text RAG; filter in-query.</li>
+<li><strong>Evaluating only text→text:</strong> the cross-modal pairs users actually use go unmeasured.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>How does CLIP-style training create a shared space?</strong> Contrastive loss on matched image-text pairs: maximise similarity for true pairs, minimise for in-batch negatives, yielding comparable vectors across modalities.</li>
+<li><strong>Why hybrid with BM25/OCR?</strong> Embeddings blur exact strings — SKUs, names, numbers; keyword search nails them. Fuse scores, then rerank.</li>
+<li><strong>How do you handle document pages?</strong> Page-image or late-interaction embeddings to preserve layout, or OCR+layout-aware chunking; evaluate on page-level recall.</li>
+<li><strong>What breaks when you upgrade the embedding model?</strong> All stored vectors become incomparable; plan full re-embedding, dual-index migration and eval gates.</li>
+<li><strong>How do you measure quality?</strong> Recall@k for candidate generation, precision/nDCG after reranking, per modality pair, plus downstream conversion/task success.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Shared vector space; cosine similarity; ANN index (HNSW/IVF) for scale.</li>
+<li>Embeddings capture semantics, blur fine detail and exact text — hybrid + rerank.</li>
+<li>Filter by metadata/ACL in-query; version embeddings, re-embed on model change.</li>
+<li>Evaluate recall@k and precision separately, per modality pair.</li>
+<li>Document pages: layout-aware/page embeddings or OCR hybrid.</li>
 </ul></article><nav class='pager'><a href='0204-speech-asr-tts-and-real-time-voice-agents.html'>&larr; Speech: ASR, TTS and real-time voice agents</a><a class='next' href='0206-video-understanding-awareness.html'>Video understanding awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

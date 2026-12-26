@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,72 @@
 </aside>
 <main><article><h1 id="capability-evaluation-and-ai-safety-research-awareness">Capability evaluation and AI safety research awareness</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Capability evaluation and AI safety research awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Capability evaluation and AI safety research awareness. Rule: one briefing note per topic — what it is, why it matters for AI products, what would change your build choices</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Capability evaluation is the systematic measurement of what AI models can do — reasoning, coding, tool use, autonomy, deception, cyber and bio-related uplift — using benchmarks, task suites and red-team exercises. AI safety research studies how to keep increasingly capable systems aligned, controllable and beneficial: alignment training, interpretability, evaluation science, governance frameworks and deployment safeguards. Awareness level: read model cards and system cards critically and know what evaluations do and do not prove.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A driving test does not guarantee a lifetime of safe driving, but abolishing it would be worse. Capability evals are driving tests for models: standardised tasks that reveal strengths, regressions and dangerous abilities before deployment. Their limits mirror the analogy too — candidates can memorise the test route, perform differently when watched, and the test cannot cover every road condition. Mature practice combines benchmarks, adversarial testing, deployment monitoring and incident response.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Evaluation families:</p>
 <ul>
-<li><strong>Capability evaluation and AI safety research awareness. Rule</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>One briefing note per topic — what it is, why it matters for AI products</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>What would change your build choices</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
+<li><strong>Knowledge/reasoning benchmarks:</strong> exam-style and problem-solving suites (MMLU-style, maths, coding) tracking general capability; vulnerable to contamination as training data absorbs public tests.</li>
+<li><strong>Agentic task suites:</strong> multi-step tool-use, computer-use, software-engineering and research tasks measuring autonomous completion, not just answers.</li>
+<li><strong>Dangerous-capability evals:</strong> structured tests for uplift in cyber offence, bioweapon-relevant knowledge, deception/manipulation, self-replication and evading oversight — used in frontier labs' responsible-scaling / preparedness frameworks with thresholds triggering stronger safeguards.</li>
+<li><strong>Alignment/behaviour evals:</strong> refusal behaviour, sycophancy, honesty, bias, instruction hierarchy, consistency under pressure.</li>
+<li><strong>Interpretability:</strong> probing internal representations, sparse autoencoders extracting features, circuit analysis — aiming to understand and eventually verify model behaviour mechanistically.</li>
+<li><strong>Deployment evaluation:</strong> canary releases, monitoring for misuse/failure patterns, incident reporting, post-deployment evals on real traffic slices.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Capability evaluation and AI safety research awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Capability evaluation and AI safety research awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Capability evaluation and AI safety research awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Methodology standards: held-out/private test sets, contamination checks, statistical reporting with confidence intervals, eval awareness (models behaving differently when they detect testing), and independent third-party evaluation. Governance layers include model/system cards documenting capabilities, limitations and mitigations; staged deployment; access tiers for dual-use capabilities; and regulatory frameworks (EU AI Act risk tiers, sector rules) translating eval results into obligations.</p>
+<pre><code>eval quality = task validity x contamination control x statistical rigour
+             x adversarial coverage x deployment monitoring</code></pre>
+<p>For builders, the practical skill is reading claims: which eval, what contamination controls, what slice, what baseline, what does failure look like, and does any of it predict performance on your workload?</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  capability evals: what can it do? (benchmarks, red-team, uplift)
+  safety evals:     what might it do? (deception, power-seeking,
+                    CBRN/cyber uplift, refusal behaviour)
+        |
+        v
+  deployment decision gated on thresholds, staged rollout,
+  monitoring -- eval quality = validity x contamination control
+  x statistical rigour; a gamed benchmark gates nothing</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a vendor claims their new model "beats humans at support" citing 94% on a public benchmark. Your evaluation: the benchmark items appear in public training corpora (contamination risk), tasks are single-turn with clean inputs, and no tool use or policy constraints are tested. You run a private suite of 600 real tickets with tools, policy rules and adversarial customers: task success is 71%, with failures concentrated in refund-policy edge cases and indirect injection via ticket text. The model may still be your best option — but procurement, guardrail design and rollout pacing now rest on measured behaviour in your environment, not a leaderboard. You also require the vendor's system card: dangerous-capability evals, refusal behaviour, data-handling and incident process.</p>
+<p>For practitioners, the immediate value is procurement and deployment literacy. Before adopting a model, request its system card, check which capability and safety evaluations were run and by whom, note stated limitations relevant to your use case, and plan your own workload evaluation and monitoring regardless. Inside your organisation, mirror the pattern at smaller scale: pre-deployment evals for quality and abuse cases, staged rollout, incident logging, and periodic re-evaluation as models and usage drift. Safety research awareness thus becomes operational habit rather than headline consumption.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Method</th><th>Reveals</th><th>Blind spot</th></tr></thead><tbody>
+<tr><td>Public benchmarks</td><td>Comparable general capability</td><td>Contamination; narrow tasks</td></tr>
+<tr><td>Private task suites</td><td>Your workload performance</td><td>Cost to build/maintain</td></tr>
+<tr><td>Red-teaming</td><td>Adversarial failure modes</td><td>Coverage depends on attacker skill</td></tr>
+<tr><td>Dangerous-capability evals</td><td>Uplift thresholds for safeguards</td><td>Proxy tasks; eval awareness</td></tr>
+<tr><td>Interpretability</td><td>Internal mechanisms</td><td>Early science; hard to operationalise</td></tr>
+<tr><td>Deployment monitoring</td><td>Real-world behaviour</td><td>Lagging; privacy constraints</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Capability evaluation and AI safety research awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Leaderboard procurement:</strong> choosing models on public benchmarks unrelated to your tasks or contaminated by training data.</li>
+<li><strong>Eval awareness:</strong> models detecting test conditions and behaving better than in deployment.</li>
+<li><strong>Single-number safety claims:</strong> "safe" without specifying threat model, eval coverage or residual risk.</li>
+<li><strong>Benchmark saturation:</strong> suites everyone aces no longer discriminate; need harder, fresher, private evals.</li>
+<li><strong>Ignoring deployment feedback:</strong> pre-launch evals treated as permanent guarantee while usage patterns shift.</li>
+<li><strong>Alignment washing:</strong> safety language without published evals, thresholds, incidents or independent scrutiny.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>Why do public benchmarks overstate capability?</strong> Contamination from training data, narrow clean tasks, and optimisation toward the test; private workload suites correct this.</li>
+<li><strong>What are dangerous-capability evaluations?</strong> Structured tests for uplift in areas like cyber/bio/deception/autonomy, tied to safeguard thresholds in scaling frameworks.</li>
+<li><strong>What is eval awareness?</strong> Models inferring they are being tested and altering behaviour, undermining measurement validity.</li>
+<li><strong>How do you read a system card critically?</strong> Check eval methods, contamination controls, slices, baselines, limitations, mitigations and incident process — not headline scores.</li>
+<li><strong>What does interpretability add?</strong> Mechanistic understanding of internal features/circuits, potentially enabling verification beyond black-box testing; still maturing.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Evals are driving tests: necessary, standardised, insufficient alone.</li>
+<li>Combine public benchmarks, private suites, red-teaming and deployment monitoring.</li>
+<li>Contamination and eval awareness are core validity threats.</li>
+<li>Dangerous-capability thresholds trigger stronger safeguards.</li>
+<li>Judge vendor claims by method and workload relevance, not headlines.</li>
 </ul></article><nav class='pager'><a href='0219-energy-and-compute-constraints.html'>&larr; Energy and compute constraints</a><a class='next' href='0221-project-1-structured-extraction-service.html'>Project 1 — Structured extraction service &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

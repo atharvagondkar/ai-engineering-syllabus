@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,66 @@
 </aside>
 <main><article><h1 id="world-models-and-physical-ai-robotics-awareness">World models and physical AI/robotics awareness</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>World models and physical AI/robotics awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>World models and physical AI/robotics awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>World models are learned simulators that predict how an environment evolves in response to actions — given current state and a candidate action, forecast the next state. Physical AI applies foundation-model techniques to robots and embodied systems: vision-language-action (VLA) models that map camera input and instructions directly to robot movements. Awareness level: understand the concepts, data bottlenecks and safety constraints shaping the field.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A chess player imagines moves before making them; a world model gives an AI that imagination for physical space — "if I push here, the cup slides there". Language models predict the next word; world models predict the next scene. For robots, that predictive ability plus planning is the difference between replaying memorised motions and adapting when objects move, lighting changes or a human intervenes.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Key components in current research and early products:</p>
 <ul>
-<li><strong>Definition</strong> — state World models and physical AI/robotics awareness in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>World models:</strong> trained on video (and sometimes action-labelled) data to predict future frames/latent states conditioned on actions. Uses: planning by simulating candidate action sequences, generating synthetic training environments, evaluating policies without real-world trials. Challenges: compounding prediction error over long horizons, physical consistency (objects persisting, gravity, contact), and the gap between plausible-looking video and true dynamics.</li>
+<li><strong>VLA models:</strong> a vision-language backbone fine-tuned on robot demonstration data to output actions (end-effector poses, joint commands, or action tokens). Generalisation across tasks/objects comes from web-scale pretraining; dexterity from embodiment data.</li>
+<li><strong>Data bottleneck:</strong> text was abundant on the web; robot interaction data is scarce and expensive. Responses include teleoperation fleets, simulation (physics engines, domain randomisation), human video as prior, and cross-embodiment datasets pooling many robot types.</li>
+<li><strong>Sim-to-real gap:</strong> policies trained in simulation fail on real friction, deformable objects and sensor noise; domain randomisation and real-world fine-tuning narrow it.</li>
+<li><strong>Safety:</strong> physical actions are irreversible in ways text is not. Systems layer speed/force limits, collision avoidance, human oversight, geofencing and emergency stops around learned policies; certification regimes apply in industrial/medical settings.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break World models and physical AI/robotics awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply World models and physical AI/robotics awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether World models and physical AI/robotics awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>For software engineers, near-term relevance is mostly via simulation, digital twins, warehouse/industrial automation APIs, and evaluating vendor claims: ask what data trained the policy, what the failure rate is per task, and what guardrails bound physical risk.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  sensors --&gt; [world model: predict next state given action]
+                    | simulate candidate action sequences
+                    v
+              [planner picks sequence] --&gt; robot / vehicle acts
+                    ^                              |
+                    +------ observe real outcome --+
+  physical AI adds: safety envelopes, sim-to-real gap, latency of
+  the real world -- no undo, no retry button</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a warehouse pilot uses a VLA-equipped arm to pick varied parcels. The policy, pretrained on web video and fine-tuned on 50,000 teleoperated picks across similar arms, succeeds on 92% of standard parcels but 64% on deformable mailers, which deform unpredictably under grip. A world-model planner simulates grasp candidates and rejects those predicted to slip, lifting mailer success to 78% at the cost of 2s planning per pick. Safety layers cap grip force and speed near humans, and low-confidence picks route to a human station. The business case hinges not on demo success but on the failure tail: at 1 million picks/year, each 1% failure rate is 10,000 interventions. Evaluation therefore reports success by object class with intervention cost, not a single demo video.</p>
+<p>Adjacent concepts worth distinguishing: digital twins simulate a specific asset or facility for monitoring and what-if analysis, usually with physics/engineering models rather than learned video prediction; embodied AI benchmarks test agents in simulated homes/offices; and humanoid robotics adds locomotion and whole-body control to manipulation. Investment and research attention concentrate where labour is scarce or dangerous — warehouses, manufacturing, inspection, agriculture, healthcare logistics — rather than general-purpose home robots, because structured environments constrain variation and make failure economics workable. For software engineers, the transferable skills are simulation pipelines, sensor data engineering, safety-case thinking and evaluation design under physical risk. Reading vendor claims through that lens — what environment, what variation, what intervention rate, what safety architecture — separates credible progress from staged demonstration.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Classical robotics (scripted/control)</td><td>Precise, certifiable, repeatable</td><td>Brittle to variation; engineering per task</td></tr>
+<tr><td>Imitation learning (VLA)</td><td>Generalises from demos + pretraining</td><td>Data-hungry; failure tail hard to bound</td></tr>
+<tr><td>World-model planning</td><td>Imagines consequences; safer search</td><td>Prediction error compounds; compute cost</td></tr>
+<tr><td>Simulation training</td><td>Cheap, safe, scalable</td><td>Sim-to-real gap</td></tr>
+<tr><td>Human teleoperation</td><td>Full judgement</td><td>Labour cost; latency; scale</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain World models and physical AI/robotics awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Demo-driven belief:</strong> curated videos hide failure rates; demand per-task success statistics and intervention rates.</li>
+<li><strong>Plausible video ≠ physics:</strong> generative world models can hallucinate object permanence and contact dynamics.</li>
+<li><strong>Sim-to-real surprise:</strong> policies ace simulation, fail on real friction/lighting/deformables.</li>
+<li><strong>Safety by model confidence:</strong> learned policies need hard physical guardrails independent of model output.</li>
+<li><strong>Data moat underestimation:</strong> generalisation claims without embodiment data volume/diversity behind them.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>What is a world model?</strong> A learned dynamics model predicting future states given actions, enabling planning by simulation and synthetic training data.</li>
+<li><strong>What is a VLA model?</strong> A vision-language backbone fine-tuned to output robot actions from visual input and instructions.</li>
+<li><strong>Why is robotics data the bottleneck?</strong> Interaction data is scarce/expensive vs web text; teleoperation, simulation and cross-embodiment pooling are the responses.</li>
+<li><strong>What is the sim-to-real gap?</strong> Policies trained in simulation degrade under real physics/sensor differences; domain randomisation and real fine-tuning mitigate.</li>
+<li><strong>How do you evaluate a robotics vendor?</strong> Per-task success and intervention rates by object/condition slice, safety guardrails, data provenance — not demo videos.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>World model: predict next state given action; plan by imagination.</li>
+<li>VLA: vision-language backbone emitting robot actions.</li>
+<li>Bottlenecks: embodiment data, sim-to-real gap, failure-tail economics.</li>
+<li>Physical safety needs hard guardrails outside the learned policy.</li>
+<li>Judge by sliced success/intervention rates, never demos.</li>
 </ul></article><nav class='pager'><a href='0212-state-space-models-mamba-awareness.html'>&larr; State-space models (Mamba) awareness</a><a class='next' href='0214-self-improving-agents-and-agent-skills-packaged-task-knowledge.html'>Self-improving agents and agent skills/packaged task knowledge &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

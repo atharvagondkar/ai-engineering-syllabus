@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,66 @@
 </aside>
 <main><article><h1 id="synthetic-data-scaling">Synthetic-data scaling</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Synthetic-data scaling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Synthetic-data scaling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>Synthetic-data scaling is generating training/evaluation data with models, simulators or programmatic methods to supplement scarce real data — instruction-tuning examples, reasoning traces, code with test outcomes, simulated user interactions, rare-event scenarios. It is a primary lever as high-quality human data becomes the bottleneck, provided generation is paired with filtering, verification and diversity control.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Real data is ore: finite, uneven, expensive to mine. Synthetic data is alloy you manufacture to specification — unlimited in principle, but only as good as your recipe and quality control. Done well, it teaches skills real data underrepresents (rare edge cases, step-by-step reasoning, minority languages). Done carelessly, the model trains on its own echo, amplifying its biases and errors while real-world performance quietly rots.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Generation methods:</p>
 <ul>
-<li><strong>Definition</strong> — state Synthetic-data scaling in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
+<li><strong>Model-generated:</strong> a strong teacher model creates instructions/responses/reasoning traces (distillation); self-instruct pipelines bootstrap from seed examples; rejection sampling keeps only traces reaching verified answers.</li>
+<li><strong>Programmatic/simulated:</strong> code execution labels generated programs; simulators produce labelled scenarios (games, robotics, finance stress cases); templates with randomised parameters create structured extraction/classification data.</li>
+<li><strong>Augmentation:</strong> paraphrase, translation, perturbation and format variation of real examples to improve robustness.</li>
+<li><strong>Adversarial:</strong> generating hard negatives, attack payloads and failure cases for guardrails and evals.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Synthetic-data scaling into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Synthetic-data scaling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Synthetic-data scaling is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Quality pipeline is where value is made: deduplication (exact and near-duplicate), diversity enforcement (coverage across topics/difficulty/personas), verification (unit tests, answer checking, simulators, classifier/judge filtering), decontamination against eval sets, and mixing ratios with real data. Research on recursive training warns of model collapse when models train predominantly on prior model output without fresh real data: tails of the distribution vanish first — rare but important cases disappear. Mitigations: keep real data in the mix, verify synthetics against ground truth where possible, and track performance on untouched real-world evals.</p>
+<pre><code>value(synthetic) ≈ coverage_gain x verification_strength x diversity
+risk grows with: synthetic share, teacher error rate, eval contamination</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  seed data + spec --&gt; [generator models] --&gt; candidate examples
+        --&gt; [filters: verify, dedup, difficulty, diversity]
+        --&gt; [mix with real data] --&gt; train --&gt; eval on REAL held-out
+  scaling synthetic data without verification = model collapse risk:
+  tails shrink, errors amplify, evals must stay anchored in reality</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team fine-tunes a support model but has only 4,000 labelled conversations, skewed to common issues. They generate 60,000 synthetic conversations with a teacher model, seeded by issue taxonomy and persona variation, then filter: deduplicate, drop conversations failing policy checks, verify resolution steps against the knowledge base, and cap any single issue type at 5% of the mix. Final training mix is 70% synthetic, 30% real (real examples upweighted). Held-out real-conversation accuracy rises from 76% to 85%, with rare-issue accuracy up from 52% to 74%. A second iteration generating synthetics from the fine-tuned model itself, without fresh real data or verification, drops rare-issue accuracy back to 63% — a small, concrete taste of model collapse that convinces the team to keep teacher generation plus verification.</p>
+<p>Practical pipelines also separate generation from selection. Generating ten candidate examples and keeping the best two by verifier score usually beats generating two directly, because selection pressure is where quality comes from — the same reason rejection sampling works for reasoning traces. Difficulty calibration matters too: synthetic examples that are all easy teach fluency without capability, while all-hard examples destabilise training; a curriculum mixing difficulties, with hard cases concentrated where the current model fails, yields more gain per example. Cost accounting should include teacher inference, filtering compute and human spot-checks, compared against the price of labelling real data to the same standard. Often synthetic wins on rare slices and loses on common ones, which argues for targeted generation aimed at measured weaknesses rather than blanket volume. Tracking downstream performance by slice after each synthetic batch closes the loop and prevents the common failure of generating ever more data that does not move the metric that matters.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Source</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Real human data</td><td>Ground truth distribution</td><td>Scarce, costly, privacy constraints</td></tr>
+<tr><td>Teacher-model synthetic</td><td>Scale, targeted coverage</td><td>Teacher errors/biases inherited</td></tr>
+<tr><td>Verified synthetic (tests/sim)</td><td>Correctness guaranteed per item</td><td>Only where verification exists</td></tr>
+<tr><td>Simulation</td><td>Rare/dangerous scenarios safely</td><td>Sim-to-real gap</td></tr>
+<tr><td>Augmentation of real data</td><td>Cheap robustness gains</td><td>Limited new information</td></tr>
+<tr><td>Self-generated (recursive)</td><td>No teacher needed</td><td>Model collapse risk</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Synthetic-data scaling in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Model collapse:</strong> recursive training on own output erodes distribution tails and rare-case performance.</li>
+<li><strong>Eval contamination:</strong> synthetic data accidentally including benchmark items, inflating measured quality.</li>
+<li><strong>Diversity collapse:</strong> millions of near-identical examples teaching narrow patterns; deduplicate and enforce coverage.</li>
+<li><strong>Unverified reasoning traces:</strong> fluent but wrong chains teaching bad reasoning; verify final answers and steps where possible.</li>
+<li><strong>Bias amplification:</strong> teacher stereotypes scaled into the student; audit slices before training.</li>
+<li><strong>Privacy leakage:</strong> synthetic data memorising real PII from teacher prompts; scan and filter.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<ol>
+<li><strong>When is synthetic data the right lever?</strong> Scarce/imbalanced real data, rare edge cases, verifiable domains, privacy constraints — with filtering and real-data mixing.</li>
+<li><strong>What is model collapse?</strong> Degradation from recursively training on model-generated data, losing distribution tails; mitigated by real data, verification and diversity control.</li>
+<li><strong>How do you quality-control synthetic data?</strong> Deduplication, diversity/coverage checks, verification (tests/answers/simulators), judge filtering, decontamination, slice audits.</li>
+<li><strong>Distillation vs self-instruct?</strong> Distillation learns from a stronger teacher; self-instruct bootstraps from the model itself — cheaper, higher collapse/error risk.</li>
+<li><strong>How do you prove synthetic data helped?</strong> Held-out real-world evals, especially rare slices, comparing mixes; never judge on synthetic test data.</li>
+</ol>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Synthetic data scales coverage; verification and diversity create the value.</li>
+<li>Mix with real data; beware recursive training and model collapse.</li>
+<li>Deduplicate, decontaminate evals, audit bias/PII slices.</li>
+<li>Verified synthetics (tests, simulators, answer checks) are gold.</li>
+<li>Judge impact on untouched real evals, especially rare cases.</li>
 </ul></article><nav class='pager'><a href='0217-ai-for-science-code-security.html'>&larr; AI for science/code/security</a><a class='next' href='0219-energy-and-compute-constraints.html'>Energy and compute constraints &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
