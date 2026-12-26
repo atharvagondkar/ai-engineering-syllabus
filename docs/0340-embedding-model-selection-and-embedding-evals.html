@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,83 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="embedding-model-selection-and-embedding-evals">Embedding model selection and embedding evals</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Embedding model selection and embedding evals is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Dimensions, Matryoshka truncation, multilingual/domain fit, asymmetric query/passage encoding; evaluate on your corpus, not leaderboards. Exercise: bake-off 3 embedding models on labelled query–passage pairs.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Dimensions, Matryoshka truncation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Multilingual/domain fit, asymmetric query/passage encoding</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Evaluate on your corpus, not leaderboards. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Bake-off 3 embedding models on labelled query–passage pairs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Embedding model selection and embedding evals into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Embedding model selection and embedding evals under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Embedding model selection and embedding evals is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Embedding model selection chooses the model that maps queries and passages into a vector space where relevance becomes geometric closeness. Selection variables include dimensions, context length, multilingual and domain fit, asymmetric query/passage encoding, Matryoshka truncation support, latency and cost. Embedding evaluation measures retrieval quality on your corpus and query distribution — labelled query–passage pairs scored by recall@k, MRR and nDCG — rather than trusting public leaderboard rankings.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Choosing a map projection: every projection distorts something, and the right choice depends on whether you navigate oceans or city streets. Public benchmarks are other people's journeys. An embedding model that tops English web-search leaderboards may handle your Hindi-English support tickets, legal clauses or product codes poorly. Your corpus, your queries, your measurement.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Key mechanics: bi-encoders embed query and passage independently (fast, precomputable); some models use distinct query/passage prefixes or instructions — using the wrong prefix silently degrades quality. Dimensions trade storage/latency against fidelity: 384–768 dims often suffice, 1536–3072 for maximum quality; Matryoshka-trained models allow truncating vectors (for example 1536→512) with graceful degradation, enabling tiered storage. Normalisation and distance metric (cosine vs dot product) must match model training.</p>
+<p>Domain fit dominates: legal, medical, code and multilingual content each favour different models; fine-tuning embeddings on in-domain pairs is an option when generic models plateau. Evaluation protocol: build labelled pairs from real queries and judged passages (including hard negatives — plausible but wrong passages), measure recall@k/MRR/nDCG per candidate model, segment by language and query type, and account total cost: embedding ingestion, index storage, query latency.</p>
+<pre><code>storage = chunks x dims x bytes_per_dim (float32=4, int8=1, binary=1/8)
+e.g. 10M chunks x 1024 dims x 4B = 41GB; int8 -&gt; 10GB; 512 dims int8 -&gt; 5GB
+eval: recall@5/10, MRR, nDCG@10 on labelled pairs, segmented by language/type
+check: query/passage prefixes, normalisation, metric match training
+bake-off: 3 candidate models, same chunking/index, decide on quality per rupee</code></pre>
+<p>Changing embedding models means re-embedding the corpus and rebuilding indexes — a migration to plan, version and A/B test, not a config flip.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Embedding model selection and embedding evals                      |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Evaluate on your corpus/queries                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Check prefixes, normalisation, distance metric against training |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Storage = chunks x dims x bytes                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Segment evals by language and query type                        |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: bake-off for a bilingual support corpus (English/Hindi, 2M chunks). Model A (leaderboard favourite, 1536 dims): recall@10 84% English, 61% Hindi. Model B (multilingual, 1024 dims): 82% English, 79% Hindi. Model C (small, 384 dims): 76%/70% at one-fifth storage. Weighted by actual traffic (60% English, 40% Hindi), B wins overall; Matryoshka truncation of B to 512 dims loses 0.8 points and halves storage — adopted. Fine-tuning B on 20k in-domain pairs later adds 3 points on product-specific queries. Total cost comparison includes re-embedding 2M chunks and index memory, not just API price per token.</p>
+<p>Query-side caching and batching also belong in the cost model: repeated or near-duplicate queries can reuse embeddings, and ingestion embedding should batch aggressively to use provider throughput. These operational details often separate two models whose headline quality is identical but whose monthly bills differ by multiples.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Factor</th><th>Smaller model/dims</th><th>Larger model/dims</th></tr></thead><tbody>
+<tr><td>Storage/index memory</td><td>Low; fits RAM easily</td><td>High; quantisation/sharding sooner</td></tr>
+<tr><td>Query latency</td><td>Faster ANN search</td><td>Slower, more bandwidth</td></tr>
+<tr><td>Retrieval quality</td><td>May miss nuance/domain terms</td><td>Higher ceiling, not guaranteed per domain</td></tr>
+<tr><td>Multilingual fit</td><td>Varies; check per language</td><td>Varies; size ≠ language coverage</td></tr>
+<tr><td>Ingestion cost</td><td>Cheaper re-embedding</td><td>Migration costlier</td></tr>
+<tr><td>Truncation options</td><td>Matryoshka if trained</td><td>Tiered precision possible</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Embedding model selection and embedding evals in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0339-chunking-deep-recursive-semantic-parent-child-contextual-chunking.html'>&larr; Chunking deep: recursive, semantic, parent–child, contextual chunking</a><a class='next' href='0341-ann-indexes-hnsw-ivf-pq-and-vector-quantisation.html'>ANN indexes: HNSW, IVF, PQ and vector quantisation &rarr;</a></nav>
+<li><strong>Leaderboard shopping:</strong> choosing by public benchmarks unlike your corpus/language mix.</li>
+<li><strong>Prefix/instruction errors:</strong> embedding queries without the model's required query prefix.</li>
+<li><strong>Metric mismatch:</strong> cosine where the model trained for dot product on unnormalised vectors.</li>
+<li><strong>English-only evaluation:</strong> multilingual traffic unmeasured until users complain.</li>
+<li><strong>No hard negatives:</strong> eval pairs too easy; every model scores 95% and nothing is decided.</li>
+<li><strong>Ignoring migration cost:</strong> model switch requiring full re-embedding treated as free.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you select an embedding model?</strong> Bake-off on labelled in-domain pairs, segmented by language/query type, scoring recall/MRR/nDCG against total cost including storage and migration.</p>
+<p><strong>Q2. More dimensions always better?</strong> No: diminishing returns, storage/latency costs, and domain fit often dominate. Matryoshka truncation lets you tune the point empirically.</p>
+<p><strong>Q3. What is asymmetric encoding?</strong> Different treatment for queries vs passages (prefixes/instructions), reflecting their different length and role; must match model training.</p>
+<p><strong>Q4. When fine-tune embeddings?</strong> When generic models plateau on domain vocabulary and you have labelled pairs; measure gain against re-embedding and maintenance cost.</p>
+<p><strong>Q5. How do you build the eval set?</strong> Real queries, judged relevant passages, hard negatives, language/type segments; refresh as distribution shifts.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Evaluate on your corpus/queries; leaderboards are hints, not verdicts.</li>
+<li>Check prefixes, normalisation, distance metric against training.</li>
+<li>Storage = chunks × dims × bytes; quantisation/truncation are levers.</li>
+<li>Segment evals by language and query type; include hard negatives.</li>
+<li>Model change = corpus migration; version and A/B it.</li>
+</ul>
+<p>Embedding drift monitoring belongs in production: query distribution shifts, new product vocabulary arrives, and recall decays silently. Periodic re-evaluation on fresh labelled samples, plus tracking retrieval score distributions, catches decay before answer quality complaints do. Document the chosen model, prefixes and metric in the index metadata so future migrations start from facts, not archaeology.</p></article><nav class='pager'><a href='0339-chunking-deep-recursive-semantic-parent-child-contextual-chunking.html'>&larr; Chunking deep: recursive, semantic, parent–child, contextual chunking</a><a class='next' href='0341-ann-indexes-hnsw-ivf-pq-and-vector-quantisation.html'>ANN indexes: HNSW, IVF, PQ and vector quantisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

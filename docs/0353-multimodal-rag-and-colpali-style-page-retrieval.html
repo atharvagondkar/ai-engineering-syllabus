@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a class='active' href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,77 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="multimodal-rag-and-colpali-style-page-retrieval">Multimodal RAG and ColPali-style page retrieval</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Multimodal RAG and ColPali-style page retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Retrieve over page images/layout with late-interaction vision embeddings; tables/charts/diagrams as first-class evidence. Exercise: multimodal retrieval over PDF pages with citation to page regions.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Retrieve over page images/layout with late-interaction vision embeddings</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tables/charts/diagrams as first-class evidence. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Multimodal retrieval over PDF pages with citation to page regions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Multimodal RAG and ColPali-style page retrieval into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Multimodal RAG retrieves and reasons over non-text evidence — page images, tables, charts, diagrams, scanned forms — instead of only extracted text. ColPali (Faysse et al., 2024) is the reference approach for document pages: a vision-language model (PaliGemma-based) embeds each rendered PDF page as a set of patch-level vectors, queries are embedded as token vectors, and relevance is computed by late interaction (ColBERT-style MaxSim) between query tokens and page patches. There is no OCR, layout parsing or chunking stage; the page image is the index unit, and retrieved page images go directly to a vision-capable generator.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Text extraction destroys exactly the information many documents exist to convey: which cell a number sits in, what a chart's trend looks like, how a form's fields relate spatially, what a diagram connects to what. Pipelines that OCR-then-chunk inherit every parsing error and lose layout semantics. ColPali's bet is that modern vision encoders can index pages holistically and late interaction can localise query terms to page regions, so retrieval quality on visually rich documents beats text pipelines while the engineering pipeline gets shorter — render pages, embed, search.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Indexing: render each page to an image; the vision encoder produces a grid of patch embeddings (ColPali: ~1,024 patches per page at 448×448 input, projected to 128-dim vectors). Storage is therefore the catch:</p>
+<pre><code>vectors/page ≈ 1,024 × 128 dims × 2 bytes (fp16) ≈ 256 KB/page
+1M pages → ~256 GB before index overhead
+Mitigations: pooling patches, binary/product quantisation, ColQwen-style
+             smaller grids, two-stage retrieval (page-level vector -&gt; MaxSim rerank)</code></pre>
+<p>Query: embed query tokens; score = sum over query tokens of max cosine similarity to any page patch (MaxSim). Generation: pass top page images (with page numbers) to a VLM; cite page and, where patch localisation is exposed, region. Variants: ColPali (PaliGemma), ColQwen2/ColSmol (other backbones), plus hybrid designs where text extraction runs alongside for exact-string search. Benchmarks such as ViDoRe showed ColPali-style retrieval substantially ahead of OCR+text baselines on visually rich document retrieval in the original paper; gains shrink on plain-text documents where OCR is lossless.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Multimodal RAG and ColPali-style page retrieval                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. ColPali: page image -&gt; patch vectors                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. ~256 KB/page fp16 at 1,024x128 - quantise/pool or two-stage     |
+| retrieve                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Wins on tables, charts, diagrams, scans                         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Separate retrieval recall from VLM reading accuracy in evals    |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Multimodal RAG and ColPali-style page retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Multimodal RAG and ColPali-style page retrieval is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: 80,000-page archive of scanned inspection reports with tables, stamps and annotated diagrams. Text pipeline: OCR at ~92% character accuracy mangles part numbers and table alignment; chunk retrieval returns text fragments whose numbers cannot be trusted. ColPali-style: render + embed 80k pages → ~20 GB fp16 patch vectors, quantised to ~5 GB. Query "hydraulic pressure readings above 210 bar in March inspections" retrieves pages where "210" region, table structure and date stamp co-occur visually; the VLM reads values off the page image and cites page numbers. Hypothetical eval: page-level recall@5 0.62 (OCR pipeline) → 0.85 (page-image retrieval) on table/diagram questions, roughly equal on plain paragraphs. Costs shift from OCR licences and parsing maintenance to GPU embedding and vector storage.</p>
+<p>Operationally, page-image retrieval changes indexing economics rather than removing them. Embedding throughput is GPU-bound: rendering and encoding tens of thousands of pages is a batch job measured in hours, and re-embedding after a model upgrade means redoing the whole archive, so model choice has a longer shadow than in text pipelines where re-embedding is comparatively cheap. Incremental ingestion is easy (new pages append), but deletion and access control must operate at page granularity, and mixed archives need routing so born-digital text documents do not pay image-index costs for no benefit. Teams often run a tiered design: text index for everything, page-image index only for document classes where layout carries meaning — forms, financial statements, engineering drawings, scanned contracts — with query routing by document type or a merged ranking stage. Measuring that routing decision, not just retriever quality in isolation, is where production gains are won or lost.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Tables/charts/diagrams</th><th>Exact string search</th><th>Index size</th><th>Pipeline complexity</th></tr></thead><tbody>
+<tr><td>OCR + text RAG</td><td>Poor–moderate</td><td>Strong</td><td>Small</td><td>High (parse/chunk)</td></tr>
+<tr><td>ColPali-style page retrieval</td><td>Strong</td><td>Moderate</td><td>Large (patch vectors)</td><td>Low</td></tr>
+<tr><td>VLM captioning + text RAG</td><td>Moderate (lossy captions)</td><td>Moderate</td><td>Small</td><td>Moderate</td></tr>
+<tr><td>Hybrid text + page image</td><td>Strong</td><td>Strong</td><td>Large</td><td>Highest</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Multimodal RAG and ColPali-style page retrieval in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Storage and latency blow-up:</strong> patch-level indexes are 10–100× text indexes; without quantisation/pooling and two-stage retrieval, serving cost dominates. Budget bytes/page before committing.</li>
+<li><strong>Small text legibility:</strong> rendering resolution caps what the encoder can read; dense footnotes or 6pt table text may need higher-resolution tiling, multiplying vectors.</li>
+<li><strong>VLM reading errors:</strong> retrieval can be perfect while the generator misreads a digit from the page image. Evaluate retrieval recall and answer accuracy separately; consider OCR cross-checks for numeric answers.</li>
+<li><strong>Citation granularity:</strong> page-level citation may not satisfy auditors who need cell-level provenance; patch localisation or region cropping helps but adds machinery.</li>
+<li><strong>Plain-text regression:</strong> replacing a working text pipeline wholesale can hurt exact-match and long-document questions; hybrid routing by document type is safer.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why late interaction instead of one vector per page?</strong> A: A single page vector averages away local details; MaxSim lets each query token match its best patch, preserving term-level localisation — the same reason ColBERT beats single-vector text retrieval on precision-sensitive queries, at storage cost.</p>
+<p><strong>Q: How do you control index size?</strong> A: Patch pooling, quantisation (binary/PQ), lower grid resolution for first-stage retrieval with MaxSim reranking of candidates, and tiering cold pages to cheaper representations.</p>
+<p><strong>Q: When is OCR+text still better?</strong> A: Born-digital text, exact identifier search, tight storage budgets, and downstream needs for structured extracted data. Multimodal retrieval complements extraction; it does not obsolete it.</p>
+<p><strong>Q: How do you evaluate end-to-end?</strong> A: Page recall@k against gold pages, answer accuracy with numeric tolerance, citation correctness (right page/region), split by document type — tables, charts, forms, prose.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>ColPali: page image → patch vectors; query tokens → MaxSim late interaction; no OCR/chunking.</li>
+<li>~256 KB/page fp16 at 1,024×128 — quantise/pool or two-stage retrieve.</li>
+<li>Wins on tables, charts, diagrams, scans; plain text gains little.</li>
+<li>Separate retrieval recall from VLM reading accuracy in evals.</li>
+<li>Hybrid with text search for exact strings and structured extraction.</li>
 </ul></article><nav class='pager'><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>&larr; Vectorless / tree retrieval and grep-style agentic search</a><a class='next' href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

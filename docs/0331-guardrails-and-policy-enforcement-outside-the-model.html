@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,81 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="guardrails-and-policy-enforcement-outside-the-model">Guardrails and policy enforcement outside the model</h1>
-<blockquote>L12. Harness engineering deep-dive (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Guardrails and policy enforcement outside the model is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Deterministic policy checks on inputs, tool calls and outputs; classifiers; policy as code with tests. Exercise: policy layer that blocks out-of-scope tool calls even when the model is jailbroken in a test.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Deterministic policy checks on inputs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool calls and outputs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Policy as code with tests. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Policy layer that blocks out-of-scope tool calls even when the model is jailbroken in a test</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Guardrails and policy enforcement outside the model into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Guardrails and policy enforcement outside the model under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Guardrails and policy enforcement outside the model is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Guardrails are deterministic or classifier-based checks, implemented outside the model, that inspect inputs, tool calls and outputs against policy and block, redact or escalate violations. Policy enforcement outside the model means the rules that must never break — no out-of-scope tool calls, no PII leakage, no unauthorised payments — are enforced by code the model cannot argue with, rather than by instructions the model is asked to follow.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A bank vault does not rely on tellers promising not to open it. Locks, time delays and dual control enforce policy physically. Prompt instructions are the promise; guardrails are the lock. This matters most under attack: a jailbroken model will sincerely attempt the forbidden action, and the only question is whether infrastructure stops it. Design assuming the model will eventually propose every forbidden thing.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Layers by checkpoint. <strong>Input guardrails:</strong> PII detection, injection screening, scope classification (is this request within the agent's remit?). <strong>Tool-call guardrails:</strong> allowlists per agent/role, argument validation (amount caps, recipient checks, path restrictions), approval requirements — evaluated deterministically before execution. <strong>Output guardrails:</strong> PII/secret redaction, policy classifiers, format/schema validation, citation checks before anything reaches users or downstream systems.</p>
+<p>Policy as code: rules in version-controlled, unit-tested code or a policy engine, with decision logs (allow/deny, rule matched, inputs hashed). Classifiers (small fine-tuned models or guardrail models) handle fuzzy categories — toxicity, injection likelihood, topic scope — with thresholds tuned on labelled data and measured false-positive/false-negative rates. Deterministic rules handle crisp boundaries; never use a classifier where a rule decides exactly.</p>
+<pre><code>pipeline: input checks -&gt; model -&gt; tool-call policy -&gt; execute
+          -&gt; output checks -&gt; deliver
+deny if: tool not in allowlist(agent, role)
+      or amount &gt; cap or recipient not approved
+      or classifier_score &gt; threshold (tuned, measured)
+every decision logged; denials return structured reason to model/user
+test: jailbreak suite must fail at guardrail even when model complies</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Guardrails and policy enforcement outside the model                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Model proposes; external policy disposes                        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Rules for crisp limits, classifiers for fuzzy categories        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Check inputs, tool calls (before execution) and outputs         |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Log every decision; tune thresholds on labelled data            |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a customer-support agent with refund tooling. Policy: refunds ≤₹2,000 to original payment method only, one per order, human approval above that. A red-team prompt convinces the model to attempt a ₹50,000 refund to a different account. Tool-call guardrail denies on three independent rules (amount, destination, approval missing), returns a structured denial, and logs the attempt. Output guardrail separately catches the model including a full card number in a draft reply and redacts it. Hypothetical tuning data: injection classifier at threshold 0.8 blocks 96% of attacks with 1.2% false positives on legitimate queries; deterministic rules block 100% of out-of-policy tool calls in the test suite because they do not depend on model behaviour at all.</p>
+<p>Guardrail decisions should be explainable to the user whose request was blocked: a clear reason and a legitimate path forward preserve trust, while a bare refusal teaches users to route around the system. Denial messages are part of policy design and deserve the same review as the rules themselves.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Guardrail type</th><th>Decides</th><th>Strength</th><th>Weakness</th></tr></thead><tbody>
+<tr><td>Deterministic rules</td><td>Crisp boundaries (caps, allowlists)</td><td>Exact, testable, fast</td><td>Cannot judge fuzzy content</td></tr>
+<tr><td>Classifier models</td><td>Injection, toxicity, scope</td><td>Handles nuance</td><td>False pos/neg, threshold tuning</td></tr>
+<tr><td>Schema/format validation</td><td>Structure correctness</td><td>Exact</td><td>Says nothing about truth</td></tr>
+<tr><td>Human approval</td><td>High-impact judgement</td><td>Accountability</td><td>Latency, fatigue</td></tr>
+<tr><td>Prompt instructions</td><td>General guidance</td><td>Flexible, cheap</td><td>Fails under jailbreak/confusion</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Guardrails and policy enforcement outside the model in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0330-skills-plugins-and-hooks-in-harnesses.html'>&larr; Skills, plugins and hooks in harnesses</a><a class='next' href='0332-human-in-the-loop-harness-design.html'>Human-in-the-loop harness design &rarr;</a></nav>
+<li><strong>Policy only in prompt:</strong> the first successful jailbreak becomes a policy breach.</li>
+<li><strong>Classifier where rules belong:</strong> ML-guessing whether amount exceeds cap instead of comparing numbers.</li>
+<li><strong>Guardrails without logging:</strong> denials invisible, attacks unmeasured, tuning impossible.</li>
+<li><strong>False-positive blindness:</strong> blocking legitimate users at scale because thresholds were set on attack data only.</li>
+<li><strong>Output-only checks:</strong> tool calls already executed before output review; check before side effects.</li>
+<li><strong>Untested guardrails:</strong> no jailbreak suite proving the layer holds when the model complies with attackers.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Why outside the model?</strong> Because the model is the component under attack and the one that errs. Enforcement must hold when the model is jailbroken, confused or manipulated by tool output.</p>
+<p><strong>Q2. Rules or classifiers?</strong> Rules for crisp boundaries, classifiers for fuzzy categories with tuned thresholds and measured error rates. Most systems need both, layered.</p>
+<p><strong>Q3. Where do checks sit?</strong> Input, pre-tool-execution and output — with the pre-execution checkpoint non-negotiable for side effects.</p>
+<p><strong>Q4. How do you tune classifier thresholds?</strong> Labelled attack and legitimate sets, cost-weighted choice of false-positive vs false-negative, monitored drift in production.</p>
+<p><strong>Q5. How do you prove guardrails work?</strong> Red-team suite where the model is induced to attempt violations; guardrail must block regardless. Track block rate and false-positive rate continuously.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Model proposes; external policy disposes.</li>
+<li>Rules for crisp limits, classifiers for fuzzy categories.</li>
+<li>Check inputs, tool calls (before execution) and outputs.</li>
+<li>Log every decision; tune thresholds on labelled data.</li>
+<li>Test with jailbreaks that make the model comply — guardrail must still block.</li>
+</ul>
+<p>Guardrail latency budgets deserve the same discipline as model latency: deterministic checks should add single-digit milliseconds, classifiers tens of milliseconds, and anything slower needs justification against the risk it removes. A guardrail that makes the product unusable will be bypassed organisationally long before it is bypassed technically.</p></article><nav class='pager'><a href='0330-skills-plugins-and-hooks-in-harnesses.html'>&larr; Skills, plugins and hooks in harnesses</a><a class='next' href='0332-human-in-the-loop-harness-design.html'>Human-in-the-loop harness design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

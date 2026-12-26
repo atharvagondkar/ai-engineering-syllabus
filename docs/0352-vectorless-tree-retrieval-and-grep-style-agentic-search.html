@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a class='active' href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,59 +480,80 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="vectorless-tree-retrieval-and-grep-style-agentic-search">Vectorless / tree retrieval and grep-style agentic search</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Vectorless / tree retrieval and grep-style agentic search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] LLM navigates a document section tree (PageIndex-style) or greps/reads files directly with no index. Angle: when indexes are overkill. Exercise: tree-retrieval over a structured manual vs vector search.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] LLM navigates a document section tree (PageIndex-style) or greps/reads files directly with no index. Angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>When indexes are overkill. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tree-retrieval over a structured manual vs vector search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Vectorless / tree retrieval and grep-style agentic search into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Vectorless retrieval answers questions over documents without embeddings or a vector index. Two main forms: <strong>tree retrieval</strong> (PageIndex-style), where a document is parsed into a hierarchical tree of sections/subsections with titles and summaries, and an LLM navigates the tree — reasoning about which branches likely contain the answer, descending level by level; and <strong>grep-style agentic search</strong>, where an agent uses literal text search (grep/ripgrep), file listing and targeted reading over a corpus on disk, iterating like a developer searching a codebase. Both replace similarity search with structure- and reasoning-guided navigation.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Embeddings compress text into geometry and lose exactness: part numbers, error codes, defined terms and section references are precisely the things similarity search fumbles and literal search nails. Structured documents — manuals, contracts, codebases, regulations — already carry a human-designed index: tables of contents, headings, filenames. Vectorless approaches exploit that structure and the LLM's reasoning instead of building a parallel approximate index. When the corpus is one 400-page manual rather than ten million chunks, an index may be infrastructure in search of a problem.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p><strong>Tree retrieval:</strong> parse headings into a tree; each node stores title, page range, and optionally an LLM summary. Query: present top-level nodes, model selects promising branches, expand children, repeat until leaf sections are chosen; read those sections in full and answer with page citations. Cost is a few LLM calls per query over compact node descriptions; no embedding pipeline, no index freshness problem beyond re-parsing changed documents.</p>
+<p><strong>Grep-style search:</strong> agent tools — <code>list_files</code>, <code>grep(pattern)</code>, <code>read_range(file, lines)</code> — with the model formulating literal patterns, inspecting match contexts, and refining. This is how coding agents navigate repositories, and it transfers to document corpora stored as text/markdown. Effectiveness depends on the model generating good search terms (synonyms, identifiers, stemming variants) and on match-count management: a pattern matching 10,000 lines must be narrowed before reading.</p>
+<pre><code>Tree search cost ≈ depth × branching shown per level (tokens) + leaf reading
+Grep search cost ≈ rounds × (match contexts returned) ; unbounded without caps
+Vector RAG cost  ≈ embedding + ANN search (ms) + top-k chunk reading</code></pre>
+<p>Determinism differs too: grep results are exact and reproducible; tree navigation is model-dependent but inspectable — you can log which branches were chosen and why.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| Vectorless / tree retrieval and grep-style agentic search          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Tree retrieval: LLM navigates heading hierarchy to leaf         |
+| sections                                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Grep-style: agent iterates literal search + targeted reads,     |
+| like codebase navigation                                           |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Strengths: exactness, structure, freshness, zero index          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Cap rounds/matches; widen beam against pruning errors           |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Vectorless / tree retrieval and grep-style agentic search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Vectorless / tree retrieval and grep-style agentic search is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: maintenance manual, 600 pages, well-structured headings. Question: "What torque for the M8 flange bolts on the Series-4 pump, and what threadlocker?" Vector RAG retrieves chunks mentioning torque values from several pump models — near-duplicates differing only in model name, a classic confusion. Tree retrieval: top-level chapters → "Series-4 Pump" → "Assembly" → "Fastener Specifications" table read in full; answer cites the exact table row. Grep variant: <code>grep -n "M8" manual.md</code> returns 23 matches; agent narrows with <code>grep -n "flange"</code> intersection, reads 40 lines around the hit. Both avoid the wrong-model chunk entirely because navigation is constrained by structure or exact strings rather than semantic proximity.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Dimension</th><th>Vector RAG</th><th>Tree retrieval</th><th>Grep-style agent</th></tr></thead><tbody>
+<tr><td>Setup cost</td><td>Embedding + index pipeline</td><td>Heading parse (+summaries)</td><td>None beyond file access</td></tr>
+<tr><td>Exact identifiers/codes</td><td>Weak</td><td>Moderate</td><td>Strong</td></tr>
+<tr><td>Fuzzy/thematic questions</td><td>Moderate</td><td>Strong (reasoned navigation)</td><td>Weak</td></tr>
+<tr><td>Scale</td><td>Millions of chunks</td><td>Per-document / small sets</td><td>Bounded by rounds &amp; match volume</td></tr>
+<tr><td>Latency</td><td>Low, constant</td><td>Several LLM calls</td><td>Variable, rounds-dependent</td></tr>
+<tr><td>Freshness</td><td>Re-embed changed chunks</td><td>Re-parse changed docs</td><td>Always current files</td></tr>
+<tr><td>Citations</td><td>Chunk IDs</td><td>Section/page</td><td>File + line</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Vectorless / tree retrieval and grep-style agentic search in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Structure dependence:</strong> scanned PDFs with broken heading extraction produce garbage trees; navigation then fails confidently. Validate parse quality per document type.</li>
+<li><strong>Branch pruning errors:</strong> the model skips the branch containing the answer because its title is uninformative ("General provisions"). Mitigate with node summaries, wider beam (explore top-3 branches), and fallback to full-text search.</li>
+<li><strong>Grep term mismatch:</strong> searching "termination" when the document says "cessation" returns nothing; agents must try synonym sets, and empty results should trigger reformulation, not surrender.</li>
+<li><strong>Match flooding:</strong> common terms return thousands of hits; cap returned contexts, rank by file/section, and require pattern refinement.</li>
+<li><strong>Scale creep:</strong> what works for 50 documents becomes slow and expensive at 50,000; recognise the crossover to indexed retrieval, possibly hybrid (grep for identifiers, vectors for concepts).</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When do you skip the vector index?</strong> A: Small or highly structured corpora, exact-identifier-heavy questions, rapidly changing files where index freshness is a liability, or prototypes where index infrastructure delays learning. Revisit when corpus or query volume grows.</p>
+<p><strong>Q: How do you evaluate tree navigation?</strong> A: Log chosen paths versus gold sections; measure section-level recall and answer accuracy separately, so navigation errors and reading errors are distinguishable.</p>
+<p><strong>Q: Hybrid design?</strong> A: Route by query type: identifiers/codes to grep, structured-manual questions to tree, fuzzy cross-corpus questions to vector search; merge evidence with source labels. Routing accuracy becomes a measured component.</p>
+<p><strong>Q: Security considerations?</strong> A: File-access tools need path allowlists and per-user permissions enforced in the tool layer; an agent with unrestricted grep over a shared drive is a data-exfiltration surface.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Tree retrieval: LLM navigates heading hierarchy to leaf sections; PageIndex-style.</li>
+<li>Grep-style: agent iterates literal search + targeted reads, like codebase navigation.</li>
+<li>Strengths: exactness, structure, freshness, zero index; weaknesses: scale, fuzzy questions, parse quality.</li>
+<li>Cap rounds/matches; widen beam against pruning errors; synonym reformulation on empty grep.</li>
+<li>Hybrid routing by query type is often the production answer.</li>
 </ul></article><nav class='pager'><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>&larr; RAFT and retrieval-aware fine-tuning</a><a class='next' href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

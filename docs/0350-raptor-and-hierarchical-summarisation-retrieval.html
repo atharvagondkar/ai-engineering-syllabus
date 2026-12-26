@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a class='active' href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,76 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="raptor-and-hierarchical-summarisation-retrieval">RAPTOR and hierarchical summarisation retrieval</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>RAPTOR and hierarchical summarisation retrieval is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Recursive clustering + summarisation tree; retrieve at the right abstraction level for thematic questions. Exercise: RAPTOR-lite tree over documents; test summary-level questions.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Recursive clustering + summarisation tree</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Retrieve at the right abstraction level for thematic questions. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>RAPTOR-lite tree over documents</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Test summary-level questions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break RAPTOR and hierarchical summarisation retrieval into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval; Sarthi et al., 2024) builds a tree over a corpus by recursively clustering text chunks by embedding similarity and summarising each cluster with an LLM, then clustering and summarising the summaries, until a small set of top-level summaries remains. All nodes — original chunks and summaries at every level — are embedded into one index. At query time, retrieval can pull a leaf chunk for a specific fact or a high-level summary node for a thematic question, matching the abstraction level of the question to the abstraction level of the evidence. Hierarchical summarisation retrieval is the general pattern; RAPTOR is its best-known instantiation.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Flat chunk retrieval has a granularity problem: chunks are the right size for facts and the wrong size for "what is this 300-page report arguing overall?" No chunk contains the theme, so similarity search returns fragments. RAPTOR pre-builds the missing abstraction layers. A question about overall argument matches a top-level summary; a question about a specific figure matches a leaf; a question spanning both retrieves a mix. It is the same reason books have chapters and abstracts — navigation at multiple resolutions.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Construction: (1) chunk documents (~100-token chunks in the paper); (2) embed chunks, reduce dimensionality (UMAP), cluster with Gaussian mixture models allowing soft assignment — a chunk can belong to multiple clusters, since text often spans themes; (3) summarise each cluster; (4) repeat embedding/clustering/summarising on summaries until cluster count stops shrinking. Retrieval variants: <em>tree traversal</em> (start at top level, descend into children of selected nodes) or <em>collapsed tree</em> (flatten all nodes into one index, retrieve top-k across levels — simpler and generally stronger in the paper's results). Cost structure:</p>
+<pre><code>Index cost ≈ sum over levels of (clusters_level × summary tokens)
+           ≈ chunking/embedding (cheap) + summarisation LLM calls (dominant)
+Query cost ≈ one vector search over chunks + summary nodes (cheap)</code></pre>
+<p>The paper reported gains on long-document QA (e.g. QuALITY, where RAPTOR with GPT-4 reached ~82% accuracy in their setup) — treat as benchmark-specific. The durable point: summarisation cost is paid once at index time, queries stay as cheap as flat RAG, unlike GraphRAG global search which pays map-reduce per question.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| RAPTOR and hierarchical summarisation retrieval                    |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. RAPTOR: chunk -&gt; embed -&gt; soft-cluster (GMM) -&gt; summarise -&gt;    |
+| recurse                                                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Collapsed-tree retrieval usually beats traversal                |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. Pay summarisation once at index                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Provenance summary-&gt;leaves is mandatory for citation and error  |
+| tracing                                                            |
++--------------------------------------------------------------------+
+                                  |
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply RAPTOR and hierarchical summarisation retrieval under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether RAPTOR and hierarchical summarisation retrieval is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a 2,000-page regulatory handbook. Chunking at 200 tokens gives ~25,000 chunks. Level-1 clustering into ~1,200 clusters, summarised at ~150 tokens each; level-2 into ~120 clusters; level-3 into ~12 top summaries. Index summarisation processes roughly 25k×200 = 5M tokens at level 1 input, then far less above — a one-off job. Query A: "What is the reporting deadline in section 7.3?" retrieves leaf chunks. Query B: "How does the handbook's approach to liquidity risk evolve across chapters?" retrieves level-2/3 summaries plus a few leaves. Flat RAG answers A well and B with disconnected fragments; RAPTOR's extra index cost buys B. If the handbook updates weekly, re-summarising affected clusters each time becomes the operating cost to budget.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Thematic Qs</th><th>Fact Qs</th><th>Index cost</th><th>Query cost</th><th>Freshness</th></tr></thead><tbody>
+<tr><td>Flat vector RAG</td><td>Weak</td><td>Strong</td><td>Low</td><td>Low</td><td>Easy</td></tr>
+<tr><td>RAPTOR (collapsed)</td><td>Strong</td><td>Strong</td><td>Moderate–high</td><td>Low</td><td>Rebuild affected branches</td></tr>
+<tr><td>GraphRAG global</td><td>Strong</td><td>Moderate</td><td>Very high</td><td>High per query</td><td>Hard</td></tr>
+<tr><td>Long-context stuffing</td><td>Strong if fits</td><td>Strong</td><td>None</td><td>Very high per query</td><td>Trivial</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain RAPTOR and hierarchical summarisation retrieval in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>&larr; Self-RAG, CRAG, FLARE and Adaptive-RAG</a><a class='next' href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning &rarr;</a></nav>
+<li><strong>Summary hallucination laundering:</strong> an error introduced in a level-1 summary is summarised again upward and retrieved as authoritative. Keep provenance from summary nodes to child chunks so answers can cite leaves, and spot-check summaries against sources.</li>
+<li><strong>Cluster incoherence:</strong> embedding clusters group by vocabulary, not necessarily by argument; summaries of incoherent clusters are mush. Inspect cluster samples before scaling.</li>
+<li><strong>Abstraction mismatch at retrieval:</strong> top-k across all levels can return five summaries and no evidence, or five leaves for a thematic question. Consider per-level quotas or score calibration across levels.</li>
+<li><strong>Stale branches:</strong> updating a leaf without regenerating ancestor summaries leaves the tree internally contradictory.</li>
+<li><strong>Overkill on small corpora:</strong> if the corpus fits in context or questions are all pinpoint facts, the tree is pure overhead.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: RAPTOR vs GraphRAG for thematic questions?</strong> A: RAPTOR summarises embedding clusters and answers with cheap retrieval; GraphRAG summarises graph communities and pays map-reduce per global question but captures entity relationships. Choose by whether themes are topical (RAPTOR) or relational (GraphRAG), and by query volume.</p>
+<p><strong>Q: Collapsed tree or traversal?</strong> A: Collapsed is simpler and lets similarity decide the level; traversal enforces hierarchical coherence but can prune the right branch early. Start collapsed, add level quotas if mix is wrong.</p>
+<p><strong>Q: How do you evaluate summary quality?</strong> A: Faithfulness checks of summaries against child chunks (claim-level), plus end-task QA split by question abstraction level. A tree that helps thematic but hurts factual questions needs retrieval-mix tuning, not removal.</p>
+<p><strong>Q: Update strategy for a changing corpus?</strong> A: Re-cluster incrementally is hard; practical approach is periodic rebuilds with versioned indexes, or branch-level regeneration for changed documents, accepting temporary inconsistency.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>RAPTOR: chunk → embed → soft-cluster (GMM) → summarise → recurse; index all levels together.</li>
+<li>Collapsed-tree retrieval usually beats traversal; watch level mix in top-k.</li>
+<li>Pay summarisation once at index; queries stay flat-RAG cheap.</li>
+<li>Provenance summary→leaves is mandatory for citation and error tracing.</li>
+<li>Best for long documents with mixed fact + theme questions.</li>
+</ul></article><nav class='pager'><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>&larr; "Self-RAG, CRAG, FLARE and Adaptive-RAG"</a><a class='next' href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

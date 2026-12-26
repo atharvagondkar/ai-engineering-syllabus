@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a class='active' href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,61 +480,82 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="graphrag-and-lazygraphrag">GraphRAG and LazyGraphRAG</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>GraphRAG and LazyGraphRAG is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Entity/relation extraction, community detection and summaries, local vs global search; lazy variant defers summarisation to query time to cut indexing cost. Exercise: GraphRAG-lite over a small corpus; compare global-question quality vs vector RAG.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
+<h2 id="definition">Definition</h2>
+<p>GraphRAG (Microsoft Research, 2024) is retrieval-augmented generation where the corpus is first converted into a knowledge graph: an LLM extracts entities and relationships from text chunks, entities become nodes, relationships become weighted edges, and a community-detection algorithm (Leiden) partitions the graph into hierarchical communities. Each community gets an LLM-written summary. At query time the system answers either by <em>local search</em> — starting from entities mentioned in the question and walking their neighbourhood — or by <em>global search</em> — map-reducing over community summaries to answer corpus-wide thematic questions. LazyGraphRAG (2024) keeps the graph extraction but defers community summarisation until query time, using cheap noun-phrase extraction at index time and spending LLM calls only on communities relevant to an actual question.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Vector RAG retrieves passages that resemble the question. That works for "what does clause 4.2 say?" and fails for "what are the main themes across these 10,000 incident reports?" because no single passage resembles the answer. GraphRAG pre-computes the corpus's structure so thematic questions become lookups over summaries of clusters, and multi-hop questions become graph walks. The price is paid at indexing: extraction and summarisation over the whole corpus before the first question arrives. LazyGraphRAG is the observation that most communities are never queried, so summarising all of them upfront is mostly wasted spend.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Indexing pipeline: (1) chunk documents (Microsoft's reference implementation defaults to ~1,200-token chunks); (2) LLM extracts entities, relationships and claims per chunk, often with multiple "gleaning" passes to catch missed entities; (3) merge duplicate entities by name/type; (4) run hierarchical Leiden community detection, producing levels from fine-grained clusters up to a handful of top-level communities; (5) summarise each community bottom-up, so parent summaries incorporate child summaries. Query paths:</p>
 <ul>
-<li><strong>[P0] Entity/relation extraction</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Community detection and summaries, local vs global search</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Lazy variant defers summarisation to query time to cut indexing cost. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>GraphRAG-lite over a small corpus</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Compare global-question quality vs vector RAG</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
+<li><strong>Local search:</strong> extract entities from the question, pull their text units, relationships and community reports into context, ranked by relevance.</li>
+<li><strong>Global search:</strong> split community reports at a chosen level into batches, generate partial answers with a helpfulness score (0–100) per batch, then reduce the top-scored partials into a final answer.</li>
+<li><strong>DRIFT / basic search</strong> variants blend local seeds with community context.</li>
 </ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break GraphRAG and LazyGraphRAG into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<p>Cost model, with <code>C</code> chunks, <code>E</code> extracted entities and <code>M</code> communities:</p>
+<pre><code>Index cost  ≈ C × (extraction tokens) + M × (summary tokens)
+Global query cost ≈ (reports at level L / batch size) LLM calls + 1 reduce call
+LazyGraphRAG index cost ≈ noun-phrase extraction (no LLM summaries)
+LazyGraphRAG query cost ≈ relevance-ranked community summarisation on demand</code></pre>
+<p>Microsoft reported LazyGraphRAG indexing at roughly 0.1% of GraphRAG's cost with comparable quality on global questions in their evaluations — treat that as a vendor-reported figure for their benchmarks, not a guarantee for your corpus. The structural point stands regardless: summarisation moves from O(all communities) upfront to O(queried communities) per question, so it wins when query volume is low relative to corpus size and loses its edge when the same communities are hit repeatedly without caching.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| GraphRAG and LazyGraphRAG                                          |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. Pipeline: chunk -&gt; extract entities/relations -&gt; merge -&gt;       |
+| Leiden communities -&gt; hierarchical summaries                       |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. Local search = entity neighbourhood                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. LazyGraphRAG: cheap index, summarise queried communities on     |
+| demand                                                             |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Keep entity-&gt;source-chunk provenance or answers become          |
+| unverifiable                                                       |
++--------------------------------------------------------------------+</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply GraphRAG and LazyGraphRAG under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether GraphRAG and LazyGraphRAG is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: 40,000 support tickets, ~500 tokens each, 20M tokens total. Chunking at 1,200 tokens gives ~17,000 chunks. Extraction at roughly 1.5× input tokens in combined prompt+output means ~30M tokens of LLM work before any summary exists. If Leiden finds 800 leaf communities rolling up to 60 top-level ones, summarising all levels might add another 5M tokens. A global question ("what failure themes dominate Q3?") map-reduces over 60 top-level reports: perhaps 6 batch calls plus a reduce call, ~80k tokens per question. If the team asks 20 such questions a month, LazyGraphRAG's on-demand summarisation of maybe 30 relevant communities per question is far cheaper than maintaining full summaries; if they ask 2,000, precomputed summaries amortise and lazy re-summarisation (uncached) becomes the expensive option. The decision variable is queries-per-community, not corpus size alone.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Approach</th><th>Index cost</th><th>Global/thematic Qs</th><th>Specific fact Qs</th><th>Freshness</th></tr></thead><tbody>
+<tr><td>Vector RAG</td><td>Low (embeddings)</td><td>Poor</td><td>Good</td><td>Easy incremental</td></tr>
+<tr><td>GraphRAG</td><td>Very high (extraction + summaries)</td><td>Strong</td><td>Good via local search</td><td>Painful; graph rebuilds</td></tr>
+<tr><td>LazyGraphRAG</td><td>Low–moderate</td><td>Strong, slower first hit</td><td>Good</td><td>Easier; summaries on demand</td></tr>
+<tr><td>Long-context stuffing</td><td>None</td><td>Good if corpus fits</td><td>Good</td><td>Trivial, but per-query cost scales with corpus</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain GraphRAG and LazyGraphRAG in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li><strong>Extraction errors compound.</strong> A hallucinated relationship becomes a graph edge, then part of a community summary, then "evidence" in answers. There is no chunk-level citation to check unless you keep provenance links from entities back to source text units.</li>
+<li><strong>Entity resolution failures.</strong> "Acme Ltd", "Acme" and "ACME Corp" as three nodes fragment the graph and split communities; aggressive merging creates false hubs.</li>
+<li><strong>Community summaries go stale silently.</strong> New documents change the graph, but old summaries still answer global questions with last quarter's themes.</li>
+<li><strong>Global search cost surprises.</strong> Map-reduce over hundreds of reports per question is 10–50× a vector RAG query; teams discover this on the invoice.</li>
+<li><strong>Using it for lookup questions.</strong> If 95% of questions are specific-fact retrieval, you paid graph prices for vector-RAG value.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does GraphRAG beat vector RAG?</strong> A: When questions are corpus-wide (themes, patterns, "how do X and Y relate across documents") or multi-hop over entities, and the corpus is stable enough to amortise indexing. For pinpoint fact lookup, vector or hybrid search is cheaper and fresher.</p>
+<p><strong>Q: How do you keep the graph fresh?</strong> A: Incremental extraction for new chunks, periodic community re-detection, and summary invalidation for communities whose membership changed materially. Track summary version and source-document timestamps; if churn is high, prefer LazyGraphRAG so summaries are generated from current graph state.</p>
+<p><strong>Q: How would you evaluate global search?</strong> A: No gold passages exist, so use comprehensiveness/diversity/empowerment-style rubric judging (as in the GraphRAG paper) plus human spot checks, and compare against a long-context or map-reduce-over-chunks baseline at equal token budget.</p>
+<p><strong>Q: What breaks first at 10× corpus size?</strong> A: Extraction cost and entity merging. Mitigations: smaller/cheaper extraction models, noun-phrase-first lazy indexing, and sampling-based community summarisation.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Pipeline: chunk → extract entities/relations → merge → Leiden communities → hierarchical summaries.</li>
+<li>Local search = entity neighbourhood; global search = map-reduce over community reports with scored partial answers.</li>
+<li>LazyGraphRAG: cheap index, summarise queried communities on demand; wins at low queries-per-community.</li>
+<li>Keep entity→source-chunk provenance or answers become unverifiable.</li>
+<li>Cost drivers: extraction tokens at index, reports-per-question at query.</li>
 </ul></article><nav class='pager'><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>&larr; Vector DB scaling, ACL filtering and freshness</a><a class='next' href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

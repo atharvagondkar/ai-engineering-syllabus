@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -480,60 +480,79 @@
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
 <main><article><h1 id="ann-indexes-hnsw-ivf-pq-and-vector-quantisation">ANN indexes: HNSW, IVF, PQ and vector quantisation</h1>
-<blockquote>L13. RAG taxonomy deep-dive: every type, when each wins (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>ANN indexes: HNSW, IVF, PQ and vector quantisation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Approximate nearest neighbour trade-offs: recall vs latency vs memory; scalar/binary quantisation and rescoring. Exercise: tune HNSW ef/M and plot recall–latency–memory curves.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Approximate nearest neighbour trade-offs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Recall vs latency vs memory</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Scalar/binary quantisation and rescoring. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tune HNSW ef/M and plot recall–latency–memory curves</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break ANN indexes: HNSW, IVF, PQ and vector quantisation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply ANN indexes: HNSW, IVF, PQ and vector quantisation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether ANN indexes: HNSW, IVF, PQ and vector quantisation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Approximate nearest neighbour (ANN) indexes find vectors close to a query without scanning every vector, trading a small recall loss for orders-of-magnitude speed. HNSW builds a navigable small-world graph; IVF partitions vectors into clusters and searches only nearby clusters; product quantisation (PQ) compresses vectors into short codes for memory efficiency; scalar and binary quantisation reduce per-dimension precision, typically with rescoring of top candidates at full precision.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Finding a friend in a city: exact search knocks on every door. HNSW is a road network — highways between distant neighbourhoods, streets within them — letting you zoom from city scale to the right door in few hops. IVF divides the city into districts and searches only the few districts nearest your target. Quantisation is describing each address approximately — "near the river, north side" — enough to shortlist, then verifying exact addresses for finalists.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p><strong>HNSW:</strong> layered graph; upper layers sparse with long links, bottom layer dense. Parameters: M (links per node, commonly 16–32; higher = better recall, more memory), efConstruction (build-time search width), efSearch (query-time width; higher = recall up, latency up). <strong>IVF:</strong> k-means partitions into nlist clusters; query probes nprobe nearest clusters — recall rises with nprobe, latency with it. IVF-PQ combines partitioning with PQ compression for very large corpora.</p>
+<p><strong>Quantisation:</strong> scalar quantisation float32→int8 gives 4× compression with small recall loss; binary quantisation gives 32× with larger loss, viable with oversampling and rescoring; PQ splits vectors into subvectors each coded by a codebook centroid. Rescoring pattern: retrieve 4–10× candidates with compressed vectors, rescore with full-precision vectors stored on disk or in RAM.</p>
+<pre><code>memory = N x dims x bytes: 100M x 1024 x 4B = 410GB float32
+  int8 -&gt; 102GB; binary -&gt; 13GB (+ full vectors for rescoring if kept)
+HNSW recall/latency knob: efSearch (query), M (memory/recall), efConstruction (build)
+IVF knob: nprobe/nlist fraction searched
+evaluate: recall@10 vs exact search, p95 latency, memory — plot the curve, pick the knee</code></pre>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+--------------------------------------------------------------------+
+| ANN indexes: HNSW, IVF, PQ and vector quantisation                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 1. HNSW graph: M connectivity, efSearch recall/latency knob        |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 2. IVF: search nprobe of nlist clusters                            |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 3. int8 = 4x smaller, binary = 32x                                 |
++--------------------------------------------------------------------+
+                                  |
+                                  v
++--------------------------------------------------------------------+
+| 4. Always measure recall vs exact ground truth                     |
++--------------------------------------------------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: 50M chunks, 1024 dims. Exact float32 storage 205GB — too much RAM. HNSW with int8 scalar quantisation and rescoring: index ~55GB, recall@10 97% of exact, p95 latency 18ms at efSearch=100. Raising efSearch to 200: recall 98.5%, latency 31ms — chosen for a quality tier, not the default. Binary quantisation variant: 8GB index, recall@10 93% after rescoring top-100 — adopted for a cost-sensitive archive search. IVF-PQ alternative reaches similar recall with slower build and trickier incremental updates; HNSW wins on update behaviour for this workload. All figures hypothetical; the curve-plotting method is the deliverable.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Index</th><th>Recall/latency</th><th>Memory</th><th>Updates</th><th>Best for</th></tr></thead><tbody>
+<tr><td>HNSW</td><td>Excellent both</td><td>High (graph + vectors)</td><td>Good incremental inserts</td><td>Default up to ~100M vectors</td></tr>
+<tr><td>IVF (flat)</td><td>Tunable via nprobe</td><td>Vectors only</td><td>Rebalance clusters periodically</td><td>Large corpora, batch builds</td></tr>
+<tr><td>IVF-PQ</td><td>Good, compressed</td><td>Very low</td><td>Rebuild/retrain codebooks</td><td>Billion-scale, memory-bound</td></tr>
+<tr><td>Scalar quantisation + rescore</td><td>Small recall loss</td><td>4× smaller</td><td>Easy</td><td>RAM reduction, low risk</td></tr>
+<tr><td>Binary quantisation + rescore</td><td>Larger loss, oversample</td><td>32× smaller</td><td>Easy</td><td>Massive corpora, cost tiers</td></tr>
+<tr><td>Exact flat</td><td>Perfect recall</td><td>Full vectors, slow scan</td><td>Trivial</td><td>Small corpora (&lt;~1M), ground truth</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain ANN indexes: HNSW, IVF, PQ and vector quantisation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
-</ul></article><nav class='pager'><a href='0340-embedding-model-selection-and-embedding-evals.html'>&larr; Embedding model selection and embedding evals</a><a class='next' href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness &rarr;</a></nav>
+<li><strong>Tuning without ground truth:</strong> no exact-search recall baseline, so "fast" hides silent recall collapse.</li>
+<li><strong>efSearch folklore:</strong> copying parameters from blogs instead of plotting recall–latency on your data.</li>
+<li><strong>Memory amnesia:</strong> graph overhead and metadata forgotten in capacity planning.</li>
+<li><strong>Quantisation without rescoring:</strong> binary codes used as final scores where precision matters.</li>
+<li><strong>Update blindness:</strong> index chosen for build speed, then incremental inserts/deletes degrade it.</li>
+<li><strong>Filter interaction:</strong> metadata filters applied after ANN returning too few results — filter-aware search needed.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. HNSW or IVF?</strong> HNSW default for recall/latency and incremental updates at moderate scale; IVF/IVF-PQ when memory or billion-scale economics dominate and batch rebuilds are acceptable.</p>
+<p><strong>Q2. What do M and efSearch control?</strong> M: graph connectivity — recall and memory. efSearch: query-time exploration width — recall versus latency, tunable per query/tier.</p>
+<p><strong>Q3. How does quantisation keep quality?</strong> Oversample candidates with compressed vectors, rescore finalists at full precision; measure recall against exact search.</p>
+<p><strong>Q4. How do you tune an ANN index?</strong> Plot recall@k vs p95 latency vs memory on representative data; pick the knee for your tier; re-tune as corpus grows.</p>
+<p><strong>Q5. When is exact search right?</strong> Small corpora, ground-truth generation for evals, and high-stakes niches where recall loss is unacceptable and scan cost is affordable.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>HNSW graph: M connectivity, efSearch recall/latency knob.</li>
+<li>IVF: search nprobe of nlist clusters; PQ compresses vectors.</li>
+<li>int8 = 4× smaller, binary = 32×; rescore finalists full-precision.</li>
+<li>Always measure recall vs exact ground truth.</li>
+<li>Plot recall–latency–memory; choose the knee per tier.</li>
+</ul>
+<p>Index build time and rebuild strategy belong in capacity plans: a graph that takes six hours to build needs blue-green index swaps for model or parameter changes, while incremental-friendly setups can roll changes gradually. Decide the swap mechanism before the corpus outgrows the maintenance window. Benchmark with production-like filters and concurrency, not single-threaded unfiltered queries, or the chosen parameters will disappoint under real load.</p></article><nav class='pager'><a href='0340-embedding-model-selection-and-embedding-evals.html'>&larr; Embedding model selection and embedding evals</a><a class='next' href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
