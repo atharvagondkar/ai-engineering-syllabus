@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,55 @@
 </aside>
 <main><article><h1 id="mcp-gateway-pattern">MCP gateway pattern</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP gateway pattern is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] A gateway fronts many MCP servers: auth, rate limits, tool filtering/namespacing, audit, policy. Angle: latency and single-point-of-failure vs governance. Exercise: build a minimal gateway proxying two servers with per-user tool allowlists.</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] A gateway fronts many MCP servers</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Tool filtering/namespacing</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Audit, policy. Angle</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Latency and single-point-of-failure vs governance. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Build a minimal gateway proxying two servers with per-user tool allowlists</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP gateway pattern into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>An MCP gateway is an intermediary that fronts many MCP servers behind one endpoint for hosts: it authenticates users, enforces per-user/per-team tool allowlists and policy, namespaces and filters tools, rate-limits, audits every call, and routes to backend servers. It applies API-gateway governance to the MCP ecosystem, trading an extra hop and a potential single point of failure for central control.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Without a gateway, every host on every laptop holds credentials for every server, policy is whatever each user configured, and audit is archaeology. The gateway is the corporate front desk: visitors check in once, receive a badge listing which rooms they may enter, and every door they open is logged. Servers behind it trust the gateway's authenticated identity assertions instead of facing the whole internet themselves.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Request path: host connects to the gateway as its single MCP server; gateway authenticates the user/host (OAuth), loads entitlements, and presents a merged, namespaced tool list filtered to what that principal may use — tool filtering is itself a security control, since tools the model cannot see it cannot be tricked into calling. On <code>tools/call</code>, gateway re-checks authorisation, applies policy (approval requirements, argument constraints, data-loss-prevention scans), rate limits and budgets, then routes to the backend server with credentials it holds or exchanges — backend tokens never reach laptops. Responses are scanned for secrets/PII where policy requires, logged with principal, tool, arguments (redacted), latency and outcome, and returned. Cross-cutting services: server registry and health checks, tool-list change detection, version pinning, caching of discovery, circuit breakers per backend, and unified observability. Deployment: highly available replicas, stateless request handling, regional placement near backends to limit added latency; bypass procedures for gateway outage must be explicit decisions, not accidental direct connections. Latency budget: gateway adds milliseconds for auth/policy plus network hop — measure p95 and keep policy checks fast, caching entitlements with short TTLs.</p>
+<pre><code>host -&gt; gateway: authn, entitlements, filtered namespaced tool list
+tools/call -&gt; policy check -&gt; rate limit -&gt; route (backend creds) -&gt; scan/log -&gt; result
+backends trust gateway identity assertions; users never hold backend tokens</code></pre>
+<p>Exercise: build a minimal gateway proxying two servers with per-user tool allowlists and audit logs.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  MCP gateway pattern:
+  hosts/clients --&gt; [gateway: authN/Z, allowlisted servers,
+                     tool filtering, rate limits, audit, FinOps]
+                        +--&gt; server A   +--&gt; server B   +--&gt; C
+  one enforcement point for many servers; gateway routes on
+  Mcp-Method / Mcp-Name headers (2026-07-28) without body parsing</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP gateway pattern under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP gateway pattern is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a 2,000-person company standardises on fifteen MCP servers. Before: personal tokens scattered, two servers with broad database access enabled by default, no central audit. After gateway rollout: SSO-authenticated access, teams see only entitled tools (finance tools invisible to engineering), destructive tools require approval enforced at the gateway, backend credentials rotated centrally, and a security team dashboard shows tool usage, denials and anomalies. An incident where a server update poisons a tool description is contained by disabling that server at the gateway fleet-wide in minutes. Costs: p95 added latency 35 ms hypothetically, gateway on-call rotation, and careful HA design after an early single-replica outage blocks all agent work for an hour — the lesson that governance centralisation demands reliability investment.</p>
+<p>Gateway policy authoring should be treated as code: versioned, reviewed, tested with simulated requests, and rolled out progressively with denial-rate monitoring so a bad policy does not silently block legitimate work. Provide teams self-service visibility into their entitlements and usage, reducing support load and shadow workarounds. Periodically audit whether filtered-out tools and stale entitlements still match team needs.</p>
+<p>Capacity planning must include policy evaluation and logging overhead at peak tool-call rates, tested with load that resembles real agent fan-out rather than single requests.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>Direct host→servers</th><th>Via MCP gateway</th></tr></thead><tbody>
+<tr><td>Credentials</td><td>On every laptop, broad</td><td>Central, scoped, rotatable</td></tr>
+<tr><td>Policy/allowlist</td><td>Per-user configuration</td><td>Central, per-principal tool filtering</td></tr>
+<tr><td>Audit</td><td>Fragmented or absent</td><td>Unified call logs</td></tr>
+<tr><td>Latency/availability</td><td>Direct, independent failures</td><td>Extra hop; HA required</td></tr>
+<tr><td>Onboarding new server</td><td>Every host reconfigures</td><td>Register once, entitle teams</td></tr>
+<tr><td>Blast radius</td><td>Per-user compromise</td><td>Gateway compromise is serious; harden it</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Gateway as unmonitored single point of failure for all agent work. Tool filtering treated as cosmetic while call-time authorisation is skipped — always re-check on <code>tools/call</code>. Identity assertions to backends that backends do not verify. Logging full arguments with secrets/PII into broadly accessible stores. Policy checks so slow or brittle that teams route around the gateway. Namespacing collisions hiding which backend a tool belongs to during incidents.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What does an MCP gateway buy you?</strong> A: Central auth, per-principal tool filtering, policy, rate limits, credential custody and audit across many servers and hosts.</p>
+<p><strong>Q: Why filter tool lists per user?</strong> A: Tools the model cannot see cannot be invoked or injected into use; it also reduces context bloat and confusion.</p>
+<p><strong>Q: What are the costs?</strong> A: Added latency, HA/reliability burden, and a high-value target that needs serious hardening.</p>
+<p><strong>Q: How do backends trust the gateway?</strong> A: Verified identity assertions/mTLS and scoped exchanged tokens; backends still enforce their own authorisation.</p>
+<p><strong>Q: Gateway down — then what?</strong> A: HA replicas, health-based routing, and an explicit, governed degraded mode rather than silent direct connections.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain MCP gateway pattern in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Gateway: auth, entitlements, filtered namespaced tools, policy, audit, routing.</li>
+<li>Re-authorise on every tools/call; filtering alone is not enforcement.</li>
+<li>Backend credentials stay central; users hold only gateway access.</li>
+<li>Budget latency, build HA, monitor denials and anomalies.</li>
+<li>Fleet-wide kill switch per server is a headline feature.</li>
 </ul></article><nav class='pager'><a href='0296-mcp-registry-discovery-and-server-vetting.html'>&larr; MCP registry, discovery and server vetting</a><a class='next' href='0298-mcp-tool-schema-design-and-annotations.html'>MCP tool schema design and annotations &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

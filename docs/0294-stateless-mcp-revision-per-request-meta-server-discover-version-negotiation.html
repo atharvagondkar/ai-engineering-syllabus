@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,57 @@
 </aside>
 <main><article><h1 id="stateless-mcp-revision-per-request-meta-server-discover-version-negotiation">Stateless MCP revision: per-request _meta, server/discover, version negotiation</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Stateless MCP revision: per-request _meta, server/discover, version negotiation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Newer revisions carry protocol version + client capabilities in every request's _meta and advertise support via server/discover; handle UnsupportedProtocolVersionError retries. Exercise: implement discovery + version fallback against two server versions. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Newer revisions carry protocol version + client capabilities in every request's _meta and advertise support via server/discover</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Handle UnsupportedProtocolVersionError retries. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Implement discovery + version fallback against two server versions. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Stateless MCP revision: per-request _meta, server/discover, version negotiation into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Newer MCP revisions move from session-based initialisation toward stateless requests: each request carries protocol version and client capabilities in its <code>_meta</code> field, servers advertise supported versions and capabilities via <code>server/discover</code>, and version mismatches surface as explicit errors such as UnsupportedProtocolVersionError that clients handle by retrying with a supported version. The goal is servers that scale behind load balancers without session affinity, and negotiation that is inspectable per request.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Session-based protocols assume the same server remembers you between calls — fine for a subprocess, painful for a fleet of replicas where the next request lands elsewhere. Stateless design puts the relevant context in every envelope, like a well-addressed letter instead of a phone call that must not drop. Discovery becomes asking "what do you speak?" before or alongside the first request, and version negotiation becomes a clear, retryable error instead of a mysterious failure.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Per-request <code>_meta</code> carries fields such as protocol version, client identity/capabilities and progress tokens, so any replica can process any request without stored session state. <code>server/discover</code> returns supported protocol versions, capabilities, server identity and instructions, letting hosts configure UI and policy before invoking tools. Negotiation flow: client sends request with its preferred version; server either processes it, or rejects with UnsupportedProtocolVersionError listing supported versions; client retries with a mutually supported version or reports incompatibility clearly. Capability handling is similarly per-request: if a tool needs elicitation and the client's declared capabilities omit it, the server must degrade or error explicitly rather than hang. Server implementers must treat <code>_meta</code> as untrusted input — validate versions and capabilities, never infer authorisation from client claims. Caching discovery results is fine with TTLs and invalidation on errors. Mixed fleets during upgrades need every replica to support overlapping version ranges, with metrics on version distribution before dropping old versions. Long-running work fits via task handles rather than held connections, keeping requests short and stateless.</p>
+<pre><code>request: { method: "tools/call", params: {...},
+           _meta: { "io.modelcontextprotocol/protocolVersion": "2026-07-28",
+                    "io.modelcontextprotocol/clientCapabilities": {...} } }
+server/discover -&gt; { supportedVersions: [...], capabilities: {...}, serverInfo }
+mismatch -&gt; UnsupportedProtocolVersionError { supported: [...] } -&gt; client retries</code></pre>
+<p>Exercise: implement discovery plus version fallback against two server versions and verify behaviour when capabilities are absent.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  stateless MCP (2026-07-28):
+  every request carries _meta {io.modelcontextprotocol/
+    protocolVersion, .../clientCapabilities, clientInfo}
+  server/discover --&gt; supported versions, capabilities, identity
+  mismatch --&gt; UnsupportedProtocolVersionError --&gt; client retries
+  no initialize handshake, no Mcp-Session-Id: any replica serves
+  any request behind a plain load balancer</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Stateless MCP revision: per-request _meta, server/discover, version negotiation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Stateless MCP revision: per-request _meta, server/discover, version negotiation is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a remote MCP gateway fronts twelve servers, each scaled to multiple replicas. Session-based clients pinned to replicas cause uneven load and failures during deploys when sessions die. Migrating to stateless requests: clients attach version/capabilities in <code>_meta</code>, replicas process any request, deploys drain without breaking in-flight work, and load balancing evens out. During rollout, older clients speaking the previous version receive UnsupportedProtocolVersionError from upgraded servers; the gateway translates the error into a clear upgrade prompt instead of a generic failure, and version metrics show when legacy traffic reaches zero so support can be dropped. A bug where a client declared elicitation support it had not implemented is caught because servers validate capability claims against actual behaviour and degrade to error messages users can act on.</p>
+<p>Migration planning deserves care: publish supported version ranges, instrument clients to report their versions, and run compatibility tests against the oldest supported revision in CI. Documentation should state deprecation timelines plainly, with example error payloads clients can implement against. The stateless direction also simplifies testing — requests can be replayed against any replica, making load tests and incident reproduction far more faithful.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Aspect</th><th>Session initialisation</th><th>Stateless per-request</th></tr></thead><tbody>
+<tr><td>Server state</td><td>Per-client session stored</td><td>None required; context in <code>_meta</code></td></tr>
+<tr><td>Load balancing</td><td>Affinity or shared store</td><td>Any replica serves any request</td></tr>
+<tr><td>Negotiation</td><td>Once at initialize</td><td>Discovery + per-request version, explicit errors</td></tr>
+<tr><td>Deploys</td><td>Sessions break or drain slowly</td><td>Rolling deploys are routine</td></tr>
+<tr><td>Overhead</td><td>Low after setup</td><td>Slightly larger requests, validation per call</td></tr>
+<tr><td>Debugging</td><td>Session history matters</td><td>Each request self-describing in logs</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Trusting client-declared capabilities or identity in <code>_meta</code> for authorisation. Caching discovery forever, missing server upgrades or capability changes. Version fallback loops retrying without changing version. Mixed replica versions with non-overlapping support during deploys. Hiding state in server memory while claiming statelessness, breaking under load balancing. Error messages that do not list supported versions, leaving clients unable to recover.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Why go stateless?</strong> A: Horizontal scaling, load balancing, painless deploys and failure recovery without session affinity or shared stores.</p>
+<p><strong>Q: What belongs in <code>_meta</code>?</strong> A: Protocol version, client capabilities/identity, progress tokens — validated as untrusted input, never as authorisation.</p>
+<p><strong>Q: How does version negotiation recover?</strong> A: Server rejects with UnsupportedProtocolVersionError listing supported versions; client retries with a mutual version or surfaces incompatibility.</p>
+<p><strong>Q: What is server/discover for?</strong> A: Advertising versions, capabilities and identity so hosts configure policy/UI before invoking tools.</p>
+<p><strong>Q: How do long-running tasks fit statelessness?</strong> A: Durable task handles polled or notified separately, keeping individual requests short.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Stateless MCP revision: per-request _meta, server/discover, version negotiation in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Per-request <code>_meta</code>: version + capabilities on every call; validate, never trust.</li>
+<li><code>server/discover</code> advertises versions/capabilities; cache with TTL.</li>
+<li>UnsupportedProtocolVersionError lists supported versions; client retries once changed.</li>
+<li>Stateless = any replica, rolling deploys, no affinity; hunt hidden server state.</li>
+<li>Track client version distribution before dropping old protocol support.</li>
 </ul></article><nav class='pager'><a href='0293-mcp-transports-stdio-vs-streamable-http.html'>&larr; MCP transports: stdio vs Streamable HTTP</a><a class='next' href='0295-mcp-authorization-oauth-token-audience-client-registration.html'>MCP authorization: OAuth, token audience, client registration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

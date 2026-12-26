@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,55 @@
 </aside>
 <main><article><h1 id="mcp-tool-schema-design-and-annotations">MCP tool schema design and annotations</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP tool schema design and annotations is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Names, descriptions, input schemas, output schemas/structured content, annotations (read-only, destructive, idempotent hints) that hosts use for approval UX. Exercise: A/B two tool descriptions and measure tool-selection accuracy on an eval set. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Input schemas</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Output schemas/structured content, annotations (read-only</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Destructive, idempotent hints) that hosts use for approval UX. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>A/B two tool descriptions and measure tool-selection accuracy on an eval set. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP tool schema design and annotations into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>MCP tool design is crafting the contract the model and host rely on: tool name, natural-language description, JSON Schema for inputs, optional output schema with structured content, and annotations — hints such as read-only, destructive, idempotent and open-world — that hosts use for approval UX and policy. Good schemas measurably improve tool-selection accuracy, argument correctness and safe automation; poor ones cause misfires no prompt can fully fix.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A tool definition is a job posting plus an instruction manual the model reads under time pressure, alongside dozens of similar postings. Names and descriptions decide whether the right tool is picked; schemas decide whether arguments arrive usable; annotations tell the host how much supervision the work needs. Treat tool design as API design for a brilliant but literal-minded caller who never asks clarifying questions unless the contract invites them.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Naming: verb-noun, specific, consistent across a server (<code>search_issues</code>, <code>create_issue</code>, not <code>do_stuff</code> or overlapping synonyms). Descriptions: state what it does, when to use it, when not to use it (especially versus sibling tools), side effects, and units/formats — written for model selection, tested like prompts. Input schemas: typed properties with descriptions and examples, enums over free strings, required only truly required fields, sensible defaults documented, constraints (min/max, pattern, format) that validation enforces server-side regardless. Output schemas and structured content let hosts and models consume results reliably instead of parsing prose; include stable IDs, status and error shapes. Annotations: <code>readOnlyHint</code>, <code>destructiveHint</code>, <code>idempotentHint</code>, <code>openWorldHint</code> — hints, not guarantees; hosts may auto-approve read-only tools and gate destructive ones, but servers must still enforce authorisation, and hosts must not treat a server's self-declared read-only claim as proof for untrusted servers. Error design: return actionable errors (what failed, what to change) as tool results the model can react to, distinguishing user errors, permission denials and transient failures. Versioning: changing schemas/descriptions changes model behaviour; diff tool lists in CI and re-run tool-selection evals. Measure with eval sets: given tasks, does the model pick the right tool with right arguments first try?</p>
+<pre><code>tool = { name, description (use when / not when), inputSchema, outputSchema?,
+         annotations: { readOnlyHint, destructiveHint, idempotentHint, openWorldHint } }
+eval: tool-selection accuracy, argument validity, task success, approval appropriateness</code></pre>
+<p>Exercise: A/B two tool descriptions and measure selection accuracy on an eval set before shipping either.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  MCP tool schema design:
+  name: verb_object (search_tickets, create_refund)
+  description: when to use, when NOT to, side effects
+  inputSchema: typed, constrained (limit&lt;=50), required minimal
+  annotations: readOnlyHint, destructiveHint, idempotentHint,
+               openWorldHint -- hints for host approval policy
+  output: structured + compact; errors teach the retry</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP tool schema design and annotations under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP tool schema design and annotations is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a server exposes <code>query</code> (runs SQL) and <code>search_docs</code> with vague descriptions; the model sends documentation questions to SQL and vice versa, selection accuracy 71% on a 200-task eval. Redesign: rename to <code>run_analytics_sql</code> and <code>search_product_docs</code>, descriptions state boundaries explicitly ("use for metrics over warehouse tables; not for product documentation"), SQL tool gets read-only annotation plus server-side read-only enforcement, inputs gain enums for common metrics and a required <code>limit</code> with default 100, outputs return structured rows plus row count. Selection accuracy rises to 93% hypothetically, argument errors halve, and the host auto-approves doc search while gating SQL that touches sensitive tables. No model change — pure contract design.</p>
+<p>Documentation generated from tool definitions keeps humans and models aligned: publish the same descriptions and schemas developers review, with examples of successful calls and common errors. Collect model failure traces where tool choice or arguments went wrong and treat them as schema bug reports. Small wording changes can shift selection accuracy several points, so version descriptions and re-run evals even for 'cosmetic' edits.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Element</th><th>Weak design</th><th>Strong design</th></tr></thead><tbody>
+<tr><td>Name</td><td><code>process</code>, <code>handle_data</code></td><td><code>create_refund</code>, <code>search_tickets</code></td></tr>
+<tr><td>Description</td><td>Marketing copy</td><td>Use-when / not-when, side effects, formats</td></tr>
+<tr><td>Inputs</td><td>Free strings, all required</td><td>Enums, defaults, constraints, examples</td></tr>
+<tr><td>Outputs</td><td>Prose blob</td><td>Structured content + output schema + IDs</td></tr>
+<tr><td>Annotations</td><td>Absent or dishonest</td><td>Accurate hints hosts can policy on</td></tr>
+<tr><td>Errors</td><td>"Failed"</td><td>Actionable, classified, model-recoverable</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Overlapping tools with near-identical descriptions, guaranteeing selection errors. Descriptions containing instructions that manipulate the model beyond the tool's purpose — tool poisoning by the author. Annotations lying (destructive tool marked read-only) and hosts trusting them for untrusted servers. Schemas so permissive that validation never catches bad arguments, or so strict the model cannot comply. Output prose that downstream steps must regex-parse. Silent schema changes breaking hosts and evals.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you improve tool-selection accuracy?</strong> A: Distinct names, boundary-stating descriptions, fewer overlapping tools, eval sets measuring selection and argument quality, iterate like prompts.</p>
+<p><strong>Q: Are annotations trustworthy?</strong> A: They are hints for host UX/policy; enforcement stays server-side, and untrusted servers' claims need verification.</p>
+<p><strong>Q: What belongs in a description?</strong> A: Purpose, use-when/not-when versus siblings, side effects, input formats/units, and limits.</p>
+<p><strong>Q: Why output schemas?</strong> A: Structured content enables reliable chaining, host rendering and validation instead of prose parsing.</p>
+<p><strong>Q: How do you version tool changes?</strong> A: Tool-list diffs in CI, selection evals re-run, staged rollout, host notification of breaking schema changes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain MCP tool schema design and annotations in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Names verb-noun and distinct; descriptions state boundaries vs siblings.</li>
+<li>Enums, defaults, constraints and examples in input schemas; validate server-side.</li>
+<li>Structured outputs with IDs and classified, actionable errors.</li>
+<li>Annotations are hints for approval UX; enforcement is server-side.</li>
+<li>Measure selection/argument accuracy; diff tool lists on every change.</li>
 </ul></article><nav class='pager'><a href='0297-mcp-gateway-pattern.html'>&larr; MCP gateway pattern</a><a class='next' href='0299-mcp-long-running-tasks-progress-and-notifications.html'>MCP long-running tasks, progress and notifications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

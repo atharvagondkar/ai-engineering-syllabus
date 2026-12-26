@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,53 @@
 </aside>
 <main><article><h1 id="data-engineering">Data engineering</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Data engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Data engineering: pipelines, ETL/ELT, data quality, feature stores, online/offline consistency, PII handling</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Data engineering</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Pipelines, ETL/ELT</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Feature stores</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Online/offline consistency, PII handling</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Data engineering into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Data engineering for AI builds the pipelines that feed models and retrieval: ingestion, ETL/ELT, data quality checks, feature stores, and the discipline of online/offline consistency, with PII handling throughout. AI quality ceilings are usually data ceilings: stale documents, leaked labels, skewed samples and inconsistent features quietly cap model performance no matter how good the modelling is.</p>
+<h2 id="intuition">Intuition</h2>
+<p>A model is a student; data pipelines are the school, the textbooks and the exam timetable. If textbooks are outdated, answer keys leak into practice papers, or the exam uses different notation than lessons, grades mislead. Feature stores exist because training and serving must speak the same language: a feature computed one way offline and another way online is two different features sharing a name.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Pipeline design: extract from sources (databases, APIs, files, event streams) with change-data-capture or scheduled batches; land raw data immutably; transform with tested, versioned code (dbt/SQL/Spark-style) into curated tables; serve to training, retrieval indexes and online features. Batch suits most training and indexing; streaming (Kafka-style) suits fraud signals, freshness-critical retrieval and online features, at higher operational cost. Data quality as code: schema contracts, freshness SLAs, completeness, uniqueness, distribution checks, and alerts when row counts or null rates step-change; quarantine bad partitions instead of poisoning downstream. Feature stores manage feature definitions once, materialise offline for training (point-in-time correct joins to prevent label leakage) and online for low-latency serving, with the same transformation logic. Point-in-time correctness is the subtle core:</p>
+<pre><code>training_row(event_time t) may use only feature values known at time t
+leakage = feature computed with information from after t (e.g. future aggregates)
+online/offline skew = same feature name, different computation or freshness</code></pre>
+<p>For LLM systems, pipelines also chunk/embed documents with metadata (source, ACL, version, timestamp), deduplicate, detect PII, and handle updates/deletes propagating to indexes. Lineage and cataloguing record where data came from and who may use it; retention and deletion jobs enforce policy. Cost engineering: partition pruning, incremental processing, and not re-embedding unchanged documents.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  data engineering for AI:
+  sources --&gt; [ingest: batch+stream] --&gt; [validate/schema]
+        --&gt; [warehouse/lakehouse] --&gt; features, corpora, eval sets
+  lineage + freshness SLAs; PII tagging at ingest;
+  training/serving skew starts as a data pipeline bug</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Data engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Data engineering is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a credit-risk model shows 0.94 AUC offline and disappoints in production at 0.81. Investigation finds two data bugs: a feature "average balance last 30 days" computed at training time using the full month including after the application date (leakage), and online serving computing the same feature over calendar month-to-date (skew). Fixes: point-in-time joins in the feature store, one shared transformation definition, backfill with as-of logic, and a training-serving skew monitor comparing feature distributions. Honest offline AUC becomes 0.86 and production matches at 0.85; threshold and pricing decisions are re-based on truth. In parallel, the RAG corpus pipeline adds freshness checks after discovering policy documents three versions stale in the index — same discipline, different consumer.</p>
+<p>Team practices matter as much as tooling: data contracts owned by producers, schema-change review, backfill runbooks, and cost dashboards per pipeline. For AI specifically, dataset versioning must align with model and index versions so any production behaviour can be reproduced from recorded inputs. Treat data incidents with the same severity process as service outages, because stale or corrupted data silently degrades every downstream model.</p>
+<p>Documentation of datasets — owners, definitions, known quality issues, refresh cadence — is part of the pipeline deliverable, not an afterthought, because consumers cannot judge fitness for use without it and auditors will ask for exactly that record.</p>
+<p>Backfills deserve the same care as daily runs: idempotent, resumable, and communicated to consumers whose historical numbers may change.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Choice</th><th>Strength</th><th>Cost/risk</th></tr></thead><tbody>
+<tr><td>Batch ETL/ELT</td><td>Simple, cheap, testable</td><td>Freshness lag</td></tr>
+<tr><td>Streaming</td><td>Fresh features/events</td><td>Operational complexity, exactly-once pain</td></tr>
+<tr><td>Feature store</td><td>Consistency, reuse, point-in-time joins</td><td>Platform overhead for small teams</td></tr>
+<tr><td>Warehouse-first ELT</td><td>SQL transforms, lineage tools</td><td>Online serving needs separate path</td></tr>
+<tr><td>Lakehouse/files</td><td>Flexible, cheap storage</td><td>Governance must be added deliberately</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Label leakage through future information in features or target-derived fields. Training-serving skew from duplicated feature logic. Silent schema changes upstream breaking transforms or, worse, changing meaning. Duplicated records inflating counts and biasing training. PII copied into every layer including logs and embeddings without policy. No freshness monitoring, so stale data serves confidently. Deletes not propagating to indexes, features and backups.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What is point-in-time correctness?</strong> A: Training features must reflect only information available at prediction time; as-of joins prevent future leakage that inflates offline metrics.</p>
+<p><strong>Q: How do you prevent online/offline skew?</strong> A: Single feature definitions in a feature store, shared transformations, distribution monitoring between training and serving.</p>
+<p><strong>Q: Batch or streaming for this use case?</strong> A: By freshness requirement and cost: minutes-to-hours freshness usually means batch/micro-batch; streaming when seconds change decisions.</p>
+<p><strong>Q: How do you monitor data quality?</strong> A: Contracts and checks on schema, freshness, completeness, distributions; quarantine and alert; quality metrics beside model metrics.</p>
+<p><strong>Q: How do deletes propagate?</strong> A: Lineage-driven jobs purging warehouse, features, indexes, caches and backups, with verification queries.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Data engineering in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Raw landing immutable; transforms versioned, tested, lineage-tracked.</li>
+<li>Point-in-time joins prevent leakage; shared definitions prevent skew.</li>
+<li>Quality checks: schema, freshness, completeness, distribution — alerted.</li>
+<li>LLM pipelines: chunk/embed with ACL/version metadata; propagate updates/deletes.</li>
+<li>PII policy applies to every copy, including embeddings and logs.</li>
 </ul></article><nav class='pager'><a href='0283-apis-and-systems.html'>&larr; APIs and systems</a><a class='next' href='0285-classical-ml-engineering.html'>Classical ML engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

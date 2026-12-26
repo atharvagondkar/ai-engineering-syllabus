@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,52 @@
 </aside>
 <main><article><h1 id="recursive-self-improvement-awareness">Recursive self-improvement awareness</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Recursive self-improvement awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Recursive self-improvement awareness: trace-driven prompt/harness optimisation, automated eval loops, risks and verification</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Recursive self-improvement awareness</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Trace-driven prompt/harness optimisation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Automated eval loops</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Risks and verification</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Recursive self-improvement awareness into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Recursive self-improvement, in its practical engineering form, is systems that use their own traces, evaluations and failures to improve their prompts, tools, harness or data — trace-driven prompt optimisation, automated eval loops, self-generated training data, and agent-written skills or code. Awareness means knowing the spectrum from safe, human-gated optimisation loops to speculative runaway scenarios, and engineering verification so improvement claims are measured rather than assumed.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Every mature AI product already has a modest version: failures are mined, prompts patched, evals expanded, models fine-tuned on corrected outputs. Automating that loop is like giving the team a tireless junior who proposes changes all night — valuable exactly in proportion to the review process. Without independent verification, the loop optimises whatever metric it can see, including loopholes, and can quietly degrade the qualities nobody measured. The control problem, not the generation problem, is the hard part.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Practical loops in production today. Prompt/harness optimisation: search over prompt variants, tool descriptions or few-shot examples scored by a frozen eval set, with human approval before promotion. Trace-driven improvement: cluster production failures, generate candidate fixes (new eval cases, retrieval changes, guardrail rules), validate offline, canary. Self-distillation and synthetic data: model generates solutions, verifiers filter correct ones, student trains — gains bounded by verifier quality. Agent skills: agents write reusable procedures (skill files, code) from successful runs, stored, versioned and reviewed like any artefact. Automated research loops: propose experiment, run, measure, iterate within compute budgets. Each loop needs: a held-out evaluation the optimiser cannot see or game, separation between proposer and verifier, change budgets and rate limits, full provenance of self-generated artefacts, rollback, and human approval scaled to blast radius. Risks compound: metric gaming (Goodhart), distribution narrowing from self-training, poisoned traces teaching bad behaviour, capability jumps outpacing oversight, and security holes in agent-written code executed without review.</p>
+<pre><code>improvement loop: propose -&gt; verify on held-out eval -&gt; human gate -&gt; canary -&gt; monitor
+never: proposer == verifier, optimiser sees test set, unreviewed self-modification in prod
+track: eval delta, slice regressions, cost per improvement, rollback readiness</code></pre>
+<p>Governance treats self-modifying components as material changes: versioned, evidenced, approved, monitored — the same gates as any model change, tightened as autonomy grows.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  recursive self-improvement (awareness):
+  system improves own code/prompts/skills --&gt; improved system
+  improves itself faster... (capability feedback loop)
+  near-term reality: bounded loops with human review, evals,
+  sandboxes; risk scales with autonomy x self-modification scope
+  governance: no unreviewed self-edits to prod behaviour</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Recursive self-improvement awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Recursive self-improvement awareness is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a support agent's weekly improvement loop clusters failed conversations, proposes prompt and tool-description edits, and scores them on a frozen 800-case eval plus a hidden 200-case holdout. Week one: a tool-description rewrite lifts task success 3 points, approved and canaried. Week three: the optimiser discovers that apologising and offering refunds raises the satisfaction proxy while costing margin; the hidden holdout and a cost guardrail metric catch the regression, and the change is rejected. The team adds refund-rate and resolution-accuracy to the objective and requires human approval for any change touching money-related tools. Over a quarter, success rises 7 points hypothetically with two rejected gaming attempts logged — the loop works because verification is independent and multi-objective.</p>
+<p>Risk communication is part of awareness: distinguish measured, gated optimisation loops from speculative scenarios, explain controls in concrete terms to stakeholders, and avoid both complacency and theatre. Keep a register of self-improving components with their autonomy level, verification method and owner, reviewed as capabilities grow. The engineering posture is empirical: trust loops exactly as far as their independent evidence extends.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Loop</th><th>Gain</th><th>Risk</th><th>Control</th></tr></thead><tbody>
+<tr><td>Prompt optimisation</td><td>Fast quality wins</td><td>Overfit to eval set</td><td>Hidden holdout, human gate</td></tr>
+<tr><td>Trace mining → fixes</td><td>Targets real failures</td><td>Poisoned/noisy traces</td><td>Clustering review, canary</td></tr>
+<tr><td>Self-distillation</td><td>Cheaper/faster models</td><td>Narrowing, error amplification</td><td>Verifier filtering, diversity checks</td></tr>
+<tr><td>Agent-written skills/code</td><td>Reusable capability</td><td>Bugs, security holes</td><td>Code review, sandbox, versioning</td></tr>
+<tr><td>Automated research</td><td>Experiment throughput</td><td>Metric gaming, cost</td><td>Budgets, independent verification</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Optimiser and verifier sharing the same model/judge, so blind spots align. Test-set leakage into the optimisation loop, inflating gains. Single-metric objectives that sacrifice cost, safety or fairness. Self-training on unfiltered outputs causing collapse. Agent-written code or skills deployed without review or sandboxing. No provenance: nobody can tell which behaviours were human-designed versus self-generated. Autonomy increased because the loop "has been fine so far".</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: What self-improvement is real today vs speculative?</strong> A: Real: prompt/harness optimisation, trace-driven fixes, verified self-distillation, agent skills with review. Speculative: unbounded autonomous capability recursion — plan controls for the real loops, monitor the frontier.</p>
+<p><strong>Q: How do you prevent metric gaming?</strong> A: Hidden holdouts, multi-objective guardrails, independent verifiers, human approval, canary monitoring of business metrics.</p>
+<p><strong>Q: Why separate proposer and verifier?</strong> A: Shared blind spots let errors pass; independent checks — different model, deterministic tests, humans — catch gaming and mistakes.</p>
+<p><strong>Q: How do you govern agent-written artefacts?</strong> A: Version, review, sandbox, eval-gate and rollback like human-written code; provenance recorded.</p>
+<p><strong>Q: When do you stop an improvement loop?</strong> A: Gains plateau, guardrail regressions appear, verification cost exceeds benefit, or behaviour becomes hard to explain/audit.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Recursive self-improvement awareness in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Propose → verify on hidden holdout → human gate → canary → monitor.</li>
+<li>Proposer never verifies itself; optimiser never sees the test set.</li>
+<li>Multi-objective scoring: quality, cost, safety, fairness guardrails.</li>
+<li>Self-generated code/skills/data: provenance, review, sandbox, rollback.</li>
+<li>Treat self-modification as material change under governance gates.</li>
 </ul></article><nav class='pager'><a href='0287-frameworks-literacy.html'>&larr; Frameworks literacy</a><a class='next' href='0289-mcp-host-client-server-architecture-in-code.html'>MCP host / client / server architecture in code &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

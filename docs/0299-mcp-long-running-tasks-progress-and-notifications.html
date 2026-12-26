@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,60 +481,55 @@
 </aside>
 <main><article><h1 id="mcp-long-running-tasks-progress-and-notifications">MCP long-running tasks, progress and notifications</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP long-running tasks, progress and notifications is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P1] Tasks extension returns a durable handle to poll; progress notifications and list-changed subscriptions keep clients current. Exercise: implement a long-running tool with progress, cancellation and result retrieval after client restart. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P1] Tasks extension returns a durable handle to poll</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Progress notifications and list-changed subscriptions keep clients current. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Implement a long-running tool with progress</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Cancellation and result retrieval after client restart. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP long-running tasks, progress and notifications into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Long-running MCP work — report generation, large migrations, deep research — outlives a single request/response. The tasks extension (<code>io.modelcontextprotocol/tasks</code>, official extension in the 2026-07-28 revision, polled via <code>tasks/get</code>) returns a durable task handle the client can poll, cancel and retrieve results from, even after disconnects. Progress notifications stream incremental status during execution, and list-changed notifications tell clients when tools, resources or prompts change so they can refresh discovery. Together they make asynchronous, observable tool execution a protocol feature instead of a timeout workaround.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Some jobs are not conversations; they are work orders. You submit the order, get a ticket number, check status, get notified when stages complete, and collect the result when ready — possibly tomorrow, possibly from a different device. Forcing such work into a synchronous call produces timeouts, lost results and duplicate submissions. Task handles plus progress turn the agent experience from staring at a spinner into managing a queue of jobs.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Pattern: client calls a tool that supports tasks; server creates a task with ID, status (working, input-required, completed, failed, cancelled), timestamps and optional TTL, returning the handle immediately or after a short synchronous window. Client polls task status/result, or subscribes to notifications where transport supports server push (SSE streams); progress notifications carry progress token, completed/total or message updates, throttled to avoid flooding. Cancellation is explicit: client requests cancel, server stops work cooperatively, cleans partial artefacts, and marks the task cancelled — with honesty about operations that cannot be undone. Elicitation integrates: a task can enter input-required, surface the question, and resume on answer. Durability: task state persists server-side (database, not memory) so client restarts and server deploys do not orphan jobs; result retrieval is idempotent and authorisation-checked per principal — task IDs are unguessable and bound to their owner. List-changed notifications (<code>tools/list_changed</code> and equivalents) prompt clients to re-run discovery; clients diff the new list and re-apply policy before exposing changes to the model. Resource update notifications similarly invalidate cached context. Timeouts and TTLs: tasks expire, results are retained for a defined window, and clients handle expiry errors by resubmitting deliberately, not blindly.</p>
+<pre><code>call tool -&gt; { taskId, status: working } -&gt; progress notifications (optional)
+poll/subscribe -&gt; completed { result } | failed { error } | input-required { elicitation }
+cancel(taskId) -&gt; cooperative stop, cleanup, status: cancelled</code></pre>
+<p>Exercise: implement a long-running tool with progress, cancellation and result retrieval after client restart.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  MCP long-running tasks (official extension
+  io.modelcontextprotocol/tasks):
+  tools/call --&gt; task handle {id, status: working}
+  client polls tasks/get; progress notifications where supported
+        --&gt; completed {result} | failed | input-required
+            (elicitation) | cancelled
+  durable server-side state; unguessable ids bound to principal;
+  list-changed notifications refresh discovery (tools/list_changed)</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP long-running tasks, progress and notifications under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP long-running tasks, progress and notifications is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a data-export MCP tool generating compliance reports over 40M rows takes 6–12 minutes. Synchronous version times out at gateway limits, users retry, and three duplicate exports compete for warehouse capacity. Task-based redesign: submission returns a task ID in under a second; progress notifications report stages (extracting, aggregating, rendering) with percentages; the host shows a job card users can leave and return to; cancellation stops the warehouse query and deletes partial files; results are downloadable for 24 hours via an authorised link. Duplicate submissions with the same idempotency key return the existing task instead of starting new work. Support tickets about "stuck exports" fall to near zero hypothetically, and warehouse cost drops because duplicates vanish.</p>
+<p>Client UX for tasks deserves design: job lists with status, elapsed time, cancel buttons, and notifications when background work finishes, modelled on download managers users already understand. Servers should estimate duration where possible and communicate queue position honestly. Retention of completed results balances user convenience against storage and privacy, with clear expiry communicated at submission time.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Mechanism</th><th>Use</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>Synchronous call</td><td>Seconds-scale tools</td><td>Timeouts, lost work, duplicates</td></tr>
+<tr><td>Task handle + polling</td><td>Minutes-hours jobs, simple clients</td><td>Polling load, status UX</td></tr>
+<tr><td>Progress notifications</td><td>Live status, perceived responsiveness</td><td>Flooding, proxy buffering</td></tr>
+<tr><td>List-changed notifications</td><td>Fresh discovery after server updates</td><td>Must re-apply policy/diff before exposure</td></tr>
+<tr><td>Cancellation</td><td>Stop cost, correct mistakes</td><td>Partial side effects need cleanup semantics</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Task state in server memory, orphaned by deploys and restarts. Guessable task IDs letting other users fetch results. Progress notifications at token frequency flooding clients and proxies. Cancellation that reports success while work continues billing. No TTL, so results and storage grow forever. Clients treating list-changed as trusted and exposing new tools without policy diff. Duplicate submissions without idempotency keys.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: When does a tool need tasks instead of sync calls?</strong> A: When runtime exceeds request/gateway timeouts or users need to disconnect and return; minutes-scale and beyond.</p>
+<p><strong>Q: Polling vs notifications?</strong> A: Notifications for live progress where transport supports push; polling as the robust baseline; combine with backoff.</p>
+<p><strong>Q: How do you secure task results?</strong> A: Unguessable IDs bound to the owning principal, authorisation on every poll/retrieval, expiry and audit.</p>
+<p><strong>Q: What must cancellation guarantee?</strong> A: Cooperative stop, cleanup of partial artefacts, honest status, and clarity about irreversible steps already taken.</p>
+<p><strong>Q: How should clients handle list-changed?</strong> A: Re-run discovery, diff against approved snapshot, re-apply allowlists/policy, then expose to the model.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain MCP long-running tasks, progress and notifications in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Durable task handle: poll, cancel, retrieve after restart; state in a database.</li>
+<li>Progress notifications throttled; input-required integrates elicitation.</li>
+<li>Idempotency keys prevent duplicate long-running submissions.</li>
+<li>Task IDs unguessable and owner-bound; TTLs on tasks and results.</li>
+<li>List-changed triggers rediscovery plus policy diff, never blind trust.</li>
 </ul></article><nav class='pager'><a href='0298-mcp-tool-schema-design-and-annotations.html'>&larr; MCP tool schema design and annotations</a><a class='next' href='0300-mcp-security-tool-poisoning-injection-via-tools-confused-deputy.html'>MCP security: tool poisoning, injection via tools, confused deputy &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

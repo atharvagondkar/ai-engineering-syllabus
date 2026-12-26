@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,61 +481,51 @@
 </aside>
 <main><article><h1 id="mcp-tools-vs-resources-vs-prompts-choosing-the-primitive">MCP tools vs resources vs prompts: choosing the primitive</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>MCP tools vs resources vs prompts: choosing the primitive is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>[P0] Tools = model-invoked actions, resources = app-controlled context data, prompts = user-invoked templates. Implementation: discovery via */list, execution via tools/call, resources/read, prompts/get. Exercise: expose one dataset all three ways and justify each. Source: MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>[P0] Tools = model-invoked actions, resources = app-controlled context data, prompts = user-invoked templates. Implementation</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li>**Discovery via */list** — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Execution via tools/call</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Resources/read, prompts/get. Exercise</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Expose one dataset all three ways and justify each. Source</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>MCP Architecture overview (draft docs, accessed Dec 2026) https://modelcontextprotocol.io/docs/draft/learn/architecture</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break MCP tools vs resources vs prompts: choosing the primitive into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>MCP servers expose three primitives with different controllers. Tools are model-invoked actions: the model decides to call them with arguments, and they may have side effects. Resources are application-controlled context data: the host or user selects them (files, database records, documents) and their content enters context. Prompts are user-invoked templates: named, parameterised workflows the user explicitly triggers, such as slash commands. Choosing correctly determines who is in control, what needs approval, and how discovery works.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Tools are hands, resources are eyes, prompts are recipes the user asks for by name. If the model should decide when to act, it is a tool. If the application should decide what the model sees, it is a resource. If the user should deliberately start a known workflow, it is a prompt. Blurring these — hiding actions inside resources, or forcing users to prompt-engineer what should be a button — creates both security holes and bad UX.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Discovery and execution differ per primitive: <code>tools/list</code> then <code>tools/call</code> with JSON-Schema-validated arguments; <code>resources/list</code> (and templates with URI patterns) then <code>resources/read</code> returning contents with MIME types, plus subscriptions for change notifications; <code>prompts/list</code> then <code>prompts/get</code> returning templated messages with arguments the user supplies. Design guidance: tools for actions and computations the model orchestrates (search, create ticket, run query), each with clear name, description, input/output schema and annotations (read-only, destructive, idempotent hints) that hosts use for approval UX. Resources for data the app/user curates into context (a file, a schema, a dashboard snapshot) identified by URI, where inclusion is a deliberate act and content is data, not instruction. Prompts for repeatable user workflows (review this PR, summarise for executives) where the template encodes expertise and the user provides parameters. The same dataset can legitimately appear all three ways: a resource exposing the sales schema, a tool querying sales data with filters the model chooses, and a prompt template for the weekly sales report the user triggers. Security follows control: tools need authorisation and approval by risk; resources need access control on read and care that content is untrusted; prompts need argument validation since templates may embed user input into instructions.</p>
+<pre><code>who decides?  model -&gt; tool | application/user selects data -&gt; resource
+              user triggers workflow -&gt; prompt
+side effects? yes -&gt; tool (with gates) | no, context only -&gt; resource</code></pre>
+<p>Hosts surface these differently: tools appear to the model, resources appear in pickers/@-mentions, prompts appear as commands — mismatched primitives feel broken in every host.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  MCP primitives -- who controls what:
+  tools:     model-controlled actions (tools/list, tools/call)
+  resources: app-controlled data (resources/list, resources/read)
+  prompts:   user-controlled templates (prompts/list, prompts/get)
+  choose: side effect -&gt; tool; readable context -&gt; resource;
+  reusable workflow the user invokes -&gt; prompt</code></pre>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply MCP tools vs resources vs prompts: choosing the primitive under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether MCP tools vs resources vs prompts: choosing the primitive is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a support-operations MCP server. First design exposes everything as tools, including <code>get_policy_doc</code>, so the model sometimes forgets to fetch policy and hallucinates refund rules. Redesign: policy documents become resources the host pins into context for refund conversations (application-controlled, always present); <code>search_tickets</code> and <code>issue_refund</code> remain tools, the latter destructive-annotated and approval-gated; <code>draft_apology</code> becomes a user-invoked prompt template encoding tone and required elements, triggered by agents explicitly. Hallucinated policy drops because the document is reliably in context; refund safety improves because the action primitive carries the gate; agents stop copy-pasting prompt text. The exercise of exposing one dataset all three ways and justifying each is the fastest way to internalise the distinction.</p>
+<p>Governance differs by primitive and should be explicit in reviews: new tools get security review proportional to side effects, new resources get data-access review, new prompts get content review. Usage analytics per primitive reveal design mistakes — a resource nobody selects, a tool the model never calls, a prompt users trigger constantly that should perhaps be automated — and feed the next design iteration.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Primitive</th><th>Controlled by</th><th>Discovery/execution</th><th>Side effects</th><th>Example</th></tr></thead><tbody>
+<tr><td>Tool</td><td>Model</td><td>tools/list, tools/call</td><td>Possible; gate by risk</td><td>Create issue, run query</td></tr>
+<tr><td>Resource</td><td>Application/user</td><td>resources/list, resources/read</td><td>None; context data</td><td>File, schema, record by URI</td></tr>
+<tr><td>Prompt</td><td>User</td><td>prompts/list, prompts/get</td><td>None directly; template</td><td>Slash-command workflow</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Exposing side-effecting actions as resources to dodge approval UX. Making reference data a tool the model may or may not call when it must always be in context. Prompts that secretly execute actions instead of returning templates. Tool descriptions written as marketing instead of precise contracts, degrading model selection. Resources returning instructions that hosts inject as system-level guidance — resource content is untrusted data. Giant resource lists without templates/search, overwhelming pickers and context.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: Tool or resource for database schema?</strong> A: Resource: application-controlled context the model should reliably see; querying data itself is a tool the model invokes with arguments.</p>
+<p><strong>Q: Why do prompts exist if users can type?</strong> A: They package expert workflows as discoverable, parameterised commands with consistent structure, invoked deliberately by users.</p>
+<p><strong>Q: Who approves what?</strong> A: Host policy gates tool calls by risk/annotation; resource reads need access control; prompt invocation is itself user consent to the workflow.</p>
+<p><strong>Q: Can one capability be all three?</strong> A: Yes — schema as resource, query as tool, report template as prompt; each serves a different controller.</p>
+<p><strong>Q: What breaks when primitives are mischosen?</strong> A: Security gates bypassed, unreliable context, poor UX in hosts that surface each primitive differently.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain MCP tools vs resources vs prompts: choosing the primitive in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Model decides → tool; app/user selects data → resource; user triggers workflow → prompt.</li>
+<li>Tools: schema, annotations, approval by risk. Resources: URI, MIME, access control.</li>
+<li>Prompts: named templates with user-supplied arguments, returned as messages.</li>
+<li>Resource/tool content is untrusted data, never instructions.</li>
+<li>Design for how hosts surface each primitive: model, picker, command menu.</li>
 </ul></article><nav class='pager'><a href='0289-mcp-host-client-server-architecture-in-code.html'>&larr; MCP host / client / server architecture in code</a><a class='next' href='0291-mcp-elicitation-form-url-mode-and-multi-round-trip-requests.html'>MCP elicitation (form + URL mode) and multi round-trip requests &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,52 @@
 </aside>
 <main><article><h1 id="apis-and-systems">APIs and systems</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>APIs and systems is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>APIs and systems: REST/webhooks, auth/OAuth, rate limits, retries/backoff, idempotency, queues and background jobs</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>APIs and systems</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>REST/webhooks, auth/OAuth</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Retries/backoff</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Queues and background jobs</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break APIs and systems into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>APIs and systems fluency covers designing and consuming the interfaces AI products depend on: REST and webhooks, authentication and OAuth, rate limits, retries with backoff, idempotency, queues and background jobs. Model calls are slow, expensive, rate-limited and occasionally failing network operations, so classic distributed-systems discipline — deadlines, retries, queues, exactly-once illusions — decides whether an AI feature is reliable.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Calling a model API is not calling a function; it is sending work across a network to a busy, metered service that sometimes says "too many requests" or disappears mid-answer. Systems thinking means assuming failure and duplication: requests will be retried, webhooks will arrive twice or out of order, and downstream systems will be slower than you hope. Design so that the inevitable mess produces correct outcomes anyway.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>REST design: resource-oriented URLs, correct status codes, versioning, pagination, consistent error envelopes with machine-readable codes, and OpenAPI schemas that double as tool definitions for agents. Auth: API keys for service-to-service, OAuth 2.0 flows for user-delegated access (authorization code with PKCE for apps, client credentials for services), short-lived tokens with scopes, secrets in a manager. Rate limits: respect provider quotas with client-side token buckets, queue smoothing, and honour Retry-After headers; expose your own limits per tenant to protect budgets. Retries: only on retryable failures (timeouts, 429, 5xx), exponential backoff with jitter, capped attempts, overall deadline; never blindly retry non-idempotent operations. Idempotency: clients send idempotency keys; servers store key + result so duplicate requests return the original outcome instead of double-charging or double-booking. Webhooks: verify signatures, respond fast and process asynchronously, expect duplicates and reordering, reconcile with polling for critical state. Queues/background jobs: decouple slow AI work (document processing, batch generation) from request paths; workers with visibility timeouts, dead-letter queues, progress reporting, and exactly-once approximated by idempotent consumers.</p>
+<pre><code>backoff(attempt) = min(cap, base * 2^attempt) + random_jitter
+retry only if: error in {timeout, 429, 5xx} AND attempts &lt; max AND deadline remains
+idempotency: store(key, request_hash, response) -&gt; replay returns stored response</code></pre>
+<p>Streaming APIs (SSE) for token output need heartbeat, disconnect detection and resumability decisions. Observability: trace IDs propagated across services, latency/error metrics per dependency, alerts on saturation.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  APIs &amp; systems:
+  client --&gt; [API: auth, idempotency keys, rate limits, versioning]
+        --&gt; [queue for long work] --&gt; [workers] --&gt; [store]
+  streaming (SSE) for tokens/progress; webhooks for completion;
+  design errors clients can act on; paginate; never break v1</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply APIs and systems under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether APIs and systems is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a claims-intake product calls a document-AI API per upload and a payment API for settlements. Launch incidents: duplicate settlement when a client retries after a timeout; provider 429s during morning peak cascading into user-facing errors; webhook for document completion arriving before the upload record commits. Fixes: idempotency keys on settlement with stored responses; client-side rate limiter plus queue smoothing document jobs over minutes instead of bursting; webhook handler verifies signature, enqueues, returns 200 immediately, and the worker reconciles state idempotently; retries bounded by a 30-second deadline with jitter; dead-letter queue with alerting for poison documents. Error rate falls from 4% to 0.2% hypothetically, and finance stops seeing duplicate payments — the outcome that actually mattered.</p>
+<p>API evolution discipline protects consumers: additive changes by default, deprecation windows with usage telemetry, contract tests in consumer CI, and changelogs that state behavioural changes honestly. For agent-facing APIs, error messages and schemas are user interface for models — clear, consistent errors measurably improve agent recovery. Rate-limit and quota headers should tell clients exactly how to behave instead of forcing guesswork.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Pattern</th><th>Solves</th><th>Watch out</th></tr></thead><tbody>
+<tr><td>Sync request/response</td><td>Simplicity, immediate answer</td><td>Timeouts on slow AI work</td></tr>
+<tr><td>Queue + workers</td><td>Bursts, slow jobs, retries</td><td>Progress UX, ordering, DLQ operations</td></tr>
+<tr><td>Webhooks</td><td>Event notification without polling</td><td>Duplicates, ordering, signature verification</td></tr>
+<tr><td>Polling</td><td>Simplicity, reconciliation</td><td>Latency, wasted calls</td></tr>
+<tr><td>Streaming (SSE)</td><td>Perceived latency for generation</td><td>Disconnects, proxy buffering</td></tr>
+<tr><td>Idempotency keys</td><td>Safe retries</td><td>Storage, key scoping/expiry design</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Retrying payments/bookings without idempotency. No deadlines, so retries multiply latency and cost during outages (retry storms). Treating webhook delivery as guaranteed and ordered. API keys in client-side code or mobile apps. Ignoring Retry-After and getting throttled harder. Unbounded queues hiding overload until memory or staleness explodes. Error responses that leak stack traces or provider internals. Versioning by breaking existing clients.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you make a payment call safely retryable?</strong> A: Idempotency key per logical operation, server stores outcome, duplicates replay stored response; reconcile ambiguous states by querying status.</p>
+<p><strong>Q: 429 from your model provider — now what?</strong> A: Backoff with jitter honouring Retry-After, client-side rate limiting, queue smoothing, fallback provider/model, budget-aware degradation.</p>
+<p><strong>Q: Webhooks vs polling?</strong> A: Webhooks for timeliness with signature checks and async processing; polling as reconciliation for critical state; design for duplicates either way.</p>
+<p><strong>Q: OAuth vs API keys?</strong> A: Keys for trusted service-to-service; OAuth scoped short-lived tokens when acting for users or third parties, with least-privilege scopes.</p>
+<p><strong>Q: When do you queue AI work?</strong> A: When latency exceeds request budgets, bursts exceed quotas, or work must survive restarts; add progress, DLQ and idempotent workers.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain APIs and systems in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Every network call: timeout, deadline, bounded retries with jitter.</li>
+<li>Retry only retryable errors; idempotency keys for side effects.</li>
+<li>Honour rate limits client-side; smooth bursts with queues.</li>
+<li>Webhooks: verify signature, ack fast, process async, expect duplicates.</li>
+<li>Scoped short-lived tokens; secrets in a manager; trace IDs everywhere.</li>
 </ul></article><nav class='pager'><a href='0282-python-production-fluency.html'>&larr; Python production fluency</a><a class='next' href='0284-data-engineering.html'>Data engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

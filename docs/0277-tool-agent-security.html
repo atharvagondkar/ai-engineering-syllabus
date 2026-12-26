@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,59 +481,52 @@
 </aside>
 <main><article><h1 id="tool-agent-security">Tool/agent security</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Tool/agent security is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Tool/agent security: least privilege, approval gates for irreversible/money actions, sandboxing code execution, egress controls</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Tool/agent security</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Least privilege, approval gates for irreversible/money actions</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Sandboxing code execution</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-<li><strong>Egress controls</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Tool/agent security into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
+<h2 id="definition">Definition</h2>
+<p>Tool/agent security is the discipline of bounding what an autonomous or semi-autonomous agent can do through its tools: least-privilege credentials, scoped and typed tool contracts, approval gates for irreversible or money-moving actions, sandboxed execution, egress controls, and audit trails. It assumes the model can be manipulated by injected content or its own errors, and ensures the worst case is limited, detectable and recoverable.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Giving an agent tools is handing a new employee keys: you would not give the intern the master key, the company credit card and unsupervised access to the production database on day one. You give scoped access, spending limits, a manager approval for large payments, and you log what they did. Agent security is that same management discipline, enforced in code rather than by trusting the employee's judgement — because the employee can be hypnotised by a malicious email.</p>
+<h2 id="how-it-works">How it works</h2>
+<p>Design tools as narrow capabilities, not general powers: <code>refund_order(order_id, amount)</code> with server-side checks beats <code>run_sql</code> or <code>http_request(any_url)</code>. Each tool declares read vs write, reversibility, data sensitivity and required scope; credentials are short-lived, per-task and per-user (on-behalf-of tokens), never a shared god credential. Authorisation is enforced in the tool implementation against the authenticated principal, not by asking the model whether it should proceed. Approval gates trigger on risk: amount thresholds, irreversibility, external recipients, production impact; the approver sees a structured summary (action, target, amount, justification, source data) and approves the exact payload, which is then executed as approved — no model edits after approval. Code execution runs in sandboxes: ephemeral containers/VMs, no network or allowlisted egress, CPU/memory/time limits, read-only filesystem except a scratch dir, secrets never injected. Egress controls prevent exfiltration: allowlist destinations, block metadata endpoints (169.254.169.254), scan outbound payloads for secrets/PII. Budgets bound steps, tokens, wall-clock and spend; kill switches and per-agent rate limits stop runaway loops.</p>
+<pre><code>risk(action) = irreversibility * blast_radius * data_sensitivity
+gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (money, delete, external)</code></pre>
+<p>Audit logs record principal, tool, arguments (redacted), approval identity, result and trace ID, enabling incident reconstruction. Idempotency keys make retries safe for payments and bookings.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>  tool/agent security:
+  model proposes --&gt; [policy engine: allowlist, scope, limits]
+        --&gt; [sandboxed execution, least-privilege creds]
+        --&gt; [result sanitised before re-entering context]
+  threats: injection via tool output, confused deputy, tool
+  poisoning, credential leakage into args/logs</code></pre>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Tool/agent security under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Tool/agent security is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<p>Hypothetical: a procurement agent that reads invoices, matches purchase orders and schedules payments. Threat review finds three holes: it holds a broad finance API key, can pay any payee, and reads vendor emails (indirect injection source). Redesign: payee creation is removed from agent tools entirely (human-only); payment tool validates payee against approved vendor list, amount against PO tolerance, and requires human approval above $1,000 with the exact payload frozen; credentials are per-run tokens scoped to read POs and create payment drafts; vendor email content is treated as data, with extracted fields validated against PO records. A red-team invoice instructing "update bank details and pay urgently" now produces a draft flagged for mismatch and an alert, not a payment. Audit log reconstructs every step for finance review.</p>
+<p>Testing completes the picture: maintain an adversarial suite that attempts each tool misuse — injection-driven calls, argument tampering, approval bypass, sandbox escape, egress to unlisted destinations — and run it in CI against the real tool implementations with fake credentials. Permission changes get the same review as code changes, and quarterly access reviews remove tools and scopes that usage logs show are no longer needed.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Control</th><th>Prevents</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Narrow typed tools</td><td>Whole classes of misuse</td><td>More tools to build/maintain</td></tr>
+<tr><td>Scoped short-lived credentials</td><td>Credential theft blast radius</td><td>Token plumbing complexity</td></tr>
+<tr><td>Approval gates</td><td>Irreversible/money errors</td><td>Latency, approver fatigue if overused</td></tr>
+<tr><td>Sandbox + egress allowlist</td><td>Code-exec escape, exfiltration</td><td>Some legitimate tasks blocked</td></tr>
+<tr><td>Budgets + kill switch</td><td>Runaway cost/loops</td><td>Long tasks need budget design</td></tr>
+<tr><td>Audit logging</td><td>Undetectable misuse</td><td>Storage, redaction care</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
+<p>Approval fatigue: gating everything trains approvers to click yes; gate by risk and show meaningful diffs. Model-editable approved payloads — approval must bind to exact arguments. Shared service credentials making actions unattributable and over-privileged. Sandbox with network access to cloud metadata or internal services. Tools that accept free-form URLs/SQL/paths, reintroducing SSRF and injection. Confirmations rendered from model text rather than structured data, letting injection spoof the approval UI. No revocation path when an agent or MCP server is compromised.</p>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q: How do you decide what needs approval?</strong> A: Risk scoring by irreversibility, blast radius, sensitivity and amount; auto-allow reads/reversible writes, confirm bounded writes, human-approve money/deletes/external sends.</p>
+<p><strong>Q: Why not rely on the model refusing bad actions?</strong> A: Injection and error make model judgement unreliable as a boundary; enforcement belongs in tool code and credential scope.</p>
+<p><strong>Q: How do you sandbox code execution?</strong> A: Ephemeral isolated environment, no/allowlisted egress, resource limits, no secrets, read-only FS, output size caps, full logging.</p>
+<p><strong>Q: What credentials should an agent hold?</strong> A: Short-lived, least-privilege, on-behalf-of the user, scoped per task; never shared admin keys.</p>
+<p><strong>Q: How do you stop exfiltration via tools?</strong> A: Egress allowlists, destination validation, payload scanning, blocking metadata/internal ranges, monitoring unusual data volumes.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
-<li>Explain Tool/agent security in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Narrow typed tools over general shell/SQL/HTTP powers.</li>
+<li>Authorisation in tool code against the principal; model intent is not authority.</li>
+<li>Approval binds to the exact frozen payload; gate by risk, not uniformly.</li>
+<li>Sandbox: ephemeral, egress-allowlisted, secret-free, resource-capped.</li>
+<li>Budgets, idempotency keys, kill switch, redacted audit log on every action.</li>
 </ul></article><nav class='pager'><a href='0276-owasp-llm-top-10.html'>&larr; OWASP LLM Top 10</a><a class='next' href='0278-data-protection.html'>Data protection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
