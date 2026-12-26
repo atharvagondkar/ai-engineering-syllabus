@@ -7,61 +7,83 @@ order: 111
 
 > C1. Software engineering foundations [P1/L3]
 
-## Why this matters
+## Definition
 
-Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Frontend prototyping is building just enough interface to test an AI idea with real users: Streamlit or Gradio apps written entirely in Python for demos and internal tools; basic HTML/CSS/JavaScript and React literacy to read, tweak, and collaborate on real frontends; and AI prototyping tools in the v0/Lovable/Bolt/Cursor style that generate interface code from prompts. The skill is matching fidelity to the question being asked — and knowing each tool's limits before prototype code becomes accidental production.
 
-## Core intuition
+## Intuition
 
-Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+AI ideas die in slide decks and live in interaction: latency, streaming, error states, and trust cues only become visible when someone uses the thing. A prototype's job is to buy that learning cheaply. Streamlit buys it in an afternoon of Python; a generated React app buys a realistic product feel; neither buys production qualities — auth, scale, accessibility, maintainability — and confusing demo polish with readiness is the classic trap.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Streamlit model: a Python script reruns top-to-bottom on each interaction, widgets are function calls, session state persists per user. Superb for data/AI demos — chat interfaces, file upload, charts, parameter sliders — with st.chat_message and streaming support. Limits: rerun model fights complex state, custom design is constrained, multi-user production concerns (auth, concurrency, performance) are yours to solve.
 
-- **Definition** — state Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Gradio model: wrap a Python function in input/output components, get a shareable demo and an API endpoint automatically. Ideal for model demos — image in, prediction out — and quick stakeholder links. Similar production limits.
 
-## How to reason about it in an interview
+HTML/JS/React literacy: understand DOM, events, fetch calls to your FastAPI backend, component/state/props thinking, and how streaming responses render token by token. Literacy, not mastery: enough to modify generated code, debug a broken fetch, and speak precisely with frontend engineers.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+fidelity ladder: notebook output -> Streamlit/Gradio demo -> generated React prototype
+                 -> production frontend (auth, a11y, tests, design system)
+rule: prototype answers a question; production serves users — budget and judge accordingly
+```
 
-## Worked example (hypothetical)
+AI prototyping tools generate plausible full-stack code fast, shifting effort to specification and review. Their limits: generated auth/data handling may be insecure, code quality varies, complex state and edge cases break, and the output still needs tests, security review, and ownership. Treat generated prototypes as disposable scaffolding unless deliberately hardened.
 
-Suppose a team must apply Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++----------------------------+
+| Prototype fidelity         |
++----------------------------+
+               |
+               v
++- [Streamlit/Gradio demo]
++- [Generated React prototype]
+`- [Production frontend + auth]
+```
 
-- How would you measure whether Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: validating an AI meeting-notes assistant. Day one: Gradio demo — upload audio, get transcript and summary — tested with five colleagues; learning: summary quality fine, speaker attribution is the pain. Week two: Streamlit app with editable transcript, action-item checkboxes, and export; tested with a pilot team; learning: editing flow matters more than summary length. Only then does the team invest in a React frontend against the FastAPI backend, carrying validated interaction patterns and discarding prototype code. Hypothetical cost of learning: days. The counterfactual — building the production frontend first — would have spent weeks polishing the wrong surface.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Tool | Speed to demo | Realism | Limits |
+|---|---|---|---|
+| Streamlit | Hours, pure Python | Functional, data-rich | Rerun model, design constraints, scale/auth |
+| Gradio | Minutes for model I/O | Focused demo + API | Narrow interaction patterns |
+| AI generators (v0/Lovable/Bolt-style) | Minutes–hours, full-stack look | Product-like UI | Security/quality variance, ownership debt |
+| Hand-built React | Days–weeks | Production-grade | Slow for exploration |
+| Notebook only | Instant | No user interaction | Cannot test UX, latency, trust |
+
+## Failure modes & traps
+
+- Prototype promoted to production by inertia: demo auth, no rate limits, secrets in code, now serving real users. Decide explicitly: harden or rebuild.
+- Polishing before validating: pixel-perfect UI around an unproven model behaviour. Fidelity follows the question.
+- Generated code trusted blindly: AI-written auth, SQL, and payment flows with subtle flaws. Review like any untrusted contribution.
+- Ignoring streaming and latency states: prototype with instant mock responses hiding 15-second real waits. Prototype with real model calls and loading/error states.
+- No accessibility or mobile check: demo works on the builder's laptop only. Even prototypes meet real users on real devices.
+- State bugs in Streamlit reruns: interactions resetting inputs; learn session state early or the demo misleads.
+
+## Interview follow-ups
+
+**Q1. Streamlit versus Gradio versus React — when each?** Gradio for model I/O demos, Streamlit for data/chat internal tools, React when production UX, auth, and scale are the point.
+
+**Q2. What frontend literacy does an AI engineer need?** HTML/CSS/JS basics, fetch and streaming consumption, React component/state concepts — enough to build, tweak, and collaborate, not necessarily to specialise.
+
+**Q3. Limits of AI prototyping generators?** Security and quality variance, weak complex-state handling, and ownership debt; generated code needs review, tests, and a hardening decision.
+
+**Q4. How do you keep prototypes honest?** Real model calls with real latency, error and empty states, representative data, and a stated question the prototype must answer.
+
+**Q5. When do you throw prototype code away?** When production requirements — auth, scale, accessibility, maintainability — exceed what hardening the prototype can credibly deliver; keep the learning, rebuild the surface.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Match fidelity to the question; prototype to learn, not to impress.
+- Streamlit = Python data/chat demos; Gradio = model I/O demos; React = production.
+- Literacy: DOM, events, fetch, streaming render, components/state/props.
+- AI generators accelerate scaffolding; review security and quality like untrusted code.
+- Prototype with real latency and error states, or the learning is fiction.
+- Explicit harden-or-rebuild decision before real users arrive.

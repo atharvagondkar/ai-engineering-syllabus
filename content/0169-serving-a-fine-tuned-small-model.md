@@ -5,63 +5,63 @@ order: 169
 ---
 # Serving a fine-tuned small model
 
-> C7. Fine-tuning and model customisation [P1/L2, build-lite L3]
+## Definition
+Serving a fine-tuned small model means running your own inference — typically a 3B–14B model, possibly with LoRA adapters — behind an API you operate, instead of calling a frontier provider. You own the stack: model artefact, inference engine (vLLM/SGLang-style), GPU capacity, scaling, observability, and uptime. The payoff is unit cost, latency, data control, and customisation; the price is operational responsibility that API providers previously absorbed.
 
-## Why this matters
+## Intuition
+Calling an API is renting a taxi; serving your own model is owning a car. Ownership wins when mileage is high and routes are predictable — steady traffic, stable task, strict data residency — and loses when you drive twice a month or need a different vehicle every week. Small fine-tuned models make ownership plausible because one modern GPU can serve thousands of requests per hour for a narrow task.
 
-Serving a fine-tuned small model is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Core serving concepts: continuous batching (requests join/leave the batch per token step, not per request), paged KV-cache management (attention memory allocated in blocks, enabling many concurrent sequences), quantisation (INT8/FP8 weights for throughput), and prefix caching for shared system prompts. Capacity arithmetic:
 
-## Core intuition
+```text
+throughput ≈ batch_tokens_per_sec / avg_tokens_per_request
+KV cache per token ≈ 2 × layers × kv_heads × head_dim × bytes
+example 8B model: ~128 KB/token FP16 -> 1k-token context ≈ 128 MB/request
+GPU memory = weights (8B FP16 ≈ 16 GB) + KV cache + activations
+```
 
-Serving a fine-tuned small model — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Latency has two phases: time-to-first-token (prefill, compute-bound) and per-token decode (memory-bandwidth-bound). Autoscaling is slow because model loading takes minutes, so keep warm capacity for baseline and scale on queue depth. Multi-adapter serving lets one base model serve many LoRA tenants with per-request adapter selection.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  client --> [gateway: auth, rate limit] --> [serving engine]
+                                                  | continuous batching
+  adapter registry --> load LoRA per tenant ----> [GPU: base weights
+                                                  + KV cache]
+  metrics: TTFT, tokens/s, GPU util, cost/1k --> autoscale replicas
+```
 
-- **Definition** — state Serving a fine-tuned small model in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: serving a fine-tuned 8B classifier/extractor on one 80GB GPU with vLLM, FP8 weights. Load test: 1,900 requests/minute sustained at p95 latency 620 ms for ~300-token inputs and 80-token outputs; GPU cost $2.40/hour hypothetical, giving roughly $0.021 per 1k requests in raw compute versus $0.90 per 1k via a comparable API — before counting engineering time, redundancy, and idle capacity at night. With 3× headroom for peaks and a standby replica, realistic cost lands near $0.09 per 1k, still tenfold cheaper at this volume.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Option | Unit cost at volume | Latency control | Ops burden | Flexibility |
+|---|---|---|---|---|
+| Frontier API | Highest | Provider's | Minimal | Swap models instantly |
+| Managed fine-tune API | Medium | Provider's | Low | Provider's model menu |
+| Self-hosted small model | Lowest | Full | High: GPUs, scaling, on-call | Total, incl. adapters |
+| Serverless GPU endpoints | Medium, scale-to-zero | Cold starts | Medium | Good for spiky traffic |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Serving a fine-tuned small model into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Capacity planned on average traffic; p95 latency explodes when queues form because decode slows for everyone in the batch. KV-cache exhaustion causing preemptions and retries under long contexts. Cold starts measured in minutes breaking autoscaling assumptions. Single-replica deployments with no failover, where a GPU fault becomes an outage. Quantising aggressively for throughput and silently losing the fine-tune's quality edge — re-evaluate after quantisation. No fallback path: when your fleet is down, requests should degrade to a provider API rather than error. And ignoring utilisation economics: a GPU at 8% average utilisation is usually dearer than the API it replaced.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: When does self-hosting win?** A: Steady high volume, stable narrow task, data-residency or latency needs, and team capacity to operate it — verified by utilisation maths.
+**Q: Prefill vs decode?** A: Prefill processes the prompt (compute-bound, sets TTFT); decode generates tokens sequentially (bandwidth-bound, sets per-token latency).
+**Q: How do you scale?** A: Warm baseline replicas, queue-depth autoscaling, continuous batching, and a provider fallback for overflow or outages.
+**Q: Multi-tenant fine-tunes?** A: One base model plus per-tenant LoRA adapters, selected per request, with adapter-aware batching.
+**Q: Key metrics?** A: p50/p95 TTFT and total latency, tokens/sec per GPU, queue depth, KV-cache utilisation, cost per 1k tasks, error rate.
 
-Suppose a team must apply Serving a fine-tuned small model under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Load-test with production-like prompt lengths and concurrency before committing; synthetic short prompts flatter throughput. Pin model, adapter, engine, and quantisation versions as one deployable artefact with a rollback path. Build the fallback to a hosted API from day one, including quality checks that fallback answers meet the same schema. Instrument per-request token counts and queue wait separately from generation time so capacity problems are diagnosable. Plan GPU procurement or cloud reservations against demand forecasts; spot capacity is cheap but interruptible, suiting batch work better than interactive traffic. Handle model-loading time in deployment: rolling updates with warm replicas, never restart the whole fleet at once. Secure the endpoint like any internal service — authentication, rate limits, request logging with PII controls. Revisit the decision quarterly as provider prices and open models move; self-hosting is a position to re-justify, not a permanent identity.
 
-## Follow-up questions to expect
-
-- How would you measure whether Serving a fine-tuned small model is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Capacity decisions should be revisited as traffic shape changes: a fleet sized for interactive daytime peaks may run batch evaluation or embedding jobs overnight to lift utilisation, provided preemption cannot starve morning traffic. Spot or preemptible GPU capacity suits those batch workloads and can halve their cost, while interactive replicas stay on reliable capacity. Also plan model-loading and warm-up in deployment pipelines — a replica is not capacity until weights are loaded, CUDA graphs captured, and a smoke request passes, which can take several minutes. Health checks must reflect that reality, or load balancers will route users to replicas still warming up and manufacture the latency spike you were scaling to avoid.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Serving a fine-tuned small model in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Continuous batching + paged KV cache are the throughput engines.
+- Memory = weights + KV cache; context length eats concurrency.
+- TTFT from prefill; token rate from decode bandwidth.
+- Warm capacity, queue-based scaling, API fallback.
+- Utilisation decides economics — idle GPUs lose to APIs.

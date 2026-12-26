@@ -7,61 +7,83 @@ order: 20
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
+Attention computes, for each query position, a weighted average of value vectors from source positions, weights determined by query–key compatibility. Self-attention applies this within one sequence: queries, keys, values are all projections of the same tokens. Multi-head attention runs several attention patterns in parallel subspaces and concatenates them.
 
-Attention and self-attention intuition is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Think of a soft dictionary lookup: query = what I'm looking for, key = what each position advertises, value = what it contributes if selected. Unlike hard lookup, weights are differentiable probabilities, so the whole mechanism trains by gradient descent. In "The animal didn't cross the street because it was tired", attention from "it" to "animal" should dominate; different heads can simultaneously track syntax, coreference, position, and semantics.
 
-## Core intuition
+## How it works / Formal theory
+```
+Q = XW_Q,  K = XW_K,  V = XW_V          # X: n×d_model
+Attn(Q,K,V) = softmax(QKᵀ/√d_k + mask) V
+MultiHead: concat(head_1..head_h) W_O,  each head d_k = d_model/h
+```
+Scaling by √d_k keeps dot products O(1) so softmax gradients do not vanish as dimension grows. Masks: causal mask (−∞ above diagonal) prevents decoder positions seeing future tokens; padding mask ignores pad tokens; cross-attention uses decoder queries with encoder keys/values. Positional information injected via embeddings or RoPE rotation of Q/K. Complexity O(n²d) time, O(n²) naive memory; FlashAttention tiles computation to avoid materialising the n×n matrix, exact same result, far less HBM traffic. KV cache: during autoregressive decoding, cache K,V for past tokens so each new token computes attention against cache in O(n) instead of recomputing all positions. Grouped-query attention (GQA) shares K/V heads across query heads to shrink cache; multi-query attention (MQA) shares one.
 
-Attention and self-attention intuition — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Attention weights are not automatically explanations: high weight ≠ causal importance, values and downstream layers mediate effect. Interpret with caution, prefer ablation/intervention tests.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++---------------------+
+| Tokens X            |
++---------------------+
+           |
+           v
++---------------------+
+| Q, K, V projections |
++---------------------+
+           |
+           v
++---------------------+
+| Scaled QK^T + mask  |
++---------------------+
+           |
+           v
++---------------------+
+| Softmax weights     |
++---------------------+
+           |
+           v
++---------------------+
+| Weighted sum of V   |
++---------------------+
+```
 
-- **Definition** — state Attention and self-attention intuition in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical toy: d_k=2, query q=[1,0] for token "it". Keys: "animal" k=[0.9,0.1], "street" k=[0.2,0.8], "tired" k=[0.5,0.5]. Scores q·k/√2: 0.64, 0.14, 0.35. Softmax: exp values 1.90, 1.15, 1.42, sum 4.47 → weights 0.43, 0.26, 0.32. Output = 0.43·v_animal + 0.26·v_street + 0.32·v_tired. Training adjusts W_Q,W_K so semantically relevant keys align with queries. Scale check: n=4,096, d_model=4,096, 32 heads: attention scores per layer = 32×4096² ≈ 537M numbers — why FlashAttention and bf16 matter, and why context length drives serving cost quadratically in prefill.
 
-## How to reason about it in an interview
+Serving arithmetic follows directly: prefill processes the prompt in parallel, compute-bound, cost ~O(n²d); decode generates one token at a time, memory-bandwidth-bound, reading the full KV cache each step. Hence time-to-first-token scales with prompt length while per-token latency scales with cache size and model weights. Batching strategies (continuous batching) interleave requests to keep GPUs utilised. Any capacity plan for LLM serving that ignores the prefill/decode asymmetry will misprice both latency and throughput.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Attention and self-attention intuition into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Head specialisation is real but messy: some heads track previous-token or positional patterns, others syntactic relations, many appear redundant and can be pruned with minor loss. Treat head-level stories as hypotheses to test by ablation, not as architecture documentation.
 
-## Worked example (hypothetical)
+Cross-attention remains the mechanism for conditioning generation on a separate source: translation, summarisation with encoder–decoder models, and multimodal models where text queries attend to image patches. Retrieval-augmented generation is, loosely, attention outsourced to an index: instead of attending over a million tokens, retrieve the hundred relevant ones and attend over those — an engineering response to quadratic cost.
 
-Suppose a team must apply Attention and self-attention intuition under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+A useful mental test in interviews: if attention were removed and replaced by mean pooling, what breaks? Order sensitivity, selective retrieval of distant relevant tokens, and content-based routing — precisely the capabilities that make transformers general sequence processors rather than bag-of-words models.
 
-## Follow-up questions to expect
+## Comparisons & trade-offs
+| Mechanism | Mixing pattern | Cost vs n | Notes |
+|---|---|---|---|
+| Self-attention | All-to-all, content-based | O(n²d) | Flexible, parallel |
+| Convolution | Local window | O(n·k·d) | Translation-invariant, limited range |
+| Recurrence | Sequential state | O(n·d²), serial | Fixed state, forgetting |
+| Sliding-window attention | Local + some global | O(n·w·d) | Long-context compromise |
+| Linear attention / SSM | Kernel/state compression | O(n·d²) | Approximate, growing adoption |
 
-- How would you measure whether Attention and self-attention intuition is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Failure modes & traps
+Reading attention maps as explanations; forgetting √d_k scaling in hand implementations (softmax saturates); mask bugs leaking future tokens in training (inflated metrics, broken generation); padding tokens contaminating attention; positional extrapolation beyond trained context producing incoherence; KV-cache memory blowup at long context × large batch (cache bytes = 2×layers×heads_kv×d_head×n×batch×bytes — compute it before promising context lengths). Also attention sink phenomena: initial tokens absorb disproportionate weight, relevant for cache-eviction schemes.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Q, K, V roles?** Query seeks, key advertises, value contributes; separate projections let a token seek different things than it offers.
+**Q2. Why scale by √d_k?** Dot-product variance grows with d_k; scaling keeps softmax in gradient-friendly range.
+**Q3. Multi-head benefit?** Parallel relationship types in subspaces; single head averages them into mush.
+**Q4. Causal mask purpose?** Prevents position t attending to >t, enabling parallel training of autoregressive models.
+**Q5. GQA/MQA why?** Shrink KV cache memory/bandwidth at decode, small quality cost vs full multi-head.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Attention and self-attention intuition in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Attn = softmax(QKᵀ/√d_k + mask)V; Q=XW_Q etc. Multi-head = parallel subspaces.
+- Causal mask for decoders; cross-attention Q from decoder, K/V from encoder.
+- O(n²d) prefill; KV cache makes decode O(n) per token but memory grows linearly.
+- FlashAttention: exact, IO-aware, no n² materialisation.
+- Attention weights ≠ explanations; verify by intervention.

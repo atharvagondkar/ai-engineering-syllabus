@@ -7,61 +7,76 @@ order: 205
 
 > C11. Multimodal and voice engineering [P1/L2, build-lite L3]
 
-## Why this matters
+## Definition
 
-Multimodal embeddings and search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Multimodal embeddings map different modalities — text, images, audio, video frames, documents — into a shared vector space where semantic similarity is measured by distance, typically cosine similarity. Multimodal search uses that space for cross-modal retrieval: text query to images, image query to products, screenshot to documentation, audio clip to transcripts. CLIP-style contrastive models are the canonical example; newer models embed interleaved image-text and longer documents.
 
-## Core intuition
+## Intuition
 
-Multimodal embeddings and search — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A text embedding answers "what does this mean?"; a multimodal embedding answers "what does this mean, whatever form it arrived in?" A photo of a red running shoe and the phrase "red running shoes" land near each other, so one index serves both. The catch: the shared space captures broad semantics well but fine detail — exact text in an image, counts, small differences between similar products — poorly, which is why production systems rerank and combine signals.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Contrastive training (CLIP and successors) pulls matched image-text pairs together and pushes unmatched pairs apart in a joint space, usually with normalised vectors so cosine similarity is a dot product:
 
-- **Definition** — state Multimodal embeddings and search in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+sim(a, b) = (a · b) / (||a|| ||b||)
+retrieve: top-k by sim(query_vector, index_vectors)  # ANN index: HNSW/IVF
+```
 
-## How to reason about it in an interview
+System design around the embedding: chunk documents into pages/regions, embed images at sensible resolution, store metadata for filtering (tenant, date, type), and use approximate nearest neighbour indexes for scale. Hybrid retrieval combines vector similarity with keyword/BM25 over OCR text and metadata, then a reranker (cross-encoder or VLM) re-scores the top candidates with full attention to the query. For document search, page-image embeddings (ColPali-style late interaction) can outperform OCR-then-embed because layout and visuals survive.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multimodal embeddings and search into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Evaluation uses retrieval metrics — recall@k, MRR, nDCG — on labelled query sets per modality pair (text→image, image→image, text→document page), plus downstream task success. Watch embedding-model versioning: changing models requires re-embedding the corpus; mixing vectors from two models in one index is meaningless.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Multimodal embeddings and search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  text ----+--> [multimodal embedding model] --> one vector space
+  image ---+            |                         |        |
+  audio ---+            v                         v        v
+                   text query              image results  audio
+  cross-modal search: query in one modality, retrieve in another
+  check: alignment quality per modality pair, not just text-text
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Multimodal embeddings and search is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a marketplace lets shoppers search by photo. A user uploads a picture of a chair; the image is embedded and matched against 2 million product images. Raw top-10 recall of "same or near-identical product" is 71% in offline tests; failures are lookalike chairs in different colours/materials. Adding metadata filters (category predicted by a classifier), colour extraction, and a VLM reranker over the top 50 lifts precision@10 from 58% to 84% at +180ms latency. Text search shares the same index: "mid-century walnut chair" retrieves product images directly, and hybrid BM25 over titles catches brand/model strings embeddings blur. The team tracks recall@50 (candidate generation) separately from precision@10 (reranking) so regressions are attributable.
 
-## Common traps
+Index engineering choices follow from scale and update patterns. HNSW indexes give fast approximate search with good recall but are memory-heavy and awkward to update continuously; IVF-style partitioning suits very large static corpora; product quantisation compresses vectors at some recall cost. Multimodal corpora add a wrinkle: images, pages and audio segments have different embedding distributions, so per-modality normalisation and separate indexes with score calibration sometimes beat one mixed index. Deduplication matters commercially too — near-duplicate product images or document pages crowding the top-k waste reranker budget and user attention, so clustering or maximal-marginal-relevance diversification improves perceived quality. Finally, embedding drift monitoring — tracking similarity distributions and retrieval overlap week over week — catches silent corpus or model changes before users report that search 'feels worse'.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Strength | Weakness |
+|---|---|---|
+| Joint multimodal embedding | One index, cross-modal queries | Fine detail, exact text, counting weak |
+| OCR/caption then text embedding | Strong on text-heavy docs; cheap | Loses visual layout; caption errors |
+| Late-interaction page embeddings | Layout-aware document retrieval | Larger index, higher compute |
+| Hybrid vector + BM25 | Semantics plus exact terms | Two systems to tune and fuse |
+| VLM reranking top-k | Best precision on shortlist | Latency/cost per query |
+| Metadata/classifier filters | Hard constraints honoured | Classifier errors exclude results |
+
+## Failure modes & traps
+
+- **Fine-grained blindness:** near-duplicate products differing in one detail embed almost identically; rerank or use attribute extraction.
+- **Text-in-image ignored:** screenshots and documents whose meaning is textual retrieve poorly without OCR hybrid.
+- **Modality gap:** image and text vectors occupy slightly different regions, biasing cross-modal scores; calibrate thresholds per query type.
+- **Stale/mixed embeddings:** corpus embedded with model v1, queries with v2 — silent quality collapse. Version and re-embed.
+- **No ACL filtering:** multimodal index leaks other tenants' images/documents just like text RAG; filter in-query.
+- **Evaluating only text→text:** the cross-modal pairs users actually use go unmeasured.
+
+## Interview follow-ups
+
+1. **How does CLIP-style training create a shared space?** Contrastive loss on matched image-text pairs: maximise similarity for true pairs, minimise for in-batch negatives, yielding comparable vectors across modalities.
+2. **Why hybrid with BM25/OCR?** Embeddings blur exact strings — SKUs, names, numbers; keyword search nails them. Fuse scores, then rerank.
+3. **How do you handle document pages?** Page-image or late-interaction embeddings to preserve layout, or OCR+layout-aware chunking; evaluate on page-level recall.
+4. **What breaks when you upgrade the embedding model?** All stored vectors become incomparable; plan full re-embedding, dual-index migration and eval gates.
+5. **How do you measure quality?** Recall@k for candidate generation, precision/nDCG after reranking, per modality pair, plus downstream conversion/task success.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multimodal embeddings and search in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Shared vector space; cosine similarity; ANN index (HNSW/IVF) for scale.
+- Embeddings capture semantics, blur fine detail and exact text — hybrid + rerank.
+- Filter by metadata/ACL in-query; version embeddings, re-embed on model change.
+- Evaluate recall@k and precision separately, per modality pair.
+- Document pages: layout-aware/page embeddings or OCR hybrid.

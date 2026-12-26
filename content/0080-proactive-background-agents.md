@@ -7,61 +7,96 @@ order: 80
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
 
-Proactive/background agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A proactive or background agent acts without a user prompt in the moment: it wakes on a schedule, an event, or a threshold crossing, does work — monitoring, researching, drafting, reconciling — and surfaces results or requests approval asynchronously. The user delegates an outcome and a mandate ("watch competitor pricing and alert me on changes over 5%") rather than issuing each step. Its defining design problem is initiative: acting enough to be useful, never so much that it surprises, spams, or spends without consent.
 
-## Core intuition
+## Intuition
 
-Proactive/background agents — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Reactive assistants wait; background agents are staff. A good chief of staff prepares the briefing before you ask, but also knows which decisions are theirs and which need you. That judgement — mandate, thresholds, escalation — is the product. Technically the agent is unremarkable (cron plus tools plus a model); the hard parts are deciding when to interrupt a human, proving what it did while unsupervised, and bounding cost when nobody is watching the meter.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Triggers come in four kinds: time-based (daily digest), event-based (new ticket, file changed, webhook), threshold-based (metric crosses a bound), and chained (another agent or workflow finished). Each run needs durable state: what it saw last time, what it already reported, and idempotency keys so a retried run does not send duplicate alerts or repeat a payment.
 
-- **Definition** — state Proactive/background agents in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+run = trigger -> load state/checkpoint -> gather -> decide (act / notify / stay silent)
+notify only if expected_value(alert) > interruption_cost
+     ≈ P(actionable) * value_if_acted  >  attention cost + false-alarm trust loss
+```
 
-## How to reason about it in an interview
+The notify/silent decision is the core algorithm. Precision matters more than recall for interruptions: a background agent that cries wolf gets muted, and a muted agent has zero value regardless of capability. Design patterns include digesting (batch low-urgency findings), severity tiers (act silently, log, notify, page), deduplication against previous reports, and "no news" suppression — reporting only deltas.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Proactive/background agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Mandate design specifies scope (which data, which actions), budgets (tokens, money, actions per day), approval gates (draft vs send), quiet hours, and expiry (mandates should lapse and be renewed, not run forever). Observability must be retrospective: an activity log the user can audit — what ran, what it read, what it changed, what it cost — because trust in unsupervised work comes from inspectability after the fact.
 
-## Worked example (hypothetical)
+Cost control differs from interactive use: a runaway loop at 3 a.m. burns budget with no user present to stop it. Hard caps per run and per day, circuit breakers on repeated failures, and dead-letter handling for poison inputs are mandatory, not polish.
 
-Suppose a team must apply Proactive/background agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++--------------------------------+
+| Trigger: schedule/event        |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Load state, gather             |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Act / notify / stay silent     |
++--------------------------------+
+                 |
+                 v
++--------------------------------+
+| Value beats interruption cost? |
++--------------------------------+
+                 |
+               `-- fail / no: block, escalate, or roll back
+```
 
-- How would you measure whether Proactive/background agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a sales-ops background agent watches CRM accounts for risk signals — champion left the company, usage dropped 30%, support escalations rose. It runs nightly over 2,000 accounts. Version one alerts on any signal: 140 alerts a week, account owners ignore them within a fortnight. Version two scores combined signals, alerts only the top tier (about 12 a week), digests the rest weekly, and suppresses repeats for 14 days. Hypothetical outcome: alert-to-action rate rises from 9% to 61%, and two churn saves are attributed in a quarter. The model did not improve; the interruption policy did.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Pattern | Initiative | User burden | Risk |
+|---|---|---|---|
+| Scheduled report | Low: fixed cadence | Reading time | Stale, ignored digests |
+| Event-triggered alert | Medium | Interruptions | False alarms, alert fatigue |
+| Draft-and-approve | Medium: prepares, human sends | Approval clicks | Approval rubber-stamping |
+| Act-within-mandate | High: executes bounded actions | Audit review | Silent wrong actions at scale |
+| Fully autonomous | Highest | Exception handling | Cost, trust, compliance exposure |
+
+## Failure modes & traps
+
+- Alert fatigue: low-precision notifications train users to ignore everything, including the critical alert. Optimise precision; digest the rest.
+- Silent drift: the agent keeps running after the goal, data source, or owner changed. Mandates need expiry and re-confirmation.
+- Duplicate and replayed actions: retries without idempotency send the email twice or file the ticket twice. Every side effect needs a dedup key.
+- Unbounded cost: loops, retries, and large contexts at machine speed with no human present. Per-run and per-day hard caps plus circuit breakers.
+- Acting on stale state: decisions from yesterday's snapshot after the world changed. Timestamp inputs; re-check before irreversible actions.
+- Invisible work: no audit log means the first mistake destroys trust in all prior correct work. Log reads, decisions, actions, and cost per run.
+
+## Interview follow-ups
+
+**Q1. What makes a background agent different from a cron job with an LLM call?** Mandate, state, judgement about interrupting, approval gates, budgets, and auditability. The scheduling is trivial; the trust architecture is the product.
+
+**Q2. How do you decide when it should notify the user?** Expected value of acting versus interruption cost, with precision favoured over recall; severity tiers, digests, dedup windows, and delta-only reporting.
+
+**Q3. How do you prevent runaway cost overnight?** Hard per-run/per-day budgets enforced outside the model, step caps, circuit breakers on repeated failure, and alerts on spend velocity.
+
+**Q4. How does the user stay in control?** Explicit mandate with scope, budget, approval gates, quiet hours, expiry, pause/kill switch, and a readable activity log.
+
+**Q5. How do you evaluate it?** Alert precision and action rate, task completion, cost per run, duplicate-action rate, and user mute/opt-out rate as the ultimate trust signal.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Proactive/background agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Triggers: schedule, event, threshold, chain; always with durable state + idempotency.
+- Core decision: act / notify / stay silent; precision beats recall for interruptions.
+- Mandate = scope + budget + approval gates + quiet hours + expiry.
+- Digest low urgency; page only on high severity; suppress repeats.
+- Hard cost caps and circuit breakers — nobody watches at 3 a.m.
+- Audit log of reads, decisions, actions, cost; trust is retrospective.
+- Kill switch and pause must be one click and actually work.

@@ -7,60 +7,79 @@ order: 252
 
 > L4. RAG & retrieval engineering (2026)
 
-## Why this matters
+## Definition
 
-Embeddings: selection & late interaction is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Embeddings map text (or images, audio) into vectors such that semantic similarity becomes geometric proximity, typically cosine similarity. Embedding selection is choosing model, dimensionality, and representation scheme — single-vector dense embeddings, sparse learned representations (SPLADE-style), or late-interaction multi-vector models (ColBERT for text, ColPali for document pages) — against your corpus, languages, latency, and cost. It is a measured decision on your data, not a leaderboard lookup.
 
-## Core intuition
+## Intuition
 
-Embeddings: model selection, dimensions, similarity, multilingual, multimodal/ColPali-style late interaction awareness
+A single embedding compresses a chunk's meaning into one point in space; search finds nearby points. Compression loses detail: a chunk about "refund limits for premium accounts in the EU" sits near many refund chunks, and the distinguishing details blur. Late interaction keeps a vector per token and scores by fine-grained matching, preserving detail at the cost of storing and searching many more vectors. The trade-off is fidelity versus index size and query latency, and the right answer depends on corpus scale and how confusable your documents are.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Dense retrieval: embed query and chunks with the same model, rank by cosine similarity (or dot product with normalised vectors), usually via an ANN index (HNSW). Key parameters: dimensionality (384–3072; higher is not automatically better, and storage scales linearly — 10M chunks × 1536 dims × 4 bytes ≈ 61 GB before index overhead), max input tokens (chunks longer than the limit truncate silently), language coverage, and domain fit. Matryoshka-trained models allow truncating vectors to fewer dimensions with graceful quality loss, enabling two-stage search: coarse search on truncated vectors, rerank on full.
 
-- **Model selection** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Multilingual, multimodal/ColPali-style late interaction awareness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+cos(q, d) = (q . d) / (|q| |d|)
+storage   = N_chunks * dims * bytes_per_dim   (fp32=4, fp16=2, int8=1)
+ColBERT score(q, d) = sum over query tokens i of max over doc tokens j (q_i . d_j)
+```
 
-## How to reason about it in an interview
+ColBERT's MaxSim keeps token-level vectors (often 128-dim, compressed in storage) — index size grows roughly with total tokens, 10–50× single-vector, in exchange for strong exact-term-plus-semantics matching. ColPali applies the idea to document page images: embed page patches, match query tokens against patches, retrieving pages without OCR/parsing pipelines — attractive for visually complex documents, heavy on storage. Sparse learned models (SPLADE) produce vocabulary-sized sparse vectors that behave like BM25 with semantic expansion, pairing naturally with inverted indexes.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Embeddings: selection & late interaction into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Selection method: build a golden query set with relevance judgements from your corpus, evaluate candidate models on recall@k / nDCG, measure index size, query latency, embedding throughput/cost, and check licence/self-hosting constraints. Public benchmarks (MTEB) shortlist candidates; your corpus decides. Re-embedding the corpus on model change is a migration project — version embeddings, dual-index during transition.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Embeddings: selection & late interaction under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  embeddings selection:
+  candidates --> [eval on YOUR queries: recall@k, nDCG, latency,
+                  dims/storage cost, language/domain fit]
+  late interaction (ColBERT-style): token-level vectors, MaxSim
+  scoring -- better precision, much larger index
+  re-embed whole corpus on model change: budget the migration
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Embeddings: selection & late interaction is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: 2M chunks, English + Hindi support content. Candidates: a 1536-dim API model, a 1024-dim open multilingual model, and ColBERT-style late interaction. Golden set 400 queries. Results: API model recall@10 = 0.84, open model 0.82 (better on Hindi subset: 0.79 vs 0.74), late interaction 0.89. Storage: API model 2M × 1536 × 2 bytes (fp16) ≈ 6.1 GB; late interaction ≈ 90 GB with compression and query latency 3× higher. Decision: open multilingual model self-hosted (data residency, Hindi quality, cost), plus a cross-encoder reranker on top-50 closing most of the gap to late interaction (recall@10 effective 0.88 after rerank) at a fraction of index cost. Late interaction deferred until corpus confusability, not size, becomes the bottleneck.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Representation | Fidelity | Index size | Query latency | Fits |
+|---|---|---|---|---|
+| Single-vector dense | Good | 1× | Lowest | Most RAG systems |
+| Matryoshka truncated | Slight loss, tunable | 0.25–0.5× | Lower | Large corpora, two-stage search |
+| Sparse learned (SPLADE) | Strong lexical+semantic | Inverted-index scale | Low | Exact terms matter |
+| Late interaction (ColBERT) | Highest text fidelity | 10–50× | Higher | Confusable corpora, legal/technical |
+| ColPali (page images) | Layout-aware, no OCR | Very large | Higher | Visually complex documents |
+| BM25 (no embeddings) | Lexical only | Small | Lowest | IDs, codes, exact phrases — pair with dense |
+
+## Failure modes & traps
+
+- Choosing by MTEB rank without evaluating on your corpus, languages, and query style.
+- Chunks longer than the embedding model's input limit, silently truncated — the tail of every long chunk is unsearchable.
+- Mixing embeddings from different models/versions in one index; vectors are not comparable across models.
+- Ignoring storage/latency arithmetic at scale; dimensionality decisions are infrastructure decisions.
+- Embedding queries and documents with asymmetric models incorrectly (query/document prefixes or instructions some models require).
+- No re-embedding migration plan; model upgrades become flag days with downtime.
+
+## Interview follow-ups
+
+**Q1. How do you select an embedding model?** Shortlist from benchmarks, decide on a golden set from your corpus: recall@k/nDCG, language subsets, latency, index size, cost, licence. Re-evaluate when corpus or queries shift.
+
+**Q2. What is late interaction and when is it worth it?** Token-level vectors scored by MaxSim; preserves fine detail single vectors blur. Worth it for highly confusable corpora where reranking cannot close the gap, if you can pay 10–50× index size.
+
+**Q3. Dimensionality trade-offs?** Storage and latency scale with dims; quality saturates. Matryoshka models let you truncate for coarse search and rerank with full vectors.
+
+**Q4. How do you migrate embedding models?** Version the index, embed into the new index in parallel, dual-query or shadow-eval, cut over, retire old. Never mix models in one index.
+
+**Q5. Multilingual corpus — what changes?** Evaluate per-language subsets explicitly; multilingual models vary widely by language pair; consider language-specific indexes or models where quality gaps are large.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Embeddings: selection & late interaction in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Cosine similarity over normalised vectors; storage = chunks × dims × bytes.
+- Select on your golden set, not leaderboards; check input-token limits and prefixes.
+- Late interaction (ColBERT/ColPali): fidelity at 10–50× index cost.
+- Matryoshka truncation + reranking often beats bigger single vectors.
+- Version embeddings; migrate with dual indexes, never mix models.

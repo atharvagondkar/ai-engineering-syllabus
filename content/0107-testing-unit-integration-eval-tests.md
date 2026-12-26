@@ -7,61 +7,101 @@ order: 107
 
 > C1. Software engineering foundations [P1/L3]
 
-## Why this matters
+## Definition
 
-Testing (unit, integration, eval tests) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Testing for AI systems layers three kinds of checks. Unit tests verify deterministic code in isolation — parsers, validators, chunkers, scoring functions. Integration tests verify components working together — API endpoints, database and vector-store interactions, tool execution, end-to-end request paths with mocked or sandboxed models. Eval tests verify probabilistic behaviour — model output quality on curated cases against thresholds. Each layer catches failures the others cannot; AI systems need all three, wired into CI with appropriate speed and strictness per layer.
 
-## Core intuition
+## Intuition
 
-Testing (unit, integration, eval tests) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A model can be brilliant inside a broken system: the retriever returns nothing, the JSON parser chokes on a trailing comma, the tool call times out — users experience failure regardless of model quality. Conversely, flawless plumbing around a degrading prompt ships polished wrong answers. Testing layers map to failure classes: code correctness, system wiring, and behaviour quality. The craft is allocating effort so the cheapest test that can catch a failure is the one that runs most often.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Unit tests: fast (milliseconds), deterministic, no network. Test pure logic exhaustively — text splitting, metadata extraction, prompt template rendering, output parsing and validation, retry/backoff logic with fake clocks, cost calculation. Mock model clients at the interface so unit tests never call real APIs.
 
-- **Definition** — state Testing (unit, integration, eval tests) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Integration tests: fewer, slower, exercising real wiring with test doubles where needed — FastAPI endpoints via test client, database operations against a test instance, vector store insert/query, tool execution in sandbox, auth and error paths. Contract tests pin external API assumptions so provider changes fail loudly here rather than in production.
 
-## How to reason about it in an interview
+Eval tests: golden cases scored by deterministic checks, calibrated judges, or both, asserted against thresholds with tolerance for stochasticity. They are statistical tests, not assertions: fixed seeds/temperature where possible, paired comparisons against baselines, gate cases at zero tolerance.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Testing (unit, integration, eval tests) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+pyramid for AI systems:
+  many unit tests        (ms each, every commit)
+  fewer integration      (seconds, every PR)
+  eval smoke suite       (minutes, every PR touching prompts/models)
+  full eval + human      (nightly / release candidate)
+flaky test policy: quarantine with owner + expiry; never ignore silently
+```
 
-## Worked example (hypothetical)
+Test data discipline applies throughout: fixtures versioned, factories for synthetic cases, no production PII in test data, and eval cases promoted from real failures. Coverage metrics guide unit testing of critical logic but are a means, not a target — 100% coverage of trivial code beside untested error paths is theatre.
 
-Suppose a team must apply Testing (unit, integration, eval tests) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++--------------------------+
+| Unit tests (ms)          |
++--------------------------+
+              |
+              v
++--------------------------+
+| Integration tests        |
++--------------------------+
+              |
+              v
++--------------------------+
+| Eval smoke suite         |
++--------------------------+
+              |
+              v
++--------------------------+
+| Full eval + human review |
++--------------------------+
+              |
+              v
++--------------------------+
+| Release                  |
++--------------------------+
+```
 
-- How would you measure whether Testing (unit, integration, eval tests) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a RAG service ships three bugs in a month — a chunker splitting tables mid-row, a vector-store query returning stale documents after an index rebuild, and answer faithfulness dropping after a prompt edit. Each maps to a missing layer. Response: unit tests for chunker boundary cases including tables; an integration test that inserts, rebuilds, and queries the index asserting freshness; eval smoke suite in CI gating prompt changes on faithfulness with gate cases. Hypothetical following quarter: two of the three bug classes are caught pre-merge, and the third — a novel chunking edge — becomes a unit test the day it is found. The pyramid is built from scars, systematised.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Layer | Speed | Determinism | Catches | Misses |
+|---|---|---|---|---|
+| Unit | Milliseconds | Full | Logic, parsing, edge cases | Wiring, model behaviour |
+| Integration | Seconds | Mostly | API/DB/tool wiring, contracts | Output quality |
+| Eval smoke | Minutes | Statistical | Behaviour regressions, gate failures | Rare cases, deep quality |
+| Full eval + human | Hours–days | Statistical/judgement | Launch-grade quality evidence | Fast feedback |
+| Manual QA | Slow | Human | UX, surprise failures | Scale, repeatability |
+
+## Failure modes & traps
+
+- Only evals, no unit tests: model quality measured while plumbing bugs ship; failures misattributed to the model.
+- Only unit tests, no evals: deterministic code perfect, prompt regression invisible until users complain.
+- Mocking everything in integration tests: mocks encode your assumptions; real provider behaviour diverges silently. Contract tests plus occasional live checks.
+- Flaky tests tolerated: random failures train the team to ignore red CI, including real regressions. Quarantine, fix, or delete with expiry.
+- Asserting exact model text in unit tests: brittle to any model change; assert structure, schema, and properties instead.
+- Test data with real PII: fixtures copied from production spreading exposure. Synthetic or redacted data only.
+
+## Interview follow-ups
+
+**Q1. How does testing differ for AI systems?** A third layer — eval tests for probabilistic behaviour with statistical thresholds — joins unit and integration tests for deterministic code and wiring.
+
+**Q2. What do you unit test in a RAG system?** Chunking, parsing, metadata handling, prompt rendering, output validation, scoring logic — pure functions with mocked model/store clients.
+
+**Q3. How do you test code that calls an LLM?** Mock the client for unit/integration tests asserting structure and error handling; eval tests separately measure real model behaviour quality.
+
+**Q4. How do you handle flaky eval tests in CI?** Tolerance bands from measured variance, paired baselines, fixed settings, quarantine with owner/expiry for genuinely unstable cases.
+
+**Q5. Where does coverage matter most?** Critical deterministic logic and error paths; coverage percentage alone is a weak target beside failure-class coverage across layers.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Testing (unit, integration, eval tests) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Three layers: unit (logic), integration (wiring), eval (behaviour quality).
+- Unit: fast, deterministic, mocked models; assert properties not exact model text.
+- Integration: real wiring, contract tests for external APIs.
+- Eval: statistical thresholds, gate cases zero-tolerance, paired baselines.
+- Pyramid cadence: unit every commit, integration+eval smoke per PR, full nightly/release.
+- Flaky tests quarantined with owner and expiry — never silently ignored.

@@ -7,61 +7,87 @@ order: 35
 
 > B3. LLM and foundation-model fluency [P0/L2]
 
-## Why this matters
+## Definition
+Long-context models accept very large inputs (128k–1M+ tokens). Context rot is the degradation of model performance as context fills: relevant information is missed, instructions diluted, reasoning quality falls — well before the nominal window limit. Effective context (where quality holds) is shorter than advertised context.
 
-Long-context models and context rot is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A bigger desk does not guarantee finding the right paper. Attention spreads over more tokens, distractors multiply, position biases (lost-in-the-middle: beginnings/ends attended better than middles) hide key facts, and accumulated conversation errors compound. Stuffing everything into context feels simpler than retrieval, until cost, latency, and silent quality decay arrive.
 
-## Core intuition
+## How it works / Formal theory
+Enablers: RoPE position-embedding scaling/interpolation, sliding-window + global attention hybrids, FlashAttention, KV-cache compression/quantisation, training on long documents. Costs: prefill compute O(n²) attention (mitigated variants aside), KV-cache memory linear in n:
+```
+KV bytes ≈ 2 × layers × kv_heads × head_dim × n_tokens × bytes/element
+e.g. 80 layers, 8 kv-heads, 128 dim, 128k tokens, bf16: 2×80×8×128×131072×2 ≈ 43 GB (decimal; ~40 GiB) per request, before overhead
+```
+Pricing often tiers by context length; latency TTFT grows with prompt size. Quality evaluation: needle-in-a-haystack tests (retrieve planted fact) are necessary but insufficient; multi-needle, reasoning-over-context, and instruction-following-at-length tests reveal rot. Mitigations: retrieval instead of stuffing, context compression/summarisation, structured context (headings, ordering key info at ends), chunking with map-reduce, prompt caching for repeated prefixes, context budgeting per section with truncation priorities.
 
-Long-context models and context rot — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Context engineering discipline: allocate tokens like money — system instructions, retrieved evidence, history, tools, output reserve — with measured quality per allocation. Conversation systems summarise old turns, keep recent turns verbatim, and store durable facts in structured memory rather than raw transcript. Prompt caching changes economics for repeated long prefixes (system prompts, shared documents): cached tokens cost less and prefill faster, but cache invalidation and privacy isolation between tenants must be engineered.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++-------------------------------+
+| Long context in               |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Attention over all tokens     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Distractors + position bias   |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Retrieval / compression helps |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Answer quality                |
++-------------------------------+
+```
 
-- **Definition** — state Long-context models and context rot in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: contract review, 180-page agreement ≈ 140k tokens. Stuff-whole-document approach on 200k-context model: cost high per query, TTFT ~25 s, clause-extraction accuracy 76%, misses concentrated in middle sections (lost-in-the-middle), inconsistent across runs. Retrieval design: chunk by clause with metadata, embed + BM25 hybrid, rerank top 12 chunks (~6k tokens), answer with citations: accuracy 91%, TTFT 2 s, cost per query ~8% of stuffing. Hybrid exception: whole-document reasoning questions ("list all termination rights across sections") route to long-context pass over summarised clause index, then verify against retrieved originals. Architecture follows question type, not window size marketing.
 
-## How to reason about it in an interview
+Operational monitoring should track context-length distribution, truncation events, cache hit rates, and quality by context-length bucket; rot often appears first as slow quality decay in the longest decile while averages look stable. Capacity planning must use p95/p99 context lengths, since KV-cache memory per request determines concurrency: a fleet sized for 8k average contexts collapses when enterprise users submit 128k documents. Admission control, per-tenant context quotas, and graceful degradation to retrieval mode protect shared infrastructure. Finally, long context does not remove the need for data governance: stuffing entire document stores into prompts widens exposure of sensitive content to model providers and logs, whereas retrieval with access control limits what enters context to authorised, relevant chunks.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Long-context models and context rot into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Chunking strategy interacts with rot: clause-aware or heading-aware chunks preserve semantic units, while fixed-token chunks split definitions from usages. Retrieval quality caps long-context system quality regardless of window size.
 
-## Worked example (hypothetical)
+Budget context sections explicitly and log actual token allocation per request for debugging quality regressions.
 
-Suppose a team must apply Long-context models and context rot under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+When quality drops at length, first try removing context, not adding it: fewer, better chunks usually beat comprehensive stuffing.
 
-## Follow-up questions to expect
+Re-evaluate effective context after every model upgrade; rot profiles change between generations.
 
-- How would you measure whether Long-context models and context rot is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Treat context as a scarce, priced resource in every design review.
 
-## Common traps
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Fits |
+|---|---|---|---|
+| Context stuffing | Simple, global view | Cost, latency, rot, distraction | Small docs, one-off analysis |
+| RAG retrieval | Focused, citable, cheap | Retrieval misses, chunking errors | Large corpora, repeated queries |
+| Summarise/compress | Fits long history | Information loss, summary errors | Conversations, long docs overview |
+| Map-reduce over chunks | Parallel, thorough | Cost, aggregation errors | Exhaustive extraction |
+| Hybrid index + long context | Best of both | Complexity | Contract/codebase-scale reasoning |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+Assuming advertised window = usable quality; needle tests as sole validation; irrelevant retrieved docs diluting attention; instructions buried mid-context overridden by later content; conversation history accumulating model errors that then anchor future answers; cost/latency budgets blown by p99 context lengths; sensitive data retained in long contexts across tasks/users (isolation failures). Also truncation silently dropping system instructions or output reserve.
+
+## Interview follow-ups
+**Q1. Context rot causes?** Attention dilution, position bias, distractors, accumulated errors; effective < advertised context.
+**Q2. Long context vs RAG?** RAG for large/repeated corpora with citations/cost control; long context for global reasoning over bounded docs; hybrid often best.
+**Q3. KV-cache sizing?** 2×layers×kv_heads×head_dim×tokens×bytes; drives memory/concurrency limits at long context.
+**Q4. Mitigate lost-in-the-middle?** Order key evidence at ends, retrieve fewer/better chunks, structured headings, reranking.
+**Q5. Evaluate long-context quality?** Multi-needle, reasoning-over-context, instruction-following at length, position-stratified accuracy.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Long-context models and context rot in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Effective context < advertised; rot = dilution + position bias + distractors.
+- Prefill O(n²), KV cache linear — compute both before promising lengths.
+- Retrieve/compress/structure; stuff only bounded documents.
+- Key information at context ends; reserve output budget explicitly.
+- Evaluate position-stratified, multi-needle, reasoning-at-length.

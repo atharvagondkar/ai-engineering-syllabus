@@ -7,62 +7,82 @@ order: 260
 
 > L5. Evals, observability & LLMOps (2026)
 
-## Why this matters
+## Definition
 
-LLM-as-judge is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+LLM-as-judge uses a language model to score outputs against a rubric — pointwise (score this answer), pairwise (which answer is better), or reference-based (compare against a golden answer). It scales evaluation beyond human labelling capacity for qualities deterministic checks cannot capture: faithfulness, helpfulness, tone, completeness. Its validity rests entirely on calibration against human judgement and awareness of its biases: position, verbosity, self-preference, and style-over-substance.
 
-## Core intuition
+## Intuition
 
-LLM-as-judge: calibration vs humans, position/verbosity/self-preference biases, judge ensembles, contamination resistance
+A judge model is an instrument, like a thermometer that reads 3 degrees high in sunlight. Used naively, it produces confident numbers that steer decisions wrong — favouring longer answers, its own model's outputs, whichever option appears first. Calibrated against human labels, with bias countermeasures and agreement tracked over time, it becomes a cheap, fast proxy that lets you eval thousands of cases per change instead of dozens.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Design choices: rubric decomposition (score criteria separately, binary/anchored scales), judge model selection (stronger than the system under test where feasible; different family to reduce self-preference), prompt structure (criteria, examples of each score level, required rationale before verdict — chain-of-thought judging improves consistency), and aggregation (single judge, ensemble of judges, majority vote). Pairwise comparison is more reliable than absolute scoring for quality ranking; swap positions and average to cancel position bias.
 
-- **Calibration vs humans** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Position/verbosity/self-preference biases** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Judge ensembles** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Contamination resistance** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+calibration: human-label N=200-500 cases -> judge scores same cases
+agreement: Cohen's kappa / correlation per criterion; target kappa >= 0.6
+bias checks: position swap delta, length correlation, self-family win rate
+ongoing: human spot-check sample each release; re-calibrate on judge/model change
+```
 
-## How to reason about it in an interview
+Known biases with countermeasures: position bias (first/last option favoured — swap and average, count only consistent wins), verbosity bias (longer = better — rubric explicitly penalises padding, check score-vs-length correlation), self-preference (judge favours its own family's outputs — cross-family judges, blind provenance), authority/format bias (confident tone, markdown polish — criteria anchored on correctness evidence), and contamination (judge memorised benchmark answers — private eval sets). Judge ensembles and criterion decomposition reduce variance; deterministic checks should still own anything checkable (format, exact values, citation existence) — judges assess judgement, code assesses facts.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break LLM-as-judge into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Cost/latency: judging doubles inference per eval case; use smaller calibrated judges for routine runs, frontier judges for release gates, and cache judgements for unchanged outputs.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply LLM-as-judge under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  LLM-as-judge:
+  [output + rubric + reference?] --> [judge model] --> score+reason
+  calibrate: judge vs human labels on a sample; check bias
+  (verbosity, position, self-preference); use pairwise for ranking,
+  pointwise with anchored rubric for thresholds; re-calibrate on
+  judge model change -- scores are not comparable across judges
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether LLM-as-judge is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: support-answer quality eval, 2,000 cases per release — human labelling all is impossible. Team labels 300 cases with two annotators (kappa 0.76), builds a judge with decomposed rubric (correctness, groundedness, completeness, tone; binary each with examples). First judge: kappa vs humans 0.48, strong verbosity correlation (r=0.61 with length). Fixes: rubric adds "padding or repetition = completeness fail", rationale-before-verdict, stronger judge model, pairwise mode for A/B decisions with position swapping. Kappa rises to 0.71, length correlation falls to 0.18. Release process: judge scores full set, humans audit a 5% sample plus all cases where judge score changed vs previous release. A prompt change that judge scores +4 points but human audit shows verbosity creep is caught before shipping.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Judging mode | Reliability | Cost | Fits |
+|---|---|---|---|
+| Pointwise rubric scoring | Moderate, scale drift | 1 call/case | Tracking absolute quality |
+| Pairwise comparison | Higher for ranking | 1–2 calls/pair (swap) | A/B decisions, model selection |
+| Reference-based | Good where golden exists | 1 call/case | Summarisation, extraction |
+| Judge ensemble | Variance reduction | k× calls | Release gates, high stakes |
+| Human labelling | Ground truth (with kappa) | Slow, expensive | Calibration, audits, gold sets |
+| Deterministic checks | Perfect for checkable facts | Near zero | Format, values, citations exist |
+
+## Failure modes & traps
+
+- Uncalibrated judge scores treated as ground truth in release decisions.
+- Same-family judge evaluating its own model's outputs; self-preference inflates scores.
+- Pairwise without position swapping; first-option bias decides close calls.
+- Vague rubric ("rate quality 1–10") producing drifting, unanchored scores.
+- Judge prompt leaking which output is the new system; blind provenance always.
+- Optimising the product against judge quirks (verbosity, formatting) instead of user outcomes — Goodhart in action. Human audits are the antidote.
+
+## Interview follow-ups
+
+**Q1. How do you validate an LLM judge?** Human-label a calibration set, measure kappa/correlation per criterion, test bias probes (position swap, length, self-family), and re-calibrate on any judge or rubric change.
+
+**Q2. Pointwise or pairwise?** Pairwise for ranking/A-B (more reliable, swap positions); pointwise rubric for absolute tracking across releases. Both need calibration.
+
+**Q3. Main judge biases and countermeasures?** Position (swap), verbosity (rubric penalties, correlation checks), self-preference (cross-family judge, blinding), style-over-substance (evidence-anchored criteria).
+
+**Q4. When should you not use a judge?** Anything deterministically checkable — exact values, format, schema, citation existence. Code checks facts; judges assess judgement.
+
+**Q5. How do you prevent Goodharting the judge?** Human audit samples, outcome metrics from production, rotating/adversarial eval cases, and treating judge score as a proxy with known error bars.
+
+**Q6. Judge scores rose but user satisfaction fell. Diagnosis?** Suspect the proxy, not the users: check length and formatting drift in outputs, re-audit a human-labelled sample against current judge scores, and inspect whether recent prompt changes optimised surface features the rubric rewards. Recalibrate or tighten criteria toward correctness evidence before trusting the trend again.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain LLM-as-judge in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Calibrate against human labels: kappa ≥0.6 per criterion before trusting scores.
+- Decomposed binary/anchored rubric, rationale before verdict, blind provenance.
+- Pairwise + position swap for A/B; cross-family judge vs self-preference.
+- Track bias probes: length correlation, swap delta, self-family win rate.
+- Deterministic checks own facts; judges own judgement; humans audit samples.

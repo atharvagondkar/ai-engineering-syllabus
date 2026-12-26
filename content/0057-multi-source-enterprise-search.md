@@ -7,61 +7,89 @@ order: 57
 
 > B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Multi-source or enterprise search retrieves across many repositories — documents, tickets, chat, CRM, code, wikis, databases — through one interface, respecting each source's permissions, freshness, and structure. It combines connectors, unified indexing or federated querying, cross-source ranking, and deduplication, so a question finds the best evidence wherever it lives.
 
-Multi-source/enterprise search is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Company knowledge is scattered across a dozen systems, each with its own search box and vocabulary. Enterprise search is the single librarian who knows every room. The hard part is not querying twelve indexes; it is deciding that a two-week-old ticket outweighs a polished but stale wiki page, without showing either to someone unauthorised.
 
-## Core intuition
+## How it works / Formal theory
+Two architectures: centralised indexing, where connectors copy content into one index with unified chunking, embeddings, and ACL metadata; and federated search, where queries fan out to source systems' own APIs and results merge. Centralised gives consistent ranking, hybrid search, and reranking, but requires connector maintenance, ACL sync, and data-residency care. Federated keeps data in place and permissions native, but ranking across sources is guesswork and latency is bounded by the slowest source.
 
-Multi-source/enterprise search — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+cross-source ranking signals: relevance x authority(source, author) x freshness x popularity
+normalise scores per source before fusion; raw BM25/vector scores are not comparable
+RRF across source lists: score = sum 1/(60+rank_in_source)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Source authority weighting encodes organisational truth: the policy system outranks chat, the CRM outranks a spreadsheet export. Freshness decay differs by source — tickets decay in weeks, policies on version change. Deduplication collapses the same document mirrored in three systems, keeping the authoritative copy. Query routing can skip irrelevant sources (code questions to repos, people questions to directory) to cut latency and noise.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Multi-source/enterprise search in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++------------------------+
+| Query                  |
++------------------------+
+             |
+             v
++------------------------+
+| Fan out to sources     |
++------------------------+
+             |
+             v
++------------------------+
+| Per-source retrieval   |
++------------------------+
+             |
+             v
++------------------------+
+| Normalise + fuse ranks |
++------------------------+
+             |
+             v
++------------------------+
+| Unified ranked results |
++------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: an employee asks, "What is the current process for vendor onboarding exceptions?" Sources return a 2023 wiki page, a 2025 policy PDF, three recent tickets, and a chat thread. Naive merged ranking puts the wiki first because it matches keywords densely. With authority weighting (policy system highest), freshness decay, and duplicate collapse, the 2025 policy ranks first, a recent ticket showing the exception workflow second, and the wiki is labelled superseded. Answer accuracy on a 200-question enterprise set rises from 61% to 79% after weighting and ACL-aware indexing, with zero permission leaks in canary tests.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Multi-source/enterprise search into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Architecture | Strength | Weakness |
+|---|---|---|
+| Centralised index | Unified ranking, hybrid+rerank | Connector/ACL sync burden |
+| Federated fan-out | Data stays put, native ACLs | Incomparable scores, latency |
+| Hybrid (index + federate) | Balance for sensitive sources | Most moving parts |
+| Per-source assistants | Deep source optimisation | User must know where to ask |
+| Graph over entities | People/project relationships | Build and governance effort |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Ranking chat chatter above authoritative policy because of keyword density.
+- ACLs lost in connector sync, exposing restricted sources.
+- Stale mirrors outranking updated originals; no version lineage.
+- Slowest source dictating latency with no timeout or partial results.
+- Duplicate copies filling top-k, crowding out diverse evidence.
+- Connectors silently failing, so a source quietly disappears from results.
+- Treating all sources as equally trustworthy in citations.
 
-Suppose a team must apply Multi-source/enterprise search under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Onboard sources one at a time with a per-source quality gate: connector reliability, ACL fidelity verified by canary documents, freshness lag, and recall on source-specific labelled queries. Define authority and freshness parameters with content owners, not by engineering guess, and revisit them when organisations restructure. Build cross-source evaluation queries whose answers live in known sources, including questions where the obvious source is wrong or stale, to test weighting. Monitor connector health as production infrastructure with alerting on sync lag and error rates; a dead connector is an outage users experience as "search got worse". Present provenance clearly in results and citations — source system, author, date, version status — so users can judge authority themselves.
 
-## Follow-up questions to expect
+Plan for source-specific structure: tickets have status and resolution fields, code has symbols and paths, CRM records have owners and stages. Flattening everything to plain text throws away the fields that make ranking and filtering precise. A unified schema with common fields plus source-specific extensions preserves both. Finally, negotiate data-processing terms per source early; employee chat and email carry privacy expectations that differ from document libraries, and retrofitting consent and retention is painful.
 
-- How would you measure whether Multi-source/enterprise search is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+User experience details decide adoption: show which sources were searched, offer source filters for power users, and explain empty results ("no results in sources you can access") without revealing restricted content. Saved searches, alerts on new documents matching a query, and feedback buttons per result turn enterprise search from a lookup tool into a knowledge system that improves with use. Feed that feedback into authority weights and connector priorities, closing the loop between user behaviour and ranking quality.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Centralised versus federated?** Centralised for ranking quality and hybrid search; federated when data cannot move or ACLs are too dynamic; often hybrid.
+**Q2: How do you rank across sources?** Normalise per-source scores, fuse with RRF, weight by authority and freshness defined with owners.
+**Q3: Permissions across sources?** ACL metadata synced into index, query-time entitlement filters, canary tests per source.
+**Q4: Duplicate documents everywhere?** Near-duplicate clustering, keep authoritative copy, link mirrors.
+**Q5: One source is slow/down?** Timeouts with partial results, circuit breakers, health dashboards; never block the whole answer.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Multi-source/enterprise search in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Centralise for ranking; federate when data cannot move.
+- Rank = relevance × authority × freshness; normalise before fusion.
+- ACL fidelity per connector, canary-verified.
+- Dedupe mirrors; label superseded content.
+- Connector health is production infrastructure.

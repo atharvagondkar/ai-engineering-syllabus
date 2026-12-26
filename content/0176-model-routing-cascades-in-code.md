@@ -5,63 +5,64 @@ order: 176
 ---
 # Model routing/cascades in code
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+Model routing directs each request to the cheapest model likely to succeed; cascades try a small model first and escalate to a larger one when confidence is low or verification fails. Implemented in code — classifiers, rules, confidence thresholds, verifiers — routing exploits the fact that most requests are easy. Done well it cuts cost and latency severalfold at equal quality; done badly it silently sends hard requests to weak models and quality craters on exactly the cases users remember.
 
-## Why this matters
+## Intuition
+A hospital triage desk does not send every patient to the chief surgeon. Nurses handle routine cases, escalate the ambiguous, and specialists see only what needs them. Routing is triage for inference: the skill is not having a small model, it is knowing — measurably — which requests it can be trusted with, and catching its mistakes before users do.
 
-Model routing/cascades in code is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Router designs, weakest to strongest signal: rules (task type, length, language, customer tier); a trained classifier on request features predicting small-model success; embedding similarity to known-hard examples; the small model's own confidence (logprobs, self-consistency across samples); and post-hoc verification (schema checks, unit tests, judge model) triggering escalation. Cascade economics:
 
-## Core intuition
+```text
+cost_cascade = cost_small + P(escalate) × cost_large
+quality      = P(small correct, accepted) + P(escalate) × quality_large
+win when: P(escalate) low AND false-accept rate near zero
+```
 
-Model routing/cascades in code — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+The dangerous error is false accept: small model wrong, router confident, no escalation. Thresholds should be set from labelled evaluation data with cost-of-error per task class, not from vibes. Log router decisions with outcomes to retrain and detect drift.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  request --> [small model] --> [confidence/verifier check]
+                    | pass                 | fail / low confidence
+                    v                      v
+                 answer            [large model] --> answer
+  cost = cost_small + P(escalate) x cost_large
+  route by: task type, difficulty signal, risk, latency budget
+```
 
-- **Definition** — state Model routing/cascades in code in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a document-processing pipeline routing between an 8B fine-tuned model ($0.001/call) and a frontier model ($0.02/call). Rules plus a success classifier sent 78% to the small model; schema and arithmetic verification escalated a further 6% of those. Final quality 96.4% versus 96.8% all-frontier and 91% all-small. Blended cost: 0.78×$0.001 + 0.28×$0.02 ≈ $0.0064/call — about 68% cheaper than all-frontier — with p50 latency down from 2.4 s to 0.7 s. The residual quality gap concentrated in handwritten documents, which a rule then routed directly to frontier.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Strategy | Cost saving | Quality risk | Complexity |
+|---|---|---|---|
+| Single large model | None | Lowest | Minimal |
+| Rule-based routing | Moderate | Misclassified hard cases | Low |
+| Learned router | High | Drift, training data bias | Medium |
+| Cascade + verifier | Highest safe saving | False accepts | Medium–high |
+| Ensemble/voting | Negative (pays n×) | Lowest variance | Medium |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Model routing/cascades in code into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Router trained on yesterday's traffic drifting as task mix changes. Confidence signals that are poorly calibrated — small models are often confidently wrong, so logprob thresholds need validation. Escalation loops or double-billing when retries re-route. Latency worse than single-model for escalated requests, hurting p95 while p50 shines. Quality measured in aggregate while a routed-down segment (a language, a customer tier) degrades. Cost accounting ignoring router/verifier inference. And no fallback when the small model endpoint is down, turning an optimisation into an outage.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Router versus cascade?** A: Routing decides upfront from request features; cascades decide after seeing the small model's output or verification. Cascades cost an extra call on escalation but judge with more evidence.
+**Q: How do you set thresholds?** A: From labelled evals: plot quality and cost versus threshold per task class, weight by error cost, choose operating point, monitor drift.
+**Q: Biggest risk?** A: False accepts — hard requests confidently mishandled by the small model. Verifiers and conservative thresholds for high-stakes classes.
+**Q: Confidence from logprobs — reliable?** A: Only after calibration checks per task; combine with verifiers or self-consistency for important routes.
+**Q: How do you evaluate routing?** A: End-to-end quality/cost/latency versus all-large and all-small baselines, sliced by segment, including router overhead.
 
-Suppose a team must apply Model routing/cascades in code under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Start with rules for obviously-easy and obviously-hard classes, measure, then add learned routing where volume justifies it. Build the labelled dataset from production samples scored by the large model or humans, refreshed as traffic evolves. Make routing decisions observable: log features, chosen model, confidence, escalation, and final outcome for every request. Set per-class quality floors that routing may not breach, with automatic rollback to the large model if sampled quality dips. Price the whole system — router, verifier, escalations, retries — in cost-per-successful-task terms. Test failure modes: small-model outage, verifier timeout, router service down; each should degrade to the large model, not to errors. Revisit thresholds when models change; a new small model may deserve more traffic, and a cheaper frontier model may erase the cascade's advantage. Routing is a living policy, not a one-time configuration.
 
-## Follow-up questions to expect
-
-- How would you measure whether Model routing/cascades in code is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Routing also creates a data flywheel worth designing deliberately: log every request the small model handled, sample its outputs for large-model or human grading, and use disagreements to retrain the router and target fine-tuning data. Over months this converts routing from a static cost trick into the mechanism that tells you exactly where the small model falls short. Conversely, beware feedback blindness: requests routed away from the large model stop generating large-model comparison data, so periodic shadow evaluation on routed-down traffic is essential to confirm the small model still deserves its share as traffic evolves.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Model routing/cascades in code in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Triage: easy requests to small models, hard ones escalate.
+- Cascade cost = small + P(escalate) × large; false accepts are the danger.
+- Thresholds from labelled evals weighted by error cost.
+- Verify outputs (schema, tests, judges) to trigger escalation.
+- Monitor per-segment quality; degrade to large model on failures.

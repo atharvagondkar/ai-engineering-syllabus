@@ -7,61 +7,88 @@ order: 33
 
 > B3. LLM and foundation-model fluency [P0/L2]
 
-## Why this matters
+## Definition
+Small language models (SLMs, roughly 0.5B–15B parameters) are compact LLMs optimised for speed, cost, and on-device/edge deployment, often distilled from larger teachers or trained on curated high-quality data. Specialised/decision models target narrow outputs: classifiers, rerankers, embedding models, guardrail models, and classical ML models (boosting) making bounded decisions with calibrated scores.
 
-Small language models and specialised/decision models is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Most production decisions are narrow: route this ticket, extract these fields, score this risk, rank these candidates. A specialised model trained for exactly that decision beats a generalist frontier model on cost, latency, consistency, and often accuracy — because its capacity and training data focus entirely on the task distribution.
 
-## Core intuition
+## How it works / Formal theory
+SLM production techniques: distillation (student learns teacher outputs/rationales), curated textbook-quality training data, quantisation (int4/int8) for edge, speculative decoding. Deployment: on-device (phone/laptop NPUs), edge servers, high-throughput CPU/GPU batching; latency tens of ms, cost orders below frontier APIs. Decision models: encoder classifiers with calibrated probabilities, cross-encoder rerankers scoring query–doc pairs, gradient boosting for tabular risk. System pattern — cascade/router:
+```
+Request → SLM/classifier (fast, cheap) → confidence high? answer : escalate to frontier model
+Expected cost = C_small + P(escalate) × C_frontier
+```
+With escalation rate 10%, blended cost approaches small-model cost while accuracy approaches frontier on hard tail. Confidence calibration of the small model is therefore critical; uncalibrated confidence misroutes. Fine-tuned SLMs on narrow domains routinely match larger generalists in-domain while failing out-of-domain — scope enforcement (input classification, out-of-scope detection) is part of design.
 
-Small language models and specialised/decision models — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Evaluation: task accuracy, calibration, latency p95, cost/request, out-of-scope behaviour, robustness slices. Distillation data governance: teacher outputs may carry licence restrictions for training competing models — check terms.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++-------------------------------+
+| Request                       |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Small / specialised model     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Confident + in scope?         |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Answer | escalate to frontier |
++-------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back
+```
 
-- **Definition** — state Small language models and specialised/decision models in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: intent classification + entity extraction for banking chat, 3M messages/month. Frontier LLM: accuracy 94%, $0.006/message → $18k/month, p95 1.8 s. Fine-tuned 3B SLM self-hosted: accuracy 93.2%, infra $1.2k/month, p95 180 ms. Cascade: SLM answers when calibrated confidence ≥0.9 (82% traffic, accuracy 96% on that slice), escalates rest to frontier: blended accuracy 94.1%, cost ≈ $1.2k + 0.18×$18k ≈ $4.4k/month, p95 latency dominated by escalated slice but median 180 ms. Out-of-scope detector routes investment-advice requests to human/compliant flow regardless of confidence. Specialisation plus cascade beats either extreme.
 
-## How to reason about it in an interview
+Training-data curation is the SLM advantage: deduplicated, domain-focused, quality-filtered corpora plus teacher rationales can outperform raw scale for narrow tasks. Evaluation should include adversarial and out-of-distribution slices, because SLMs degrade more abruptly outside training distribution than frontier models. Lifecycle planning covers retraining cadence as taxonomy/products change, canary rollout to devices, and fallback to larger models when confidence or scope checks fail. Cost accounting includes data labelling and retraining operations, not only inference — still usually far below frontier-API spend at volume.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Small language models and specialised/decision models into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+On-device SLMs add privacy and offline capability, shifting design toward local-first with cloud escalation.
 
-## Worked example (hypothetical)
+Decision models also include rules-plus-model hybrids: hard constraints enforced deterministically, model scores ranking within allowed actions — a pattern that keeps specialised models safe in regulated workflows.
 
-Suppose a team must apply Small language models and specialised/decision models under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Specialised rerankers and guardrails are decision models too; select and evaluate them with the same rigour as generators.
 
-## Follow-up questions to expect
+Version and rollback discipline applies to small models exactly as to frontier ones; silent on-device updates cause unexplainable behaviour shifts.
 
-- How would you measure whether Small language models and specialised/decision models is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Procurement should ask vendors of specialised models for slice-level performance, calibration evidence, and retraining/update policy, not only headline accuracy. A decision model embedded in a regulated workflow needs audit artefacts: training-data summary, feature list, performance by segment, and change log per version.
 
-## Common traps
+Latency budgets should include preprocessing and postprocessing around the small model, not only forward-pass time.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Fallback behaviour when the small model is uncertain should be designed, tested, and monitored as a first-class path.
+
+## Comparisons & trade-offs
+| Option | Accuracy (narrow task) | Latency/cost | Flexibility | Risk |
+|---|---|---|---|---|
+| Frontier LLM | High | High | Maximum | Cost, variance |
+| Fine-tuned SLM | High in-domain | Low | Narrow | Out-of-scope failure |
+| Encoder classifier | High, calibrated | Very low | Label-space bound | Taxonomy churn |
+| Boosting (tabular) | High | Very low | Structured data only | Feature engineering need |
+| Cascade SLM→frontier | Highest blended | Moderate-low | Balanced | Routing calibration |
+
+## Failure modes & traps
+SLM deployed beyond its trained scope without detection; confidence thresholds set without calibration data; distillation violating teacher licence terms; quantisation degrading accuracy on critical slices unmeasured; taxonomy changes requiring retraining while stakeholders expect prompt-speed adaptation; on-device model update/rollback logistics ignored. Also benchmark SLMs on general leaderboards instead of the narrow task distribution they will serve.
+
+## Interview follow-ups
+**Q1. Why SLMs can match frontier in-domain?** Capacity focused on narrow distribution; distillation + curated data; less generalisation needed.
+**Q2. Cascade design essentials?** Calibrated confidence, escalation threshold from cost/accuracy trade-off, out-of-scope routing, blended metrics.
+**Q3. Decision model vs LLM for risk scoring?** Calibrated probabilities, latency, auditability favour specialised models; LLM for unstructured context.
+**Q4. Edge deployment constraints?** Memory (quantisation), battery/thermal, model update path, offline behaviour, privacy gains.
+**Q5. Distillation governance?** Teacher licence terms, data provenance, student evaluation independent of teacher.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Small language models and specialised/decision models in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Narrow task + volume → specialised/SLM first; frontier for hard tail via cascade.
+- Blended cost = C_small + P(escalate)×C_frontier; calibration makes routing work.
+- Scope enforcement and out-of-scope detection are mandatory with SLMs.
+- Quantisation/distillation enable edge; verify slice accuracy after compression.
+- Check teacher licence before distilling.

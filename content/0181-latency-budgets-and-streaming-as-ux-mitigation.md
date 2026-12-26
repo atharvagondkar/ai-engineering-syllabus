@@ -5,63 +5,67 @@ order: 181
 ---
 # Latency budgets and streaming as UX mitigation
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+A latency budget allocates a total response-time target across pipeline stages — network, retrieval, prefill, decode, tool calls — so design decisions trade against a fixed sum. Streaming as UX mitigation delivers tokens incrementally, converting total generation time into early perceived responsiveness: users judge time-to-first-token and steady flow more than completion time. Together they turn latency from a complaint into an engineered quantity with owners per stage.
 
-## Why this matters
+## Intuition
+Diners forgive a twenty-minute meal if bread arrives in two minutes and courses flow; they revolt at fifteen silent minutes followed by everything at once. Streaming is the bread. Budgets are the kitchen's discipline: if retrieval takes half the allowance, the model gets a smaller share, and someone must decide that explicitly rather than discovering it in user complaints.
 
-Latency budgets and streaming as UX mitigation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Set budgets from user research and task type: interactive chat targets TTFT under ~1 s; voice under ~800 ms to first audio; background agents can take minutes with progress updates. Allocate and instrument:
 
-## Core intuition
+```text
+TTFT = client/network + auth/queue + retrieval + prompt assembly
+     + prefill
+total = TTFT + output_tokens / decode_rate + tool_call_roundtrips
+perceived ≈ TTFT + reading-paced streaming (if decode > reading speed,
+            users feel it as instant)
+```
 
-Latency budgets and streaming as UX mitigation — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Reading speed is roughly 4–6 tokens/sec equivalent for prose; decode above ~20 tok/s feels fluid. Mitigations per stage: caching and smaller prompts for prefill, routing/speculative decoding for decode, parallel tool calls, optimistic UI (show structure/skeleton), progress narration for agents, and output-length discipline — the cheapest token is the one not generated. Measure p50/p95 per stage; budgets are percentile contracts, not averages.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  user waits: |--TTFT--|--streaming tokens-------------->| done
+  TTFT = network + auth/queue + retrieval + prompt assembly
+         + prefill
+  total = TTFT + output_tokens / decode_rate + tool round-trips
+  UX mitigations: stream early, show progress states, cap output,
+                  speculative UI, cancel button that actually cancels
+```
 
-- **Definition** — state Latency budgets and streaming as UX mitigation in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a support chat with p95 total latency 11 s and satisfaction falling. Budget analysis: retrieval 1.8 s (serial searches), queue 1.2 s, prefill 0.9 s, decode 6.5 s for ~650-token answers, no streaming — users stared at a spinner for 11 s. Changes: parallel retrieval (0.7 s), prefix caching (prefill 0.25 s), streaming on, answer length guidance to ~300 tokens. TTFT p95 fell to 1.1 s, total to 5.2 s, and satisfaction recovered — mostly from streaming and length discipline, before any model change.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Mitigation | Helps | Cost/risk |
+|---|---|---|
+| Streaming | Perceived latency, engagement | Client complexity, partial-answer handling |
+| Shorter outputs | Total latency, cost | Completeness if overdone |
+| Smaller/routed model | TTFT and decode | Quality on hard cases |
+| Caching (prefix/semantic) | TTFT, cost | Staleness, wrong hits |
+| Parallel tools/retrieval | Multi-step latency | Complexity, partial failures |
+| Progress narration | Agent tasks, trust | Noise if uninformative |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Latency budgets and streaming as UX mitigation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Streaming that buffers at proxies or frameworks, delivering chunks in bursts. Budgets set on averages while p95 users churn. Optimising TTFT with a fast but wrong first sentence that then contradicts itself. Length discipline cutting necessary caveats in high-stakes answers. Skeleton screens and fake progress that erode trust when completion lags. Ignoring mobile networks and low-end devices in measurements. Tool-call latency excluded from budgets, so agent features blow targets. And no degradation plan: when stages exceed budget, the system should shorten, simplify, or communicate — not silently queue.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Which latency metric matters most for chat?** A: p95 time-to-first-token plus steady token flow; total time matters for task completion and cost.
+**Q: How do you set a budget?** A: From user/task research, allocated per stage, instrumented with percentiles, owned by teams per stage.
+**Q: Streaming pitfalls?** A: Proxy buffering, partial JSON/markdown rendering, moderation of streamed content, cancellation handling.
+**Q: Fastest latency wins?** A: Output-length discipline, prefix caching, parallel retrieval/tools, routing easy requests to small models.
+**Q: Agent task takes 2 minutes — UX?** A: Progress narration with real milestones, partial results, cancellation, and completion notification.
 
-Suppose a team must apply Latency budgets and streaming as UX mitigation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Instrument stage-level histograms in production and review budget consumption like error budgets; regressions usually enter through prompt growth or a new tool call. Test streaming end-to-end through your real proxy and CDN chain, on mobile networks, with rendering of partial markdown and code. Handle cancellation properly: user navigates away, generation stops, billing stops. Design content moderation for streams — you cannot un-show a token, so high-risk surfaces may buffer briefly or classify incrementally. Give users control where length trades against completeness, such as concise/detailed modes. For voice and chat, measure perceived latency via user behaviour — abandonment, rephrasing, interruption rates — alongside system metrics. Revisit budgets when models or features change; a reasoning model with long internal traces rewrites the arithmetic. Latency is a product feature with a price; budgets make the price visible.
 
-## Follow-up questions to expect
-
-- How would you measure whether Latency budgets and streaming as UX mitigation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Latency budgets should also cover the tail of the experience: cancellation responsiveness, error recovery time, and how quickly the interface acknowledges input even before generation starts. An immediate acknowledgement — echoing the user's message, showing a typing indicator tied to real pipeline state — buys patience honestly. Measure abandonment against TTFT in production to find your users' actual tolerance rather than importing targets from other products; a research tool and a chat companion have different patience curves. Revisit budgets after model changes, since a reasoning model that thinks for twenty seconds needs either a different UX contract or routing by task urgency.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Latency budgets and streaming as UX mitigation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Budget TTFT and total across stages; measure p50/p95 per stage.
+- Streaming converts completion time into perceived responsiveness.
+- Decode >~20 tok/s feels fluid; TTFT target ~<1 s for chat.
+- Length discipline and caching are the cheapest wins.
+- Degrade gracefully when budgets blow: shorten, simplify, communicate.

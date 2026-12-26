@@ -5,63 +5,67 @@ order: 175
 ---
 # Prompt/semantic caching
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+Prompt caching reuses computation for repeated prompt prefixes — the provider or engine stores KV state for a shared prefix so subsequent requests skip re-processing it. Semantic caching goes further: it stores responses keyed by embedding similarity, returning a previous answer when a new query is close enough in meaning. The first is exact and safe; the second is approximate and trades correctness risk for latency and cost savings. Confusing the two leads to stale or wrong answers served confidently.
 
-## Why this matters
+## Intuition
+Prompt caching is a chef keeping mise en place ready: the shared prep (system prompt, tool definitions, few-shot examples) is done once. Semantic caching is serving yesterday's dish because today's order sounds similar — sometimes fine, sometimes the customer asked for no nuts. The engineering is in knowing which reuse is exact, which is approximate, and what a wrong hit costs.
 
-Prompt/semantic caching is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Exact prefix caching: hash the token prefix; on hit, load KV blocks and prefill only the suffix. Requirements: identical token sequence, so stable content first, variable content last; a timestamp or user name in line one destroys reuse. Providers expose this with cache-write/read pricing — reads often priced at a fraction of normal input tokens, writes at a premium, with TTLs of minutes. Break-even depends on reuse count within TTL.
 
-## Core intuition
+Semantic caching: embed the query, search a vector index of past queries, and return the stored response if cosine similarity exceeds a threshold τ (often 0.92–0.97, tuned per domain), with metadata filters for user, language, permissions, and freshness:
 
-Prompt/semantic caching — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```text
+hit if sim(q, q_cached) >= τ AND same tenant/permissions
+       AND age < TTL AND no volatile facts in answer
+expected saving = hit_rate × (model_cost + latency) - wrong_hit_cost
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Volatile or personalised answers must never be semantically cached across users; a cached balance or medical answer is a breach, not an optimisation.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Prompt/semantic caching in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+  request --> [exact/prefix cache hit?] --yes--> cached KV / response
+                    | no
+                    v
+              [semantic cache: embed query, nearest neighbour]
+                    | similarity > threshold AND same tenant/policy
+                    v
+              cached answer  ---- else ----> [model call] --> store
+  wrong-hit cost: stale or another user's answer served confidently
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a support assistant with a 3,000-token system-plus-policy prefix on every call. Prefix caching cut input cost per call by 68% and TTFT from 900 ms to 320 ms, after moving a per-request timestamp from the top of the prompt to the end. Semantic caching on FAQ-style questions: threshold 0.95 gave a 23% hit rate; manual review of hits found 1.5% materially wrong (similar question, different product version). Adding a product-version metadata filter and lowering TTL to 24 hours cut wrong hits to 0.3% while keeping a 19% hit rate.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Prompt/semantic caching into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Cache | Reuse basis | Risk | Saving |
+|---|---|---|---|
+| Exact prefix (KV) | Identical tokens | None to correctness | Input cost + TTFT |
+| Exact response cache | Identical request | Staleness only | Full call |
+| Semantic response cache | Embedding similarity ≥ τ | Wrong-but-similar answers | Full call + latency |
+| Retrieval cache | Cached chunks/embeddings | Stale documents | Retrieval latency |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+Cache poisoning: a manipulated or low-quality response stored and served to many users. Cross-tenant leakage through semantic hits ignoring permissions. Threshold set by gut feel; similarity distributions differ by domain, so calibrate τ on labelled pairs. Caching answers containing time-sensitive facts without TTL. Prefix cache silently missing due to invisible prompt changes — monitor hit rate, not assumptions. Semantic cache returning answers in the wrong language or tone for a similar query. And measuring hit rate as success while wrong-hit cost goes uncounted.
 
-Suppose a team must apply Prompt/semantic caching under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Interview follow-ups
+**Q: Prompt vs semantic caching?** A: Prompt caching reuses exact prefix computation, zero correctness risk. Semantic caching reuses whole answers for similar queries, with wrong-hit risk managed by threshold, filters, TTL.
+**Q: How do you set τ?** A: Label query pairs same-answer or not, plot precision/recall over τ, choose for acceptable wrong-hit rate, re-calibrate as traffic shifts.
+**Q: What must never be semantically cached?** A: Personalised, permissioned, volatile, or high-stakes answers; anything where a similar question deserves a different answer.
+**Q: Prompt design for prefix caching?** A: Stable content first (system, tools, examples), variable content last; monitor hit rate and cache pricing break-even.
+**Q: Cache invalidation strategy?** A: TTLs by volatility, version keys tied to prompt/model/policy versions, and purge on knowledge updates.
 
-## Follow-up questions to expect
+## Implementation notes
+Instrument hit rate, wrong-hit rate from sampled review, latency saved, and cost saved as separate metrics; optimising hit rate alone invites threshold erosion. Version cache keys with model, prompt, and policy versions so deployments do not serve answers from retired configurations. For semantic caches, store the source query and answer metadata to audit hits, and log near-misses to tune τ. Apply per-tenant isolation by default and treat any cross-user reuse as a deliberate, reviewed decision. Set TTLs from answer volatility: static FAQs days, policy answers hours, anything transactional never. Test cache behaviour under knowledge updates — publish a changed fact and verify stale answers expire as designed. Finally, compare against simply using a smaller model for repeat questions; sometimes routing beats caching on risk-adjusted cost.
 
-- How would you measure whether Prompt/semantic caching is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Cache economics deserve the same scrutiny as hit rates. Provider prefix caches typically charge a premium to write and a discount to read, with short TTLs, so a prefix reused twice an hour may cost more than it saves; compute break-even reuse within the TTL window from your actual traffic pattern. Semantic caches add embedding and vector-search cost per lookup, trivial individually but relevant at scale, plus the operational cost of reviewing wrong hits. The honest comparison is net saving after wrong-hit remediation, review labour, and infrastructure — several teams discover their semantic cache is a quality liability dressed as a cost saving.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Prompt/semantic caching in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Prefix cache: exact tokens, safe, needs stable-first prompt design.
+- Semantic cache: similarity ≥ τ plus tenant/freshness filters; wrong hits are the price.
+- Calibrate τ on labelled pairs; monitor wrong-hit rate.
+- Never cache personalised/volatile/high-stakes answers across users.
+- Version keys with model/prompt/policy; TTL by volatility.

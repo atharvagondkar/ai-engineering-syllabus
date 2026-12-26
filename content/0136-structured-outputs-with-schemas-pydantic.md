@@ -7,61 +7,81 @@ order: 136
 
 > C4. LLM application engineering [P1/L3]
 
-## Why this matters
+## Definition
+Structured outputs constrain a language model's response to a defined schema — typically JSON matching a Pydantic model — so downstream code can parse, validate, and act on it reliably. Mechanisms range from prompt instructions and JSON mode, through provider-enforced schema modes using constrained decoding, to function/tool calling where arguments follow a schema. Pydantic supplies the schema definition, validation, and typed objects in Python.
 
-Structured outputs with schemas/Pydantic is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Free text is a terrible interface between software components. “The customer seems unhappy, maybe escalate” cannot drive a workflow; `{"sentiment": "negative", "escalate": true, "confidence": 0.82}` can. Structured output moves the model from author to component: its job is filling fields correctly, and the schema defines the contract. The engineering then shifts to schema design — field names, types, enums, and optionality — because the schema is effectively a prompt the model must satisfy.
 
-## Core intuition
+## How it works / Formal theory
+A Pydantic `BaseModel` declares fields with types, constraints, defaults, and descriptions; its JSON Schema is sent to the provider. In strict schema modes, the provider constrains token generation toward the schema grammar; exact guarantees and supported schema features are provider-dependent — verify current provider docs. In looser modes, the model attempts JSON and the client validates, retrying with the validation error fed back. Validation layers: syntactic (valid JSON), schema (types, required fields, enum values), semantic (dates parse, totals reconcile, IDs exist), and policy (values within allowed ranges). Design principles: prefer enums over free strings for categories, flat structures over deep nesting, explicit nullable fields over omitted ones, and field descriptions that teach the model what belongs there. Numeric constraints and string patterns in the schema help only if the provider enforces them; client validation remains mandatory.
 
-Structured outputs with schemas/Pydantic — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++----------------------------+
+| Pydantic schema            |
++----------------------------+
+               |
+               v
++----------------------------+
+| Provider strict mode       |
++----------------------------+
+               |
+               v
++----------------------------+
+| Generated JSON             |
++----------------------------+
+               |
+               v
++----------------------------+
+| Validate + semantic checks |
++----------------------------+
+               |
+               v
++----------------------------+
+| Typed object               |
++----------------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: extracting invoice fields — vendor, invoice number, date, line items, total, currency — from OCR text. Prompt-only JSON parses successfully 91% of the time and matches schema 84%. Provider strict-schema mode reaches 100% parse and schema validity, but semantic checks still catch 3.1% of invoices where line items do not sum to the total and 1.2% where the date is impossible. Those route to human review with the discrepancy highlighted. The lesson: schema enforcement solves syntax, not truth; reconciliation rules solve a different layer and both are needed.
 
-- **Definition** — state Structured outputs with schemas/Pydantic in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Method | Strength | Weakness | Use when |
+|---|---|---|---|
+| Prompt asks for JSON | Works anywhere | Parse failures, drift | Prototypes only |
+| JSON mode | Valid JSON intended (provider-dependent) | No schema guarantee | Simple shapes, tolerant consumers |
+| Strict schema mode | Grammar-enforced structure | Provider support varies, schema subset limits | Production extraction/classification |
+| Tool/function calling | Natural for actions, typed args | Model may not call or may hallucinate args | Agent actions, API invocation |
+| Client validation + retry | Catches semantic errors, portable | Extra latency/cost on retries | Always, as the final layer |
+| Regex/grammar constrained decoding (local) | Full control self-hosted | Setup complexity | Open-weight deployments |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Schema too clever:** deeply nested optional structures confuse models; flatten and simplify.
+- **Free-text category fields** producing “Negative”, “negative ”, and “NEG” as distinct values; use enums.
+- **Trusting schema validity as correctness:** a well-formed hallucinated invoice number passes every structural check.
+- **No retry budget:** infinite validation loops burn tokens; cap attempts and route to fallback or human review.
+- **Descriptions omitted:** field names alone under-specify meaning; descriptions are instructions to the model.
+- **Version drift:** schema changes without versioning break stored outputs and downstream consumers; version the contract.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Structured outputs with schemas/Pydantic into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Structured outputs with schemas/Pydantic under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Structured outputs with schemas/Pydantic is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: JSON mode versus strict schema mode?** JSON mode aims for parseable JSON; strict mode enforces your schema via constrained decoding where supported — verify current provider docs and validate client-side regardless.
+**Q2: How do you handle validation failures?** Retry with the error message appended, cap attempts, then fall back to a safe default or human queue; log failure rates by field.
+**Q3: Schema design tips for extraction?** Enums for categories, explicit nulls, flat nesting, descriptive field documentation, and separate confidence or evidence fields where useful.
+**Q4: Does structured output reduce hallucination?** It reduces format errors, not factual ones; semantic validation and source grounding remain necessary.
+**Q5: Pydantic's role beyond schema generation?** Runtime validation, type coercion rules, serialisation, and a single source of truth shared by API, storage, and prompts.
 
 ## Cheat sheet
+- Schema is a contract: enums, flat structures, explicit nulls, rich descriptions.
+- Strict modes guarantee shape, never truth.
+- Validate in layers: syntax, schema, semantics, policy.
+- Retry with error feedback, capped; route persistent failures to humans.
+- Version schemas like APIs.
+- Measure field-level accuracy, not just parse success.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Build an evaluation set of representative inputs with known correct extractions, and score per-field precision and recall before launch. Include adversarial inputs: missing fields, ambiguous values, documents in other languages, and text that tries to inject instructions. Log raw model output beside validated objects so schema or prompt changes can be replayed against history. Decide in advance which fields may be null, which trigger human review, and which block downstream automation entirely.
 
-## Mastery check
-
-- Explain Structured outputs with schemas/Pydantic in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Structured output is also an observability gift: field-level failure rates show exactly where prompts, schemas, or source documents need work.
+Measure those rates continuously, by schema version and document type, rather than discovering breakage from downstream complaints.

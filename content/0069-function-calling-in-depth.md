@@ -7,61 +7,91 @@ order: 69
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Function calling is the mechanism by which a model emits structured invocations of developer-defined functions — a function name plus arguments conforming to a declared schema — instead of free text. The runtime executes the function and returns its result to the model, which continues generating. It is the foundational primitive for tool use, structured extraction, and agent actions across modern LLM APIs.
 
-Function calling in depth is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Free-text answers are letters; function calling is a form with fields. The model still decides what to request, but it must fill the form correctly — right function, typed arguments — so software can act without parsing prose and hoping. Reliability comes from constraining the shape of decisions while leaving their content to the model.
 
-## Core intuition
+## How it works / Formal theory
+Developer declares functions with names, descriptions, and JSON Schema parameters. The model, trained for tool use, either responds in text or emits one or more calls; providers increasingly support parallel calls for independent operations. Argument generation benefits from constrained decoding against the schema, giving high syntactic validity, though semantic errors — wrong function, plausible but incorrect values — remain possible and must be validated server-side.
 
-Function calling in depth — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+turn flow: user -> model -> tool_calls[] -> runtime executes -> tool results -> model -> answer
+controls: tool_choice (auto/none/required/specific), max calls, validation, auth, timeouts
+measure: selection accuracy, argument accuracy, unnecessary-call rate, recovery from errors
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Descriptions drive selection: overlapping or vague descriptions cause wrong-function errors that look like model failures but are interface failures. Argument design matters equally — enums, formats, and required-versus-optional fields shape error rates. Streaming partial arguments complicates validation; most systems validate only complete calls before execution.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Function calling in depth in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++------------------------------+
+| User turn                    |
++------------------------------+
+                |
+                v
++------------------------------+
+| Model emits tool_calls       |
++------------------------------+
+                |
+                v
++------------------------------+
+| Runtime validates + executes |
++------------------------------+
+                |
+                v
++------------------------------+
+| Tool results to model        |
++------------------------------+
+                |
+                v
++------------------------------+
+| Final answer or next call    |
++------------------------------+
+                |
+              <-- repeat until stop condition / budget
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a travel assistant exposes search_flights, search_hotels, and book_flight. Initially descriptions overlap ("search travel options") and the model calls hotels for flight questions 18% of the time. Sharpened descriptions with explicit boundaries, enum parameters for cabin class, and ISO date formats cut selection errors to 4%. Adding a confirmation step before book_flight, showing exact parameters, prevents the remaining costly errors. Argument validation rejects a past departure date with an actionable message, and the model recovers by asking the user. Interface design, not model size, delivered the gains.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Function calling in depth into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| Function calling | Schema-valid calls, native training | Provider-specific formats |
+| Prompted JSON actions | Portable across models | Parse failures, weaker adherence |
+| Code execution as tool | Flexible composition | Sandbox/security burden |
+| MCP tools | Standardised discovery/transport | Extra protocol layer |
+| Direct API by app code | Full control | No model-directed flexibility |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Executing calls without server-side validation and authorisation.
+- Vague overlapping descriptions causing wrong-tool selection.
+- Model hallucinating argument values (IDs, dates) instead of fetching or asking.
+- Parallel calls with hidden dependencies executed concurrently.
+- Tool results returned in formats the model misreads, causing compounding errors.
+- No cap on call loops; model calls tools indefinitely.
+- Sensitive actions callable without confirmation because they share a namespace with reads.
 
-Suppose a team must apply Function calling in depth under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Design the function catalogue as an API product: distinct names, boundary-stating descriptions, typed parameters with enums and formats, and examples where ambiguity is likely. Evaluate selection and argument accuracy on labelled scenarios, including cases where no call should be made and where clarification is correct; unnecessary-call rate is a first-class metric. Validate every argument server-side, bind execution to user authorisation, and require confirmation for irreversible or financial calls with parameters shown verbatim. Return compact structured results with explicit success/error status and actionable error messages. Cap total calls per task and detect repeated identical calls. Version function definitions and re-run selection evals on changes, because description edits shift behaviour measurably.
 
-## Follow-up questions to expect
+Handle provider differences behind an internal abstraction if multi-model support matters, normalising call formats, parallel-call semantics, and error shapes. Log calls and results for trajectory evaluation and audit, redacting secrets. Test adversarially: user input trying to trigger privileged functions, tool results containing injection text, and malformed argument fuzzing. Function calling moves the model from talking to acting; the engineering discipline must move with it.
 
-- How would you measure whether Function calling in depth is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Operational metrics complete the picture: track per-function call volume, validation failure classes, confirmation acceptance rates, and downstream error rates, reviewing them as product analytics. A function with high validation failures signals description or schema problems; high confirmation rejection signals the model proposes actions users do not want. These signals guide catalogue refinement far better than anecdotal transcript reading, and they catch behaviour shifts after model upgrades before users report them.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Function calling versus prompted JSON?** Native schema-constrained calls with trained selection versus prose parsing; the former is markedly more reliable.
+**Q2: Wrong-tool selection — fix order?** Descriptions and boundaries first, then catalogue size/routing, then model choice.
+**Q3: Argument hallucination controls?** Validation, enums, fetching IDs via read tools, clarification when values are missing.
+**Q4: Parallel calls risks?** Hidden dependencies and partial failure; only parallelise independent calls with idempotent execution.
+**Q5: Metrics for tool use quality?** Selection accuracy, argument accuracy, unnecessary-call rate, error recovery, task success.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Function calling in depth in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Declared schemas + trained selection + constrained arguments.
+- Descriptions drive selection; state boundaries explicitly.
+- Validate server-side; confirm irreversible calls.
+- Cap loops; detect repeats; log trajectories.
+- Measure selection, arguments, unnecessary calls, recovery.

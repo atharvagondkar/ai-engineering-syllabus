@@ -7,61 +7,88 @@ order: 27
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
+Recommender systems predict which items a user will value and rank them accordingly. Collaborative filtering learns from user–item interaction patterns; content-based filtering matches item attributes to user preferences; hybrid systems combine both, typically as retrieval (candidate generation) followed by ranking, then re-ranking for diversity/business rules. Cold start is the absence of history for new users or items.
 
-Recommender systems (collaborative/content-based, ranking, cold start) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Collaborative: "users like you liked this" — no need to understand the item. Content-based: "you liked spicy food, this is spicy" — no need for other users. Production systems layer them: retrieve hundreds of candidates from multiple sources (collaborative, content, popularity, recency), rank with a rich model, re-rank for diversity/freshness/constraints, and log everything for the next training round.
 
-## Core intuition
+## How it works / Formal theory
+Matrix factorisation: R ≈ U·Vᵀ, user/item embeddings dimension 32–256, trained with implicit-feedback losses (BPR pairwise, sampled softmax) since clicks/views are positive-only signals. Two-tower models: user tower and item tower produce embeddings, score = dot product, enabling ANN retrieval over millions of items in milliseconds. Ranking model: gradient boosting or deep net over user/item/context features, optimising CTR/conversion/watch-time with position-bias correction. Metrics:
+```
+Recall@k, NDCG@k (offline retrieval/ranking quality)
+CTR, conversion, watch time, retention (online outcomes)
+Coverage, diversity, novelty, serendipity (catalogue/ecosystem health)
+```
+Feedback loops: recommendations shape clicks, clicks train next model — popularity amplification and filter bubbles unless exploration (epsilon-greedy, bandits, randomised slots) injects unbiased data. Position bias: items shown higher get more clicks regardless of relevance; log positions/propensities, correct via IPS or position-as-feature training with position removed at serving. Cold start: new user → onboarding preferences, popularity, contextual signals; new item → content embeddings, metadata, exploration budget; hybrid towers let content features bootstrap item vectors.
 
-Recommender systems (collaborative/content-based, ranking, cold start) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Multi-objective ranking balances relevance, revenue, diversity, fairness to creators/sellers, and policy constraints; scalarisation weights are product decisions, monitored via guardrail metrics per objective.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++------------------------------+
+| User + item signals          |
++------------------------------+
+                |
+                v
++------------------------------+
+| Candidate retrieval          |
++------------------------------+
+                |
+                v
++------------------------------+
+| Ranking model                |
++------------------------------+
+                |
+                v
++------------------------------+
+| Diversity / business rules   |
++------------------------------+
+                |
+                v
++------------------------------+
+| Slate shown, feedback logged |
++------------------------------+
+```
 
-- **Definition** — state Recommender systems (collaborative/content-based, ranking, cold start) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: commerce app, 5M users, 2M items. Retrieval: two-tower ANN (500 candidates) + category popularity (200) + recently viewed complements (100), deduplicated. Ranker: GBDT/deep model with user history, item quality, price, context features; NDCG@20 offline +4% over previous. Re-ranking caps same-brand items at 3 of top 20, boosts in-stock/local delivery. Online A/B: CTR +2.1%, conversion +1.3%, but new-seller exposure −18% — guardrail breach; exploration slot (2 of 20 positions for new items with bandit allocation) restores exposure to −4% while keeping conversion +1.1%. Cold-start items get content-embedding retrieval plus exploration impressions; items reaching 1,000 impressions graduate to full collaborative signals.
 
-## How to reason about it in an interview
+Session and context signals increasingly dominate static profiles: current intent (searching for gifts vs self), device, time, location, and recent clicks within the session often outweigh long-term history. Sequential models (transformers over interaction history) capture order and recency. Privacy-preserving design — on-device personalisation, aggregated learning, data minimisation — is both regulatory requirement and trust feature; behavioural profiles should have retention limits and user controls. Measurement maturity means holdout groups for long-term retention effects, since short-term CTR optimisation can borrow from future engagement.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Recommender systems (collaborative/content-based, ranking, cold start) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Explainability ("because you watched X") builds trust and gives users controls to correct the profile; expose preference editing rather than treating the model as unaccountable taste oracle.
 
-## Worked example (hypothetical)
+Catalogue health metrics — coverage, concentration (share of impressions to top 1% items), new-item graduation rate — belong on the same dashboard as CTR, reviewed at the same cadence, because ecosystem collapse is slow and then sudden.
 
-Suppose a team must apply Recommender systems (collaborative/content-based, ranking, cold start) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Negative feedback signals — hides, skips, returns, "not interested" — are high-value training data; design capture for them explicitly.
 
-## Follow-up questions to expect
+Freshness features decay fast; timestamp discipline in training features prevents leakage from future popularity.
 
-- How would you measure whether Recommender systems (collaborative/content-based, ranking, cold start) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+A/B test duration must cover weekly cycles and novelty effects before promotion decisions are made.
 
-## Common traps
+## Comparisons & trade-offs
+| Approach | Signal | Strength | Weakness |
+|---|---|---|---|
+| Collaborative (MF/two-tower) | Interactions | Captures taste beyond attributes | Cold start, popularity bias |
+| Content-based | Item attributes | New items work, explainable | Filter bubble, attribute quality |
+| Popularity/recency | Aggregate trends | Simple, strong baseline | No personalisation |
+| Knowledge/session-based | Current session context | Intent-sensitive | Needs session signals |
+| Hybrid retrieval+ranking | All above | Production standard | System complexity |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+Offline metrics on click logs without position-bias correction; optimising CTR into clickbait/regret (measure post-click satisfaction, returns, retention); feedback-loop popularity collapse starving new items/creators; train/serve feature skew in user-history features; leakage via future interactions in training features; diversity ignored until users churn from monotony; A/B tests contaminated by shared inventory effects. Also privacy: behavioural profiles are sensitive; consent, retention, and on-device options matter.
+
+## Interview follow-ups
+**Q1. Retrieval then ranking why?** Scoring millions of items with rich model infeasible; ANN retrieval narrows to hundreds, ranker spends compute there.
+**Q2. Cold start playbook?** Content features, popularity priors, onboarding, exploration slots/bandits, hybrid towers.
+**Q3. Position bias correction?** Log positions/propensities; IPS weighting or position-aware training; randomised exploration data.
+**Q4. Beyond CTR metrics?** Conversion, retention, satisfaction/regret signals, diversity, coverage, creator/seller exposure guardrails.
+**Q5. Two-tower training?** Contrastive/sampled-softmax over positive vs sampled negatives; in-batch negatives; dot-product scoring for ANN.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Recommender systems (collaborative/content-based, ranking, cold start) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Architecture: multi-source retrieval → ranking → re-ranking (diversity/rules) → logging.
+- MF/two-tower embeddings + ANN; score = user·item.
+- Correct position bias; inject exploration or feedback loops collapse catalogue.
+- Cold start: content + popularity + exploration budget.
+- Multi-objective guardrails: relevance, revenue, diversity, exposure.

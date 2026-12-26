@@ -7,61 +7,85 @@ order: 121
 
 > C2. Data engineering for AI [P1/L2–L3]
 
-## Why this matters
+## Definition
+A feature store is a system for defining, computing, storing, and serving machine-learning features consistently for training and inference. It typically has an offline store, holding historical feature values for training, and an online store, holding the latest values for low-latency prediction. Its central promise is eliminating training–serving skew: the feature the model saw in training is computed the same way, from the same definition, at prediction time.
 
-Feature stores and online/offline consistency concepts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Without a feature store, the same feature — “transactions in the last 24 hours” — gets implemented once in a notebook for training and again in production code, with subtly different windows, timezones, or null handling. The model then performs worse live than offline and nobody knows why. A feature store makes one definition the source of truth and materialises it to both places, with point-in-time correctness so training rows only use information available at prediction time.
 
-## Core intuition
+## How it works / Formal theory
+Features are declared with an entity (user, account, merchant), a value type, a freshness requirement, and a transformation. Batch pipelines compute historical values into the offline store, often Parquet or a warehouse table; stream processors compute near-real-time features; a materialisation job copies the latest values into an online key-value store such as Redis or DynamoDB. At inference, the model service fetches features by entity key with a latency budget often under 10–20 ms.
 
-Feature stores and online/offline consistency concepts — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Point-in-time joins are the subtle core. For a training example labelled at time `t`, each feature must be the value as of `t`, not the current value:
+```
+training_row(entity, t) = latest feature value with event_time <= t
+                         (and created_time <= t, to exclude late corrections)
+```
+TTL (time-to-live) defines how stale an online value may be before it is treated as missing. Feature definitions are versioned; changing a definition creates a new version so models can pin the version they trained on. Registries record owners, descriptions, and lineage, and monitoring tracks null rates, distribution drift, and freshness per feature.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++--------------------------+
+| Feature definitions      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Offline store (training) |
++--------------------------+
+              |
+              v
++--------------------------+
+| Online store (serving)   |
++--------------------------+
+              |
+              v
++--------------------------+
+| Point-in-time joins      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Consistent features      |
++--------------------------+
+```
 
-- **Definition** — state Feature stores and online/offline consistency concepts in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a fraud model uses “count of transactions in the last hour” and “days since account opened”. Offline, an analyst computes the count including the current transaction; online, the serving code excludes it. Every live score is shifted, and precision at the operating threshold drops from 0.42 to 0.31 despite identical model weights. Moving the feature into a store with one definition, backfilling history with point-in-time joins, and adding a skew check that compares logged serving values against offline recomputation catches the discrepancy in a day. The fix is definitional, not a better algorithm.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Fits |
+|---|---|---|---|
+| Features computed in app code | No new platform | Skew, duplication across models | One model, simple features |
+| Shared SQL/feature library | One definition, cheap | Online serving still hand-built | Batch-scored models |
+| Full feature store (Feast, Tecton, Vertex) | Offline+online consistency, registry, TTL | Platform cost and learning curve | Many models, real-time features |
+| Warehouse-only features | Great for training | Too slow for online lookup | Nightly batch scoring |
+| Stream-computed features | Seconds-level freshness | State management, late events | Fraud, recommendations |
+| Precomputed embeddings as features | Reuses retrieval assets | Versioning with embedding model | Ranking and personalisation |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Feature stores and online/offline consistency concepts into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Label leakage through features** computed after the outcome, such as “chargeback filed” predicting fraud. Point-in-time joins prevent this.
+- **Stale online values** served silently past TTL after a pipeline failure; return missing and let the model handle it explicitly.
+- **Entity key mismatch:** training joins on account ID, serving looks up user ID, producing all-null features live.
+- **Definition drift:** someone edits a feature in place; old models now receive new semantics. Version, never mutate.
+- **Backfill overwriting history** with corrected values that were not available at training time, inflating offline metrics.
+- **Ignoring freshness SLAs:** a “real-time” feature materialised hourly is a batch feature with extra steps.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Feature stores and online/offline consistency concepts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Feature stores and online/offline consistency concepts is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: What problem does a feature store actually solve?** Training–serving skew and duplicated feature logic, by single definitions materialised offline and online with point-in-time correctness.
+**Q2: How do you detect skew in production?** Log served feature values, recompute offline for the same entities and times, and alert on divergence rates per feature.
+**Q3: Batch or streaming features for fraud?** Velocity features need streaming or request-time computation; slow-changing attributes can be batch-materialised daily.
+**Q4: What happens when the online store is down?** Fallback to defaults or a degraded model, with explicit missing indicators — decided in advance, not improvised.
+**Q5: Do LLM applications need feature stores?** Sometimes: user context, entitlements, and personalisation signals served consistently to prompts and rankers benefit from the same discipline.
 
 ## Cheat sheet
+- One definition, two materialisations: offline for training, online for serving.
+- Point-in-time join: feature value as of prediction time, never current value.
+- TTL turns staleness into explicit missingness.
+- Version feature definitions; models pin versions.
+- Log served values; continuously compare against offline recomputation.
+- Leakage and skew, not algorithm choice, cause most offline–online gaps.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Feature stores and online/offline consistency concepts in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Practical checklist
+Inventory every feature with its owner, entity, source, freshness requirement, and consumers before building platform machinery. Many teams discover that half their features are batch-friendly attributes and only a handful need streaming computation, which changes the architecture entirely. Define missing-value semantics per feature in advance: zero, null, and a separate indicator mean different things to a model. During rollout, run the store in shadow mode, comparing served values with the existing path for at least one full business cycle, including weekends and month-end, when data patterns and pipeline loads differ most.

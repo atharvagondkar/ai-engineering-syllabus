@@ -7,61 +7,81 @@ order: 149
 
 > C5. Production RAG engineering [P1/L3]
 
-## Why this matters
+## Definition
+GraphRAG augments retrieval with a knowledge graph: entities and relationships extracted from documents are stored as nodes and edges, communities of related entities are summarised, and queries retrieve through graph traversal as well as text similarity. It targets questions that plain chunk retrieval handles poorly — multi-hop reasoning across documents and global questions about themes across a whole corpus.
 
-GraphRAG awareness/build-lite is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Vector retrieval finds passages similar to the question. It struggles when the answer requires connecting facts scattered across documents — “which suppliers are exposed to the factory that closed?” — or synthesising the corpus as a whole — “what are the main complaint themes this year?” A graph makes relationships explicit and traversable, and community summaries precompute the global view. The cost is an extraction pipeline whose errors become structural.
 
-## Core intuition
+## How it works / Formal theory
+Build-lite pipeline: chunk documents; use an LLM to extract entities and relationships with types and descriptions; resolve duplicates so “Acme Corp” and “Acme Corporation” merge; build the graph; detect communities with algorithms such as Leiden clustering; generate summaries per community. Query modes: local search starts from entities mentioned in the question, traverses neighbours, and combines graph facts with source chunks; global search maps the question over community summaries and reduces partial answers into a synthesis. Hybrid systems keep vector retrieval for precise passages and graph retrieval for relational context, merging both. Evaluation must cover multi-hop and global questions specifically, since standard factoid sets will not reveal graph value.
 
-GraphRAG awareness/build-lite — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++--------------------------+
+| Documents                |
++--------------------------+
+              |
+              v
++--------------------------+
+| Extract graph + chunks   |
++--------------------------+
+              |
+              v
++--------------------------+
+| Local/global graph query |
++--------------------------+
+              |
+              v
++--------------------------+
+| Community summaries      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Answer with evidence     |
++--------------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: an investigations team indexes 20,000 company filings and news articles. Plain RAG answers single-company questions well but fails “which executives moved between companies in the same supply chain?” Entity extraction produces 140,000 entities and 390,000 relationships after deduplication; community summaries cover industry clusters. Local graph search answers multi-hop questions at 71% correctness versus 44% for vector-only, while factoid accuracy is unchanged because vector retrieval still serves those. Indexing cost is the catch: extraction over the full corpus costs several times more than embedding, and updates require graph maintenance, so the team applies GraphRAG only to the high-value investigations corpus.
 
-- **Definition** — state GraphRAG awareness/build-lite in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Use when |
+|---|---|---|---|
+| Vector RAG | Simple, cheap, strong factoids | Weak multi-hop and global synthesis | Default question answering |
+| GraphRAG local search | Traverses relationships explicitly | Extraction errors, build cost | Entity-centric, multi-hop questions |
+| GraphRAG global search | Corpus-wide themes and summaries | Expensive indexing, summary staleness | Analyst-style synthesis |
+| Hybrid vector + graph | Best of both | Most moving parts | High-value corpora justifying cost |
+| SQL/structured analytics | Exact aggregation | Needs structured data | Counts, sums, filters over tables |
+| Manual knowledge graph | Curated accuracy | Slow, expensive to maintain | Small, stable domains |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Extraction errors becoming facts:** hallucinated relationships traversed confidently; keep provenance to source chunks.
+- **Entity resolution failures:** duplicates fragment the graph; over-merging conflates distinct entities.
+- **Stale community summaries** after corpus updates, answering from last quarter's themes.
+- **Applying GraphRAG everywhere:** indexing cost multiplied for corpora whose questions are simple factoids.
+- **No multi-hop evaluation set:** value claimed without questions that actually require traversal.
+- **Graph without text grounding:** answers citing graph facts with no source passage to verify.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break GraphRAG awareness/build-lite into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply GraphRAG awareness/build-lite under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether GraphRAG awareness/build-lite is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: When does GraphRAG beat vector RAG?** Multi-hop relational questions and global corpus synthesis, where similarity search cannot assemble the answer.
+**Q2: What does building the graph involve?** Entity/relationship extraction, entity resolution, community detection, community summarisation, and update maintenance.
+**Q3: Local versus global search?** Local traverses from question entities; global map-reduces over community summaries for thematic questions.
+**Q4: Main risks?** Extraction hallucination, entity resolution errors, indexing cost, and stale summaries; mitigate with provenance and hybrid retrieval.
+**Q5: Build-lite scope for a prototype?** One corpus slice, LLM extraction with a fixed schema, simple deduplication, local search only, evaluated on multi-hop questions against vector baseline.
 
 ## Cheat sheet
+- Graph adds relationships and global summaries to retrieval.
+- Local search for multi-hop, global search for themes.
+- Extraction quality and entity resolution decide graph quality.
+- Keep provenance from graph facts to source chunks.
+- Indexing costs multiples of embedding; apply selectively.
+- Evaluate on multi-hop/global questions or value is unproven.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Collect real multi-hop and global questions from users first; if they are rare, plain RAG is the right investment. Prototype extraction on a corpus slice and manually audit entities and relationships for precision before scaling. Design update handling early, because graphs and summaries stale faster than chunk indexes. Compare total cost per answered question, including indexing amortisation, against the vector baseline.
 
-## Mastery check
-
-- Explain GraphRAG awareness/build-lite in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+A pragmatic adoption path is incremental: add entity extraction and a simple graph store beside the existing vector index, route only questions classified as relational or global to graph search, and measure whether those answers improve enough to justify expansion. Keep the graph schema small — a handful of entity and relationship types that match real questions — rather than extracting everything extractable. Schema discipline improves extraction precision, simplifies entity resolution, and keeps community summaries coherent. Revisit the schema when user questions, not model capabilities, demand new relationship types.
+GraphRAG rewards corpora where relationships are the content, not merely decoration around documents.

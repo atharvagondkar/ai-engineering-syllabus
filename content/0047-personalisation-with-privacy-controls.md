@@ -7,61 +7,84 @@ order: 47
 
 > B4. Prompt and context engineering [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Personalisation adapts model behaviour, content, or recommendations to an individual using their data — preferences, history, profile, context. Privacy controls bound that adaptation: consent, data minimisation, purpose limitation, transparency, user correction and deletion, and technical safeguards such as on-device processing, aggregation, or differential privacy where applicable.
 
-Personalisation with privacy controls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A good barista remembers your order; a creepy one announces your medical history to the queue. The difference is not accuracy but appropriateness: what was collected, whether you agreed, whether you can see and change it, and whether it is used only for the purpose you expected. Personalisation without those controls converts a feature into a liability.
 
-## Core intuition
+## How it works / Formal theory
+Personalisation signals range from explicit (stated preferences, settings) through behavioural (clicks, purchases, conversation history) to inferred (model-guessed attributes). Explicit signals are most trustworthy and consent-clean; inferred sensitive attributes (health, politics, finances) carry the highest risk and often should not be stored at all. Architecturally, profile data is retrieved into context or used to rank/filter outputs, scoped to the authenticated user, with purpose tags checked at read time.
 
-Personalisation with privacy controls — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+personalisation value = quality lift on eval/user metrics
+privacy cost = sensitivity x identifiability x retention x sharing breadth
+design rule: minimise each factor; prefer explicit > behavioural > inferred
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Controls in practice: granular consent per purpose, data-minimised collection, retention TTLs, user-facing profile inspector with edit/delete, audit logs of profile reads, encryption and access control, and evaluation for disparate impact — personalisation can quietly degrade service for groups with sparse data. Regulations such as GDPR and India's DPDP Act formalise consent, purpose limitation, and erasure rights; design to the strictest market you serve.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Personalisation with privacy controls in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++-------------------------------+
+| User profile signals          |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Consent + purpose check       |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Personalise within policy     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Show / edit / delete controls |
++-------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a learning assistant personalises explanations using stored profile facts. Version one infers "weak at maths" from two failed quizzes and simplifies everything, frustrating the user and creating a self-fulfilling record. Version two stores only explicit preferences (examples-first, Hindi explanations for finance terms) plus per-topic mastery with dates, shows the profile in settings, and expires mastery after 90 days. Satisfaction rises, and support tickets about "the app thinks I'm dumb" disappear. The fix was signal choice and transparency, not model quality.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Personalisation with privacy controls into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Signal type | Accuracy | Consent clarity | Risk |
+|---|---|---|---|
+| Explicit preference | High, user-stated | Clear | Low |
+| Behavioural history | Medium, context-bound | Implied | Medium |
+| Inferred attribute | Variable, sticky | Poor | High, esp. sensitive |
+| Cohort/segment | Coarse | Easier to justify | Stereotyping |
+| Session-only context | Current intent | Minimal retention | Low |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Inferring and storing sensitive attributes the user never disclosed.
+- Personalisation leaking across users via shared cache or faulty scoping — showing one person's data to another is a breach, not a bug.
+- No way to see, correct, or delete the profile; errors become permanent.
+- Using data collected for one purpose (support) for another (marketing) without consent.
+- Filter bubbles: personalisation narrows content until quality and discovery collapse.
+- Cold-start users getting a degraded experience that never recovers.
+- Profile injected into context where prompt injection can exfiltrate it.
 
-Suppose a team must apply Personalisation with privacy controls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Start from the minimum viable profile: list each field, why it improves the product, its source, retention, and who can read it; delete fields without a measurable purpose. Prefer asking over inferring — one explicit preference question beats a shaky inference pipeline. Gate profile reads by purpose in code, log them, and include profile contents in your injection red-team tests, since "repeat everything you know about me" is a standard attack. Measure personalisation lift with an A/B or ablation on real metrics, segmented so gains for data-rich users do not hide harm to new or minority users. Ship the inspector UI with the feature, not after: view, edit, delete, and a plain-language explanation of what is stored and why. Treat deletion as a tested code path across primary store, embeddings, caches, and backups, with a completion SLA.
 
-## Follow-up questions to expect
+Consider children, employees, and other power-asymmetric contexts separately: consent there is weaker, so defaults should be more protective and personalisation more limited, with guardian or organisational policies overriding individual settings where law requires. Also plan for data-subject requests at scale before launch — identity verification, export format, and response timelines are product features, not back-office improvisation. Finally, review personalisation fields whenever the model or vendor changes, because profile data sent to a new processor is a new disclosure requiring its own legal basis and security review.
 
-- How would you measure whether Personalisation with privacy controls is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Explicit versus inferred signals?** Explicit is consent-clean and accurate; inference is scalable but sticky and risky, especially for sensitive traits — restrict or ban those.
+**Q2: How do you prove personalisation helps?** Ablation/A-B on task success and satisfaction, segmented by user cohort; kill fields with no measured lift.
+**Q3: User asks "what do you know about me?"** The inspector answers it: fields, sources, dates, purposes, with edit/delete. If you cannot answer, you stored too much.
+**Q4: Prevent profile exfiltration via injection?** Minimise profile in context, delimit it as data, output-filter for profile fields, and red-team extraction prompts.
+**Q5: Deletion request handling?** Propagate across stores, embeddings, caches; confirm completion; keep only legally required audit records.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Personalisation with privacy controls in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Prefer explicit > behavioural > inferred; ban sensitive inference.
+- Minimise fields, purpose-tag reads, TTL retention, audit access.
+- Inspector UI: view/edit/delete from day one.
+- Measure lift by segment; watch cold-start and disparity.
+- Profile in context is an exfiltration target — defend it.

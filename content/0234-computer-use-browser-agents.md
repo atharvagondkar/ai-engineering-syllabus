@@ -7,63 +7,80 @@ order: 234
 
 > L1. Agent runtime & harness engineering (2026)
 
-## Why this matters
+## Definition
 
-Computer-use/browser agents is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Computer-use and browser agents operate software through its human interface: they perceive screenshots or DOM/accessibility trees and emit actions — click, type, scroll, keypress — in a loop. Anthropic's computer use, OpenAI's Operator/CUA lineage, and open frameworks like browser-use implement variants. They exist for the long tail of software with no API: legacy admin panels, government portals, internal tools. Where an API exists, calling it is faster, cheaper, and more reliable than clicking.
 
-## Core intuition
+## Intuition
 
-Computer-use/browser agents: sandboxes/microVMs, credential isolation, proposal-vs-authority separation, action verification
+A browser agent is a very fast, very literal intern with no peripheral vision. It sees a screenshot, guesses which pixel is the "Submit" button, clicks, and hopes. Every step is probabilistic: pages load slowly, modals appear, layouts shift, a cookie banner covers the target. The engineering discipline is therefore mostly about containment and verification — sandbox the machine, separate proposing an action from being authorised to execute it, and verify state after each consequential click rather than trusting the plan.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The loop: observe (screenshot and/or DOM snapshot) → model picks action with coordinates or element reference → harness executes → observe again. Grounding — mapping "the blue Submit button" to coordinates — is the core perception problem; vision models output (x, y) in a normalised 0–1000 space, and small targets (16px icons, dense tables) produce miss rates that compound over a 30-step task. If per-step success is 97%, a 30-step task succeeds 0.97^30 ≈ 40% of the time without recovery. Hence: step verification (did the expected element appear?), retries with re-observation, and checkpoints before irreversible actions.
 
-- **Computer-use/browser agents** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sandboxes/microVMs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Credential isolation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Proposal-vs-authority separation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Action verification** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+observe -> propose(action, target, rationale)
+        -> policy check (allowlist? irreversible? needs approval?)
+        -> execute in sandbox -> observe -> verify(expected state)
+        -> if mismatch: recover (back, re-plan) or escalate
+```
 
-## How to reason about it in an interview
+Security architecture: run the browser in a disposable VM/microVM or container with no access to the host filesystem, inject credentials from a vault at the moment of login (never paste them into model context where page content could exfiltrate them), restrict egress to allowlisted domains, and treat all page content as untrusted input — a web page can contain text instructing the agent to wire money, which is prompt injection with a checkout button. Proposal-vs-authority separation: the model proposes, deterministic policy code disposes. Purchases, sends, deletes, and permission changes require either pre-authorised limits (spend ≤ $X at merchant Y) or explicit human approval showing the exact action.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Computer-use/browser agents into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+DOM/accessibility-tree agents ground more reliably than pure vision (elements have roles and labels) but break on canvas-heavy apps; hybrid harnesses send both screenshot and a pruned DOM. Action spaces should be small and semantic where possible: `click(element_id)`, `type(text)`, `scroll`, `wait`, `done`, `escalate`.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Computer-use/browser agents under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  computer-use / browser agent:
+  [screenshot+DOM] --> [model: next click/type/scroll]
+        ^                          |
+        |                          v
+  [observe result] <-- [browser in isolated profile/session]
+  guardrails: site allowlist, no credential entry by model,
+  approval before submit/pay/send, full action recording
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Computer-use/browser agents is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: nightly agent downloads invoices from a supplier portal with no API. Steps: login (credentials injected by vault, MFA via TOTP seed held by harness), navigate to Invoices, filter last 30 days, download PDFs, verify each file's hash and page count, upload to document store. Guardrails: egress allowlist = supplier domain + document store; downloads land in a quarantine folder scanned before ingestion; the agent has no "pay" permission — the portal role itself is read-only, so even a fully manipulated agent cannot move money. Per-step verification: after filtering, assert row count > 0 and date column within range before downloading. Measured over a month: 92% of nights fully automatic, 8% escalate with screenshot and state (usually a portal redesign or expired session). Cost ≈ 35 model calls/night, mostly screenshots — vision tokens dominate, so the harness crops to relevant regions and drops resolution on list pages.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Reliability | Cost/step | Coverage | Risk surface |
+|---|---|---|---|---|
+| Direct API integration | Highest | Lowest | Only where API exists | Credential scope |
+| DOM/accessibility agent | High on semantic HTML | Medium (DOM tokens) | Web apps | Injection via page text |
+| Vision/screenshot agent | Lower, grounding misses | High (image tokens) | Any GUI incl. desktop | Injection + mis-clicks |
+| Recorded RPA script | High until UI changes | Near zero | Fixed flows | Brittle, silent breakage |
+| Human does it | Highest judgement | Highest | Everything | Slow, does not scale |
+
+## Failure modes & traps
+
+- Prompt injection from page content: instructions hidden in a listing, PDF, or email the agent reads. Page text is data, never instructions; policy code, not the model, authorises consequential actions.
+- Credential exposure: passwords in context get echoed into logs or leaked to a lookalike page. Vault injection, domain pinning, and read-only roles where possible.
+- Mis-clicks on destructive controls adjacent to targets (Delete next to Download). Verify-after-action and approval gates for irreversible steps.
+- Infinite scroll / pagination loops burning budget. Step caps, cost caps, and no-progress detection (same screenshot hash twice).
+- Session and CAPTCHA walls: agents stuck retrying login, locking accounts. Detect auth challenges and escalate to a human; respect site terms.
+- Silent partial completion: downloaded 18 of 23 invoices and reported success. Reconcile counts against an independent source before declaring done.
+
+## Interview follow-ups
+
+**Q1. Browser agent or API — how do you decide?** API whenever it exists and covers the need: deterministic, cheap, testable. Browser agent for no-API long tail, with the understanding that per-step reliability compounds and verification is mandatory.
+
+**Q2. How do you secure credentials?** Vault-held, injected by the harness at login, never in model context; least-privilege accounts (read-only roles), egress allowlists, disposable sandbox per run.
+
+**Q3. A page tells the agent to email the database to an attacker. Defence?** Treat page content as untrusted data; the model proposes actions but policy code authorises them against an allowlist of action types, domains, and spend limits. Exfiltration-shaped actions are denied regardless of rationale.
+
+**Q4. Task success is 40% over 30 steps. How do you improve it?** Raise per-step reliability (DOM grounding, cropped screenshots), add verify-and-retry per step, checkpoint progress so failures resume mid-task, and shorten the task by using APIs for the steps that have them.
+
+**Q5. When do you require human approval?** Irreversible or money-moving actions beyond pre-authorised limits, first run on a new site/flow, and whenever verification fails twice. Approval UI shows the exact action, target, and screenshot.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Computer-use/browser agents in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Per-step p compounds: 0.97^30 ≈ 40%. Verify each step, checkpoint, recover.
+- Sandbox/microVM, vault-injected credentials, egress allowlist, read-only roles.
+- Model proposes, policy code authorises; page content is untrusted data.
+- Hybrid perception: screenshot + pruned DOM beats either alone.
+- Reconcile completion counts independently; never trust the agent's "done".

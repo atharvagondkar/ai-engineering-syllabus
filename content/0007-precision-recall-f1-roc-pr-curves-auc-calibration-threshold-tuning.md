@@ -7,61 +7,79 @@ order: 7
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
+For a scored classifier at a threshold: precision = TP/(TP+FP) — of flagged items, how many were truly positive; recall (TPR) = TP/(TP+FN) — of true positives, how many were flagged; F1 is their harmonic mean. ROC curves plot TPR vs FPR across thresholds; PR curves plot precision vs recall. AUC summarises ranking quality. Calibration asks whether predicted probability 0.3 means ~30% event rate. Threshold tuning converts scores into decisions under costs and capacity.
 
-Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Precision is the cost of crying wolf; recall is the cost of silence. ROC-AUC asks: if I pick a random positive and random negative, how often does the positive score higher? PR-AUC focuses on the positive class, which matters when positives are rare: with 0.1% fraud, a model can have ROC-AUC 0.98 while precision at usable recall is 5%, drowning analysts. Calibration is separate from ranking: a model can rank perfectly while its probabilities are all twice too high — fine for sorting a queue, dangerous for pricing risk.
 
-## Core intuition
+## How it works / Formal theory
+```
+Precision = TP/(TP+FP)      Recall = TP/(TP+FN)      FPR = FP/(FP+TN)
+F1 = 2PR/(P+R)              Fβ = (1+β²)PR/(β²P+R); β>1 weights recall more
+ROC-AUC = P(score(pos) > score(neg)) + ½P(equal)
+Expected cost(t) = C_FP·FP(t) + C_FN·FN(t)   → choose t minimising cost
+Optimal threshold (calibrated p): predict positive if p > C_FP/(C_FP+C_FN)
+```
+Calibration tools: reliability diagrams, expected calibration error (ECE), Brier score = mean((p−y)²), Platt scaling (logistic on scores), isotonic regression (non-parametric, needs data). Threshold selection must also respect capacity: if analysts review 500 alerts/day, threshold = score at rank 500 on expected volume, and precision@500 is the operating metric. Curves are threshold-free summaries; deployment is a single point on the curve, so report the point, its confusion counts, and its cost.
 
-Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++-----------------------+
+| Scores + labels       |
++-----------------------+
+            |
+            v
++-----------------------+
+| ROC / PR curves       |
++-----------------------+
+            |
+            v
++-----------------------+
+| Calibration check     |
++-----------------------+
+            |
+            v
++-----------------------+
+| Cost-based threshold  |
++-----------------------+
+            |
+            v
++-----------------------+
+| Confusion counts live |
++-----------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: 1,000,000 transactions/day, fraud rate 0.1% (1,000 frauds). Model ROC-AUC 0.98, PR-AUC 0.55. At threshold 0.5: TP=700, FP=2,300, FN=300 → precision 23%, recall 70%, F1 0.35. Analyst capacity is 1,000 alerts/day: raising threshold to flag top 1,000 gives TP=520, FP=480 → precision 52%, recall 52%. If average fraud loss is $180 and review cost $6/alert, expected daily value: threshold 0.5 catches 700×180=$126k at review cost 3,000×6=$18k but exceeds capacity — infeasible. Capacity point: 520×180=$93.6k, cost $6k. Auto-blocking above 0.95 (TP=210, FP=15) adds friction cost per false block, say $25 → $375 friction to prevent $37.8k. The "best F1" threshold is operationally irrelevant; cost-and-capacity thresholding is the engineering answer.
 
-- **Definition** — state Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Uncertainty quantification matters at the operating point: with 520 TP and 480 FP, precision 52% has a standard error near √(0.52·0.48/1000) ≈ 1.6 points, so week-to-week wiggles of 2 points are noise. Bootstrap the validation set for curve/AUC intervals, and use DeLong or bootstrap tests before claiming one model beats another. Segment-level curves are equally important: global AUC 0.98 can hide a channel or geography at 0.85 where losses concentrate. Threshold policy may legitimately differ by segment when costs differ — high-value transactions warrant lower review thresholds — but each segment threshold needs its own capacity accounting and fairness review. Finally, scores drift: monitor score distribution, alert volume, and realised precision/recall as labels mature; a fixed threshold on a drifting score distribution is a silently changing policy, so many teams govern by alert-rate bands with automatic threshold adjustment inside approved limits.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Metric | Question answered | Misleads when |
+|---|---|---|
+| Accuracy | Overall correctness | Imbalance: 99.9% by predicting all-negative |
+| ROC-AUC | Ranking across all thresholds | Rare positives; FPR scale hides FP volume |
+| PR-AUC / AP | Positive-class ranking | Comparing across different base rates |
+| F1 | Balanced P/R at one threshold | Costs asymmetric; capacity constrained |
+| Precision@k | Quality of reviewable queue | k not tied to real capacity |
+| Brier / ECE | Probability honesty | Ranking poor but calibrated, or vice versa |
+| Expected cost | Business outcome at threshold | Cost estimates wrong or unstated |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Reporting ROC-AUC for rare-event systems without precision at operating point; tuning threshold on test data; optimising F1 when FN costs 100× FP (use Fβ or explicit costs); assuming scores are probabilities without calibration checks — tree/boosting scores often are not; threshold chosen offline collapsing when volume/base rate shifts seasonally (fixed threshold, alert flood); comparing PR-AUC across datasets with different prevalence. Calibration drift after retraining silently breaks downstream expected-loss calculations that consume probabilities.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. ROC vs PR curve?** PR when positives rare and FP volume matters; ROC when classes balanced or FPR is the governed quantity. Report both plus operating point.
+**Q2. Choose a threshold?** Minimise expected cost with stated C_FP/C_FN, subject to capacity; validate on validation set; monitor alert volume after launch.
+**Q3. Calibrate a boosting model?** Hold-out Platt or isotonic; check ECE/reliability by segment; recalibrate after drift or retraining.
+**Q4. F1 vs F2?** Fβ with β>1 weights recall more — screening contexts where misses dominate. Prefer explicit costs when estimable.
+**Q5. AUC 0.98 but business unhappy?** Likely precision at capacity is poor, threshold infeasible, or calibration broken; inspect confusion counts at operating point.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 harmonic mean.
+- Rare positives → PR-AUC + precision@capacity, not ROC-AUC alone.
+- Threshold: p > C_FP/(C_FP+C_FN) for calibrated scores; respect review capacity.
+- Calibration ≠ ranking: check ECE/Brier; fix with Platt/isotonic on holdout.
+- Always report confusion counts at the deployed threshold.

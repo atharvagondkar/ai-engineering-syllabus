@@ -5,63 +5,67 @@ order: 171
 ---
 # Inference stack
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+The inference stack is everything between an API request and generated tokens: request routing and load balancing, tokenisation, the serving engine's scheduler, prefill and decode execution on GPU, KV-cache management, sampling, streaming transport, and observability. For LLM products it determines latency, throughput, cost per token, and reliability more than model choice alone. Understanding the stack means knowing which layer owns which symptom — queueing, TTFT, token rate, or errors.
 
-## Why this matters
+## Intuition
+A restaurant analogy holds: the host stand (router) seats parties, the kitchen (GPU) cooks in batches, prep (prefill) differs from plating each course (decode), and the pass (streaming) sends dishes as they are ready. Most "the model is slow" complaints are actually seating delays, oversized orders, or a kitchen configured for banquets when the room wants à la carte. Tuning the stack is matching batching and capacity to the workload's shape.
 
-Inference stack is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Request lifecycle: authenticate and rate-limit, tokenise, check prefix cache for shared prompt segments, schedule into a running batch. Prefill processes all prompt tokens in parallel — compute-bound, sets time-to-first-token. Decode generates one token per sequence per step — memory-bandwidth-bound, since each step reads all weights. Continuous batching inserts and removes sequences at step granularity; paged attention allocates KV cache in blocks to avoid fragmentation and enable sharing.
 
-## Core intuition
+```text
+TTFT        ≈ queue_wait + prefill_time(prompt_tokens)
+token_rate  ≈ memory_bandwidth / bytes_read_per_step (weights + KV)
+throughput  ≈ batch_size × token_rate, until compute or KV bound
+KV bytes    = 2 × layers × kv_heads × head_dim × seq_len × precision
+```
 
-Inference stack: GPU basics (memory, throughput vs latency), batching (static/continuous), KV cache, context-length costs
+Sampling (temperature, top-p), stop conditions, and structured-output constraints (grammar-guided decoding) run per step on the host or GPU. Streaming returns tokens over SSE/WebSocket as generated, converting total latency into perceived responsiveness.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  request --> [tokenise] --> [prefill: prompt in parallel, build KV]
+                                  |
+                                  v
+                        [decode loop: 1 token/step,
+                         attend over KV cache, sample]
+                                  |
+  batching scheduler <------------+--> stream tokens to client
+  KV bytes = 2 x layers x kv_heads x head_dim x seq_len x precision
+```
 
-- **Inference stack** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **GPU basics (memory, throughput vs latency), batching (static/continuous), KV cache** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Context-length costs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+## Worked example
+Hypothetical: an internal assistant on a self-hosted 14B model shows p95 total latency of 9 s. Stack instrumentation splits it: queue wait 3.8 s (under-provisioned at peak), prefill 0.7 s (long system prompt, no prefix cache), decode 4.5 s for 450 tokens (~100 tok/s per sequence at batch 24). Fixes: prefix caching cut prefill to 0.15 s, one added replica halved queue wait, and capping default output length trimmed decode. p95 fell to 4.6 s without changing the model — each layer owned part of the problem.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Layer | Optimisation | Gains | Costs/risks |
+|---|---|---|---|
+| Routing | Least-loaded, prefix-aware routing | Cache hits, balanced queues | Complexity, hotspots |
+| Scheduling | Continuous batching, chunked prefill | Throughput, fairer TTFT | Decode jitter |
+| Memory | Paged KV, FP8 KV cache | More concurrency | Slight quality risk |
+| Weights | Quantisation INT8/FP8/INT4 | Speed, smaller GPUs | Quality regression if untested |
+| Output | Streaming, length discipline | Perceived latency | Client complexity |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Inference stack into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Optimising decode while queue wait dominates. Batch size tuned for throughput benchmarks, destroying per-request latency in production. Prefix cache assumed but invalidated by a timestamp or user id early in the prompt. Long contexts exhausting KV cache, causing preemption thrash. Tokeniser mismatch between training and serving for fine-tuned models. Streaming implemented but buffered by a proxy, negating the benefit. No backpressure: accepting unlimited requests so latency degrades for everyone instead of shedding load with honest 429s. And measuring only averages — inference pain lives in p95/p99 tails.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: TTFT versus throughput — tension?** A: Larger batches raise throughput but slow each sequence and delay first tokens; chunked prefill and scheduling policies balance them per SLO.
+**Q: Why is decode bandwidth-bound?** A: Each step reads all model weights to produce one token per sequence; arithmetic intensity is low until batch size grows.
+**Q: What does paged attention solve?** A: KV-cache fragmentation and over-allocation, enabling more concurrent sequences and prefix sharing.
+**Q: First checks when latency spikes?** A: Queue wait, batch size, prompt/output lengths, cache hit rate, GPU utilisation and memory — layer by layer with percentiles.
+**Q: Where does structured decoding fit?** A: Per-step logit masking by grammar/schema; small overhead, large reliability gain for JSON outputs.
 
-Suppose a team must apply Inference stack under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Instrument every layer with histograms: queue wait, prefill time, decode rate, tokens in/out, cache hit rate, batch size, KV utilisation. Define SLOs in user terms — p95 TTFT and completion for interactive, throughput and cost for batch — and tune the stack to those, not to benchmark headlines. Separate interactive and batch traffic onto different pools or priorities; a bulk job should never starve a user waiting on a chat reply. Load-test with realistic length distributions, including the long tail, since a few 30k-token prompts change memory behaviour completely. Keep engine, model, and quantisation versions pinned and change one at a time with eval and latency comparisons. Plan capacity from tokens per second at target latency, not requests per second in isolation. Finally, expose graceful degradation: shorter outputs, smaller model fallback, or queued responses with honest status, chosen in advance rather than improvised during an outage.
 
-## Follow-up questions to expect
-
-- How would you measure whether Inference stack is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Disaggregation is the frontier of stack design: splitting prefill and decode onto separate GPU pools, since prefill is compute-bound and decode bandwidth-bound, lets each pool scale and be tuned independently, at the cost of transferring KV cache between them. Most teams should not start there; a well-tuned monolithic engine with continuous batching and prefix caching captures the majority of gains. The stack also includes the unglamorous layers that decide real reliability: connection pooling, timeouts aligned across gateway and engine, retry policies that do not stampede a recovering replica, and request-size limits that reject pathological prompts before they consume the KV cache for everyone else.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Inference stack in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Layers: routing → tokenise → schedule → prefill → decode → sample → stream.
+- Prefill compute-bound (TTFT); decode bandwidth-bound (token rate).
+- Continuous batching + paged KV + prefix cache are the big three.
+- Diagnose by layer with p95s; queue wait often dominates.
+- Backpressure and load shedding beat universal slowdowns.

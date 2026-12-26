@@ -7,61 +7,84 @@ order: 117
 
 > C2. Data engineering for AI [P1/L2–L3]
 
-## Why this matters
+## Definition
+Chunking splits documents into units that are embedded, indexed, retrieved, and finally placed in a model prompt. Metadata design defines the structured fields attached to each chunk — document ID, title, section path, page, dates, access-control labels, language, and version — used for filtering, citation, freshness, and deletion. Together they decide what a retrieval system can find, what it may show, and whether an answer can be traced to its source.
 
-Chunking and metadata design in code is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A chunk is a compromise between two opposing needs. Embedding models represent a whole chunk as one vector, so a long chunk covering five topics matches none of them sharply. But a tiny chunk may contain the answer without the condition that makes it true: “the limit is 50,000” is useless without knowing whose limit, in which currency, from when. Chunking is therefore about preserving self-contained meaning at the smallest size that still carries its context.
 
-## Core intuition
+## How it works / Formal theory
+Common strategies: fixed-size splitting by characters or tokens with overlap; recursive splitting that tries paragraph, sentence, then word boundaries; structure-aware splitting on headings; semantic splitting where embedding similarity between adjacent sentences drops; and parent-child indexing, where small child chunks are matched but the larger parent section is returned to the model.
 
-Chunking and metadata design in code — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Token budgets drive sizing. If the prompt allows 6,000 tokens of context and you retrieve 8 chunks, each chunk plus its metadata header must average under roughly 700 tokens. Overlap of 10–20% reduces boundary losses but inflates index size and duplicate results. A useful accounting identity:
+```
+index_vectors = total_tokens / (chunk_tokens - overlap_tokens)
+context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)
+```
+Prepending a context header — document title and section path — to each chunk before embedding (“contextual chunking”) often improves recall more than exotic splitters. Metadata should be typed and filterable: dates as dates, not strings; access labels as exact-match fields enforced before ranking, not after. Every chunk needs a stable ID derived from document ID and position or content hash, so updates and deletions are surgical.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++------------------------+
+| Parsed document        |
++------------------------+
+             |
+             v
++------------------------+
+| Chunk by structure     |
++------------------------+
+             |
+             v
++------------------------+
+| Attach metadata + ACL  |
++------------------------+
+             |
+             v
++------------------------+
+| Validate sizes/overlap |
++------------------------+
+             |
+             v
++------------------------+
+| Index units            |
++------------------------+
+```
 
-- **Definition** — state Chunking and metadata design in code in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a 900-page operations manual averages 650 tokens per page, about 585,000 tokens. Fixed 500-token chunks with 75-token overlap yield roughly 585,000 / 425 ≈ 1,376 chunks. A structure-aware alternative splits on headings, producing 1,050 chunks averaging 557 tokens, none crossing a section boundary. On a 120-question evaluation set, recall@5 rises from 0.78 to 0.86, and answers citing the wrong procedure version fall because each chunk carries `effective_date` and retrieval filters to the current version. Index size is similar; the gain comes from boundaries aligning with meaning and metadata enabling version filtering.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Strategy | Strength | Weakness | Use when |
+|---|---|---|---|
+| Fixed size + overlap | Simple, predictable | Cuts mid-argument, mid-table | Homogeneous plain text |
+| Recursive splitter | Respects paragraphs/sentences | Ignores document structure | General default |
+| Heading/structure-aware | Chunks match human sections | Huge or tiny sections need caps | Manuals, policies, docs with headings |
+| Semantic splitting | Boundaries at topic shifts | Extra embedding cost, unstable | Long unstructured transcripts |
+| Parent-child | Precise match, rich context | More storage, dedup logic | Answers need surrounding context |
+| Whole-document | No boundary loss | Vector too diffuse, prompt overflow | Very short documents only |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Chunking and metadata design in code into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Splitting tables and lists** across chunks so rows lose their headers; keep tables intact or repeat headers.
+- **Metadata as free text:** “2024-ish” cannot be filtered; type and normalise fields at ingestion.
+- **Access control after retrieval:** filtering forbidden chunks post-ranking leaks through counts and wastes slots; enforce permissions in the query.
+- **Overlap duplicates:** the same passage fills top-k five times; deduplicate by parent or span before prompting.
+- **Chunk IDs that change every run:** citations break and incremental updates become full re-indexing.
+- **Tuning chunk size by vibes:** without a labelled question set, size debates are unfalsifiable. Measure recall@k per size.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Chunking and metadata design in code under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Chunking and metadata design in code is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: What chunk size do you start with?** Around 400–800 tokens for prose, then tune with recall@k on real questions; code, tables, and FAQs often want smaller or structure-bound units.
+**Q2: Why overlap at all?** An answer straddling a boundary is fully present in neither chunk; modest overlap insures against that at some index cost.
+**Q3: How do metadata filters interact with vector search?** Apply them as pre-filters in the index so ranking happens only over eligible chunks; post-filtering can return empty or biased results.
+**Q4: A chunk is retrieved but the answer needs the previous paragraph. Fix?** Parent-child retrieval or neighbour expansion: match small, return the enclosing section within the token budget.
+**Q5: How do you update one corrected page?** Stable chunk IDs plus document version let you delete and re-embed only affected chunks, then verify no stale version remains retrievable.
 
 ## Cheat sheet
+- Chunk = smallest self-contained meaning; start 400–800 tokens, tune by recall@k.
+- Prefer structure-aware boundaries; cap oversized sections, merge tiny ones.
+- Prepend title + section path to embedded text.
+- Metadata: typed, filterable, includes ACL, version, effective date, page, stable ID.
+- Enforce access filters before ranking.
+- Deduplicate overlapping spans before building the prompt.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Chunking and metadata design in code in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Chunking decisions should be revisited whenever the corpus, embedding model, or question mix changes materially.

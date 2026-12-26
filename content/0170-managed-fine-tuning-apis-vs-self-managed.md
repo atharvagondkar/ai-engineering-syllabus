@@ -5,63 +5,67 @@ order: 170
 ---
 # Managed fine-tuning APIs vs self-managed
 
-> C7. Fine-tuning and model customisation [P1/L2, build-lite L3]
+## Definition
+Managed fine-tuning APIs let you upload data and receive a hosted tuned model from a provider, who runs training and serving. Self-managed fine-tuning means you run training (full or PEFT) on your infrastructure or rented GPUs and own the resulting weights and serving. The choice trades control, portability, and unit cost against operational burden, time-to-first-model, and access to base models that may only exist behind an API.
 
-## Why this matters
+## Intuition
+It is the build-versus-buy decision in miniature. Managed is a furnished apartment: move in today, rent forever, no structural changes. Self-managed is buying land and building: slower, your maintenance problem, but the asset is yours and the marginal cost of living there falls with time. Volume, data sensitivity, and how differentiating the model is should decide — not fashion.
 
-Managed fine-tuning APIs vs self-managed is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Compare on total cost over horizon T at volume N, plus constraints:
 
-## Core intuition
+```text
+managed:  training_fee + N × (hosted tuned-model per-token price)
+self:     data eng + GPU training + serving fleet + on-call
+          + N × (marginal compute per token)
+constraints: data residency, base-model access, latency, audit,
+             portability/exit cost, adapter vs full-weight control
+```
 
-Managed fine-tuning APIs vs self-managed — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Managed specifics to verify: which base models and methods (full vs LoRA) are offered, hyperparameter control, data retention and training-use terms, whether tuned weights are exportable (usually not), per-token pricing premium over base, rate limits, and region availability. Self-managed specifics: GPU access, training framework maturity, evaluation harness, serving stack, and the team hours that never appear in GPU invoices. A hybrid path is common: prototype managed to validate value, then self-host an open model once volume justifies it — provided the behaviour transfers.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  managed fine-tuning API              self-managed
+  upload data --> [provider trains]    your GPU cluster + training code
+  call model id --> [provider serves]  you serve, patch, scale, secure
+  + fast, no infra                     + control: weights, data, cost
+  - lock-in, data leaves, per-token    - MLOps burden, idle GPU cost
+  choose by: data sensitivity, volume, team capacity, exit cost
+```
 
-- **Definition** — state Managed fine-tuning APIs vs self-managed in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a document-classification feature at 2M calls/month. Managed fine-tune: $300 training, tuned-model price $1.80 per 1k calls → $3,600/month. Self-managed 8B LoRA on reserved GPUs: training $120, serving fleet $950/month, marginal cost near zero at this volume, plus an estimated 0.2 engineer-month quarterly for maintenance. Self-managed saves roughly $2,500/month but took three weeks longer to production and needs on-call coverage. At 100k calls/month instead, managed costs $180/month and self-hosting's fixed fleet loses badly — volume flips the answer.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Dimension | Managed API | Self-managed |
+|---|---|---|
+| Time to production | Days | Weeks |
+| Base models | Provider's, incl. closed frontier | Open weights you can run |
+| Data control | Provider terms, regions | Full, incl. on-prem |
+| Unit cost at scale | Per-token premium forever | Falls with utilisation |
+| Portability | Weights usually locked in | Artefacts are yours |
+| Ops burden | Minimal | Training + serving + on-call |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Managed fine-tuning APIs vs self-managed into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Lock-in discovered late: the tuned model cannot be exported, and behaviour does not transfer cleanly to an open model when prices change. Data terms skimmed — training data retained or used beyond your expectations. Managed hyperparameter limits preventing the recipe your evals demand. Self-managed costings that omit engineer time, idle GPUs, and incident response. Compliance surprises in both directions: managed regions not covering residency needs, or self-hosted logs failing audit requirements nobody scoped. And choosing self-managed for prestige at volumes where the fleet idles — the most expensive way to save money.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Decision framework?** A: Volume and horizon for unit economics, data sensitivity/residency, base-model requirements, team ops capacity, and exit cost.
+**Q: What do you check in managed terms?** A: Data retention/use, weight export, regions, pricing premium, rate limits, deprecation policy for tuned models.
+**Q: When prototype managed then migrate?** A: Validate value fast; migrate when volume makes unit economics decisive and behaviour transfers to an open model, verified by evals.
+**Q: Hidden self-managed costs?** A: Engineer time, idle capacity, on-call, evaluation infrastructure, and GPU procurement delays.
+**Q: Compliance angle?** A: Residency, audit trails, and data-processing agreements can veto either option regardless of cost.
 
-Suppose a team must apply Managed fine-tuning APIs vs self-managed under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Run the same evaluation set against managed and self-managed candidates; quality deltas of a point or two can outweigh cost deltas. Negotiate or at least model managed pricing at expected growth, including the tuned-model premium and any minimums. Keep training data and eval harnesses provider-independent from the start so migration remains possible — datasets in open formats, prompts and templates documented, no provider-specific features without a fallback. If self-managing, automate training and deployment pipelines before the second model, or each retrain becomes a manual project. Assign an owner for the model lifecycle either way: retraining cadence, regression evals, deprecation handling when providers retire base models. Document the decision with its volume assumptions and a revisit trigger — for example, re-evaluate if volume triples or provider pricing changes by 30%. Decisions with explicit triggers age better than decisions defended by habit.
 
-## Follow-up questions to expect
-
-- How would you measure whether Managed fine-tuning APIs vs self-managed is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+A subtle managed-API consideration is evaluation access: some providers restrict logprobs, seed control, or batch inference for tuned models, which can limit the rigour of your regression testing and cascade designs. Check these details against your harness before committing data. On the self-managed side, GPU supply is a schedule risk as much as a cost: reserved capacity in the wrong region or GPU generation can strand a launch. Whichever route you choose, negotiate or design exit ramps early — exported data, portable evals, documented prompts — because leverage disappears after migration. The cheapest month-one option is frequently the most expensive year-two option once switching costs are priced in.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Managed fine-tuning APIs vs self-managed in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Managed: speed, closed bases, per-token premium, lock-in.
+- Self-managed: control, portability, fixed costs, ops burden.
+- Volume × horizon decides unit economics; constraints can veto.
+- Keep data/evals portable whichever you choose.
+- Set a revisit trigger tied to volume or pricing changes.

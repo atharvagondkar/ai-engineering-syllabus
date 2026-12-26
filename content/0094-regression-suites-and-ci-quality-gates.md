@@ -7,61 +7,98 @@ order: 94
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Regression suites and CI quality gates is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A regression suite is a maintained set of eval cases — especially past failures — run automatically on every relevant change to detect quality degradation. CI quality gates are the decision rules wired into the delivery pipeline: if metrics fall below thresholds, or guardrail cases fail, the change cannot merge or deploy. Together they give AI systems the equivalent of a test suite in software engineering, adapted to probabilistic outputs: statistical thresholds instead of exact assertions, and curated failure cases instead of unit tests alone.
 
-## Core intuition
+## Intuition
 
-Regression suites and CI quality gates — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Every fixed AI bug is a future regression waiting for a prompt edit, model swap, or retrieval change to resurrect it. Teams without regression suites play whack-a-mole: fixing billing answers breaks refund answers, discovered by users. The suite converts institutional memory — every incident, every embarrassing output — into an automated check that runs before users see the change. The gate converts that check from advice into a boundary.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Suite composition: golden cases for core quality, a regression subset grown from every production failure and incident (each with the case that would have caught it), gate cases for safety/legal/format must-passes, and slice coverage for important segments. Cases are versioned with the code and prompts they test.
 
-- **Definition** — state Regression suites and CI quality gates in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Gates need statistical design. Outputs are stochastic, so a single run's score has variance: fix temperature where possible, run enough cases, and set thresholds with tolerance bands derived from measured run-to-run variance. A gate that flakes randomly trains engineers to bypass it — the worst outcome. Common rule shapes:
 
-## How to reason about it in an interview
+```text
+merge blocked if:
+  any gate case fails (safety, PII, format)                # zero tolerance
+  primary metric drops > delta vs main (paired cases, CI)  # statistical tolerance
+  any protected slice drops > slice_delta                  # segment guardrail
+  cost or p95 latency exceeds budget                       # operational guardrail
+warn-only tier for noisy/new metrics until variance is characterised
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Regression suites and CI quality gates into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Pipeline placement trades speed against coverage: a fast smoke suite (50–150 cases, deterministic checks, small judge) on every pull request; the full suite nightly and before release; expensive human evaluation on release candidates. Cache model responses where inputs are unchanged, parallelise judge calls, and keep PR-suite runtime in minutes or developers route around it.
 
-## Worked example (hypothetical)
+Ownership completes the system: a named owner for suite health, a process for adding incident cases within days, quarantine procedure for flaky cases with expiry, and a bypass mechanism that requires explicit sign-off and leaves an audit trail — bypasses will happen; make them visible and rare.
 
-Suppose a team must apply Regression suites and CI quality gates under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++---------------------------+
+| PR: prompt/model change   |
++---------------------------+
+              |
+              v
++---------------------------+
+| Regression suite in CI    |
++---------------------------+
+              |
+              v
++---------------------------+
+| Gate cases + slice deltas |
++---------------------------+
+              |
+              v
++---------------------------+
+| Merge or block            |
++---------------------------+
+              |
+            `-- fail / no: block, escalate, or roll back
+```
 
-- How would you measure whether Regression suites and CI quality gates is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a team ships a prompt change improving answer conciseness. The PR suite (180 cases) shows primary quality +1.2 points, but two gate cases fail — the shorter prompt dropped a required disclaimer in regulated answers — and the Spanish slice drops 6 points. Merge blocks. The fix restores the disclaimer instruction and adds Spanish examples; re-run passes all gates with conciseness gains intact. Hypothetical cost: 11 minutes of CI and an hour of iteration, versus a compliance incident and a silent quality drop for Spanish users. The suite's value was not the average improvement it confirmed but the two specific harms it caught.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Gate style | Sensitivity | Flakiness | Fits |
+|---|---|---|---|
+| Zero-tolerance gate cases | Catches catastrophic failures | Low if deterministic | Safety, legal, format |
+| Threshold vs baseline (paired) | Detects gradual regression | Medium; needs variance handling | Primary quality metric |
+| Slice guardrails | Protects segments | Higher on small slices | Languages, tiers, query types |
+| Warn-only metrics | Visibility without blocking | — | New/noisy metrics being characterised |
+| Nightly full suite | Deep coverage | — | Release decisions, trend tracking |
+
+## Failure modes & traps
+
+- Flaky gates: stochastic scores near thresholds block randomly; engineers learn to re-run or bypass, and the gate dies socially before it dies technically. Tolerance bands, paired comparisons, fixed seeds/temperature.
+- Suite that only grows: run time balloons, obsolete cases punish correct changes. Retire and quarantine with discipline.
+- Thresholds set by hope: bars nobody measured variance for. Characterise run-to-run noise first, then set deltas.
+- No incident-to-case pipeline: the same failure recurs because nobody added the case. Make it part of incident closure.
+- Bypass without trace: silent overrides for deadline pressure. Sign-off plus audit log, reviewed monthly.
+- PR suite too slow: 45-minute gates get skipped. Tier the suites; keep the merge path in minutes.
+
+## Interview follow-ups
+
+**Q1. How do CI gates work with stochastic outputs?** Paired cases, tolerance bands from measured variance, deterministic settings where possible, zero tolerance only for gate cases, and warn-only tiers for noisy metrics.
+
+**Q2. What belongs in a regression suite?** Core golden cases, every past production failure as a case, safety/legal gate cases, and segment slices — versioned with code and prompts.
+
+**Q3. How do you keep gates from being bypassed?** Fast PR tier, low flakiness, visible sign-off bypass with audit, and suite ownership; a gate engineers trust is a gate they keep.
+
+**Q4. How do you handle a flaky case?** Quarantine with expiry and owner, investigate variance source, fix or retire — never silently delete or ignore.
+
+**Q5. What runs where?** Smoke suite per PR, full suite nightly/pre-release, human eval on release candidates, online monitoring after deploy.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Regression suites and CI quality gates in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Every incident becomes a regression case; memory automated.
+- Gates: zero-tolerance for safety/legal/format; statistical deltas for quality; slice guardrails.
+- Characterise variance before setting thresholds; flaky gates get bypassed.
+- Tier suites: fast PR smoke, nightly full, human on release candidates.
+- Bypass requires sign-off and leaves an audit trail.
+- Named owner for suite health, quarantine, and retirement.

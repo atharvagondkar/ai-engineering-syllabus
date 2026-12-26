@@ -7,61 +7,82 @@ order: 118
 
 > C2. Data engineering for AI [P1/L2–L3]
 
-## Why this matters
+## Definition
+An embeddings generation pipeline turns chunks of text (or images, audio, code) into dense numeric vectors using an embedding model, then writes those vectors plus metadata into an index. It covers batching, rate-limit handling, retries, caching, versioning, and incremental updates. The pipeline, not just the model choice, determines cost, freshness, and whether the index stays consistent when documents change.
 
-Embeddings generation pipelines is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Embedding is a manufacturing step with a unit cost per token and a quality fixed by the model. The engineering questions are industrial: how do you process ten million chunks without paying twice for unchanged text, how do you survive an API outage mid-run, and how do you swap models later when vectors from two models are not comparable? Treating it as a one-off script is how teams end up with an index nobody can rebuild.
 
-## Core intuition
+## How it works / Formal theory
+Inputs are chunk records with stable IDs and content hashes. A cache keyed by `hash(model_id + normalised_text)` skips re-embedding unchanged chunks — in a corpus with 2% daily churn, this avoids 98% of repeat cost. Requests are batched to provider limits, with concurrency controlled by a token bucket to respect rate limits, exponential backoff with jitter on 429/5xx responses, and a dead-letter queue for chunks that repeatedly fail, often due to length.
 
-Embeddings generation pipelines — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Vectors are typically normalised to unit length so cosine similarity equals dot product:
+```
+cos(a, b) = (a · b) / (||a|| ||b||)   ;  if ||a|| = ||b|| = 1, cos = a · b
+storage_bytes = num_vectors × dimensions × bytes_per_dimension
+```
+For example, 5 million vectors at 1,536 dimensions in float32 need about 30.7 GB before index overhead; float16 halves that, int8 quantisation quarters it, each with small recall loss to measure. Model version is part of every record: vectors from different models live in different spaces, so a model change means a new index built in parallel, evaluated, then swapped. Asymmetric models require different prefixes or instructions for queries versus documents; applying the document format to queries silently degrades recall.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++--------------------------+
+| Chunks                   |
++--------------------------+
+              |
+              v
++--------------------------+
+| Batch embedding calls    |
++--------------------------+
+              |
+              v
++--------------------------+
+| Vectors + model version  |
++--------------------------+
+              |
+              v
++--------------------------+
+| Write to index           |
++--------------------------+
+              |
+              v
++--------------------------+
+| Re-embed on model change |
++--------------------------+
+```
 
-- **Definition** — state Embeddings generation pipelines in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: 2.4 million chunks averaging 420 tokens is about 1.0 billion tokens. At an invented price of $0.02 per million tokens, a full embed costs roughly $20 and, at 3,000 requests/minute with 100 chunks per request, takes about 8 minutes of API time. The real cost driver is re-embedding: a nightly full rebuild would cost $20 × 365 ≈ $7,300 a year and churn the index daily, while hash-based incremental updates touching 1.5% of chunks cost about $0.30 a night. When the team later trials a 3,072-dimension model, storage doubles and query latency rises, so they require a recall@10 gain of at least 3 points on their evaluation set to justify migration.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Choice | Strength | Weakness | Use when |
+|---|---|---|---|
+| Hosted embedding API | No GPU ops, strong models | Per-token cost, data leaves boundary | Most product RAG systems |
+| Self-hosted open model | Data control, predictable cost at scale | GPU capacity, upgrades are your job | Regulated data, very high volume |
+| Full re-embed nightly | Simple, always consistent | Cost, index churn | Tiny corpora only |
+| Hash-incremental updates | Cheap, fast freshness | Cache and deletion logic needed | Default for real corpora |
+| Float32 vectors | Maximum fidelity | Largest storage/memory | Small indexes, exact search |
+| Quantised (int8/binary) | 4–32× smaller, faster | Recall loss to validate | Large indexes, first-stage retrieval |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Embeddings generation pipelines into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Mixing model versions** in one index: similarity scores become meaningless across spaces. Version-tag every vector.
+- **Truncation without warning:** chunks longer than the model limit lose their tail; enforce chunk size below the limit and log truncations.
+- **Normalisation mismatch:** query vectors not normalised while documents are, skewing dot-product ranking.
+- **No dead-letter handling:** one poison chunk blocks a batch forever or vanishes silently, leaving a coverage hole.
+- **Embedding boilerplate:** navigation text and footers produce near-identical vectors that pollute results; clean before embedding.
+- **Cache keyed only on text:** after a model change, stale vectors are reused. Include model ID and preprocessing version in the key.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Embeddings generation pipelines under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Embeddings generation pipelines is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: How do you migrate to a new embedding model?** Build a parallel index, evaluate recall on a labelled set, dual-write during transition, swap reads atomically, keep the old index for rollback.
+**Q2: API returns 429s during a bulk load. Response?** Token-bucket rate limiting, backoff with jitter, resumable checkpoints per batch, and idempotent writes so retries do not duplicate vectors.
+**Q3: How do you prove the pipeline is complete?** Reconcile counts: chunks in source = vectors indexed + dead-lettered, per document version, with alerts on divergence.
+**Q4: Dimensions: 384 vs 3,072?** Higher dimensions can capture finer distinctions but cost storage and latency; decide by measured recall per dollar on your corpus, not leaderboard rank.
+**Q5: Multilingual corpus?** Use a multilingual model, keep language metadata for filtering, and evaluate recall per language, since averages hide weak languages.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Embeddings generation pipelines in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Cache key = hash(model + preprocessing version + text); embed only changes.
+- Batch, rate-limit with a token bucket, backoff with jitter, dead-letter poison chunks.
+- Normalise vectors; cosine then equals dot product.
+- Storage = vectors × dimensions × bytes; quantise only with measured recall loss.
+- New model = new index, evaluated, swapped atomically.
+- Reconcile source chunks vs indexed vectors every run.

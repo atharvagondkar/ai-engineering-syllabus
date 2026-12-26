@@ -7,61 +7,83 @@ order: 63
 
 > B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+When the needed information is live, personal, or transactional — account balances, order status, inventory, prices, availability — retrieval over indexed documents is the wrong mechanism. Tools and APIs fetch current state from systems of record at request time, and can also perform actions. RAG answers from copies; tools answer from the source, with freshness, authorisation, and side effects handled by the underlying system.
 
-When RAG is wrong (3): live data → tools/APIs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A printed timetable cannot tell you whether today's train is delayed. Indexing a snapshot of account balances into a vector store would be stale within minutes and a security hazard besides. Some questions are lookups against living systems, and the correct architecture calls those systems rather than searching documents about them.
 
-## Core intuition
+## How it works / Formal theory
+The model is given tool definitions — name, description, parameter schema — and emits structured calls; the runtime executes them with the user's credentials, returns results as context, and the model composes the answer. Routing decides per question: static knowledge to retrieval, live state to tools, actions to tools with confirmation. Hybrid answers combine both: policy from documents, account state from API, merged with clear provenance.
 
-Choosing instead of RAG: live or transactional data should come from tools/APIs at query time, not from a retrieved index
+```
+staleness tolerance: if acceptable age < index refresh interval -> use API
+tool call contract: typed params, auth context, timeout, idempotency key for writes
+answer must distinguish: retrieved policy (dated) vs live state (timestamped)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Tool results are untrusted input in the security sense: an API response or third-party feed containing instructional text must be treated as data. Authorisation is enforced by the API using end-user identity, never a broad service account that bypasses per-user permissions. Caching live data reintroduces staleness deliberately, with TTLs matched to tolerance — seconds for balances, minutes for inventory, hours for reference rates.
 
-## Deep dive
+## Diagram
 
-- **Choosing instead of RAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Live or transactional data should come from tools/APIs at query time** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Not from a retrieved index** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
++---------------------------+
+| Question needs live state |
++---------------------------+
+              |
+              v
++---------------------------+
+| Tool/API call with auth   |
++---------------------------+
+              |
+              v
++---------------------------+
+| Timestamped result        |
++---------------------------+
+              |
+              v
++---------------------------+
+| Answer cites live value   |
++---------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a banking assistant initially RAG-indexes nightly account snapshots. Users ask "did my salary arrive?" and get yesterday's answer with confident phrasing; complaints and a compliance finding follow. Redesign: balance and transaction questions route to the core banking API with user-scoped tokens, policy questions stay on retrieval, and answers timestamp live figures ("as of 10:42"). Accuracy on state questions becomes effectively exact, snapshot indexing is deleted, and a whole class of stale-answer incidents disappears. The model did not improve; the mechanism finally matched the data's nature.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break When RAG is wrong (3): live data → tools/APIs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Dimension | RAG over documents | Tools/APIs |
+|---|---|---|
+| Freshness | Index refresh bound | Real-time from source |
+| Personal data | Risky to index | Fetched per user, authorised |
+| Actions | Impossible | Writes with confirmation/idempotency |
+| Availability | Index always up | Depends on source systems |
+| Citations | Document spans | API response + timestamp |
+| Failure mode | Stale/wrong chunk | Tool error, timeout, wrong params |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Indexing personal or transactional data into a shared vector store.
+- Tool calls executed with over-privileged service credentials.
+- Model inventing tool parameters (account numbers, dates) instead of asking or fetching.
+- No timeout/fallback when the API is down; assistant hangs or hallucinates state.
+- Write actions without confirmation, idempotency, or audit trail.
+- Mixing live and retrieved facts without labelling, so users cannot judge freshness.
+- Tool output treated as instruction, enabling injection via third-party data.
 
-Suppose a team must apply When RAG is wrong (3): live data → tools/APIs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Classify question types by data nature during design: static knowledge, slow-changing reference, live state, and actions each get a mechanism and freshness budget. Build tools as thin, well-typed wrappers over existing APIs with strict parameter validation, user-scoped auth, timeouts, retries only where idempotent, and structured errors the model can explain. Test routing explicitly: a labelled set of questions that must go to tools, must go to retrieval, and must combine both, gated in CI like any other behaviour. Design degradation: when a live system is unavailable, say so and offer the last known value only if policy permits and it is clearly timestamped. Log tool calls with parameters and outcomes for audit, redacting secrets, and alert on error-rate or latency shifts in dependent systems.
 
-## Follow-up questions to expect
+Also mind cost and rate limits: chatty tool use can hammer downstream APIs, so cache reference data, batch calls where possible, and set per-conversation tool budgets. For write tools, require explicit user confirmation showing exact parameters, and make the confirmation part of the evaluated flow, not an afterthought. These controls convert tool use from a demo trick into a production capability that compliance can approve.
 
-- How would you measure whether When RAG is wrong (3): live data → tools/APIs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: RAG or API for account balance?** API with user-scoped auth; balances are live personal state, indexing them is stale and unsafe.
+**Q2: How do you route between retrieval and tools?** Classify intent/data nature, model tool selection with constrained schemas, test routing on labelled sets.
+**Q3: Tool API down — behaviour?** Degrade honestly: state unavailability, offer timestamped cached value only if policy allows, never invent state.
+**Q4: Security of tool execution?** End-user credentials, least privilege, parameter validation, confirmation and idempotency for writes, audit logs.
+**Q5: Combining policy and live state in one answer?** Retrieve policy, fetch state, label provenance and timestamps for each part.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain When RAG is wrong (3): live data → tools/APIs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Live/personal/transactional → tools/APIs; static knowledge → RAG.
+- User-scoped auth, typed params, timeouts, idempotent writes.
+- Timestamp live figures; label provenance when mixing sources.
+- Tool output is untrusted data, not instruction.
+- Test routing as a first-class behaviour.

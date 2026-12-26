@@ -7,61 +7,83 @@ order: 196
 
 > C10. AI security engineering [P1/L2]
 
-## Why this matters
+## Definition
 
-Input/output guardrails (PII, policy, format validation before actions) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Guardrails are the deterministic and classifier-based checks wrapped around a model call: input guardrails screen what goes in (PII, secrets, injection attempts, policy-violating requests, oversized or malformed payloads), and output guardrails screen what comes out (PII leakage, disallowed content, schema/format conformance, groundedness) before it is shown to a user or converted into an action. They are the application's policy enforcement points, distinct from the model's own alignment training.
 
-## Core intuition
+## Intuition
 
-Input/output guardrails (PII, policy, format validation before actions) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Model alignment is like hiring someone with good judgement; guardrails are the building's security desk, the form validator and the compliance officer combined. Judgement fails occasionally and cannot be audited; a checkpoint either passes or blocks, logs its decision, and applies the same rule to every request. Guardrails also catch what the model cannot know: that this string is a real card number, that this tenant may not see that document, that this JSON field must be an integer under 10,000.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+A typical pipeline:
 
-- **Definition** — state Input/output guardrails (PII, policy, format validation before actions) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+user input
+ -> input checks: length/rate, language, PII/secret detection (redact or block),
+    injection classifier, topic/policy classifier
+ -> context assembly: ACL-filtered retrieval, redacted history
+ -> model call (structured output / tool schema where possible)
+ -> output checks: schema validation, PII/secret scan, policy classifier,
+    groundedness/citation check, URL/domain allowlist
+ -> action gate: validate tool args vs server state; approval if high-risk
+ -> response (or safe fallback / human handoff)
+```
 
-## How to reason about it in an interview
+Detection techniques layer by precision: regex + checksum validation for structured identifiers (Luhn check for card numbers, IBAN mod-97, email/phone patterns), named-entity recognition for names/addresses, small classifier models for toxicity/injection/policy categories, and LLM-as-judge for nuanced policy — used sparingly because it adds latency, cost and its own injection surface. Every check needs a defined failure action: block, redact-and-continue, retry with feedback to the model, degrade to a safe template, or escalate to a human. Thresholds are tuned on labelled data with precision/recall targets per category; a PII detector blocking 5% of legitimate messages is a product outage, while missing card numbers is a compliance incident, so thresholds differ by harm.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Input/output guardrails (PII, policy, format validation before actions) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Format validation deserves emphasis: prefer constrained decoding / structured outputs so malformed JSON is impossible rather than detected; then validate semantics (ranges, enums, cross-field invariants) in code. Guardrails must run on every path — streaming responses need incremental scanning or buffered release, and tool arguments are outputs too.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Input/output guardrails (PII, policy, format validation before actions) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  input --> [PII/policy/format checks] --> [model] --> [output checks:
+              | block/redact                 schema, PII, policy,
+              v                              groundedness]
+        safe refusal                              | pass
+                                                  v
+                                        [action layer re-validates
+                                         before executing anything]
+  guardrails advise; deterministic code at the action boundary decides
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Input/output guardrails (PII, policy, format validation before actions) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a claims assistant extracts data from customer messages and drafts replies. Input guardrail detects a card number (regex + Luhn) and an Aadhaar-like 12-digit pattern; the card is redacted before the model ever sees it, and the event is logged. The model drafts a reply as structured JSON `{summary, next_step, amount}`; schema validation rejects an amount of "about five hundred" (wrong type) and triggers one retry with the error message. Output PII scan finds the customer's full account number echoed from context; the reply is blocked and regenerated with the number masked. A policy classifier flags a sentence promising claim approval — outside the assistant's authority — so that sentence is stripped and replaced with approved wording. Each layer caught a different failure class; none relied on the model behaving.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Guardrail type | Precision | Latency/cost | Best for |
+|---|---|---|---|
+| Regex + checksum | Very high for structured IDs | Negligible | Cards, IBANs, emails, API keys |
+| NER models | Medium-high | Low | Names, addresses, free-text PII |
+| Small classifiers | Medium | Low-medium | Toxicity, injection, topic policy |
+| LLM-as-judge | High on nuance | High; itself injectable | Groundedness, subtle policy |
+| Schema/constrained decoding | Exact | Low | Format, types, enums |
+| Human review queue | Highest | Minutes-hours | High-value, low-volume decisions |
+
+## Failure modes & traps
+
+- **Guardrails only on the happy path:** streaming, retries, fallback models or a second endpoint bypass the checks.
+- **Redacting after the model saw it:** if PII entered context, it may already be in logs/traces; redact at ingestion.
+- **Over-blocking:** aggressive classifiers refuse legitimate requests (medical, legal, security topics), quietly destroying utility; monitor block rate by category.
+- **Judge injection:** an LLM judge reading attacker-controlled output can be talked into passing it; give judges structured inputs and treat verdicts as one signal.
+- **Format-valid but semantically wrong:** JSON parses, amount is an integer — and 100x too large. Semantic invariants are separate checks.
+- **Silent failures:** guardrail service down = fail open. Decide per category: PII/policy fail closed, style checks fail open.
+
+## Interview follow-ups
+
+1. **Where do guardrails sit relative to alignment?** Alignment reduces how often the model tries; guardrails enforce application-specific policy deterministically and auditably, including rules the model cannot know.
+2. **How do you tune a PII detector?** Labelled eval set, precision/recall per entity type, checksum validation for structured IDs, and separate thresholds for redact vs block based on harm.
+3. **Streaming responses — how do you guardrail them?** Scan incrementally with a hold-back buffer, or stream only after a fast pre-check and be able to truncate; never stream unvalidated tool actions.
+4. **What happens when output validation fails repeatedly?** Cap retries (e.g. 2), then fall back to a safe template or human handoff; log the failure class for prompt/model fixes.
+5. **How do you keep guardrail latency acceptable?** Run cheap checks first, parallelise classifiers, cache verdicts for repeated inputs, reserve LLM judges for high-risk paths.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Input/output guardrails (PII, policy, format validation before actions) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Input: PII/secrets, injection, policy, size/rate. Output: schema, PII, policy, groundedness, URLs.
+- Structured IDs: regex + checksum (Luhn, IBAN mod-97). Format: constrained decoding + semantic checks.
+- Every check has a failure action: block, redact, retry, fallback, escalate.
+- Fail closed for PII/policy; monitor block rates to catch over-blocking.
+- Tool arguments are outputs — validate before actions, every time.

@@ -7,64 +7,89 @@ order: 229
 
 > L1. Agent runtime & harness engineering (2026)
 
-## Why this matters
+## Definition
 
-Loop and graph engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Loop and graph engineering is designing the control flow around a language model as an explicit state machine or directed graph: nodes do work (an LLM call, a tool call, a deterministic function, a human approval), edges decide what runs next based on state, and cycles are permitted only where iteration is genuinely needed. It contrasts with a single free-form agent loop in which the model itself picks every next step from an unstructured history. Anthropic's workflow taxonomy names the recurring shapes: prompt chaining, routing, parallelisation (sectioning and voting), orchestrator–workers, and evaluator–optimiser.
 
-## Core intuition
+## Intuition
 
-Loop and graph engineering: state machines, routing, parallelisation, orchestrator-workers, evaluator-optimiser, prompt chaining
+A model is good at judging content and bad at bookkeeping. If the sequence "extract → validate → if invalid, repair at most twice → publish" lives only in a system prompt, the model may skip validation when the output looks plausible. If that sequence is code, skipping is impossible. Graphs move sequencing, branching, retry limits, and parallelism into deterministic code, and leave only the genuinely judgement-shaped decisions — classify this ticket, draft this reply, is this answer grounded — to the model. You pay for that control with rigidity: every path you did not draw is a path the system cannot take.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+State is a typed object threaded through nodes; each node returns a partial update that a reducer merges. In LangGraph terms, channels have reducers (append for message lists, overwrite for scalars), conditional edges are pure functions of state, and `Send` fans out parallel workers that join at a reducer. The core design questions are: what is in state, which transitions are code and which are model decisions, and where cycles terminate.
 
-- **Loop and graph engineering** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **State machines** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Parallelisation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Orchestrator-workers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Evaluator-optimiser** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Prompt chaining** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+state = {input, draft, verdict, attempts, cost_usd}
+node generate:  draft = llm(prompt(state.input, state.verdict))
+node evaluate:  verdict = judge(state.draft)        # {pass: bool, reasons[]}
+edge: if verdict.pass or attempts >= 3 -> END
+      else -> generate, attempts += 1
+```
 
-## How to reason about it in an interview
+Termination must be provable, not hoped for. Every cycle needs a monotonic counter, a budget, or a shrinking measure:
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Loop and graph engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+attempts_{t+1} = attempts_t + 1,  stop when attempts = N_max
+cost_{t+1}     = cost_t + tokens_t * price,  stop when cost > B
+```
 
-## Worked example (hypothetical)
+Parallelisation changes latency arithmetic. Sequential nodes sum; parallel branches take the max plus join overhead. If five independent document summaries take 4 s each, chaining costs ~20 s, fan-out costs ~4–5 s, at identical token spend. Voting is the other parallel shape: run the same judgement k times and take a majority, which converts per-call accuracy p into majority accuracy only when errors are reasonably independent — three calls to the same model at temperature 0 are one opinion repeated.
 
-Suppose a team must apply Loop and graph engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Routing deserves a cheap first stage: a small classifier or rules send easy cases down a short path and reserve the expensive graph for hard ones. Evaluator–optimiser loops work when the evaluator has a checkable criterion (tests pass, schema validates, citation exists); they degenerate into mutual flattery when the evaluator is the same model grading its own prose with no external signal.
 
-## Follow-up questions to expect
+## Diagram
 
-- How would you measure whether Loop and graph engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+```text
+  loop engineering:    while not done: act -> observe -> decide
+                       (caps, loop detection, exit verifier)
+  graph engineering:   nodes = steps, edges = conditional routes,
+                       state threaded + checkpointed per node
+  choose graph when: branching, approvals, resume, audit matter;
+  choose loop when: path is genuinely open-ended and short
+```
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: a support-reply drafter. Routing sends 60% of tickets (password, billing status) to a template-plus-retrieval path at $0.004 and 1.2 s. The other 40% enter an evaluator–optimiser graph: draft ($0.03), judge against policy checklist ($0.01), repair if failed. Measured pass rate on first draft is 75%, on second 90% cumulative, so expected LLM calls per hard ticket = 1 draft + 1 judge + 0.25 × (1 repair + 1 judge) ≈ 2.5 calls, expected cost ≈ $0.04 + 0.25 × $0.04 = $0.05. Blended cost = 0.6 × 0.004 + 0.4 × 0.05 ≈ $0.022 per ticket, versus $0.05 if everything took the hard path — routing, not model choice, halved unit cost. Cap attempts at 3; tickets still failing go to a human queue with the judge's reasons attached.
+
+## Comparisons & trade-offs
+
+| Shape | Use when | Cost/latency profile | Main risk |
+|---|---|---|---|
+| Prompt chaining | Fixed decomposition, each step checkable | Sum of steps | Error compounds silently between steps |
+| Routing | Input classes differ in difficulty | Cheap path dominates volume | Misroute sends hard case down weak path |
+| Parallel sectioning | Independent sub-tasks | Max branch, not sum | Join/reducer bugs, partial failures |
+| Voting | One judgement, need reliability | k× cost, same latency | Correlated errors give false confidence |
+| Orchestrator–workers | Sub-tasks unknown until runtime | Variable, hard to budget | Orchestrator plans badly, workers duplicate |
+| Evaluator–optimiser | Checkable quality criterion exists | 2–3× single call | Loop churn without real improvement |
+| Free-form agent loop | Open-ended exploration | Unbounded without caps | Non-termination, unauditable paths |
+
+## Failure modes & traps
+
+- Drawing a graph so detailed it encodes yesterday's process; every product change becomes a graph refactor. Keep nodes coarse and put variation in prompts and tools.
+- State bloat: appending full tool outputs to state until every node pays to re-read megabytes. Store references and summaries; fetch detail on demand.
+- Conditional edges that call an LLM but are treated as deterministic in tests — flaky routing, unreproducible bugs. Log the routing decision and its inputs.
+- Parallel branches writing the same state key with overwrite semantics: last writer wins, nondeterministically. Use append reducers or distinct keys.
+- Evaluator loops with no attempt cap, or a cap so high that a pathological input burns the daily budget in one request.
+- Assuming graph = safe: a node with a destructive tool inside a well-drawn graph is still destructive. Permission checks belong in the tool, not the topology.
+
+## Interview follow-ups
+
+**Q1. When do you choose a graph over a single agent loop?** When the sequence, branching, or approval points are known in advance and must hold every time — regulated steps, retries with caps, parallel fan-out. Choose the free loop when the path genuinely cannot be enumerated, and then bound it with step and cost budgets.
+
+**Q2. How do you stop an evaluator–optimiser loop from spinning?** Three independent stops: max attempts (typically 2–3), a cost ceiling per request, and a no-progress check — if the judge's failure reasons repeat verbatim, exit to a human instead of re-drafting.
+
+**Q3. Voting with 5 samples barely helped. Why?** Errors were correlated: same model, same prompt, low temperature. Diversify the prompt framing or model, or spend the budget on a verifier with external signal (tests, retrieval check) instead.
+
+**Q4. Where does state live across a human approval that takes two days?** In a checkpoint store keyed by thread/run id, not in process memory. The graph suspends at the approval node and resumes from persisted state; that is durable execution, and the graph design must make nodes idempotent for safe resume.
+
+**Q5. How do you test a graph?** Unit-test deterministic nodes and edge functions; replay recorded state snapshots through model nodes with a stubbed LLM; then run end-to-end evals on a golden set measuring task success and cost per success, per path taken.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Loop and graph engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Anthropic shapes: chaining, routing, parallelisation (sectioning/voting), orchestrator–workers, evaluator–optimiser.
+- Every cycle: attempt cap + cost cap + no-progress exit.
+- Parallel latency ≈ max branch; sequential = sum. Voting helps only with decorrelated errors.
+- State: typed, reducer-merged, references not blobs. Routing decisions are logged data.
+- Model decides content; code decides sequence, limits, and permissions.

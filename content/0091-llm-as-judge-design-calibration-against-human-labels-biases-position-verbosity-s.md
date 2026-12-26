@@ -7,61 +7,98 @@ order: 91
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+LLM-as-judge uses a language model to score other model outputs against a rubric or in pairwise comparison, replacing or augmenting human raters where scale and speed matter. A judge is a measurement instrument, not an oracle: it has systematic biases — position bias (favouring the first or second answer), verbosity bias (favouring longer answers), and self-preference (favouring outputs from its own model family) — and it is valid only after calibration against human labels on your task.
 
-## Core intuition
+## Intuition
 
-LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Hiring a fast, tireless examiner who has read everything but has quirks: they reward confident length, remember the first essay fondly, and think their own writing style is correct. You would not let that examiner grade unobserved; you would check their marks against trusted graders, design the mark scheme to constrain quirks, and audit samples forever. That is exactly the relationship to build with an LLM judge.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Judge design starts with the rubric: decompose quality into specific criteria, define each with anchored examples, ask for criterion-by-criterion verdicts with brief justification before the final score, and force structured output (JSON with per-criterion fields) for reliable parsing. Provide reference material where truth is checkable — source documents for faithfulness, gold answers for correctness — since judges with references outperform judges grading from memory. Use a judge model at least as capable as the systems being graded, temperature near zero for stability, and version-pin the judge; changing judge model or prompt changes the instrument.
 
-- **Definition** — state LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Calibration is the non-negotiable step. Collect human labels on a representative sample (hundreds of cases), run the judge, and measure agreement: raw agreement, Cohen's kappa, per-category confusion, and score correlation for graded rubrics. Human–human agreement sets the ceiling; judge–human agreement approaching it is success. Inspect disagreements to fix rubric ambiguity first — many "judge errors" are underspecified criteria.
 
-## How to reason about it in an interview
+```text
+calibration report: agreement %, kappa, confusion by category, bias probes
+position bias probe: swap A/B order -> win rate should be unchanged; delta = bias estimate
+verbosity probe: correlate judge score with length after controlling for human score
+self-preference probe: judge scores own-family vs other outputs at equal human quality
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Bias mitigations are mechanical: randomise and swap presentation order in pairwise judging (count only consistent verdicts or average both), instruct and test length neutrality, anonymise model identity, use a judge from a different family than the systems under test where feasible, and ensemble judges for high-stakes decisions. Ongoing audit: human-review a random sample of judge verdicts continuously, because judge behaviour drifts when providers update models.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++---------------------------------+
+| Outputs + rubric                |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| LLM judge scores                |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Calibrate vs human labels       |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Bias probes: position/verbosity |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Trusted judge or fix            |
++---------------------------------+
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a team judges support-answer quality with a rubric. Initial judge–human agreement is 71%, kappa 0.42. Disagreement review shows the rubric's "completeness" criterion is ambiguous and the judge rewards long answers: correlation between judge score and length is 0.58 after controlling for human score. Fixes: split completeness into must-include elements as binary checks, add anchored examples, add explicit length-neutrality instruction with a short-answer exemplar, and supply source policy text for faithfulness. Hypothetical recalibration: agreement 86%, kappa 0.68, length correlation 0.12 — near the human–human kappa of 0.72. The judge is now usable for iteration and regression gating, with 5% human audit continuing.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Judge design | Strength | Weakness |
+|---|---|---|
+| Single score, no rubric | Fast, cheap | Uninterpretable, bias-prone |
+| Rubric, criterion-by-criterion | Diagnostic, calibratable | Prompt and parsing complexity |
+| Pairwise judge | Sensitive A/B decisions | Position/verbosity bias; no absolute level |
+| Reference-based judge | Grounded faithfulness checks | Needs gold answers/sources |
+| Judge ensemble / panel | Averages out quirks | Cost, correlated biases remain |
+| Human raters | Gold standard judgement | Slow, expensive, still variable |
+
+## Failure modes & traps
+
+- Uncalibrated judge treated as truth: precise-looking scores with unknown relationship to human judgement.
+- Self-preference: judging your model with itself, inflating scores versus competitors. Cross-family judge or explicit bias probes.
+- Position bias in pairwise: first answer wins systematically. Swap-order consistency checks are mandatory.
+- Verbosity bias: longer, formatted, confident answers beat correct concise ones; the product drifts bloated as teams optimise the metric.
+- Judge drift: provider updates the judge model; scores shift with no product change. Pin versions, re-calibrate on change, keep a frozen audit set.
+- Rubric gaming: systems learn surface features the judge rewards — headings, hedging, citations that do not support claims. Audit with humans and reference checks.
+
+## Interview follow-ups
+
+**Q1. How do you validate an LLM judge?** Calibrate against human labels on representative cases: agreement, kappa, confusion analysis, bias probes; human–human agreement is the ceiling.
+
+**Q2. Name three judge biases and mitigations.** Position (randomise/swap order), verbosity (length-neutral rubric, exemplars, correlation probes), self-preference (cross-family judge, anonymisation).
+
+**Q3. Rubric or pairwise judging?** Rubric for absolute quality and diagnosis; pairwise for sensitive version comparisons; both calibrated, often combined.
+
+**Q4. How do you write a judge prompt?** Specific criteria with anchored examples, references where truth is checkable, justification before verdict, structured output, low temperature, pinned version.
+
+**Q5. When is a judge not enough?** High-stakes, novel, or adversarial cases; legal/medical correctness; and periodic audits — humans remain the reference instrument.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Judge = instrument; calibration against human labels is mandatory.
+- Report agreement + kappa + confusion; human–human kappa is the ceiling.
+- Biases: position, verbosity, self-preference — probe each mechanically.
+- Rubric with anchors, references, structured output, temperature ~0, pinned version.
+- Swap order in pairwise; anonymise model identity.
+- Continuous human audit sample; re-calibrate when judge changes.

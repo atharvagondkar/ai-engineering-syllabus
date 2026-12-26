@@ -7,61 +7,87 @@ order: 243
 
 > L2. Protocols: MCP, A2A, AG-UI (2026)
 
-## Why this matters
+## Definition
 
-Tool design / ACI is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Tool design, or agent–computer interface (ACI) design in Anthropic's term, is designing the functions an agent can call so that a language model uses them correctly: names and descriptions that make selection unambiguous, parameters that are hard to fill wrongly, results sized for a context window, and errors that teach recovery. The premise: tools are a user interface whose user is a model, and like human interfaces, they should be designed, tested, and iterated — Anthropic's SWE-bench work found ACI design mattered as much as model choice.
 
-## Core intuition
+## Intuition
 
-Tool design / ACI: naming, descriptions, parameter design, idempotency, pagination, error messages models can recover from
+Models do not read your API docs; they read a name, a paragraph, and a schema, in a list of possibly dozens of similar tools, while mid-task. Every ambiguity you leave is a coin flip they must win repeatedly. Good ACI removes coin flips: `search_customers_by_email` instead of `query`, an enum instead of free-text status, absolute paths instead of relative ones the model must track, results that say "showing 20 of 1,240, use cursor to continue" instead of silently truncating.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Principles with teeth: (1) Name for discrimination — verb_noun_scope, distinct from siblings; if two tools overlap, models will confuse them, so merge or sharpen boundaries in descriptions ("use X when id is known, Y when searching by name"). (2) Describe when, not just what: trigger conditions, return shape, limits, and one example call. (3) Constrain parameters: enums, numeric bounds, formats, required vs optional with sensible defaults; make illegal states unrepresentable. (4) Forgive format slips: accept dates flexibly but normalise server-side; coerce where safe, error clearly where not. (5) Paginate and cap results; return counts and truncation flags. (6) Errors as instructions: "customer_id must be like cus_123; you passed an email — use search_customers_by_email first." (7) Idempotency keys on writes; dry-run modes for destructive tools. (8) Keep the tool count small: selection accuracy degrades as the list grows and overlaps multiply.
 
-- **Tool design / ACI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Parameter design** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Error messages models can recover from** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```json
+{
+  "name": "list_invoices",
+  "description": "List invoices for ONE customer, newest first. Use when customer_id is known; to find a customer by email use search_customers_by_email. Returns max 50; check 'truncated' and pass 'cursor' for more.",
+  "parameters": {
+    "customer_id": {"type":"string","pattern":"^cus_[0-9]+$"},
+    "status": {"enum":["open","paid","overdue","all"],"default":"open"},
+    "limit": {"type":"integer","minimum":1,"maximum":50,"default":20},
+    "cursor": {"type":"string"}
+  }
+}
+```
 
-## How to reason about it in an interview
+Measure ACI quality directly: tool selection accuracy and argument correctness on golden prompts, error-recovery rate after induced failures, and calls-per-task. Iterate descriptions like copy: change one thing, re-run the eval, keep what moves the numbers. Poking at the interface yourself — reading exactly what the model sees — catches most defects before evals do.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Tool design / ACI into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+  tool design (agent-computer interface):
+  good tool:  search_tickets(query, status, limit<=50)
+              -> compact structured results + next-step hints
+  bad tool:   do_stuff(action, data) -> 50k tokens of raw dump
+  principles: few orthogonal tools, forgiving inputs, strict
+  outputs, errors that teach, token budget per result
+```
 
-Suppose a team must apply Tool design / ACI under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an ops agent with tools `run_query`, `get_data`, and `fetch_records` — three overlapping names, free-text parameters. Golden eval (80 prompts): selection accuracy 61%, frequent full-table scans, arguments hallucinated. Redesign into `search_orders(customer_id, status enum, limit≤50)`, `get_order(order_id)`, `search_customers_by_email(email)`, each description stating when-to-use and return limits; errors suggest the right tool. Same model, same backend: selection 93%, argument accuracy 90%, average calls per task drops from 4.1 to 2.6 because results include counts and cursors instead of provoking re-queries. The backend did not change at all — only the interface the model sees.
 
-- How would you measure whether Tool design / ACI is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Choice | Model success | Flexibility | Risk |
+|---|---|---|---|
+| Few task-shaped tools | High selection accuracy | Lower | Missing capability → workarounds |
+| Many CRUD tools | Degrades with count/overlap | High | Wrong-tool calls, unsafe combos |
+| Generic SQL/shell tool | Covers everything | Maximal | Injection, scans, destruction |
+| Strict schemas (enums, patterns) | Fewer invalid calls | Less forgiving | Model blocked by over-tight rules |
+| Forgiving parsing + normalisation | Recovers from format slips | — | Silent misinterpretation |
+| Verbose results | Complete information | — | Context flooding, cost |
+| Capped + paginated results | Focused context | Extra calls for tail data | Model misses unshown rows |
+| Actionable error messages | High recovery rate | — | Leaking internals if careless |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Overlapping tools with near-identical descriptions; the confusion matrix will show it, if you measure.
+- Parameters that require bookkeeping the model cannot maintain (relative paths, session handles it must echo perfectly). Prefer absolute, self-contained arguments.
+- Silent truncation: returning 50 of 5,000 rows with no flag; the model concludes the 50 are all there is.
+- Error messages written for developers ("NullPointer at line 42") instead of for the model ("order_id not found; verify via search_orders").
+- Destructive tools with no dry-run, confirmation, or idempotency; one duplicated call, two refunds.
+- Descriptions that promise more than the tool does, or stale descriptions after behaviour changes — the model trusts the description over reality.
+- Testing tools only via unit tests; selection and argument behaviour only appear with a model in the loop.
+
+## Interview follow-ups
+
+**Q1. What makes a tool description good?** When to use it (and when to use its sibling instead), what it returns including limits, parameter meanings with examples, and constraints. Written for a reader who sees nothing else.
+
+**Q2. Selection accuracy is low. First moves?** Confusion matrix to find overlapping pairs, merge or rename, sharpen when-to-use lines, reduce tool count, add examples — then re-eval. Not a bigger model first.
+
+**Q3. How do you design errors for agents?** State what was wrong, the expected format/constraint, and the corrective next step or alternative tool. Recovery rate after errors is a metric worth tracking.
+
+**Q4. Strict schema or forgiving inputs?** Strict on semantics (enums, ranges, patterns) to prevent invalid calls; forgiving on surface format (date formats, casing) with server-side normalisation where unambiguous.
+
+**Q5. How many tools is too many?** When selection accuracy measurably degrades — often beyond ~15–25 overlapping tools in one context. Scope tool sets per task/role, or route to specialist agents with subsets.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Tool design / ACI in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- ACI: interface design where the user is a model. Names discriminate, descriptions say when.
+- Constrain parameters (enums, bounds, patterns); paginate and flag truncation.
+- Errors instruct recovery; writes are idempotent with dry-run where destructive.
+- Measure selection accuracy, argument correctness, recovery rate, calls per task.
+- Fewer, task-shaped tools beat CRUD sprawl and generic query tools.

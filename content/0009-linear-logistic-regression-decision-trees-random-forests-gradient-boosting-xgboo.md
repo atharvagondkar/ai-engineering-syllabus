@@ -7,61 +7,62 @@ order: 9
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
+Logistic regression models log-odds as a linear function of features. Decision trees recursively split feature space to minimise impurity. Random forests average many decorrelated trees trained on bootstrap samples. Gradient boosting (XGBoost, LightGBM, CatBoost) builds trees sequentially, each fitting residuals/gradients of the loss, with shrinkage and regularisation. Together they remain the default toolkit for tabular product ML.
 
-Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Logistic regression draws one straight boundary and gives calibrated, explainable weights. A tree asks a flowchart of questions, capturing interactions and thresholds naturally. Forests vote among many flowcharts to stabilise variance. Boosting is a committee that keeps fixing its predecessor's mistakes — powerful, and correspondingly prone to overfitting if unchecked. On tabular data with engineered features, boosting usually beats deep learning; on raw text/images, neural nets win because features must be learned.
 
-## Core intuition
+## How it works / Formal theory
+```
+Logistic: p = σ(w·x + b),  σ(z)=1/(1+e^-z);  loss = −[y log p + (1−y) log(1−p)] + λ||w||²
+Tree split gain (Gini): Δ = I(parent) − (n_L/n)I(L) − (n_R/n)I(R),  I = 1 − Σ p_k²
+Boosting: F_m(x) = F_{m−1}(x) + ν·h_m(x),  h_m fits −∂L/∂F (pseudo-residuals), ν = learning rate
+XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalty)
+```
+Engineering knobs: max_depth (3–8 typical), learning_rate (0.01–0.1) × n_estimators with early stopping, subsample/colsample for decorrelation, min_child_weight/min_data_in_leaf, L1/L2 penalties, histogram binning (LightGBM) for speed on millions of rows, native categorical handling (LightGBM/CatBoost) vs one-hot/target encoding. Monotonic constraints encode domain knowledge (higher utilisation → higher risk) and improve trust/robustness. Calibration after boosting via Platt/isotonic. Interpretability: coefficients/odds ratios for logistic; SHAP values and partial-dependence for trees; reason codes from top SHAP contributors for adverse-action style explanations.
 
-Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++----------------------------+
+| Tabular features           |
++----------------------------+
+               |
+               v
++- [Linear/logistic: w.x]
++- [Tree: recursive splits]
++- [Forest: bagged trees]
+`- [Boosting: sequential trees]
+```
 
-## Deep dive
+## Worked example
+Hypothetical: credit-default model, 400k rows, 60 features. Logistic regression (standardised, one-hot): AUC 0.761, well calibrated (ECE 0.008), trains in seconds, coefficients auditable. Random forest (500 trees, depth 12): AUC 0.779, slower scoring, probabilities compressed toward middle. LightGBM (lr 0.05, depth 6, 900 trees early-stopped, min_leaf 100, monotonic constraints on utilisation/income): AUC 0.798, PR-AUC 0.41 vs logistic 0.34. After isotonic calibration ECE 0.006. Scoring latency 1.8 ms/row CPU — acceptable. Decision: LightGBM champion, logistic challenger/fallback for explainability reviews. Gain translated: at constant 80% approval, bad rate falls 3.1%→2.7%, worth roughly 0.4% × approved volume × average loss — the number that justifies added complexity.
 
-- **Definition** — state Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Production engineering separates these models further. Logistic regression coefficients can be hard-coded into a scorecard, versioned, and explained line by line; boosted ensembles need model artefacts (ONNX/Treelite compilation for low-latency serving), feature-order contracts, and regression tests on golden input rows to catch silent feature misalignment — a classic incident where training and serving feature order diverge. Hyperparameter search should be budgeted: random search over 30–60 configurations with time-based CV usually finds most of the gain; exhaustive grids waste compute. Class-imbalance handling via scale_pos_weight or sampling changes the effective prior, so probabilities must be recalibrated on a naturally distributed holdout before use in expected-loss maths. Feature-importance stability across CV folds is a useful robustness check: if top features shuffle wildly between folds, suspect leakage, collinearity, or insufficient data before trusting explanations built on them.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Model | Strengths | Weaknesses | Use when |
+|---|---|---|---|
+| Logistic regression | Calibrated, explainable, fast, stable | Linear boundary, needs feature engineering | Scorecards, regulated decisions, baselines |
+| Decision tree | Interpretable rules, interactions | High variance alone | Rule extraction, small models |
+| Random forest | Robust, little tuning, parallel | Large, slower, mediocre probabilities | Quick strong baseline, noisy data |
+| Gradient boosting | Best tabular accuracy, handles missing/nonlinear | Tuning, overfit risk, calibration needed | Default for tabular production |
+| Neural net (tabular) | Embeddings for high-cardinality | Data/tuning hungry, rarely beats GBDT | Huge data, mixed text+tabular |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Unscaled features with L2-penalised logistic regression; one-hot explosion for high-cardinality IDs fed to trees; target encoding without out-of-fold discipline; boosting with lr 0.3 and 5,000 trees memorising noise; ignoring class imbalance handling (scale_pos_weight changes calibration — recalibrate after); extrapolating trees beyond training range (trees predict constant outside observed splits — dangerous for trending amounts); serving a model whose categorical levels unseen in training map inconsistently. Also latency: a 5,000-tree forest may miss an 80 ms budget that a 600-tree boosted model meets.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Why does boosting beat forests usually?** Sequential bias reduction with shrinkage vs variance reduction by averaging; boosting fits residuals, forests cannot fix systematic bias.
+**Q2. XGBoost vs LightGBM?** LightGBM leaf-wise growth + histogram binning: faster, sometimes deeper trees needing min_leaf control; XGBoost level-wise, mature regularisation. Empirically close; benchmark on your data.
+**Q3. Explain a boosted decision to a regulator/customer?** SHAP-based reason codes, monotonic constraints, partial dependence; keep logistic challenger for comparison.
+**Q4. Handle missing values?** Trees learn default split direction (XGBoost/LightGBM); logistic needs imputation + missingness indicators — missingness itself is often predictive.
+**Q5. When logistic over boosting?** Small data, strict explainability/calibration needs, linear true boundary, extreme latency/simplicity, or as stable fallback.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Logistic: p=σ(w·x+b), calibrated, auditable. Trees: impurity-gain splits, interactions free.
+- Boosting: F += ν·h(residuals); tune lr×trees with early stopping, depth 3–8, min_leaf.
+- Monotonic constraints + SHAP reason codes for trust; recalibrate boosted scores.
+- Trees cannot extrapolate; watch trending features and unseen categories.
+- Tabular default order: logistic baseline → LightGBM/XGBoost champion → calibrate → translate to cell economics.

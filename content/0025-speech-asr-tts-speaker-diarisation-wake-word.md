@@ -7,61 +7,73 @@ order: 25
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
+ASR (automatic speech recognition) converts audio to text. TTS (text-to-speech) synthesises speech from text. Speaker diarisation segments audio by who spoke when. Wake-word detection listens continuously for a trigger phrase on-device. Adjacent: speaker verification (voice biometrics), language identification, speech enhancement/noise suppression.
 
-Speech (ASR, TTS, speaker diarisation, wake word) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Speech is messy: accents, code-switching, background noise, overlapping talk, far-field microphones, telephony compression (8 kHz). Systems that demo well on clean read speech degrade on real calls. Latency defines usability: conversational agents need streaming ASR partials and fast TTS first-audio, while offline transcription can use large models and diarisation passes.
 
-## Core intuition
+## How it works / Formal theory
+Modern ASR: encoder (Conformer/Transformer, Whisper-style encoder–decoder) over log-mel spectrogram frames (25 ms window, 10 ms hop); CTC or attention-decoder output; language-model rescoring for domain vocabulary. Metric word error rate:
+```
+WER = (substitutions + deletions + insertions) / reference words
+```
+Report WER by accent/language/noise segment; character error rate for languages where word boundaries are fuzzy. Streaming ASR trades accuracy for latency (chunked attention, partial hypotheses, endpointing to detect utterance end). TTS: neural vocoders (HiFi-GAN-style) or autoregressive codec models; metrics MOS (mean opinion score), intelligibility, prosody naturalness; voice cloning raises consent/deepfake controls. Diarisation: voice-activity detection → speaker embeddings (x-vectors) → clustering; metric diarisation error rate (missed speech + false alarm + speaker confusion). Wake word: tiny always-on model (≤ few MB), metric false accepts per hour vs false reject rate, on-device for privacy/power; larger model verifies after trigger.
 
-Speech (ASR, TTS, speaker diarisation, wake word) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Domain adaptation: custom vocabulary/biasing for names, product terms, alphanumeric codes; fine-tuning on in-domain accented speech; punctuation/casing restoration and inverse text normalisation ("twenty five" → "25") for downstream NLP.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++-----------------------+
+| Audio                 |
++-----------------------+
+            |
+            v
++- [Wake word (on-device)]
++- [ASR + diarisation]
++- [LLM / dialogue]
+`- [TTS speech out]
+```
 
-- **Definition** — state Speech (ASR, TTS, speaker diarisation, wake word) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: Hindi–English code-switched support calls, 8 kHz telephony. Generic ASR WER 24% overall, 31% on code-switched segments, names/numbers worst. Improvements: fine-tune on 300 hours transcribed in-domain calls (WER → 16%), vocabulary biasing for product names, number formatting post-processor. Downstream intent classification on transcripts: accuracy 82% → 89%. Streaming agent variant: partial transcripts at 300 ms, endpointing silence threshold 600 ms, TTS first audio 400 ms — total perceived response ~1.3 s. Diarisation on agent+customer channels is trivial (separate channels); conference recordings need clustering, DER 12% driven by overlap segments. Evaluation set stratified by accent, noise, and call type prevents aggregate WER from hiding failing segments.
 
-## How to reason about it in an interview
+Accessibility and inclusion are speech-system quality dimensions: performance across accents, speech impairments, elderly speakers, and noisy environments determines who can use voice channels at all. Offer non-voice fallbacks, measure segment WER, and include diverse speakers in evaluation sets by design rather than discovering exclusion after launch.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Speech (ASR, TTS, speaker diarisation, wake word) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Speech data governance mirrors biometrics: voice recordings are personal data, voiceprints are biometric identifiers, and retention/consent rules apply to call recordings used for training. De-identification of transcripts does not anonymise the audio itself; treat recordings and transcripts as separate risk classes.
 
-## Worked example (hypothetical)
+Barge-in handling — user interrupting TTS playback — is a defining voice-agent behaviour: detect speech during playback, stop audio promptly, and treat the interruption as the next utterance. Systems without barge-in feel broken regardless of ASR accuracy.
 
-Suppose a team must apply Speech (ASR, TTS, speaker diarisation, wake word) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Evaluation sets must refresh as products, vocabulary, and user populations change; a frozen WER benchmark gradually stops representing production audio, especially after channel or device-mix shifts.
 
-## Follow-up questions to expect
+Measure end-to-end task success, not only component WER, before declaring a speech system production-ready.
 
-- How would you measure whether Speech (ASR, TTS, speaker diarisation, wake word) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Operational monitoring should track audio-quality indicators — signal-to-noise ratio, clipping, silence ratio — alongside WER proxies, because many apparent model regressions are capture-path changes in devices, codecs, or call routing.
 
-## Common traps
+## Comparisons & trade-offs
+| Component | Metric | Latency profile | Key trade-off |
+|---|---|---|---|
+| Streaming ASR | WER, partial stability | 200–500 ms partials | Accuracy vs responsiveness |
+| Offline ASR | WER | Batch, minutes | Model size vs throughput cost |
+| TTS | MOS, intelligibility | First-audio <500 ms target | Naturalness vs latency/cost |
+| Diarisation | DER | Offline mostly | Overlap handling |
+| Wake word | FA/hour vs FRR | Always-on, on-device | Sensitivity vs false triggers |
+| Voice biometrics | EER, FAR/FRR | Seconds | Security vs convenience, spoofing |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+Evaluating WER only on clean speech; ignoring code-switching and accent segments; ASR errors on numbers/names corrupting downstream actions (amounts, account IDs — confirm critical fields); TTS voice cloning without consent controls enabling fraud; wake-word false accepts recording private audio (privacy incident); endpointing cutting off slow speakers; diarisation speaker labels treated as identities. Also telephony reality: 8 kHz narrowband, packet loss, echo — test on production-like audio, not studio recordings.
+
+## Interview follow-ups
+**Q1. WER interpretation?** Edit distance over reference words; can exceed 100% with insertions; segment by accent/noise/domain.
+**Q2. Streaming vs offline ASR?** Streaming: chunked, partials, endpointing, latency budget. Offline: full context, larger models, diarisation, best WER.
+**Q3. Improve domain ASR?** In-domain fine-tuning data, vocabulary biasing, LM rescoring, audio quality (noise suppression), post-processing normalisation.
+**Q4. Wake-word design?** Tiny on-device model, FA/hour vs FRR operating point, second-stage verification, privacy by local processing.
+**Q5. Voice-agent latency budget?** ASR partials + endpointing + LLM first token + TTS first audio; stream every stage, target ~1 s perceived response.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Speech (ASR, TTS, speaker diarisation, wake word) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- WER=(S+D+I)/N; report by accent/noise/code-switch segment.
+- ASR stack: mel features → Conformer/Transformer → CTC/attention decode → normalisation.
+- Diarisation DER; wake word FA/hour vs FRR, on-device.
+- Confirm critical entities (amounts, IDs) — ASR errors concentrate there.
+- Test on production audio conditions: narrowband, noise, overlap.

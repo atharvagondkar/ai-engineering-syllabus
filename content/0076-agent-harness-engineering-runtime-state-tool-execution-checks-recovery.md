@@ -7,61 +7,93 @@ order: 76
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Agent harness engineering builds the runtime around a model that makes it a reliable worker: context assembly, state management, tool execution with validation and sandboxing, checks and guardrails, budgets, observability, and recovery from failures. The model supplies judgement; the harness supplies everything that makes judgement safe, bounded, and measurable in production.
 
-Agent harness engineering (runtime, state, tool execution, checks, recovery) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A race engine is not a car. It needs a chassis, brakes, steering, telemetry, and a pit crew. Agent demos showcase the engine; production success depends on the car. Harness engineering is building the car, and it is where most agent reliability is won or lost.
 
-## Core intuition
+## How it works / Formal theory
+Harness components: loop controller (iterations, budgets, termination), context manager (assembly, compression, pinning), state store with checkpointing, tool runtime (schema validation, auth, timeouts, idempotency, sandboxing), policy layer (autonomy envelope, approval gates), verification (output validators, goal checks, trajectory evaluation), and observability (traces, cost/latency attribution, audit logs). Recovery covers tool failures, model errors, process crashes, and partial side effects.
 
-Agent harness engineering (runtime, state, tool execution, checks, recovery) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+reliability ≈ model quality x harness quality; either near zero sinks the product
+checks at boundaries: input validation, pre-action policy, post-action verification
+recovery: retry idempotent, reconcile side effects, resume from checkpoint, escalate
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Design principle: deterministic code wherever behaviour must be guaranteed — budgets, permissions, validation, accounting — and model judgement only where flexibility is needed. Every model output is untrusted input to the harness until validated.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Agent harness engineering (runtime, state, tool execution, checks, recovery) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++--------------------------+
+| Harness runtime          |
++--------------------------+
+              |
+              v
++--------------------------+
+| State + context assembly |
++--------------------------+
+              |
+              v
++--------------------------+
+| Tool execution sandbox   |
++--------------------------+
+              |
+              v
++--------------------------+
+| Checks + recovery        |
++--------------------------+
+              |
+              v
++--------------------------+
+| Trace + checkpoint       |
++--------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: two teams deploy the same model for support-ticket resolution. Team A wires the model directly to tools with a long prompt. Team B builds a harness: scoped tools, approval gate for refunds, step and cost budgets, structured state, trajectory logging, and verification that resolutions match policy. After a quarter, Team A reports 71% resolution with several unauthorised refunds; Team B reports 88% with zero policy violations and full audit trails. Same engine, different car — the harness was the product difference.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent harness engineering (runtime, state, tool execution, checks, recovery) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Harness investment | Pays off in | Cost |
+|---|---|---|
+| Budgets and loop control | Cost safety, termination | Tasks cut off if miscalibrated |
+| Tool validation/sandbox | Security, fewer incidents | Engineering per tool |
+| State/checkpointing | Long tasks, recovery | Schema discipline |
+| Verification checks | Quality, policy compliance | Latency, false rejections |
+| Observability/traces | Debugging, evaluation | Storage, instrumentation |
+| Framework adoption | Speed to first version | Opacity, lock-in, debugging friction |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Trusting model outputs without validation because demos behaved.
+- Budgets and permissions in prompts instead of code.
+- No trajectory logging; failures unreproducible and unevaluable.
+- Tool execution with broad credentials and no sandboxing.
+- Recovery untested until the first production crash.
+- Framework abstractions hiding loop behaviour the team must debug.
 
-Suppose a team must apply Agent harness engineering (runtime, state, tool execution, checks, recovery) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Build the harness incrementally against measured failures: start with loop budgets, tool validation, and trajectory logging; add checkpointing when tasks lengthen, verification when error classes demand it, and approval gates where risk concentrates. Keep the core loop code owned and readable even if frameworks supply components; the team must be able to explain every iteration. Create a task evaluation suite with trajectory scoring and run it on model, prompt, tool, or harness changes. Drill failure modes: kill processes, break tools, inject malicious observations, exhaust budgets, and verify recovery and escalation. Instrument cost and latency per component so optimisation targets the real bottleneck.
 
-## Follow-up questions to expect
+Treat harness configuration — budgets, envelopes, tool allowlists, thresholds — as versioned policy with review, separate from prompts. Staff ownership clearly: harness reliability is platform engineering, with SLAs and on-call, not a side project of whoever wrote the prompt.
 
-- How would you measure whether Agent harness engineering (runtime, state, tool execution, checks, recovery) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Harness quality compounds across use cases: a solid runtime built for one agent — budgets, tools, state, traces, verification — becomes the platform for the next five, each inheriting reliability instead of reinventing it. Platform teams should therefore measure harness reuse, time-to-launch for new agents, and incident rates per component, and fund the harness as shared infrastructure. The alternative, every team hand-rolling loops around models, produces inconsistent safety and duplicated debugging. In mature organisations the harness is the asset; models are interchangeable engines evaluated against it.
 
-## Common traps
+Load testing the harness with simulated model latency and tool failures reveals queueing and timeout behaviour that unit tests never expose.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Version harness releases and canary them like model changes, because a loop or validation change can shift agent behaviour as surely as a new model version.
+
+## Interview follow-ups
+**Q1: What is the agent harness?** Runtime around the model: loop, context, state, tools, policy, verification, observability, recovery.
+**Q2: Deterministic versus model judgement boundary?** Code guarantees budgets, permissions, validation; model handles flexible decisions.
+**Q3: First harness investments?** Loop budgets, tool validation and scoping, trajectory logging.
+**Q4: Recovery design?** Idempotent retries, side-effect reconciliation, checkpoint resume, escalation — drill-tested.
+**Q5: Framework or build?** Use components, own the core loop; opacity is the enemy of agent debugging.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent harness engineering (runtime, state, tool execution, checks, recovery) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Harness = loop, context, state, tools, policy, checks, recovery.
+- Model output is untrusted until validated.
+- Code enforces budgets/permissions; model supplies judgement.
+- Log trajectories; evaluate on task suites per change.
+- Drill failures before production teaches them.

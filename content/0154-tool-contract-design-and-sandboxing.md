@@ -5,63 +5,62 @@ order: 154
 ---
 # Tool contract design and sandboxing
 
-> C6. Agent engineering [P1/L3]
+## Definition
+A tool contract is the machine-checkable agreement between an agent and a capability it may invoke: name, typed input schema, typed output schema, error taxonomy, side-effect class (read-only, reversible write, irreversible), timeout, and cost. Sandboxing is the enforcement layer around execution — least-privilege credentials, network egress rules, filesystem isolation, resource limits — so that even a manipulated or confused model cannot exceed the contract's blast radius. The contract is what the model sees; the sandbox is what reality enforces.
 
-## Why this matters
+## Intuition
+A good tool is like a bank teller window: a narrow slot, a form with required fields, and no way to reach the vault. If you instead hand the model a general shell and a database connection string, every prompt injection in every document it reads becomes a potential full compromise. Narrow, typed, single-purpose tools convert an unbounded security problem into a finite list of auditable operations.
 
-Tool contract design and sandboxing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Design inputs as enums and bounded types rather than free text wherever possible: `status: enum[open, closed]`, `limit: int 1..100`, `account_id: pattern ^acct_[0-9]+$`. Validate server-side with the same schema shown to the model; never trust model-generated arguments. Outputs should be compact and structured — identifiers and summaries, not raw dumps — with explicit truncation flags. Errors return a code, a retryable boolean, and a corrective hint the model can act on:
 
-## Core intuition
+```text
+{"error": "ORDER_NOT_FOUND", "retryable": false,
+ "hint": "Check the order id format: ord_ followed by 8 digits."}
+```
 
-Tool contract design and sandboxing — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Sandbox tiers escalate with risk: read-only APIs run with scoped tokens; code execution runs in a container or microVM with no network, a read-only filesystem except a scratch directory, CPU/memory/wall-clock limits (e.g. 2 vCPU, 1 GiB, 30 s), and seccomp-style syscall filtering. Credentials are injected by the harness per call, never present in the model's context, and scoped to the single operation — a refund tool's token can refund, nothing else.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  model proposes call        harness enforces contract        sandbox
+  +----------------+   validate schema/args   +-----------+  +----------+
+  | tool name+args | -----------------------> | allowlist |->| isolated |
+  +----------------+   reject: structured err | quotas    |  | no net/  |
+         ^              {retryable, hint}     | timeout   |  | fs scope |
+         |                                     +-----------+  +----+-----+
+         +------------- typed result / structured error <---------+
+```
 
-- **Definition** — state Tool contract design and sandboxing in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: an analytics agent with a `run_sql` tool. Version one accepted arbitrary SQL against production; a test prompt injection in a support ticket coaxed it into `SELECT`ing a users table with emails. Version two: the tool accepts a named metric from an enum plus date range and segment enum, compiles to parameterised SQL server-side, runs against a read replica with a 10-second statement timeout and 1,000-row cap, and masks PII columns at the view level. Capability dropped slightly — ad-hoc queries now need a new metric definition — but the worst case fell from data exfiltration to "wrong aggregate number".
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Design | Flexibility | Safety | Maintenance |
+|---|---|---|---|
+| Generic shell/SQL tool | Highest | Poor; injection = compromise | Low upfront, high incident cost |
+| Typed narrow tools | Bounded by catalogue | Strong; finite blast radius | New tool per capability |
+| Typed tools + approval for writes | Bounded | Strongest for irreversible ops | Approval UX to build |
+| Code interpreter in sandbox | High for computation | Good if egress blocked | Sandbox infra to run |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Tool contract design and sandboxing into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Schema drift: the model-facing description says one thing, the implementation another, producing systematic invalid calls. Overly permissive string fields that smuggle instructions into downstream systems (a `notes` field rendered in an admin UI is stored XSS waiting to happen). Secrets leaking through tool outputs — error messages echoing connection strings. Timeout mismatch: tool times out at 30 s but the underlying job keeps running and later commits. And the classic: read-only in name, but the "search" tool accepts a URL, enabling SSRF against internal metadata endpoints; allowlist hosts and block private IP ranges.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Model keeps sending invalid arguments. Fix?** A: Tighten the schema (enums, patterns), add examples in the description, return corrective errors, and validate server-side regardless — then measure invalid-call rate per tool.
+**Q: How do you sandbox code execution?** A: Isolated container/microVM, no network egress, read-only FS plus scratch, CPU/memory/time limits, dropped privileges, per-run ephemeral environment.
+**Q: Where do credentials live?** A: In the harness, injected per call, scoped to the operation, short-lived; never in prompts, state, or tool outputs.
+**Q: Read-only tool — is it safe?** A: Not automatically: SSRF, data exfiltration via returned content, and cost abuse (expensive queries) all apply to reads.
+**Q: How granular should tools be?** A: One verb, one resource, bounded parameters. If a tool needs a `mode` flag with five behaviours, it is five tools wearing a trench coat.
 
-Suppose a team must apply Tool contract design and sandboxing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Tool contract design and sandboxing is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Implementation notes
+Generate the model-facing tool description from the same schema object used for server-side validation, so the two cannot drift apart. Include one positive example and one common-mistake example per tool; models imitate examples more reliably than they parse prose rules. Keep the tool catalogue small and orthogonal — overlapping tools with similar names are a leading cause of wrong-tool selection, and selection accuracy degrades as catalogues grow past a few dozen entries, at which point retrieval over tool descriptions or hierarchical routing becomes worthwhile. Rate-limit per tool and per user, because a looping agent can otherwise convert a cheap read tool into a denial-of-service against your own backend. Log every invocation with argument hashes and outcome codes; a rising invalid-argument rate after a model upgrade is an early-warning signal that the new model reads your schemas differently. For destructive tools, add a dry-run mode that returns what would happen; agents can self-check with it, and humans reviewing approvals get a concrete preview. Review contracts whenever the underlying API changes, and treat a contract change like an API version bump, with evaluation runs before rollout.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Tool contract design and sandboxing in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Contract = schema in, schema out, error taxonomy, side-effect class, timeout, cost.
+- Enums and bounded types beat free text; validate server-side always.
+- Structured errors: code + retryable + hint.
+- Sandbox: least-privilege scoped tokens, no egress by default, resource caps, ephemeral FS.
+- Block SSRF: host allowlists, private-IP denial, redirect checks.
+- Worst-case analysis per tool before shipping it.

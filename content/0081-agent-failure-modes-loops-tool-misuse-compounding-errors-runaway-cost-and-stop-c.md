@@ -7,61 +7,96 @@ order: 81
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
 
-Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Agent failure modes are the characteristic ways a model–tool loop goes wrong over multiple steps: it loops without progress, calls tools with wrong arguments or for wrong purposes, builds later steps on earlier mistakes, or spends unbounded tokens, time, and money. Stop conditions are the externally enforced rules — step caps, budgets, progress checks, approval gates — that terminate or escalate a run regardless of what the model wants to do next. The pair belongs together: autonomy without engineered stopping is an incident waiting for a trigger.
 
-## Core intuition
+## Intuition
 
-Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A single LLM call fails once, in one place, visibly. An agent fails dynamically: a misread tool result becomes a false premise, the next three actions elaborate it, and by the time a human looks, the system has sent emails based on a hallucinated order number. Worse, the agent often reports success. Think of it as a junior employee with infinite stamina, no embarrassment, and a company card — supervision must be structural, not conversational. You do not prompt your way out of loops; you build fences.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Classify failures by mechanism. Loops: repeating the same tool call with identical or near-identical arguments, oscillating between two states, or re-planning without acting. Tool misuse: wrong tool selected, malformed arguments, correct tool with semantically wrong values (right API, wrong customer id), or using a write tool when a read was intended. Compounding errors: an early mistake enters context as fact and later reasoning trusts it; with per-step accuracy p over n steps, clean-run probability falls as p^n. Runaway cost: context grows each step so later calls cost more, retries multiply calls, and parallel subagents fan out spend. Context rot compounds all of these: as history lengthens, the original goal and constraints get diluted.
 
-- **Definition** — state Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+stop if: steps > N_max
+      or tokens/cost > budget  or wall_time > T_max
+      or same (tool,args) seen k times  or no state-progress in m steps
+      or action risk tier >= threshold -> human approval
+      or verifier(postcondition) == true -> success exit
+expected cost ≈ sum over steps of (context_tokens_t * price)  # grows ~quadratically if history resends
+```
 
-## How to reason about it in an interview
+Defences layer. Prevention: typed tool schemas with validation, allowlisted tools per task, least-privilege credentials, read/write tool separation. Detection: duplicate-call hashing, progress metrics (new information gained, subgoals completed), anomaly alerts on spend velocity. Containment: hard caps enforced in the harness — never ask the model to respect a budget it cannot count — plus circuit breakers, sandboxed side effects, and dry-run modes. Recovery: checkpoint state so a failed run resumes or rolls back, idempotency keys so retries do not double-apply, and escalation packets that hand a human the trajectory, not just an error string.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
++-----------------------------+
+| Agent loop                  |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Progress + budget checks    |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Loop / misuse detected?     |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Stop, escalate, or continue |
++-----------------------------+
+               |
+             `-- fail / no: block, escalate, or roll back
+```
 
-Suppose a team must apply Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: a research agent is asked to compile competitor pricing. Without caps, it re-searches near-identical queries, opens the same pages, and each step resends a growing context; one run reaches 214 steps and a hypothetical $38 before a human notices. With fences — 40-step cap, $3 budget, duplicate query hashing, and a progress check requiring a new source or extracted price every 5 steps — the same task terminates at step 37 having spent $2.41, escalating with a partial table and a note on which competitors were missing. Task quality barely changed; cost variance collapsed. That variance, not the average, is what finance and on-call actually fear.
 
-- How would you measure whether Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
 
-## Common traps
+| Failure | Signature in traces | Primary defence |
+|---|---|---|
+| Loop | Repeated (tool,args), oscillating URLs | Dedup hashing, no-progress stop |
+| Tool misuse | Schema errors, wrong-entity writes | Typed schemas, validation, read/write split |
+| Compounding error | Confident chain from false premise | Verify postconditions, checkpoint subgoals |
+| Runaway cost | Rising tokens/step, retry storms | Hard budget in harness, circuit breaker |
+| Goal drift | Actions plausible, objective forgotten | Restate goal, subgoal checklist, verifier |
+| Premature stop | "Done" with postcondition false | Independent success check, not self-report |
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Failure modes & traps
+
+- Trusting self-reported completion: the model says done because stopping is a likely token sequence, not because the task is done. Verify in the environment.
+- Soft limits in the prompt: "use at most 10 searches" is a suggestion the model cannot reliably count. Enforce limits in code.
+- Retry without change: identical retries of a failing call, sometimes against rate limits, turning a fault into a ban. Require changed arguments or backoff, cap attempts.
+- Cost blindness: optimising per-call price while context growth makes step 30 cost ten times step 1. Track cost per completed task, including failures.
+- Approval fatigue as a failure mode: gating everything trains humans to click approve, removing the fence where it matters. Gate by risk tier.
+- No kill switch: if stopping a misbehaving fleet requires a deploy, you do not have a stop condition. One-click halt, tested.
+
+## Interview follow-ups
+
+**Q1. Your agent loops in production. First three fixes?** Duplicate (tool,args) detection, no-progress termination, and a hard step cap in the harness — then inspect traces for why the model saw no path forward, often missing tool feedback or an unreachable goal.
+
+**Q2. How do you bound agent cost?** Per-run token/money/time budgets enforced outside the model, context summarisation to fight quadratic growth, spend-velocity alerts, and circuit breakers. Report cost per successful task, not per call.
+
+**Q3. How do compounding errors change design?** Shorten chains, checkpoint subgoals with verified state, re-ground facts from tools instead of trusting history, and put verification where errors are cheapest to catch.
+
+**Q4. When should an agent escalate instead of retrying?** When retries repeat without new information, when action risk exceeds its tier, when confidence signals disagree, or when budget for the subgoal is spent. Escalate with trajectory and partial results.
+
+**Q5. What stop conditions are non-negotiable?** Step cap, budget cap, wall-clock cap, loop detection, risk-tier approval gate, and a working kill switch.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent failure modes (loops, tool misuse, compounding errors, runaway cost) and stop conditions in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Failures: loops, tool misuse, compounding errors (p^n), runaway cost, goal drift, premature stop.
+- Enforce caps in the harness, never in the prompt.
+- Verify success via postconditions, not model narration.
+- Detect: duplicate-call hashing, no-progress windows, spend velocity.
+- Contain: budgets, circuit breakers, sandbox, idempotency, checkpoints.
+- Escalate with trajectory + partial result, not a bare error.
+- Kill switch: one click, tested regularly.

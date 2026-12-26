@@ -7,61 +7,94 @@ order: 73
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Agent memory and state are the information an agent carries across steps and sessions: task state (goal, plan, progress, intermediate results), working memory (recent observations), and long-term memory (facts and preferences). Checkpointing persists state at defined points so execution can resume after interruption, failure, or human review, rather than restarting or losing work.
 
-Agent memory and state, checkpointing, resumability is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A long task without checkpoints is a document edited for hours without saving. State is the agent's notebook: what it is trying to do, what it has done, what it found, and what remains. Checkpointing writes that notebook to disk so a crash, deploy, or approval pause does not erase the work.
 
-## Core intuition
+## How it works / Formal theory
+State should be explicit and structured — goal, plan with step statuses, collected evidence, decisions, budgets consumed — stored outside the model context and projected into context each iteration. Checkpoints occur at step boundaries or before irreversible actions, serialising state with version, timestamp, and idempotency records of completed side effects. Resumability requires that re-executing from a checkpoint does not duplicate side effects: completed tool calls are recorded, and resume logic skips or reconciles them.
 
-Agent memory and state, checkpointing, resumability — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+state = {goal, plan[], step_status, evidence[], decisions[], budget_used, side_effects[]}
+checkpoint: persist(state) at step boundaries / pre-write; resume: load, reconcile, continue
+context each turn = projection of state (pinned goal + summary + recent observations)
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Memory layers mirror human terms usefully: working memory in context, episodic records of past tasks, semantic facts extracted for reuse. Each layer needs write governance, expiry, and retrieval policy, as with general LLM memory, plus task-state integrity checks on resume.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Agent memory and state, checkpointing, resumability in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++-----------------------------------+
+| Agent state                       |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Checkpoint at step boundary       |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Crash / pause                     |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Resume: load + reconcile          |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Continue without replaying writes |
++-----------------------------------+
+                  |
+                <-- repeat until stop condition / budget
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a migration agent processes 2,000 records over three hours, checkpointing after each batch of 50 with completed record IDs and error list. A deploy restarts the service mid-run; on resume, the agent loads the last checkpoint, skips 1,350 completed records, retries 12 recorded failures, and finishes without duplicates. Without checkpointing, the restart would reprocess from scratch and double-apply updates. The checkpoint design, not model quality, made the long task operable.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent memory and state, checkpointing, resumability into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| State only in context | Simple | Lost on crash/length, drift |
+| Structured external state | Resumable, auditable | Schema and sync design |
+| Checkpoint per step | Fine-grained recovery | Storage/write overhead |
+| Event sourcing | Full history, replay | Complexity, growth |
+| Summary-only memory | Compact | Detail loss, unverifiable |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Side effects repeated on resume because completions were not recorded.
+- State schema changes breaking resume of in-flight tasks.
+- Context summary drifting from true state; model acts on stale beliefs.
+- Checkpoints containing secrets or personal data without protection.
+- No expiry: ancient task state resurrected inappropriately.
+- Concurrent executions mutating the same state without locking.
 
-Suppose a team must apply Agent memory and state, checkpointing, resumability under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Define state schema explicitly with versioning and migration paths, since long-running tasks outlive deploys. Checkpoint at step boundaries and before irreversible actions, recording side-effect completions with idempotency keys. Test resumability by killing processes mid-task in staging and verifying no duplicates, no lost progress, and correct error handling. Project state into context deliberately: pinned goal and constraints, plan status, key evidence, recent observations, remaining budget. Protect stored state with encryption, access control, and retention limits, and expose state inspection for debugging and user transparency. Handle concurrency with locks or single-writer assignment per task. Measure resume success rate and checkpoint overhead as operational metrics.
 
-## Follow-up questions to expect
+Distinguish task state from long-term memory governance: task state is operational and expires with the task; extracted long-term facts need consent, correction, and deletion paths. Conflating them creates privacy debt.
 
-- How would you measure whether Agent memory and state, checkpointing, resumability is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+State inspection tooling pays for itself quickly: operators who can view an agent's goal, plan status, evidence, and pending actions resolve stuck tasks in minutes and spot systematic planning errors across many runs. Expose a redacted state view to users for long tasks as well, showing progress and what remains; transparency converts anxious waiting into supervised collaboration. Aggregate state analytics — common failure steps, budget exhaustion points, resume frequency — guide harness and prompt improvements with evidence instead of anecdote. Treat state as a product surface, not merely an implementation detail hidden in a database.
 
-## Common traps
+Retention policy for completed task state balances debugging value against privacy and storage cost, with shorter retention for state containing personal data.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Archiving state with the final answer also supports later audits of why an agent acted as it did, which regulated workflows increasingly require as a matter of record.
+
+## Interview follow-ups
+**Q1: Why externalise agent state?** Resumability, audit, context projection, and survival across crashes and deploys.
+**Q2: Checkpoint design essentials?** Step boundaries, side-effect records with idempotency, schema versioning, protected storage.
+**Q3: Resume without duplicates?** Record completed actions; reconcile or skip on resume; idempotent tool design.
+**Q4: State versus memory?** Task state is operational and temporary; long-term memory is governed facts with consent and deletion.
+**Q5: Test resumability?** Kill mid-task in staging, verify recovery, no duplicate side effects, correct continuation.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent memory and state, checkpointing, resumability in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Explicit structured state outside context; project into context per turn.
+- Checkpoint at step boundaries and before writes.
+- Record side effects; resume reconciles, never blindly replays.
+- Version state schema; protect and expire stored state.
+- Kill-test resumability in staging.

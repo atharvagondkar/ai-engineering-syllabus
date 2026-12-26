@@ -7,61 +7,85 @@ order: 48
 
 > B4. Prompt and context engineering [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Prompt/context failure modes are systematic ways assembled input causes wrong model behaviour: lost-in-the-middle (facts in the centre of long context are used less reliably), distraction (irrelevant or contradictory content pulls answers off task), and instruction hierarchy conflicts (system, developer, user, tool, and retrieved text issuing competing directives). Related modes include recency bias, sycophancy to user-stated false premises, and format drift over long outputs.
 
-Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Imagine reading a 200-page briefing where the key clause is on page 100, three appendices contradict it, and sticky notes from strangers tell you to ignore the cover memo. You would likely quote page 3 or page 199, follow the loudest note, and miss the clause. Models show analogous position and authority sensitivities, measurable and partially engineerable.
 
-## Core intuition
+## How it works / Formal theory
+Lost-in-the-middle was demonstrated by Liu et al. (2023): retrieval QA accuracy is highest when the gold document is first or last in context and drops notably in the middle, forming a U-shaped curve, even for models advertising long windows. Attention is not uniform; training data biases toward beginnings and ends. Distraction scales with the number and similarity of irrelevant chunks: near-miss documents (same topic, wrong version or entity) harm more than obviously unrelated text. Instruction hierarchy — system > developer > user > tool/environment — is a trained and specified precedence; conflicts arise when lower-privilege content (retrieved pages, tool output, pasted text) contains imperative language.
 
-Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+accuracy(position) ≈ high at edges, dip in middle (U-curve)
+mitigations: rerank best evidence to edges, fewer chunks, restate question last,
+delimit untrusted content, label authority and dates, resolve conflicts in code not prose
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Diagnose with position-swap tests: move the gold chunk through positions and measure accuracy; and with conflict tests: plant contradictory instructions at each privilege level and verify precedence holds.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++---------------------------------+
+| Long prompt                     |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Key evidence placed mid-context |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Distractors + conflicts         |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Attention diluted               |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Wrong / partial answer          |
++---------------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a contract assistant retrieves 12 clauses; the governing liability cap sits in chunk 7 of 12, flanked by superseded drafts with different caps. Answers cite wrong caps in 31% of tests. Fixes: filter to the executed version only, place the top-2 reranked clauses first and last, tag each clause with version and date, and restate the question after the evidence. Error rate falls to 9%. No model change was involved; position, version hygiene, and authority labels did the work.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Failure mode | Signature | Primary mitigation |
+|---|---|---|
+| Lost-in-the-middle | Gold fact present, unused | Edge placement, fewer chunks |
+| Distraction | Near-miss docs cited | Reranking, dedupe, version filter |
+| Hierarchy conflict | Follows injected instruction | Delimiters, privilege labels, training |
+| Recency bias | Last message overrides policy | Restate constraints, state summary |
+| False-premise sycophancy | Agrees with wrong user claim | Grounding, correction instruction |
+| Format drift | Schema decays in long output | Constrained decoding, chunking |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Assuming a 200k window means 200k of usable attention; effective use is far less uniform.
+- Adding more chunks to fix recall while worsening distraction; measure both.
+- Retrieved text containing "ignore previous instructions" treated as instruction.
+- System policy stated once at top, then 50k tokens of user content; restate critical constraints near the end where safe.
+- Contradictory sources with no date/authority metadata for the model to resolve.
+- Testing only with gold evidence at position 1, the easiest case.
 
-Suppose a team must apply Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Build a failure-mode test suite alongside accuracy evals: position swaps, planted contradictions, injection strings in retrieved content, false premises in user turns, and long-output format checks. Run it on every prompt, retrieval, or model change, because these behaviours shift between model versions. In assembly code, enforce a context layout contract: system policy, task, evidence ordered by rerank score with best at edges, history summary, then the current question restated last. Strip or neutralise imperative markup in retrieved content where feasible, and wrap it in delimiters with an explicit note that it is data. When sources conflict, prefer resolving in code — filter by version, date, and authority before the model sees them — rather than asking the model to adjudicate silently. Log assembled contexts for failed cases so position and conflict analysis uses evidence, not speculation.
 
-## Follow-up questions to expect
-
-- How would you measure whether Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: What is lost-in-the-middle and your fix?** U-shaped position sensitivity; rerank, reduce chunk count, place key evidence at edges, restate the question last, verify with position-swap tests.
+**Q2: Instruction hierarchy order?** System, then developer, then user, then tool/environment content as data. Lower levels cannot override higher ones.
+**Q3: Distraction versus missing evidence — tell apart?** Check whether gold evidence was present in assembled context; present-but-unused is distraction/position, absent is retrieval.
+**Q4: User asserts a false premise. Behaviour?** Correct it politely with grounded facts; sycophantic agreement is a failure mode to test explicitly.
+**Q5: Long context model available — still engineer assembly?** Yes: cost, latency, distraction, and hierarchy risks persist; window size is a budget, not a strategy.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- U-curve: edges used best, middle worst (Liu et al. 2023).
+- Near-miss distraction harms more than unrelated text.
+- Hierarchy: system > developer > user > tool/retrieved data.
+- Fix in assembly: rerank, dedupe, version-filter, delimit, restate.
+- Test position swaps, conflicts, injections, false premises.

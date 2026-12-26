@@ -7,61 +7,100 @@ order: 102
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Continuous calibration/development loop is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+The continuous calibration/development loop is the recurring cycle that keeps an AI system improving after launch: monitor production quality and drift, sample failures, run error analysis, fix the largest cluster, verify on eval suites, roll out through gates, and recalibrate the measurement instruments themselves — judges, rubrics, thresholds, datasets — as the system and users evolve. "Calibration" is the distinctive half: not only fixing the product, but repeatedly re-aligning the yardsticks so scores keep meaning the same thing.
 
-## Core intuition
+## Intuition
 
-Continuous calibration/development loop — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Launch is the start of the system's real education. Users behave unexpectedly, policies change, providers update models, and yesterday's eval set slowly stops representing today's product. Teams that treat quality as a launch event watch metrics decay and argue about whose fault it is. Teams running the loop treat quality as a subscription: small, regular payments of sampling, analysis, and fixes that compound into a system that gets measurably better while competitors' demos stay frozen.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The loop runs on a cadence with clear stages. Sense: dashboards for online metrics, drift signals, sampled judge scores, feedback clusters. Sample and label: weekly failure sampling from production plus eval regressions, human-labelled for root cause. Analyse: cluster, quantify, prioritise by frequency × severity × fixability. Fix: prompt, retrieval, content, routing, model, or product change matched to cause. Verify: offline suite, shadow/canary gates, online guardrails. Calibrate: refresh golden datasets, re-check judge–human agreement, revisit thresholds against new baselines, update taxonomy.
 
-- **Definition** — state Continuous calibration/development loop in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+weekly:   sample failures -> cluster -> fix top cluster -> eval -> gated rollout
+monthly:  dataset refresh, judge recalibration sample, threshold review, drift audit
+quarterly: taxonomy/rubric revision, human eval benchmark, loop-effectiveness review
+loop metrics: cycle time signal->fix, cluster coverage, score trend on frozen core,
+              judge-human agreement trend, incident recurrence rate
+```
 
-## How to reason about it in an interview
+Calibration deserves emphasis because instruments drift invisibly. Judge models get updated by providers; rubrics that matched last quarter's product misjudge new features; thresholds set against an old baseline certify mediocrity or block progress; annotators' standards wander. Scheduled recalibration — fresh human labels compared against judge scores, agreement re-measured, thresholds re-derived — keeps the measurement stack honest.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Continuous calibration/development loop into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Ownership and rhythm make it real: a named quality owner, a standing weekly review with decisions recorded, and capacity explicitly allocated. A loop that depends on spare time stops exactly when the team is busiest, which is when quality risk peaks.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Continuous calibration/development loop under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++-------------------------------+
+| Weekly failure review         |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Fix top cluster               |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Eval-gated rollout            |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Monthly dataset/judge refresh |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Quarterly rubric review       |
++-------------------------------+
+                |
+              <-- repeat until stop condition / budget
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Continuous calibration/development loop is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a customer-support assistant team runs the loop for two quarters. Weekly cycles fix, in order: stale policy retrieval, citation format, over-refusal on billing, Spanish tone, tool-call argument errors. Frozen-core eval score rises 84% → 91%; online resolution rises 6 points; escalation falls. Monthly calibration catches a subtle problem in month four: judge–human agreement has slipped from kappa 0.70 to 0.55 after a provider judge update, meaning recent "improvements" were partly instrument drift. The team pins the judge, recalibrates the rubric, re-baselines scores (honest dip to 89%), and continues. Without the calibration half, they would have celebrated phantom gains while real quality plateaued.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Operating mode | Quality trajectory | Cost profile | Risk |
+|---|---|---|---|
+| Launch and leave | Decays with drift | Low until incident | Silent rot, surprise failures |
+| Reactive firefighting | Sawtooth | Spiky, incident-driven | Recurrence, team burnout |
+| Continuous loop, weekly cadence | Compounding improvement | Steady allocated capacity | Ritual without decisions |
+| Loop without calibration | Apparent improvement | Steady | Phantom gains from instrument drift |
+| Heavy quarterly re-evaluation only | Stepwise | Bursty | Drift accumulates between audits |
+
+## Failure modes & traps
+
+- Loop as ritual: meetings review dashboards, no cluster gets an owner or a fix. Every cycle ends with a chosen fix and a verification plan.
+- Fixing without verifying: changes shipped on intuition, regressions discovered by users. Eval and rollout gates are loop stages, not bureaucracy.
+- Calibration skipped: judge, rubric, dataset, and thresholds frozen while product moves; scores become fiction with decimals.
+- Capacity not allocated: loop work loses to feature deadlines every week. Ring-fence time; quality debt compounds like financial debt.
+- Only offline or only online signals: evals without production sampling miss real drift; online metrics without evals cannot verify fixes safely.
+- No frozen reference: everything changes at once — dataset, judge, thresholds — and trends become uninterpretable. Change one instrument at a time, annotate breaks.
+
+## Interview follow-ups
+
+**Q1. What does your post-launch quality loop look like?** Weekly sense–sample–analyse–fix–verify cycle, monthly dataset/judge/threshold calibration, quarterly rubric and taxonomy review, with a named owner and allocated capacity.
+
+**Q2. What is calibration in this context?** Re-aligning measurement instruments — judge versus human labels, rubric versus current product, thresholds versus new baselines, dataset versus current users — so scores stay meaningful.
+
+**Q3. How do you know the loop works?** Frozen-core score trend, online outcome trend, signal-to-fix cycle time, cluster coverage, incident recurrence, and judge–human agreement stability.
+
+**Q4. How much capacity does it need?** A ring-fenced fraction — often 10–20% of team time for a mature AI feature — scaled by risk and traffic; unallocated loops die under deadline pressure.
+
+**Q5. What breaks the loop most often?** Ritual without decisions, skipped calibration, and capacity starvation; each has a structural fix rather than a motivational one.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Continuous calibration/development loop in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Weekly: sample → cluster → fix top cluster → verify → gated rollout.
+- Monthly: refresh dataset, recalibrate judge, review thresholds, audit drift.
+- Calibration keeps yardsticks honest; instruments drift invisibly.
+- Named owner, ring-fenced capacity, decisions recorded each cycle.
+- Frozen core for trends; change one instrument at a time.
+- Loop health: cycle time, cluster coverage, recurrence rate, agreement trend.

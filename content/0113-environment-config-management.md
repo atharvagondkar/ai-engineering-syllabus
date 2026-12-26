@@ -7,61 +7,98 @@ order: 113
 
 > C1. Software engineering foundations [P1/L3]
 
-## Why this matters
+## Definition
 
-Environment/config management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Environment and configuration management is the discipline of separating code from the values that vary by context — API keys, model names, endpoints, feature flags, thresholds, database URLs — and supplying them per environment (local, staging, production) through environment variables, typed config objects, and secret managers. The same build artefact runs everywhere; only configuration changes. For AI systems this includes prompt versions, model selections, and eval thresholds, which are behaviour-defining config, not constants to bury in code.
 
-## Core intuition
+## Intuition
 
-Environment/config management — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Hardcoded config is a landmine with a timer: the staging database URL in production code, the API key in git history, the model name that requires a deploy to change during an incident. Externalised config turns those into controlled dials — change the model by updating a value, roll back by reverting it, audit who changed what. Twelve-factor app principles captured this long ago: config in the environment, strict separation from code.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Layer configuration by sensitivity and change rate. Non-secret config (model name, temperature defaults, timeouts, feature flags) in versioned files or a config service, reviewed like code. Secrets (API keys, database passwords, tokens) in a secret manager, injected at runtime, never in repositories or images. Environment variables are the delivery mechanism into the process; a typed settings object (Pydantic Settings in Python) parses and validates them at startup so missing or malformed config fails fast with a clear message, not at first request.
 
-- **Definition** — state Environment/config management in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```python
+from pydantic_settings import BaseSettings
 
-## How to reason about it in an interview
+class Settings(BaseSettings):
+    model_name: str = "gpt-example"
+    temperature: float = 0.2
+    request_timeout_s: float = 30.0
+    database_url: str            # required; from secret manager in prod
+    api_key: str                 # required; never committed
+    feature_new_retriever: bool = False
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Environment/config management into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+settings = Settings()  # fails fast at startup if required values are missing
+```
 
-## Worked example (hypothetical)
+Environment parity: local, staging, and production differ in values and scale, not in shape — same variables, same code paths, so staging actually predicts production. A committed .env.example documents every variable with dummy values; real .env files are gitignored and used only locally. Feature flags deserve config treatment with lifecycle discipline: flags have owners and expiry, or they accumulate into untestable combinatorial behaviour. Config changes in production are changes — logged, attributable, reversible, and for behaviour-affecting values (model, prompt version) gated like deploys with eval checks.
 
-Suppose a team must apply Environment/config management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++-------------------------------+
+| Env vars / secret manager     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Typed Settings at startup     |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Fail fast if missing          |
++-------------------------------+
+                |
+                v
++-------------------------------+
+| Same artefact, per-env values |
++-------------------------------+
+```
 
-- How would you measure whether Environment/config management is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: an AI service hardcodes its model name and a fallback endpoint in three modules; during a provider incident, switching models requires code edits, review, and a deploy while users wait. After config refactor — typed Settings, model and endpoints from environment, secrets from the manager, flags for the new retriever — the same incident is handled by updating two config values, canarying via flag to 5% of traffic, and rolling back by reverting the value when latency disappoints. Hypothetical incident response drops from hours to minutes, and a startup validation error catches a missing database URL in staging instead of production. Config became an operational control surface instead of archaeology.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Approach | Change speed | Safety | Fits |
+|---|---|---|---|
+| Hardcoded constants | Deploy required | Poor; secrets leak risk | Truly invariant values only |
+| .env files per environment | Fast locally | Medium; file handling risk | Local development |
+| Env vars + typed settings | Fast, validated at startup | Good | Default for services |
+| Secret manager injection | Fast, audited, rotatable | Strong | All credentials in production |
+| Config service / feature flags | Runtime, gradual rollout | Good with lifecycle discipline | Behaviour switches, experiments |
+| Config in database, edited by hand | Fast | Poor auditability | Rarely justified |
+
+## Failure modes & traps
+
+- Secrets in git, images, or logs: committed .env files and printed settings objects. Secret manager, redaction, scanning, rotation on exposure.
+- Config drift between environments: staging missing variables production has, so staging success predicts nothing. Same shape everywhere; startup validation.
+- Silent defaults for critical values: missing API key defaulting to a test key in production. Required fields fail fast.
+- Flag accumulation: dozens of stale feature flags creating untestable combinations. Owners, expiry dates, removal as part of rollout completion.
+- Unreviewed production config changes: model or prompt version swapped with no eval gate or audit trail. Treat behaviour config like deploys.
+- Config scattered across modules: values read ad hoc from os.environ in twenty places. One typed settings object, injected where needed.
+
+## Interview follow-ups
+
+**Q1. Why separate config from code?** Same artefact across environments, fast operational changes and rollback, secrets kept out of repositories, and behaviour dials controlled without deploys.
+
+**Q2. Where do secrets live in each environment?** Locally in gitignored .env; in production in a secret manager injected at runtime with scoped access, audit, and rotation.
+
+**Q3. How do you validate configuration?** Typed settings object parsed at startup; required values have no defaults; malformed config fails fast before serving traffic.
+
+**Q4. How do feature flags fit config management?** Runtime behaviour switches with owners and expiry, gradual rollout and instant rollback, removed after full launch to avoid combinatorial debt.
+
+**Q5. Model name as config — any special care?** Yes: behaviour-defining, so changes get eval gates, canary rollout, audit logging, and instant revert like a deploy.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Environment/config management in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Code identical across environments; config supplies the differences.
+- Secrets in a manager, injected at runtime; .env.example committed, .env never.
+- Typed settings validated at startup; required values fail fast.
+- Environment parity of shape so staging predicts production.
+- Feature flags: owner + expiry + removal; behaviour config gated like deploys.
+- One settings object; no scattered os.environ reads.

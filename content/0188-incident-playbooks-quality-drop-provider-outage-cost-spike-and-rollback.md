@@ -5,63 +5,68 @@ order: 188
 ---
 # Incident playbooks (quality drop, provider outage, cost spike) and rollback
 
-> C9. LLMOps / GenAIOps and observability [P1/L2–L3]
+## Definition
+Incident playbooks are pre-written, rehearsed response procedures for LLM-specific failures: quality drops, provider outages, cost spikes, and the rollback mechanics that restore a known-good release. They define detection signals, severity levels, immediate mitigation, communication, and post-incident review. The defining trait of LLM incidents is ambiguity — the system is up, fluent, and wrong — so playbooks must cover judgement calls, not only restarts.
 
-## Why this matters
+## Intuition
+Fire drills exist because nobody improvises well in smoke. When quality craters at 2 a.m., the on-call engineer should execute decisions made calmly in advance: which dashboard confirms it, which release to roll back to, who approves disabling a feature, what users are told. Playbooks convert panic into procedure and make response quality independent of who is awake.
 
-Incident playbooks (quality drop, provider outage, cost spike) and rollback is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Each playbook follows a spine: detect (alert, threshold), triage (scope: which version, segment, feature), mitigate (rollback, feature-flag off, route to fallback model/provider, tighten guardrails, cap spend), communicate (internal status, user messaging), resolve, and review. LLM-specific mitigations include reverting prompt/model release, switching provider, disabling tools or agent autonomy, enabling stricter output filters, and shedding load. Cost-spike playbooks add hard budget caps and kill switches per feature or API key:
 
-## Core intuition
+```text
+severity: SEV1 user harm / data exposure / runaway spend
+          SEV2 major quality drop or outage of core feature
+          SEV3 degraded quality, workaround exists
+mitigation menu: rollback release | fallback provider | disable feature
+                 | read-only mode | spend cap | stricter guardrails
+```
 
-Incident playbooks (quality drop, provider outage, cost spike) and rollback — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Rollback must be a rehearsed, minutes-scale operation: immutable prior releases, traffic routing by version, and data/schema compatibility checked in advance.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  alert: quality drop | provider outage | cost spike
+        |
+        v
+  [triage: release? provider? traffic? data?] --> [mitigate first:
+        |                                          rollback / failover
+        v                                          / rate-limit]
+  [communicate: status, impact] --> [root cause] --> [eval case +
+                                                      playbook update]
+```
 
-- **Definition** — state Incident playbooks (quality drop, provider outage, cost spike) and rollback in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: sampled quality dropped 9 points within an hour of a prompt release; guardrail hits tripled. Playbook execution: on-call confirmed scope (new release only, all segments), rolled traffic back to the previous release in 4 minutes, quality recovered, and the release was quarantined for analysis. Root cause: an edited few-shot example taught an unsafe shortcut. Contrast a provider outage the following month: fallback routing to a secondary provider kept the feature up at slightly lower quality, with user-facing status messaging from the playbook template. Both incidents closed with reviews adding eval cases reproducing the failures.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Incident | First mitigation | Key risk | Prevention |
+|---|---|---|---|
+| Quality drop after release | Rollback release | Slow detection without quality monitoring | Eval gates, canary |
+| Provider outage | Fallback provider/model | Behaviour differences, capacity | Multi-provider readiness, drills |
+| Cost spike | Spend caps, kill switch, find loop | Bill shock, abuse | Budgets, rate limits, alerts |
+| Safety/guardrail failure | Disable feature/tools, stricter filters | User harm, reputational | Red-teaming, guardrail metrics |
+| Data exposure via outputs | Disable, preserve evidence, notify | Legal/regulatory duties | PII controls, access reviews |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Incident playbooks (quality drop, provider outage, cost spike) and rollback into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Playbooks written once, never rehearsed, referencing dashboards that moved. Rollback blocked by schema or index changes shipped with the release. No fallback provider contracted or tested, discovered during the outage. Spend caps that alert but do not enforce. Quality incidents undetected because monitoring watches uptime only. Communication improvised under pressure, over- or under-stating impact. Post-incident reviews that blame individuals instead of adding eval cases and gates. And on-call rotations without authority to disable features, forcing escalation while harm continues.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: First move on a quality-drop alert?** A: Confirm scope by version/segment, then rollback to the last known-good release while investigating — mitigate before diagnosing.
+**Q: Provider outage readiness?** A: Tested fallback provider/model, capacity and quality deltas known, routing switch rehearsed, status messaging templated.
+**Q: Cost spike controls?** A: Enforced per-feature/key budget caps, kill switches, hourly cost alerts, loop detection in agent workflows.
+**Q: What makes rollback reliable?** A: Immutable releases, version routing, compatibility checks, regular rollback drills with timing.
+**Q: Post-incident outputs?** A: Timeline, root cause, eval cases reproducing failure, gate/monitoring improvements, owners and deadlines.
 
-Suppose a team must apply Incident playbooks (quality drop, provider outage, cost spike) and rollback under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Write playbooks with the on-call engineers who will execute them, keep them short enough to use under stress, and link each alert directly to its playbook. Rehearse quarterly with game days: simulate a bad release, a provider failure, a cost loop, and time the mitigation. Grant on-call explicit authority to rollback and disable features without approval chains. Maintain a status-communication template set reviewed by legal/comms in advance. Track incident metrics — detection time, mitigation time, recurrence — and review trends monthly. Ensure evidence preservation: traces and logs retained for analysis, with privacy controls. Feed every incident into eval sets and monitoring; an incident that does not change a gate, alert, or playbook will recur. Severity definitions should include quality and safety harm, not only downtime, so fluent-but-wrong failures get the response they deserve.
 
-## Follow-up questions to expect
-
-- How would you measure whether Incident playbooks (quality drop, provider outage, cost spike) and rollback is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Communication during LLM incidents needs pre-agreed language for quality failures, which are harder to describe than downtime: what is affected, since when, what users should do, and when the next update arrives. Support teams need talking points and authority to offer remedies without waiting for engineering. After mitigation, resist declaring victory until quality metrics confirm recovery on live traffic, since rollbacks can introduce their own surprises. Track time-to-detect separately from time-to-mitigate; most LLM incidents are lost in detection, where fluent wrongness hides for hours before anyone with authority believes the signal.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Incident playbooks (quality drop, provider outage, cost spike) and rollback in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Spine: detect → triage scope → mitigate → communicate → review.
+- Mitigation menu: rollback, fallback provider, disable, caps, stricter guardrails.
+- Rollback rehearsed, minutes-scale, immutable prior releases.
+- Spend caps enforce, not just alert.
+- Every incident adds eval cases and monitoring.

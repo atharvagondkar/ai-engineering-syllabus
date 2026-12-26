@@ -7,62 +7,82 @@ order: 240
 
 > L2. Protocols: MCP, A2A, AG-UI (2026)
 
-## Why this matters
+## Definition
 
-MCP evaluation is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+MCP evaluation measures whether a server actually works when driven by real models in real hosts: tool selection accuracy (right tool chosen), argument correctness (right values, valid schema), task completion over multi-call sequences, protocol conformance, and regression stability across server, model, and host updates. It sits at the intersection of API testing and LLM evals — deterministic contract tests plus probabilistic behaviour tests.
 
-## Core intuition
+## Intuition
 
-MCP evaluation: tool selection accuracy, argument correctness, server conformance and regression tests
+A server can pass every unit test and still fail in production because models pick the wrong tool from a list of twelve, pass dates in the wrong format, or loop calling search with slightly different queries. Those failures live in the interaction between your descriptions/schemas and model behaviour, so they only appear when you eval with models in the loop. Conversely, a model upgrade can break a previously fine server — descriptions that one model interpreted crisply, another reads loosely. Evaluation is how you notice before users do.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Four layers. (1) Conformance: official protocol test suites — handshake, list/call round-trips, error shapes, transport behaviour, capability negotiation. Deterministic, runs in CI. (2) Contract/unit: each tool against mocked downstreams — schema validation, pagination, idempotency, auth scoping, timeout behaviour. (3) Model-in-loop evals: golden prompts with expected tool + argument assertions, run across the models/hosts you support. Metrics:
 
-- **MCP evaluation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool selection accuracy** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Argument correctness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Server conformance and regression tests** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+selection_accuracy = prompts where chosen tool == expected / total
+argument_accuracy  = calls with all required args correct / total calls
+task_success       = scenarios completed end-to-end / total scenarios
+recovery_rate      = induced tool errors followed by correct retry / induced errors
+```
 
-## How to reason about it in an interview
+(4) Adversarial/robustness: poisoned tool results, huge payloads, slow downstreams, ambiguous prompts that should trigger elicitation or clarification rather than a guessed destructive call. Report per-tool confusion: which tool pairs get mixed up tells you which descriptions to rewrite. Because model behaviour is stochastic, run each golden prompt multiple times (e.g. 3–5) and report pass rates with counts, not single-run verdicts; a tool at 3/5 is a different problem from 0/5.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP evaluation into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Cost and latency belong in the eval: tokens consumed by tool descriptions in context (12 tools × 150 tokens = 1,800 tokens before the user speaks), average result size, calls per task. A server that doubles task success but triples context cost may still lose.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply MCP evaluation under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  evaluating MCP servers/clients:
+  conformance: protocol revision, transports, error shapes
+  tool quality: schema clarity, description accuracy, error hints
+  behaviour: model task success with/without server, token overhead
+  security: injection via tool results, permission scope, updates
+  score per revision claimed; SDK version pinned in the report
+```
 
-## Follow-up questions to expect
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
-- How would you measure whether MCP evaluation is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a CRM MCP server with 9 tools. Golden set: 120 prompts across selection, arguments, multi-step tasks, and 15 adversarial cases (ambiguous customer names, requests outside scope). Baseline with the production model: selection 86%, argument accuracy 81%, task success 74%. Confusion analysis shows `search_customers` vs `get_customer` mixed up in 11 cases — descriptions rewritten to state the id-known vs id-unknown rule, plus an example in each. Argument failures cluster on date ranges (model passes "last month" literally); schema gains explicit `start_date`/`end_date` ISO fields with format constraints and the description gains a worked example. Re-run: selection 94%, arguments 92%, task success 85%. Adversarial: ambiguous-name prompts now trigger a clarifying question in 13/15 instead of guessing. The eval set becomes a CI gate: server changes must not drop selection below 92% on the pinned model, and a weekly run against the newest model catches drift early.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Eval layer | Catches | Deterministic? | Run when |
+|---|---|---|---|
+| Protocol conformance | Handshake, framing, error shapes | Yes | Every commit |
+| Tool contract/unit | Schema, pagination, idempotency, auth | Yes | Every commit |
+| Golden-prompt model-in-loop | Selection, arguments, task success | No — repeat runs | Every server/prompt change |
+| Multi-host matrix | Host-specific rendering/approval quirks | Partly | Before release |
+| Adversarial set | Injection handling, ambiguity, oversize results | Partly | Before release, monthly |
+| Production telemetry | Real failure distribution | Observational | Continuously, feeds golden set |
+
+## Failure modes & traps
+
+- Evaling with one model and shipping to hosts running others; selection behaviour varies by model and by how the host presents tools.
+- Golden prompts written by the server author in the server's own vocabulary — unrealistically easy. Source phrasings from real user requests and support tickets.
+- Single-run pass/fail on stochastic behaviour; noise masquerades as regression or improvement. Repeat and report rates.
+- Testing tools in isolation only: multi-call tasks fail at sequencing and result interpretation, which single-call evals never see.
+- No negative cases: prompts where no tool should be called, or clarification is correct. Servers that always act look good on naive evals and dangerous in production.
+- Ignoring context cost: descriptions and results bloating every request. Track tokens per task alongside accuracy.
+
+## Interview follow-ups
+
+**Q1. How do you eval an MCP server beyond unit tests?** Golden prompts with expected tool/argument assertions across supported models and hosts, multi-step task scenarios, adversarial cases, and conformance suites — with repeated runs for stochastic stability.
+
+**Q2. Selection accuracy dropped after adding three tools. Why and fix?** More tools tax discrimination, especially overlapping ones. Check the confusion matrix, sharpen descriptions with when-to-use rules and examples, consider merging or removing tools.
+
+**Q3. How do you handle eval flakiness?** Run each case k times, gate on pass-rate thresholds with enough cases to matter, pin model versions for CI, and track trends rather than single deltas.
+
+**Q4. What belongs in the adversarial set?** Ambiguous entities, out-of-scope requests, injection payloads in tool results, oversized/slow downstream responses, and destructive requests that must be refused or approval-gated.
+
+**Q5. How do production failures feed evals?** Log tool calls and outcomes, cluster failures, promote representative cases into the golden set with expected behaviour, and verify fixes against the whole set — the flywheel that keeps evals honest.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP evaluation in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Layers: conformance → contract → model-in-loop golden prompts → adversarial → telemetry.
+- Metrics: selection accuracy, argument accuracy, task success, recovery rate, tokens/task.
+- Confusion pairs tell you which descriptions to rewrite; date/format errors tell you to tighten schemas.
+- Repeat stochastic evals; gate on rates, pin models in CI, test across hosts.
+- Include negative cases: no-call and clarify-first are correct behaviours.

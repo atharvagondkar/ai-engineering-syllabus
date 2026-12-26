@@ -7,61 +7,81 @@ order: 216
 
 > C12. Frontier and advanced awareness [P2/L1]
 
-## Why this matters
+## Definition
 
-Computer-use maturity is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Computer use is an agent operating a graphical interface — seeing screenshots, moving a mouse, clicking, typing, scrolling — to complete tasks in software that has no API. Maturity assessment means judging, with evidence, which tasks current computer-use agents can do reliably, at what speed and cost, with what failure modes, and where APIs, structured tools or humans remain the right answer.
 
-## Core intuition
+## Intuition
 
-Computer-use maturity — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+APIs are doors with handles; GUIs are windows you climb through. Computer use matters because much of the world's software — legacy enterprise apps, government portals, small-business tools — has only windows. But climbing through windows is slow and error-prone: the agent must interpret pixels, guess coordinates, wait for pages, and recover when a dialog appears. Maturity is the gap between a demo that books a flight once and a system that processes 10,000 insurance forms at 99% accuracy.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The loop: screenshot → vision-language model grounds elements (which pixel is the "Submit" button) → action (click/type/scroll/key) → new screenshot → repeat until done or step budget exhausted. Supporting machinery: accessibility trees/DOM when available (far more reliable than pixels), coordinate grounding models, action verification (did the click do what was expected?), state tracking across steps, and sandboxing the browser/desktop so the agent cannot reach unintended systems.
 
-- **Definition** — state Computer-use maturity in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Maturity dimensions to measure:
 
-## How to reason about it in an interview
+- **Task success rate** on your actual workflows, sliced by length: success decays multiplicatively with steps — at 98% per-step reliability, a 30-step task succeeds ~55% of the time (0.98^30 ≈ 0.55). Short, verifiable tasks mature first.
+- **Latency/cost:** each step is a vision model call; 30 steps can mean minutes and significant token cost vs an API call in milliseconds.
+- **Robustness:** UI changes, popups, CAPTCHAs, slow loads, ambiguous elements, login/MFA walls.
+- **Safety:** irreversible clicks (send, delete, pay), credential handling, prompt injection via page content, data exfiltration through the browser.
+- **Recoverability:** checkpointing, undo, human takeover mid-task, audit replay of screenshots/actions.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Computer-use maturity into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Benchmarks such as OSWorld-style desktop tasks and web-agent suites show steady improvement but remain far from human reliability on long, open-ended work; vendor demos select favourable tasks. The pragmatic architecture is hybrid: APIs/tools wherever available, computer use as the fallback for the long tail, humans approving irreversible steps.
 
-## Worked example (hypothetical)
+```
+task_success ≈ per_step_reliability ^ steps
+cost_task ≈ steps * (screenshot_tokens + reasoning_tokens) * price
+```
 
-Suppose a team must apply Computer-use maturity under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Deployment patterns that work today: narrow repetitive back-office workflows in controlled environments (fixed app versions, test data, supervised), data entry/migration between legacy systems, QA/testing automation, and research browsing with human review. Patterns that do not: unsupervised financial transactions, long multi-app workflows, adversarial public websites with anti-bot defences.
 
-## Follow-up questions to expect
+## Diagram
 
-- How would you measure whether Computer-use maturity is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+```text
+  maturity ladder for computer-use agents:
+  L1 read-only: screenshot + summarise, human acts
+  L2 supervised: agent clicks, human approves consequential steps
+  L3 bounded autonomy: allowlisted sites/tasks, spend/action caps
+  L4 broad autonomy: general web tasks (rarely justified yet)
+  each level up needs: evals, audit, kill switch, session isolation
+```
 
-## Common traps
+## Worked example
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Hypothetical: an operations team automates updating addresses in a legacy CRM with no API. The workflow is 12 steps: search customer, open record, edit fields, save, verify. In a pilot on 500 records with screenshot replay and human spot-checks, the agent completes 91% unaided; failures cluster on a modal that appears for flagged accounts (unhandled branch) and coordinate misses on a small save button. Adding accessibility-tree grounding where available and an explicit modal-handling rule lifts success to 96.5%; remaining cases route to humans with the agent's screenshots attached. Cost per record is $0.42 and 95 seconds vs 4 human minutes; at 20,000 records/month the saving justifies supervision tooling. Crucially, the save action requires the agent to verify the new address on screen before confirming, and a daily reconciliation report compares CRM changes against source requests — the control that makes 96.5% acceptable.
+
+## Comparisons & trade-offs
+
+| Approach | Reliability | Speed/cost | Coverage |
+|---|---|---|---|
+| API/tool integration | Highest | ms, cheapest | Only where APIs exist |
+| DOM/accessibility automation | High | Fast | Web apps with stable structure |
+| Vision computer use | Medium, improving | Slow, per-step model cost | Any GUI, incl. legacy/desktop |
+| RPA (scripted) | High until UI changes | Fast | Brittle to layout changes |
+| Human operator | Highest judgement | Slowest, labour cost | Everything |
+
+## Failure modes & traps
+
+- **Step-count decay:** long tasks fail multiplicatively; decompose, verify intermediate states, checkpoint.
+- **Grounding errors:** clicking the wrong element with confident reasoning; verify post-action state.
+- **Injection via screen content:** web pages/documents instructing the agent; treat screen text as untrusted data.
+- **Credential exposure:** agent typing passwords into lookalike pages; broker credentials, restrict domains, sandbox.
+- **Irreversible actions without confirmation:** send/delete/pay clicks need approval gates and reconciliation.
+- **Demo-based procurement:** buying on curated tasks instead of piloting on your workflows with success/cost measurement.
+
+## Interview follow-ups
+
+1. **When is computer use the right choice?** No API/DOM access, narrow repetitive GUI workflow, verifiable outcomes, supervised environment — otherwise prefer tools.
+2. **Why do long tasks fail disproportionately?** Per-step reliability compounds multiplicatively; 98% per step over 30 steps is ~55% end-to-end.
+3. **How do you make it safer?** Sandboxed browser/desktop, domain allowlists, credential brokering, approval for irreversible actions, screenshot audit, reconciliation.
+4. **Pixels vs accessibility tree?** Structured UI data grounds actions far more reliably; use pixels as fallback or complement.
+5. **How do you evaluate maturity for a workflow?** Pilot on real tasks measuring success rate by step count, cost/time per completion, failure classes and human-rescue rate.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Computer-use maturity in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Computer use = screenshot-ground-act loop; fallback where no API exists.
+- Success compounds per step; short verifiable tasks mature first.
+- Hybrid: APIs/tools first, GUI agent for the long tail, humans on irreversible steps.
+- Sandbox, allowlist domains, broker credentials, audit screenshots.
+- Pilot on your workflows; measure success, cost and rescue rate.

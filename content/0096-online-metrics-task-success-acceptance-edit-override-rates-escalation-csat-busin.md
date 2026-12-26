@@ -7,61 +7,100 @@ order: 96
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Online metrics measure an AI system in production with real users: task success (did the user achieve their goal), acceptance rate (suggestions taken as-is), edit rate and edit distance (how much users change outputs), override rate (recommendations rejected), escalation rate (handoffs to humans), CSAT (satisfaction scores), and business outcomes (conversion, resolution cost, retention, revenue). They are the ground truth offline evals approximate — and they arrive noisy, delayed, and confounded, which is their own discipline.
 
-## Core intuition
+## Intuition
 
-Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Offline scores say the system can answer; online metrics say users succeed. The behavioural signals are the honest ones: a user who accepts a draft unchanged, edits two words, or deletes it entirely is voting with effort. Escalation and override rates reveal where trust ends. CSAT adds stated satisfaction, biased toward extremes. Business outcomes close the loop — an assistant that delights users while doubling support cost has failed its actual job.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Define each metric with an explicit numerator, denominator, and attribution window, or teams will argue definitions instead of improving the product. Task success needs a proxy per product: ticket resolved without reopen in 7 days, booking completed, code suggestion merged and not reverted. Acceptance/edit metrics suit copilot patterns; edit distance normalised by output length distinguishes polish from rewrite.
 
-- **Definition** — state Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+acceptance_rate = outputs used unchanged / outputs shown
+edit_rate       = outputs edited before use / outputs shown   (+ median edit distance)
+escalation_rate = sessions handed to human / total sessions
+containment     = 1 - escalation_rate  (only meaningful with success held constant)
+report sliced by segment/intent; compare via A/B or phased rollout, not before/after alone
+```
 
-## How to reason about it in an interview
+Interpretation requires guardrails against perverse optimisation. Containment rises if escalation is made hard — while users suffer. Acceptance rises if suggestions get blander. CSAT rises if unhappy users stop responding. Pair every efficiency metric with a quality metric: containment with resolution and reopen rate, acceptance with downstream error/revert rate, speed with accuracy. Watch leading indicators (acceptance, edit distance, rephrase rate) for fast iteration and lagging outcomes (retention, cost per resolution) for truth.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Experiment design: randomise at user level for consistency, pre-register primary and guardrail metrics, run long enough for weekly cycles, and segment analysis by intent and user type. Novelty effects inflate early engagement; give new features a burn-in before judging.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++---------------------------+
+| Live users                |
++---------------------------+
+              |
+              v
++---------------------------+
+| Task success / acceptance |
++---------------------------+
+              |
+              v
++---------------------------+
+| Edit + escalation rates   |
++---------------------------+
+              |
+              v
++---------------------------+
+| CSAT + business outcome   |
++---------------------------+
+              |
+              v
++---------------------------+
+| Sliced by segment         |
++---------------------------+
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an email-drafting copilot. Baseline: acceptance unchanged 22%, edited-then-sent 51% with median edit distance 18% of draft length, discarded 27%. A model upgrade lifts acceptance to 29% and cuts median edit distance to 12% in an A/B test — but reply rate to sent emails (business outcome) is flat, and a slice shows formal/legal emails' discard rate up 8 points. Decision: ship for general mail, route legal-category drafts to the previous model, and add legal cases to the offline suite. Acceptance alone would have shipped a regression to the highest-stakes segment.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Metric | Signal speed | What it proves | Gaming / bias risk |
+|---|---|---|---|
+| Task success | Medium | Users achieve goals | Proxy definition choices |
+| Acceptance rate | Fast | Output usable as-is | Blandness rewarded |
+| Edit rate / distance | Fast | Effort to fix output | UI friction confounds |
+| Override rate | Fast | Trust boundary location | Defaults and placement effects |
+| Escalation / containment | Medium | Automation coverage | Hiding the escape hatch |
+| CSAT | Slow, sparse | Stated satisfaction | Extreme-response and nonresponse bias |
+| Business outcome | Slowest | Actual value | Attribution, seasonality, confounders |
+
+## Failure modes & traps
+
+- Containment without success: trapping users in automation and calling it efficiency. Always pair with resolution, reopen, and CSAT.
+- Before/after comparisons: seasonality, marketing campaigns, and user-mix shifts masquerading as model effects. Randomise or phase with controls.
+- Average-only dashboards: a segment — language, tier, intent — degrading inside a healthy total.
+- CSAT over-trust: 2% response rates from the delighted and furious. Triangulate with behaviour.
+- Metric definition drift: success redefined mid-quarter, trends incomparable. Version definitions like schemas.
+- Optimising acceptance into blandness: suggestions so generic nobody edits or values them. Pair with outcome metrics.
+
+## Interview follow-ups
+
+**Q1. Which online metrics for a support assistant?** Resolution without reopen, escalation/containment paired with CSAT, rephrase and abandonment rates, cost per resolution — sliced by intent and language.
+
+**Q2. Acceptance rate rose but business outcome is flat. Interpretation?** Outputs may be more usable but not more effective, or acceptance rewards blandness; check edit distance, segment slices, and downstream outcomes before celebrating.
+
+**Q3. How do you avoid perverse incentives with containment?** Pair with success, reopen, and satisfaction guardrails; make escalation easy and measure its quality, not just its rate.
+
+**Q4. How do you attribute changes to the model?** Randomised A/B or phased rollout with pre-registered metrics; before/after alone confounds seasonality and mix shifts.
+
+**Q5. Leading versus lagging indicators?** Acceptance, edit distance, rephrase rate for fast iteration; retention, revenue, cost per resolution for ground truth on a slower cadence.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Define numerator, denominator, window for every metric; version definitions.
+- Behaviour beats opinion: acceptance, edit distance, override, escalation.
+- Pair efficiency with quality: containment + resolution; acceptance + outcome.
+- Slice by intent, language, tier; totals hide segment regressions.
+- Randomise for attribution; beware novelty and seasonality.
+- CSAT is sparse and biased — triangulate, never rule by it alone.

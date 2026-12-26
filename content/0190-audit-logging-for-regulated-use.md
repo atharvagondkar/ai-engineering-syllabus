@@ -5,63 +5,66 @@ order: 190
 ---
 # Audit logging for regulated use
 
-> C9. LLMOps / GenAIOps and observability [P1/L2–L3]
+## Definition
+Audit logging for regulated use is the tamper-evident, retention-managed record of who or what did what in an AI system: inputs and outputs or their hashes, model and prompt versions, tool actions, approvals, data accessed, and decisions made. In regulated contexts — finance, healthcare, legal, employment — it must support reconstruction of individual decisions, regulatory inquiry, and dispute resolution, often years later, while respecting privacy law on the very data it records.
 
-## Why this matters
+## Intuition
+An audit log is the system's sworn memory. When a customer, regulator, or court asks why the AI denied, priced, flagged, or advised something, "the model probably saw..." is not an answer. The log must let you replay the decision: exact versions, exact inputs, exact outputs, human approvals, and the policy in force — or honestly state the limits of reconstruction.
 
-Audit logging for regulated use is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Record per decision: timestamp (synchronised clocks), actor identity (user, service, model version, human approver), release identifiers (prompt/model/config versions), input/output hashes with payloads stored under access control where required, retrieved document ids, tool calls and results, guardrail decisions, and final outcome. Integrity via append-only storage, hash chaining (each record includes the previous record's hash), WORM/object-lock retention, and periodic anchoring:
 
-## Core intuition
+```text
+record_n = {ts, actor, release_id, input_hash, output_hash,
+            tools[], approvals[], outcome, prev_hash}
+hash_n   = H(record_n)   # tampering breaks the chain
+retention: per regulation (often years); legal hold overrides deletion
+access:    role-based, itself audited; privacy minimisation by design
+```
 
-Audit logging for regulated use — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Reconstruction also needs artefacts retained: prompt/model versions, retrieval index snapshots or document versions, and policy configurations — a log pointing at deleted versions proves little. Balance against privacy: data minimisation, pseudonymisation, encryption, and erasure rights that may conflict with retention duties, resolved with legal guidance per jurisdiction.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  decision --> record_n {ts, actor, release_id, input/output hash,
+                         tools, approvals, outcome, prev_hash}
+  hash_n = H(record_n)   prev_hash = hash_{n-1}  (tamper breaks chain)
+        |
+        v
+  append-only / WORM storage, object lock, periodic anchoring
+  retain artefacts too: prompt/model/index versions it points to
+```
 
-- **Definition** — state Audit logging for regulated use in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a lender's AI-assisted document review flagged an application; the applicant disputed the outcome. Audit records reconstructed the decision: document versions received, extraction model and prompt release, fields extracted with confidence, rule that triggered referral, human reviewer who confirmed, and timestamps throughout. The review found the extraction had misread a date — a fixable error, evidenced rather than argued. Without the log, the firm faced an unanswerable complaint and regulatory exposure; with it, a corrected decision and a targeted eval case.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Logging level | Reconstruction | Privacy/cost risk |
+|---|---|---|
+| Metadata only (hashes, versions) | Proves what ran, not content | Low |
+| Full payloads, access-controlled | Complete replay | High; sensitive-data store |
+| Payloads pseudonymised/encrypted | Replay with controls | Medium; key management |
+| Sampled logging | Statistical oversight | Individual decisions unprovable |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Audit logging for regulated use into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Logs that record outputs but not versions, making replay impossible after upgrades. Mutable log storage where records can be edited undetectably. Clock skew across services scrambling event order. Retention shorter than regulatory or dispute windows, or deletion jobs destroying records under legal hold. Audit store as an unprotected PII honeypot with broad employee access. Human approvals recorded without identity or payload shown. Retrieval context omitted, so the model's evidence cannot be reviewed. And audit logging designed after launch, when early decisions are already unreconstructable.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: What must an audit record contain?** A: Timestamp, actor, release versions, input/output references or hashes, retrieved evidence, tool actions, approvals, outcome, integrity hash.
+**Q: Tamper evidence how?** A: Append-only/WORM storage, hash chaining, access auditing, periodic verification.
+**Q: Privacy versus retention tension?** A: Minimisation, pseudonymisation, encryption, role-based access, jurisdiction-specific retention with legal input.
+**Q: Reconstruction prerequisites?** A: Retained prompt/model/policy versions and document/index versions the log references.
+**Q: Audit log versus observability traces?** A: Audit is long-retention, tamper-evident, decision-focused; traces are short-retention operational debugging. Different stores and rules.
 
-Suppose a team must apply Audit logging for regulated use under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Design audit logging with compliance and legal stakeholders before launch, mapping each decision type to its retention, access, and reconstruction requirements. Separate audit storage from operational logs with distinct permissions and retention. Test reconstruction quarterly: pick random past decisions and replay them end to end, timing the exercise. Encrypt payloads with managed keys and log every access to audit records themselves. Handle erasure requests through a documented process reconciling privacy rights with retention duties. Include model/provider identifiers sufficient to answer which system made a decision, especially across vendor changes. Monitor audit pipeline health — dropped records are compliance incidents, so alert on gaps and verify hash chains routinely. Train support and compliance teams to use the records; an audit log nobody can query under pressure fails its purpose.
 
-## Follow-up questions to expect
-
-- How would you measure whether Audit logging for regulated use is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Audit readiness should be demonstrated, not asserted: internal audits that sample decisions and reconstruct them against the clock expose missing artefacts while stakes are low. Coordinate with model providers on what records they retain and for how long, since your reconstruction may depend on their logs after an incident. Where decisions affect individuals' rights or access, involve legal and ethics review in defining explanation content — the log must support a human-meaningful explanation, not only an engineering replay. Retention schedules, access reviews, and chain verification belong on a compliance calendar with named owners, reviewed as regulations evolve.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Audit logging for regulated use in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Record actor, versions, inputs/outputs (or hashes), evidence, tools, approvals, outcome.
+- Append-only, hash-chained, WORM retention; audit access to the audit log.
+- Retain referenced artefacts or replay fails.
+- Balance retention duties with privacy minimisation and encryption.
+- Test reconstruction regularly; dropped records are incidents.

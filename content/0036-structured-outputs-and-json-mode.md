@@ -7,61 +7,90 @@ order: 36
 
 > B3. LLM and foundation-model fluency [P0/L2]
 
-## Why this matters
+## Definition
+Structured outputs constrain LLM generation to a specified schema (typically JSON Schema): fields, types, enums, required keys. JSON mode is intended to return syntactically valid JSON and schema-constrained decoding to enforce schema conformance; exact guarantees are provider- and mode-dependent, so verify current provider docs and still validate client-side. This turns free-text generation into a typed interface other software can consume safely.
 
-Structured outputs and JSON mode is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Free text is for humans; systems need contracts. Asking a model nicely to "return JSON" mostly works until it doesn't — markdown fences, trailing commas, missing fields, numbers as strings — at 3 a.m. in production. Constrained decoding enforces the contract during generation by masking tokens that would violate the grammar/schema.
 
-## Core intuition
+## How it works / Formal theory
+Mechanisms: (1) Prompt-only: instructions + examples, parse + repair + retry. (2) JSON mode: decoder constrained to valid JSON syntax. (3) Schema-constrained decoding: finite-state/grammar compilation of JSON Schema; at each step, logits of tokens that cannot lead to valid completion are masked to −∞. (4) Function/tool calling schemas for action arguments. Validation layers remain essential: schema-valid ≠ semantically correct (amount can be valid number, wrong value). Design schemas: flat over deeply nested, enums for categorical fields, explicit null/unknown options to avoid forced fabrication, descriptions per field guiding extraction, versioned schemas with backward-compatibility rules.
+```
+Pipeline: generate (constrained) → parse → schema-validate → semantic-validate (ranges, cross-field, DB checks) → accept / repair / retry / escalate
+```
+Retry strategy: feed validation error back for correction, cap attempts (2–3), fall back to human/default. Measure: schema-valid rate, field accuracy, retry rate, latency/cost overhead. Constrained decoding can slightly affect quality (forcing format tokens) and provider implementations differ in supported schema features (pattern, format, recursion limits) — test exact schemas per provider/model.
 
-Structured outputs and JSON mode — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Streaming structured output: partial JSON parsing for progressive UI; ensure consumers handle incomplete objects. Security: schema constrains shape, not content safety; string fields can still carry injection payloads for downstream systems — sanitise/parameterise as usual. Confidence fields can be included in schema to route low-confidence extractions to review, provided calibration is checked rather than assumed.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++----------------------------+
+| Prompt + JSON Schema       |
++----------------------------+
+               |
+               v
++----------------------------+
+| Constrained generation     |
++----------------------------+
+               |
+               v
++----------------------------+
+| Parse JSON                 |
++----------------------------+
+               |
+               v
++----------------------------+
+| Schema + semantic validate |
++----------------------------+
+               |
+               v
++----------------------------+
+| Accept / repair / retry    |
++----------------------------+
+```
 
-- **Definition** — state Structured outputs and JSON mode in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: invoice extraction API, fields vendor (string), invoice_date (date), total (number), currency (enum), line_items (array). Prompt-only baseline: valid JSON 94%, schema-valid 89%, field accuracy 92% — 11% requests need repair/retry, p95 latency inflated. Schema-constrained decoding: schema-valid 100%, field accuracy 92.5%, retries only for semantic validation failures (total ≠ sum line items within tolerance: 3% flagged for review). Unknown handling: nullable tax_id with explicit null instead of hallucinated values; null rate monitored as data-quality signal. Schema versioned v3; adding optional field backward-compatible, renaming field requires consumer migration plan.
 
-## How to reason about it in an interview
+Schema design quality determines extraction quality: field descriptions act as instructions, examples in schema/prompt anchor formats, and ordering fields logically (identifiers before amounts, evidence before conclusion) can improve accuracy by letting the model reason in a useful sequence. For classification-style fields, enum plus rationale field ordering matters — rationale before label often improves judgement, label before rationale improves parse simplicity; evaluate both. Cost/latency overhead of constrained decoding is usually modest but provider-dependent; measure tokens/second and time-to-first-token with production schemas, especially large enums or deeply nested arrays. Fallback design when provider structured-output service errors: degrade to prompt-only with strict validation and human review, never to unvalidated free text feeding downstream systems.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Structured outputs and JSON mode into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Contract tests between schema producers and consumers should run in CI with golden payloads, catching breaking changes before deployment rather than in production parse errors.
 
-## Worked example (hypothetical)
+Log raw model output alongside parsed result during rollout; parse-failure forensics need the original text.
 
-Suppose a team must apply Structured outputs and JSON mode under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Prefer schemas that mirror downstream domain objects, reducing translation layers where fields get dropped or mistyped.
 
-## Follow-up questions to expect
+Include schema version in stored payloads so historical records remain interpretable after evolution.
 
-- How would you measure whether Structured outputs and JSON mode is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Test schemas against provider limits early; unsupported keywords fail late otherwise.
 
-## Common traps
+Measure field-level accuracy continuously in production via sampled human audit, not only at launch.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Alert on null-rate and retry-rate shifts; they signal upstream format changes.
+
+## Comparisons & trade-offs
+| Approach | Guarantee | Cost/complexity | Risk |
+|---|---|---|---|
+| Prompt-only JSON | None | Minimal | Parse failures, format drift |
+| JSON mode | Valid syntax | Low | Schema violations remain |
+| Schema-constrained | Schema conformance | Provider/schema limits | Semantic errors untouched |
+| Tool/function schema | Argument conformance | Integration design | Wrong tool/values possible |
+| Fine-tuned format | High compliance | Training/maintenance | Schema change = retrain |
+
+## Failure modes & traps
+Schema-valid treated as correct; forced non-null fields causing fabrication where unknown is truth; over-complex nested schemas degrading extraction quality; enum values missing real-world cases (add other/unknown with review path); numbers/dates as free strings breaking downstream types; retry loops without caps burning cost; schema changes deployed without consumer versioning. Also prompt examples contradicting schema, confusing the model.
+
+## Interview follow-ups
+**Q1. JSON mode vs structured outputs?** Syntax validity vs full schema conformance via constrained decoding.
+**Q2. Constrained decoding mechanism?** Grammar/state machine masks invalid tokens during generation.
+**Q3. Still validate after constrained decoding?** Yes: semantic checks, ranges, cross-field consistency, business rules.
+**Q4. Avoid forced fabrication?** Nullable fields, unknown enum, confidence/escalation paths.
+**Q5. Schema evolution?** Version, additive optional fields, consumer contract tests, migration windows.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Structured outputs and JSON mode in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Prompt-only < JSON mode < schema-constrained decoding guarantees.
+- Valid shape ≠ correct values: semantic validation + review paths remain.
+- Nullable/unknown options prevent hallucinated field values.
+- Cap repair retries; measure valid rate, field accuracy, retry rate.
+- Version schemas like APIs.

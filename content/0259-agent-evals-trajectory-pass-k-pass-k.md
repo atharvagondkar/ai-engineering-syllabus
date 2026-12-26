@@ -7,62 +7,80 @@ order: 259
 
 > L5. Evals, observability & LLMOps (2026)
 
-## Why this matters
+## Definition
 
-Agent evals: trajectory, Pass@k & Pass^k is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Agent evaluation measures multi-step task performance: end-state success (did the world end up correct), trajectory quality (were the steps sensible, safe, efficient), tool and argument correctness, plan adherence, and reliability across repeated runs — captured by Pass@k (at least one success in k attempts) and Pass^k (success on all k attempts, the consistency metric popularised by tau-bench). Cost and latency per task complete the picture, because an agent that succeeds at 50× the budget has not succeeded commercially.
 
-## Core intuition
+## Intuition
 
-Agent evals: task success, trajectory quality, tool/argument correctness, plan adherence, Pass@k and Pass^k, cost/latency per task
+Single-turn evals ask "was the answer good?" Agent evals ask "did it finish the job, safely, repeatedly, at sane cost?" An agent succeeding 70% of runs sounds decent until you realise a customer-facing workflow failing 30% of the time is a support ticket generator. Pass@k flatters (best-of-k, relevant when a human or verifier picks the winner); Pass^k tells the production truth (every run must work). The gap between them measures variance, and variance is what users experience as unreliability.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Task design: environments with checkable end states — database assertions, file diffs, test suites, API state — plus constraints (budget, forbidden actions, approval requirements). Deterministic state checks beat LLM judges wherever possible; judges assess trajectory qualities state cannot capture (reasoning soundness, unnecessary steps, risky detours). Trajectory metrics: steps to completion, tool-call precision/recall vs a reference set, argument error rate, loop/retry counts, policy violations en route even when the end state is right.
 
-- **Trajectory quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Tool/argument correctness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Plan adherence, Pass@k and Pass^k** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost/latency per task** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+Pass@k  = 1 - C(n-c, k)/C(n, k)   # c successes in n runs; >=1 success in k tries
+Pass^k  = (c/n)^k                  # all k attempts succeed (independence approx.)
+example: p=0.7 per run -> Pass@4 = 1-0.3^4 = 0.992 ; Pass^4 = 0.7^4 = 0.24
+```
 
-## How to reason about it in an interview
+That example is the whole lesson: same agent, 99% by one metric, 24% by the other. Report per-task success rates over repeated runs (5–10 for key tasks), aggregate Pass^k for reliability, and cost/latency distributions (median and p95, since runaway runs hide in means). Environments must reset cleanly between runs and mirror production tools/permissions, or evals measure a sandbox that production never resembles. tau-bench-style domains (retail, airline) pair user simulators with database-state checks; SWE-bench pairs repo tasks with test suites — both patterns generalise: simulated counterparties plus deterministic verification.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent evals: trajectory, Pass@k & Pass^k into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Failure taxonomy per run: planning error, tool selection, argument error, environment/tool failure, premature stop, false-green claim, budget exhaustion, policy violation. Pareto the taxonomy; agent improvements come from fixing the dominant class, not from generic model upgrades.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Agent evals: trajectory, Pass@k & Pass^k under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  agent evals:
+  task x n runs --> outcome success + trajectory quality
+  Pass@k = 1 - C(n-c,k)/C(n,k)   >=1 success in k (best-of-k)
+  Pass^k = (c/n)^k               all k succeed (reliability)
+  p=0.7: Pass@4 = 0.992 but Pass^4 = 0.24 -- report both,
+  plus cost/latency per task and policy violations en route
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Agent evals: trajectory, Pass@k & Pass^k is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: order-management agent, 60 tasks (modify, cancel, refund with policy constraints), 8 runs each. Headline Pass@1 = 0.71. Pass^4 = 0.31 — one in three customers would hit a failure within four interactions. Trajectory analysis: 22% of failures are policy violations en route (refund issued before identity verification, end state sometimes still "correct"), 18% argument errors on order ids, 15% premature stops claiming completion. Fixes: verification gate in the harness (tool unavailable until identity check passes), order-id validation with lookup-before-act, end-state self-check required before claiming done. Re-eval: Pass@1 = 0.86, Pass^4 = 0.62, policy violations near zero, median cost/task down 12% from fewer retries. The Pass^k framing justified harness work that Pass@1 alone would have deprioritised.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Metric | Question answered | Use when | Blind spot |
+|---|---|---|---|
+| Pass@1 | Typical single-run success | Baseline tracking | Hides variance |
+| Pass@k | Best-of-k potential | Verifier/human selects winner | Flatters production reliability |
+| Pass^k | Consistency across runs | Customer-facing automation | Needs many runs, costlier evals |
+| End-state checks | Job actually done | Always, where checkable | Path safety invisible |
+| Trajectory judging | Steps sensible/safe/efficient | Policy, efficiency, debugging | Judge calibration |
+| Tool/argument accuracy | Where calls go wrong | ACI and prompt fixes | Good calls, bad plan possible |
+| Cost/latency per success | Commercial viability | Release decisions | Cheap failures look efficient |
+
+## Failure modes & traps
+
+- Reporting Pass@k for a production agent with no verifier selecting among attempts; users get Pass^1 variance.
+- Judging success from the transcript's claims instead of environment state; false green passes eval.
+- Eval environments easier than production: cleaner data, forgiving tools, no permissions. Mirror production constraints.
+- Single run per task: noise dressed as measurement. Repeat key tasks and report rates with counts.
+- Ignoring trajectory violations when end state is correct; the refund-before-verification that "worked" is a compliance incident.
+- Cost-blind evals: success bought with 200 tool calls. Track cost per successful task as a release metric.
+
+## Interview follow-ups
+
+**Q1. Pass@k vs Pass^k — which for production?** Pass^k (all attempts succeed) measures consistency users experience; Pass@k matters only when a verifier or human picks among attempts. Report both, decide on Pass^k.
+
+**Q2. How do you verify agent success?** Deterministic end-state checks (DB, files, tests) wherever possible; calibrated judges for trajectory quality; never the agent's own claim.
+
+**Q3. Why evaluate trajectories if end state is right?** Policy violations, inefficiency, and near-misses en route predict production incidents that end-state checks miss.
+
+**Q4. How many runs per task?** Enough to estimate consistency — 5–10 for key tasks; budget eval cost against decision value, and track trends across versions.
+
+**Q5. Agent evals are expensive. Cost control?** Tiered suites (smoke subset per commit, full suite nightly), cheaper models for user simulation, cached environments, and cost-per-success as a tracked metric.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent evals: trajectory, Pass@k & Pass^k in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- p=0.7: Pass@4 ≈ 0.99, Pass^4 ≈ 0.24 — report consistency, not best-of.
+- Verify end state deterministically; judge trajectories for safety/efficiency.
+- Failure taxonomy Pareto drives fixes: planning, tools, arguments, false green, policy.
+- Repeat runs, mirror production permissions, track cost/latency per success.
+- Policy violations en route count as failures even when the outcome looks right.

@@ -5,63 +5,67 @@ order: 177
 ---
 # Load testing an LLM endpoint
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+Load testing an LLM endpoint measures latency, throughput, and error behaviour under controlled concurrent demand with realistic prompt and output lengths. Unlike stateless APIs, LLM endpoints degrade non-linearly: batching, KV-cache pressure, and queueing mean doubling concurrency can triple tail latency. The goal is finding capacity at your latency SLO — maximum sustained tokens/sec or requests/sec before p95 breaches target — plus failure behaviour beyond it.
 
-## Why this matters
+## Intuition
+Testing an LLM endpoint with one request at a time is like judging a bridge by walking across it alone. The interesting behaviour appears under load: queues form, batches swell, memory fills, and the system either degrades gracefully or falls off a cliff. Load testing finds the cliff in staging so production traffic does not find it for you during a launch.
 
-Load testing an LLM endpoint is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Design the workload from production traces: distributions of input tokens, output tokens, concurrency pattern (steady, ramp, spike), and streaming versus non-streaming. Use open-loop generation (fixed arrival rate) to expose queueing; closed-loop (fixed virtual users) hides it by slowing arrivals as latency grows — the coordinated omission problem. Ramp stepwise, holding each level to steady state, and record:
 
-## Core intuition
+```text
+per level: offered RPS, completed RPS, p50/p95/p99 TTFT and total,
+           output tokens/sec, queue depth, error/timeout rate,
+           GPU utilisation, KV-cache utilisation, batch size
+capacity = highest level where p95 TTFT <= SLO and errors < 0.1%
+```
 
-Load testing an LLM endpoint — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Include soak testing (hours at expected peak) for memory leaks and thermal throttling, and spike tests for autoscaling behaviour. Test the whole path — gateway, auth, rate limits — not just the engine, and test with cache-cold and cache-warm prompts separately.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  load generator: ramp RPS, realistic prompt/output mix
+        |
+        v
+  [LLM endpoint] --> measure TTFT, inter-token latency, tok/s,
+        |            error rate, queue depth per load level
+        v
+  capacity = highest load with p95 TTFT <= SLO and errors < 0.1%
+  beyond knee: queueing explodes latency before throughput rises
+```
 
-- **Definition** — state Load testing an LLM endpoint in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: an endpoint SLO of p95 TTFT under 1.5 s. Single-request TTFT was 280 ms. Ramp test with production-like lengths (median 900 input, 250 output tokens): at 20 RPS p95 TTFT 640 ms; 35 RPS, 1.2 s; 45 RPS, 2.9 s with queue depth growing unboundedly and KV utilisation at 97% — the cliff. Capacity per replica ≈ 38 RPS at SLO. Peak forecast 110 RPS implied 3 replicas plus headroom, so 4 — a number no single-request benchmark could have produced. A spike test also showed autoscaling lag of 6 minutes, prompting warm minimum capacity.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Test type | Reveals | Misses |
+|---|---|---|
+| Single-request benchmark | Best-case latency | Queueing, batching effects |
+| Closed-loop (fixed users) | Behaviour at set concurrency | True arrival-rate capacity |
+| Open-loop ramp | Capacity at SLO, cliff location | Long-duration leaks |
+| Soak (hours at peak) | Leaks, throttling, drift | Spike response |
+| Spike/burst | Autoscaling, backpressure | Steady-state economics |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Load testing an LLM endpoint into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Synthetic prompts far shorter than production, flattering capacity severalfold. Fixed output lengths hiding variance; a few 4k-token generations stall batches. Testing only the engine, missing gateway timeouts shorter than generation time. Coordinated omission from closed-loop tools reporting healthy latencies while queues explode. No warm-up period, mixing model-load and cache-cold effects into results. Load generators themselves saturating (CPU, connections) and becoming the bottleneck. Testing in a quiet staging environment whose GPU or network differs from production. And no error budget: discovering the cliff but not testing that overload produces clean 429s instead of cascading timeouts.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Why open-loop?** A: Fixed arrival rate exposes queueing; closed-loop generators back off as latency rises, hiding overload — coordinated omission.
+**Q: Capacity definition?** A: Highest sustained load meeting latency SLO and error budget, with headroom — not peak tokens/sec.
+**Q: What workload parameters matter most?** A: Input/output token distributions, concurrency pattern, streaming, cache state — drawn from production traces.
+**Q: Signs of the cliff?** A: Queue depth growing unboundedly, p95 TTFT inflecting sharply, KV utilisation near 100%, rising preemptions/errors.
+**Q: Beyond capacity behaviour?** A: Backpressure: bounded queues, 429s with retry guidance, load shedding by priority — tested, not hoped.
 
-Suppose a team must apply Load testing an LLM endpoint under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Build a replayable workload from sampled production requests, scrubbed of PII, preserving length distributions and task mix. Automate ramps in CI for engine or model changes, with capacity regression alerts. Test streaming endpoints by time-to-first-token and inter-token latency, not just total time. Include dependency failures during load — a slow vector database or tool API changes endpoint behaviour under concurrency. Record cost per 1k tasks at each load level; the cheapest operating point is usually below maximum throughput. Validate autoscaling signals (queue depth beats GPU utilisation for LLM workloads) and warm-pool sizing against measured scale-up lag. Share results as a capacity model — replicas needed per traffic forecast — that product and finance can plan against. Re-run after quantisation, engine upgrades, or prompt changes that alter token lengths; capacity is a property of the whole configuration.
 
-## Follow-up questions to expect
-
-- How would you measure whether Load testing an LLM endpoint is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Report load-test results as a capacity curve, not a single number: latency percentiles and error rates at each offered load, with the SLO crossing marked. That curve lets product and finance trade headroom against cost with eyes open. Repeat tests after changes that alter token economics — prompt growth, new tools, reasoning modes, quantisation — because capacity is a property of the whole configuration. Finally, include failure injection during load: kill a replica at peak and verify latency and errors stay within budget, since capacity that evaporates when one node dies was never really capacity for a production service.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Load testing an LLM endpoint in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Open-loop ramp, production-like token distributions, steady-state holds.
+- Capacity = max load at p95 SLO with error budget, plus headroom.
+- Watch queue depth, KV utilisation, TTFT percentiles for the cliff.
+- Soak for leaks, spike for autoscaling, overload for backpressure.
+- Closed-loop tests hide queueing — coordinated omission.

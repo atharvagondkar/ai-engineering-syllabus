@@ -5,63 +5,64 @@ order: 174
 ---
 # Speculative decoding awareness
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+Speculative decoding accelerates autoregressive generation by having a small, fast draft model propose several tokens, which the large target model verifies in one parallel forward pass, accepting the longest correct prefix and resampling at the first disagreement. With rejection sampling done correctly, the output distribution is mathematically identical to sampling from the target model alone — speed without quality change, when acceptance rates are high enough to offset draft cost.
 
-## Why this matters
+## Intuition
+A junior drafter writes the next few words; the senior editor checks them all at a glance, approving the good run and fixing the first mistake. Checking five words takes barely longer than writing one from scratch, because the editor reads in parallel. When the drafter guesses the editor's style well — predictable text, code, structured output — pages fly. When the text is surprising, drafts get rejected and little is gained.
 
-Speculative decoding awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Draft model q proposes tokens x1..xk autoregressively. Target model p scores all positions in one pass. Each token is accepted with probability min(1, p(xi)/q(xi)); on first rejection, resample from the adjusted distribution norm(max(0, p − q)), preserving exactness. Expected tokens per target pass depends on acceptance rate α:
 
-## Core intuition
+```text
+E[tokens per verification] ≈ (1 - α^(k+1)) / (1 - α)
+α=0.8, k=5 -> ~3.7 tokens/pass;  α=0.5 -> ~1.9;  α=0.3 -> ~1.4
+speedup ≈ E[tokens] / (1 + k × draft_cost/target_cost)
+```
 
-Speculative decoding awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Draft sources: a small model from the same family/tokeniser, a distilled draft head (Medusa-style multiple heads, EAGLE-style feature prediction), or n-gram lookup from the prompt itself — effective for code editing and summarisation where output copies input spans. Verification is compute-parallel but memory still reads target weights once per pass, which is exactly the bottleneck being amortised.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  draft model (small, fast) proposes k tokens:  t1 t2 t3 t4
+                                  |
+                                  v
+  target model verifies all k in ONE parallel forward pass
+     accept t1 t2 | reject t3 --> resample t3' from target dist.
+  output distribution = target model's exactly; speed = acceptance
+  rate x draft cheapness. Works when draft and target agree often.
+```
 
-- **Definition** — state Speculative decoding awareness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: serving a 70B model at 28 tokens/sec per sequence. Adding an 8B draft with k=5 and measured acceptance 0.72 gave ~3.1 tokens per verification pass and 64 tokens/sec effective — 2.3× faster — at the cost of draft GPU memory and some throughput at high batch sizes, where the target GPU was already compute-saturated and speculation helped less. For JSON extraction traffic, acceptance hit 0.88 (predictable structure) and speedup reached 3×; for open-ended brainstorming at high temperature, acceptance fell to 0.45 and the feature was disabled for that route.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Variant | Draft source | Acceptance | Overhead |
+|---|---|---|---|
+| Small-model draft | Separate model, same tokeniser | Good if aligned | Extra memory, serving complexity |
+| Medusa/EAGLE heads | Trained heads on target | Often higher | Training, engine support |
+| N-gram/prompt lookup | Input text spans | High for copy-heavy tasks | Minimal; useless elsewhere |
+| Self-speculative (layer skip) | Target's early layers | Moderate | Implementation complexity |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Speculative decoding awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Enabling speculation at high batch sizes where verification compute competes with throughput — latency per user improves while total capacity falls. Draft and target tokeniser mismatch making verification invalid. Incorrect rejection sampling implementations that subtly change output distribution, breaking quality or safety tuning. Acceptance measured on benchmarks, not production traffic with its temperature and task mix. Draft model memory crowding KV cache, reducing concurrency enough to net-lose. And assuming speedup for short outputs where fixed overheads dominate.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Why is output distribution preserved?** A: Rejection sampling accepts draft tokens with probability min(1, p/q) and resamples rejections from the residual distribution — provably equivalent to target sampling.
+**Q: When does it not help?** A: Low acceptance (high temperature, surprising text), compute-saturated high-batch serving, or draft cost too high relative to target.
+**Q: Draft model choice?** A: Same tokeniser, much cheaper per token, distribution close to target — often a distilled or smaller sibling; or trained heads/n-gram lookup.
+**Q: Effect on throughput vs latency?** A: Primarily latency per sequence; at saturation it can reduce total throughput, so gate by batch size or route.
+**Q: Key metric?** A: Acceptance rate per workload and effective tokens/sec at production batch sizes, not in isolation.
 
-Suppose a team must apply Speculative decoding awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Measure acceptance by route and temperature before enabling broadly; predictable structured traffic benefits most. Tune speculation length k empirically — longer drafts waste verification when acceptance is modest. Ensure the engine's implementation is distribution-exact if you rely on quality equivalence, and verify with output-distribution tests after upgrades. Account memory honestly: draft weights plus reduced KV headroom may lower max concurrency. Consider prompt-lookup for copy-heavy features since it needs no draft model. Monitor effective speedup in production dashboards alongside batch size, and auto-disable where it regresses. Speculative decoding composes with quantisation and prefix caching, but each combination needs its own latency and quality check. Treat it as a latency optimisation with a capacity price, and decide per workload which currency matters.
 
-## Follow-up questions to expect
-
-- How would you measure whether Speculative decoding awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Acceptance rates also vary within a single response: boilerplate openings and code syntax are highly predictable, while the substantive middle is not, so adaptive speculation length — extending drafts when recent acceptance is high, shortening when it falls — outperforms fixed k. Some engines implement this; where they do not, per-route configuration captures most of the value. Draft models must also be maintained: when the target model is upgraded or fine-tuned, a stale draft's acceptance decays, quietly eroding the speedup. Monitor acceptance as a production metric with alerts, treating a drop as a signal that traffic, temperature, or model versions have shifted.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Speculative decoding awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Draft proposes k tokens; target verifies in one pass; rejection sampling keeps distribution exact.
+- Speedup driven by acceptance rate α and draft/target cost ratio.
+- Best: structured, predictable, low-temperature, latency-sensitive traffic.
+- Can hurt throughput at high batch saturation.
+- Variants: small draft, Medusa/EAGLE heads, n-gram lookup.

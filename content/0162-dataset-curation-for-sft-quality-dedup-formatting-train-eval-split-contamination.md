@@ -5,63 +5,61 @@ order: 162
 ---
 # Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)
 
-> C7. Fine-tuning and model customisation [P1/L2, build-lite L3]
+## Definition
+Dataset curation for supervised fine-tuning (SFT) is the work of assembling instruction–response pairs that teach the desired behaviour: sourcing or synthesising examples, filtering for quality, deduplicating, formatting into the model's chat template, splitting into train and evaluation sets without leakage, and checking for contamination — evaluation data appearing in training, which inflates scores and destroys the eval's meaning. Models imitate their training data's distribution, including its errors, so curation quality caps model quality.
 
-## Why this matters
+## Intuition
+Training data is the textbook the model studies the night before the exam. A textbook with duplicated chapters, wrong answers, and the exam questions leaked inside produces a student who looks brilliant in rehearsal and fails in the room. Ten thousand carefully reviewed examples routinely beat a hundred thousand scraped ones, because every bad example actively teaches a bad habit.
 
-Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Pipeline stages: collect from logs (with consent and PII scrubbing), human writing, or synthetic generation; filter by length, language, toxicity, and quality heuristics or a judge model; deduplicate exact and near-duplicates (MinHash/LSH over n-grams, embedding similarity above ~0.95 cosine as a starting threshold); balance categories so rare-but-important behaviours are not drowned; format consistently with the exact chat template and special tokens used at inference. Split by group, not by row — all examples from one customer, document, or template family go to one side — otherwise near-identical examples straddle train and eval and leakage masquerades as skill:
 
-## Core intuition
+```text
+dedup:     exact hash -> MinHash near-dup -> embedding clusters
+split:     group-aware (source/customer/template), 90/5/5 train/dev/test
+contamin.: n-gram overlap (e.g. 13-gram) between train and eval/benchmarks
+format:    single chat template, loss on responses only (completion-only)
+```
 
-Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Completion-only loss — masking the prompt tokens so gradients come from the response — is standard for SFT and prevents the model learning to generate user turns.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  raw sources --> [clean/dedup: exact+near] --> [format: chat template]
+        --> [quality filter] --> [split: train | eval (no overlap)]
+        --> [contamination check vs eval/benchmarks]
+        --> SFT dataset vN (versioned, provenance per example)
+  leak path to block: eval example --near-dup--> train set = fake gains
+```
 
-- **Definition** — state Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: building SFT data for a claims-summary assistant. Raw pool: 120,000 log-derived pairs. PII scrubbing and quality filters removed 38%; near-duplicate detection found template-generated summaries repeated thousands of times and collapsed them, leaving 41,000. Category balancing upweighted rare fraud-flag summaries from 0.4% to 4%. Group-aware split by claim id produced a 2,000-example test set. A contamination check found 3% of test examples had near-twins in training from an earlier random split — removing them dropped measured accuracy from 93% to 88%, an honest number that then guided real improvements.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Source | Quality | Cost | Risk |
+|---|---|---|---|
+| Production logs | Real distribution | Scrubbing, consent, labelling | PII, biased toward easy cases, past mistakes |
+| Human-written | Highest, targeted | Slow, expensive per example | Narrow coverage, annotator drift |
+| Synthetic (strong model) | Good, scalable | Generation + filtering compute | Distils teacher's errors/style, licence terms |
+| Public datasets | Free, broad | Filtering effort | Contamination, distribution mismatch |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Random row splits leaking near-duplicates into eval. Training on the model's own unfiltered outputs, amplifying its errors (model collapse in miniature). Format inconsistency — mixed templates teach the model that format is optional. Label inconsistency between annotators with no adjudication guidelines. PII or secrets surviving scrubbing into weights, where they can be regurgitated. Class imbalance teaching the model to ignore rare critical cases. Synthetic data that is fluent but factually wrong, passing style filters. And no dataset versioning, making a regression impossible to attribute to a data change.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: How much SFT data do you need?** A: Quality dominates; hundreds of excellent examples can shift format, thousands to tens of thousands for robust behaviour. Scale only after error analysis says coverage is the gap.
+**Q: How do you prevent contamination?** A: Group-aware splits, n-gram and embedding overlap checks against eval and public benchmarks, and a private held-out set refreshed periodically.
+**Q: Why completion-only loss?** A: Gradients should teach responses, not prompt generation; masking prompts improves sample efficiency and format adherence.
+**Q: Logs as training data — concerns?** A: Consent, PII, feedback bias (only satisfied users respond), and reinforcing past model mistakes; filter and scrub aggressively.
+**Q: Dedup methods?** A: Exact hashing, MinHash for near-duplicates, embedding clustering for semantic duplicates; thresholds tuned by inspecting samples.
 
-Suppose a team must apply Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Implementation notes
+Version datasets immutably with a manifest: sources, filters applied, counts at each stage, split seed, and template version — so any model can be traced to exact data. Inspect random samples manually at every stage; automated filters have blind spots that ten minutes of reading exposes. Write annotation guidelines with examples and edge cases, measure inter-annotator agreement, and adjudicate disagreements rather than averaging them into noise. Keep a small golden set of hand-verified examples for smoke tests, separate from the larger eval. Track category coverage against production traffic so training distribution matches deployment, or deliberately differs where you want behaviour change — and document which. Store data with access controls proportional to its sensitivity; training sets concentrate exactly the data you least want leaked. Finally, plan refresh cadence: behaviour, products, and policies drift, and a dataset frozen at launch quietly becomes a liability.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Quality and consistency beat volume; bad examples teach bad habits.
+- Dedup exact → near (MinHash) → semantic (embeddings).
+- Group-aware splits; check n-gram overlap for contamination.
+- One chat template; completion-only loss.
+- Version datasets with manifests; read samples at every stage.

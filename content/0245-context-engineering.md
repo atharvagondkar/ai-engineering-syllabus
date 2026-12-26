@@ -7,63 +7,81 @@ order: 245
 
 > L3. Context & memory engineering (2026)
 
-## Why this matters
+## Definition
 
-Context engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Context engineering is the discipline of deciding what information occupies a model's context window at each step — system instructions, tool definitions, retrieved documents, conversation history, tool results, memory, examples — and in what order, format, and freshness, so the model can actually use it. Prompt engineering writes the instruction; context engineering manages the whole information supply chain feeding each call. The unit of merit is yield per token: task-relevant signal divided by tokens spent.
 
-## Core intuition
+## Intuition
 
-Context engineering: window budgeting, ordering, authority/freshness, lost-in-the-middle, context rot, yield per token
+A context window is a desk, not a warehouse. Everything on it competes for the model's attention, and models attend unevenly: beginnings and endings get more weight than middles (lost-in-the-middle), stale instructions from forty turns ago fight current ones, and a 30k-token tool dump buries the one line that matters. Bigger windows did not repeal this; they moved the failure point. The craft is curation — the smallest set of high-signal tokens that makes the next decision easy.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Budget the window explicitly. For a 200k window, a sane allocation might be: system + tools 6k, task instructions 1k, retrieved context 20–40k, history summary 4k, recent turns verbatim 8k, tool results capped per call, and reserved output headroom. Costs scale with input tokens, and latency too: prefill time grows with prompt length, so bloated context is slower and pricier on every single call, not just once.
 
-- **Context engineering** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Window budgeting** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Authority/freshness** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Lost-in-the-middle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Yield per token** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+yield_per_token = P(correct next action | context) / tokens(context)
+context_rot: accuracy degrades as irrelevant/stale tokens accumulate,
+             well before the hard window limit
+ordering: instructions first, evidence next, question/task last;
+          critical constraints repeated near the end for long contexts
+```
 
-## How to reason about it in an interview
+Authority and freshness labelling: mark sources with provenance and timestamps ("policy doc, updated 2026-11-02", "tool result, just now", "user said earlier") so the model can resolve conflicts toward fresher, higher-authority sources instead of averaging them. Instruction hierarchy — system > developer > user > tool/environment content — must be reinforced structurally: untrusted retrieved text wrapped and labelled as data, never interleaved as if it were instruction.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Context engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Techniques: retrieval-on-demand instead of stuffing (tools to fetch detail when needed); summarise-and-drop history with pinned facts; compress tool results server-side (ids + key fields, not full records); deduplicate retrieved chunks; place few-shot examples only when they change behaviour measurably; keep a stable prefix (system, tools, examples) for prompt-cache hits and put volatile content last. Measure with evals that vary context size/composition — accuracy vs tokens curves tell you where rot begins for your task.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Context engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  context engineering: what enters the window, in what order
+  [system+policy] [tools] [retrieved docs] [memory] [history]
+  [current task]  -- budgeted per section, provenance-labelled
+  levers: selection, compression, ordering (recency/primacy),
+  formatting; context is a scarce, priced, attackable resource
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Context engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a contract-review agent initially stuffs the full 90k-token contract plus 40k of playbook into every call. Accuracy on clause-risk questions: 71%, cost $0.42/question, latency 18 s. Redesign: structure-aware retrieval pulls the 6 relevant clauses (~4k tokens) with section paths, playbook rules for those clause types only (~1.5k), a pinned summary of defined terms (800 tokens), question last. Accuracy rises to 86% — less distraction, evidence adjacent to the question — cost falls to $0.05, latency 4 s. A second iteration adds authority labels and effective-date stamps to resolve amendment conflicts, gaining another 3 points on amended-contract questions. The model never changed; the desk got tidier.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Strategy | Token cost | Accuracy effect | Risk |
+|---|---|---|---|
+| Stuff everything (long context) | Highest | Degrades past rot threshold | Lost-in-middle, stale conflicts |
+| Retrieval-on-demand | Low, per-need | High when retrieval is good | Retrieval misses become blind spots |
+| Summarise history | Low | Preserves gist | Detail loss, summary errors compound |
+| Pin key facts + recent verbatim | Medium | Stable constraints | Pin list grows stale |
+| Compress tool results | Low | Focus preserved | Over-compression drops needed fields |
+| Stable prefix + cache | Lower effective cost | Neutral | Cache invalidation on edits |
+| Subagent isolation | Higher total, lower per-context | Clean synthesis context | Handoff summary loss |
+
+## Failure modes & traps
+
+- Treating window size as a target: filling 180k because it fits, then wondering why accuracy and margins fell.
+- Stale instructions persisting in history after the user changed requirements; the model averages old and new. Restate current constraints, drop superseded turns.
+- Unlabelled source mixing: retrieved text, user text, and system rules blended so injection in a document reads as instruction.
+- Tool results dumped raw (full JSON records, HTML pages) — thousands of tokens for three useful fields.
+- Few-shot examples that teach format but also leak wrong content patterns; examples are context too, audit them.
+- No output headroom: context so full the answer truncates mid-JSON. Budget output tokens explicitly.
+
+## Interview follow-ups
+
+**Q1. Prompt engineering vs context engineering?** Prompt engineering crafts instructions; context engineering manages everything in the window — retrieval, history, tools, memory, ordering, freshness — as a budgeted system.
+
+**Q2. What is context rot and how do you detect it?** Accuracy decay as context grows with irrelevant/stale material, before hard limits. Detect via evals sweeping context size/composition and watching accuracy-per-token.
+
+**Q3. Long context or RAG for a 500-page corpus?** Usually retrieval: cheaper, fresher, permission-aware, less rot. Long-context stuffing suits small static corpora or tasks needing global cross-references — and even then, measure.
+
+**Q4. How do you order a long context?** Instructions and role first, evidence in the middle with clear delimiters/provenance, task/question last, critical constraints restated near the end. Stable prefix first for caching.
+
+**Q5. How do you handle conflicting sources in context?** Label authority and timestamps, instruct precedence rules, and where conflicts matter, surface them rather than letting the model silently average.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Context engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Budget the window: system/tools, evidence, history, headroom — yield per token is the metric.
+- Lost-in-the-middle + context rot: more tokens can mean worse answers.
+- Label provenance/freshness; untrusted text is data, wrapped and marked.
+- Retrieve on demand, compress tool results, pin facts, summarise history.
+- Stable prefix for prompt cache; volatile content last; question at the end.

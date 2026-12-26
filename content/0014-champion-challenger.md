@@ -7,61 +7,77 @@ order: 14
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
+Champion–challenger is the production discipline where the incumbent model (champion) serves most traffic while a candidate (challenger) is evaluated against it — first in shadow mode (scoring without deciding), then on a small randomised traffic slice, then promoted, iterated, or discarded based on measured outcomes. It generalises A/B testing to models, policies, and thresholds.
 
-Champion–challenger is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Offline wins are hypotheses; production is the experiment. Shadow mode checks engineering (latency, score distribution, agreement rate) with zero user risk. Live slice checks causality: does the challenger actually improve outcomes, or did offline evaluation leak, overfit, or miss feedback effects? Small slices bound downside while evidence accumulates.
 
-## Core intuition
+## How it works / Formal theory
+Design essentials: randomisation unit (user/account/transaction — must avoid contamination; same user seeing both models corrupts measurement), allocation (e.g., 95/5 → 90/10 → 50/50 ramp), primary metric and guardrail metrics defined in advance, minimum detectable effect and sample size:
+```
+n per arm ≈ 2·(z_{α/2}+z_β)²·σ²/δ²   # δ = smallest effect worth detecting
+```
+Sequential monitoring needs alpha-spending or always-valid methods; peeking daily at p<0.05 inflates false positives. Switchback designs (alternating time blocks) suit marketplace/network effects where user-level randomisation interferes. Swap-set analysis on shadow scores predicts impact before live exposure: which decisions change, expected cell movements. Promotion criteria combine primary metric win, guardrails intact (latency, fairness segments, alert volume), and operational readiness (monitoring, rollback). Rollback is a config change, rehearsed, not a redeploy.
 
-Champion–challenger — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++------------------------------+
+| Champion serves traffic      |
++------------------------------+
+                |
+                v
++------------------------------+
+| Challenger shadow/canary     |
++------------------------------+
+                |
+                v
++------------------------------+
+| Compare primary + guardrails |
++------------------------------+
+                |
+                v
++------------------------------+
+| Promote or roll back         |
++------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back
+```
 
-## Deep dive
+## Worked example
+Hypothetical: new fraud model, offline PR-AUC +0.04. Shadow 7 days on full traffic: p99 latency +3 ms, agreement with champion 93%, would-be alert volume +8% (within analyst capacity), score PSI vs offline 0.04. Live 5% slice for 14 days (labels partially mature; use analyst-confirmed fraud + early chargebacks as interim): catch rate +3.1 points (95% CI +1.2 to +5.0), FP rate +0.02 points, approval rate unchanged. Guardrails pass. Ramp 25% → 50% → 100% over two weeks, champion retained as instant rollback for 30 days. Had the team promoted on offline metrics alone, the +8% alert volume might have breached capacity unplanned; shadow mode surfaced it safely.
 
-- **Definition** — state Champion–challenger in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Statistical rigour details separate credible experiments from theatre. Variance reduction (CUPED — adjusting outcomes using pre-experiment covariates) can cut required sample size substantially when pre-period behaviour correlates with outcomes. Ratio metrics (revenue per user) need delta-method or bootstrap intervals, not naive t-tests on ratios. Multiple guardrail metrics invite multiple-comparison false alarms; prioritise a small set and interpret jointly. Segment analysis should be pre-specified for key slices (new vs existing users, channel, geography) rather than dredged post hoc. Where live experimentation is impossible — credit declines, fraud blocks — shadow swap-sets plus exploration buckets (small randomised approvals/allowances with capped exposure) provide partial counterfactuals. The organisational artefact matters too: an experiment registry recording hypothesis, allocation, metrics, decision, and follow-ups prevents repeated tests and institutional amnesia.
 
-## How to reason about it in an interview
+Duration must cover weekly seasonality and label maturity for the primary metric; a three-day test on a product with weekend-heavy usage measures calendar, not model quality. Predefine the analysis date and resist interim promotion pressure.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Champion–challenger into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Challengers also include threshold-only and policy-only changes, not just new models: moving a review threshold is an experiment with capacity consequences, and champion–challenger discipline (shadow swap-set, small slice, guardrails) applies unchanged. Treating policy tweaks as free because no model retrained is how alert queues quietly overflow.
 
-## Worked example (hypothetical)
+Record the decision and rationale in the experiment registry either way; a discarded challenger with documented evidence is progress, while an undocumented one will be rebuilt and retested next quarter.
 
-Suppose a team must apply Champion–challenger under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Comparisons & trade-offs
+| Stage | Exposure | Learns | Risk |
+|---|---|---|---|
+| Offline holdout | None | Ranking quality on history | Leakage, stale regime |
+| Shadow mode | Scores only | Latency, distributions, swap sets | None to users; compute cost |
+| Canary / small slice | 1–5% decisions | Real outcomes, ops load | Bounded user impact |
+| A/B 50/50 | Half traffic | Precise causal effect | Larger blast radius |
+| Full promotion | 100% | — | Keep rollback warm |
 
-## Follow-up questions to expect
+## Failure modes & traps
+Randomising by transaction when users repeat across arms; peeking and stopping early on noise; primary metric gamed by threshold shifts that breach capacity guardrails; label delay ignored — declaring victory before outcomes mature; challenger trained on data including the test period (leakage into the experiment); novelty/primacy effects in user-facing changes; promoting without segment analysis, hiding harm to a minority segment inside aggregate win. Also organisational: no pre-registered decision rule, so results get relitigated politically.
 
-- How would you measure whether Champion–challenger is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Shadow vs canary?** Shadow: no decisions, validates engineering/distributions. Canary: real decisions on small slice, validates outcomes. Sequence both.
+**Q2. Sample size for +1 point catch rate?** Power calculation with base rate/variance; if traffic insufficient, extend duration or accept larger MDE — state it explicitly.
+**Q3. Labels delayed 45 days; decide sooner?** Interim proxies (analyst confirmations, early signals) with known correlation to final labels; predefine which decisions proxies may support.
+**Q4. Interference between arms?** Randomise at user/account level; switchbacks for marketplaces; cluster randomisation where needed.
+**Q5. Challenger wins primary, breaches guardrail?** Pre-registered rule decides: usually no promotion; fix guardrail (threshold/capacity) and retest.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Champion–challenger in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Sequence: offline → shadow → canary slice → ramp → promote, rollback always ready.
+- Randomisation unit must prevent contamination; pre-register metric, guardrails, MDE.
+- n ≈ 2(zα/2+zβ)²σ²/δ² per arm; peeking inflates false positives.
+- Swap-set analysis predicts operational impact before live exposure.
+- Label delay defines earliest honest decision date; proxies only with stated limits.

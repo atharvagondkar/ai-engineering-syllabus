@@ -7,61 +7,92 @@ order: 120
 
 > C2. Data engineering for AI [P1/L2–L3]
 
-## Why this matters
+## Definition
+Hybrid search combines lexical retrieval, typically BM25 over an inverted index, with dense vector retrieval over embeddings, merges the two ranked lists, and often passes the merged candidates to a cross-encoder reranker that scores each query–document pair directly. It exists because the two retrievers fail differently: BM25 excels at exact terms, names, codes, and rare words; dense retrieval excels at paraphrase and semantic similarity.
 
-Hybrid search implementation (BM25 + dense + reranker) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A user searching “ERR_4021 payment timeout” needs the exact error code; an embedding may return generally payment-ish pages. A user asking “why did my card get declined abroad?” needs semantic matching; BM25 may miss documents that say “foreign transaction refused”. Running both and fusing results covers both failure modes, and a reranker then spends expensive computation only on a few dozen candidates where precision matters most.
 
-## Core intuition
+## How it works / Formal theory
+BM25 scores a document by term frequency saturation and inverse document frequency:
+```
+BM25(q,d) = Σ_t IDF(t) · f(t,d)(k1+1) / (f(t,d) + k1(1 - b + b·|d|/avgdl))
+IDF(t) = ln(1 + (N - n_t + 0.5)/(n_t + 0.5))
+```
+Typical `k1` is 1.2–2.0 and `b` about 0.75. Dense retrieval embeds the query and finds nearest chunk vectors by cosine similarity. Because BM25 scores and cosine scores live on incomparable scales, fusion usually uses Reciprocal Rank Fusion, which only needs ranks:
+```
+RRF(d) = Σ_lists 1 / (60 + rank_list(d))
+```
+Retrieve perhaps top 50 from each list, fuse to top 30–50, then rerank with a cross-encoder that reads query and chunk together — far more accurate than comparing precomputed vectors, but too slow for the whole corpus. Final top 5–10 go to the prompt. Metadata and access filters must apply inside both retrievers, and score thresholds for “no good result” need calibration per corpus.
 
-Hybrid search implementation (BM25 + dense + reranker) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++---------------------+
+| Query               |
++---------------------+
+           |
+           v
++---------------------+
+| BM25 lexical search |
++---------------------+
+           |
+           v
++---------------------+
+| Dense vector search |
++---------------------+
+           |
+           v
++---------------------+
+| Fuse ranks (RRF)    |
++---------------------+
+           |
+           v
++---------------------+
+| Reranker            |
++---------------------+
+           |
+           v
++---------------------+
+| Top-k context       |
++---------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a developer-docs assistant evaluates 300 questions. BM25 alone reaches recall@10 of 0.71, dense alone 0.78, and RRF fusion of both 0.86. Adding a reranker over the fused top 40 lifts precision@5 from 0.58 to 0.74 and answer correctness from 71% to 80%, at a cost of about 90 ms p95 extra latency and a small per-query rerank fee. Error analysis shows remaining misses are mostly questions whose answer spans two pages — a chunking issue, not a ranking issue — which redirects effort correctly instead of buying a bigger reranker.
 
-- **Definition** — state Hybrid search implementation (BM25 + dense + reranker) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Component | Strength | Weakness | Role |
+|---|---|---|---|
+| BM25 | Exact terms, codes, names; cheap; explainable | No paraphrase understanding | Lexical recall |
+| Dense vectors | Semantic matching, multilingual potential | Misses exact IDs, opaque | Semantic recall |
+| RRF fusion | Scale-free, robust, no training | Ignores score magnitudes | Merge ranked lists |
+| Weighted score fusion | Tunable per corpus | Needs normalisation and tuning data | When labelled data exists |
+| Cross-encoder reranker | Highest precision on candidates | Latency and cost per candidate | Final ordering of top 30–50 |
+| LLM reranker | Reasoning over candidates | Slow, expensive, variable | Small candidate sets, high value |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Fusing raw scores** without normalisation, letting BM25's unbounded scores swamp cosine values.
+- **Filters applied to only one retriever**, leaking restricted documents through the other path.
+- **Reranking too few candidates:** if recall@50 is poor, the reranker cannot invent the missing document. Fix retrieval first.
+- **Tokenisation mismatch:** error codes split differently at index and query time, destroying exact-match advantage.
+- **Stale sparse index** while vectors update, producing inconsistent halves.
+- **No abstention path:** always returning top-k even when scores are weak forces the model to answer from irrelevant context.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Hybrid search implementation (BM25 + dense + reranker) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Hybrid search implementation (BM25 + dense + reranker) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Hybrid search implementation (BM25 + dense + reranker) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Why not dense-only with a bigger embedding model?** Exact identifiers, rare terms, and negations remain weak points; BM25 covers them cheaply and measurably.
+**Q2: RRF constant 60 — magic?** It dampens the influence of top ranks so agreement across lists matters; tune it on labelled queries if you have them.
+**Q3: How many candidates to rerank?** Enough that recall@N plateaus — often 30–100 — balanced against latency budget; measure the recall curve.
+**Q4: How do you evaluate hybrid search?** Recall@k for retrieval stages, MRR or nDCG for ranking, and end-to-end answer correctness with citations on a fixed question set.
+**Q5: Query is a product SKU. What changes?** Boost lexical weight or route exact-pattern queries to BM25-first; query-type routing beats one global weighting.
 
 ## Cheat sheet
+- BM25: exact terms; dense: meaning; reranker: precision on candidates.
+- Fuse ranks with RRF: Σ 1/(60 + rank); do not add raw incomparable scores.
+- Retrieve 50 + 50, fuse, rerank top 30–50, prompt with top 5–10.
+- Apply ACL/metadata filters inside both retrievers.
+- Calibrate a no-result threshold; abstaining beats irrelevant context.
+- Measure recall per stage to find where losses actually occur.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Hybrid search implementation (BM25 + dense + reranker) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Practical checklist
+Before launch, build a query set stratified by type: exact identifiers, paraphrases, misspellings, multi-hop questions, and queries with no good answer. Record recall after BM25, after dense retrieval, after fusion, and after reranking, so each stage's contribution is visible rather than inferred from the final score. Check latency separately for the two retrievers, because a slow sparse index and a slow vector index need different fixes. Finally, inspect twenty fused result lists by hand; duplicated chunks, stale versions, and permission-filtered gaps are obvious in raw lists long before they move aggregate metrics.

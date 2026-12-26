@@ -7,61 +7,97 @@ order: 92
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Human evaluation operations (annotation workflows, quality control, cost) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Human evaluation operations is the discipline of producing trustworthy human judgements at scale: recruiting and training annotators, designing labelling tasks and guidelines, routing work, controlling quality through gold cases and agreement checks, adjudicating disagreements, and managing cost and turnaround. Humans remain the reference instrument for quality — calibrating judges, labelling golden sets, judging high-stakes outputs — so the operations around them determine how much that reference can be trusted.
 
-## Core intuition
+## Intuition
 
-Human evaluation operations (annotation workflows, quality control, cost) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Labelling looks like a commodity until you read the labels. Untrained annotators guess at ambiguous criteria, rush piece-rate tasks, and drift from guidelines within weeks. The operation is a small factory whose product is judgement: input quality (clear tasks, right context), process control (training, gold seeds, agreement monitoring), and output inspection (adjudication, audits) decide whether the labels measure your product or annotator noise.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Task design comes first. Decompose judgement into atomic questions a trained annotator can answer reliably — "does the answer cite the policy correctly" beats "rate quality 1–10." Provide the context the system had (source documents, conversation history), anchored examples including boundary cases, and an explicit "cannot tell" option whose rate itself is a signal. Pilot with a small batch, measure agreement, fix guidelines, then scale — guidelines are code, versioned and changelogged.
 
-- **Definition** — state Human evaluation operations (annotation workflows, quality control, cost) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
+cost per trusted label = (annotator time + training amortised + QA/adjudication + tooling)
+                         / usable labels after quality filtering
+quality controls: gold seed cases (known labels), overlap double-labelling,
+                  per-annotator agreement tracking, attention checks, adjudication queue
+```
 
-## How to reason about it in an interview
+Quality control layers: qualification tests before production work; seeded gold cases mixed invisibly into queues (annotators falling below threshold pause for retraining); overlap sampling to compute inter-rater agreement continuously; per-annotator dashboards for speed outliers (too fast means not reading) and label-distribution skew; adjudication by senior reviewers for disagreements and gate cases. Routing matches difficulty to expertise: domain experts for medical/legal correctness, trained generalists for tone/format, and never asking annotators to judge what they cannot verify.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Human evaluation operations (annotation workflows, quality control, cost) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Cost management is throughput engineering: batch sizes, task time targets, redundancy only where it buys information (double-label samples, not everything), pre-labelling by models with human correction where anchoring risk is acceptable, and reserving expensive expert time for adjudication and guideline design. Turnaround matters too — labels arriving after the launch decision are archaeology.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Human evaluation operations (annotation workflows, quality control, cost) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++-----------------------------+
+| Annotation queue            |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Trained annotators          |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Gold seeds + overlap QA     |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Adjudication                |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Trusted labels + cost/label |
++-----------------------------+
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Human evaluation operations (annotation workflows, quality control, cost) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: labelling 3,000 support answers for correctness and completeness. Pilot with vague guidelines: agreement kappa 0.38, average 90 seconds per case. Redesign splits criteria into binary checks with anchored examples, adds source policy text, qualification test, and 8% gold seeds. Hypothetical production run: kappa 0.71, 55 seconds per case, 4% of annotators paused by gold-seed performance and retrained. Cost model: at a hypothetical $18/hour fully loaded, 55 seconds ≈ $0.28 per label; with 15% overlap and adjudication, about $0.36 per trusted label, roughly $1,080 for the set — versus the cost of one bad launch decision made on noisy labels. The pilot's real output was not labels; it was the guideline fixes.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Workforce | Strength | Weakness | Fits |
+|---|---|---|---|
+| Internal team | Domain knowledge, context | Expensive, biased toward own product | Guidelines, adjudication, gold labels |
+| Trained vendor annotators | Scale, process, turnaround | Needs training investment | Bulk labelling with QA |
+| Domain experts | Verifiable correctness | Scarce, costly, slow | Medical/legal/financial gates |
+| Crowd platforms | Cheap, fast | Quality variance, confidentiality | Low-risk, simple judgements |
+| Model pre-label + human verify | Speed | Anchoring bias | High-volume, low-stakes triage |
+
+## Failure modes & traps
+
+- Vague guidelines scaled fast: thousands of labels encoding private interpretations; agreement measured too late to fix cheaply. Pilot, measure, then scale.
+- Piece-rate rushing: pay structures rewarding speed over care; detect via time-per-case outliers and gold-seed failure.
+- Annotator drift: standards shift over weeks; rolling gold seeds and agreement tracking catch it, one-off training does not.
+- Asking unverifiable questions: annotators judging factual correctness without sources — they guess, and the guess becomes ground truth.
+- Confidentiality leakage: production data with PII sent to annotators without redaction, access control, or data-processing terms.
+- Adjudication bottleneck: disagreements queue for one senior reviewer and stall the pipeline; staff adjudication as a role, not a favour.
+
+## Interview follow-ups
+
+**Q1. How do you ensure annotation quality?** Atomic tasks, anchored guidelines, qualification tests, seeded gold cases, overlap agreement monitoring, per-annotator tracking, and adjudication — measured continuously, not assumed.
+
+**Q2. How do you design a labelling task?** Decompose into verifiable atomic questions, supply the context needed to verify, anchor boundary examples, allow "cannot tell," and pilot before scaling.
+
+**Q3. How do you manage cost?** Redundancy only on samples, model pre-labelling where anchoring is acceptable, expert time reserved for adjudication/guidelines, and cost per trusted label as the unit.
+
+**Q4. Internal, vendor, or crowd?** Internal for guidelines and gold, trained vendors for scale, experts for verifiable domain gates, crowd only for low-risk simple judgements with strong QA.
+
+**Q5. What metrics run the operation?** Inter-rater agreement, gold-seed accuracy, time per case, adjudication rate, cost per trusted label, and turnaround versus decision deadlines.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Human evaluation operations (annotation workflows, quality control, cost) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Atomic, verifiable questions with context and anchored examples.
+- Pilot → measure agreement → fix guidelines → scale. Guidelines are versioned code.
+- QA: qualification, gold seeds, overlap sampling, per-annotator tracking, adjudication.
+- Cost unit = cost per trusted label, including QA and training.
+- Experts for gates and adjudication; generalists for bulk; redact before sharing data.
+- Watch drift continuously; training decays.

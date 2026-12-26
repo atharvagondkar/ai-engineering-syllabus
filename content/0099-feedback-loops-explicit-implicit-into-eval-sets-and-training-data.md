@@ -7,61 +7,101 @@ order: 99
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Feedback loops (explicit/implicit) into eval sets and training data is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A feedback loop is the pipeline that converts user reactions in production into improved system behaviour: explicit feedback (thumbs up/down, ratings, corrections, free-text complaints) and implicit feedback (accepting, editing, overriding, rephrasing, abandoning, escalating) are captured, curated, and routed into eval sets, prompt/retrieval fixes, and — where appropriate — fine-tuning or preference training data. The loop, not any single signal, is the asset: it determines whether the system compounds learning from usage or repeats its mistakes at scale.
 
-## Core intuition
+## Intuition
 
-Feedback loops (explicit/implicit) into eval sets and training data — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Every user interaction is a tiny labelled experiment, but the labels are messy: silence may mean satisfaction or surrender; an edit may fix an error or just personalise style; a thumbs-down may target the policy, not the answer. Building the loop means designing capture that disambiguates cheaply, curation that filters noise and abuse, and routing that sends each signal to the cheapest effective fix — most feedback should become eval cases and product fixes long before it becomes training data.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Capture design: place explicit feedback where cost is low and context is fresh (per-answer thumbs with optional reason chips), and instrument implicit signals everywhere (accept/edit/override/escalate/rephrase/abandon with timestamps). Join feedback to the full trace — prompt, retrieved context, model version — or it cannot be diagnosed.
 
-- **Definition** — state Feedback loops (explicit/implicit) into eval sets and training data in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Curation: deduplicate, cluster by failure taxonomy, estimate severity and frequency, strip PII, and detect manipulation (coordinated feedback, competitor poisoning, users training the system toward their preference against policy). Human review samples validate that signal interpretation is right — for example, that edits really indicate errors in this product.
 
-## How to reason about it in an interview
+```text
+signal -> join trace -> classify (taxonomy, severity, segment)
+       -> route: eval case | prompt/retrieval fix | content fix | training candidate | ignore (noise/abuse)
+       -> verify fix on eval set -> ship via rollout gates -> watch signal move
+loop health: time from signal to verified fix; % of top clusters addressed per cycle
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Feedback loops (explicit/implicit) into eval sets and training data into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Routing economics: an eval case costs minutes and protects forever; a prompt fix costs hours; fine-tuning costs days plus regression risk. Preference training (DPO-style) from accept/edit/reject pairs is powerful but inherits feedback biases — users prefer confident, agreeable, verbose answers — so training data needs filtering, balancing, and offline eval gates before deployment. Feedback loops can also entrench inequity: vocal segments get fixes, silent segments keep failing; stratified sampling of non-feedback traffic counters this.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Feedback loops (explicit/implicit) into eval sets and training data under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++---------------------------------+
+| User feedback signal            |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Join to trace                   |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Classify failure                |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Eval case / fix / training data |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Verify improvement live         |
++---------------------------------+
+                 |
+               <-- repeat until stop condition / budget
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Feedback loops (explicit/implicit) into eval sets and training data is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a drafting copilot collects edits as implicit feedback. Clustering 20,000 edited drafts shows the largest cluster is tone corrections in customer-apology emails — users systematically soften the model's phrasing. Route: 60 edited pairs become eval cases with a tone rubric; a prompt change with two exemplars is tested offline (tone pass 71% → 88% hypothetical), shipped via canary, and edit distance on apology drafts falls 34% online. Only after prompt fixes plateau does the team consider preference training on curated edit pairs, gated by the same eval set. The loop turned silent user labour into a measured improvement without a training run.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Signal | Volume | Clarity | Bias / risk |
+|---|---|---|---|
+| Thumbs / ratings | Low | Medium | Extreme responders, sparse |
+| Free-text feedback | Low | High | Vocal minority, PII in text |
+| Accept / override | High | Medium | UI placement, defaults, blandness |
+| Edits (diff) | High | High for drafting | Style personalisation vs error correction |
+| Rephrase / abandon | High | Medium | Ambiguous cause |
+| Escalation | Medium | High | Escape-hatch design confounds |
+| Corrections (explicit fix) | Low | Highest | Rare; needs easy UX |
+
+## Failure modes & traps
+
+- Feedback without trace join: knowing users are unhappy, never why. Join every signal to prompt, context, and version.
+- Training directly on raw feedback: poisoning, bias toward agreeable verbosity, and policy erosion. Curate, balance, gate with evals.
+- Vocal-minority optimisation: fixes follow complainers while silent segments fail unmeasured. Sample non-feedback traffic for audit.
+- Loop with no verification: changes shipped because feedback suggested them, never checked on eval sets or online guardrails.
+- Feedback UX that taxes users: mandatory surveys destroying response quality and goodwill. One-tap first, detail optional.
+- Privacy leakage: free-text feedback and edits containing PII flowing into training sets. Redact and govern like production data.
+
+## Interview follow-ups
+
+**Q1. Explicit versus implicit feedback — which matters more?** Implicit for volume and behavioural honesty, explicit for clarity of intent; design capture for both and join to traces.
+
+**Q2. How does feedback become an eval case?** Cluster by taxonomy, sample representative failures, label expected behaviour, add to golden/regression sets with provenance, verify fixes against them.
+
+**Q3. When should feedback become training data?** After cheaper fixes plateau, with curation against bias/poisoning, balanced segments, and offline eval gates — preference pairs from edits/accepts are the usual candidate.
+
+**Q4. How do you guard against feedback poisoning?** Anomaly detection on volume/source, human review samples, policy gates that feedback cannot override, and never training on unfiltered streams.
+
+**Q5. How do you measure loop health?** Signal-to-fix cycle time, coverage of top failure clusters, eval-set growth from production, and whether targeted online signals actually move after fixes.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Feedback loops (explicit/implicit) into eval sets and training data in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Capture explicit (thumbs, reasons, corrections) + implicit (accept, edit, override, rephrase, escalate).
+- Join every signal to its trace; unjoined feedback is unactionable.
+- Route cheapest-first: eval case → prompt/content fix → training data.
+- Curate against bias, poisoning, PII; sample silent traffic too.
+- Verify every feedback-driven change on evals and online guardrails.
+- Loop health = cycle time and cluster coverage, not feedback volume.

@@ -7,61 +7,62 @@ order: 140
 
 > C4. LLM application engineering [P1/L3]
 
-## Why this matters
+## Definition
+Frameworks literacy means understanding the primitives that LLM frameworks provide — prompt templates, model wrappers, retrievers, chains, agents, tools, memory, and graph-based state machines — well enough to use LangChain, LlamaIndex, or LangGraph productively while recognising what each abstraction hides. The goal is informed adoption: frameworks for speed where they help, plain code where they obscure, and no architecture that only one vendor's abstractions can explain.
 
-Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Every framework is a bet about how LLM applications should be structured. LangChain bets on composable chains and integrations; LlamaIndex bets on data ingestion and retrieval abstractions; LangGraph bets that agents are state machines with explicit nodes, edges, and checkpoints. The primitives underneath are always the same: format a prompt, call a model, parse output, retrieve context, execute tools, manage state. If you understand the primitives, frameworks become conveniences. If you do not, debugging means reading framework source code during an incident.
 
-## Core intuition
+## How it works / Formal theory
+Core primitives map across frameworks: model I/O wrappers normalise provider APIs; prompt templates render variables; output parsers validate structure; retrievers fetch documents from vector stores; tools wrap functions with schemas; memory components manage history. LangChain's runnable composition pipes steps with a uniform invoke/stream/batch interface. LlamaIndex centres on document loaders, node parsing, indexes, and query engines. LangGraph models workflows as directed graphs: nodes are functions, edges define transitions including conditional routing, a shared state object flows through, and checkpointers persist state for resumability and human-in-the-loop interrupts. Evaluation and tracing integrations observe each step. The lock-in question is where your business logic lives: in your code calling framework primitives, or encoded in framework-specific configuration that cannot move.
 
-Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++--------------------------------+
+| Framework primitives           |
++--------------------------------+
+                 |
+                 v
++- [LangChain: chains/integrations]
++- [LlamaIndex: data/retrieval]
+`- [LangGraph: stateful graph]
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a document Q&A prototype built with a framework's default chain takes two days and demos well. Productionising reveals the default retriever hides metadata filtering, the memory component resends full history, and error handling retries the whole chain, tripling cost on failures. The team keeps the framework's document loaders and vector-store integration, replaces the chain with explicit code — retrieve with filters, build prompt, call model, validate citations — and adopts LangGraph only for a later multi-step research workflow needing checkpoints and approval interrupts. Development speed was real; so was the need to see through the abstraction at the reliability boundary.
 
-- **Definition** — state Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Option | Strength | Weakness | Fits |
+|---|---|---|---|
+| LangChain | Huge integration ecosystem, composable runnables | Abstraction layers, rapid API churn | Prototypes, integration-heavy apps |
+| LlamaIndex | Ingestion/retrieval depth, query engines | Narrower beyond RAG patterns | Document-heavy retrieval systems |
+| LangGraph | Explicit state, cycles, checkpoints, interrupts | More upfront design | Agents, long-running workflows |
+| Provider SDKs directly | Transparency, full feature access | You build retries, tracing, abstractions | Production cores, simple features |
+| Thin in-house layer | Fits your domain exactly | Maintenance burden | Mature products with stable patterns |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Framework-first architecture:** choosing abstractions before understanding the workflow, then fighting them for months.
+- **Hidden prompts and retries:** default templates and retry policies you never inspected driving cost and behaviour.
+- **Version churn:** framework upgrades breaking production; pin versions and isolate framework code behind your own interfaces.
+- **Debugging through layers:** stack traces spanning five abstractions for one failed API call; tracing must show actual prompts and responses.
+- **Lock-in blindness:** business logic encoded in framework-specific constructs with no exit path when needs change.
+- **Agent loops without budgets:** framework agent executors running until cost or patience expires; enforce step and token limits.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: When do you skip a framework?** When the workflow is a few explicit steps, reliability and transparency dominate, and provider SDKs plus small utilities cover the needs.
+**Q2: What does LangGraph add over a chain?** Explicit state, conditional branching, cycles, checkpointing, and human interrupts — the machinery stateful agents need.
+**Q3: How do you evaluate a framework for adoption?** Build the hardest slice of your use case, inspect generated prompts and errors, check upgrade history, and estimate exit cost.
+**Q4: Where should business logic live?** In your code, calling framework primitives at the edges, so the framework can be replaced without rewriting the product.
+**Q5: LlamaIndex versus LangChain for RAG?** LlamaIndex for ingestion/retrieval depth; LangChain for broad integrations and composition; either way, verify filtering and evaluation support.
 
 ## Cheat sheet
+- Primitives: templates, model calls, parsers, retrievers, tools, state.
+- LangGraph = state machine with checkpoints and interrupts for agents.
+- Inspect default prompts, retries, and memory behaviour before trusting them.
+- Pin framework versions; isolate them behind your interfaces.
+- Keep business logic in your code; frameworks at the edges.
+- Prototype fast with frameworks, harden with explicit code where needed.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Practical checklist
+Before adopting a framework, implement one representative feature both with it and with direct SDK calls, comparing code size, debuggability, and control over prompts and errors. Read the source of the components you depend on most; if that is impractical, the abstraction is too deep for production reliance. Set tracing to capture full prompts and tool calls from day one. Revisit the choice at each major framework release rather than upgrading reflexively.

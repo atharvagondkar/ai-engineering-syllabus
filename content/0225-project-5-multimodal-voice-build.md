@@ -7,60 +7,85 @@ order: 225
 
 > Builder project ladder (portfolio evidence, in order)
 
-## Why this matters
+## Definition
 
-Project 5 — Multimodal/voice build is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Project 5 is building a working multimodal or voice application — for example a voice agent that answers questions and performs actions, or a document/image assistant combining vision, extraction and chat — with real-time interaction, measured latency and quality, and safety controls. It demonstrates breadth beyond text: audio pipelines, vision grounding, streaming UX and modality-specific evaluation.
 
-## Core intuition
+## Intuition
 
-KYC document assistant or voice support agent with human-review queue and quality sampling. [Uses C11; human–AI interaction design is covered in the AI PM checklist, section B8 — cross-Space prerequisite]
+Text chat forgives latency and ambiguity; voice and vision do not. Users interrupt, mumble, photograph documents at angles and expect answers in about a second. Building one multimodal system end-to-end teaches where the demo-to-product gap lives: endpointing, grounding, error recovery and evaluation on messy real inputs rather than clean samples.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Choose one build and do it properly:
 
-- **KYC document assistant or voice support agent with human-review queue and quality sampling. [Uses C11** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Human–AI interaction design is covered in the AI PM checklist, section B8 — cross-Space prerequisite]** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+**Option A — Voice agent:** streaming ASR → LLM with tools → streaming TTS; voice activity detection and endpointing; barge-in handling with history truncation; latency budget per stage with p50/p95 time-to-first-audio; confirmation read-backs for consequential actions; DTMF or keypad fallback for sensitive digits; AI-voice disclosure and recording consent. Evaluate WER on domain terms, task success, interruption handling, latency percentiles.
 
-## How to reason about it in an interview
+**Option B — Multimodal document/image assistant:** image/document ingestion, VLM extraction or Q&A with bounding-box grounding, OCR cross-checks, structured outputs with validation, human-review routing, per-field accuracy evaluation on varied real-world captures (angles, lighting, blur).
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Project 5 — Multimodal/voice build into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Common engineering requirements either way:
 
-## Worked example (hypothetical)
+1. **Streaming architecture:** partial results early (transcript partials, token streaming, clause-level TTS) to hit perceived-latency targets.
+2. **Error recovery UX:** clarifying questions, read-back confirmations, graceful fallback to text/human.
+3. **Evaluation harness:** labelled set from realistic inputs; modality metrics (WER, field accuracy, grounding IoU) plus end-to-end task success; sliced by accent/noise/document type.
+4. **Safety/privacy:** PII handling in audio/images/transcripts, retention limits, consent, guardrails on actions.
+5. **Cost/latency accounting:** per-minute/per-document cost, stage-wise latency breakdown, optimisation log (speculative calls, smaller models, caching).
 
-Suppose a team must apply Project 5 — Multimodal/voice build under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```
+voice latency = endpoint + ASR + LLM_first_token + TTS_first_chunk + network
+target: p50 time-to-first-audio ~1s; measure p95, not just mean
+```
 
-## Follow-up questions to expect
+Stretch: code-switching language support, on-device wake word/VAD, image+voice combined flow (photograph a bill, discuss it by voice).
 
-- How would you measure whether Project 5 — Multimodal/voice build is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Diagram
 
-## Common traps
+```text
+  Project 5: multimodal voice build
+  mic --> [ASR] --> [LLM + tools] --> [TTS] --> speaker
+    + camera/doc image input --> [VLM] --^
+  latency budget end-to-end; barge-in; WER + task-success evals;
+  fallback to text when audio/confidence fails
+```
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Worked example
+
+Hypothetical voice build: an appointment-booking agent for a clinic, tested on 300 scripted-plus-improvised calls including background noise and two accents. First version: time-to-first-audio p50 1.9s (endpointing waits too long, TTS waits for full reply), task success 71%, failures from date mishearing ("fifteenth" vs "fiftieth") and talking over interruptions. Iterations: semantic endpointing, clause-level TTS streaming, speculative calendar lookup on partial transcripts, read-back confirmation for date/time, barge-in with history truncation. Result: p50 1.05s, p95 1.6s, task success 88%, WER on names/dates down from 14% to 7% with vocabulary boosting and confirmation. Cost $0.06/minute all-in. The write-up shows stage-wise latency before/after — the evidence that matters.
+
+A further design decision is where intelligence lives during the interaction. In a voice build, a fast small model can handle turn management — detecting intent, filling slots, issuing acknowledgements — while a larger model reasons only when the task requires it, keeping conversational latency low without sacrificing capability. In a vision build, a cheap classifier can triage image quality (blur, glare, wrong document) before an expensive VLM call, prompting a retake instead of extracting garbage. Both patterns share a principle: spend heavy compute only after cheap checks confirm the input deserves it. Instrumentation should therefore log not just final outcomes but stage-level decisions — endpointing delays, triage rejections, confirmation corrections — because those logs reveal whether failures come from perception, reasoning or interaction design. A short optimisation diary recording each change, its measured effect on latency and task success, and any regression it caused turns the project from a demo into engineering evidence, and gives interviewers concrete trade-offs to discuss.
+
+## Comparisons & trade-offs
+
+| Choice | Benefit | Cost |
+|---|---|---|
+| Cascaded ASR→LLM→TTS | Control, guardrails, debuggability | Latency adds up; prosody loss |
+| Speech-to-speech model | Naturalness, lower latency | Less control/auditability |
+| VLM-only document handling | Layout awareness | Hallucination; cost per page |
+| OCR+VLM cross-check | Catches invented values | Two pipelines to run |
+| Cloud APIs | Fast to build, quality | Per-minute/page cost, data egress |
+| On-device components | Privacy, offline, latency | Quality ceiling, device variance |
+
+## Failure modes & traps
+
+- **Clean-sample evaluation:** studio audio/flatbed scans in tests, street noise/phone photos in production.
+- **No barge-in:** agent talks over users; history includes unheard text.
+- **Unconfirmed critical slots:** dates, amounts, names acted on without read-back.
+- **Latency measured as mean only:** p95 stalls destroy conversational feel.
+- **PII in recordings/images retained indefinitely** without consent/retention policy.
+- **Undisclosed synthetic voice** or cloned likeness without consent.
+
+## Interview follow-ups
+
+1. **How did you hit your latency target?** Stage-wise budget, streaming everywhere, semantic endpointing, speculative tool calls, clause-level TTS — with p50/p95 measurements.
+2. **How did you evaluate quality?** Modality metrics (WER/field accuracy) sliced by conditions, plus end-to-end task success on realistic inputs.
+3. **How do interruptions work?** Continuous VAD, immediate playback stop, history truncation to heard portion, interruption as new turn.
+4. **Cascaded vs speech-to-speech — why your choice?** Control/guardrails/auditability vs naturalness/latency, justified for the use case.
+5. **Safety/privacy controls?** Disclosure, consent, PII retention limits, confirmation for consequential actions, sensitive-digit handling.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Project 5 — Multimodal/voice build in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Pick voice or vision; build streaming, error recovery and eval properly.
+- Latency budget per stage; report p50/p95 time-to-first-audio.
+- Evaluate on messy real inputs, sliced by accent/noise/document type.
+- Confirm critical slots; support barge-in; disclose AI voice.
+- Report cost per minute/document with optimisation log.

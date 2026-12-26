@@ -7,62 +7,82 @@ order: 231
 
 > L1. Agent runtime & harness engineering (2026)
 
-## Why this matters
+## Definition
 
-Agent Skills (SKILL.md) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+An Agent Skill is a packaged unit of procedural knowledge for an agent: a folder containing a `SKILL.md` file with YAML frontmatter (name, description) and Markdown instructions, optionally plus scripts, reference documents, and templates. The host agent sees only the name and description of every installed skill at startup; when a task matches a description, it loads the full instructions — and only then any bundled resources. Anthropic introduced the format for Claude in 2025; the same pattern has since spread to other coding and general agents.
 
-## Core intuition
+## Intuition
 
-Agent Skills (SKILL.md): packaging procedural knowledge, progressive disclosure, skill evaluation and versioning
+A system prompt that contains everything the agent might ever need — PDF handling, spreadsheet conventions, your deployment runbook, your brand voice — is bloated, expensive, and self-contradictory. Skills apply the library principle: keep a catalogue card (the description) always visible, fetch the book only when relevant. The description is therefore the most important line in the package: it is the trigger. A skill that never triggers is dead weight; a skill that triggers on everything is a system prompt with extra steps.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Progressive disclosure has three levels. Level 1, metadata: name + description, roughly 50–100 tokens per skill, always in context. Level 2, instructions: the `SKILL.md` body, ideally under ~5,000 tokens, loaded on trigger. Level 3, resources: scripts and reference files loaded or executed only as the instructions direct — a script's code need not enter context at all if the agent just runs it and reads the output.
 
-- **Agent Skills (SKILL.md)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Packaging procedural knowledge** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Progressive disclosure** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Skill evaluation and versioning** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+my-skill/
+  SKILL.md          # frontmatter: name, description; body: procedure
+  scripts/fill.py   # executed, not read into context
+  reference/api.md  # read only when SKILL.md points to it
+```
 
-## How to reason about it in an interview
+The context arithmetic is the point. Hypothetical: 40 skills × 80 tokens of metadata = 3,200 tokens resident. Stuffing all 40 bodies (avg 3,000 tokens) into the system prompt = 120,000 tokens on every request, most of it irrelevant, plus degraded instruction-following from sheer volume. With disclosure, a task pays 3,200 + one body ≈ 6,200 tokens.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Agent Skills (SKILL.md) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Good skill authoring is mostly trigger engineering and procedure writing. The description should state what the skill does and when to use it, including phrases a user might actually say ("use when the user mentions invoices, billing PDFs, or payment terms"). The body should be imperative and checkable: steps, decision rules, output format, and explicit "do not" lines for known failure paths. Deterministic work belongs in scripts — if the procedure says "compute totals", ship `scripts/totals.py` rather than trusting mental arithmetic. Skills are versioned like code: they live in git, changes get reviewed, and a skill change is a behaviour change that deserves evals.
 
-## Worked example (hypothetical)
+Skill evaluation has two layers: trigger accuracy (does it load on the right tasks and stay quiet on near-miss tasks?) and task outcome (with the skill loaded, does the agent complete golden tasks better than without?). A skill that improves outcomes but triggers on 30% of unrelated tasks is a net liability.
 
-Suppose a team must apply Agent Skills (SKILL.md) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+  skill package (folder):
+    SKILL.md   frontmatter {name, description} + instructions
+    scripts/   optional executable helpers
+    refs/      optional reference docs, loaded on demand
+  host: sees name+description always; loads full skill only when
+  relevant (progressive disclosure saves context)
+```
 
-- How would you measure whether Agent Skills (SKILL.md) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a finance-ops team packages "invoice-extraction". Description: "Extract line items, tax, and totals from supplier invoice PDFs into the AP spreadsheet. Use whenever the user uploads an invoice or asks about payables." Body: 1) run `scripts/parse_pdf.py`, 2) map fields to the template columns, 3) validate: line items must sum to subtotal ±0.01, tax rate must be in {0, 5, 12, 18, 28}%, 4) flag mismatches in a Review sheet rather than guessing, 5) never overwrite existing rows. Eval: 30 golden invoices, trigger test on 20 near-miss prompts ("summarise this contract" must not trigger). Result before skill: 82% field accuracy, totals often hand-computed wrong. After: 96% accuracy, arithmetic errors near zero because the script computes. The gain came from the script and validation rules, not from eloquent prose.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Mechanism | Loaded when | Best for | Weakness |
+|---|---|---|---|
+| System prompt | Always | Identity, global rules, safety | Bloat, contradiction, cost per request |
+| Skill (SKILL.md) | On trigger match | Procedures, domain playbooks | Trigger misses; description quality is critical |
+| MCP tool | Called by model | Live data and actions | No procedural guidance by itself |
+| RAG over docs | On retrieval | Large factual corpora | Retrieves facts, not vetted procedures |
+| Fine-tuning | Baked into weights | Style, format at scale | Slow to update, opaque, costly to redo |
+| AGENTS.md / project rules | Per repository | Repo conventions | Scoped to one codebase |
+
+## Failure modes & traps
+
+- Vague descriptions ("helps with documents") that trigger randomly or never. Write the description last, from the user's likely phrasing, and test near-misses.
+- Mega-skills: one 15,000-token body covering five procedures. Split; disclosure only helps if units are small and single-purpose.
+- Procedures that describe goals instead of steps ("ensure accuracy") with no checkable rule or script. The model fills the gap with improvisation.
+- Skills that contradict each other or the system prompt; when two trigger, behaviour is a coin flip. Audit overlaps when adding a skill.
+- Unreviewed third-party skills: a skill is instructions the agent will follow, and bundled scripts execute. Treat installing one like installing code — read it, pin a version, sandbox scripts.
+- No evals, so a "small wording tweak" silently breaks triggering. Keep a trigger test set and a golden task set per skill.
+
+## Interview follow-ups
+
+**Q1. Skill vs MCP server — when each?** MCP gives capabilities (tools, data); a skill gives procedure (how and when to use capabilities, in what order, with what checks). They compose: a skill often orchestrates MCP tools.
+
+**Q2. How do you debug a skill that never triggers?** Inspect the description against real user phrasings, check whether a competing skill's description matches better, and run a trigger eval set of positive and near-miss prompts rather than guessing.
+
+**Q3. Why put logic in scripts instead of instructions?** Deterministic steps — arithmetic, parsing, format conversion — are exactly where models err and code does not. Scripts also keep tokens out of context: run them, read compact output.
+
+**Q4. How do you version and roll out skill changes?** Git-version the folder, run trigger + outcome evals in CI, canary to a subset of users, and keep the previous version installable for rollback.
+
+**Q5. What is the security model?** Skills are trusted instructions plus executable code. Review before install, least-privilege credentials for scripts, no secrets in the folder, and treat skill content from untrusted sources as prompt injection with a file extension.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Agent Skills (SKILL.md) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Three levels: metadata always (~50–100 tokens), body on trigger (<~5k tokens), resources on demand.
+- Description = trigger; write it from user phrasing, test near-miss prompts.
+- Deterministic steps go in scripts; body holds steps, rules, checks, output format.
+- Eval both triggering and task outcome; version in git like code.
+- Installing a skill = installing code + instructions. Review and pin.

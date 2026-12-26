@@ -7,62 +7,81 @@ order: 246
 
 > L3. Context & memory engineering (2026)
 
-## Why this matters
+## Definition
 
-Context compaction is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Context compaction is reducing a growing conversation or agent transcript into a smaller representation — summaries, extracted facts, state objects, references to stored artifacts — so work can continue within window, cost, and attention limits without losing what future steps need. It is the deliberate counterpart to context rot: instead of letting history accumulate until quality decays or the window overflows, you compress on your terms, at chosen moments, preserving decisions and state while discarding raw bulk.
 
-## Core intuition
+## Intuition
 
-Context compaction: summarisation strategies, sub-agent isolation, retrieval-on-demand vs stuffing, KV-cache-aware prompt layout
+A long agent run is a project meeting that never ends: hour three, nobody remembers what was decided in hour one, and the transcript is mostly tool logs. Compaction is writing the meeting notes — decisions, open questions, current state, pointers to documents — and clearing the whiteboard. Done well, the agent gets sharper after compaction; done badly (a vague paragraph summary), it forgets the constraint that mattered and repeats finished work.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Strategies, often combined: (1) Rolling summarisation — when history exceeds a threshold (e.g. 60–70% of window), summarise older turns into a structured brief, keep recent turns verbatim. (2) Structured state extraction — maintain a typed state object (goal, decisions[], constraints[], artifacts[], open_questions[]) updated incrementally; the transcript can then be dropped aggressively because state carries what matters. (3) Tool-result pruning — replace bulky results with compact stubs ("searched 1,240 records; 12 matched; ids in artifact_7") keeping references for re-fetch. (4) Subagent isolation — delegate exploration to subagents that return summaries, so raw bulk never enters the main context. (5) Retrieval-on-demand — store history externally, retrieve relevant slices when needed instead of carrying all of it.
 
-- **Context compaction** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Summarisation strategies** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Sub-agent isolation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Retrieval-on-demand vs stuffing, KV-cache-aware prompt layout** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```
+trigger: tokens(history) > 0.65 * window  OR  step boundary (phase change)
+compact(history) -> {brief: decisions, state, constraints, artifacts, next_steps}
+keep: system prompt, brief, last K turns verbatim, pinned facts
+compression_ratio = tokens_before / tokens_after   (target 5-20x on tool logs)
+```
 
-## How to reason about it in an interview
+KV-cache awareness: prompt caching rewards stable prefixes. Compaction rewrites history, invalidating cache for everything after the edit point — so compact at phase boundaries, keep the system/tools prefix untouched, and place the compacted brief where it becomes the new stable prefix for subsequent calls. Frequent small compactions can cost more in cache misses than they save in tokens; batch them.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Context compaction into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Quality control: summaries are model output and can hallucinate or drop constraints. Mitigations — structured templates forcing decisions/constraints/open-items sections, verbatim preservation of numbers, ids, and user-stated constraints (copy, do not paraphrase), and post-compaction sanity checks (can the agent state the goal and constraints correctly?). For coding agents, a progress file in the repo (plan, done, next) survives compaction and even session restarts.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Context compaction under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  context compaction:
+  history grows --> [summarise old turns: decisions, facts, open
+                     items kept; chatter dropped]
+        --> [keep recent turns verbatim] --> continue in budget
+  risks: summary loses exact ids/numbers -- pin critical facts
+  outside the summary; test task success pre/post compaction
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Context compaction is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a research agent at step 38, transcript 165k tokens of a 200k window, accuracy visibly slipping — it re-searches a source from step 9. Compaction triggers: tool results pruned to stubs with artifact references (saves 90k), older reasoning summarised into a brief with findings table, decisions, and open questions (12k), last 6 turns kept verbatim (9k), system/tools prefix untouched (6k). New context ≈ 27k tokens, a 6× reduction. The agent resumes, cites findings from the brief, re-fetches one artifact by reference when it needs exact wording, and finishes in 9 more steps. Cost per subsequent call drops ~80%, and the re-search loop disappears because the brief lists sources already covered.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Strategy | Preserves | Loses | Best for |
+|---|---|---|---|
+| Rolling summary | Gist, decisions if templated | Exact wording, numbers | Long chats, research |
+| Structured state object | Typed facts, constraints | Narrative nuance | Task agents, workflows |
+| Tool-result pruning + refs | Recoverability via re-fetch | Immediate detail | Tool-heavy agents |
+| Subagent isolation | Main-context cleanliness | Summary fidelity | Exploration, search |
+| External memory + retrieval | Everything, on demand | Simplicity; retrieval misses | Very long horizons |
+| Truncate oldest turns | Recent context | Early constraints — dangerous | Almost never alone |
+| Progress file (repo/docs) | Survives sessions | Needs discipline to update | Coding agents |
+
+## Failure modes & traps
+
+- Summarising away constraints: "never email the client directly" paraphrased into oblivion. Copy constraints, numbers, and ids verbatim into pinned sections.
+- Compacting too late: rot already degraded the decisions you are summarising. Trigger at 60–70% of window or at phase boundaries.
+- Compacting too often: cache invalidation and summary-of-summary degradation. Batch at natural boundaries.
+- Briefs that record conclusions without evidence pointers; later steps cannot verify or cite. Keep artifact references.
+- Losing the distinction between user instructions, model inferences, and tool facts in the summary — provenance matters for trust.
+- No post-compaction check: the first sign of a bad brief is repeated or contradictory work ten steps later.
+
+## Interview follow-ups
+
+**Q1. When do you trigger compaction?** At a token threshold (60–70% of window), at phase boundaries, or when rot symptoms appear (repeated work, forgotten constraints) — whichever comes first.
+
+**Q2. Summary vs structured state?** State objects preserve typed facts and constraints reliably; prose summaries preserve reasoning gist. Serious agents use both: state for facts, brief for narrative, refs for detail.
+
+**Q3. How does compaction interact with prompt caching?** Rewriting history invalidates cached prefixes after the edit point. Keep system/tools prefix stable, compact in batches, and let the brief become the new stable prefix.
+
+**Q4. How do you verify compaction quality?** Structured templates, verbatim constraints/numbers, artifact references, and a post-compaction probe: the agent restates goal, constraints, and next step; mismatch triggers re-compaction from stored history.
+
+**Q5. Subagents vs compaction — which first?** Subagent isolation prevents bulk entering the main context; compaction cleans what accumulates anyway. Prevention first, compaction as the safety net.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Context compaction in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Trigger at 60–70% window or phase boundaries; target 5–20× on tool-log bulk.
+- Brief = decisions, constraints (verbatim), state, artifacts with refs, next steps.
+- Prune tool results to stubs; re-fetch detail by reference when needed.
+- Batch compaction to protect prompt-cache prefixes.
+- Probe after compacting: goal, constraints, next step must survive intact.

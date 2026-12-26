@@ -7,61 +7,90 @@ order: 67
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Planning is generating a sequence of steps to achieve a goal; task decomposition breaks a goal into sub-tasks with dependencies, inputs, and success criteria. In LLM systems, planning ranges from model-generated plans executed step by step, to hierarchical decomposition where sub-tasks are delegated to workflows, tools, or subagents, with replanning when observations invalidate assumptions.
 
-Planning and task decomposition is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A good plan is a checklist with dependencies: book flights before hotels near the venue, gather data before analysis. Decomposition turns an overwhelming goal into pieces small enough to execute, verify, and retry independently. Bad plans are vague ("research the market") or brittle, collapsing at the first surprise.
 
-## Core intuition
+## How it works / Formal theory
+Approaches: upfront planning (model writes full plan, executor follows), incremental planning (decide next step from current state, ReAct-style), hierarchical task networks (decompose recursively until steps are executable), and search-based planning (tree search over actions with evaluation, as in reasoning models). Effective sub-tasks are independently verifiable, sized to one tool call or one focused model call, and ordered by dependency graph so independent branches can parallelise.
 
-Planning and task decomposition — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+plan quality checks: coverage of goal, dependency order, verifiable step outputs,
+resource/budget feasibility, contingency for likely failures
+replan triggers: step failure, new information, budget overrun, goal change
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Plans should be explicit artefacts — structured lists with status — rather than buried in model reasoning, so the harness can track progress, resume after interruption, and show users what will happen before irreversible steps.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Planning and task decomposition in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++-------------------------+
+| Goal                    |
++-------------------------+
+             |
+             v
++-------------------------+
+| Decompose into subtasks |
++-------------------------+
+             |
+             v
++-------------------------+
+| Order by dependencies   |
++-------------------------+
+             |
+             v
++-------------------------+
+| Execute + verify each   |
++-------------------------+
+             |
+             v
++-------------------------+
+| Replan on failure       |
++-------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: "Prepare a competitor pricing brief" decomposes into: identify competitor set, collect current pricing pages, extract tiers into a table, normalise currencies and billing periods, compare against own pricing, draft brief with citations. Steps 2–3 parallelise per competitor; step 4 depends on all extractions; a verification step checks table values against sources. When one pricing page is behind a login, replanning substitutes an archived snapshot and flags the caveat. The decomposition made parallelism, verification, and failure handling concrete.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Planning and task decomposition into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| Upfront plan | Coherent, reviewable, parallel | Brittle to surprises |
+| Incremental next-step | Adaptive | Myopic, goal drift |
+| Hierarchical decomposition | Scales to complex goals | Decomposition errors compound |
+| Search/tree planning | Explores alternatives | Compute cost, evaluator quality |
+| Human-authored template | Reliable for known tasks | No flexibility |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Plans with unverifiable steps ("analyse thoroughly") that cannot be checked off.
+- Decomposition into steps still too large for reliable single execution.
+- Dependencies ignored, steps executed in impossible order.
+- No replanning: executor follows a plan the world has invalidated.
+- Planning theatre: elaborate plans for tasks a single call solves.
+- Sub-task success criteria undefined, so completion is declared by vibes.
 
-Suppose a team must apply Planning and task decomposition under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Require plans as structured data with step IDs, dependencies, expected outputs, and status, rendered for user approval when stakes warrant. Cap decomposition depth and step count by budget; more steps multiply failure probability and cost. Build verification into the plan itself — a check step after data collection, a validation step before writes — rather than hoping the executor self-corrects. Define replan triggers and limits: replan on step failure or material new information, at most a set number of times, then escalate. Evaluate planning separately from execution on a task suite: plan coverage and feasibility scored by rubric, execution success given the plan, and end-to-end success. Reuse plan templates for recurring task types, letting the model fill parameters instead of inventing structure each time; templates encode organisational knowledge about how work should be done.
 
-## Follow-up questions to expect
+Show progress against the plan in the UI for long tasks; users tolerate latency they can see, and plan visibility lets them intervene early when direction is wrong.
 
-- How would you measure whether Planning and task decomposition is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Cost-aware planning deserves explicit attention: a plan's steps have token, tool, and latency costs, and the planner should prefer cheaper sufficient paths — a database query over a research subagent, a template over generation. Expose budget in the planning context and score plans partly on estimated cost per successful completion during evaluation. Without this, agents reliably choose thorough, expensive routes that delight in demos and bankrupt in production at volume.
 
-## Common traps
+Plans also serve as the natural unit for human collaboration: a user who can edit the plan before execution corrects direction cheaply, whereas correcting a finished output wastes the whole run. Editable plans, with steps that can be removed, reordered, or annotated, turn agents from slot machines into instruments. Capture those edits as evaluation data; recurring plan corrections reveal systematic planner weaknesses worth fixing in templates or prompts.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Upfront versus incremental planning?** Coherence and parallelism versus adaptivity; hybrids plan upfront and replan on triggers.
+**Q2: Good sub-task properties?** Independently verifiable, right-sized, dependency-ordered, clear success criteria.
+**Q3: When to replan?** Step failure, invalidating information, budget overrun — with replan limits and escalation.
+**Q4: Evaluate planning quality?** Coverage/feasibility rubric, execution success given plan, end-to-end success.
+**Q5: Plans as artefacts why?** Tracking, resumption, user approval, audit — impossible if buried in reasoning text.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Planning and task decomposition in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Decompose into verifiable, dependency-ordered sub-tasks.
+- Plans are structured artefacts with status, not reasoning prose.
+- Verification steps belong inside the plan.
+- Replan on triggers, with limits and escalation.
+- Templates for recurring tasks; model fills parameters.

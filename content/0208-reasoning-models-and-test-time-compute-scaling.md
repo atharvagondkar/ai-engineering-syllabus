@@ -7,61 +7,79 @@ order: 208
 
 > C12. Frontier and advanced awareness [P2/L1]
 
-## Why this matters
+## Definition
 
-Reasoning models and test-time compute scaling is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Reasoning models are LLMs trained to produce extended internal chains of thought — decomposing problems, exploring alternatives, checking intermediate steps — before answering. Test-time compute scaling is the finding that spending more computation at inference (longer thinking, multiple sampled solutions, search and verification) improves accuracy on hard tasks, complementing training-time scaling of parameters and data. The engineering variable becomes: how much thinking does this request deserve?
 
-## Core intuition
+## Intuition
 
-Reasoning models and test-time compute scaling — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A quick answer is a reflex; a worked solution is deliberation. For "what is the capital of France?" deliberation wastes time and money. For a multi-step proof, a debugging session or a contract-risk analysis, thinking longer — trying approaches, noticing contradictions, verifying arithmetic — converts failures into successes. Reasoning models internalise the scratch paper; test-time scaling lets you buy more scratch paper per problem.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Training typically combines supervised fine-tuning on reasoning traces with reinforcement learning rewarding correct final answers (and sometimes process rewards for good intermediate steps), teaching behaviours like backtracking, self-verification and strategy switching. At inference, several scaling levers exist:
 
-- **Definition** — state Reasoning models and test-time compute scaling in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+- **Longer single chain:** higher reasoning-token budget ("thinking effort" settings) for harder prompts.
+- **Parallel sampling + selection:** generate k solutions, pick by majority vote (self-consistency), a verifier model, or unit tests/execution where available.
+- **Search:** tree/graph search over reasoning steps with a value model pruning branches.
+- **Iterative refinement:** critique-and-revise loops, tool-assisted verification (calculator, code execution, retrieval).
 
-## How to reason about it in an interview
+Accuracy typically rises roughly log-linearly with test-time compute over a range, then saturates or degrades (overthinking simple problems, compounding errors in very long chains). Costs scale linearly or worse: reasoning tokens are billed as output, latency grows from seconds to minutes, and context fills with scratch work. System design therefore routes by difficulty: classify or predict problem hardness, set effort budgets per task class, cap total tokens, stream progress, cache results, and verify final answers deterministically where possible. Hidden reasoning traces also raise product questions: users see summaries, not raw chains; traces may contain sensitive data and must be handled in logging.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Reasoning models and test-time compute scaling into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+accuracy ≈ f(log test_time_compute)  # diminishing returns
+cost_per_task = reasoning_tokens * p_out + answer_tokens * p_out
+route: effort = g(predicted_difficulty, value_of_correctness, latency_budget)
+```
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Reasoning models and test-time compute scaling under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  prompt --> [reasoning model: thinking tokens ............]
+             budget = low | medium | high (test-time compute)
+                        |
+                        v
+                   final answer
+  more thinking: accuracy up on hard tasks, cost+latency up always
+  cost/task = (reasoning + answer tokens) x p_out; route by difficulty
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Reasoning models and test-time compute scaling is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a code-review assistant evaluates patches. A standard model at low effort catches 54% of seeded bugs at $0.01/review and 3s latency. A reasoning model at medium effort (~4,000 reasoning tokens) catches 71% at $0.06 and 18s. Sampling 4 solutions and keeping findings confirmed by at least 2 (self-consistency) reaches 76% precision-adjusted recall at $0.24 and 25s parallel latency. The team routes: routine style/typo reviews to the cheap model, security-sensitive paths to medium effort, and release-blocking reviews to the 4-sample ensemble. Blended cost per review is $0.035 with overall catch rate 69% — most of the ensemble's benefit at a seventh of its cost. The lesson: scaling law knowledge becomes a routing policy.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Lever | Accuracy gain | Cost/latency | Best for |
+|---|---|---|---|
+| Higher reasoning effort | Strong on hard multi-step tasks | Linear tokens, seconds-minutes | Maths, code, analysis |
+| Self-consistency (k samples) | Robust; reduces variance | k× cost, parallelisable | Verifiable/short answers |
+| Verifier/reranker | Picks best of k | Extra model calls | Open-ended solutions |
+| Tool-assisted verification | Ground truth checks | Integration complexity | Code, arithmetic, facts |
+| Bigger base model, low effort | Broad capability | Higher per-token price | General tasks, low latency |
+| Fine-tune on task traces | Fast, specialised | Training data effort | Narrow repeated tasks |
+
+## Failure modes & traps
+
+- **Overthinking:** long chains talk the model out of correct simple answers and burn budget; route easy tasks to low effort.
+- **Confident wrong reasoning:** fluent chains with a subtle early error; verification must check steps/results, not tone.
+- **Latency blindness:** minutes-long thinking in an interactive UX without streaming/progress or async design.
+- **Cost explosion:** reasoning tokens dominate bills; per-task budgets and difficulty routing are mandatory.
+- **Trace leakage:** raw chains in logs containing user data or system details; summarise/redact.
+- **Benchmark transfer:** gains on maths competitions do not guarantee gains on your support tickets; measure on task evals.
+
+## Interview follow-ups
+
+1. **What is test-time compute scaling?** Improving accuracy by spending more inference compute — longer reasoning, sampling, search, verification — with diminishing, roughly log-linear returns.
+2. **How do you decide effort per request?** Predict difficulty/value, set token budgets per task class, route easy work to fast models, verify where ground truth exists.
+3. **Self-consistency vs single long chain?** Sampling reduces variance and enables voting; a single chain explores deeper. Combine for high-value tasks; measure cost per correct answer.
+4. **How are reasoning models trained?** SFT on reasoning traces plus RL on outcome (and sometimes process) rewards, teaching decomposition, backtracking and self-checking.
+5. **Risks of exposing raw reasoning traces?** Sensitive data, misleading confidence, and users treating scratch work as explanation; show summaries and final justification instead.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Reasoning models and test-time compute scaling in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Reasoning models think in extended chains; test-time compute buys accuracy with diminishing returns.
+- Levers: effort budget, k-sample voting, verifiers, search, tool verification.
+- Route by difficulty and value; cap reasoning tokens; stream or go async.
+- Metric: cost and latency per correct answer on your task eval, not benchmark scores.
+- Handle traces as sensitive data; show summaries, not raw chains.

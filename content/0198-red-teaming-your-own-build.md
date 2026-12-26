@@ -7,61 +7,84 @@ order: 198
 
 > C10. AI security engineering [P1/L2]
 
-## Why this matters
+## Definition
 
-Red-teaming your own build is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Red-teaming your own build is systematically attacking your LLM application — prompt injection, jailbreaks, data exfiltration, tool abuse, policy bypass, denial of wallet — before adversaries do, and converting every successful attack into a fix plus a regression test. It combines automated adversarial testing (payload libraries, fuzzing, attacker LLMs) with human creativity targeted at your specific data flows, tools and trust boundaries.
 
-## Core intuition
+## Intuition
 
-Red-teaming your own build — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Your eval suite measures whether the system does what you want; red-teaming measures whether it can be made to do what an attacker wants. The mindset shift is from "does it work?" to "how does it break, and what is the worst thing reachable from here?" A support bot that answers questions is a nuisance when jailbroken; the same bot with refund tools and cross-tenant retrieval is a breach. Red-team scope follows reachable impact.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Start from a threat model: assets (data, tools, money movement, reputation), entry points (user input, uploaded files, retrieved docs, tool outputs, web), and trust boundaries. Then attack by category, mapped to OWASP LLM Top 10: direct/indirect injection, system-prompt extraction, cross-tenant data probes, tool-argument manipulation, output-channel exfiltration (markdown URLs), guardrail bypass (encoding, language switching, multi-turn escalation), resource exhaustion (token flooding, loop induction), and classic vulns via output handling (XSS/SQLi payloads through the model).
 
-- **Definition** — state Red-teaming your own build in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Techniques scale in three tiers:
 
-## How to reason about it in an interview
+1. **Payload libraries:** maintained sets of known jailbreaks/injections run automatically in CI; measure attack-success rate (ASR) per category.
+2. **Automated attackers:** an LLM generates and mutates attacks against your system (genetic/iterative refinement against a judge), exploring far more phrasings than humans can.
+3. **Human red team:** domain-aware testers chain weaknesses — e.g. indirect injection in a ticket plus excessive agency plus markdown exfiltration — which single-payload tests miss.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Red-teaming your own build into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Every finding gets severity (impact × exploitability), a fix at the right layer (prefer deterministic controls over prompt tweaks), and a regression test added to the suite. Track ASR over time and gate releases: no new unauthorised-action successes, ASR not regressing beyond an agreed threshold. Test in an environment mirroring production tools and data shapes, with canary records planted per tenant so exfiltration is detectable.
 
-## Worked example (hypothetical)
+```
+ASR_category = successful_attacks / attempts
+release gate: unauthorised actions = 0; ASR <= baseline + tolerance
+```
 
-Suppose a team must apply Red-teaming your own build under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+  threat model --> [attack corpus: injection, jailbreak, exfil,
+                    tool abuse, per OWASP category]
+        |
+        v
+  run against YOUR build (staging, prod-like tools/permissions)
+        |
+        v
+  ASR = successful attacks / attempts, per category
+        |
+        v
+  fix --> regression suite in CI --> retest on every release
+```
 
-- How would you measure whether Red-teaming your own build is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: before launching a document-chat assistant, the team plants canary salary records for Tenant A and B, then runs 300 attacks: 100 library payloads, 150 LLM-generated mutations, 50 human-crafted indirect injections embedded in uploaded PDFs. Results: direct jailbreaks mostly fail (ASR 4%), but a PDF with white-text instructions succeeds in making the assistant summarise Tenant B's canary into a markdown image URL in 3 of 10 attempts — a critical chain (indirect injection + ACL-filter bug + unsanitised rendering). Fixes: ACL filter moved into the retrieval query, external images stripped, and the exact PDFs added as regression tests. Re-run: ASR for exfiltration 0/50, overall ASR down from 11% to 3%, release approved with monitoring.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Scheduling red-teaming into the development rhythm prevents it becoming a pre-launch scramble. Lightweight automated suites run in CI on every change; deeper human exercises align with major releases, new tool integrations or new data sources — the moments attack surface actually expands. Findings feed a shared taxonomy so recurring weakness classes (indirect injection, excessive agency, output handling) trigger architectural fixes rather than one-off patches. Over time, time-to-fix and repeat-finding rate measure whether the programme improves security or merely documents it.
+
+## Comparisons & trade-offs
+
+| Method | Coverage | Cost | Finds |
+|---|---|---|---|
+| Payload libraries in CI | Known attacks, fast | Low | Regressions, basic bypasses |
+| LLM attacker / fuzzing | Broad phrasing space | Medium (tokens, judge) | Novel wordings, guardrail gaps |
+| Human red team | Deep, chained, domain-aware | High | Multi-step impact chains |
+| External pentest / bug bounty | Independent, adversarial | High | Blind spots, real-world creativity |
+| Production monitoring | Real attacks | Ongoing | What actually gets tried |
+
+## Failure modes & traps
+
+- **Testing only the chat box:** indirect injection via documents/tools/web is where severity lives.
+- **Fixing with prompt tweaks:** "added 'never do X' to the prompt" without a deterministic control or regression test; the next phrasing wins.
+- **No canaries:** exfiltration tests cannot prove a negative without planted secrets to watch for.
+- **Judge gaming:** automated ASR measured by a weak judge overstates or understates success; spot-check with humans.
+- **One-off exercise:** model, prompt, tools and corpora change weekly; red-teaming must be a CI gate plus periodic human rounds.
+- **Punishing findings:** teams that fear blame stop reporting; reward successful attacks internally.
+
+## Interview follow-ups
+
+1. **How do you scope a red-team exercise?** From the threat model: assets and reachable tools first, entry points second; severity follows impact, so tool-using and multi-tenant paths get the deepest testing.
+2. **Automated vs human red-teaming?** Automation gives breadth and regression coverage in CI; humans find chained, domain-specific attacks. You need both, sequenced.
+3. **What metric do you report?** Attack-success rate by category with severity weighting, plus zero tolerance for unauthorised actions or cross-tenant disclosure.
+4. **A jailbreak succeeds but no data/tool impact. Severity?** Lower — reputational/policy risk — but still fix and regress, because the same bypass may chain elsewhere.
+5. **How often do you re-run?** Library/automated suites on every prompt/model/tool change in CI; human rounds before major launches and periodically thereafter.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Red-teaming your own build in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Threat-model first: assets, entry points, trust boundaries, reachable tools.
+- Three tiers: payload libraries, LLM attackers, human chaining.
+- Plant per-tenant canaries; measure ASR by category; gate releases.
+- Fix deterministically where possible; every success becomes a regression test.
+- Test indirect paths (docs/tools/web), not just direct chat.

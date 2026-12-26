@@ -7,61 +7,92 @@ order: 68
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Tool design defines the interface through which models act on systems: function contracts with typed schemas, clear descriptions, idempotency guarantees, structured error handling, and least-privilege permissions. Well-designed tools are safe for a probabilistic caller: narrow in scope, explicit about side effects, forgiving of malformed input through validation, and informative when they fail.
 
-Tool design (contracts, schemas, idempotency, error handling, least privilege) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Design tools as if the caller is a smart but occasionally confused intern with no memory: label everything, constrain choices, make dangerous actions require confirmation, and ensure pressing the same button twice does not charge the customer twice. The model supplies judgement; the tool supplies guardrails.
 
-## Core intuition
+## How it works / Formal theory
+Each tool declares name, purpose, parameters with types, enums, required fields, and examples; descriptions state when to use it and when not to, since model tool selection is driven by description quality. Read tools and write tools are separated, with writes requiring confirmation and idempotency keys so retries are safe. Errors return structured, actionable information — error class, what was wrong, valid alternatives — enabling model recovery instead of blind retries.
 
-Tool design (contracts, schemas, idempotency, error handling, least privilege) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+contract: {name, description, params schema, returns schema, side_effects, auth scope}
+idempotency: same key + same params -> same result, no duplicate side effect
+least privilege: per-tool credentials scoped to minimal data/actions, user-context bound
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Tool granularity matters: too many overlapping tools confuse selection; too few mega-tools with mode flags invite parameter errors. A practical range is a focused set per agent, with namespaced groups and routing when the catalogue grows. Return values should be projected to what the model needs next, with pagination for large results.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Tool design (contracts, schemas, idempotency, error handling, least privilege) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++---------------------------+
+| Tool contract + schema    |
++---------------------------+
+              |
+              v
++---------------------------+
+| Validate arguments        |
++---------------------------+
+              |
+              v
++---------------------------+
+| Idempotency key           |
++---------------------------+
+              |
+              v
++---------------------------+
+| Execute least-privilege   |
++---------------------------+
+              |
+              v
++---------------------------+
+| Structured result / error |
++---------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a refunds tool originally accepts free-text amount and reason, executes immediately, and returns "error" on failure. Incidents: duplicate refunds on retry, wrong-currency amounts, silent failures. Redesign: typed parameters (amount in minor units, currency enum, order ID validated), idempotency key required, amounts above a threshold require human approval, dry-run mode returns the exact effect for confirmation, errors specify cause and remedy. Duplicate refunds drop to zero and model recovery from errors becomes routine. None of this required a better model.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Tool design (contracts, schemas, idempotency, error handling, least privilege) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Design choice | Benefit | Cost |
+|---|---|---|
+| Narrow typed tools | Fewer parameter errors | More tools to maintain |
+| Enums over free text | Constrained, validatable | Schema updates for new values |
+| Idempotency keys | Safe retries | Storage, key management |
+| Dry-run/confirmation | Prevents bad writes | Extra interaction step |
+| Rich error messages | Model self-recovery | Design effort per tool |
+| Projected returns | Context efficiency | May omit needed detail |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Write tools with no confirmation, idempotency, or audit trail.
+- Descriptions that overlap, so the model picks the wrong tool confidently.
+- Free-text parameters where enums or IDs belong.
+- Errors as bare codes or stack traces the model cannot act on.
+- Over-privileged credentials shared across users and tools.
+- Huge unpaginated returns flooding context.
+- Tool behaviour changed without versioning, breaking agent evals silently.
 
-Suppose a team must apply Tool design (contracts, schemas, idempotency, error handling, least privilege) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Write tool descriptions as user documentation for the model: purpose, when to use, when not to, parameter meanings, and one example call. Validate parameters server-side regardless of schema, because model output is untrusted input. Classify tools by risk — read, reversible write, irreversible write, financial — and attach controls per class: approval thresholds, rate limits, audit logging, and kill switches. Test tools with adversarial model behaviour: malformed parameters, repeated calls, out-of-scope requests, and injection through returned data. Version tools and run agent eval suites on changes, since description edits alone can shift selection behaviour. Monitor tool-level metrics: call volume, error classes, retry rates, and approval outcomes, reviewing the top error classes as design feedback.
 
-## Follow-up questions to expect
+Keep a tool registry with owners and deprecation policy as the catalogue grows across teams; unowned tools become unpatched attack surface.
 
-- How would you measure whether Tool design (contracts, schemas, idempotency, error handling, least privilege) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Documentation and ownership complete the picture: every tool needs an owner, an SLA, example calls, and a changelog, discoverable in a registry that agent builders actually consult. Deprecate tools with notice periods and usage telemetry so removals do not break running agents silently. Treat tool descriptions as prompts under version control with review, because a careless description edit can reroute model behaviour across every agent using that tool. The registry is where tool governance becomes real rather than aspirational.
 
-## Common traps
+Sandboxing completes tool safety for code-executing or browsing tools: isolated environments, network egress controls, and resource limits ensure a confused or manipulated model cannot reach internal systems or exfiltrate data through tool channels.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Idempotency why?** Retries are inevitable; same key must not duplicate side effects like payments or refunds.
+**Q2: Least privilege in tools?** Per-tool scoped credentials bound to user context, minimal data and actions.
+**Q3: Error design for models?** Structured, actionable errors naming the problem and valid alternatives, enabling recovery.
+**Q4: Tool granularity?** Focused tools with distinct descriptions; too many overlapping tools degrade selection.
+**Q5: Write-tool controls?** Confirmation with exact parameters, thresholds for approval, audit logs, dry-run.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Tool design (contracts, schemas, idempotency, error handling, least privilege) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Typed schemas, enums, examples; descriptions drive selection.
+- Separate read/write; writes get confirmation + idempotency keys.
+- Structured actionable errors; projected, paginated returns.
+- Least-privilege per-tool credentials, user-bound.
+- Version tools; eval agent behaviour on changes.

@@ -7,61 +7,80 @@ order: 39
 
 > B3. LLM and foundation-model fluency [P0/L2]
 
-## Why this matters
+## Definition
+A model card is a structured disclosure of a model's intended use, training data provenance, evaluation results, limitations, and ethical or safety considerations. A benchmark is a fixed dataset plus scoring rule used to compare models. Public benchmarks mislead when test items leaked into training (contamination), scores cluster near the ceiling (saturation), or the benchmark task differs from the deployment task (task mismatch). Your own task benchmark is a private, representative eval set drawn from the real workload, with labels, slices, and a scoring rubric you control.
 
-Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A leaderboard score is like a car's top speed on a test track: real, but weakly predictive of commute time in rain with passengers. MMLU-style multiple choice measures knowledge recall under one prompt format; your support assistant must refuse out-of-scope requests, cite policy, and stay under a latency budget. The gap between those is where products fail. Model cards tell you what the maker claims and discloses; your benchmark tells you what happens on your distribution.
 
-## Core intuition
+## How it works / Formal theory
+Read a model card for: intended and out-of-scope uses, training data cutoff and sources, context length, licence, known failure modes, and evaluations with prompt format, shot count, temperature, and sample size. A score without those conditions is not reproducible. Contamination inflates scores because memorised answers bypass generalisation; detection uses n-gram overlap against training corpora (when available), canary strings, perplexity gaps between original and paraphrased items, and performance collapse on freshly written variants. Saturation compresses differences: at 92% versus 93% on 1,000 items, the standard error of a proportion is roughly sqrt(p(1-p)/n) ≈ 0.85 percentage points, so the gap is within noise.
 
-Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+SE(p) = sqrt(p(1-p)/n)
+n for ±2pp at p=0.8, 95% CI ≈ (1.96^2 * 0.8*0.2)/0.02^2 ≈ 1,537 items
+paired comparison: use McNemar / bootstrap on per-item diffs, not two independent CIs
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Building your own benchmark: sample 300–1,500 real or realistic cases, stratify by intent, difficulty, language, and risk slice; write gold answers or rubrics; freeze a held-out split never used for prompt tuning; version it; report slice scores, not only the mean. Refresh 10–20% quarterly to fight internal overfitting, because teams optimise prompts against a fixed set until it becomes a training set in effect.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++----------------------------------+
+| Public benchmark                 |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Check contamination + saturation |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Build own task benchmark         |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Model card + limits              |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Selection decision               |
++----------------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: two models score 88% and 86% on a public reasoning benchmark. On your 800-case claims-triage benchmark, model A scores 81.2% and B scores 84.0%, with B better on the high-risk slice (fraud indicators) by 6 points. Per-item paired bootstrap gives a 95% interval for the difference of +1.1 to +4.6 points for B. Decision: choose B despite the leaderboard, because the private set matches task, format, and risk weighting, and the paired test shows the gap is unlikely to be noise.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Source | Strength | Weakness | Use for |
+|---|---|---|---|
+| Public benchmark | Comparable, cheap, broad | Contamination, saturation, mismatch | Shortlisting |
+| Model card | Provenance, limits, licence | Self-reported, selective | Risk review |
+| Private task benchmark | Matches distribution and rubric | Costly, can be overfit | Selection, regression |
+| Live A/B test | Real outcomes | Slow, confounded, risky | Final validation |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Quoting a benchmark without prompt format, shot count, or decoding settings; few-shot versus zero-shot can move scores several points.
+- Treating a 1-point leaderboard gap on a few hundred items as decisive; check the standard error first.
+- Building a private set only from easy, clean examples, then being surprised by typos, mixed language, and adversarial users.
+- Tuning prompts on the full benchmark and reporting the same number as evidence; keep a sealed split.
+- Ignoring licence, data-residency, and cutoff date in the card because accuracy looked good.
+- Averaging away a catastrophic slice: 95% overall can hide 60% on the regulated slice that matters.
 
-Suppose a team must apply Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: How do you detect contamination?** Look for suspiciously high scores on public items versus paraphrased or newly authored equivalents, n-gram overlap where corpora are disclosed, and canary leakage. The practical defence is a private, refreshed benchmark.
+**Q2: How many eval cases do you need?** Power it: ±2 points at 80% accuracy needs roughly 1,500 items for a single proportion; paired designs need fewer because per-item correlation reduces variance.
+**Q3: Benchmark saturates at 95%+. What now?** Add harder slices, adversarial variants, and process metrics such as citation correctness; switch the headline metric to the slice with headroom.
+**Q4: Model card says "not for medical advice" but you want a health feature. Response?** That is an out-of-scope use: you need your own validation, clinical review, guardrails, and legal sign-off; the vendor disclaimer transfers risk to you.
+**Q5: Why report slices?** Means hide tail risk. Slice by intent, language, and harm category so a regression in a small critical group is visible.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- SE = sqrt(p(1-p)/n); 1,000 items at p=0.9 → SE ≈ 0.95pp.
+- Contamination, saturation, mismatch: the three reasons public scores mislead.
+- Private benchmark: representative, stratified, rubric-scored, sealed split, refreshed.
+- Always record prompt format, shots, temperature, model version, date.
+- Paired bootstrap/McNemar beats comparing two independent confidence intervals.

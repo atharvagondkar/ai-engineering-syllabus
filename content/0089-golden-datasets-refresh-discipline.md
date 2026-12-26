@@ -7,60 +7,99 @@ order: 89
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Golden datasets: refresh discipline is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Refresh discipline is the ongoing process of keeping a golden dataset representative and truthful: adding cases for new features, users, and failure modes; retiring cases whose expected behaviour is obsolete; updating labels when policy or facts change; and versioning every change so scores remain interpretable. A golden dataset is a living instrument, not a monument — without refresh, it gradually certifies a product that no longer exists, for users who no longer behave that way.
 
-## Core intuition
+## Intuition
 
-Golden datasets: refresh discipline — retiring stale cases and adding new failure modes over time
+Products drift: new features launch, policies change, users discover new uses, attackers find new phrasings, and the model itself changes what "typical output" means. Each drift quietly invalidates some cases — the expected answer cites last year's refund policy, the edge case is now the main flow, the adversarial case was patched two models ago. Refresh is the maintenance that keeps the measuring instrument calibrated; skip it and rising scores may mean only that the exam got easier.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Run refresh as a cadence with triggers. Scheduled: monthly intake of production-sampled cases, quarterly review of strata balance and label accuracy. Event-driven: every incident, major launch, policy change, or model swap adds cases and re-checks affected labels. Each case carries provenance and a review-by date; cases past it are revalidated or retired.
 
-- **Golden datasets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Refresh discipline — retiring stale cases and adding new failure modes over time** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+dataset v(n+1) = v(n) + new production/failure cases
+               - retired (obsolete expected behaviour, duplicates, leaked PII)
+               ± relabelled (policy/fact changes, rubric clarifications)
+report scores on: frozen core (trend) + current full set (coverage) — never silently mix
+```
 
-## How to reason about it in an interview
+The frozen-core pattern resolves the tension between comparability and coverage. Keep a stable subset unchanged for trend lines across releases, while the full living set grows around it. When the core itself must change — rubric redefined, policy rewritten — re-baseline explicitly: score the old system on the new set if possible, annotate the break, and never present pre/post numbers as a continuous trend.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Golden datasets: refresh discipline into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Retirement criteria matter as much as additions. Retire cases that are duplicates, that every candidate passes trivially and which no longer discriminate (keep a few as sanity checks), whose labels are disputed beyond adjudication, or whose expected behaviour the product intentionally changed. Additions should target observed gaps: failure clusters from production, under-represented segments, new languages, new attack patterns. Track set composition over time — strata proportions, segment coverage, label age — as health metrics of the instrument itself.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Golden datasets: refresh discipline under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++----------------------------------+
+| Golden set vN                    |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Add production/failure cases     |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Retire obsolete, relabel changed |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Frozen core for trend            |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| vN+1                             |
++----------------------------------+
+                  |
+                <-- repeat until stop condition / budget
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Golden datasets: refresh discipline is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a travel assistant's golden set, built at launch, still shows 94% after a year while complaints rise. Audit finds: 18% of cases reference a discontinued fare class, no cases cover the new group-booking feature (now 25% of traffic), adversarial cases predate a known injection pattern seen in production, and labels encode an old cancellation policy. Refresh adds 150 production cases including group bookings, retires 70 obsolete, relabels 40 policy cases, and freezes a 200-case core for trends. Hypothetical re-score on the refreshed set: 86% overall, group-booking 78% — lower numbers, truer picture, and a fix list the old set could never have produced.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Trend comparability | Coverage of current product | Risk |
+|---|---|---|---|
+| Never change the set | Perfect | Decays steadily | Certifying a vanished product |
+| Replace wholesale each quarter | None | High | Scores incomparable; regressions hidden |
+| Frozen core + living set | Good on core | High on full set | Two numbers to explain |
+| Continuous intake, versioned snapshots | Good via snapshots | High | Pipeline and labelling cost |
+| Incident-only additions | Medium | Skewed to failures | Set drifts pessimistic, unrepresentative |
+
+## Failure modes & traps
+
+- Silent label changes: editing expected answers without versioning, so a score jump is actually an exam change. Every edit bumps the version with a changelog.
+- Addition without retirement: the set bloats, run cost grows, obsolete cases punish correct new behaviour — the model fails for following current policy.
+- Refreshing only from failures: the set becomes a museum of past bugs and stops estimating everyday quality. Keep random representative intake.
+- Discriminative decay: cases everyone passes stay forever, inflating scores and wasting run budget. Retire or demote to sanity checks.
+- Refresh as score management: quietly dropping hard cases before a launch review. Changes need review and rationale independent of the launch decision.
+- Forgetting deletion obligations: retired-for-privacy cases lingering in old snapshots. Deletion propagates to all versions.
+
+## Interview follow-ups
+
+**Q1. Why do golden datasets decay?** Product, policy, users, attacks, and models all change; expected behaviours expire and new usage goes unrepresented, so scores drift from reality.
+
+**Q2. How do you keep trends comparable while refreshing?** Frozen core subset for trend, living full set for coverage, versioned snapshots, and explicit re-baselining with annotated breaks when definitions change.
+
+**Q3. What triggers a refresh besides schedule?** Incidents, launches, policy changes, model swaps, new segments or languages, and observed divergence between offline scores and online metrics.
+
+**Q4. When do you retire a case?** Obsolete expected behaviour, duplicates, non-discriminating trivial passes, unresolvable label disputes, or privacy deletion.
+
+**Q5. How do you know the set itself is healthy?** Composition metrics: strata balance, segment coverage, label age, per-case pass-rate distribution, and correlation with online outcomes.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Golden datasets: refresh discipline in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Refresh = add (new usage/failures) + retire (obsolete) + relabel (policy/facts), all versioned.
+- Frozen core for trends; living set for coverage; annotate re-baselines.
+- Triggers: monthly intake, quarterly audit, plus incidents/launches/policy changes.
+- Keep random representative intake, not failures only.
+- Retire non-discriminating and obsolete cases; they inflate and mislead.
+- Dataset health metrics: coverage, label age, strata balance, online correlation.

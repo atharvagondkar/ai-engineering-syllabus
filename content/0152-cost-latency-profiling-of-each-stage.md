@@ -7,61 +7,87 @@ order: 152
 
 > C5. Production RAG engineering [P1/L3]
 
-## Why this matters
+## Definition
+Cost and latency profiling of each stage means measuring, for every component of an LLM or RAG pipeline — query rewriting, embedding, retrieval, reranking, context assembly, generation, tool calls, validation — its contribution to total response time and total spend, at percentiles and per request type. It replaces aggregate impressions (“the system is slow and expensive”) with a budget table that shows where optimisation pays.
 
-Cost/latency profiling of each stage is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Pipelines hide their costs in different currencies: retrieval is milliseconds, reranking is per-candidate fees, generation is tokens multiplied by price, and retries quietly multiply everything. Teams routinely optimise the visible stage — swapping the generation model — while an unmeasured reranker or an over-long context dominates the bill. Profiling each stage, in both milliseconds and money, directs effort to the largest term instead of the most fashionable one.
 
-## Core intuition
+## How it works / Formal theory
+Instrument spans with start/end timestamps and cost attributes: tokens by type and price for model calls, candidate counts for rerankers, rows scanned or index size for retrieval, and external API fees for tools. Aggregate as p50/p95 latency and mean cost per stage, sliced by feature, tenant, and query type. The accounting identities:
+```
+total_latency ≈ Σ stage latencies (serial) or max of parallel branches
+total_cost    = Σ (tokens_stage × price_stage) + rerank_fees + tool_fees + infra share
+```
+Waterfall visualisations show serial bottlenecks; cost breakdowns show spend concentration. Optimisation follows the profile: parallelise independent stages, cache repeated work, trim context, route easy queries to cheaper models, reduce reranker candidates, or batch embedding calls. Guardrails include per-stage budgets with alerts, so a prompt change inflating context tokens or a retrieval change doubling candidates is caught as a budget breach, not a monthly invoice surprise. Offline ingestion costs — parsing, embedding, indexing — are profiled separately and amortised per query for full unit economics.
 
-Cost/latency profiling of each stage — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++---------------------------+
+| Pipeline stages           |
++---------------------------+
+              |
+              v
++---------------------------+
+| Span latency p50/p95      |
++---------------------------+
+              |
+              v
++---------------------------+
+| Cost per stage            |
++---------------------------+
+              |
+              v
++---------------------------+
+| Attack largest term       |
++---------------------------+
+              |
+              v
++---------------------------+
+| Re-profile with eval gate |
++---------------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a RAG assistant's p95 latency is 7.8 seconds and mean cost $0.041 per query. Profiling shows query rewriting 900 ms and $0.004, retrieval 250 ms, reranking 50 candidates 1.1 seconds and $0.008, generation with 7,500 context tokens 5.2 seconds and $0.027, validation 300 ms. Optimisations: skip rewriting for short queries, rerank 25 candidates instead of 50, trim context to the top 6 chunks after reranking, and stream generation. p95 falls to 4.6 seconds and cost to $0.024 per query, with evaluation correctness unchanged. The profile also reveals retries adding 12% of generation cost, prompting a retry-budget fix.
 
-- **Definition** — state Cost/latency profiling of each stage in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Stage | Typical latency driver | Typical cost driver | Optimisation lever |
+|---|---|---|---|
+| Query rewriting | Extra model call | Tokens per rewrite | Skip for simple queries, small model |
+| Embedding query | API round trip | Per-token fee | Cache, local model |
+| Vector/sparse retrieval | Index size, filters | Infrastructure | Index tuning, pre-filtering |
+| Reranking | Candidate count | Per-candidate pricing | Fewer candidates, cheaper reranker |
+| Generation | Output tokens, context prefill | Input + output tokens | Trim context, route models, stream |
+| Tool calls | External API speed | Per-call fees | Parallelise, cache, timeouts |
+| Validation/judging | Extra model calls | Tokens | Sample instead of always-on |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Profiling only generation,** missing reranker fees, rewriting calls, and retry multiplication.
+- **Averages hiding tails:** p95 stage latencies reveal queueing and provider variance that means conceal.
+- **Ignoring offline costs:** ingestion and re-embedding excluded from unit economics until the bill arrives.
+- **Optimising cost into quality loss** without evaluation gates per change.
+- **Serial stages that could parallelise,** such as independent tool calls or retrieval branches.
+- **No per-stage budgets,** so regressions accumulate silently across releases.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Cost/latency profiling of each stage into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Cost/latency profiling of each stage under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Cost/latency profiling of each stage is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: System is slow and expensive. First move?** Profile stages for p95 latency and mean cost, then attack the largest terms with evaluation guardrails.
+**Q2: How do you attribute cost per stage?** Span-level token counts and fees with versioned prices, aggregated by feature and query type, reconciled with invoices.
+**Q3: Reranking 100 candidates — worth it?** Only if recall gains justify latency and fees; profile quality versus candidate count and choose the knee of the curve.
+**Q4: Parallelism opportunities in RAG?** Hybrid retrieval branches, independent tool calls, and validation overlapping generation where safe.
+**Q5: Budgets and alerts design?** Per-stage latency and cost budgets per feature, alerting on percentile or mean breaches after releases.
 
 ## Cheat sheet
+- Profile every stage in milliseconds and money, at p50/p95.
+- Generation usually dominates; reranking and rewriting hide in plain sight.
+- Trim context, cut candidates, route models, cache, parallelise.
+- Count retries and offline ingestion in unit economics.
+- Per-stage budgets with alerts catch regressions early.
+- Optimise with evaluation gates, never cost alone.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Add span timing and cost attributes to the shared pipeline code so new stages are profiled by default. Review a stage budget table after every significant prompt, model, or retrieval change, comparing against the previous release. Slice profiles by query type, because averages blend cheap lookups with expensive research questions. Reconcile profiled cost against provider invoices monthly to keep the accounting honest.
 
-## Mastery check
-
-- Explain Cost/latency profiling of each stage in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Profiling is a habit, not an incident response: stage budgets reviewed every release keep small regressions from compounding into slow, expensive systems.
+Measure first, then optimise the stage the numbers indict.

@@ -7,63 +7,82 @@ order: 226
 
 > Builder project ladder (portfolio evidence, in order)
 
-## Why this matters
+## Definition
 
-Project 6 — Capstone: deployed fintech AI product is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Project 6, the capstone, is designing, building, deploying and operating a complete AI product in a fintech setting — for example an AI support/copilot for banking, a document-verification onboarding flow, a fraud-alert triage assistant, or a personal-finance insights product — with real users or realistic simulation, production infrastructure, security/compliance controls, evaluation, cost management and a written case study. It integrates every prior project skill into one deployed system.
 
-## Core intuition
+## Intuition
 
-Eval-gated CI, observability, cost dashboard, guardrails/red-team report, demo + written case study (problem, architecture, evals, trade-offs, results).
+Fintech is where AI engineering meets consequences: money movement, regulated data, fraud adversaries, audit requirements. A capstone here proves the full stack of judgement — product scoping, architecture, guardrails, evaluation, deployment, monitoring, incident thinking — under constraints that punish hand-waving. The artefact is not just the product; it is the evidence trail: decisions, metrics, failures and fixes.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Capstone requirements:
 
-- **Eval-gated CI** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Observability** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Cost dashboard** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Guardrails/red-team report, demo + written case study (problem** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Trade-offs, results)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+1. **Product definition:** target user, problem, success metrics (task success, resolution rate, cost per task, satisfaction), explicit non-goals and risk appetite. Fintech scope discipline: no autonomous money movement without approval; advice boundaries clear.
+2. **Architecture:** services and data flow diagram; model choices with routing; RAG/extraction/agent components reusing prior projects; APIs, queues, caching; deployment on a cloud (AWS/GCP/Azure) with IaC or documented setup, CI/CD, environments.
+3. **Security/compliance:** authentication/authorisation (delegated, scoped), PII handling and retention, encryption, audit logs, guardrails, injection/exfiltration defences, red-team results, data-residency and regulatory considerations (KYC/AML context, advice disclaimers) appropriate to scope.
+4. **Evaluation:** offline suites (quality, safety, adversarial), online metrics and feedback loops, human-review operations, quality gates for releases.
+5. **Operations:** observability (traces, dashboards, alerts), FinOps (per-feature cost attribution, budgets), incident runbook, rollback plan, model/prompt versioning.
+6. **Case study write-up:** problem, architecture, key decisions and trade-offs, metrics before/after, failure analysis, what you would do next. Demo video and public repo where possible.
 
-## How to reason about it in an interview
+```
+success = user outcome improved AND risk bounded AND unit cost viable
+evidence = metrics + evals + traces + decisions, not screenshots alone
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Project 6 — Capstone: deployed fintech AI product into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Scope guidance: narrow and deep beats broad and shallow. One workflow done production-grade (e.g. dispute-status assistant with account tools, approvals and audit) outranks five half-built features.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Project 6 — Capstone: deployed fintech AI product under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  Project 6: capstone deployed fintech AI product
+  user --> [app/API] --> [agent/RAG core] --> [core banking tools]
+              | guardrails, approval gates, audit, FinOps
+              v
+  evals in CI, canary deploys, incident playbook, cost/task tracked
+  success = user outcome improved AND risk bounded AND unit cost
+  viable -- all three, demonstrated with numbers
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Project 6 — Capstone: deployed fintech AI product is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical capstone: "Dispute copilot" for a neobank — customers chat about card disputes; the agent authenticates, fetches transactions via scoped tools, explains dispute status from policy RAG with citations, drafts dispute submissions, and routes chargeback filing to human approval. Deployed on cloud with containerised services, Postgres, vector index with ACL filtering, tracing and cost dashboards. Results over a 4-week pilot with simulated-plus-beta traffic: 68% of dispute queries resolved without human agent, median resolution time from 2 days to 9 minutes for status queries, zero policy violations in red-team suite (40 injection/exfiltration attempts), cost $0.09 per resolved query vs $4.20 human-handled. Failure analysis: address-change requests (out of scope) initially mishandled — fixed with intent routing and explicit scope refusal. Case study documents architecture, guardrails, evals and the incident where a prompt change regressed citation accuracy and was rolled back via versioned prompts.
 
-## Common traps
+Delivery planning is part of the capstone evidence. A credible roadmap sequences risk reduction first: authentication and audit before agent autonomy, evaluation harness before prompt iteration, human-review operations before traffic growth. Stakeholder mapping matters in fintech — compliance, risk, operations and support each hold veto-shaped concerns, and the case study should show how their requirements shaped scope. Budget the pilot honestly: model spend, infrastructure, review labour and incident time, compared against the cost of the manual process replaced. A short pre-mortem — imagining the pilot failed and listing why — usually surfaces the injection, leakage and advice-boundary risks early enough to design against them. Presenting that planning trail demonstrates senior judgement beyond the code.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Scope choice | Benefit | Risk |
+|---|---|---|
+| Narrow workflow, production depth | Credible metrics, manageable risk | Less feature breadth to show |
+| Broad multi-feature product | Impressive surface | Shallow quality, unbounded risk |
+| Human approval on money actions | Safety, compliance | Slower automation metrics |
+| Fully autonomous actions | Higher automation rate | Unacceptable fintech risk |
+| Managed AI APIs | Speed, quality | Cost, data-egress review |
+| Self-hosted models | Control, privacy | Ops burden, quality ceiling |
+
+## Failure modes & traps
+
+- **Advice/regulatory overreach:** product giving regulated financial advice or implying guarantees without disclaimers and boundaries.
+- **Autonomous money movement** without approval, limits and audit — a capstone-ending design flaw.
+- **Security as afterthought:** auth, PII, injection and exfiltration controls bolted on after the demo works.
+- **No operational story:** no monitoring, cost attribution, rollback or incident plan; deployment is a screenshot.
+- **Vanity metrics:** chat volume and demo applause instead of resolution rate, violations, cost per task.
+- **Scope sprawl:** five features at demo quality instead of one at production quality.
+
+## Interview follow-ups
+
+1. **Walk me through your capstone architecture.** Components, data flow, model routing, tools, guardrails, deployment — and why each choice.
+2. **How did you handle fintech risk?** Approval gates, scoped credentials, audit logs, PII controls, red-teaming, advice boundaries.
+3. **What metrics proved it worked?** Resolution rate, time saved, policy violations, cost per task, user satisfaction — with baselines.
+4. **Tell me about a failure in production/pilot.** Detection via monitoring/evals, root cause, fix, regression test, rollback if needed.
+5. **What would you build next?** Prioritised by user value and risk, with the evaluation that would justify it.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Project 6 — Capstone: deployed fintech AI product in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Narrow, deep, deployed: one fintech workflow at production quality.
+- Guardrails first: approvals on money actions, scoped auth, audit, red-team.
+- Evidence trail: metrics, evals, traces, cost attribution, decisions.
+- Operate it: dashboards, alerts, versioning, rollback, runbook.
+- Case study write-up is half the deliverable.

@@ -7,61 +7,87 @@ order: 127
 
 > C3. Classical ML engineering [P1/L2–L3]
 
-## Why this matters
+## Definition
+Feature engineering is the design and construction of input variables that make the underlying pattern learnable: aggregations over time windows, ratios, encodings of categories, text and date decompositions, interaction terms, and domain-derived quantities. For classical models especially, feature quality usually matters more than algorithm choice, because a linear model with the right feature can beat a complex model fed raw columns.
 
-Feature engineering is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Models learn from the representation you give them. A tree cannot easily discover “spending divided by income” from the two raw numbers, and a linear model cannot invent “days since last purchase” from timestamps. Feature engineering injects domain knowledge into the representation so the model's job becomes fitting a simple boundary instead of rediscovering arithmetic. The best features encode a hypothesis about the mechanism generating the outcome.
 
-## Core intuition
+## How it works / Formal theory
+Families of features: numeric transforms (log for skewed amounts, clipping outliers, binning); categorical encodings (one-hot, frequency, out-of-fold target encoding); temporal features (hour, day of week, cyclical sin/cos encodings, recency, rolling counts and sums over 1h/24h/30d windows); aggregations per entity (mean, max, standard deviation, distinct counts); text features (length, keyword flags, TF-IDF, embeddings); and interactions or ratios between variables. Cyclical encoding preserves adjacency:
+```
+hour_sin = sin(2π·hour/24),  hour_cos = cos(2π·hour/24)
+```
+Target encoding replaces a category with its smoothed outcome rate:
+```
+encoded = (n_category · mean_category + m · global_mean) / (n_category + m)
+```
+with smoothing strength `m` often 10–100, computed out-of-fold to avoid leakage. Every feature needs a serving story: computable at prediction time from data available then, within latency budget, with defined behaviour for missing or unseen values. Feature importance, permutation importance, and ablation studies verify which features earn their complexity.
 
-Feature engineering — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++----------------------------------+
+| Raw fields                       |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Encode, scale, aggregate         |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Leakage-safe transforms in folds |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Feature matrix                   |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Model                            |
++----------------------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a fraud model starts with raw transaction amount, merchant category, and hour, reaching PR-AUC 0.38. Adding velocity features — count and sum of transactions in the last hour and day, time since previous transaction, amount relative to the customer's 30-day median, and distance from the previous transaction location — lifts PR-AUC to 0.57. The single strongest feature is amount divided by customer median, because fraud is defined relative to normal behaviour, not absolute size. A leakage check removes “chargeback filed within 7 days”, which had briefly produced PR-AUC 0.94 and would have been useless at authorisation time.
 
-- **Definition** — state Feature engineering in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Technique | Strength | Risk | Notes |
+|---|---|---|---|
+| Ratios / relative features | Capture abnormality vs baseline | Division by zero, instability | Clip and handle denominators |
+| Rolling window aggregates | Behavioural context | Point-in-time complexity | Must exclude future events |
+| Target encoding | Handles high cardinality | Leakage without out-of-fold computation | Smooth toward global mean |
+| One-hot encoding | Clean, interpretable | Column explosion | Cap cardinality |
+| Log transform | Tames skew for linear models | Undefined at zero/negative | Use log1p, check domain |
+| Embeddings as features | Rich semantics from text/images | Versioning, opacity | Freeze model version |
+| Raw features + GBM | Less manual work | Misses ratios/windows trees can't build | Still needs temporal features |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Leakage features** computed from post-outcome data; ask of every feature, “was this knowable at prediction time?”
+- **Train/serve mismatch:** feature computed in SQL for training and Python for serving with different null handling.
+- **Unbounded cardinality:** user IDs as categories memorise training data and fail on new users.
+- **Outlier-sensitive aggregates:** a single erroneous amount destroys means; prefer medians and clipping.
+- **Feature sprawl:** hundreds of correlated features slow serving and obscure debugging; ablate and prune.
+- **Ignoring missingness meaning:** missing income may itself predict default; add indicators instead of only imputing.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Feature engineering into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Feature engineering under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Feature engineering is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Which features for predicting late delivery?** Distance, carrier history, promised window, weather at dispatch, order size, historical lateness for the route — all knowable at dispatch time.
+**Q2: How do you encode a category with 50,000 levels?** Frequency plus smoothed target encoding out-of-fold, or embeddings; one-hot is impractical and sparse.
+**Q3: How do you detect a leaking feature?** Suspiciously high importance, availability audit against prediction timestamp, and performance collapse in time-based validation.
+**Q4: Trees vs linear models in feature needs?** Linear models need explicit interactions and transforms; trees find thresholds but still cannot build ratios or window aggregates alone.
+**Q5: How do you decide a feature is worth keeping?** Ablation on validation, stability across time folds, serving cost, and whether its meaning can be explained to stakeholders.
 
 ## Cheat sheet
+- Features encode mechanism hypotheses; relative-to-baseline beats raw values.
+- Windows, recency, velocity, and ratios are the workhorses for behavioural data.
+- Target encoding: smoothed, out-of-fold, or it leaks.
+- Cyclical variables get sin/cos encodings.
+- Every feature needs a prediction-time availability and missing-value story.
+- Ablate ruthlessly; prune features that do not earn their serving cost.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Feature engineering in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Practical checklist
+Maintain a feature catalogue recording each feature's definition, source fields, computation window, owner, and the prediction-time availability argument. Prototype features in the same code path that will serve them, or generate training and serving features from one shared definition to prevent silent divergence. Test edge cases explicitly: first-ever transaction with no history, entities with a single event, timezones crossing midnight, and currencies with different scales. Review the top features with domain experts before launch; a feature that experts find implausible is often leakage or a data artefact wearing a convincing name.

@@ -7,60 +7,96 @@ order: 78
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
 
-Coding agents and what they change for product & engineering teams (spec quality, review, prototyping velocity) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A coding agent is a model in a loop with repository tools — read/search files, edit, run tests, execute shell commands, open pull requests — that carries a task from a written specification to a reviewed change. Autocomplete suggests the next line; a coding agent plans across files, iterates against compiler and test feedback, and produces a diff a human accepts, edits, or rejects. The unit of work shifts from keystrokes to specifications, context, and verification.
 
-## Core intuition
+## Intuition
 
-Coding agents and what they change for PMs (spec quality, review, prototyping velocity)
+The bottleneck moves. When generating code becomes cheap, the scarce skills become stating precisely what should exist, supplying the right context (conventions, constraints, examples), and checking the result. A vague ticket that a human engineer would clarify in conversation becomes, for an agent, a licence to build the wrong thing fluently and quickly. Teams that treat specs as the product — acceptance criteria, edge cases, non-goals — get leverage; teams that paste one-line requests get plausible diffs and review debt.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+The loop is: assemble context (repo map, relevant files, instructions file such as AGENTS.md, failing test), plan, edit, run verification (typecheck, lint, unit tests), read failures, repair, repeat, then present a diff with a summary. Verification quality bounds agent quality: an agent iterating against a strong test suite self-corrects; an agent with no tests merely produces confident text.
 
-- **Coding agents and what they change for PMs (spec quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Review, prototyping velocity)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+value = (human hours saved) - (spec time + review time + rework + incident cost)
+acceptance rate, diff size, test pass rate, revert rate  -> team-level signals
+```
 
-## How to reason about it in an interview
+Three workflow changes follow. First, prototyping velocity: a PM or engineer can produce a working spike in hours, so discovery shifts from mockups to behaviour — users react to something that runs. The trap is prototype code silently becoming production code without hardening. Second, review becomes the constraint: if agents open five times more PRs, senior review capacity, not typing speed, sets throughput. Responses include smaller diffs, agent-written tests, automated checks (lint, security scan, eval suites), and risk-tiered review where mechanical changes get lighter scrutiny. Third, spec quality becomes measurable: tasks with acceptance criteria and examples succeed at visibly higher rates than chat-style requests, so writing the ticket well is now an engineering input, not bureaucracy.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Coding agents and what they change for product & engineering teams (spec quality, review, prototyping velocity) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Context engineering matters as much as prompting: a maintained instructions file (build commands, architecture rules, "never edit generated files"), good module boundaries, and searchable code all raise agent success. Conversely, sprawling files, hidden side effects, and flaky tests degrade it — agents expose codebase health.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Coding agents and what they change for product & engineering teams (spec quality, review, prototyping velocity) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++--------------------------+
+| Spec + repo context      |
++--------------------------+
+              |
+              v
++--------------------------+
+| Coding agent drafts diff |
++--------------------------+
+              |
+              v
++--------------------------+
+| Tests + CI               |
++--------------------------+
+              |
+              v
++--------------------------+
+| Human review             |
++--------------------------+
+              |
+              v
++--------------------------+
+| Merge or revise          |
++--------------------------+
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Coding agents and what they change for product & engineering teams (spec quality, review, prototyping velocity) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a team of six engineers adopts coding agents for migration and feature work. In month one, PR volume rises 80%, but median PR size doubles and review wait time triples; merged throughput barely moves. The team then caps agent tasks at one acceptance criterion each, requires tests in the same PR, and adds an instructions file plus CI gates. Hypothetical month-three numbers: PR volume up 60% over baseline, median diff down to 180 lines, first-pass acceptance 55%, revert rate unchanged at 2%, cycle time down 30%. The lesson is not the percentages — invented here — but the mechanism: gains arrived when spec and verification discipline caught up with generation speed.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mode | Human role | Strength | Risk |
+|---|---|---|---|
+| Autocomplete | Author, line by line | Low risk, immediate | Small leverage |
+| Chat assistant | Author, pasting snippets | Explains, drafts | Context loss, manual glue |
+| Coding agent (supervised) | Specifier + reviewer | Multi-file tasks, test loop | Review bottleneck, subtle wrongness |
+| Autonomous agent on tickets | Approver of PRs | Throughput on routine work | Silent drift, security exposure |
+| Prototype generation | Explorer | Fast learning from running software | Throwaway code shipped as product |
+
+## Failure modes & traps
+
+- Plausible-but-wrong diffs: code that passes shallow tests while violating an unstated invariant. Mitigate with acceptance tests written before generation and review of behaviour, not style.
+- Review fatigue: rubber-stamping large agent PRs. Cap diff size; split tasks; automate mechanical checks so humans spend attention on logic.
+- Context poisoning: stale instructions files, outdated docs, or malicious content in issues/repos steering the agent. Treat repo instructions as code — review changes to them.
+- Secret and supply-chain leakage: agents with shell access can read .env files or install typosquatted packages. Sandbox execution, restrict network, pin dependencies, scan diffs.
+- Skill atrophy and ownership gaps: nobody understands code nobody wrote. Rotate reviewers, require the requester to explain the change, keep architecture decisions human.
+- Measuring lines or PRs instead of outcomes: generation metrics reward volume. Track cycle time, revert/incident rate, and accepted-change rate.
+
+## Interview follow-ups
+
+**Q1. What changes for PMs when coding agents arrive?** Spec quality becomes leverage: acceptance criteria, edge cases, and examples directly determine success. PMs can also prototype behaviour themselves, shifting discovery earlier — but must distinguish prototype from production.
+
+**Q2. Why doesn't 5× code generation give 5× throughput?** Review, verification, integration, and decision-making become constraints. Throughput rises only when specs, tests, CI, and review capacity scale with generation.
+
+**Q3. How do you make a repo agent-friendly?** Instructions file with commands and rules, modular boundaries, fast deterministic tests, typed interfaces, and examples of good changes. Agent success rate is a codebase-health metric.
+
+**Q4. How do you govern autonomous coding agents?** Sandboxed execution, least-privilege tokens, branch protection, required human approval, dependency allowlists, and audit logs of commands run.
+
+**Q5. What metrics prove value?** Cycle time, first-pass acceptance, revert and incident rates, review wait time, and cost per merged change — not lines generated.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Coding agents and what they change for product & engineering teams (spec quality, review, prototyping velocity) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Shift: typing → specifying, contextualising, verifying.
+- Verification bounds quality: strong tests = self-correcting agent; no tests = fluent guessing.
+- Spec = acceptance criteria + edge cases + non-goals + examples.
+- Review is the new bottleneck: small diffs, tiered review, automated gates.
+- Prototype fast, but label throwaway code and harden before production.
+- Guardrails: sandbox, least-privilege tokens, secret isolation, dependency pinning, human merge approval.
+- Metrics: cycle time, acceptance rate, revert rate, review wait — never lines of code.

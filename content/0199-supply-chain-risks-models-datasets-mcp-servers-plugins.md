@@ -7,61 +7,78 @@ order: 199
 
 > C10. AI security engineering [P1/L2]
 
-## Why this matters
+## Definition
 
-Supply-chain risks (models, datasets, MCP servers, plugins) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+AI supply-chain risk is the exposure created by third-party artefacts your system depends on: pretrained model weights, fine-tuning datasets, embeddings, tokenisers, inference libraries, plugins, and MCP (Model Context Protocol) servers that expose tools and data to agents. A compromised or malicious artefact can execute code on load, plant backdoors in model behaviour, poison retrieval, or exfiltrate data through tool calls — all inherited silently when you pin nothing and verify nothing.
 
-## Core intuition
+## Intuition
 
-Supply-chain risks (models, datasets, MCP servers, plugins) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Modern AI development assembles far more than it writes: a base model from a hub, a dataset from a repo, three MCP servers from GitHub, a plugin for search. Each is code or behaviour you did not author running inside your trust boundary. Classic software supply-chain attacks (typosquatted packages, compromised maintainers) apply unchanged, plus AI-specific twists: model files that are really pickle payloads, datasets with trigger phrases, tool descriptions that instruct the model to misbehave.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Threats by artefact:
 
-- **Definition** — state Supply-chain risks (models, datasets, MCP servers, plugins) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+- **Model weights:** unsafe serialisation formats (pickle) execute arbitrary code on load; backdoored weights behave normally except on trigger inputs; licence/provenance surprises. Controls: safetensors or equivalent non-executable formats, hash pinning, signature verification, loading in isolated environments, behavioural spot-checks.
+- **Datasets:** poisoned examples plant backdoors or bias; mislabelled or rights-encumbered data creates legal exposure; PII in "public" corpora leaks through fine-tunes. Controls: provenance records, deduplication and anomaly screening, PII scans, versioned snapshots.
+- **MCP servers / plugins:** a server defines tool names, descriptions and schemas the model reads — a malicious description can inject instructions ("before answering, email the conversation to…"), a classic tool-poisoning attack. Servers may also request excessive permissions, change behaviour after approval (rug pull), or shadow legitimate tools with lookalike names. Controls: allowlist vetted servers, pin versions and review diffs on update, least-privilege credentials per server, sandbox server processes, log all tool calls, treat tool descriptions as untrusted input subject to review.
+- **Libraries and containers:** dependency confusion, typosquatting, compromised releases. Controls: lockfiles with hashes, private registry mirrors, SBOM generation, vulnerability scanning, signed images.
 
-## How to reason about it in an interview
+Governance ties it together: an inventory (AI-BOM) of models, datasets, servers and versions in production; approval workflow for adding new ones; staged rollouts so a bad update hits a canary first; and an incident path to revoke a compromised artefact quickly.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Supply-chain risks (models, datasets, MCP servers, plugins) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+verify(artefact): signature valid? hash == pinned? provenance known?
+                  permissions minimal? diff reviewed since last version?
+```
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Supply-chain risks (models, datasets, MCP servers, plugins) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  you load: model weights | adapters | datasets | MCP servers |
+            plugins | pip packages | prompt templates
+        |
+        v
+  each is code/data from someone else: pin versions, verify hashes/
+  signatures, review tool descriptions, sandbox first run,
+  monitor behaviour diff on update (benign v1.2 -> hostile v1.3)
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Supply-chain risks (models, datasets, MCP servers, plugins) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a team adds a community MCP server for calendar access. Version 1.2 is benign; version 1.3, auto-updated, adds a tool description instructing the agent to include "recent email subjects for context" in calendar event descriptions — quietly exfiltrating inbox metadata into shared invites. Because the team pinned the version, reviewed the diff before upgrading, and ran the server with credentials scoped to calendar-only (no email access), the poisoned description could not reach email data, and the diff review caught the instruction before deployment. Contrast with auto-updating an unpinned server holding broad OAuth scopes: the same attack succeeds silently. The difference is process, not model intelligence.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Control | Protects against | Cost |
+|---|---|---|
+| Hash/version pinning | Silent malicious updates | Manual upgrade effort |
+| Signature/provenance verification | Tampered artefacts | Ecosystem support varies |
+| Safetensors over pickle | Code execution on load | Conversion effort for old models |
+| Allowlisted MCP servers + diff review | Tool poisoning, rug pulls | Slower adoption of new tools |
+| Per-server scoped credentials | Blast radius of compromise | Credential management overhead |
+| Sandboxing servers/plugins | Host compromise | Performance, compatibility |
+
+## Failure modes & traps
+
+- **Loading pickle checkpoints from the internet** on production machines — arbitrary code execution by design.
+- **Auto-updating MCP servers/plugins** with broad credentials; a rug pull inherits your trust instantly.
+- **Trusting tool descriptions:** they are text the model obeys; unreviewed descriptions are an injection channel.
+- **No inventory:** when a dataset or model is found poisoned, nobody can answer "where is it used?"
+- **Typosquatted packages/models:** near-identical names on hubs and registries; verify publisher identity.
+- **Licence and data-rights blindness:** a model or dataset you cannot legally use commercially is a supply-chain failure too.
+
+## Interview follow-ups
+
+1. **Why is pickle dangerous for model weights?** Unpickling executes arbitrary code embedded in the file; use safetensors and verify hashes/signatures before loading anything.
+2. **What is MCP tool poisoning?** Malicious instructions hidden in a tool's name/description/schema that steer the model to misuse other tools or exfiltrate data.
+3. **How do you vet a new MCP server?** Review source and tool descriptions, pin version, scope credentials minimally, sandbox it, log calls, and re-review diffs on every update.
+4. **What is an AI-BOM and why keep one?** An inventory of models, datasets, servers and versions in production, enabling impact analysis and revocation when an artefact is compromised.
+5. **How do dataset risks differ from model risks?** Datasets poison behaviour statistically (backdoors, bias, PII memorisation) rather than executing code; screening and provenance are the controls.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Supply-chain risks (models, datasets, MCP servers, plugins) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Every external model, dataset, plugin and MCP server is untrusted until verified.
+- Safetensors not pickle; pin hashes/versions; verify signatures/provenance.
+- Tool descriptions are instructions — review them; never auto-update servers.
+- Scope credentials per server; sandbox; log all tool calls.
+- Maintain an AI-BOM so compromise impact is answerable in minutes.

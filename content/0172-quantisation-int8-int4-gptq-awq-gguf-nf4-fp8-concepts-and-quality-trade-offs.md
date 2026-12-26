@@ -5,63 +5,64 @@ order: 172
 ---
 # Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs
 
-> C8. Inference and serving optimisation [P1/L2, P2 depth]
+## Definition
+Quantisation reduces the numeric precision of model weights (and sometimes activations and KV cache) from FP16/BF16 to INT8, FP8, or INT4, shrinking memory and increasing throughput at some quality cost. GPTQ and AWQ are post-training weight-quantisation methods using calibration data to choose scales and protect important weights; GGUF is a file format (from the llama.cpp ecosystem) packaging quantised weights for CPU/GPU local inference; NF4 is a 4-bit NormalFloat format designed for normally distributed weights, used in QLoRA. The trade-off is always memory/speed versus measured quality on your task.
 
-## Why this matters
+## Intuition
+Weights are like a photograph: FP16 is the raw file, INT4 a well-compressed JPEG. Most viewers cannot tell, storage drops fourfold, and loading is faster — but zoom into fine detail (rare tokens, precise arithmetic, minority languages) and artefacts appear first. Good quantisation methods spend their limited precision budget where the model is most sensitive, like a photographer protecting faces while compressing sky.
 
-Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Weights are grouped (e.g. 64–128 per group) with a scale and zero-point per group: w ≈ scale × (q − zero). Finer groups track distribution better at slight overhead. GPTQ quantises layer by layer, using Hessian information from calibration data to compensate remaining weights for quantisation error. AWQ identifies salient weight channels by activation magnitude and scales them up before quantising, protecting the weights that matter most. FP8 (E4M3/E5M2) keeps floating-point range, suiting activations and newer GPU tensor cores; INT8 suits weights and some activation paths; INT4 weight-only with FP16 activations is the common local/serving sweet spot.
 
-## Core intuition
+```text
+memory: 8B model  FP16 ≈ 16 GB | INT8/FP8 ≈ 8 GB | INT4 ≈ 4-4.5 GB
+speed:  decode is bandwidth-bound -> fewer bytes, faster tokens
+        (until dequantisation compute or kernel efficiency limits)
+quality: typically INT8/FP8 ≈ negligible loss; INT4 small but
+         task-dependent; below 4-bit degrades quickly
+```
 
-Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+KV-cache quantisation (FP8/INT8) separately buys concurrency for long contexts.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  weights bf16 (16-bit) --quantise--> INT8 / INT4 / FP8 / NF4
+  70B model memory:  bf16 140GB | INT8 70GB | INT4 ~35-40GB
+  GPTQ/AWQ: calibration data picks scales, protect salient weights
+  GGUF k-quants: mixed precision per tensor, CPU/local friendly
+  trade: memory + decode speed  vs  quality (maths/JSON slices first)
+```
 
-- **Definition** — state Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: serving a fine-tuned 8B extractor. FP16 needed a 40GB GPU class for weights plus KV headroom; INT4 AWQ weights (~4.6GB) fit a 24GB card with room for larger batches. Throughput rose from 1,150 to 1,900 requests/minute, p95 latency fell 35%. Quality on the frozen eval: field accuracy 95.8% FP16, 95.7% FP8, 95.1% INT4 AWQ, 93.9% naive INT4 round-to-nearest — method mattered as much as bit-width. The team shipped INT4 AWQ for the high-volume path and kept FP8 for a low-volume accuracy-critical path.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Scheme | Memory vs FP16 | Quality risk | Best for |
+|---|---|---|---|
+| FP8 | ½ | Very low on supported GPUs | Serving throughput, KV cache |
+| INT8 (GPTQ/AWQ) | ½ | Low | Broad compatibility |
+| INT4 GPTQ/AWQ | ¼ | Low–moderate, task-dependent | Local, cost-sensitive serving |
+| NF4 | ¼ | Low for frozen base | QLoRA training |
+| GGUF Q4/Q5 variants | ¼–⅓ | Low–moderate | llama.cpp CPU/GPU local use |
+| ≤3-bit | <¼ | High | Only with strong evidence |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Quantising then evaluating on generic benchmarks while your task — code, maths, a specific language — degrades more. Calibration data unrepresentative of production prompts, misallocating precision. Double quantisation: merging LoRA into an already quantised base, or quantising twice through format conversions. Assuming speed scales with bit-width when kernels or dequantisation overhead dominate, especially small batches. Activation outliers breaking INT8 activation quantisation. Forgetting that smaller weights do not shrink KV cache unless separately quantised, so concurrency may not improve. And shipping quantised artefacts without recording method, group size, and calibration set — irreproducible quality.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: GPTQ versus AWQ?** A: GPTQ compensates errors via Hessian-guided updates; AWQ protects salient channels identified by activations. Both calibration-based; AWQ often faster to quantise, quality comparable — measure on your eval.
+**Q: Why does INT4 speed decode?** A: Decode is memory-bandwidth-bound; quarter-size weights mean roughly quarter bytes read per step, minus dequantisation overhead.
+**Q: What is NF4 for?** A: Information-theoretically matched 4-bit format for normal weight distributions; QLoRA's frozen base.
+**Q: How do you validate a quantised model?** A: Same frozen task eval plus capability/safety slices, FP16 versus quantised paired comparison, and latency/throughput under load.
+**Q: Quantise KV cache?** A: FP8 KV usually near-lossless and doubles context concurrency; validate on long-context tasks.
 
-Suppose a team must apply Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Implementation notes
+Treat quantisation as a model change requiring the full evaluation gate: task quality, slices, safety probes, and load behaviour. Calibrate on representative production-like prompts, including long contexts and minority categories. Record artefact lineage — base checkpoint, method, group size, calibration data version — in the model registry. Benchmark on target hardware; kernel support varies enough that paper speedups may not materialise on your GPU or batch profile. Consider mixed strategies: FP8 for accuracy-critical paths, INT4 for bulk, and routing by task value. For local deployment, GGUF variants let you trade size against quality per device tier; test on the weakest device you support. Watch memory accounting holistically: weights, KV cache, activations, and fragmentation together decide whether a model fits, not weights alone. Revisit choices when engines add better kernels — yesterday's slow format can become today's fastest.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Group-wise scales; GPTQ compensates, AWQ protects salient channels.
+- 8B: FP16 16GB → INT8/FP8 8GB → INT4 ~4.5GB.
+- Decode speedup from bandwidth savings; kernels decide reality.
+- NF4 for QLoRA; GGUF for llama.cpp local inference.
+- Re-evaluate task quality after quantising — always paired vs FP16.

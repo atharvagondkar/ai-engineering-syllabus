@@ -5,63 +5,65 @@ order: 185
 ---
 # Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits)
 
-> C9. LLMOps / GenAIOps and observability [P1/L2–L3]
+## Definition
+Production monitoring for LLM systems tracks quality, drift, cost, latency, error rates, and guardrail hits on live traffic — the signals that tell you the system users experience today still matches the one you evaluated. Because inputs shift, providers update models, and data pipelines rot, LLM quality decays silently without monitoring; there is no compiler error for "answers got 8% worse".
 
-## Why this matters
+## Intuition
+A traditional service announces failure with 500s. An LLM service fails politely, fluently, and at scale — every response well-formed, a growing fraction wrong. Monitoring is how you hear that quiet failure: sampled quality scoring, drift detection on inputs and outputs, and alarms on cost or latency anomalies that often precede quality incidents.
 
-Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Signal families: operational (request rate, error/timeout rate, p50/p95 latency by stage, token volumes, cost per task); quality (sampled human or judge scoring, user feedback rates, task success proxies like resolution or conversion, format compliance); safety (guardrail trigger rates, refusal rates, policy classifier scores); drift (input embedding distribution shift, topic mix, output length/style shifts, retrieval hit quality). Alerting uses baselines with statistical thresholds, sliced by version, feature, and segment:
 
-## Core intuition
+```text
+sample 1-5% of traffic for judge scoring (calibrated, frozen judge)
+drift: population stability index / embedding centroid distance vs baseline
+alerts: quality score drop > 3pt sustained 1h; cost/task +30% day-over-day;
+        guardrail hits 3x baseline; p95 TTFT breach 15 min
+```
 
-Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Judge-based quality sampling needs calibration against human labels and awareness that the judge itself can drift or be gamed by style changes.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  production traffic --> [sampled quality grading] --+
+                    --> [drift: input/output dist.] --+
+                    --> [cost, latency, error rates] -+--> dashboards
+                    --> [guardrail hit rate] --------+    + alerts
+  alert -> triage: data? model? prompt? provider? traffic mix?
+  sampled human review calibrates the automatic graders
+```
 
-- **Definition** — state Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: a summarisation feature's sampled quality fell from 4.3 to 3.9 over two weeks while operational metrics stayed green. Drift monitors showed input documents lengthening after a product change — longer inputs, more truncation, worse summaries. The fix (chunked summarisation for long documents) was targeted because monitoring localised the change to input distribution, not the model. Separately, a cost alert caught a retry loop tripling tokens per task within hours, before the monthly bill did.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Signal | Detects | Blind spot |
+|---|---|---|
+| Error/latency monitoring | Outages, slowness | Fluent wrongness |
+| Sampled judge scoring | Quality trends | Judge bias, sampling noise |
+| User feedback rates | Real dissatisfaction | Sparse, biased toward extremes |
+| Drift metrics | Input/output distribution shift | Whether shift harms quality |
+| Guardrail hit rates | Abuse, policy pressure | Novel attack shapes |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Dashboards without alerts or owners — monitoring as decoration. Alert thresholds so noisy teams mute them. Judge scores trusted absolutely without human calibration. Sampling biased toward easy traffic or one segment. Averages hiding a broken slice: one language or customer tier failing inside healthy aggregates. Cost monitoring monthly instead of hourly, discovering loops via invoice. Drift metrics alarming on benign seasonal shifts until ignored. And no link from alert to playbook, so detection does not become response.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Core LLM monitoring signals?** A: Quality sampling, drift, cost per task, latency percentiles, error rates, guardrail/refusal rates — sliced by version and segment.
+**Q: How do you monitor quality live?** A: Sampled judge scoring calibrated to humans, user feedback, task-success proxies, format compliance — trended with alert thresholds.
+**Q: Drift detection approach?** A: Input embedding/topic distribution versus baseline, output length/style shifts, retrieval quality; investigate quality impact before alarming.
+**Q: Cost anomaly response?** A: Alert on cost per task, slice by feature/version to find loops or prompt growth, cap and roll back as needed.
+**Q: Avoiding alert fatigue?** A: Sustained-breach thresholds, severity tiers, owners, playbooks, quarterly threshold review.
 
-Suppose a team must apply Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Implementation notes
+Define service-level objectives for quality as well as latency: for example, sampled quality at or above a floor, format compliance above 99%, cost per task within budget. Baseline each metric by version so releases compare cleanly. Keep human review in the loop weekly on sampled failures; automated scores trend, humans explain. Connect monitoring to the feedback and dataset pipeline so detected failures become eval cases. Test alerts by injecting faults in staging — a monitor never seen firing is a hypothesis. Store aggregates long-term for seasonal comparison, raw samples short-term under privacy controls. Review the metric set after every incident: if the incident was invisible to monitoring, add the signal that would have caught it. Monitoring is a product surface for the team; invest in its clarity accordingly.
 
-## Follow-up questions to expect
-
-- How would you measure whether Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Quality monitoring should include slice-level floors with their own alerts, because aggregate health routinely conceals a failing language, region, or customer tier. Define those slices from product risk, not convenience, and accept noisier signals on small slices in exchange for visibility. Pair automated scores with a standing human review sample whose labels recalibrate the judge and catch failure shapes no metric anticipated. When monitoring detects degradation, the response path — rollback, routing change, feature disable — should already exist in playbooks; detection without a rehearsed response merely documents decline in higher resolution.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Monitor quality, drift, cost, latency, errors, guardrail hits — sliced by version/segment.
+- Sampled judge scoring calibrated against human labels.
+- Drift on inputs/outputs; confirm quality impact.
+- Cost per task alerted hourly, not discovered monthly.
+- Every alert needs an owner and a playbook.

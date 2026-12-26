@@ -5,63 +5,66 @@ order: 168
 ---
 # Catastrophic forgetting
 
-> C7. Fine-tuning and model customisation [P1/L2, build-lite L3]
+## Definition
+Catastrophic forgetting is the sharp loss of previously learned capabilities when a model is fine-tuned on new data: train hard on support-ticket style and the model gets worse at reasoning, other languages, or refusing disallowed requests. It arises because gradient updates overwrite shared weights; the network has no separate shelf for each skill. Severity scales with learning rate, epochs, data narrowness, and how different the new distribution is from pretraining.
 
-## Why this matters
+## Intuition
+Cramming for one exam by rereading only that subject for a week genuinely makes you worse at others — neural networks have the same interference problem without a hippocampus to protect old memories. The model does not decide to forget; every update that helps the new task nudges weights that old skills also depended on. Narrow, repetitive fine-tuning data is the equivalent of shouting one fact until everything else fades.
 
-Catastrophic forgetting is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## How it works / Formal theory
+Mechanisms and mitigations map cleanly. Full fine-tuning with high LR moves all weights far from the pretrained solution; the KL divergence between tuned and base distributions on general prompts grows, and capabilities encoded in those weights degrade. Mitigations constrain movement or rehearse old skills:
 
-## Core intuition
+```text
+- Lower LR, fewer epochs, early stopping on mixed eval
+- LoRA/PEFT: base frozen, update low-rank -> limited interference
+- Replay: mix general instruction data into fine-tune set (e.g. 10-30%)
+- KL penalty to reference model during training (as in RLHF)
+- Regularisation: L2 toward initial weights (L2-SP), EWC penalising
+  movement of weights important to old tasks (Fisher information)
+- Model soup / weight averaging of checkpoints to recover generality
+```
 
-Catastrophic forgetting — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Measurement is the hard part: you cannot test everything, so maintain a regression suite spanning reasoning, knowledge, coding, languages, instruction following, and safety refusals, run on every candidate checkpoint.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
+  base abilities:  [general] [maths] [code] [safety] [style]
+                          \      SFT on narrow data      /
+                           v                            v
+  after tuning:    [general?] [maths?] [code?] [safety?] [narrow +++]
+  forgetting = target slice up, untracked slices silently down
+  defence: replay/general data mix, low LR, eval ALL slices pre/post
+```
 
-- **Definition** — state Catastrophic forgetting in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: fine-tuning a 7B assistant on 30,000 narrow JSON-extraction examples, 4 epochs, LR 2e-5 full fine-tune. Extraction accuracy hit 96%, but general benchmarks fell sharply: reasoning spot-check 62%→47%, refusal behaviour on disallowed requests dropped from 98% to 81% compliance, and non-English answers degraded visibly. Retraining with LoRA (r=16), 2 epochs, and 20% general instruction replay: extraction 95%, reasoning 60%, refusals 97%. One point of task accuracy bought back nearly all general capability — the right trade for a model users also chat with.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Mitigation | Forgetting reduction | Task quality cost | Complexity |
+|---|---|---|---|
+| Lower LR / fewer epochs | Moderate | Slight underfit risk | Trivial |
+| LoRA instead of full FT | Large | Minimal for most tasks | Low |
+| Replay general data | Large | Needs suitable data | Medium |
+| KL / L2-SP / EWC penalties | Moderate–large | Tuning the penalty | Medium–high |
+| Separate specialist model | Total (base untouched) | Routing complexity | Medium |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Catastrophic forgetting into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Evaluating only the target task and shipping a model that lost safety behaviour — the most dangerous forgetting because nobody notices until an incident. Assuming small data cannot cause forgetting; a few hundred examples at high LR for many epochs can distort style and refusals. Forgetting that is slice-specific: one language, one user group, long-context ability. Merging a LoRA trained aggressively and discovering the merged model forgot more than adapter evaluations suggested under different decoding. And sequential fine-tunes compounding: each team tunes the previous team's model, drifting further from base with no regression suite catching it.
 
-## Worked example (hypothetical)
+## Interview follow-ups
+**Q: Why does forgetting happen?** A: Shared weights; updates for the new distribution interfere with features encoding old skills, worse with high LR, many epochs, narrow data.
+**Q: First mitigations?** A: LoRA, lower LR, fewer epochs, replay data, and a regression suite to verify — in roughly that order.
+**Q: How do you measure it?** A: Frozen capability suite across reasoning, knowledge, languages, instruction following, and safety, compared base versus tuned with CIs.
+**Q: When is forgetting acceptable?** A: Dedicated single-purpose deployment where lost skills are genuinely unused and safety behaviour is separately enforced.
+**Q: EWC in one line?** A: Penalise movement of weights estimated important to previous tasks via Fisher information, letting unimportant weights adapt freely.
 
-Suppose a team must apply Catastrophic forgetting under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Catastrophic forgetting is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Implementation notes
+Decide upfront which capabilities the deployed model must retain and encode them as regression tests with tolerances, not aspirations. Keep the base model available for side-by-side comparison throughout development; forgetting is invisible without a reference. Prefer PEFT for assistant-style models and reserve full fine-tuning for dedicated specialists. If replay data is used, source it legally and match the base model's instruction style so replay does not teach a conflicting format. Checkpoint frequently and evaluate intermediate checkpoints — the best trade-off often sits before the final epoch, and checkpoint averaging can recover generality cheaply. Document known capability losses in the model card for downstream teams. In multi-team settings, enforce a rule that fine-tunes start from the approved base or an approved checkpoint with full lineage, preventing silent drift through chained tuning. Finally, re-run safety evaluations after every tuning change, however small; refusal behaviour is behaviour, and behaviour is what tuning changes.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Catastrophic forgetting in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Shared-weight interference; worse with high LR, epochs, narrow data.
+- LoRA + modest LR + replay data is the standard defence.
+- Regression suite: reasoning, knowledge, languages, refusals, formats.
+- Safety forgetting is the dangerous kind — test it every time.
+- Checkpoint early; best trade-off often precedes final epoch.

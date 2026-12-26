@@ -7,61 +7,71 @@ order: 23
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
+Core NLP tasks: classification assigns labels to text (topic, intent, sentiment); named-entity recognition (NER) tags spans (person, organisation, amount, date); extraction pulls structured fields from unstructured text; summarisation condenses documents (extractive selects sentences, abstractive generates new text); translation maps between languages; sentiment analysis estimates polarity/emotion, often aspect-based.
 
-NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Each task has a distinct output shape and failure cost. Classification errors misroute; NER/extraction errors corrupt downstream structured systems silently; summarisation errors omit or hallucinate; translation errors distort meaning and terminology. Modern practice: encoders fine-tuned for classification/NER at volume, decoder LLMs for extraction/summarisation/translation flexibility, with schema validation and human review where errors are expensive.
 
-## Core intuition
+## How it works / Formal theory
+Classification: encoder + head, cross-entropy, macro-F1 for imbalanced label sets. NER: token classification with BIO tagging (B-PER, I-PER, O), CRF layer for label-sequence consistency, span-level precision/recall/F1 (exact boundary + type). Extraction: span QA, sequence labelling, or LLM with JSON schema + validation/repair; evaluate field-level accuracy and exact-match rate. Summarisation: ROUGE (n-gram overlap) is weak proxy; better: faithfulness checks, QA-based evaluation, human rating; abstractive models risk hallucinated entities/numbers. Translation: BLEU/chrF/COMET metrics; terminology glossaries; domain adaptation. Sentiment: polarity classification, aspect-based sentiment (entity + aspect + polarity triples), sarcasm/negation handling, multilingual/code-mixed text challenges.
 
-NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+NER span F1: exact span+type match counts TP; partial overlaps count FP+FN in strict scoring
+Extraction quality = field accuracy × schema-valid rate × coverage (non-null where present)
+```
+Annotation guidelines define boundary cases (is "next Friday" a DATE? include currency symbol in MONEY span?) — guideline quality caps model quality. Active learning and LLM pre-labelling accelerate annotation; inter-rater κ reported per task.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++-----------------------+
+| Text input            |
++-----------------------+
+            |
+            v
++- [Classify / sentiment]
++- [NER spans]
++- [Extract fields]
+`- [Summarise / translate]
+```
 
-- **Definition** — state NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: invoice processing extraction — vendor, invoice number, date, total, tax ID from PDFs (OCR text). Fine-tuned encoder token-classifier: field F1 0.93, 15 ms/doc. LLM schema extraction: field F1 0.95 on varied layouts, 1.8 s/doc, higher cost, occasional format drift fixed by schema validation + retry. Hybrid: encoder for standard layouts (80% volume), LLM fallback when encoder confidence low or layout unseen; human review queue for totals above threshold or field disagreement. Straight-through processing rises 55%→86%, review effort focuses on genuinely ambiguous documents. Metrics reported per field: total-amount accuracy 99.1% matters more than vendor-name exact match.
 
-## How to reason about it in an interview
+Annotation economics shape feasibility: classification labels are cheap (seconds each), NER spans slower (minutes per document), summarisation references expensive and subjective. Budget annotation by task, use LLM pre-labelling with human correction where quality allows, and measure agreement before scaling. For sentiment and classification, label taxonomy design — mutually exclusive, exhaustive, decision-relevant categories — prevents the commonest ceiling on quality.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Pipeline composition is common: language identification → classification routing → NER/extraction → summarisation for agent assist. Errors compound across stages, so end-to-end evaluation on the composed system matters alongside per-stage metrics, and confidence scores should propagate so downstream stages know when upstream output is shaky.
 
-## Worked example (hypothetical)
+Human-in-the-loop design decides realised quality: reviewers correcting extraction fields generate training data, but only if corrections are captured structured and fed back with label-quality checks rather than treated as pure operations cost.
 
-Suppose a team must apply NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Confidence calibration per task enables routing: low-confidence classifications to human queues, low-confidence extractions to review, low-confidence translations to post-editing. Raw model scores need calibration before thresholds mean anything operationally.
 
-## Follow-up questions to expect
+Report coverage alongside accuracy: a system answering only easy cases can look excellent while deflecting the hard majority to humans.
 
-- How would you measure whether NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
+| Task | Output | Metric | Typical model | Key risk |
+|---|---|---|---|---|
+| Classification | Label(s) | Macro-F1 | Fine-tuned encoder | Label drift, imbalance |
+| NER | Tagged spans | Span F1 | Encoder + CRF | Boundary ambiguity |
+| Extraction | Structured fields | Field accuracy | Encoder or LLM+schema | Silent field corruption |
+| Summarisation | Condensed text | Faithfulness, human rating | Decoder LLM | Hallucination, omission |
+| Translation | Target text | COMET/BLEU + terminology | Enc–dec or LLM | Terminology, register |
+| Sentiment | Polarity/aspects | Macro-F1 | Encoder or LLM | Sarcasm, domain shift |
 
-## Common traps
+## Failure modes & traps
+Evaluating extraction by eyeballing samples instead of field-level metrics; summarisation ROUGE-chasing while hallucinating numbers; sentiment model trained on product reviews applied to support tickets (domain shift); NER guidelines undefined for edge cases capping κ; LLM extraction without schema validation feeding downstream databases; multilingual performance assumed from English metrics; PII in text sent to external APIs without controls. Also classification taxonomies that overlap ("billing" vs "payment failure") guaranteeing annotator disagreement no model can resolve.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Encoder vs LLM for extraction?** Volume/latency/cost vs layout flexibility; hybrid confidence-routed design often best.
+**Q2. Evaluate summarisation?** Faithfulness (entity/number checks, entailment), coverage of key points, human rating; ROUGE only as sanity signal.
+**Q3. NER boundary disputes?** Tighten guidelines with examples, measure κ, consider relaxed scoring if downstream tolerates partial spans.
+**Q4. Aspect-based sentiment why?** Overall polarity hides mixed reviews: "camera great, battery poor" needs per-aspect triples for product action.
+**Q5. Translation quality beyond BLEU?** COMET, terminology accuracy, human MQM-style error annotation for high-stakes content.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Output shape drives model + metric: label, span, fields, condensed text, translation.
+- NER: BIO tagging, span-level F1, guidelines cap quality.
+- Extraction: schema validation + confidence routing + human review for high-value fields.
+- Summarisation: faithfulness first; ROUGE is a weak proxy.
+- Report metrics per field/segment/language, not only aggregate.

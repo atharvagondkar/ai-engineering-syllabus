@@ -7,61 +7,73 @@ order: 212
 
 > C12. Frontier and advanced awareness [P2/L1]
 
-## Why this matters
+## Definition
 
-State-space models (Mamba) awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+State-space models (SSMs), exemplified by Mamba, are sequence architectures that process tokens through a learned recurrent state rather than transformer self-attention. They offer linear-time scaling in sequence length and constant memory per generated token, versus attention's quadratic compute and ever-growing KV cache. Awareness level: understand the trade-offs, where hybrids are used, and why transformers still dominate general LLM products.
 
-## Core intuition
+## Intuition
 
-State-space models (Mamba) awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Attention is a reader who, for every new word, re-reads the entire book so far to decide what matters — thorough but increasingly slow. An SSM reader keeps a running notebook: each word updates the notebook, and answers come from the notebook alone. Reading stays fast no matter how long the book, but anything not written into the notebook is gone. The art is learning what to write down — Mamba's key idea is making that choice input-dependent, so the notebook keeps what the current content deems important.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Classical state-space models map input u(t) to output y(t) through a latent state h(t):
 
-- **Definition** — state State-space models (Mamba) awareness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```
+h'(t) = A h(t) + B u(t)
+y(t)  = C h(t) + D u(t)
+```
 
-## How to reason about it in an interview
+Discretised for sequences, this is a linear recurrence (like an RNN) that can also be computed as a convolution for parallel training. S4 made SSMs practical for long sequences; Mamba added selectivity — B, C and the timescale Δ become functions of the input, so the model can choose to remember or forget per token — plus a hardware-aware scan algorithm for GPU efficiency. Mamba-2 simplified and scaled the design; hybrid architectures interleave SSM layers with attention layers, keeping some exact-recall ability while gaining efficiency.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break State-space models (Mamba) awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Trade-offs: SSMs excel at long-context throughput, streaming inference with fixed state, and domains like audio, genomics and time series. Pure SSMs historically lag transformers on tasks needing precise in-context recall and copying (exact retrieval from context, some reasoning benchmarks), because the fixed-size state is a lossy bottleneck. Ecosystem maturity also lags: fewer pretrained checkpoints, tooling and serving optimisations than transformers.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply State-space models (Mamba) awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  sequence --> [state-space model: h_t = A h_{t-1} + B x_t,
+                y_t = C h_t]  (Mamba: A,B,C input-dependent)
+  vs attention: linear-time scan, fixed-size state, no KV cache
+  trade: long-context efficiency vs exact recall of distant tokens;
+  hybrids (SSM + some attention layers) are the common compromise
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether State-space models (Mamba) awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: a team processes 200k-token log streams for anomaly summarisation. A transformer approach pays quadratic attention cost in prefill and a large KV cache per session; an SSM/hybrid model processes the stream in linear time with constant state, cutting hypothetical inference cost by 60% and enabling true streaming as logs arrive. But when analysts ask "quote the exact error line from three hours ago", the pure SSM's compressed state cannot reproduce it verbatim — the system therefore pairs the SSM summariser with retrieval over stored logs for exact quotes. Architecture follows the recall requirement: compression for monitoring, retrieval for evidence.
 
-## Common traps
+Serving economics deserve a concrete check before adopting SSMs. Transformer inference cost grows with context through the KV cache: memory per session scales with sequence length, limiting concurrency on a GPU. An SSM's fixed state means session memory is constant, so many more concurrent long-context sessions fit on the same hardware — a decisive advantage for streaming or always-on monitoring workloads. Against that, transformer serving stacks are heavily optimised (paged attention, speculative decoding, mature quantisation), while SSM kernels and tooling are younger, so realised throughput may lag theoretical advantage. The honest evaluation is end-to-end: tokens per second per GPU at your context length and batch size, quality on your tasks, and engineering time to integrate. Hybrid models complicate this further because attention layers reintroduce some KV cache. Awareness means being able to run that comparison rather than reciting asymptotic complexity.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Architecture | Scaling in length | Exact recall | Ecosystem |
+|---|---|---|---|
+| Transformer (attention) | Quadratic compute; KV cache grows | Excellent | Dominant; tooling everywhere |
+| Pure SSM (Mamba) | Linear; constant state | Lossy bottleneck | Smaller; growing |
+| Hybrid SSM + attention | Near-linear with some attention | Good compromise | Emerging in production models |
+| RNN/LSTM (classic) | Linear; constant state | Poor long-range | Legacy |
+| Retrieval + any model | Index scales separately | Exact via lookup | Standard production pattern |
+
+## Failure modes & traps
+
+- **Assuming linear = better:** efficiency wins only if quality on your tasks holds; exact-recall workloads may degrade.
+- **Benchmark cherry-picking:** long-sequence synthetic tasks flatter SSMs; language reasoning benchmarks may favour transformers. Evaluate on your workload.
+- **Ecosystem gaps:** serving stacks, quantisation, fine-tuning tooling and checkpoints are thinner; budget integration effort.
+- **State as memory myth:** constant state is not infinite memory; information is compressed and selectively forgotten by design.
+- **Hybrid complexity:** mixed architectures complicate deployment and debugging; adopt when measured benefit justifies it.
+
+## Interview follow-ups
+
+1. **How does an SSM differ from attention?** It maintains a fixed-size recurrent state updated per token (linear time, constant memory) instead of attending over all previous tokens (quadratic, growing KV cache).
+2. **What did Mamba add?** Input-dependent selectivity — the model chooses what to remember/forget per token — plus a hardware-aware parallel scan for training efficiency.
+3. **Where do SSMs struggle?** Precise in-context recall and copying, because state is a lossy compression; hybrids add attention layers to compensate.
+4. **When would you choose an SSM/hybrid?** Very long streaming sequences, cost-sensitive long-context processing, audio/time-series/genomics — after task-level evaluation.
+5. **Why do transformers still dominate?** Quality on general language tasks, ecosystem, tooling, and serving optimisations (FlashAttention, KV-cache management) narrowing the efficiency gap.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain State-space models (Mamba) awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- SSM: recurrent learned state; linear time, constant memory per token.
+- Mamba = selective state spaces + hardware-aware scan.
+- Strength: long/streaming sequences. Weakness: exact recall from context.
+- Hybrids (SSM + attention) are the pragmatic frontier.
+- Choose by measured task quality and total serving cost, not asymptotics alone.

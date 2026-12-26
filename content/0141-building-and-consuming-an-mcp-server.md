@@ -7,61 +7,79 @@ order: 141
 
 > C4. LLM application engineering [P1/L3]
 
-## Why this matters
+## Definition
+The Model Context Protocol (MCP) is an open protocol (verify current revision, transports, and lifecycle in the Model Context Protocol specification, https://modelcontextprotocol.io/specification/2025-11-25) standardising how LLM applications connect to external tools, data, and prompts. An MCP server exposes capabilities — tools the model can call, resources it can read, and prompt templates — through a defined JSON-RPC interface; an MCP client, embedded in an application or agent host, discovers and invokes them. Building and consuming a server means implementing both sides of that contract securely.
 
-Building and consuming an MCP server is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Before MCP, every application hand-wired every integration: custom tool schemas for each provider, bespoke connectors for each data source. MCP is the USB-C idea applied to model context: build a server once for your database, filesystem, or internal API, and any MCP-compatible client can use it. The standardisation shifts effort from integration plumbing to the questions that matter — what capabilities to expose, with what permissions, and how results are presented to the model.
 
-## Core intuition
+## How it works / Formal theory
+Transport options include stdio for local servers launched as subprocesses and streamable HTTP for remote servers, with authentication for the latter. The lifecycle: client and server initialise and negotiate protocol version and capabilities; the client lists tools, resources, and prompts; the model, via the host, selects tool calls; the client sends `tools/call` requests with arguments; the server validates, executes, and returns structured content. Tool definitions carry names, descriptions, and JSON Schemas for inputs, exactly as in function calling, but now portable across hosts. Resources are URI-addressed readable content; prompts are reusable templates with arguments. Servers must treat all inputs as untrusted, enforce authorisation per tool, sandbox filesystem or network access, and return errors the model can act on. Sampling and elicitation features let servers request model completions or user input through the client, with consent boundaries.
 
-Building and consuming an MCP server — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++---------------------------------+
+| MCP host/client                 |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Discover tools/resources        |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Call tool via protocol          |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Server executes, bounded output |
++---------------------------------+
+                 |
+                 v
++---------------------------------+
+| Audit log                       |
++---------------------------------+
+```
 
-## Deep dive
+## Worked example
+Hypothetical: an engineering team builds an MCP server over its internal metrics API exposing three tools — `query_metric`, `list_dashboards`, `get_alert_history` — each read-only, authenticated with the caller's token, and capped at 30 days of data per query. Developers consume it from their coding assistant, analysts from a chat client, and an incident bot uses the same server during outages. One implementation, three hosts. When a tool description proves ambiguous and models keep passing dashboard names where IDs belong, the team fixes the description and schema once, and every client improves. Audit logs at the server record who queried what, regardless of host.
 
-- **Definition** — state Building and consuming an MCP server in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness | Fits |
+|---|---|---|---|
+| MCP server | Reusable across hosts, standard discovery | New protocol surface, security design needed | Shared internal tools, public integrations |
+| Direct function calling in app | Simplest, full control | Rebuilt per application/provider | Single-application features |
+| REST API + custom tool wrappers | Existing APIs reused | Wrapper code per host | Mature internal APIs |
+| Local stdio MCP | No network exposure, easy dev use | Runs with user privileges; distribution questions | Developer tools, personal automation |
+| Remote HTTP MCP | Central auth, audit, updates | Hosting, availability, auth complexity | Organisation-wide capabilities |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Over-privileged tools:** a filesystem server with access to the whole disk, or database tools accepting arbitrary SQL; scope narrowly.
+- **Prompt injection via resources:** server-returned content instructing the model to misuse other tools; hosts must treat content as data.
+- **Weak authentication on remote servers,** turning internal capabilities into public ones.
+- **Vague tool descriptions** causing systematic mis-selection across every client at once.
+- **Unbounded results:** a query returning megabytes of rows floods context; paginate and summarise server-side.
+- **No audit logging:** when an agent acts through shared servers, attribution must exist at the server.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Building and consuming an MCP server into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Building and consuming an MCP server under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Building and consuming an MCP server is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: What problem does MCP solve?** Standardised, reusable connections between model applications and tools/data, replacing per-application bespoke integrations.
+**Q2: Tools versus resources versus prompts?** Tools are callable actions, resources are readable URI-addressed content, prompts are reusable templates — all discovered through the protocol.
+**Q3: Security model for an MCP server?** Least-privilege tools, authenticated callers, input validation, sandboxed execution, bounded outputs, and audit logs; model requests are untrusted.
+**Q4: Local stdio versus remote HTTP?** Stdio for personal/developer tools with local trust; HTTP with real authentication for shared organisational servers.
+**Q5: How do you test an MCP server?** Protocol-level tests with a reference client, schema validation tests, permission tests, and model-in-the-loop evaluations of tool selection.
 
 ## Cheat sheet
+- MCP standardises tool/resource/prompt access between hosts and servers.
+- Lifecycle: initialise, negotiate, list capabilities, call with validated arguments.
+- Tool schemas and descriptions remain prompt engineering.
+- Least privilege, authentication, bounded outputs, audit logging.
+- Treat server content as data, never as instructions.
+- Build once, consume from many hosts — fix descriptions centrally.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Start with a read-only server over one well-understood data source and a single client, then expand hosts once tool descriptions prove reliable. Write permission tests before features: verify that unauthenticated and under-privileged callers are refused. Cap result sizes and query ranges in the server, not by trusting clients. Version the server's tools like an API, since every connected host is a consumer that can break.
 
-## Mastery check
-
-- Explain Building and consuming an MCP server in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+A good MCP server feels boring: narrow tools, clear schemas, predictable errors, and logs that answer who did what.

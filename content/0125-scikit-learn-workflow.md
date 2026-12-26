@@ -7,61 +7,81 @@ order: 125
 
 > C3. Classical ML engineering [P1/L2–L3]
 
-## Why this matters
+## Definition
+The scikit-learn workflow is a disciplined way to build classical machine-learning models in Python using a consistent estimator API: `fit`, `predict`, and `predict_proba`, with transformers for preprocessing, pipelines that chain steps, and cross-validation utilities for honest evaluation. Its value is less any single algorithm than the guarantee that preprocessing learned on training data is applied identically to validation and production data.
 
-Scikit-learn workflow is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Most classical ML bugs are not algorithmic; they are bookkeeping bugs. A scaler fitted on the whole dataset leaks test information. A categorical encoder sees categories in production that training never had. A notebook transforms columns in an order nobody can reproduce. Scikit-learn's pipeline abstraction turns the entire recipe — impute, encode, scale, model — into one object that is fitted, evaluated, saved, and served as a unit, eliminating whole classes of inconsistency.
 
-## Core intuition
+## How it works / Formal theory
+Estimators follow a uniform interface, so models are interchangeable inside pipelines and search procedures. `ColumnTransformer` applies different preprocessing to numeric and categorical columns. `Pipeline` ensures that during cross-validation, each fold fits preprocessing only on its training part — the mechanical prevention of leakage. Key building blocks: `SimpleImputer`, `StandardScaler`, `OneHotEncoder(handle_unknown="ignore")`, `OrdinalEncoder`, `FunctionTransformer` for custom logic, and `SelectKBest` for feature selection.
 
-Scikit-learn workflow — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Evaluation uses `cross_val_score` or `cross_validate` with an appropriate splitter and scoring function; hyperparameters are searched with `GridSearchCV` or `RandomizedSearchCV`, ideally nested when reporting unbiased performance. Class imbalance is handled through `class_weight` or resampling inside the pipeline via imbalanced-learn, never before splitting. A fitted pipeline is persisted with `joblib`, versioned alongside the scikit-learn version, because pickle compatibility across versions is not guaranteed. Feature names in and out (`get_feature_names_out`) keep transformations auditable.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## Diagram
 
-## Deep dive
+```text
++----------------------------------+
+| Dataset                          |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Pipeline: preprocess + estimator |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Cross-validation                 |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Fit on train                     |
++----------------------------------+
+                  |
+                  v
++----------------------------------+
+| Evaluate, persist model          |
++----------------------------------+
+```
 
-- **Definition** — state Scikit-learn workflow in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Worked example
+Hypothetical: predicting loan default from 80,000 applications with 12 numeric and 6 categorical features. A pipeline imputes numeric medians, scales numerics, one-hot encodes categoricals with unknown-category handling, and fits logistic regression. Five-fold stratified cross-validation gives ROC-AUC 0.812 ± 0.006 and PR-AUC 0.41. A naive notebook that scaled and encoded before splitting reports AUC 0.83 — inflated by leakage and by target encoding computed on all data. The pipeline version is slightly lower and honest, and the same object is deployed behind an API, so production preprocessing cannot drift from training.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Component | Strength | Weakness | Notes |
+|---|---|---|---|
+| Pipeline | Leakage-safe, deployable as one object | Debugging intermediate steps takes care | Default structure for every model |
+| ColumnTransformer | Per-type preprocessing | Verbose configuration | Numeric vs categorical handling |
+| GridSearchCV | Exhaustive, simple | Exponential cost | Small search spaces |
+| RandomizedSearchCV | Efficient in high dimensions | May miss exact optima | Preferred default for tuning |
+| OneHotEncoder | No false ordering | High cardinality explodes columns | Cap categories, use hashing/target encoding carefully |
+| joblib persistence | Fast, standard | Version-sensitive, pickle security risks | Pin versions; never load untrusted files |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Scikit-learn workflow into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+- **Fitting preprocessing before splitting:** imputation, scaling, encoding, or feature selection on full data leaks test information into training.
+- **Unknown categories at serving:** encoder errors or silent misalignment; set `handle_unknown="ignore"` and monitor category drift.
+- **Dataframe column order changes:** models trained on arrays misread reordered columns; keep feature names attached end to end.
+- **Optimising accuracy on imbalanced data:** a useless model scores 99% by predicting the majority class. Choose PR-AUC, recall at fixed precision, or cost-based metrics.
+- **Pickle version drift:** a model saved under one scikit-learn version may fail or behave differently under another; record versions and test loading in deployment.
+- **Random splits on time-ordered data:** future rows leak into training; use time-based splitters when prediction is forward-looking.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Scikit-learn workflow under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Scikit-learn workflow is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Why put preprocessing inside the pipeline?** So cross-validation refits it per fold and production applies the identical transformation; anything fitted outside is a leakage and skew risk.
+**Q2: How do you handle high-cardinality categoricals?** Frequency or target encoding computed out-of-fold, hashing, or embeddings; one-hot with thousands of levels usually hurts.
+**Q3: Grid or random search?** Random search explores more dimensions for the same budget; grid only for two or three key parameters.
+**Q4: Your model must output probabilities for thresholding. Check what?** Calibration — reliability curves, Brier score — and recalibrate with `CalibratedClassifierCV` if probabilities are systematically off.
+**Q5: How do you make a custom transformer pipeline-safe?** Implement `fit`/`transform` via `BaseEstimator` and `TransformerMixin`, learn state only in `fit`, and make it cloneable for cross-validation.
 
 ## Cheat sheet
+- One pipeline object: impute → encode/scale → model; fit, evaluate, save, serve it whole.
+- Preprocessing inside cross-validation folds, always.
+- `handle_unknown="ignore"` for categorical encoders; keep feature names.
+- Stratified splits for classification, time splits for temporal data.
+- Randomised search over grid search in high dimensions.
+- Pin library versions with the artefact; treat pickles as code.
+- The honest pipeline score beats the leaky notebook score every time.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Scikit-learn workflow in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+## Practical checklist
+Start every project with a dummy baseline and a simple logistic or tree model inside a pipeline before trying anything elaborate; the baseline defines the floor that complexity must beat. Inspect the transformed feature matrix once, with names, to catch encoding mistakes early. Record the exact package versions, random seeds, and data snapshot beside every saved pipeline, and test that the artefact loads and predicts in a clean environment resembling production. When a pipeline grows custom steps, unit-test each transformer on tiny handcrafted frames, including empty categories, all-null columns, and single-row inputs, because serving traffic will eventually supply all three.

@@ -7,61 +7,79 @@ order: 8
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
+A confusion matrix cross-tabulates predicted vs actual outcomes: true positives (TP), false positives (FP), false negatives (FN), true negatives (TN). In fraud: TP = fraud caught, FP = good customer blocked/challenged, FN = fraud approved, TN = good transaction approved. In credit: predicting default, TP = defaulter declined, FP = good borrower declined (lost revenue, fairness risk), FN = defaulter approved (credit loss), TN = good borrower approved.
 
-Confusion matrices in fraud/credit terms is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Every cell has a price and an owner. Fraud FN is direct loss plus chargeback fees; FP is friction, abandoned purchases, support calls, and churn. Credit FN is principal loss net of recovery; FP is foregone interest margin and possibly discriminatory exclusion. Executives do not fund AUC; they fund cell movements. Translating model changes into cell counts × unit costs is how ML work gets approved.
 
-## Core intuition
+## How it works / Formal theory
+From the matrix derive precision, recall, FPR, specificity, and expected value:
+```
+Value = TP·(loss avoided) − FP·(friction cost) − FN·(loss incurred) − review costs
+Credit expected loss = PD × LGD × EAD   (probability of default × loss given default × exposure)
+Fraud catch rate = TP/(TP+FN)  (= recall) ;  false-positive rate = FP/(FP+TN)
+Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)
+```
+Multi-action systems generalise the matrix: approve / step-up authentication / manual review / block — a 4×2 outcome table where step-up converts some FP friction into TP catches at a challenge cost. Swap-set analysis compares champion vs challenger by which applicants/transactions change decision and their observed outcomes. Because outcomes for declined/blocked cases are unobserved (selective labels), cell counts for FP in credit are partly estimated via reject inference or exploration approvals — state that uncertainty.
 
-Confusion matrices in fraud/credit terms — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++------------------------------+
+| Transaction scored           |
++------------------------------+
+                |
+                v
++------------------------------+
+| Above threshold? flag/review |
++------------------------------+
+                |
+                v
++------------------------------+
+| TP caught | FP friction      |
++------------------------------+
+                |
+                v
++------------------------------+
+| Below: approve               |
++------------------------------+
+                |
+                v
++------------------------------+
+| FN loss | TN clean           |
++------------------------------+
+                |
+              `-- fail / no: block, escalate, or roll back
+```
 
-## Deep dive
+## Worked example
+Hypothetical: 100,000 loan applications/month, 6% would default. Current policy approves 78,000; among approved, 2,340 default (bad rate 3.0%). Matrix (predict default = decline): TP=3,660, FN=2,340, FP=18,340, TN=75,660. Precision 16.6%, recall 61%. Challenger model at same approval rate: FN falls to 1,950, TP rises to 4,050. At average loss per default $4,200 (LGD×EAD), monthly saving = 390×$4,200 ≈ $1.64M, with approval rate unchanged — a swap-set win. Alternatively hold bad rate constant and approve 2,800 more good borrowers (FP→TN): at $650 lifetime margin each, +$1.82M/month. Same model improvement, two business translations; leadership chooses growth vs loss reduction. Reporting only "AUC +0.02" would have hidden both.
 
-- **Definition** — state Confusion matrices in fraud/credit terms in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Time dimension complicates cells: fraud FN discovered 60 days later restates last month's matrix, so operational reporting should use matured vintages and clearly mark provisional cells. Adversarial adaptation also moves cells — after a blocking rule tightens, attackers probe amounts just below thresholds, converting TP into FN in adjacent segments; matrix monitoring by amount band, channel, and merchant category catches this migration. In credit, macroeconomic shifts move base rates: in a downturn the same score cutoff yields more FN because PDs rise across the book, which is why score-to-PD calibration and cutoff policy are reviewed against vintage bad rates, not set once. Fairness analysis is cell analysis by protected segment: approval-rate ratios, FP-rate parity, and bad-rate parity can conflict mathematically when base rates differ, so teams must choose and document which fairness criterion governs, with legal/compliance input, rather than discovering the trade-off after launch.
 
-## How to reason about it in an interview
+## Comparisons & trade-offs
+| Cell | Fraud meaning | Credit meaning | Primary cost |
+|---|---|---|---|
+| TP | Fraud blocked | Defaulter declined | Review/step-up cost only |
+| FP | Good customer blocked | Good borrower declined | Friction, lost margin, fairness |
+| FN | Fraud approved | Defaulter approved | Chargeback/loss, collections |
+| TN | Good approved | Good approved | None; revenue earned |
+| Step-up/review | Challenge issued | Manual underwriting | Ops cost, delay, conversion drop |
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Confusion matrices in fraud/credit terms into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Failure modes & traps
+Optimising catch rate while FP volume exceeds review capacity, so alerts auto-expire unreviewed; quoting precision without base rate (precision collapses when fraud rate halves seasonally); treating declined applicants as confirmed bads in training data — policy labels masquerading as outcomes; ignoring that FP costs differ by segment (blocking a 10-year customer vs a new account); averaging cells across channels hiding a broken segment; and forgetting second-order effects: aggressive blocking trains fraudsters to probe thresholds, shifting tomorrow's matrix.
 
-## Worked example (hypothetical)
-
-Suppose a team must apply Confusion matrices in fraud/credit terms under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Confusion matrices in fraud/credit terms is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Model improves recall 5 points, precision halves — ship?** Compute cell movements × unit costs and capacity impact; ship only if expected value positive at feasible alert volume.
+**Q2. Credit FP cost estimation?** Foregone margin on declined good borrowers, estimated via exploration approvals/reject inference; include fairness monitoring by segment.
+**Q3. Why multi-action matrices?** Step-up/review converts binary errors into cheaper intermediate actions; optimise the full action policy, not one threshold.
+**Q4. Swap-set analysis?** Compare decisions changed between policies and their outcomes; isolates incremental value at constant approval/alert rate.
+**Q5. Base rate halves; matrix impact?** At fixed threshold, TP halves, FP roughly constant → precision drops sharply; recalibrate threshold or accept new operating point explicitly.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Confusion matrices in fraud/credit terms in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Name each cell in business language with a unit cost; value = Σ cells × costs.
+- Catch rate = recall; bad rate among approved = FN/(TN+FN); EL = PD×LGD×EAD.
+- Compare models at constant approval/alert rate via swap sets.
+- Declined/blocked outcomes are unobserved — FP counts carry estimation uncertainty.
+- Step-up/review actions turn binary errors into a priced policy ladder.

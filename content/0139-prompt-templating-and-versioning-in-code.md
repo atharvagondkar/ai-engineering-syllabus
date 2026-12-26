@@ -7,61 +7,82 @@ order: 139
 
 > C4. LLM application engineering [P1/L3]
 
-## Why this matters
+## Definition
+Prompt templating separates the fixed instruction text of a prompt from variable inputs, rendering them together through a template engine with defined placeholders. Prompt versioning treats prompts as code artefacts: stored in version control, reviewed, tested against evaluation sets, released deliberately, and rolled back when a change regresses quality. Together they replace the common anti-pattern of prompt strings scattered through a codebase, edited in production, with no record of what changed.
 
-Prompt templating and versioning in code is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A prompt is behaviour-defining code written in English. Changing one sentence can alter outputs as surely as changing a function, yet teams often edit prompts with less discipline than CSS. Templating makes the variable parts explicit and testable; versioning makes changes attributable. When quality drops on Tuesday, the first question — what changed? — should have a diff, an author, and an evaluation result attached.
 
-## Core intuition
+## How it works / Formal theory
+Templates use placeholders for user input, retrieved context, examples, and formatting instructions, rendered with engines such as Jinja2 or simple format strings, with escaping rules so user content cannot break template structure. Delimiters separate instructions from data, reducing injection confusion. Few-shot examples are part of the template and versioned with it. Each prompt version is identified, logged with every request, and evaluated before release:
+```
+release_gate: eval_score(new) >= eval_score(current) - tolerance
+              and no regression on safety/format suites
+```
+Evaluation sets cover typical, edge, and adversarial inputs with scored criteria. Rollout mirrors software: staging, canary percentage, full release, rollback. Prompt registries or config services allow changing prompts without redeploying code, but the change still flows through review and evaluation. Model version and prompt version are coupled: a prompt tuned for one model is re-evaluated before use with another.
 
-Prompt templating and versioning in code — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++-----------------------------+
+| Prompt template vN          |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Render with variables       |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Eval regression gate        |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Deploy or roll back version |
++-----------------------------+
+               |
+             `-- fail / no: block, escalate, or roll back
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a classification prompt is edited to add two examples for a confusing category. Offline evaluation on 800 labelled cases shows overall accuracy up 1.2 points, but recall for a rare category drops 9 points — a regression invisible in the headline number. The change is revised to rebalance examples, re-evaluated, and released to 10% of traffic with per-category monitoring before full rollout. Two weeks later a provider model update shifts behaviour; because prompt and model versions are logged per request, the team identifies the affected cohort immediately and rolls back to the pinned model while re-tuning.
 
-- **Definition** — state Prompt templating and versioning in code in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Practice | Strength | Weakness | Notes |
+|---|---|---|---|
+| Prompts inline in code | Simple, co-located | Hard to diff, test, or change quickly | Acceptable only for prototypes |
+| Templates in repo files | Reviewed, diffed, tested like code | Deploy needed for changes | Solid default |
+| Prompt registry/config service | Change without redeploy, A/B tests | Governance must prevent unreviewed edits | Mature teams, many prompts |
+| Few-shot examples in template | Strong behaviour steering | Token cost every request | Cache-friendly placement helps |
+| Dynamic example selection | Relevant examples per input | Retrieval complexity | Large label spaces |
+| Prompt A/B testing | Real-traffic evidence | Needs traffic and guardrails | After offline evaluation passes |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Unescaped user input** breaking template structure or injecting instructions; delimit and sanitise data sections.
+- **Editing production prompts directly** with no evaluation, version, or rollback.
+- **Evaluating only the average:** category-level regressions hide inside improving means; slice metrics.
+- **Prompt–model coupling ignored:** swapping models while keeping prompts tuned for another model's quirks.
+- **Template variables silently empty:** missing context renders as blank and the model improvises; fail loudly on missing required variables.
+- **Example leakage:** few-shot examples drawn from the evaluation set inflate scores.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Prompt templating and versioning in code into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Prompt templating and versioning in code under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Prompt templating and versioning in code is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Why version prompts like code?** Because they define behaviour; versioning gives attribution, review, evaluation gates, and rollback when quality moves.
+**Q2: How do you test a prompt change?** Fixed evaluation set with sliced metrics, comparison against current version, then canary release with monitoring.
+**Q3: Where should templates live?** In version control by default; a registry when non-engineers edit or rapid iteration is needed, with the same review discipline.
+**Q4: How do you prevent template injection?** Strict placeholder rendering, delimiters around untrusted content, and instructions that data sections are not commands.
+**Q5: Prompt works on model A, fails on model B. Process?** Treat prompt+model as a coupled release unit; re-evaluate and re-tune per model, log both versions per request.
 
 ## Cheat sheet
+- Prompts are code: template, version, review, evaluate, canary, rollback.
+- Delimit instructions from untrusted data; fail on missing variables.
+- Log prompt version and model version on every request.
+- Slice evaluation metrics; averages hide regressions.
+- Few-shot examples are part of the versioned artefact.
+- Re-evaluate prompts whenever the model changes.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Inventory every prompt in the codebase, including system prompts hidden in configuration, and bring them under version control with owners. Build evaluation sets before the next prompt edit, not after an incident forces the issue. Add prompt rendering tests that assert required variables, delimiters, and example counts. Record prompt changes in release notes with their evaluation deltas so quality movements can be traced to specific edits months later.
 
-## Mastery check
-
-- Explain Prompt templating and versioning in code in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Small prompt diffs deserve the same respect as small code diffs, because both can move production behaviour overnight.

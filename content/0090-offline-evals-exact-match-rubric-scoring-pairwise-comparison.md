@@ -7,61 +7,85 @@ order: 90
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Offline evals (exact match, rubric scoring, pairwise comparison) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Offline evaluation scores system outputs on a fixed dataset before release, without live users. Three scoring families dominate: exact match (output equals a reference, possibly after normalisation), rubric scoring (output judged against criteria, by programmatic checks, humans, or LLM judges), and pairwise comparison (two outputs compared head-to-head, winner recorded). Each answers a different question — "is it exactly right," "how good is it against the standard," and "which of these is better" — and mature eval systems combine them by output type.
 
-## Core intuition
+## Intuition
 
-Offline evals (exact match, rubric scoring, pairwise comparison) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Exact match is a vending machine: binary, cheap, unforgiving. Rubric scoring is an exam with a marking scheme: graded, diagnostic, dependent on marker quality. Pairwise comparison is a taste test: humans and judges alike are more reliable choosing between two options than assigning absolute scores, which drift with mood and anchoring. Choosing the scorer is choosing what kind of truth you can afford: precision where answers are canonical, judgement where many answers are valid, preference where the decision is literally A versus B.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Exact match suits classification labels, extracted fields, code that must pass tests, SQL that must return a result set, and structured outputs validated against schema or values. Normalisation (case, whitespace, numeric tolerance, set ordering) decides what counts as equal — define it deliberately, since over-normalising hides real errors and under-normalising punishes correct variants. Report accuracy with per-class precision/recall where classes are imbalanced.
 
-- **Definition** — state Offline evals (exact match, rubric scoring, pairwise comparison) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Rubric scoring decomposes quality into criteria — correctness, faithfulness, completeness, format, tone — each scored binary or on an anchored scale, by deterministic checks where possible (contains required citation, valid JSON, no banned claim) and by calibrated judges or humans for semantic criteria. Aggregation weights and gate rules convert criterion scores into decisions.
 
-## How to reason about it in an interview
+Pairwise comparison presents two anonymised outputs in randomised order and records win/loss/tie. Aggregated over many cases, win rates estimate relative quality; Elo or Bradley–Terry models convert pairwise results into ratings with uncertainty. Pairwise is especially sensitive for detecting small improvements between model versions, where absolute scores saturate.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Offline evals (exact match, rubric scoring, pairwise comparison) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```text
+exact:      score = 1[normalise(output) == normalise(reference)]
+rubric:     score = sum(w_i * criterion_i)  subject to gate criteria all passing
+pairwise:   P(A beats B) = 1 / (1 + 10^(-(R_A - R_B)/400))   # Elo expectation
+report:     effect size + confidence interval, sliced by segment — not a bare mean
+```
 
-## Worked example (hypothetical)
+Statistics discipline applies to all three: identical cases across compared systems (paired design), confidence intervals via bootstrap, and pre-registered thresholds so small noise-level deltas do not trigger launches or rollbacks.
 
-Suppose a team must apply Offline evals (exact match, rubric scoring, pairwise comparison) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
++------------------+
+| Offline scoring  |
++------------------+
+          |
+          v
++- [Exact match]
++- [Rubric criteria]
++- [Pairwise A vs B]
+`- [Effect size + CI]
+```
 
-- How would you measure whether Offline evals (exact match, rubric scoring, pairwise comparison) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: evaluating a new prompt for invoice extraction plus summary. Extraction fields (invoice number, total, due date) use exact match with numeric tolerance: accuracy rises 91% → 94% on 400 cases. Summaries use a rubric (mentions vendor, total, anomalies; no invented line items): judge-scored, mean 4.1 → 4.3, but the "no invented items" gate fails in 2% of cases for both versions — the real finding. Pairwise comparison of summaries, order-randomised, gives the new prompt a 57% win rate (ties excluded), consistent with the rubric delta. Decision: ship extraction, hold summary pending a faithfulness fix. Three scorers, three different truths, one coherent decision.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Method | Best for | Cost | Weakness |
+|---|---|---|---|
+| Exact match | Canonical answers, extraction, code/tests | Near zero | Punishes valid variation; blind to quality gradations |
+| Programmatic rubric checks | Format, constraints, required elements | Low | Only checks what code can verify |
+| Judge/human rubric | Semantic quality, faithfulness, tone | Medium–high | Marker bias, calibration burden |
+| Pairwise comparison | A/B model or prompt decisions | Medium | No absolute quality level; order/verbosity bias |
+| Reference-based similarity (ROUGE/BLEU/embedding) | Rough text overlap | Low | Weak correlation with correctness; gaming-prone |
+
+## Failure modes & traps
+
+- Exact match on free text: correct paraphrases scored wrong, team optimises toward memorised phrasing instead of correctness.
+- Rubric without anchors or calibration: scores drift between runs and raters; deltas reflect marker mood.
+- Pairwise order and verbosity bias: judges favour the first-presented or longer answer. Randomise order, swap and re-judge, penalise length where irrelevant.
+- Averaging away gates: rubric mean rises while a must-pass criterion fails more often. Report gates separately.
+- Tiny samples, big conclusions: 40 cases cannot support a 2-point launch claim. Compute intervals; use paired designs.
+- Offline–online divergence ignored: offline wins that never appear in user metrics signal a dataset or scorer problem, not user ingratitude.
+
+## Interview follow-ups
+
+**Q1. When is exact match the right scorer?** When a canonical answer exists — labels, extracted values, executable code — with deliberate normalisation and tolerance.
+
+**Q2. Why is pairwise often more sensitive than absolute scoring?** Choosers are consistent at relative judgement while absolute scales drift and saturate; pairwise detects small deltas between versions.
+
+**Q3. How do you design a rubric?** Decompose into criteria mapping to distinct failures, anchor each level with examples, separate gates from graded criteria, and calibrate scorers against human labels.
+
+**Q4. How do you know an offline improvement is real?** Paired cases, confidence intervals, effect size versus a pre-set threshold, and consistency across slices — not a bare mean difference.
+
+**Q5. How do the three methods combine in one system?** Exact/programmatic for canonical and format aspects, rubric for semantic quality and gates, pairwise for version-versus-version decisions.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Offline evals (exact match, rubric scoring, pairwise comparison) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Exact match: canonical answers only; normalisation is a design decision.
+- Rubric: criteria + anchors + gates; calibrate the marker.
+- Pairwise: best for A-vs-B sensitivity; randomise order, watch verbosity bias.
+- Paired cases + confidence intervals; pre-register decision thresholds.
+- Report slices and gates, not only means.
+- Validate offline gains against online metrics periodically.

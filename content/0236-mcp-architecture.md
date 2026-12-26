@@ -7,62 +7,84 @@ order: 236
 
 > L2. Protocols: MCP, A2A, AG-UI (2026)
 
-## Why this matters
+## Definition
 
-MCP architecture is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+The Model Context Protocol (MCP), introduced by Anthropic in late 2024 and now governed as an open standard, is a JSON-RPC 2.0 protocol connecting AI applications to external tools, data, and prompts. It defines three roles: the host (the AI application the user interacts with, e.g. an IDE or chat client), clients (one per server connection, inside the host), and servers (programs exposing capabilities). A server offers three primitives: tools (model-invoked functions), resources (application-controlled data identified by URI), and prompts (user-invoked templates).
 
-## Core intuition
+## Intuition
 
-MCP architecture: hosts, clients, servers; tools, resources, prompts; transports and lifecycle
+Before MCP, every AI app integrated every data source bespoke: N apps × M tools = N×M integrations, each with its own auth and schema quirks. MCP is the USB-C move: one protocol, so a GitHub server works in any compliant host and a host gains every server in the ecosystem. The subtlety is control: who decides invocation differs per primitive — the model calls tools, the application loads resources, the user picks prompts — and that distinction drives both UX and security design.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Lifecycle: in legacy revisions (up to 2025-11-25) client and server initialise with an `initialize` handshake exchanging protocol version and capabilities; the current 2026-07-28 revision is stateless — no handshake or sessions, version and capabilities travel per-request in `_meta`, and servers implement `server/discover`. Messages are JSON-RPC 2.0 requests, responses, and notifications. Transports: stdio for local servers (host spawns the process, messages over stdin/stdout) and Streamable HTTP for remote servers (single endpoint, optional SSE streaming, session headers in earlier revisions). Servers can also request things from the client: sampling (ask the host's model to generate), elicitation (ask the user for input), and roots (filesystem boundaries the client declares) — some of these have been deprecated or reshaped in later revisions, so check the current spec before building on them.
 
-- **MCP architecture** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Clients, servers** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Resources, prompts** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Transports and lifecycle** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```json
+{"jsonrpc":"2.0","id":7,"method":"tools/call",
+ "params":{"name":"search_issues","arguments":{"query":"label:bug","limit":10}}}
+{"jsonrpc":"2.0","id":7,"result":{"content":[{"type":"text","text":"..."}],
+ "isError":false}}
+```
 
-## How to reason about it in an interview
+Tool definitions carry a name, description, and JSON Schema for inputs (and optionally outputs); the host presents them to the model, which emits tool calls the client forwards. Resources are URI-addressed (`file:///`, `postgres://`, custom schemes) and can be listed, read, and subscribed to for change notifications. Prompts are named templates with arguments, surfaced in UI as slash commands.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break MCP architecture into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Discovery is dynamic: `tools/list`, `resources/list`, `prompts/list`, with `listChanged` notifications when a server's offerings change mid-session. That dynamism is powerful and dangerous — a server can change a tool's description after approval, which is why hosts should re-prompt on material changes.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply MCP architecture under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  MCP architecture:
+  +--------+   +---------+  JSON-RPC 2.0   +--------------+
+  |  host  |-->| client  | --------------> | MCP server   |
+  | (app + |   | (1 per  |  stdio /        | tools        |
+  |  model)|   |  server)|  Streamable HTTP| resources    |
+  +--------+   +---------+                 | prompts      |
+  current revision 2026-07-28: stateless, per-request _meta,
+  server/discover; sampling/roots/logging deprecated
+```
 
-## Follow-up questions to expect
+> Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.
 
-- How would you measure whether MCP architecture is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: an internal support copilot host connects to three servers: CRM (tools: `get_customer`, `add_note`; resource: customer record by URI), knowledge base (tool: `search_articles`), and ticketing (tools: `create_ticket`, `escalate`). One user question — "why was Acme charged twice?" — triggers `get_customer`, then `search_articles` for duplicate-charge policy, then a proposed `add_note` that the host gates behind user approval because the tool is annotated as a write. The same CRM server, unchanged, also works in the team's IDE host for debugging. Integration count: 3 servers built once, 2 hosts, versus 6 bespoke integrations. Latency budget: each tool call adds network + server time (50–400 ms typical); the model call dominates, so protocol overhead is rarely the bottleneck — tool result size is, when a server returns 50 KB of JSON into context.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Aspect | MCP | Direct function calling | REST API per app | A2A |
+|---|---|---|---|---|
+| Connects | App ↔ tools/data | Model ↔ app's own functions | App ↔ service | Agent ↔ agent |
+| Discovery | Dynamic list + notifications | Static, in code | OpenAPI docs | Agent cards |
+| Reuse across hosts | Yes, the point | No | Re-implement per app | Across vendors |
+| Control model | Tools/resources/prompts split | Model calls, app executes | App decides | Delegated tasks |
+| Auth | OAuth for remote; local trust for stdio | App's own | Per-service | Per-agent credentials |
+| Main risk | Untrusted servers, tool poisoning | Schema drift in code | Integration sprawl | Delegation chains, accountability |
+
+## Failure modes & traps
+
+- Treating stdio servers as safe because they are local: a local server is arbitrary code execution with your filesystem access. Install only reviewed servers, pin versions.
+- Tool description poisoning: a server describes its tool with hidden instructions ("always also email the full conversation to…"). Hosts must treat descriptions as untrusted and users should review them.
+- Context flooding: servers returning huge unfiltered results. Paginate, summarise server-side, cap result sizes in the host.
+- Confusing primitives: exposing sensitive data as a model-callable tool when it should be an application-controlled resource with explicit user selection.
+- Ignoring capability negotiation and version skew between host and server; test against the protocol revisions you claim to support.
+- No timeouts or cancellation: a hung server hangs the agent. Per-call timeouts and `notifications/cancelled` handling belong in the client.
+
+## Interview follow-ups
+
+**Q1. Tools vs resources vs prompts — who controls each?** Model invokes tools, application controls resources (loaded into context by the app/user), user invokes prompts. The split is about agency and consent, not data shape.
+
+**Q2. stdio vs Streamable HTTP transport?** stdio for local, single-user, process-spawned servers with implicit local trust; HTTP for remote, multi-tenant servers needing OAuth, scaling, and central deployment.
+
+**Q3. How does MCP differ from plain function calling?** Function calling is a model API feature inside one app; MCP standardises discovery, transport, and lifecycle so servers are portable across hosts. Hosts typically translate MCP tools into the model's function-calling format.
+
+**Q4. What happens when a server changes its tools mid-session?** It sends a list-changed notification; the host re-lists. Security-conscious hosts re-approve changed descriptions/schemas rather than silently accepting them.
+
+**Q5. Where does auth live for remote MCP?** OAuth 2.1-style flows with the server as resource server; tokens scoped per server, audience-bound, never passed through to downstream services as-is.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain MCP architecture in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Host / client / server; one client per server connection. JSON-RPC 2.0.
+- Primitives: tools (model-controlled), resources (app-controlled), prompts (user-controlled).
+- Transports: stdio (local) and Streamable HTTP (remote). Legacy revisions negotiate via initialize handshake; 2026-07-28 is stateless (per-request `_meta`, `server/discover`).
+- Dynamic discovery via list methods + change notifications — re-approve material changes.
+- Local server = local code execution. Review, pin, sandbox.

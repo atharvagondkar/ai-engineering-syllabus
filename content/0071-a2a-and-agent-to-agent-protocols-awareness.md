@@ -7,61 +7,95 @@ order: 71
 
 > B6. Agents and agentic workflows [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Agent-to-agent protocols standardise how autonomous agents discover, describe, and delegate work to each other across systems and organisations. A2A (Agent2Agent), introduced by Google in 2025 (verify current revision and bindings in the A2A Protocol specification, https://a2a-protocol.org/latest/specification/), is the prominent example: agents publish capability descriptions (Agent Cards), exchange tasks with lifecycle states, and stream updates, complementing MCP's agent-to-tool focus with agent-to-agent collaboration.
 
-A2A and agent-to-agent protocols awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+MCP gives an agent hands — tools it can operate. A2A gives agents colleagues: a travel agent delegating to an airline's agent, a procurement agent negotiating with a supplier's agent. The moment agents cross organisational boundaries, they need introductions, credentials, and a shared language for tasks, progress, and results.
 
-## Core intuition
+## How it works / Formal theory
+In A2A, an agent publishes an Agent Card — typically at a well-known URL — describing identity, skills, endpoint, and authentication requirements. A client agent sends tasks as messages with parts (text, files, structured data); the remote agent processes asynchronously, emitting status updates and artifacts, with states such as submitted, working, input-required, completed, and failed. The protocol defines protocol bindings (for example JSON-RPC over HTTP, with streaming); exact bindings, Agent Card location, and task-state names are revision-dependent — verify current A2A specification docs before implementing.
 
-A2A and agent-to-agent protocols awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+```
+MCP: agent <-> tools/data (vertical integration)
+A2A: agent <-> agent (horizontal delegation)
+task lifecycle: submitted -> working -> [input-required] -> completed/failed/canceled
+trust: authenticated identity, scoped delegation, auditable task records
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Key design questions are trust and accountability: how a delegating agent verifies the remote agent's identity and claims, what authority it delegates, how costs are attributed, and who is liable when a delegated agent errs. These are organisational and legal problems wearing protocol clothes.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state A2A and agent-to-agent protocols awareness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++----------------------------+
+| Client agent               |
++----------------------------+
+               |
+               v
++----------------------------+
+| Fetch Agent Card           |
++----------------------------+
+               |
+               v
++----------------------------+
+| Send task message          |
++----------------------------+
+               |
+               v
++----------------------------+
+| Remote agent works async   |
++----------------------------+
+               |
+               v
++----------------------------+
+| Artifacts + status updates |
++----------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a corporate travel assistant needs flights, hotels, and policy approval. Instead of integrating every supplier API, it delegates flight search to an airline-consortium agent and hotel search to a hospitality agent via A2A, receiving structured offers as artifacts, while policy checking stays internal. Each supplier maintains its own agent against its live systems. The assistant orchestrates and presents options; booking actions require user confirmation and execute with scoped credentials. Integration effort shifts from many APIs to protocol compliance plus trust vetting per counterparty.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break A2A and agent-to-agent protocols awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| A2A delegation | Cross-org specialisation, live systems | Trust, liability, protocol maturity |
+| MCP tools | Direct control of tools/data | You integrate every system |
+| Plain APIs | Mature, explicit contracts | No agent-level negotiation/tasks |
+| Multi-agent framework (internal) | Shared state, fast | Single organisation boundary |
+| Human intermediaries | Judgement, accountability | Slow, costly |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Delegating authority without scoped credentials or spending limits.
+- Trusting Agent Card claims without identity verification.
+- No audit trail across delegation chains when errors occur.
+- Task state mismatches: polling, timeouts, and partial artifacts mishandled.
+- Cost attribution gaps when remote agents consume resources.
+- Assuming protocol adoption equals interoperability; semantics still diverge.
 
-Suppose a team must apply A2A and agent-to-agent protocols awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Treat external agents as vendors: vet identity, capabilities, data handling, and reliability before delegating anything sensitive; start with read-only, low-stakes tasks. Scope delegation tightly — specific task, budget, expiry, permitted actions — and require confirmation before commitments. Log full task exchanges for audit and dispute resolution, including artifacts and status transitions. Design for asynchrony: timeouts, cancellation, partial results, and fallback to direct APIs or humans. Evaluate counterparty agents on task suites before production reliance, and monitor success rates and latency continuously, since their behaviour can change without your release process. Keep internal multi-agent orchestration and external delegation conceptually separate; the trust boundary is the architecture.
 
-## Follow-up questions to expect
+Regulatory and contractual groundwork — liability, data protection, record retention — should precede technical integration for consequential use cases. Protocols make delegation possible; agreements make it safe.
 
-- How would you measure whether A2A and agent-to-agent protocols awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Interoperability testing is where protocol promises meet reality: task semantics, artifact formats, error codes, and authentication flows vary in interpretation between implementations. Build conformance tests against each counterparty, covering happy paths, input-required pauses, cancellation, and failure reporting, and re-run them when either side upgrades. Semantic agreement — what a completed task guarantees about the real world — needs contractual clarity beyond message formats. Treat early A2A integrations as partnerships with joint testing, not plug-and-play connections.
 
-## Common traps
+Discovery also needs curation: a directory of vetted agents with capability, cost, and reliability metadata is more useful than open-ended search over untrusted Agent Cards.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+Version negotiation between agents should be explicit, with graceful degradation when counterparties support different protocol revisions or optional features.
+
+Rate limits and backpressure between agents prevent a delegating system from overwhelming a counterparty during peak load.
+
+## Interview follow-ups
+**Q1: A2A versus MCP?** A2A is agent-to-agent delegation across systems; MCP is agent-to-tool/data integration.
+**Q2: What is an Agent Card?** Published description of an agent's identity, skills, endpoint, and auth requirements for discovery.
+**Q3: Task lifecycle states?** Submitted, working, input-required, completed, failed, canceled, with streamed updates and artifacts.
+**Q4: Biggest risks?** Trust verification, scoped authority, liability, audit across delegation chains.
+**Q5: When not to delegate?** When direct tools/APIs give control and the counterparty adds no specialisation or live access.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain A2A and agent-to-agent protocols awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- A2A: horizontal agent delegation; MCP: vertical tool access.
+- Agent Cards for discovery; tasks with lifecycle states and artifacts.
+- Scope authority, budget, expiry per delegation.
+- Vet counterparties as vendors; log everything.
+- Liability and data terms precede consequential use.

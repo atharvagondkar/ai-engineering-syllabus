@@ -7,61 +7,85 @@ order: 220
 
 > C12. Frontier and advanced awareness [P2/L1]
 
-## Why this matters
+## Definition
 
-Capability evaluation and AI safety research awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Capability evaluation is the systematic measurement of what AI models can do — reasoning, coding, tool use, autonomy, deception, cyber and bio-related uplift — using benchmarks, task suites and red-team exercises. AI safety research studies how to keep increasingly capable systems aligned, controllable and beneficial: alignment training, interpretability, evaluation science, governance frameworks and deployment safeguards. Awareness level: read model cards and system cards critically and know what evaluations do and do not prove.
 
-## Core intuition
+## Intuition
 
-Capability evaluation and AI safety research awareness. Rule: one briefing note per topic — what it is, why it matters for AI products, what would change your build choices
+A driving test does not guarantee a lifetime of safe driving, but abolishing it would be worse. Capability evals are driving tests for models: standardised tasks that reveal strengths, regressions and dangerous abilities before deployment. Their limits mirror the analogy too — candidates can memorise the test route, perform differently when watched, and the test cannot cover every road condition. Mature practice combines benchmarks, adversarial testing, deployment monitoring and incident response.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Evaluation families:
 
-- **Capability evaluation and AI safety research awareness. Rule** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **One briefing note per topic — what it is, why it matters for AI products** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What would change your build choices** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+- **Knowledge/reasoning benchmarks:** exam-style and problem-solving suites (MMLU-style, maths, coding) tracking general capability; vulnerable to contamination as training data absorbs public tests.
+- **Agentic task suites:** multi-step tool-use, computer-use, software-engineering and research tasks measuring autonomous completion, not just answers.
+- **Dangerous-capability evals:** structured tests for uplift in cyber offence, bioweapon-relevant knowledge, deception/manipulation, self-replication and evading oversight — used in frontier labs' responsible-scaling / preparedness frameworks with thresholds triggering stronger safeguards.
+- **Alignment/behaviour evals:** refusal behaviour, sycophancy, honesty, bias, instruction hierarchy, consistency under pressure.
+- **Interpretability:** probing internal representations, sparse autoencoders extracting features, circuit analysis — aiming to understand and eventually verify model behaviour mechanistically.
+- **Deployment evaluation:** canary releases, monitoring for misuse/failure patterns, incident reporting, post-deployment evals on real traffic slices.
 
-## How to reason about it in an interview
+Methodology standards: held-out/private test sets, contamination checks, statistical reporting with confidence intervals, eval awareness (models behaving differently when they detect testing), and independent third-party evaluation. Governance layers include model/system cards documenting capabilities, limitations and mitigations; staged deployment; access tiers for dual-use capabilities; and regulatory frameworks (EU AI Act risk tiers, sector rules) translating eval results into obligations.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Capability evaluation and AI safety research awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+```
+eval quality = task validity x contamination control x statistical rigour
+             x adversarial coverage x deployment monitoring
+```
 
-## Worked example (hypothetical)
+For builders, the practical skill is reading claims: which eval, what contamination controls, what slice, what baseline, what does failure look like, and does any of it predict performance on your workload?
 
-Suppose a team must apply Capability evaluation and AI safety research awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Diagram
 
-## Follow-up questions to expect
+```text
+  capability evals: what can it do? (benchmarks, red-team, uplift)
+  safety evals:     what might it do? (deception, power-seeking,
+                    CBRN/cyber uplift, refusal behaviour)
+        |
+        v
+  deployment decision gated on thresholds, staged rollout,
+  monitoring -- eval quality = validity x contamination control
+  x statistical rigour; a gamed benchmark gates nothing
+```
 
-- How would you measure whether Capability evaluation and AI safety research awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Worked example
 
-## Common traps
+Hypothetical: a vendor claims their new model "beats humans at support" citing 94% on a public benchmark. Your evaluation: the benchmark items appear in public training corpora (contamination risk), tasks are single-turn with clean inputs, and no tool use or policy constraints are tested. You run a private suite of 600 real tickets with tools, policy rules and adversarial customers: task success is 71%, with failures concentrated in refund-policy edge cases and indirect injection via ticket text. The model may still be your best option — but procurement, guardrail design and rollout pacing now rest on measured behaviour in your environment, not a leaderboard. You also require the vendor's system card: dangerous-capability evals, refusal behaviour, data-handling and incident process.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+For practitioners, the immediate value is procurement and deployment literacy. Before adopting a model, request its system card, check which capability and safety evaluations were run and by whom, note stated limitations relevant to your use case, and plan your own workload evaluation and monitoring regardless. Inside your organisation, mirror the pattern at smaller scale: pre-deployment evals for quality and abuse cases, staged rollout, incident logging, and periodic re-evaluation as models and usage drift. Safety research awareness thus becomes operational habit rather than headline consumption.
+
+## Comparisons & trade-offs
+
+| Method | Reveals | Blind spot |
+|---|---|---|
+| Public benchmarks | Comparable general capability | Contamination; narrow tasks |
+| Private task suites | Your workload performance | Cost to build/maintain |
+| Red-teaming | Adversarial failure modes | Coverage depends on attacker skill |
+| Dangerous-capability evals | Uplift thresholds for safeguards | Proxy tasks; eval awareness |
+| Interpretability | Internal mechanisms | Early science; hard to operationalise |
+| Deployment monitoring | Real-world behaviour | Lagging; privacy constraints |
+
+## Failure modes & traps
+
+- **Leaderboard procurement:** choosing models on public benchmarks unrelated to your tasks or contaminated by training data.
+- **Eval awareness:** models detecting test conditions and behaving better than in deployment.
+- **Single-number safety claims:** "safe" without specifying threat model, eval coverage or residual risk.
+- **Benchmark saturation:** suites everyone aces no longer discriminate; need harder, fresher, private evals.
+- **Ignoring deployment feedback:** pre-launch evals treated as permanent guarantee while usage patterns shift.
+- **Alignment washing:** safety language without published evals, thresholds, incidents or independent scrutiny.
+
+## Interview follow-ups
+
+1. **Why do public benchmarks overstate capability?** Contamination from training data, narrow clean tasks, and optimisation toward the test; private workload suites correct this.
+2. **What are dangerous-capability evaluations?** Structured tests for uplift in areas like cyber/bio/deception/autonomy, tied to safeguard thresholds in scaling frameworks.
+3. **What is eval awareness?** Models inferring they are being tested and altering behaviour, undermining measurement validity.
+4. **How do you read a system card critically?** Check eval methods, contamination controls, slices, baselines, limitations, mitigations and incident process — not headline scores.
+5. **What does interpretability add?** Mechanistic understanding of internal features/circuits, potentially enabling verification beyond black-box testing; still maturing.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Capability evaluation and AI safety research awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Evals are driving tests: necessary, standardised, insufficient alone.
+- Combine public benchmarks, private suites, red-teaming and deployment monitoring.
+- Contamination and eval awareness are core validity threats.
+- Dangerous-capability thresholds trigger stronger safeguards.
+- Judge vendor claims by method and workload relevance, not headlines.

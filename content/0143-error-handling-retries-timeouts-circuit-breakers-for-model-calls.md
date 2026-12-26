@@ -7,61 +7,82 @@ order: 143
 
 > C4. LLM application engineering [P1/L3]
 
-## Why this matters
+## Definition
+Error handling for model calls is the discipline of classifying failures from LLM APIs — rate limits, timeouts, server errors, invalid requests, content refusals, truncated outputs — and responding appropriately: retrying transient failures with backoff, failing fast on permanent ones, bounding total latency with timeouts and deadlines, and using circuit breakers to stop calling a failing provider while it recovers.
 
-Error handling, retries, timeouts, circuit breakers for model calls is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Model APIs fail in ways ordinary APIs do not: generation takes seconds, partial streams die mid-answer, rate limits are token-based, and a “successful” response can still be unusable — truncated, refused, or malformed. Naive retry logic turns a provider slowdown into a self-inflicted denial-of-service as every client retries simultaneously. Resilience here means deciding, per failure type, whether waiting, retrying, falling back, or degrading gracefully serves the user.
 
-## Core intuition
+## How it works / Formal theory
+Classify errors: 400 invalid request (fix, never retry unchanged), 401/403 auth (alert, no retry), 429 rate limit (back off, respect Retry-After), 5xx provider errors (retry with backoff), timeouts (retry only if deadline budget remains), refusals and truncation (handle as content outcomes, not transport errors). Exponential backoff with full jitter spreads retries:
+```
+sleep = random(0, min(cap, base × 2^attempt))   ;  base ≈ 0.5s, cap ≈ 30s
+```
+Timeouts are layered: connection, time-to-first-token, inter-token for streams, and an overall request deadline propagated across retries and fallbacks so total latency stays bounded. Circuit breakers track failure rates; after a threshold (for example 50% failures over 20 requests) the circuit opens, calls fail fast or route to fallback for a cooldown, then half-open probes test recovery. Idempotency matters for tool-executing flows: retrying a model call is usually safe, retrying its side effects is not without idempotency keys. Bulkheads isolate concurrency pools per feature so one slow path cannot starve others.
 
-Error handling, retries, timeouts, circuit breakers for model calls — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+## Diagram
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+```text
++-----------------------------------+
+| Model call                        |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Error? 400 fix, 429/5xx retry     |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Backoff + jitter, circuit breaker |
++-----------------------------------+
+                  |
+                  v
++-----------------------------------+
+| Success or graceful degrade       |
++-----------------------------------+
+                  |
+                `-- fail / no: block, escalate, or roll back
+```
 
-## Deep dive
+## Worked example
+Hypothetical: a chat feature sets a 20-second overall deadline. The primary provider begins returning 429s during a traffic spike. Clients honour Retry-After with jittered backoff, the circuit breaker opens after sustained failures, and traffic shifts to a fallback provider with slightly higher latency. p95 response time rises from 4 to 9 seconds but error rate stays under 0.5%, versus a previous incident where immediate retries amplified request volume 4× and took the feature down for an hour. Retry budgets — at most two retries and never beyond the deadline — keep worst-case latency predictable.
 
-- **Definition** — state Error handling, retries, timeouts, circuit breakers for model calls in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Comparisons & trade-offs
+| Mechanism | Strength | Weakness | Guidance |
+|---|---|---|---|
+| Immediate retry | Simple | Retry storms, worsens overload | Never for 429/5xx at scale |
+| Backoff with jitter | Spreads load, respects limits | Adds latency | Default for transient errors |
+| Fixed timeout | Bounds waiting | Kills slow-but-valid generations | Set from latency percentiles |
+| Overall deadline | Predictable worst case | Requires propagation discipline | Across retries and fallbacks |
+| Circuit breaker | Fast failure, protects provider and client | Tuning thresholds, false opens | Pair with fallback route |
+| Fallback provider | Continuity during outages | Behaviour differences | Pre-evaluate quality |
+| Graceful degradation | User gets something useful | Reduced quality | Cached, smaller model, or queued |
 
-## How to reason about it in an interview
+## Failure modes & traps
+- **Retrying non-retryable errors:** malformed requests and auth failures loop forever, burning quota.
+- **No jitter:** synchronised retries create thundering herds at backoff boundaries.
+- **Timeout shorter than generation time** for long outputs, guaranteeing failure on legitimate requests.
+- **Retries without budgets:** each layer retries, multiplying calls exponentially across gateway, client, and queue.
+- **Treating refusals/truncation as transport errors** and retrying identical prompts expecting different outcomes.
+- **Circuit breaker without fallback or alerting:** fast failure into a void while nobody is notified.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Error handling, retries, timeouts, circuit breakers for model calls into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
-
-## Worked example (hypothetical)
-
-Suppose a team must apply Error handling, retries, timeouts, circuit breakers for model calls under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
-
-## Follow-up questions to expect
-
-- How would you measure whether Error handling, retries, timeouts, circuit breakers for model calls is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Which errors do you retry?** 429s and 5xx and some timeouts, with jittered backoff and a budget; never 400/401 unchanged.
+**Q2: How do you set timeouts for streaming?** Separate time-to-first-token and inter-token gaps, plus an overall deadline; a healthy stream keeps producing tokens.
+**Q3: Circuit breaker parameters?** Failure-rate threshold over a minimum request volume, cooldown period, half-open probe count — tuned from observed provider behaviour.
+**Q4: Retry safety with tool calls?** Model calls can repeat; side-effecting tools need idempotency keys and deduplication.
+**Q5: Provider is down for an hour. User experience?** Fallback provider or degraded mode with honest messaging, queued work where possible, and status visibility — decided before the incident.
 
 ## Cheat sheet
+- Classify first: retry transient, fail fast on permanent, handle refusals as content.
+- Exponential backoff with full jitter; honour Retry-After.
+- Layered timeouts plus an overall deadline across all attempts.
+- Circuit breaker opens on sustained failure; probe half-open to recover.
+- Retry budgets at one layer only; idempotency keys for side effects.
+- Fallback and degradation paths tested before they are needed.
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
+## Practical checklist
+Build a fault-injection test that simulates 429s, 5xxs, slow responses, and mid-stream disconnects against your client, and verify behaviour matches the design. Dashboard error rates by class and provider, retry counts, and circuit-breaker state, with alerts on sustained openings. Review timeout values against current latency percentiles quarterly, since model and provider performance drift. Document the degradation ladder — primary, fallback, reduced feature, queued — so incident decisions are pre-made.
 
-## Mastery check
-
-- Explain Error handling, retries, timeouts, circuit breakers for model calls in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+Resilience is a user-experience feature: bounded waiting and honest degradation beat spinning loaders and duplicate side effects.

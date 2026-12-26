@@ -7,61 +7,79 @@ order: 222
 
 > Builder project ladder (portfolio evidence, in order)
 
-## Why this matters
+## Definition
 
-Project 2 — Production RAG assistant is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Project 2 is building a retrieval-augmented generation assistant over a real document corpus — product docs, policies, manuals — with chunking, hybrid retrieval, reranking, cited answers, access control, evaluation and observability. It demonstrates the most deployed LLM architecture end-to-end, including the parts demos skip: ingestion pipelines, freshness, ACL filtering, hallucination measurement and cost/latency budgets.
 
-## Core intuition
+## Intuition
 
-Bank policy/product docs, hybrid search, reranking, citations, permission-aware retrieval, RAG eval dashboard. [Uses C2, C5, B5]
+Anyone can embed a PDF and chat with it in an afternoon. Production RAG is everything around that: documents change, users have different permissions, questions are ambiguous, retrieval misses, and answers must cite sources so users can trust and verify. The project proves you can build the system around the model, not just call it.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Build in layers:
 
-- **Bank policy/product docs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Hybrid search** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Permission-aware retrieval, RAG eval dashboard. [Uses C2, C5, B5]** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+1. **Corpus and ingestion:** collect 500–5,000 documents (public docs or synthetic company corpus); parse structure (headings, tables), chunk structure-aware (300–800 tokens with overlap or parent-child chunks), embed, index with metadata (source, date, ACL groups, version). Incremental updates: re-index changed docs, delete removed ones.
+2. **Retrieval:** hybrid search — vector similarity plus BM25 keyword — fused (reciprocal rank fusion), metadata/ACL filtering inside the query, reranker over top 30–50 candidates, context assembly with source markers.
+3. **Generation:** prompt requiring answers grounded in retrieved context with inline citations, abstention when context is insufficient ("I don't know" path), conversation history handling with query rewriting for follow-ups.
+4. **Evaluation:** labelled question set (100+ questions: point lookup, multi-hop, unanswerable, adversarial); metrics — retrieval recall@k, answer correctness (human/LLM-judged with rubric), citation accuracy, abstention precision/recall, latency and cost per query. Error analysis split: retrieval miss vs generation failure.
+5. **Serving and safety:** API/UI with streaming, auth, per-user ACL enforcement, prompt-injection defences for document content, logging with feedback capture (thumbs, corrections), dashboards for quality/cost.
 
-## How to reason about it in an interview
+```
+query -> rewrite -> hybrid retrieve (ACL-filtered) -> rerank
+      -> assemble context -> generate with citations -> verify citations
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Project 2 — Production RAG assistant into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Stretch: semantic cache, query routing (small vs large model), freshness SLA monitoring, feedback-driven eval set growth.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Project 2 — Production RAG assistant under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  Project 2: production RAG assistant
+  corpus --> [ingest/chunk/embed] --> [vector+keyword index, ACLs]
+  query --> [retrieve] --> [rerank] --> [LLM + citations] --> answer
+        +--> traces, feedback, retrieval+generation evals, freshness
+  build: chunking choices, hybrid search, groundedness checks
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Project 2 — Production RAG assistant is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical results narrative: corpus of 2,300 help-centre articles. Baseline naive RAG (fixed 500-token chunks, vector-only): recall@5 74%, answer correctness 68%, citations correct 81% of claims. Improvements in sequence: structure-aware chunking (+4 recall), hybrid BM25 fusion (+5), reranker (+6 recall@5 to 89%, correctness to 79%), citation-verification pass and abstention tuning (unanswerable questions correctly refused 92% vs 61% baseline, with minimal false refusals). ACL tests: 50 cross-tenant probe questions, zero leakage. Latency p50 1.4s, cost $0.006/query. Error analysis shows remaining failures are mostly multi-hop questions needing two articles — motivating query decomposition as next iteration. Each improvement is an ablation with numbers; that is the portfolio story.
 
-## Common traps
+Operational details separate a portfolio RAG system from a tutorial. Document ingestion should be idempotent: re-running the pipeline on unchanged sources produces no duplicate chunks, using content hashes to detect changes. Embedding model and chunking strategy are versioned with the index, so a migration can build a parallel index, evaluate it against the same question set, and cut over only if recall and correctness improve. Query logs capture retrieved chunk ids, reranker scores, model version, latency and user feedback, making it possible to replay a bad answer and determine whether retrieval, reranking or generation failed. Cache invalidation ties to document versions: when a policy article changes, cached answers citing it are purged. Finally, the assistant needs an explicit freshness indicator — the corpus snapshot date shown to users or logged per answer — because a correct answer from last quarter's policy is still a wrong answer today. These unglamorous mechanisms are what reviewers probe, and demonstrating them signals production readiness more than any single accuracy number.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Comparisons & trade-offs
+
+| Choice | Benefit | Cost |
+|---|---|---|
+| Hybrid retrieval vs vector-only | Exact terms + semantics | Fusion tuning |
+| Reranker | Large precision gain | Latency/cost per query |
+| Parent-child chunks | Precise retrieval, rich context | Index complexity |
+| Long-context loading of top docs | Deeper synthesis | Token cost; attention dilution |
+| Strict abstention | Fewer hallucinations | More false refusals |
+| Semantic cache | Cost/latency savings | Staleness risk |
+
+## Failure modes & traps
+
+- **Chunking by fixed size through tables/clauses,** destroying the answer's context.
+- **Evaluating answers without retrieval metrics,** so fixes target the wrong stage.
+- **Citations as decoration:** model cites sources that do not support claims; verify citation-claim alignment.
+- **ACL filtering after retrieval** or not at all; cross-tenant leakage.
+- **Stale index:** corpus updates never re-indexed; answers cite superseded policy.
+- **No unanswerable questions in eval,** so hallucination-under-ignorance goes unmeasured.
+
+## Interview follow-ups
+
+1. **How did you chunk and why?** Structure-aware sizes based on document type, evaluated against alternatives with recall@k.
+2. **How do you know if failures are retrieval or generation?** Labelled questions with gold sources; recall@k isolates retrieval, correctness given gold context isolates generation.
+3. **How do you enforce permissions?** ACL metadata filtered inside retrieval queries, tested with cross-tenant probes.
+4. **How do you handle unanswerable questions?** Abstention training via prompt/examples, threshold on retrieval scores, measured refusal precision/recall.
+5. **What did reranking buy you?** Quantified recall/precision and correctness gains vs latency/cost added.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Project 2 — Production RAG assistant in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Ingestion: structure-aware chunking, metadata/ACLs, incremental updates.
+- Hybrid retrieval + reranking; ACL filter in-query.
+- Cited, grounded answers with abstention path.
+- Eval: recall@k, correctness, citation accuracy, refusal quality, cost/query.
+- Ablate each improvement with numbers; analyse errors by stage.

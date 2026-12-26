@@ -7,61 +7,84 @@ order: 26
 
 > B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]
 
-## Why this matters
+## Definition
+Diffusion models generate images by learning to reverse a gradual noising process. Training adds Gaussian noise to images over many steps until pure noise; a neural network learns to predict the noise (or denoised image) at each step, conditioned on text or other guidance. Generation starts from random noise and iteratively denoises into a coherent image. Latent diffusion (Stable Diffusion family) performs this in a compressed latent space for efficiency.
 
-Diffusion models for image generation at concept level is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Sculpture by subtraction: start with static, remove a little noise at a time, each step nudging toward images matching the prompt. Early steps decide global composition, late steps refine texture and detail. The iterative nature explains both quality (many chances to correct) and cost (dozens of network evaluations per image, unlike one-pass GANs).
 
-## Core intuition
+## How it works / Formal theory
+Forward process: q(x_t|x_{t−1}) = N(√(1−β_t)·x_{t−1}, β_t I), with closed form x_t = √ᾱ_t·x_0 + √(1−ᾱ_t)·ε, ε∼N(0,I). Training objective (simplified DDPM):
+```
+L = E[ || ε − ε_θ(x_t, t, c) ||² ]    # predict the noise, given step t and condition c (text)
+```
+Sampling reverses: x_{t−1} = (x_t − √(1−ᾱ_t)·ε_θ)/√ᾱ_t + noise term. Classifier-free guidance steers toward prompt: ε_guided = ε_uncond + w·(ε_cond − ε_uncond), guidance scale w typically 5–12; higher w = stronger prompt adherence, less diversity, more artefacts. Samplers (DDIM, DPM-Solver, Euler) cut steps from 1000 to 20–50; distillation/turbo models reach 1–8 steps with quality trade-offs. Latent diffusion: VAE compresses 512×512×3 image to 64×64×4 latent (48× fewer values), diffusion U-Net/transformer (DiT) denoises there, VAE decoder renders pixels. Text conditioning via CLIP/T5 encoders, cross-attention into denoiser. Control methods: ControlNet (pose/edges/depth), inpainting/outpainting masks, image-to-image strength parameter, LoRA style/identity adapters.
 
-Diffusion models for image generation at concept level — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Evaluation is slippery: FID compares feature distributions vs reference set; CLIPScore measures prompt alignment; human preference ratings dominate product decisions. Known weaknesses: text rendering in images, hands/anatomy, counting, spatial relations, consistent characters across generations.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Cost arithmetic: 30 steps × U-Net forward on GPU ≈ 2–6 s per 1024² image typical; batching and step reduction trade quality for throughput. Video diffusion extends denoising across frames with temporal attention — orders of magnitude more compute, consistency challenges.
 
-## Deep dive
+Safety/provenance: training-data copyright disputes, memorisation of training images, deepfake misuse; mitigations include prompt/output filters, watermarking/provenance standards (C2PA), and licence-aware training sets. Product teams must plan content policy alongside generation quality.
 
-- **Definition** — state Diffusion models for image generation at concept level in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+## Diagram
 
-## How to reason about it in an interview
+```text
++---------------------------+
+| Text prompt + noise       |
++---------------------------+
+              |
+              v
++---------------------------+
+| Iterative denoising steps |
++---------------------------+
+              |
+              v
++---------------------------+
+| Conditioned on prompt     |
++---------------------------+
+              |
+              v
++---------------------------+
+| Decoded image             |
++---------------------------+
+              |
+              v
++---------------------------+
+| Safety + quality check    |
++---------------------------+
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Diffusion models for image generation at concept level into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Worked example
+Hypothetical: marketing asset generation, 10,000 images/month. Base latent diffusion, 30 steps, guidance 7.5: ~4 s/image GPU, cost dominated by GPU seconds. Prompt-adherence review: 78% usable without edit; failures concentrated in text-in-image (logos, signage) and hands. Workflow redesign: generate backgrounds/scenes with diffusion, composite real product photos and typeset text programmatically — usable rate 94%, brand compliance controlled. LoRA adapter trained on brand style (200 approved images) improves consistency; seed pinning + prompt templates make outputs reproducible for approval workflows. Human review remains for customer-facing assets; internal concepting runs unreviewed.
 
-## Worked example (hypothetical)
+Editing workflows extend generation: inpainting regenerates masked regions while preserving the rest, outpainting extends canvas, image-to-image with low strength restyles while preserving composition. These controls, plus seed reproducibility and prompt templates, turn a stochastic generator into a production tool with approval workflows. Consistency techniques — reference images, identity adapters, character sheets — remain active limitations; campaign-level consistency usually needs compositing and human art direction rather than prompt hope. Resolution strategy matters: generate at native model resolution, upscale with dedicated models, and inspect at final display size, since artefacts invisible in thumbnails dominate billboards.
 
-Suppose a team must apply Diffusion models for image generation at concept level under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+Accessibility review applies to generated imagery too: alt text, representation in people imagery, and avoidance of stereotyped depictions belong in the review checklist for customer-facing generation.
 
-## Follow-up questions to expect
+Version pinning for model, sampler settings, and seed completes reproducibility for approved assets.
 
-- How would you measure whether Diffusion models for image generation at concept level is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+## Comparisons & trade-offs
+| Approach | Steps | Strength | Weakness |
+|---|---|---|---|
+| GAN | 1 | Fast, sharp | Training instability, mode collapse |
+| Diffusion (pixel) | 20–1000 | Quality, diversity, control | Slow, compute-heavy |
+| Latent diffusion | 20–50 | Efficient, ecosystem (LoRA/ControlNet) | VAE artefacts, text weakness |
+| Autoregressive image tokens | Hundreds | Unified with LLM stack | Sequential cost |
+| Flow matching variants | Fewer steps | Faster sampling, quality | Newer ecosystem |
 
-## Common traps
+## Failure modes & traps
+Prompt-only brand control (use adapters/templates/compositing); text rendered inside images for customer-facing copy; guidance scale cranked until artefacts; evaluating by cherry-picked samples instead of usable-rate on representative prompts; ignoring licence/provenance of model and training data; deepfake/impersonation misuse without policy and detection; inconsistent characters/products across a campaign. Also seed/version drift: model updates change outputs for identical prompts — pin versions for approved workflows.
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. Diffusion training objective?** Predict noise added at step t given noisy image, timestep, condition; MSE loss.
+**Q2. Classifier-free guidance effect?** Extrapolates conditional vs unconditional prediction; higher scale, stronger adherence, less diversity.
+**Q3. Why latent space?** VAE compression makes denoising compute tractable at high resolution.
+**Q4. Fewer sampling steps trade-off?** Speed vs detail/artefacts; advanced samplers/distillation narrow the gap.
+**Q5. Productise safely?** Filters, provenance/watermarking, human review tiers, licence checks, usable-rate evaluation.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Diffusion models for image generation at concept level in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Forward: add noise; learn ε_θ(x_t,t,c); sample by iterative denoising.
+- Guidance w 5–12 typical; steps 20–50 typical; latent diffusion for efficiency.
+- ControlNet/LoRA/inpainting for control; composite text/products programmatically.
+- Evaluate usable-rate + prompt alignment, not cherry-picked samples.
+- Provenance, licence, deepfake policy are product requirements.

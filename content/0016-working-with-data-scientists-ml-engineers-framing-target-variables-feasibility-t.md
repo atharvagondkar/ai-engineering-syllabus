@@ -7,61 +7,75 @@ order: 16
 
 > B1. AI/ML foundations [P0/L2]
 
-## Why this matters
+## Definition
+This is the collaboration discipline between product/engineering and data science/ML engineering: translating a business decision into a target variable, features available at decision time, an evaluation metric tied to economics, and a delivery plan that accounts for label delay, data readiness, and experiment duration. Feasibility means checking signal existence, data access, latency/cost constraints, and legal/fairness limits before committing timelines.
 
-Working with data scientists/ML engineers (framing target variables, feasibility, timelines) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+Most ML project friction is framing friction. "Predict churn" is not a target variable; "probability account closes within 90 days, scored weekly, to trigger retention offers costing $20 with save value $300" is. Data scientists cannot rescue a target that does not match the decision, and product cannot plan around a model whose labels mature in six months unless that is surfaced on day one.
 
-## Core intuition
+## How it works / Formal theory
+A framing document specifies: decision and action triggered; prediction unit and timing; target definition y = g(events in (t, t+W]) with window W; features available at t (point-in-time); baseline (current rules/heuristic performance); primary metric and operating point economics (cost matrix, capacity); data sources, volume, label delay, known biases; latency/throughput/cost budgets; risks (fairness, privacy, feedback loops); experiment design; success/kill criteria. Feasibility spikes: label audit (count positives, maturity), feature availability check, quick baseline model (logistic/boosting in days) to estimate signal ceiling, leakage scan. Timeline estimation must include data access approvals, labelling, pipeline building, shadow/canary periods, and label-maturity waits — model training is often the shortest phase. Typical honest ranges: baseline in 1–2 weeks if data exists; production v1 in 6–12 weeks including pipelines and experiment; label delay can dominate everything.
 
-Working with data scientists/ML engineers (framing target variables, feasibility, timelines) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+Roles: data scientists own framing, experimentation, evaluation; ML engineers own pipelines, serving, reliability; product owns decision economics and adoption; domain/ops own label definitions and review capacity. Interfaces: shared framing doc, model card, experiment registry. Communication rhythm: weekly demo on real slices/error analysis, not metric theatre.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Proxy targets deserve explicit negotiation: clicks as relevance proxy, chargebacks as fraud proxy, "escalation" as dissatisfaction proxy. Each proxy has known distortion; document it and plan periodic validation against the true outcome. Uplift framing — predicting treatment effect rather than outcome — changes data requirements entirely (randomised treatment logs) and should be decided early, because observational data cannot be retrofitted into causal estimates cheaply.
 
-## Deep dive
+## Diagram
 
-- **Definition** — state Working with data scientists/ML engineers (framing target variables, feasibility, timelines) in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+```text
++----------------------------+
+| Business decision          |
++----------------------------+
+               |
+               v
++----------------------------+
+| Target y + window + unit   |
++----------------------------+
+               |
+               v
++----------------------------+
+| Feasibility + data audit   |
++----------------------------+
+               |
+               v
++----------------------------+
+| Baseline + timeline        |
++----------------------------+
+               |
+               v
++----------------------------+
+| Ship / iterate with owners |
++----------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: "AI to reduce support costs." Framing workshop converts this into: predict, at ticket creation, probability ticket needs human specialist vs self-serve article resolves it; action: show article + deflection path; economics: specialist handling $18, failed deflection adds delay cost $4; threshold from cost ratio. Feasibility spike: 400k historical tickets, resolution labels available, but "resolved by article" labels exist only where articles were shown — selection bias flagged; a 5% randomised article-show exploration bucket is added to collect unbiased data. Baseline logistic model AUC 0.74 in week 2; realistic deflection gain estimated 6–9%, not the 30% in the original pitch. Timeline reset to 8 weeks including exploration data collection. The framing conversation, not modelling, created the value.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Working with data scientists/ML engineers (framing target variables, feasibility, timelines) into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Written artefacts prevent the commonest collaboration failures. A one-page framing doc, a data-audit note, and an experiment plan — reviewed together before modelling starts — cost days and save quarters. Error-analysis reviews should include product and operations: looking at 50 concrete failures together aligns intuition faster than metric debates, and often reveals label-definition or UX fixes worth more than model gains. When estimates slip, communicate which dependency moved (data access, label maturity, capacity) rather than silently absorbing delay into quality cuts like skipping shadow mode.
 
-## Worked example (hypothetical)
+## Comparisons & trade-offs
+| Framing choice | Upside | Cost/risk |
+|---|---|---|
+| Outcome prediction (churn risk) | Simple, uses historical labels | May target unsavable users |
+| Uplift prediction | Targets persuadables | Needs randomised treatment data |
+| Proxy target | Fast labels, volume | Distortion vs true goal |
+| True outcome target | Aligned incentives | Label delay, scarcity |
+| Classification framing | Clear threshold economics | Loses magnitude information |
+| Expected-value regression | Directly optimises money | Sensitive to cost estimates |
 
-Suppose a team must apply Working with data scientists/ML engineers (framing target variables, feasibility, timelines) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Failure modes & traps
+Committing dates before label/data audit; target variable defined by whatever column exists; success metric = AUC with no operating-point economics; data access/legal review started after modelling; no baseline, so improvement is unmeasurable; ops capacity (reviewers, retention budget) not sized for model output volume; handoff model: data science throws model over wall to engineering without serving/fallback design. Also stakeholder metric shopping after results arrive — pre-register primary metric and decision rule.
 
-## Follow-up questions to expect
-
-- How would you measure whether Working with data scientists/ML engineers (framing target variables, feasibility, timelines) is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1. First questions for a new ML request?** What decision changes, at what moment, with what action costs/capacity, what labels exist with what delay, what is the baseline?
+**Q2. Estimate timeline honestly?** Audit data/labels first, spike a baseline, include pipeline + shadow/canary + label maturity; give ranges with dependencies named.
+**Q3. Stakeholder wants 99% accuracy?** Translate to confusion-cell economics at operating point; show base-rate arithmetic; negotiate cost-weighted target.
+**Q4. Proxy vs true target?** Use proxy for iteration speed, validate periodically against true outcome, document distortion, watch Goodhart effects.
+**Q5. Data scientist vs ML engineer ownership?** DS: framing/evaluation/experiments. MLE: pipelines/serving/reliability. Shared: monitoring, error analysis, launch decisions.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Working with data scientists/ML engineers (framing target variables, feasibility, timelines) in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Frame: decision, unit, timing, y=g(events in (t,t+W]), features at t, baseline, economics, capacity.
+- Feasibility spike: label audit + quick baseline before committing timelines.
+- Label delay and data access usually dominate schedule, not training.
+- Proxy targets: document distortion, validate against true outcome.
+- Pre-register metric, operating point, success/kill criteria.

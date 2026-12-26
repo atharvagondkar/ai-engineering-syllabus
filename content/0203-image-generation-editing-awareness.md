@@ -7,61 +7,77 @@ order: 203
 
 > C11. Multimodal and voice engineering [P1/L2, build-lite L3]
 
-## Why this matters
+## Definition
 
-Image generation/editing awareness is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Image generation/editing awareness is working knowledge of how text-to-image and image-editing models operate — diffusion and flow-matching models, conditioning, inpainting/outpainting, style/reference control — and how to integrate them responsibly: prompt design, consistency, safety filtering, provenance, cost and latency. It is an awareness-level topic: enough to build product features and evaluate vendors, not to train foundation models.
 
-## Core intuition
+## Intuition
 
-Image generation/editing awareness — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?
+A diffusion model starts from pure noise and iteratively denoises it toward an image matching the prompt, like a sculptor revealing a figure from fog in dozens of steps. Each step is guided by the text conditioning; guidance strength trades prompt adherence against naturalness. Editing models condition additionally on an existing image and a mask, regenerating only the masked region while preserving the rest — which is why "change the background, keep the product" works.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Core mechanics: a text encoder embeds the prompt; the denoiser (U-Net or diffusion transformer) predicts noise/velocity at each timestep; a scheduler controls the noise schedule and step count (fewer steps = faster, often lower quality; distilled/turbo models run in 1–8 steps vs 20–50 standard). Classifier-free guidance scale (typically 3–10) controls conditioning strength. Latent diffusion operates in a compressed VAE latent space, making high resolution tractable.
 
-- **Definition** — state Image generation/editing awareness in one sentence a smart non-specialist would accept.
-- **Mechanism** — how it actually works, step by step, with inputs and outputs.
-- **Boundaries** — where it stops working and what replaces it there.
+Product-relevant capabilities and controls:
 
-## How to reason about it in an interview
+- **Text-to-image:** prompt engineering, negative prompts, aspect ratio/resolution, seed for reproducibility.
+- **Image-to-image:** strength parameter controls how far output departs from input.
+- **Inpainting/outpainting:** mask-guided regeneration/extension; mask quality determines edge artefacts.
+- **Reference/style control:** IP-Adapter-style image conditioning, LoRA fine-tunes for a brand/product/character, ControlNet-style structural conditioning (pose, depth, edges).
+- **Consistency:** character/product identity across images remains hard; reference images + LoRA + seed discipline help but do not guarantee.
+- **Text in images:** modern models render short text increasingly well, but spelling errors persist; verify programmatically where text matters.
+- **Safety and provenance:** prompt/output filters for disallowed content, watermarking and content credentials (C2PA) for generated media, likeness/consent rules for real people, licence terms for commercial use.
+- **Economics:** cost per image by resolution/steps, latency seconds-scale, batch generation and caching of approved assets.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Image generation/editing awareness into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Diagram
 
-## Worked example (hypothetical)
+```text
+  prompt (+ optional reference image) --> [diffusion / image model]
+        --> generate --> [edit: inpaint, upscale, background swap]
+        --> checks: brand, policy, text-in-image accuracy
+  awareness points: provenance/watermarking, likeness rights,
+  cost per image, latency; text rendering still error-prone
+```
 
-Suppose a team must apply Image generation/editing awareness under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Worked example
 
-## Follow-up questions to expect
+Hypothetical: an e-commerce tool generates lifestyle backgrounds for product photos. Input: product cutout with mask; the model inpaints a kitchen scene around it. Settings: guidance 6, 30 steps, seed fixed per product for reproducibility, output 1024×1024. Automated checks: product region pixel-diff must be near zero (product unchanged), a VLM screens for artefacts (extra objects, warped labels), brand-safety classifier rejects alcohol/competitor logos. In a hypothetical pilot, 78% of generations pass all checks first try; regenerating failures with a new seed lifts yield to 93%; remaining 7% go to a human designer. Cost per accepted image, including retries, is tracked as the headline metric — not cost per generation.
 
-- How would you measure whether Image generation/editing awareness is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Workflow integration decides whether generation is a feature or a toy. Production pipelines version prompts, seeds and model identifiers alongside outputs, so any asset can be reproduced or audited; they store the rights/consent basis for reference images; and they route generated assets through the same approval process as human-made creative. Batch generation with automated screening, followed by human selection from a contact sheet, usually beats one-at-a-time prompting for campaign work. Measuring acceptance rate per prompt template reveals which templates earn their keep. These process details, plus clear labelling of synthetic imagery, are what brand and legal teams actually ask about.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Approach | Strength | Weakness |
+|---|---|---|
+| Hosted API model | Quality, safety filters, no infra | Per-image cost, data leaves boundary |
+| Open weights self-hosted | Control, privacy, LoRA freedom | GPU cost, safety is your problem |
+| Turbo/distilled models | Sub-second, cheap | Lower detail, weaker prompt adherence |
+| LoRA fine-tune | Brand/product consistency | Training data curation; overfitting |
+| Inpainting vs full regeneration | Preserves product/pixels | Mask artefacts at boundaries |
+| Stock photography | Legal clarity, realism | No customisation, licensing limits |
+
+## Failure modes & traps
+
+- **Hands, text and logos:** classic artefact zones; never ship generated text/logos without verification.
+- **Identity drift:** the "same" character changes face across a campaign; plan reference/LoRA strategy or avoid identity-critical uses.
+- **Rights and likeness:** generating real people, copyrighted characters or brand assets without rights; check model licence and output terms.
+- **No provenance:** unlabelled synthetic imagery in marketing/news contexts creates trust and regulatory risk; watermark/label.
+- **Safety filter gaps:** prompt filters alone miss encoded or multilingual requests; screen outputs too.
+- **Cost surprise:** high resolution × many steps × retries; budget per accepted asset, cache aggressively.
+
+## Interview follow-ups
+
+1. **How does diffusion generation work, briefly?** Start from noise in latent space; iteratively denoise conditioned on the text embedding; guidance scale balances adherence vs quality; decode via VAE.
+2. **How do you keep a product pixel-identical while changing background?** Masked inpainting with the product region protected, then pixel-diff verification of the protected region.
+3. **How do you evaluate an image model for a product feature?** Task-based eval: acceptance rate under automated + human checks, artefact rate, cost per accepted image, latency — on your actual prompts/assets.
+4. **What safety/provenance controls do you add?** Input and output filtering, likeness/consent policy, watermarking/C2PA, licence review, audit logs of prompts and outputs.
+5. **When self-host vs API?** Self-host for privacy, volume economics or custom LoRAs; API for fastest quality and managed safety.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Image generation/editing awareness in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Diffusion: iterative denoising in latent space; steps and guidance trade quality, adherence, cost.
+- Editing: img2img strength, inpainting masks, reference/ControlNet/LoRA for consistency.
+- Verify text, logos, hands and protected regions programmatically.
+- Metric: cost per accepted image including retries and review.
+- Filters in and out; provenance/watermarking; check licences and likeness rights.

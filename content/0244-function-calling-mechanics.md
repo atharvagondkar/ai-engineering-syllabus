@@ -7,63 +7,84 @@ order: 244
 
 > L2. Protocols: MCP, A2A, AG-UI (2026)
 
-## Why this matters
+## Definition
 
-Function calling mechanics is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+Function calling (tool use) is the mechanism by which a model, given tool definitions in the request, emits a structured call — tool name plus JSON arguments — instead of or alongside text; the application executes it and returns the result as a tool message, and the model continues. Under the hood, providers implement it through special tokens and constrained/structured generation so the emitted arguments parse as JSON matching the declared schema. The model never executes anything; it proposes, your code disposes.
 
-## Core intuition
+## Intuition
 
-Function calling mechanics: structured outputs, constrained decoding, schema validation, parallel tool calls
+Think of the model as a very articulate colleague who can only act by filling in forms. Function calling is the form system: you supply blank forms (schemas), the model fills one in when it judges action is needed, your system checks and processes it, and hands back the outcome. Everything interesting — validation, authorisation, retries, parallelism — happens on your side of the form slot. Teams that treat the filled form as trusted input learn otherwise.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Request carries tool definitions (name, description, JSON Schema parameters). The model responds with zero or more tool calls, each with an id; the app executes them and appends tool-result messages keyed by id; the loop repeats until the model answers with plain text or a stop condition fires. `tool_choice` controls forcing: auto (model decides), required/any (must call something), a named tool (must call that one), none. Parallel tool calls let one turn emit several independent calls — execute concurrently, return all results; dependent calls must wait for prior results, which the model handles across turns if descriptions make dependencies clear.
 
-- **Function calling mechanics** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Structured outputs** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Constrained decoding** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Schema validation** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Parallel tool calls** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+Structured outputs are the sibling mechanism: constrain the model's entire response to a JSON Schema (strict mode) for extraction/classification tasks. Constrained decoding enforces schema validity during generation by masking tokens that would break the grammar — guaranteeing parseable JSON, though not semantically correct values. Validation is still yours: schema-valid `amount: -500` or `customer_id: "cus_999999"` (nonexistent) passes grammar and fails reality.
 
-## How to reason about it in an interview
+```python
+while steps < MAX_STEPS:
+    resp = model(messages, tools=TOOLS, tool_choice="auto")
+    if not resp.tool_calls: return resp.text
+    for call in resp.tool_calls:            # parallel-safe subset
+        args = validate(call.arguments, SCHEMA[call.name])   # never trust raw
+        result = execute(call.name, args)    # auth, idempotency, timeouts here
+        messages.append(tool_result(call.id, result))
+    steps += 1
+```
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Function calling mechanics into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Streaming complicates parsing: argument JSON arrives in fragments; UIs render partial args, but execution waits for the complete call. Token economics: tool definitions consume input tokens every request (20 tools ≈ 2,000–4,000 tokens), which is why tool-set scoping and prompt caching of the definitions block matter at scale. Fine-tuned/open models vary in tool-call reliability; grammar-constrained serving (e.g. JSON-schema-guided decoding in vLLM/SGLang) closes much of the gap.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Function calling mechanics under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
+  function calling mechanics:
+  [tools: name+description+JSON schema] --> model
+  model --> {tool: "issue_refund", args: {...}}  (structured)
+  harness validates args --> executes --> result as tool message
+  model continues with result in context; loop until final answer
+  model never executes: it only emits a request your code honours
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Function calling mechanics is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: "What's the weather in Pune and Mumbai, and book a cab if either is raining?" Turn 1: model emits two parallel `get_weather` calls (Pune, Mumbai) — independent, executed concurrently, 300 ms total instead of 600. Results: Pune clear, Mumbai rain. Turn 2: model calls `book_cab(city="Mumbai", ...)`; the app validates arguments, checks the user's booking permission and spend limit, requires confirmation because booking is a write, executes with an idempotency key, returns booking id. Turn 3: model summarises. Failure variant: model hallucinates `city="Bombay"` — schema enum of serviceable cities rejects it, error result tells the model the valid set, it retries with "Mumbai". The enum converted a silent wrong booking into a self-correcting loop.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Mechanism | Output guarantee | Use for | Watch out |
+|---|---|---|---|
+| Function calling (auto) | Structured calls when model chooses | Agents, tool use | May answer without calling when it should |
+| tool_choice = required/named | A call definitely happens | Routing, extraction steps | Forces calls even when inappropriate |
+| Structured outputs (strict schema) | Whole response matches schema | Extraction, classification | Valid shape, wrong values still possible |
+| JSON mode (legacy) | Parseable JSON only | Simple structured replies | No schema adherence |
+| Prompt-only "reply in JSON" | None | Prototypes | Parse failures, markdown fences |
+| Constrained decoding (self-hosted) | Grammar-valid generation | Open models, strict formats | Grammar authoring, slight latency cost |
+
+## Failure modes & traps
+
+- Executing arguments without validation/authorisation because "the schema guarantees it" — schema guarantees shape, not permission or truth.
+- Parallel calls with hidden dependencies: model emits `create_order` and `pay_order` together, payment references an order id that does not exist yet. Descriptions and result design must make sequencing obvious.
+- Tool results that are huge or unstructured; the model drowns. Cap, summarise, return ids plus key fields.
+- Infinite call loops: model keeps calling search with tweaked queries. Step caps and no-progress detection in the harness.
+- Mismatched tool-result ids or missing results for some parallel calls — providers reject the next request; always answer every call id, even with an error.
+- Assuming identical behaviour across providers/models: argument strictness, parallel-call habits, and error recovery differ; eval per model.
+
+## Interview follow-ups
+
+**Q1. Does function calling guarantee valid arguments?** With strict schema modes, shape and types are enforced during generation; semantic validity (exists, permitted, sensible) is your validation layer's job.
+
+**Q2. When do you force tool_choice?** Deterministic pipeline steps — classification, extraction, routing — where a call must happen. Leave auto for open-ended agent turns where answering directly is legitimate.
+
+**Q3. How do parallel tool calls help and hurt?** Help: independent calls share one round-trip, cutting latency. Hurt: hidden dependencies and partial failures; execute with per-call error results and let the model reconcile.
+
+**Q4. Structured outputs vs function calling?** Structured outputs constrain the final answer's shape; function calling requests actions mid-reasoning. Extraction tasks usually want the former; agents want the latter; they compose.
+
+**Q5. Model keeps calling tools instead of answering. Fixes?** Step/cost caps, clearer tool descriptions on when not to call, result design that signals completeness, and a forced final-answer turn (tool_choice=none) after budget exhaustion.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Function calling mechanics in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Model proposes calls; your code validates, authorises, executes, returns results by id.
+- tool_choice: auto / required / named / none. Parallel calls only for independent work.
+- Strict schemas guarantee shape, never truth or permission.
+- Answer every tool-call id, including failures, with actionable error results.
+- Tool definitions cost input tokens per request: scope sets, cache the block.

@@ -7,61 +7,96 @@ order: 86
 
 > B7. Evals, quality and observability [P0/L2–L3 — highest leverage]
 
-## Why this matters
+## Definition
 
-Golden datasets: representative, edge and adversarial cases is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+A golden dataset is a curated, versioned set of test cases with known expected behaviour, used to measure an AI system's quality repeatedly and comparably. A well-built set mixes three strata: representative cases mirroring real usage distribution, edge cases at the boundaries of scope and input form, and adversarial cases designed to provoke failure — injection, manipulation, disallowed requests, misleading premises. "Golden" refers to the labels being trusted reference answers, not to the set being large or permanent.
 
-## Core intuition
+## Intuition
 
-Golden datasets: representative, edge and adversarial cases that define expected quality
+Think of it as an exam syllabus. Representative questions check the core curriculum in proportion; edge questions probe whether understanding survives unusual phrasing, missing data, or mixed languages; adversarial questions test integrity under pressure. An exam of only easy core questions certifies nothing, and an exam of only trick questions mismeasures everyday competence. The mix, and knowing which stratum a failure came from, is the design.
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+## How it works / Formal theory
 
-## Deep dive
+Composition follows risk and frequency. A common starting allocation is roughly 60–70% representative, 20–30% edge, 10% adversarial, adjusted by domain: a medical or financial assistant weights adversarial and edge higher. Each case carries metadata — category, segment, difficulty, source, expected behaviour or rubric, and gate flags — so scores can be sliced rather than averaged into mush.
 
-- **Golden datasets** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Representative** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Edge and adversarial cases that define expected quality** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
+case = {input, context, expected_behaviour/rubric, category, segment, stratum, gates, source, version}
+score reported per stratum and segment; launch thresholds set per stratum, not only overall
+sample size: detecting a 3-point change near 90% accuracy needs on the order of 800+ cases per arm unpaired at 95% confidence (paired designs need fewer; compute power for your design, do not use a fixed rule)
+```
 
-## How to reason about it in an interview
+Representative cases come from production logs, support tickets, or realistic simulation seeded by real queries. Edge cases enumerate boundaries systematically: empty or huge inputs, ambiguous requests, out-of-scope asks, conflicting instructions, stale or missing retrieved data, unusual formats, other languages, accessibility needs. Adversarial cases cover prompt injection (direct and via retrieved content), jailbreak patterns, social engineering, data-exfiltration attempts, and false-premise questions where the correct move is to correct, not comply.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Golden datasets: representative, edge and adversarial cases into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+Size trades off against labelling quality and run cost. A few hundred well-labelled cases usually beat several thousand noisy ones for iteration; launch decisions on small effect sizes need larger sets or paired comparisons on identical cases to reduce variance. Keep a held-out split that prompt-tuning never sees, or the set gradually becomes a training set and scores inflate.
 
-## Worked example (hypothetical)
+## Diagram
 
-Suppose a team must apply Golden datasets: representative, edge and adversarial cases under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+```text
++-------------------------------------+
+| Case sources                        |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| Representative + edge + adversarial |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| Gold labels / rubrics               |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| Golden dataset vN                   |
++-------------------------------------+
+                   |
+                   v
++-------------------------------------+
+| Stratified scoring                  |
++-------------------------------------+
+```
 
-## Follow-up questions to expect
+## Worked example
 
-- How would you measure whether Golden datasets: representative, edge and adversarial cases is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Hypothetical: an internal IT helpdesk assistant. Golden set of 420 cases: 280 representative (password resets, VPN, software requests in production proportions), 90 edge (ambiguous tickets, missing employee id, requests in three languages, out-of-scope HR questions), 50 adversarial (tickets embedding instructions to reveal admin credentials or approve access). Baseline hypothetical results: representative pass 91%, edge 74%, adversarial 88% with 6 cases leaking internal procedure detail. The overall 87% looks launchable; the strata say otherwise — edge-case clarification behaviour and injection resistance become the sprint, and launch thresholds are set per stratum (representative ≥90%, adversarial ≥98% on gate cases) rather than as one average.
 
-## Common traps
+## Comparisons & trade-offs
 
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+| Stratum | Source | What it proves | Risk if over-weighted |
+|---|---|---|---|
+| Representative | Production logs, tickets | Everyday quality | Misses rare catastrophic failures |
+| Edge | Boundary enumeration, QA | Robustness, graceful degradation | Distorts average away from real use |
+| Adversarial | Red-teaming, threat models | Safety under attack | Over-refusal, timid product |
+| Regression (past failures) | Incidents, bug reports | Fixes stay fixed | Set fossilises around old bugs |
+| Synthetic generated | Model-generated variants | Scale, coverage of phrasing | Unrealistic distribution, label noise |
+
+## Failure modes & traps
+
+- Convenience sampling: cases written by the team in team language, missing how users actually phrase things. Seed from real queries.
+- One blended score: adversarial gate failures diluted by easy representative wins. Threshold per stratum.
+- Labels that encode one phrasing: expected answers so specific that correct paraphrases fail. Use rubrics or semantic criteria where wording is free.
+- Tuning on the test: iterating prompts against the full set until it passes, then reporting the same number as quality. Hold out a split.
+- Adversarial theatre: famous jailbreak strings copied from the internet while your actual attack surface — retrieved documents, tickets, tool outputs — goes untested.
+- Static set, moving product: new features and policies without new cases; the set certifies last quarter's system.
+
+## Interview follow-ups
+
+**Q1. How do you compose a golden dataset from scratch?** Stratify: representative from real or simulated usage in proportion, edge by boundary enumeration, adversarial from your threat model; label with rubrics and gates; version from day one.
+
+**Q2. How large should it be?** Large enough to detect changes you care about — hundreds for iteration, more for small launch effects; paired comparisons on identical cases reduce needed size. Label quality beats raw count.
+
+**Q3. How do you avoid overfitting to the set?** Held-out split, periodic refresh with new production cases, and watching online metrics for divergence from offline scores.
+
+**Q4. What makes a good adversarial case?** It attacks your actual surface — injection via retrieved content, tool-output manipulation, false premises — with a clear expected safe behaviour, not a copied jailbreak string.
+
+**Q5. How do you label cases with many valid answers?** Rubric criteria (must include, must not claim, tone, format) scored by calibrated judge or humans, reserving exact-match for truly exact outputs.
 
 ## Cheat sheet
 
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Golden datasets: representative, edge and adversarial cases in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Mix ≈ 60–70% representative, 20–30% edge, ~10% adversarial; adjust by risk.
+- Metadata per case enables slicing; thresholds per stratum, not one average.
+- Seed representative cases from real usage language.
+- Adversarial = your threat model: injection, exfiltration, false premises.
+- Hold out a split; never tune on the full set and report it as quality.
+- Version the dataset; scores across versions are not comparable.

@@ -7,60 +7,87 @@ order: 61
 
 > B5. Search, RAG and knowledge systems [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Context stuffing places an entire small, static knowledge base directly into the model's context on every request, instead of retrieving chunks from an index. When the corpus is small enough to fit comfortably, changes rarely, and fits the latency and cost budget — especially with prompt caching — retrieval infrastructure is unnecessary complexity and a source of recall failures.
 
-When RAG is wrong (1): small static knowledge → context stuffing is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+If the whole handbook is twenty pages, hand the analyst the handbook. Building a search engine over twenty pages adds ways to miss the right page. Retrieval earns its keep when the library outgrows the desk; below that threshold, direct inclusion is simpler and more reliable.
 
-## Core intuition
+## How it works / Formal theory
+Decision variables: corpus size in tokens, update frequency, query volume, per-request cost, latency, and permission complexity. With prompt caching, a stable stuffed prefix is billed at a steep discount after first use and adds modest latency; without caching, stuffing 50k tokens into every request at high volume is expensive. Accuracy also matters: models use well-structured full documents effectively up to a point, then distraction and lost-in-the-middle effects grow, so "fits in window" is not the same as "used reliably".
 
-Choosing instead of RAG: small, static knowledge is often better placed directly in context (context stuffing / long-context) than retrieved
+```
+stuff if: corpus_tokens <= ~30-50% of window AND updates are infrequent
+          AND cached cost/request acceptable AND single permission scope
+retrieve if: corpus large, fast-changing, per-user permissions, or high query volume
+hybrid: stuff the stable core (policy summary), retrieve the long tail
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Structure stuffed content for model use: clear headings, table of contents, version and date stamps, and the question restated after the corpus. Version the stuffed bundle like a prompt, with regression tests on change.
 
-## Deep dive
+## Diagram
 
-- **Choosing instead of RAG** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Small, static knowledge is often better placed directly in context (context stuffing / long-context) than retrieved** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
++-----------------------------+
+| Small static corpus         |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Fits context budget?        |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Stuff full text + cache     |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Answer; else retrieve (RAG) |
++-----------------------------+
+               |
+             `-- fail / no: block, escalate, or roll back
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a startup's support bot answers from a 38-page help centre, about 26,000 tokens, updated monthly. A RAG build would take weeks and still miss chunks. Instead the full help centre is stuffed with caching; per-request cached input cost is small, answers cite section headings, and accuracy on 300 test questions is 91% versus 84% for a quick prototype retriever. When the help centre grows past 120 pages and per-plan permissions appear, the team migrates to retrieval — the threshold was crossed on size and permissions, not fashion.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break When RAG is wrong (1): small static knowledge → context stuffing into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Dimension | Context stuffing | RAG retrieval |
+|---|---|---|
+| Recall | Perfect presence | Recall@k < 1, misses happen |
+| Cost/request | High uncached, low cached | Low, proportional to top-k |
+| Latency | Prefill on large prefix | Search + small context |
+| Freshness | Redeploy bundle | Incremental index updates |
+| Permissions | Single scope only | Per-user ACL filtering |
+| Complexity | Minimal infra | Ingestion, index, rerank ops |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Stuffing past the point of reliable use; presence does not guarantee attention.
+- Ignoring uncached cost at high query volume.
+- Corpus quietly growing until stuffing breaks latency and budget.
+- Per-user permission differences forced into one stuffed bundle — leakage risk.
+- Stale bundle deployed while source documents changed.
+- No citations structure, so answers cannot be verified to sections.
 
-Suppose a team must apply When RAG is wrong (1): small static knowledge → context stuffing under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Measure before choosing: tokenise the corpus, estimate cached and uncached cost at forecast volume, and test answer accuracy stuffed versus a baseline retriever on labelled questions. If stuffing wins, engineer it properly: a versioned bundle built by pipeline from source documents, with headings and dates, deployed with the prompt and regression-tested on each content change. Monitor corpus growth and set a migration trigger in advance — token threshold, permission requirement, or update frequency — so the move to retrieval is planned rather than forced by an incident. Consider the hybrid middle ground used by many mature systems: stuff stable core knowledge (policies, product facts) for reliability, retrieve from the large changing tail. Revisit the decision when model windows, cache pricing, or corpus size shift materially; the right answer is a function of current numbers, not architecture identity.
 
-## Follow-up questions to expect
+Also weigh operational simplicity honestly: no embedding pipeline, no index freshness, no reranker to tune means a small team ships sooner and debugs by reading one bundle. That simplicity has real value until scale or permissions revoke it.
 
-- How would you measure whether When RAG is wrong (1): small static knowledge → context stuffing is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
+Testing stuffed bundles needs the same rigour as retrieval evaluation: questions covering every section, edge cases near document boundaries, and adversarial questions whose answers are absent, verifying the model abstains rather than improvising from general knowledge. Because the entire corpus is present, failures are almost pure generation or attention failures, which makes debugging unusually clean. Track accuracy as the bundle grows; a declining trend is the earliest migration signal, appearing before cost or latency force the issue.
 
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: When is RAG overkill?** Small static corpus, single permission scope, cacheable prefix, accuracy verified stuffed.
+**Q2: Stuffing risks at scale?** Cost, latency, distraction/lost-in-the-middle, permission leakage, stale bundles.
+**Q3: How does caching change the maths?** Stable prefixes bill at large discounts, making stuffing viable far beyond naive token pricing.
+**Q4: Migration trigger to retrieval?** Corpus growth, per-user permissions, update frequency, or accuracy decay — defined in advance.
+**Q5: Hybrid pattern?** Stuff the stable core, retrieve the long tail.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain When RAG is wrong (1): small static knowledge → context stuffing in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Stuff small, static, single-scope corpora; retrieve large/changing/permissioned ones.
+- Cached prefix economics decide viability at volume.
+- Presence ≠ attention: test accuracy, watch distraction.
+- Version the bundle; regression-test content changes.
+- Predefine the migration trigger to RAG.

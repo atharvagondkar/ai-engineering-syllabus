@@ -7,61 +7,88 @@ order: 44
 
 > B4. Prompt and context engineering [P0/L2, P1/L3]
 
-## Why this matters
+## Definition
+Context engineering is the discipline of assembling everything a model sees at inference time — system instructions, retrieved documents, conversation history, tool results, memory, and user input — within a token budget, so the model has the right information, in the right form and order, at the right moment. Prompt engineering designs the instruction; context engineering designs the whole information environment.
 
-Context engineering as the broader discipline is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.
+## Intuition
+A model is a brilliant analyst handed a briefing pack. Prompt design writes the cover memo; context engineering decides which documents go in the pack, in what order, with what summaries, and what gets left out. Most "model is dumb" complaints in production are briefing-pack failures: the decisive fact was absent, buried, stale, or contradicted by an older document in the same pack.
 
-## Core intuition
+## How it works / Formal theory
+The context window is a budget to allocate: system/policy (fixed), task instruction, retrieved evidence, history, tool outputs, and reserved output tokens. A typical allocation for a support assistant might be 10% system, 50% retrieved evidence, 20% history, 20% reserved output. Techniques: retrieval with relevance and recency ranking; compression/summarisation of history; structured state (slots, summaries) instead of raw transcript; ordering with key evidence near start and end; deduplication; provenance tags so the model can cite and distinguish sources; and just-in-time loading — fetch detail via tools only when needed rather than stuffing everything upfront.
 
-Context engineering as the broader discipline: what enters the context window, order, length, authority/freshness of sources, organisational knowledge (which documents are authoritative)
+```
+usable = window - reserved_output - safety_margin
+allocate by expected value: rank chunks by relevance x authority x freshness / tokens
+yield per token = quality gain attributable to a context block / its token count
+```
 
-Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.
+Measure context quality directly: evidence recall (was the needed fact present?), distraction rate (irrelevant chunks present), and answer accuracy conditioned on evidence presence. If accuracy is high when evidence is present but low overall, fix retrieval/assembly, not the prompt wording.
 
-## Deep dive
+## Diagram
 
-- **Context engineering as the broader discipline** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **What enters the context window** — define it precisely, state when it applies, and name the failure mode when it is ignored.
-- **Authority/freshness of sources, organisational knowledge (which documents are authoritative)** — define it precisely, state when it applies, and name the failure mode when it is ignored.
+```text
++-------------------------+
+| System + tools + memory |
++-------------------------+
+             |
+             v
++-------------------------+
+| Retrieved evidence      |
++-------------------------+
+             |
+             v
++-------------------------+
+| History, compressed     |
++-------------------------+
+             |
+             v
++-------------------------+
+| Token budget allocation |
++-------------------------+
+             |
+             v
++-------------------------+
+| Model context window    |
++-------------------------+
+```
 
-## How to reason about it in an interview
+## Worked example
+Hypothetical: a policy assistant stuffs the top 20 retrieved chunks (16,000 tokens) into every request. Accuracy 74%, cost high, latency 6s. Analysis shows the gold chunk is present in 88% of cases but often ranked 12th–20th, amid near-duplicate older policy versions. Redesign: deduplicate by document version, keep top 5 chunks (4,000 tokens), add effective-date tags, restate the question after evidence. Accuracy rises to 83%, latency halves, token cost drops ~70%. Less context, better chosen, beat more context.
 
-1. **Clarify** — scope, users, scale, and the metric that defines success.
-2. **Structure** — break Context engineering as the broader discipline into components or decision points before solving any of them.
-3. **Quantify** — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.
-4. **Decide** — pick an option, name what you are giving up, and state the evidence that would flip you.
-5. **Guardrail** — failure modes, monitoring, rollback, and the human in the loop where one is needed.
+## Comparisons & trade-offs
+| Approach | Strength | Weakness |
+|---|---|---|
+| Stuff everything | Simple, high recall | Cost, distraction, lost-in-middle |
+| Top-k retrieval | Focused, cheap | Misses evidence if ranking poor |
+| Summarised history | Bounded growth | Detail loss, summary errors |
+| Structured state/slots | Precise, queryable | Schema design effort |
+| Just-in-time tool loading | Fresh, minimal | Extra round trips, tool failures |
+| Long-context model | Less assembly logic | Price, latency, still distractible |
 
-## Worked example (hypothetical)
+## Failure modes & traps
+- Treating window size as a target to fill; irrelevant context actively degrades answers.
+- Mixing stale and current document versions without dates or authority markers.
+- Raw transcript history growing until it crowds out evidence and instructions.
+- Tool outputs dumped verbatim (10k tokens of JSON) instead of projected to needed fields.
+- No token accounting per block, so one component silently starves the rest.
+- Untrusted retrieved text presented with the same authority as system instructions — injection path.
+- Optimising prompt wording while evidence recall is the real bottleneck.
 
-Suppose a team must apply Context engineering as the broader discipline under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".
+## Practical playbook
+Instrument context assembly as a first-class component with its own logs: which blocks were included, their token counts, source IDs and versions, retrieval scores, and what was dropped by the budget. Without that trace, debugging a wrong answer means guessing what the model saw. Build a context viewer for support and QA so a human can replay the exact assembled input; this single tool resolves most "why did it say that" investigations in minutes.
 
-## Follow-up questions to expect
+Set explicit policies per source: maximum age for retrieved documents, authority ranking when sources conflict (current policy over archived policy, system over retrieved text), and redaction rules for personal data entering context. Review these policies when a new source is added, because each new source is a new injection and staleness surface. Periodically run ablation evals — remove one block at a time and measure quality change — to find blocks that cost tokens without earning their place, and blocks whose absence is catastrophic and therefore deserve redundancy. Context engineering maturity shows up as these measurements existing, not as a clever prompt.
 
-- How would you measure whether Context engineering as the broader discipline is working, and what is your guardrail metric?
-- What breaks first at 10x scale, and what do you change then?
-- What is the cheapest experiment that could prove your approach wrong?
-- Where does a human need to stay in the loop, and what does that cost?
-- How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?
-
-## Common traps
-
-- Naming tools or frameworks instead of explaining the mechanism.
-- Optimising one axis (latency) while silently wrecking another.
-- No baseline: claiming improvement without stating "compared to what".
-- Treating a demo result as production evidence; no eval, no monitoring, no rollback.
+## Interview follow-ups
+**Q1: Prompt versus context engineering?** Prompt is the instruction artefact; context is the full assembled input including retrieval, history, memory, and tool results, managed under a budget.
+**Q2: Bigger window solves it?** It relaxes the budget but not distraction, staleness, cost, or ordering effects; assembly quality still decides outcomes.
+**Q3: How do you debug a wrong answer?** Inspect the assembled context: was evidence present, current, authorised, and prominent? Classify as retrieval, assembly, or generation failure.
+**Q4: How do you allocate the budget?** By measured yield per token per block on an eval set; reserve output first, then fund blocks by marginal quality gain.
+**Q5: Where does memory fit?** Memory is one context source, retrieved selectively with provenance and expiry, not an ever-growing transcript.
 
 ## Cheat sheet
-
-| Question | One-line answer shape |
-| --- | --- |
-| What is it? | Problem, mechanism, boundary — in that order |
-| Why now? | The metric or risk that changed |
-| How measured? | Primary metric + guardrail + eval method |
-| What breaks? | First failure at scale + mitigation |
-| Trade-off? | What you gave up, and the flip condition |
-
-## Mastery check
-
-- Explain Context engineering as the broader discipline in 60 seconds without jargon, then again in 3 minutes with depth.
-- Give one example where it is the wrong choice, and say what you would do instead.
-- Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.
+- Budget: window − output reserve − margin; allocate by yield per token.
+- Evidence recall and distraction rate diagnose assembly quality.
+- Dedupe, date-tag, order key evidence first/last, restate question.
+- Project tool outputs to needed fields; summarise history into state.
+- Untrusted content gets delimiters and lower authority, always.
