@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,79 @@
 </aside>
 <main><article><h1 id="debugging-and-logging">Debugging and logging</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Debugging and logging is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Debugging and logging — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Debugging and logging in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Debugging and logging into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Debugging and logging under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Debugging and logging is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Debugging is the systematic isolation of why a system misbehaves: reproduce, narrow, hypothesise, test, fix, and verify — ideally leaving a regression test behind. Logging is the instrumentation that makes debugging possible in production: structured, leveled records of what the system did, with context identifiers that connect events across services. For AI systems, debugging spans deterministic code and probabilistic behaviour, so logs must capture prompts, retrieved context, tool calls, and versions alongside conventional errors.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Debugging without logs is interrogating a witness with amnesia. The failures that matter happen in production, under data and timing you cannot recreate from memory. Good logging is writing the witness statement in advance: enough structured detail to reconstruct the incident, at a volume and sensitivity level you can afford to keep. The skill pair is really one loop — instrument, observe, hypothesise, verify — applied at increasing speed as tooling improves.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Debugging method: reproduce reliably first (a failing test, a replayed trace, a minimal input); bisect the space — which commit, which component, which input feature triggers it; form one hypothesis at a time and design the cheapest test that could refute it; fix root cause, not symptom; add a regression test or eval case; check for sibling instances of the same bug class. Tools: interactive debugger (breakpoints, step, inspect), print/logging probes for async and distributed paths, trace replay for AI behaviour, git bisect for regressions.</p>
+<p>Logging design: structured JSON logs with consistent fields — timestamp, level, service, trace/request id, user segment (not raw identity), event name, duration, outcome — plus AI-specific attributes: model, prompt version, tokens, cost, tool calls, retrieval hits. Levels used with discipline: DEBUG for development detail, INFO for significant events, WARNING for recoverable anomalies, ERROR for failures needing attention. Log at boundaries and decision points, not inside hot loops.</p>
+<pre><code>log record: {ts, level, service, trace_id, event, duration_ms,
+             model, prompt_version, tokens_in, tokens_out, cost, outcome, error_type}
+rules: structured fields &gt; prose | ids on everything | no secrets/PII
+       sample high-volume success, keep all errors | retention matched to debugging need</code></pre>
+<p>Correlation is the multiplier: one trace id propagated through API, queue, model calls, and tools turns scattered logs into a single story. Alerting sits on top of aggregated logs/metrics — error-rate and latency alerts with links to example traces — while log volume, cardinality, and retention are cost-managed like any other resource.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------+
+| Incident / bug             |
++----------------------------+
+               |
+               v
++----------------------------+
+| Structured logs + trace ID |
++----------------------------+
+               |
+               v
++----------------------------+
+| Reproduce locally          |
++----------------------------+
+               |
+               v
++----------------------------+
+| Fix + regression test      |
++----------------------------+
+               |
+               v
++----------------------------+
+| Monitor error rate         |
++----------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: intermittent 500 errors in an AI summarisation endpoint, roughly 2% of requests, no pattern in aggregate dashboards. Structured logs sliced by error type show a JSON parse failure; slicing further by input length reveals failures only above 40k characters, and trace examples show model output truncated at the token limit, producing unterminated JSON. Root cause: max_tokens too small for long inputs, no truncation handling. Fix: raise limit for long inputs, add output-repair fallback, log finish_reason explicitly, and add an integration test with a long fixture. Hypothetical error rate falls to 0.1%, and the finish_reason field later catches a second truncation bug in a different feature within minutes. The debugging took an hour because the logs could answer questions nobody had anticipated exactly.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Technique</th><th>Strength</th><th>Weakness</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Interactive debugger</td><td>Deep state inspection</td><td>Local, single-process</td><td>Reproducible logic bugs</td></tr>
+<tr><td>Structured logging</td><td>Production reconstruction, aggregation</td><td>Volume/cost, PII care</td><td>Distributed and AI systems</td></tr>
+<tr><td>Trace replay</td><td>Exact AI behaviour reproduction</td><td>Needs capture infrastructure</td><td>Prompt/retrieval/tool failures</td></tr>
+<tr><td>Print debugging</td><td>Immediate, zero setup</td><td>Unstructured, temporary</td><td>Quick local checks</td></tr>
+<tr><td>Metrics/alerts</td><td>Fast detection</td><td>Cannot explain individual cases</td><td>Knowing something broke</td></tr>
+<tr><td>Core dumps / profilers</td><td>Performance and crash depth</td><td>Specialist tooling</td><td>Latency, memory issues</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Debugging and logging in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Logging prose without fields: "error occurred!!" cannot be aggregated, sliced, or alerted on. Structured fields with ids.</li>
+<li>Secrets and PII in logs: prompts and payloads logged raw, spreading exposure to log infrastructure. Redact; log identifiers and hashes where possible.</li>
+<li>Log volume without sampling or retention policy: cost explosion, then panicked deletion of the evidence. Sample successes, keep errors, expire deliberately.</li>
+<li>Debugging by random changes: shotgun edits until symptoms move, root cause intact. Reproduce, hypothesise, refute.</li>
+<li>Fix without regression test: the same bug returns next quarter wearing a different hat.</li>
+<li>ERROR level for everything: alert fatigue; reserve ERROR for actionable failures, WARNING for anomalies.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Walk through debugging a production AI failure.</strong> Reproduce from trace, slice logs by version/segment/input features, bisect component and commit, hypothesise root cause, verify with cheapest test, fix, add regression/eval case.</p>
+<p><strong>Q2. What makes logs useful?</strong> Structured fields, correlation ids, boundary/decision-point placement, disciplined levels, AI attributes (model/prompt versions, tokens, tools), redaction, and retention/sampling policy.</p>
+<p><strong>Q3. Debugger or logs?</strong> Debugger for reproducible local logic; logs/traces for production, async, distributed, and probabilistic behaviour that cannot be paused.</p>
+<p><strong>Q4. How do you debug a quality regression, not a crash?</strong> Trace comparison across versions, eval-suite bisection over commits, failure clustering — same method, statistical evidence.</p>
+<p><strong>Q5. How do you control log cost and privacy?</strong> Sample high-volume success, keep errors, limit cardinality, redact PII/secrets, set retention, restrict access.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Method: reproduce → bisect → hypothesise → refute cheaply → fix root cause → regression test.</li>
+<li>Structured JSON logs: ids, levels, duration, outcome, model/prompt versions, tokens, cost.</li>
+<li>One trace id across services, queues, model and tool calls.</li>
+<li>Log boundaries and decisions; ERROR means actionable.</li>
+<li>Redact secrets/PII; sample successes, keep errors; retention by policy.</li>
+<li>Every fixed bug leaves a test or eval case behind.</li>
 </ul></article><nav class='pager'><a href='0107-testing-unit-integration-eval-tests.html'>&larr; Testing (unit, integration, eval tests)</a><a class='next' href='0109-sql-and-nosql-vector-store-concepts.html'>SQL and NoSQL / vector store concepts &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

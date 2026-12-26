@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,63 @@
 </aside>
 <main><article><h1 id="frontend-prototyping-streamlit-gradio-for-demos-basic-html-js-react-literacy-ai-prototyping-tools-v0-lovable-bolt-cursor-style-workflows-and-their-limits">Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits)</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Frontend prototyping is building just enough interface to test an AI idea with real users: Streamlit or Gradio apps written entirely in Python for demos and internal tools; basic HTML/CSS/JavaScript and React literacy to read, tweak, and collaborate on real frontends; and AI prototyping tools in the v0/Lovable/Bolt/Cursor style that generate interface code from prompts. The skill is matching fidelity to the question being asked — and knowing each tool's limits before prototype code becomes accidental production.</p>
+<h2 id="intuition">Intuition</h2>
+<p>AI ideas die in slide decks and live in interaction: latency, streaming, error states, and trust cues only become visible when someone uses the thing. A prototype's job is to buy that learning cheaply. Streamlit buys it in an afternoon of Python; a generated React app buys a realistic product feel; neither buys production qualities — auth, scale, accessibility, maintainability — and confusing demo polish with readiness is the classic trap.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>Streamlit model: a Python script reruns top-to-bottom on each interaction, widgets are function calls, session state persists per user. Superb for data/AI demos — chat interfaces, file upload, charts, parameter sliders — with st.chat_message and streaming support. Limits: rerun model fights complex state, custom design is constrained, multi-user production concerns (auth, concurrency, performance) are yours to solve.</p>
+<p>Gradio model: wrap a Python function in input/output components, get a shareable demo and an API endpoint automatically. Ideal for model demos — image in, prediction out — and quick stakeholder links. Similar production limits.</p>
+<p>HTML/JS/React literacy: understand DOM, events, fetch calls to your FastAPI backend, component/state/props thinking, and how streaming responses render token by token. Literacy, not mastery: enough to modify generated code, debug a broken fetch, and speak precisely with frontend engineers.</p>
+<pre><code>fidelity ladder: notebook output -&gt; Streamlit/Gradio demo -&gt; generated React prototype
+                 -&gt; production frontend (auth, a11y, tests, design system)
+rule: prototype answers a question; production serves users — budget and judge accordingly</code></pre>
+<p>AI prototyping tools generate plausible full-stack code fast, shifting effort to specification and review. Their limits: generated auth/data handling may be insecure, code quality varies, complex state and edge cases break, and the output still needs tests, security review, and ownership. Treat generated prototypes as disposable scaffolding unless deliberately hardened.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------+
+| Prototype fidelity         |
++----------------------------+
+               |
+               v
++- [Streamlit/Gradio demo]
++- [Generated React prototype]
+`- [Production frontend + auth]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: validating an AI meeting-notes assistant. Day one: Gradio demo — upload audio, get transcript and summary — tested with five colleagues; learning: summary quality fine, speaker attribution is the pain. Week two: Streamlit app with editable transcript, action-item checkboxes, and export; tested with a pilot team; learning: editing flow matters more than summary length. Only then does the team invest in a React frontend against the FastAPI backend, carrying validated interaction patterns and discarding prototype code. Hypothetical cost of learning: days. The counterfactual — building the production frontend first — would have spent weeks polishing the wrong surface.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Tool</th><th>Speed to demo</th><th>Realism</th><th>Limits</th></tr></thead><tbody>
+<tr><td>Streamlit</td><td>Hours, pure Python</td><td>Functional, data-rich</td><td>Rerun model, design constraints, scale/auth</td></tr>
+<tr><td>Gradio</td><td>Minutes for model I/O</td><td>Focused demo + API</td><td>Narrow interaction patterns</td></tr>
+<tr><td>AI generators (v0/Lovable/Bolt-style)</td><td>Minutes–hours, full-stack look</td><td>Product-like UI</td><td>Security/quality variance, ownership debt</td></tr>
+<tr><td>Hand-built React</td><td>Days–weeks</td><td>Production-grade</td><td>Slow for exploration</td></tr>
+<tr><td>Notebook only</td><td>Instant</td><td>No user interaction</td><td>Cannot test UX, latency, trust</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Frontend prototyping (Streamlit/Gradio for demos, basic HTML/JS/React literacy, AI prototyping tools — v0/Lovable/Bolt/Cursor-style workflows and their limits) in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Prototype promoted to production by inertia: demo auth, no rate limits, secrets in code, now serving real users. Decide explicitly: harden or rebuild.</li>
+<li>Polishing before validating: pixel-perfect UI around an unproven model behaviour. Fidelity follows the question.</li>
+<li>Generated code trusted blindly: AI-written auth, SQL, and payment flows with subtle flaws. Review like any untrusted contribution.</li>
+<li>Ignoring streaming and latency states: prototype with instant mock responses hiding 15-second real waits. Prototype with real model calls and loading/error states.</li>
+<li>No accessibility or mobile check: demo works on the builder's laptop only. Even prototypes meet real users on real devices.</li>
+<li>State bugs in Streamlit reruns: interactions resetting inputs; learn session state early or the demo misleads.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. Streamlit versus Gradio versus React — when each?</strong> Gradio for model I/O demos, Streamlit for data/chat internal tools, React when production UX, auth, and scale are the point.</p>
+<p><strong>Q2. What frontend literacy does an AI engineer need?</strong> HTML/CSS/JS basics, fetch and streaming consumption, React component/state concepts — enough to build, tweak, and collaborate, not necessarily to specialise.</p>
+<p><strong>Q3. Limits of AI prototyping generators?</strong> Security and quality variance, weak complex-state handling, and ownership debt; generated code needs review, tests, and a hardening decision.</p>
+<p><strong>Q4. How do you keep prototypes honest?</strong> Real model calls with real latency, error and empty states, representative data, and a stated question the prototype must answer.</p>
+<p><strong>Q5. When do you throw prototype code away?</strong> When production requirements — auth, scale, accessibility, maintainability — exceed what hardening the prototype can credibly deliver; keep the learning, rebuild the surface.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Match fidelity to the question; prototype to learn, not to impress.</li>
+<li>Streamlit = Python data/chat demos; Gradio = model I/O demos; React = production.</li>
+<li>Literacy: DOM, events, fetch, streaming render, components/state/props.</li>
+<li>AI generators accelerate scaffolding; review security and quality like untrusted code.</li>
+<li>Prototype with real latency and error states, or the learning is fiction.</li>
+<li>Explicit harden-or-rebuild decision before real users arrive.</li>
 </ul></article><nav class='pager'><a href='0110-backend-with-fastapi-endpoints-validation-with-pydantic-async-basics-streaming-r.html'>&larr; Backend with FastAPI (endpoints, validation with Pydantic, async basics, streaming responses)</a><a class='next' href='0112-cloud-basics-one-cloud-compute-storage-managed-ai-services-iam-secrets.html'>Cloud basics (one cloud: compute, storage, managed AI services, IAM/secrets) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

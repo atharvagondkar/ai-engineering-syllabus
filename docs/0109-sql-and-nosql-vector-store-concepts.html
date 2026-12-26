@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,56 +481,68 @@
 </aside>
 <main><article><h1 id="sql-and-nosql-vector-store-concepts">SQL and NoSQL / vector store concepts</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>SQL and NoSQL / vector store concepts is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>SQL (joins, aggregation, window functions) and NoSQL/vector store concepts. Deeper SQL/analytics is covered in the AI PM checklist (Track A, section A3) — cross-Space prerequisite</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Aggregation, window functions) and NoSQL/vector store concepts. Deeper SQL/analytics is covered in the AI PM checklist (Track A, section A3) — cross-Space prerequisite</strong> — define it precisely, state when it applies, and name the failure mode when it is ignored.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break SQL and NoSQL / vector store concepts into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply SQL and NoSQL / vector store concepts under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether SQL and NoSQL / vector store concepts is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>SQL databases store structured data in tables with schemas, relationships enforced by keys, and a declarative query language supporting joins, aggregation, and window functions, with ACID transactions guaranteeing consistency. NoSQL stores trade some of that structure for flexibility or scale: document stores for nested JSON-like records, key-value stores for fast lookups, wide-column and graph stores for specialised patterns. Vector stores index embeddings for approximate nearest-neighbour similarity search, the retrieval backbone of RAG. AI systems typically use all three: SQL for transactional truth, NoSQL for flexible or high-volume data, vectors for semantic retrieval.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Choose the store by the question you will ask. "Show orders with customer details, totals by month, and each customer's rank" is SQL's home turf. "Fetch this session blob by id, millions of times" is key-value. "Find passages semantically similar to this question" is vector search — a question no exact-match index can answer. Most architecture mistakes come from forcing one store to answer another store's question.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>SQL fluency core: SELECT with WHERE filtering, JOIN types (inner, left) combining tables on keys, GROUP BY with aggregates (COUNT, SUM, AVG), HAVING for post-aggregation filters, ORDER BY/LIMIT, and window functions (ROW_NUMBER, RANK, LAG, running SUM with OVER/PARTITION BY) for per-group analytics without collapsing rows. Indexes (B-tree) make lookups fast at write cost; EXPLAIN shows whether a query uses them. Transactions and constraints (primary/foreign keys, unique, check) keep data valid under concurrency.</p>
+<pre><code>SELECT customer_id,
+       COUNT(*) AS orders,
+       SUM(amount) AS revenue,
+       RANK() OVER (ORDER BY SUM(amount) DESC) AS revenue_rank
+FROM orders
+WHERE created_at &gt;= DATE '2026-01-01'
+GROUP BY customer_id
+HAVING COUNT(*) &gt;= 3
+ORDER BY revenue DESC
+LIMIT 20;</code></pre>
+<p>NoSQL concepts: document stores (MongoDB-style) keep nested records together, flexible schema, query by fields; key-value (Redis/DynamoDB-style) optimise point lookups and caching; eventual consistency trades immediate agreement across replicas for availability and scale, versus strong consistency when correctness dominates. Vector stores (pgvector inside Postgres, or dedicated Qdrant/Pinecone/Weaviate/Milvus) index embeddings with ANN algorithms such as HNSW, trading exactness for speed: recall@k versus latency/memory is the tuning dial, and metadata filtering (tenant, date, permissions) must combine with similarity search — the detail that makes or breaks production RAG.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+----------------------------+
+| Data store choice          |
++----------------------------+
+               |
+               v
++- [SQL: relational + joins]
++- [NoSQL: documents/key-value]
+`- [Vector: ANN similarity]</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: an AI support product's data layer. Postgres holds users, tickets, billing (transactions, joins for reporting). Redis caches session state and rate-limit counters. Documents for product manuals are chunked, embedded, and stored in pgvector with metadata (product, version, tenant) so retrieval filters by entitlement before ranking by similarity. A reporting query uses window functions to rank agents by resolution time within each team. When a tenant-isolation bug is feared, the metadata filter — not the embedding — is the security boundary, and an integration test asserts cross-tenant chunks never return. Each store answers its own question; none is asked to impersonate another.</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Store</th><th>Data model</th><th>Strength</th><th>Weakness</th><th>AI use</th></tr></thead><tbody>
+<tr><td>SQL (Postgres/MySQL)</td><td>Tables, schema, relations</td><td>Joins, transactions, integrity</td><td>Horizontal write scaling harder</td><td>Users, billing, eval results, metadata</td></tr>
+<tr><td>Document (MongoDB-style)</td><td>Nested JSON documents</td><td>Flexible schema, natural aggregates</td><td>Joins/consistency weaker</td><td>Conversation logs, feature data</td></tr>
+<tr><td>Key-value (Redis/DynamoDB)</td><td>Key → value</td><td>Speed, scale, caching</td><td>Query flexibility minimal</td><td>Sessions, cache, rate limits</td></tr>
+<tr><td>Vector (pgvector/Qdrant/etc.)</td><td>Embeddings + metadata</td><td>Semantic similarity search</td><td>Approximate; filter design critical</td><td>RAG retrieval</td></tr>
+<tr><td>Graph</td><td>Nodes + edges</td><td>Relationship traversal</td><td>Niche operational cost</td><td>Knowledge graphs, entity links</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain SQL and NoSQL / vector store concepts in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Vector search without metadata filters: retrieving another tenant's documents because similarity ignored permissions. Filters are the security boundary; test them.</li>
+<li>NoSQL for transactional money data: eventual consistency and weak constraints around balances and orders. ACID exists for a reason.</li>
+<li>Missing indexes / N+1 queries: full table scans and per-row queries collapsing under real volume. EXPLAIN plans; join or batch.</li>
+<li>SQL injection via string-built queries, including LLM-generated SQL executed raw. Parameterised queries, read-only roles, validation.</li>
+<li>Embedding everything into a vector store: exact-match, aggregation, and transactional questions forced through similarity search.</li>
+<li>Schema-less drift: document stores accumulating five shapes of the same record until queries become archaeology. Validate at write boundaries.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. SQL versus NoSQL — how do you choose?</strong> By query patterns and consistency needs: relations/transactions/analytics to SQL; flexible documents or massive point lookups to NoSQL; semantic similarity to vector stores.</p>
+<p><strong>Q2. Explain joins, aggregation, and window functions.</strong> Joins combine tables on keys; GROUP BY aggregates collapse rows; window functions compute across related rows (rank, lag, running totals) without collapsing them.</p>
+<p><strong>Q3. How does vector search work and what do you tune?</strong> Embeddings indexed with ANN (HNSW) for approximate nearest neighbours; tune recall@k versus latency/memory, and combine with metadata filters for tenant/permission scoping.</p>
+<p><strong>Q4. Strong versus eventual consistency?</strong> Strong: reads see latest writes, cost in availability/latency. Eventual: replicas converge, scale and availability win, application must tolerate stale reads.</p>
+<p><strong>Q5. How do you make LLM-generated SQL safe?</strong> Read-only database role, schema allowlisting, query validation/timeouts/row limits, parameterisation, and human approval for anything beyond SELECT.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>SQL: joins, GROUP BY/HAVING, window functions, indexes, ACID transactions.</li>
+<li>Document = flexible nested records; key-value = fast point lookups/cache.</li>
+<li>Vector = ANN similarity (HNSW); recall@k vs latency; metadata filters are security.</li>
+<li>Choose by question shape and consistency need, not fashion.</li>
+<li>Parameterise queries; never execute raw LLM SQL with write privileges.</li>
+<li>EXPLAIN before blaming the database; index what you filter and join on.</li>
 </ul></article><nav class='pager'><a href='0108-debugging-and-logging.html'>&larr; Debugging and logging</a><a class='next' href='0110-backend-with-fastapi-endpoints-validation-with-pydantic-async-basics-streaming-r.html'>Backend with FastAPI (endpoints, validation with Pydantic, async basics, streaming responses) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

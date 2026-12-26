@@ -132,22 +132,22 @@
 <li><a href='0342-vector-db-scaling-acl-filtering-and-freshness.html'>Vector DB scaling, ACL filtering and freshness</a></li>
 <li><a href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG</a></li>
 <li><a href='0344-lightrag-and-hipporag.html'>LightRAG and HippoRAG</a></li>
-<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>KAG: schema-constrained KG + logical-form reasoning</a></li>
-<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>CAG: cache-augmented generation and KV-preload maths</a></li>
-<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>MAG and TAG: memory- and tool-augmented generation</a></li>
-<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>Agentic RAG: agent-controlled retrieval</a></li>
-<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>Self-RAG, CRAG, FLARE and Adaptive-RAG</a></li>
+<li><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning"</a></li>
+<li><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths"</a></li>
+<li><a href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation"</a></li>
+<li><a href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval"</a></li>
+<li><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</a></li>
 <li><a href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval</a></li>
 <li><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning</a></li>
 <li><a href='0352-vectorless-tree-retrieval-and-grep-style-agentic-search.html'>Vectorless / tree retrieval and grep-style agentic search</a></li>
 <li><a href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval</a></li>
 <li><a href='0354-citation-grounding-and-claim-level-verification.html'>Citation grounding and claim-level verification</a></li>
-<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness</a></li>
+<li><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>"Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a></li>
 <li><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a></li>
 <li><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop</a></li>
 <li><a href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale</a></li>
 <li><a href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs</a></li>
-<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>LLM-as-judge: bias, calibration, pairwise judging</a></li>
+<li><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging"</a></li>
 <li><a href='0361-agent-as-judge-and-trajectory-evals.html'>Agent-as-judge and trajectory evals</a></li>
 <li><a href='0362-tool-call-evals.html'>Tool-call evals</a></li>
 <li><a href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users</a></li>
@@ -158,8 +158,8 @@
 <li><a href='0368-statistical-rigour-in-evals.html'>Statistical rigour in evals</a></li>
 <li><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>Human annotation operations and inter-rater agreement</a></li>
 <li><a href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring</a></li>
-<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>Agent trace span trees: the debugging unit</a></li>
-<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>OpenTelemetry GenAI semantic conventions: operations and attributes</a></li>
+<li><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit"</a></li>
+<li><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes"</a></li>
 <li><a href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events</a></li>
 <li><a href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions</a></li>
 <li><a href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines</a></li>
@@ -481,58 +481,82 @@
 </aside>
 <main><article><h1 id="eval-cost-management">Eval cost management</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
-<h2 id="why-this-matters">Why this matters</h2>
-<p>Eval cost management is a load-bearing topic: interviewers probe it because it separates memorised vocabulary from judgement about a real system you ship. A strong answer connects the concept to latency, quality, cost, reliability and safety — in that order — and states the trade-off explicitly instead of listing features.</p>
-<h2 id="core-intuition">Core intuition</h2>
-<p>Eval cost management — start from the problem it solves, not the tool or term. Ask: what breaks, for whom, and how would we notice?</p>
-<p>Think of it as a contract: inputs you control, outputs you promise, and the conditions under which the promise fails. If you cannot state all three, you do not yet own the topic.</p>
-<h2 id="deep-dive">Deep dive</h2>
-<ul>
-<li><strong>Definition</strong> — state Eval cost management in one sentence a smart non-specialist would accept.</li>
-<li><strong>Mechanism</strong> — how it actually works, step by step, with inputs and outputs.</li>
-<li><strong>Boundaries</strong> — where it stops working and what replaces it there.</li>
-</ul>
-<h2 id="how-to-reason-about-it-in-an-interview">How to reason about it in an interview</h2>
-<ol>
-<li><strong>Clarify</strong> — scope, users, scale, and the metric that defines success.</li>
-<li><strong>Structure</strong> — break Eval cost management into components or decision points before solving any of them.</li>
-<li><strong>Quantify</strong> — put rough numbers on latency, quality, cost, reliability and safety; labelled hypothetical numbers beat hand-waving.</li>
-<li><strong>Decide</strong> — pick an option, name what you are giving up, and state the evidence that would flip you.</li>
-<li><strong>Guardrail</strong> — failure modes, monitoring, rollback, and the human in the loop where one is needed.</li>
-</ol>
-<h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Suppose a team must apply Eval cost management under a fixed deadline with imperfect data. The winning move is rarely the most sophisticated option: it is the simplest version that (a) is measurable within one release cycle, (b) fails safely, and (c) leaves an upgrade path. State the baseline, the expected delta on the primary metric, the cost per unit of improvement, and the kill criterion before building. Numbers in an interview answer should be labelled as assumptions and sensitivity-checked: "if adoption is half my estimate, the decision still holds because...".</p>
-<h2 id="follow-up-questions-to-expect">Follow-up questions to expect</h2>
-<ul>
-<li>How would you measure whether Eval cost management is working, and what is your guardrail metric?</li>
-<li>What breaks first at 10x scale, and what do you change then?</li>
-<li>What is the cheapest experiment that could prove your approach wrong?</li>
-<li>Where does a human need to stay in the loop, and what does that cost?</li>
-<li>How does this differ across AWS, Google Cloud and Azure if you had to deploy it tomorrow?</li>
-</ul>
-<h2 id="common-traps">Common traps</h2>
-<ul>
-<li>Naming tools or frameworks instead of explaining the mechanism.</li>
-<li>Optimising one axis (latency) while silently wrecking another.</li>
-<li>No baseline: claiming improvement without stating "compared to what".</li>
-<li>Treating a demo result as production evidence; no eval, no monitoring, no rollback.</li>
-</ul>
-<h2 id="cheat-sheet">Cheat sheet</h2>
-<div class='table-wrap'><table><thead><tr><th>Question</th><th>One-line answer shape</th></tr></thead><tbody>
-<tr><td>What is it?</td><td>Problem, mechanism, boundary — in that order</td></tr>
-<tr><td>Why now?</td><td>The metric or risk that changed</td></tr>
-<tr><td>How measured?</td><td>Primary metric + guardrail + eval method</td></tr>
-<tr><td>What breaks?</td><td>First failure at scale + mitigation</td></tr>
-<tr><td>Trade-off?</td><td>What you gave up, and the flip condition</td></tr>
+<h2 id="definition">Definition</h2>
+<p>Eval cost management is controlling what evaluation itself costs — model inference for candidate systems, LLM-judge calls, human labelling, infrastructure, and engineer time — while preserving decision quality. Evals run constantly: every pull request, nightly suites, shadow comparisons, judge scoring of production samples. Unmanaged, eval spend grows with suite size, model prices, and traffic sampling until finance or latency pressure kills the programme; managed well, cost is allocated where it buys the most certainty per unit of spend.</p>
+<h2 id="intuition">Intuition</h2>
+<p>Evaluation is insurance plus instrumentation: you pay continuously to avoid expensive failures and blind iteration. The question is never "can we afford evals" but "which evals buy decision-relevant information." A 5,000-case suite judged by a frontier model on every commit is usually waste; a 150-case smoke suite with deterministic checks plus a deep nightly run is usually wisdom. Cost management is experimental design applied to your own measurement budget.</p>
+<h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
+<p>First, account honestly. Cost per eval run = candidate inference (cases × tokens) + judge inference + human labelling amortised + infrastructure + engineer waiting time. Track cost per run, per suite, and per decision (launch gate, PR check), sliced like production spend.</p>
+<p>Then optimise by tiering. Fast tier per pull request: small representative suite, deterministic/programmatic checks first, cheap judge or sampled judging. Deep tier nightly/pre-release: full golden set, stronger judge, pairwise comparisons. Human tier: calibration samples and release candidates only. Statistical efficiency cuts cases needed: paired comparisons on identical cases, sequential testing that stops when the verdict is clear, and focusing cases on discriminating examples rather than ones every candidate passes.</p>
+<pre><code>run_cost = cases * (candidate_tokens*price_c + judge_tokens*price_j) + human + infra
+levers: fewer/smarter cases | cheaper judge where calibrated | caching unchanged outputs
+        sampling production judging | deterministic checks before judge calls
+        tiering: PR smoke / nightly deep / human calibration
+guardrail: cost cuts must not reduce gate sensitivity — verify by seeded regressions</code></pre>
+<p>Technical levers compound: cache candidate outputs keyed by input+version so unchanged cases are not re-generated; cache judge verdicts similarly; batch API pricing where latency allows; truncate judge context to relevant excerpts; use smaller judge models validated by calibration for routine scoring, reserving frontier judges for audits. Sampling production traffic for judge scoring at 1–5%, stratified, usually suffices for drift detection.</p>
+<p>The meta-principle: spend follows risk and decision value. Launch gates for high-stakes features justify deep, human-backed evaluation; a copy tweak does not. Review eval spend monthly alongside quality outcomes — suites that never catch anything get shrunk, gates that catch incidents get funded.</p>
+<h2 id="diagram">Diagram</h2>
+<pre><code>+-----------------------------+
+| Eval plan                   |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Cost per run: cases x judge |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Cheaper checks first        |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Sample production judging   |
++-----------------------------+
+               |
+               v
++-----------------------------+
+| Gate sensitivity kept       |
++-----------------------------+</code></pre>
+<h2 id="worked-example">Worked example</h2>
+<p>Hypothetical: a team's eval bill reaches $9,000/month: full 2,000-case suite with frontier-model judging on every PR, plus uncached re-runs. Restructure: PR tier becomes 200 cases with deterministic checks and a calibrated small judge; full suite moves nightly with batch pricing; candidate and judge outputs cached by version; production judge sampling cut from 20% to a stratified 3%. Hypothetical result: spend falls to $1,900/month, PR gate time from 38 to 6 minutes, and a seeded-regression test confirms the PR tier still catches injected failures at the same rate. The savings fund a monthly human calibration sample that was previously "unaffordable."</p>
+<h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
+<div class='table-wrap'><table><thead><tr><th>Lever</th><th>Saving</th><th>Risk if overdone</th></tr></thead><tbody>
+<tr><td>Suite tiering (PR/nightly/human)</td><td>Large</td><td>PR tier misses deep regressions until nightly</td></tr>
+<tr><td>Cheaper calibrated judge</td><td>Large</td><td>Judge bias/quality drop; recalibrate</td></tr>
+<tr><td>Caching by version</td><td>Medium–large</td><td>Stale results if keys omit a version field</td></tr>
+<tr><td>Deterministic checks first</td><td>Medium</td><td>Only covers checkable criteria</td></tr>
+<tr><td>Stratified sampling of production</td><td>Large</td><td>Rare-segment blindness if unstratified</td></tr>
+<tr><td>Case pruning (non-discriminating)</td><td>Medium</td><td>Losing sanity/gate coverage</td></tr>
+<tr><td>Batch API pricing</td><td>Medium</td><td>Latency; unusable for PR gates</td></tr>
 </tbody></table></div>
-<h2 id="mastery-check">Mastery check</h2>
+<h2 id="failure-modes-traps">Failure modes &amp; traps</h2>
 <ul>
-<li>Explain Eval cost management in 60 seconds without jargon, then again in 3 minutes with depth.</li>
-<li>Give one example where it is the wrong choice, and say what you would do instead.</li>
-<li>Sketch the measurement plan: metric, baseline, target, guardrail, review cadence.</li>
+<li>Cutting evals to save money, then paying in incidents: eval spend is small beside one bad launch. Compare against failure cost, not zero.</li>
+<li>Frontier judge for everything: paying premium prices for routine scoring a calibrated small judge handles.</li>
+<li>Uncached re-runs: regenerating identical outputs on every commit because cache keys ignore or over-include version fields.</li>
+<li>Sampling that blinds segments: uniform 1% production judging missing rare-language failures. Stratify.</li>
+<li>Cost cuts that silently reduce sensitivity: smaller suites missing regressions. Verify with seeded-failure tests after any cut.</li>
+<li>Engineer waiting time ignored: a 40-minute gate costs salaries and gets bypassed; runtime is a cost line.</li>
+</ul>
+<h2 id="interview-follow-ups">Interview follow-ups</h2>
+<p><strong>Q1. How do you keep eval costs under control?</strong> Tier suites by decision, deterministic checks before judges, calibrated cheaper judges, caching by version, stratified sampling, and monthly spend-versus-value review.</p>
+<p><strong>Q2. How do you know a cheaper eval is still trustworthy?</strong> Calibration against human labels for judge swaps, seeded-regression tests for suite cuts, and correlation of scores with the previous setup.</p>
+<p><strong>Q3. What eval spend is justified?</strong> Proportional to risk and decision value: deep human-backed gates for high-stakes launches, light smoke checks for routine changes — always beside the cost of failures prevented.</p>
+<p><strong>Q4. Where does eval money usually leak?</strong> Full suites on every commit, frontier judges for routine scoring, uncached reruns, unstratified production judging, and engineer waiting time.</p>
+<p><strong>Q5. How do you report eval cost?</strong> Cost per run, per suite, and per decision, with runtime, tracked monthly against incidents caught and launches gated.</p>
+<h2 id="cheat-sheet">Cheat sheet</h2>
+<ul>
+<li>Account fully: candidate + judge + human + infra + waiting time.</li>
+<li>Tier: PR smoke / nightly deep / human calibration and release.</li>
+<li>Deterministic checks first; calibrated small judge for routine scoring.</li>
+<li>Cache by input+version; batch pricing where latency allows.</li>
+<li>Stratified sampling for production judging; protect rare segments.</li>
+<li>Verify cost cuts with seeded regressions; sensitivity is the product.</li>
 </ul></article><nav class='pager'><a href='0102-continuous-calibration-development-loop.html'>&larr; Continuous calibration/development loop</a><a class='next' href='0104-python-fluency-for-ai-work-functions-classes-typing-virtual-environments-pip-uv.html'>Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#why-this-matters'>Why this matters</a><a class='toc-2' href='#core-intuition'>Core intuition</a><a class='toc-2' href='#deep-dive'>Deep dive</a><a class='toc-2' href='#how-to-reason-about-it-in-an-interview'>How to reason about it in an interview</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#follow-up-questions-to-expect'>Follow-up questions to expect</a><a class='toc-2' href='#common-traps'>Common traps</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#mastery-check'>Mastery check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
