@@ -4,6 +4,9 @@
 <title>Human annotation operations and inter-rater agreement · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="human-annotation-operations-and-inter-rater-agreement">Human annotation operations and inter-rater agreement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Human annotation operations and inter-rater agreement</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,680 words · ~8 min read</div><article><h1 id="human-annotation-operations-and-inter-rater-agreement">Human annotation operations and inter-rater agreement</h1>
 <h2 id="definition">Definition</h2>
 <p>Human annotation operations is the production system for trustworthy labels: task design, annotator recruitment and training, written guidelines with examples, quality control via gold-seed cases and dual labelling, adjudication of disagreements, agreement measurement, and cost/throughput management. Inter-rater agreement quantifies label consistency beyond chance — Cohen's kappa for two raters, Fleiss' kappa for many, Krippendorff's alpha for varied data types and missing labels, weighted kappa/ICC for ordinal scales. Agreement statistics diagnose whether the task definition itself is clear enough to label, before any model is judged against the labels.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,30 @@ Prevalence paradox: with rare positive class, high raw agreement can yield
   low kappa; report raw agreement + per-class agreement alongside.</code></pre>
 <p>Operations pipeline: (1) pilot round on 50–100 cases, dual-labelled; (2) disagreement review → guideline revision with decision rules and examples for every recurring ambiguity; (3) annotator training + qualification set with known answers; (4) production labelling with gold seeds inserted blindly (5–10%) to monitor per-annotator accuracy and drift; (5) dual labelling on a sample (or full dual for high-stakes) with expert adjudication; (6) agreement and throughput/cost reporting per batch; guideline version stamped on every label. Cost model: cost per label = annotator time × rate + adjudication + management overhead; budget dual labelling where label error is expensive (golden sets, safety), single labelling with seed QC for bulk training data.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Human annotation operations and inter-rater agreement</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Kappa = (observed chance)/(1 chance)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Pilot -&gt; disagreement review -&gt; guideline revision -&gt;</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">train/qualify -&gt; seeds + dual sample -&gt; adjudicate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Gold seeds 5-10% blind, per-annotator accuracy tracked over</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">time</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Low agreement = fix definitions first, not more raters</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Human annotation operations and inter-rater agreement              |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +543,7 @@ Prevalence paradox: with rare positive class, high raw agreement can yield
                                   v
 +--------------------------------------------------------------------+
 | 4. Low agreement = fix definitions first, not more raters          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: labelling 1,000 support answers as correct/incorrect. Pilot: two raters agree 78%, kappa 0.52. Disagreement review shows most conflicts are "correct but incomplete" — guidelines never defined completeness. Revised rubric splits into Correctness and Completeness dimensions with anchored examples. Re-pilot: agreement 89%, kappa 0.76. Production with 8% gold seeds: one annotator's seed accuracy drops to 71% mid-batch (fatigue/rushing); their labels since last good checkpoint are re-labelled, workload rebalanced. Final dataset ships with kappa 0.74, per-class agreement, guideline version 3, and adjudicated labels for all dual-labelled disagreements. Cost per final label, fully loaded, is roughly 2.3× the naive single-rater price — and the eval built on it can actually detect 3-point changes, which the pilot-quality labels could not.</p>
 <p>Annotator sourcing is a strategic choice with quality consequences. Domain experts label slower and cost more but catch subtle errors general annotators miss; trained generalists with excellent guidelines often match experts on well-defined tasks at a fraction of the cost; internal staff bring product context but also product blind spots and opportunity cost. Many programmes layer them: generalists for volume, experts for adjudication, rubric design and audit samples. Language and cultural coverage must match the user base, because labelling quality collapses when annotators judge outputs in a language or dialect they do not natively command, and agreement statistics will show it if sliced by language. Scheduling matters too: annotation quality degrades with marathon sessions and rushed deadlines, so throughput targets should be set from pilot data at sustainable pace, with quality gates that pause intake when seed accuracy drops rather than pushing volume through a degraded pipeline.</p>
@@ -541,6 +567,18 @@ Prevalence paradox: with rare positive class, high raw agreement can yield
 <p><strong>Q: When is dual labelling worth 2–3× cost?</strong> A: Golden sets gating releases, safety labels, judge calibration — anywhere label error directly causes wrong decisions. Bulk training data can rely on seeds and sampling.</p>
 <p><strong>Q: How do you price annotation?</strong> A: Time-per-case from pilot × loaded rate, plus adjudication rate, QC overhead and rework. Quote cost per accepted label, not per attempted label.</p>
 <p><strong>Q: LLM pre-labelling with human correction?</strong> A: Efficient for bulk work if humans genuinely review; risk is anchoring on model labels. Measure correction rates and agreement versus human-only samples.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Cohen's kappa corrects observed agreement for the agreement expected from each rater's marginal label frequencies. If raters agree on proportion \(p_o\) of items and chance agreement computed from their marginals is \(p_e\), then \(\kappa=(p_o-p_e)/(1-p_e)\). The denominator is the headroom above chance, so kappa asks how much of the achievable beyond-chance agreement was actually achieved. This correction creates the well-known prevalence paradox: when one class dominates, \(p_e\) is already high, and even impressive raw agreement can yield a modest kappa. The paradox is not a defect to hide but a signal to report class prevalence, per-class agreement and the confusion matrix beside kappa. Two annotation programmes can share \(\kappa=0.70\) for entirely different reasons, one from genuine ambiguity in a balanced task and another from rare-class disagreement in an imbalanced task, and they need different fixes. Weighted kappa extends the idea to ordinal labels by penalising distant disagreements more than adjacent ones, while Krippendorff's alpha handles missing labels and multiple raters more naturally.</p>
+<div class="math-display">\[\kappa=\frac{p_o-p_e}{1-p_e},\qquad p_e=\sum_j \hat p_{1j}\hat p_{2j}\]</div>
+<p>Take a second hypothetical, distinct from support-answer labelling: two clinicians flag discharge summaries for medication errors, a condition present in five percent of records. They agree on \(94\%\) of 2,000 summaries, which sounds excellent, but their marginals imply chance agreement near \(p_e=0.905\), giving \(\kappa=(0.94-0.905)/(1-0.905)\approx0.37\). Sensitivity analysis shows why raw agreement misleads: if prevalence rises to twenty percent with the same sensitivity and specificity, kappa climbs markedly even though rater behaviour has not improved. Conversely, enriching the sample with likely errors to study the rare class changes prevalence and therefore kappa, so enriched and naturalistic samples must never be compared as if kappa were prevalence-free. The operationally decisive numbers are recall on the error class and disagreement volume needing adjudication, not a single coefficient.</p>
+<p>Edge cases include raters who collude implicitly by sharing heuristics, guidelines that drift mid-batch, and gold seeds that are easier than production items, flattering quality estimates. Annotator fatigue creates time-correlated errors, so agreement averaged over a shift can hide a bad final hour. Adjudicators can anchor on the first label shown, converting disagreement resolution into ratification. For subjective tasks, forcing consensus may erase legitimate plurality; the label distribution itself can be the ground truth for preference or toxicity judgements.</p>
+<p>Decision rules should combine coefficients with operations. If \(\kappa&lt;0.60\) on a pilot, then revise guidelines and examples before scaling, because the task definition is not yet stable. If raw agreement exceeds \(0.90\) but kappa is low under extreme prevalence, then inspect per-class recall before declaring failure. If a rater's gold-seed accuracy falls more than ten points below their baseline, then pause and relabel work since the last good checkpoint. If disagreement concentrates in one label pair above fifteen percent of items, then split or redefine that category. If adjudication overturns one rater far more often than others, then retrain that rater rather than averaging their labels away.</p>
+<p>Throughput planning should budget for disagreement rather than treating it as waste. If dual labelling covers twenty percent of items and disagreement runs at fifteen percent, adjudication volume is three percent of production, which needs senior annotator capacity reserved in advance. Guideline changes mid-project create label-version strata that must be recorded per item, or later agreement statistics mix two definitions of the task. Training should use worked borderline examples, not only clear cases, because borderline judgement is where raters diverge. Finally, annotator wellbeing and pacing are quality variables: rushed or distressing queues produce correlated errors that no coefficient can repair after the fact, so workload limits belong in the operations design.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arize.com/docs/phoenix">Arize Phoenix documentation</a></li>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Kappa = (observed − chance)/(1 − chance); report raw + per-class agreement too.</li>
@@ -550,7 +588,7 @@ Prevalence paradox: with rare positive class, high raw agreement can yield
 <li>Version guidelines; stamp version on every label.</li>
 </ul></article><nav class='pager'><a href='0368-statistical-rigour-in-evals.html'>&larr; Statistical rigour in evals</a><a class='next' href='0370-eval-driven-development-and-drift-monitoring.html'>Eval-driven development and drift monitoring &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

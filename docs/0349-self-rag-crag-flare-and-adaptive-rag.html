@@ -4,6 +4,9 @@
 <title>"Self-RAG, CRAG, FLARE and Adaptive-RAG" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="self-rag-crag-flare-and-adaptive-rag">Self-RAG, CRAG, FLARE and Adaptive-RAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"Self-RAG, CRAG, FLARE and Adaptive-RAG"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,524 words · ~8 min read</div><article><h1 id="self-rag-crag-flare-and-adaptive-rag">Self-RAG, CRAG, FLARE and Adaptive-RAG</h1>
 <h2 id="definition">Definition</h2>
 <p>Four 2023–2024 designs that make retrieval conditional and self-correcting instead of always-on. <strong>Self-RAG</strong> (Asai et al., 2023) fine-tunes the model to emit special reflection tokens deciding whether to retrieve, and to critique retrieved passages and its own generations for relevance and support. <strong>CRAG</strong> (Corrective RAG; Yan et al., 2024) grades retrieved documents with a lightweight evaluator; if confidence is low it discards or supplements them with web search, and it decomposes documents into knowledge strips, filtering irrelevant ones. <strong>FLARE</strong> (Jiang et al., 2023) retrieves during generation: when the model's token-level confidence drops below a threshold, it generates a lookahead query and retrieves before continuing. <strong>Adaptive-RAG</strong> (Jeong et al., 2024) trains a classifier to route each query to no retrieval, single-step retrieval, or multi-step retrieval based on predicted complexity.</p>
 <h2 id="intuition">Intuition</h2>
@@ -496,7 +499,33 @@
   conf &lt; lower  -&gt; web search fallback
   else          -&gt; docs + web</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Self-RAG, CRAG, FLARE and Adaptive-RAG</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Self-RAG: reflection tokens (Retrieve/IsRel/IsSup/IsUse), fine-</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">tuned, controllable</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. CRAG: grade retrieval -&gt; use, web-fallback, or both</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. FLARE: low token confidence mid-generation triggers retrieval</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">and regeneration</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Adaptive-RAG: classify complexity -&gt; none / single / multi-step</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">retrieval</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Self-RAG, CRAG, FLARE and Adaptive-RAG                             |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +550,7 @@
 +--------------------------------------------------------------------+
 | 4. Adaptive-RAG: classify complexity -&gt; none / single / multi-step |
 | retrieval                                                          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical deployment: internal HR assistant. "How many vacation days do I get?" — Adaptive-RAG routes to single retrieval; CRAG grader scores the policy chunk high, answer proceeds. "What is the capital of France?" in a general chat — routed to no retrieval, saving latency and avoiding distracting passages. "Has the parental-leave policy changed since the merger?" — multi-step route; first retrieval returns pre-merger policy, CRAG confidence is middling, web/intranet search fallback finds the post-merger update, and the answer cites the newer source with its effective date. A FLARE-style variant would instead start drafting, hit low confidence on the effective date, retrieve mid-answer, and correct itself. Same question, four control placements.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +573,19 @@
 <p><strong>Q: How do you set CRAG thresholds?</strong> A: Label retrieved sets as sufficient/insufficient on real queries, plot evaluator score distributions, pick thresholds trading fallback cost against wrong-answer rate, then monitor drift.</p>
 <p><strong>Q: Do these compose?</strong> A: Yes — Adaptive routing upfront, CRAG grading per retrieval, FLARE-style mid-generation checks for long answers. Each adds latency and a failure surface, so add one at a time with measured benefit.</p>
 <p><strong>Q: How do you prove benefit?</strong> A: Ablation on a fixed question set: accuracy, retrieval calls per question, latency and cost, split by question complexity. Always-retrieve is the baseline to beat on cost-adjusted accuracy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Adaptive retrieval is a classification problem with asymmetric costs. Let \(p\) be probability retrieval is needed; skipping retrieval risks error cost \(C_{miss}\), while retrieving costs \(C_{ret}\) plus distraction risk when passages are irrelevant. Retrieve when \(pC_{miss}&gt;C_{ret}+(1-p)C_{distract}\), giving threshold \(p^*=(C_{ret}+C_{distract})/(C_{miss}+C_{distract})\). In high-stakes factual settings \(C_{miss}\) dwarfs retrieval cost, so \(p^*\) is low and always-retrieve is nearly optimal; in casual chat with expensive search, selective retrieval wins. FLARE's token-confidence trigger has a related calibration issue: token probability is not truth probability, and fluent hallucinations can have high confidence while correct rare names have low confidence. CRAG thresholds trade web fallback cost against evaluator error; if evaluator scores are uncalibrated across domains, fixed upper and lower bounds misroute systematically:</p>
+<div class="math-display">\[p^*=\frac{C_{ret}+C_{distract}}{C_{miss}+C_{distract}},\qquad \text{retrieve iff }P(\text{needed}\mid q)&gt;p^*\]</div>
+<p>Self-RAG segment scoring weights relevance, support and utility; changing weights at inference shifts the precision-recall operating point without retraining, but only within what reflection tokens learned to distinguish.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a support bot handles 100,000 queries daily. Always-retrieve costs 1.0 unit per query and succeeds 88%. An adaptive router sends 45% to no retrieval, 40% to single-step and 15% to multi-step at triple cost, averaging \(0.45(0)+0.4(1)+0.15(3)=0.85\) units before classifier cost, with success 89% because multi-step helps hard cases. Sensitivity: if router false-negative rate on retrieval-needed queries rises from 3% to 10%, success can fall below always-retrieve despite savings, because those are exactly the queries parametric memory gets wrong. If web fallback in CRAG triggers on 30% rather than 10% of queries, latency and cost dominate any quality gain unless fallback precision is high. Thresholds tuned on English queries may misfire on code-switched traffic where evaluator confidence is lower.</p>
+<p>Edge cases include reflection tokens trained on one generator not transferring to another, evaluator grading topical similarity instead of answer-bearing relevance, and lookahead queries in FLARE leaking the hallucinated continuation into search terms. Adaptive classifiers learn dataset artefacts, such as question length, rather than complexity. Web fallback introduces freshness and trust problems that internal retrieval avoided.</p>
+<p>Decision rules: if error cost is high and retrieval is cheap, then retrieve by default and use correction only to add evidence. If fine-tuning is available and support-weighted answers matter, then Self-RAG-style reflection is attractive. If internal corpus coverage is patchy but web use is permitted, then CRAG fallback fits. If generation is long-form and facts emerge mid-answer, then FLARE-style triggering fits better than upfront routing. If router accuracy cannot be measured per segment, then do not let it skip retrieval silently.</p>
+<p>Calibration data is the shared prerequisite. Evaluators, reflection tokens and complexity classifiers all need labelled examples from the production distribution, refreshed as corpus and traffic shift; thresholds imported from papers encode other people's costs. A practical tuning loop sweeps thresholds offline over logged queries, plotting success against retrieval rate, web-fallback rate and latency, then chooses an operating point on that frontier rather than a single accuracy number. Shadow mode can score routing decisions without acting on them, estimating false-negative rates before users bear them. Beware feedback loops: if the router stops retrieving for a query class, logs stop containing retrieval outcomes for that class, and future training data confirms the router's prejudice. Periodic forced-retrieval exploration on a small traffic slice keeps counterfactual evidence alive, much as bandit systems explore to avoid locking onto early, wrong beliefs about which arm works.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.11511">Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection</a></li>
+<li><a href="https://arxiv.org/abs/2401.15884">Corrective Retrieval Augmented Generation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Self-RAG: reflection tokens (Retrieve/IsRel/IsSup/IsUse), fine-tuned, controllable.</li>
@@ -553,7 +595,7 @@
 <li>Shared principle: retrieval is a revisable decision, not a fixed stage.</li>
 </ul></article><nav class='pager'><a href='0348-agentic-rag-agent-controlled-retrieval.html'>&larr; "Agentic RAG: agent-controlled retrieval"</a><a class='next' href='0350-raptor-and-hierarchical-summarisation-retrieval.html'>RAPTOR and hierarchical summarisation retrieval &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

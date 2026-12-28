@@ -4,6 +4,9 @@
 <title>Token, cost and latency instrumentation (TTFT/TPOT) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="token-cost-and-latency-instrumentation-ttft-tpot">Token, cost and latency instrumentation (TTFT/TPOT)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Token, cost and latency instrumentation (TTFT/TPOT)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,612 words · ~8 min read</div><article><h1 id="token-cost-and-latency-instrumentation-ttft-tpot">Token, cost and latency instrumentation (TTFT/TPOT)</h1>
 <h2 id="definition">Definition</h2>
 <p>Token, cost and latency instrumentation is the measurement layer that makes AI systems economically and experientially manageable: per-call accounting of input, output, cache-read/write and reasoning tokens; cost attribution by feature, tenant, user cohort and task using provider pricing; and latency decomposition into time-to-first-token (TTFT), time-per-output-token (TPOT, also ITL — inter-token latency), total duration, and queue/tool time within agent runs. These signals attach to traces as attributes and aggregate into metrics, enabling cost-per-successful-task, budget alerts, model-routing decisions and latency SLOs grounded in data rather than invoices discovered monthly.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,27 @@ Cost  = input_fresh*P_in + input_cached*P_cache + output*P_out
 Cost per successful task = total cost incl. failures/retries / successful tasks</code></pre>
 <p>Attribution dimensions: feature, tenant/cohort, task type, prompt version, model — stamped as span attributes and low-cardinality metric dimensions. Percentiles, not averages: TTFT/TPOT p50/p95/p99 by model and slice, with volume minimums. Agent runs aggregate child spans: total tokens/cost per run, split model vs tool vs retrieval time, so optimisation targets the actual bottleneck. Pricing tables versioned and joined at analysis time; store raw token counts immutably so historical cost can be recomputed when prices change. Budget controls: burn-rate alerts, per-tenant quotas, and routing policies (cheap model first, escalate on low confidence) evaluated against measured cost/quality trade-offs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Token, cost and latency instrumentation (TTFT/TPOT)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Capture provider usage: fresh/cached input, output, reasoning</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">tokens</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. TTFT = queue+prefill; TPOT = decode pace</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Cost per successful task is the headline economic metric</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Cache hit rate is a first-class optimisation variable</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Token, cost and latency instrumentation (TTFT/TPOT)                |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +539,7 @@ Cost per successful task = total cost incl. failures/retries / successful tasks<
                                   v
 +--------------------------------------------------------------------+
 | 4. Cache hit rate is a first-class optimisation variable           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: support assistant, 200k calls/day. Instrumentation reveals: input tokens dominate cost (long retrieved contexts), cache hit rate only 18% because prompt prefixes vary per request (timestamps embedded early), reasoning tokens tripled after a model switch, TTFT p95 2.8s driven by prefill of 12k-token contexts, TPOT healthy at 28ms. Actions: move volatile fields after the stable prefix and enable prompt caching (hit rate 18% → 74%, input cost down ~55%), trim retrieved context from 12 chunks to 6 with reranking (TTFT p95 → 1.4s, quality flat on eval suite), cap reasoning effort for simple intents. Cost per successful resolution falls 48% with acceptance unchanged. None of these levers was visible from the monthly invoice total.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +564,18 @@ Cost per successful task = total cost incl. failures/retries / successful tasks<
 <p><strong>Q: Cost per task vs cost per successful task?</strong> A: The latter includes failures, retries and verification — the true unit economics. Optimising the former can reward cheap failure.</p>
 <p><strong>Q: How do budgets enforce themselves?</strong> A: Burn-rate alerts, per-tenant quotas with graceful degradation (smaller model, shorter context), and routing policies tested against quality gates.</p>
 <p><strong>Q: What do you store raw vs aggregated?</strong> A: Raw token counts and timestamps on spans (sampled retention), aggregated histograms long-term; recompute cost from raw counts when prices change.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Streaming latency decomposes into time to first token, dominated by queueing and prefill over the input context, and time per output token during decoding. For an output of \(L\) tokens, total generation time is approximately \(\mathrm{TTFT}+(L-1)\times\mathrm{TPOT}\), so the two terms dominate in different regimes: short answers feel TTFT, long answers feel TPOT. Prefill compute grows with input length and attention cost grows superlinearly without optimisations, which is why trimming retrieved context often cuts TTFT more than switching decoders. Throughput per request is the reciprocal of TPOT only for a single stream; under continuous batching, aggregate tokens per second rises with batch size while per-request TPOT worsens, so provider throughput claims and user-perceived speed can move in opposite directions. Cost per successful task, total spend divided by successes, is the economically meaningful denominator, because a cheaper model that fails and retries can cost more per resolved task than an expensive model that succeeds once.</p>
+<div class="math-display">\[T_{\text{total}}\approx \mathrm{TTFT}+(L-1)\,\mathrm{TPOT},\qquad \text{cost per success}=\frac{\sum \text{call costs}}{\#\text{successful tasks}}\]</div>
+<p>Consider a second hypothetical, distinct from the support assistant: a contract-drafting tool generates 1,800-token clauses with TTFT of 0.9 seconds and TPOT of 22 milliseconds. Total time is about \(0.9+1799\times0.022\approx40.5\) seconds, so halving TTFT saves under half a second while reducing TPOT to 15 milliseconds saves roughly 12.6 seconds. Sensitivity flips for a classification endpoint returning 12 tokens: total time near \(0.9+11\times0.022\approx1.14\) seconds is dominated by TTFT, and context trimming beats decoder tuning. Cost sensitivity shows the same regime dependence. If a premium model costs three times more per call but raises first-attempt success from seventy to ninety-five percent, cost per success improves despite the price, because retries, human review and abandonment are priced into the denominator rather than hidden.</p>
+<p>Edge cases include reasoning tokens that are billed and timed but never shown, making TPOT computed on visible tokens misleading. Cache hits reduce both cost and prefill latency, but only when stable prefixes are actually reused; timestamps or user names early in the prompt destroy reuse. Streaming clients that buffer tokens render a fast TTFT invisible. Tool and retrieval time inside agent runs can dwarf model latency while model dashboards look healthy. Tokeniser differences mean the same text has different token counts across providers, so per-token prices are not directly comparable without normalising by task.</p>
+<p>Decision rules follow the decomposition. If output length is typically under fifty tokens, then optimise TTFT through context size, caching and queueing first. If outputs exceed five hundred tokens, then TPOT and total duration SLOs matter more than first-token bragging. If cache hit rate is below thirty percent on repetitive prompts, then restructure prompt prefixes before renegotiating prices. If a model change raises call cost but lowers cost per successful task by ten percent or more, then adopt it for that workload. If reasoning tokens exceed visible output tokens, then report and cap reasoning effort separately by intent.</p>
+<p>Instrumentation accuracy deserves periodic audit against provider invoices and client-side timings. Token counts recorded on spans should reconcile with billed usage within a small tolerance, and discrepancies usually reveal double instrumentation, missing retries or cache accounting differences. Client-measured TTFT includes network and rendering delays that server metrics miss, so both views are needed before blaming the model. Per-tenant and per-feature cost attribution requires identity attributes on spans joined carefully to pricing tables that change over time, with historical prices preserved for trend analysis. Without that reconciliation loop, cost dashboards drift into plausible fiction while finance reports the truth a month later.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Capture provider usage: fresh/cached input, output, reasoning tokens; served model.</li>
@@ -555,7 +590,7 @@ Cost per successful task = total cost incl. failures/retries / successful tasks<
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0375-otlp-and-collector-pipelines.html'>&larr; OTLP and collector pipelines</a><a class='next' href='0377-prompt-model-config-version-attribution-in-traces.html'>Prompt/model/config version attribution in traces &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

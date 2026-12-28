@@ -4,6 +4,9 @@
 <title>"MAG and TAG: memory- and tool-augmented generation" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mag-and-tag-memory-and-tool-augmented-generation">MAG and TAG: memory- and tool-augmented generation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"MAG and TAG: memory- and tool-augmented generation"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,691 words · ~8 min read</div><article><h1 id="mag-and-tag-memory-and-tool-augmented-generation">MAG and TAG: memory- and tool-augmented generation</h1>
 <h2 id="definition">Definition</h2>
 <p>Memory-Augmented Generation (MAG) and Tool-Augmented Generation (TAG) name two ways an LLM system reaches beyond its weights and the immediate prompt. MAG reads from and writes to persistent memory across sessions — user preferences, prior decisions, episodic summaries, profile facts — so generation is conditioned on accumulated state, not just the current conversation. TAG calls external tools at inference time — APIs, SQL databases, calculators, code execution, search — so generation is grounded in live, authoritative data rather than retrieved static text. Both sit alongside RAG in the augmentation taxonomy: RAG fetches documents, MAG fetches <em>remembered state</em>, TAG fetches <em>computed or live facts</em>. A production assistant typically routes each query (or sub-query) to some combination of the three.</p>
 <h2 id="intuition">Intuition</h2>
@@ -489,7 +492,36 @@
 <p><strong>TAG architecture:</strong> tool registry with typed schemas; the model (or a planner) selects tools, emits structured arguments, a runtime validates permissions and executes, results return as observations, and the loop repeats until answerable. Key controls: least-privilege credentials per tool, idempotency keys for mutating calls, timeouts/retries, and result-size limits so a <code>SELECT *</code> cannot flood context.</p>
 <p><strong>Routing:</strong> classify the information need — static knowledge → RAG; user/session state → MAG; live/computed/authoritative → TAG; pure reasoning → none. Hybrid questions decompose: "Based on my usual risk tolerance (MAG), should I rebalance given today's prices (TAG) under the current policy (RAG)?"</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MAG and TAG: memory- and tool-augmented generation</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. RAG = documents, MAG = remembered state across sessions, TAG =</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">live tools/APIs/SQL/code</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. MAG needs write policy, conflict resolution, provenance,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">deletion</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. TAG needs typed schemas, least privilege, idempotency, approval</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">gates for mutations</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. The router is a first-class component: log and evaluate its</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">decisions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | MAG and TAG: memory- and tool-augmented generation                 |
 +--------------------------------------------------------------------+
                                   |
@@ -515,7 +547,7 @@
 +--------------------------------------------------------------------+
 | 4. The router is a first-class component: log and evaluate its     |
 | decisions                                                          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical support assistant, three consecutive user turns. (1) "What's your return window?" → RAG over policy docs, answer 30 days with citation. (2) "And for the order I placed yesterday?" → TAG: <code>get_order(user_id, latest)</code> returns order date and status; combined with the policy, compute days remaining — arithmetic in code, not in the model's head. (3) "Remember I prefer email updates, not SMS." → MAG write: profile fact stored with timestamp and source; next session's notifications respect it, and the user can inspect/delete it. If turn 2 were answered from a nightly-exported document index instead of the orders API, a same-day cancellation would produce a confidently wrong answer — the classic TAG-vs-RAG freshness trap.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +572,19 @@
 <p><strong>Q: MAG vs simply keeping a long conversation history?</strong> A: History is verbatim, unbounded and session-bound; memory is distilled, deduplicated, cross-session and queryable. History also cannot forget selectively, which privacy rules may require.</p>
 <p><strong>Q: How do you evaluate a TAG system?</strong> A: Tool-selection accuracy, argument correctness, task completion, and recovery after tool errors — with mocked tools including failure injection, not just happy-path APIs.</p>
 <p><strong>Q: A query needs all three — how do you orchestrate?</strong> A: Decompose into sub-questions, route each, then synthesise with source attribution per claim so memory-derived, tool-derived and document-derived statements are distinguishable.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Memory retrieval is ranking under decay and conflict, not simple similarity. A common score combines relevance, recency and importance, for example \(w_r\mathrm{sim}+w_t e^{-\lambda \Delta t}+w_i\mathrm{imp}\), where half-life is \(\ln2/\lambda\). If \(\lambda\) corresponds to a 30-day half-life, a preference stated 90 days ago retains weight \(1/8\) on the recency term, which may be right for tastes and wrong for allergies or account identifiers; decay must be per memory type, not global. Tool routing has an expected-value form: call a tool when probability it changes the answer times value of correctness exceeds latency, monetary cost and failure risk. For sequential tools with independent success probabilities \(p_i\), chain success is \(\prod p_i\), so five 95%-reliable calls succeed only about 77% end to end without retries or verification:</p>
+<div class="math-display">\[\mathrm{score}(m)=w_r\mathrm{sim}(q,m)+w_te^{-\lambda\Delta t}+w_i\mathrm{imp}(m),\qquad P(\text{chain})=\prod_{i=1}^{n}p_i\]</div>
+<p>Write policy determines memory quality more than read ranking: if extraction writes false facts at rate \(f\) per session, stored falsehoods grow linearly unless reconciliation, expiry or user correction removes them. Idempotency keys convert at-least-once tool retries into effectively-once mutations, but only if the downstream system honours them.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a finance assistant stores 12 memories per user monthly and retrieves top 5 per query. After a year there are 144 memories; if 8% are stale or contradicted and ranking is relevance-only, expected stale items in a top-5 set are about 0.4 whenever stale items are topically similar. Adding supersession links so newer facts demote older ones cuts that to near 0.1 in this scenario, while aggressive 14-day decay also drops still-valid standing instructions and hurts task success. Sensitivity: doubling tool chain length from three to six at \(p=0.97\) each drops success from 91% to 83%; adding one verification call that catches 80% of failures recovers more than raising model size. If a balance tool costs 300 ms and only changes 2% of answers, routing it unconditionally taxes every query for rare benefit.</p>
+<p>Edge cases include memory poisoning through pasted third-party text, one user's memory surfacing in a shared workspace, deleted facts reappearing from summaries, and tools returning enormous payloads that evict instructions. Mutating tools need confirmation thresholds distinct from read tools. Time-sensitive tool results cached as memory become stale facts with confident provenance.</p>
+<p>Decision rules: if information is user-specific and persists across sessions, then use MAG with provenance, timestamp and deletion support. If a fact is live, computed or authoritative, then call a tool rather than retrieving text about it. If a tool mutates state, then require idempotency, least-privilege credentials and confirmation above a value threshold. If memory conflict cannot be resolved by recency or source authority, then surface the conflict instead of silently choosing. If chain success \(\prod p_i\) falls below target, then add verification, retries with backoff, or shorten the chain.</p>
+<p>Evaluation should separate memory precision, memory recall and tool correctness. Inject known facts, change them, delete them, and test whether later answers reflect each state; a system that remembers everything but never updates is a liability dressed as personalisation. Tool evaluation needs contract tests per tool — schema validity, error shapes, timeout behaviour — plus end-to-end tasks where the right tool is ambiguous. Routing accuracy can be measured from labelled intents, and every misroute class suggests a different fix: missing tool, unclear tool description, or memory that should have answered without a call. Privacy review must cover derived memory, not just raw transcripts, because a distilled profile can reveal more than the conversations it came from. Retention defaults, export and deletion therefore belong in the architecture from the first version, not as compliance afterthoughts once memory has accumulated across users and workspaces.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.08560">MemGPT: Towards LLMs as Operating Systems</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>RAG = documents, MAG = remembered state across sessions, TAG = live tools/APIs/SQL/code.</li>
@@ -549,7 +594,7 @@
 <li>Never answer live authoritative questions from a static index.</li>
 </ul></article><nav class='pager'><a href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>&larr; "CAG: cache-augmented generation and KV-preload maths"</a><a class='next' href='0348-agentic-rag-agent-controlled-retrieval.html'>"Agentic RAG: agent-controlled retrieval" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

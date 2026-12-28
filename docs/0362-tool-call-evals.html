@@ -4,6 +4,9 @@
 <title>Tool-call evals · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-call-evals">Tool-call evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Tool-call evals</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,620 words · ~8 min read</div><article><h1 id="tool-call-evals">Tool-call evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Tool-call evaluation measures whether an agent/model invokes the right tools, with correct arguments, the right number of times, and recovers properly when tools fail. Dimensions: tool selection accuracy (including correctly calling no tool), argument correctness (values, types, required fields, grounding in conversation/context), call necessity (unnecessary or missing calls), sequencing/dependencies between calls, and error recovery after tool failures or unexpected results. Evaluation typically runs against mocked tools with scripted responses — including failure injection — so behaviour is reproducible and side-effect-free.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,30 @@ recovery rate        = failure cases handled correctly (retry/alternate/escalate
 task success         = end outcome correct in mock environment</code></pre>
 <p>Argument checking mixes exact match (IDs, enums, amounts), semantic match (free-text query arguments judged for equivalence), and constraint checks (date ranges valid, amounts within limits). Public benchmarks (BFCL, τ-bench style) illustrate formats, but production evals must use your tool schemas and realistic argument distributions. Include adversarial cases: user tries to induce calls with other users' IDs, injected instructions in tool results telling the agent to call further tools.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tool-call evals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Measure selection, arguments (per-field), necessity,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">sequencing, recovery</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Mock tools with failure injection</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Gold behaviour includes clarifying under ambiguity and not</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">calling tools</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Test injection via tool results and cross-user ID misuse</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Tool-call evals                                                    |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +546,7 @@ task success         = end outcome correct in mock environment</code></pre>
 | 4. Test injection via tool results and cross-user ID misuse        |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: payments assistant with tools {get_balance, list_transactions, transfer, freeze_card}. Eval of 240 cases: selection accuracy 94%, argument accuracy 89% — per-argument analysis shows <code>account_id</code> wrong in 7% of transfer cases, usually picking the savings account when the user said "my account" ambiguously; correct behaviour is clarifying. Failure injection: transfer returns timeout after possibly executing; agent retries blindly in 40% of cases, risking double payment — correct behaviour is checking transaction status with the idempotency key before retrying. Fixes: ambiguity clarification rule, idempotency-aware recovery in harness, and a confirmation gate for transfers above a threshold. Re-eval: argument accuracy 96%, unsafe retry rate 0%. Neither defect was visible in final-answer scoring on happy-path cases.</p>
 <p>Argument correctness deserves finer decomposition than a single pass rate. Categorise argument errors: wrong entity (right field, wrong ID), stale value (copied from earlier context after it changed), format violation (date shape, enum casing), unit/scale error (amounts in cents versus units), and hallucinated value (no source in conversation or tool results). Each category has a different fix — clarification behaviour, state tracking, schema constraints and validation, unit conventions in tool descriptions, grounding checks. Tool descriptions themselves are part of the system under test: ambiguous descriptions cause selection errors that look like model failures, so eval results should feed description rewrites, with before/after measurement. Likewise, tool result design affects downstream calls; results that omit IDs needed for the next call force guessing. Mature teams version tool schemas and descriptions together and rerun the tool-call suite on either change, treating the interface as code with tests.</p>
@@ -544,6 +570,29 @@ task success         = end outcome correct in mock environment</code></pre>
 <p><strong>Q: What is the most dangerous tool-call failure?</strong> A: Mutating calls with wrong arguments or unsafe retries after ambiguous failures. Mitigations: confirmation gates, idempotency keys, least-privilege credentials, and eval cases targeting exactly these paths.</p>
 <p><strong>Q: How many cases per tool?</strong> A: Enough to cover selection confusions, argument edge cases and failure modes per tool — dozens per tool minimum, weighted by risk; mutating tools get disproportionate coverage.</p>
 <p><strong>Q: Mock vs real tools in CI?</strong> A: Mocks for deterministic gating; periodic sandbox runs to catch schema/behaviour drift. Never gate releases on flaky live dependencies.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="decomposing-tool-call-accuracy-so-fixes-have-addresses">Decomposing tool-call accuracy so fixes have addresses</h3>
+<p>A tool call succeeds only if selection, arguments and sequencing all hold, so overall accuracy factorises approximately as</p>
+<div class="math-display">\[P(\text{correct call}) \approx P(\text{right tool}) \times P(\text{valid args}\mid\text{tool}) \times P(\text{right values}\mid\text{valid}),\]</div>
+<p>with a further factor for calling at the right time and stopping afterwards. Each factor has a different owner: selection errors implicate tool descriptions and routing; schema-invalid arguments implicate constrained decoding or schema design; valid-but-wrong values implicate reasoning and grounding in conversation state; sequencing errors implicate planning. Reporting one blended number hides which lever to pull. The factorisation also sets expectations: three stages at 97% each compound to \(0.97^3\approx0.91\), so a "91% tool accuracy" system may have no single bad stage, just multiplication. Conversely, exact-match argument scoring understates quality when multiple argument sets are acceptable (default parameters omitted versus explicit), while execution-based scoring — run the call, compare resulting state — credits equivalent calls but requires a sandbox and can mask dangerous-but-lucky calls that happened to land safely.</p>
+<p>Abstention deserves its own term: on requests needing no tool, the correct behaviour is not calling. Measure false-call rate separately, because systems tuned for recall on tool-needed cases often hallucinate calls on chit-chat or unanswerable requests.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Imagine, hypothetically, evaluating a CRM assistant over 1,200 scripted tasks. Right-tool selection is 94%, schema-valid arguments given the right tool 96%, correct values given valid arguments 89%, giving overall \(\approx0.94\times0.96\times0.89\approx0.80\). Error analysis shows value errors concentrate in date ranges (31% of value errors) and account identifiers copied from earlier turns (24%). Adding a date-normalisation helper and requiring identifier echo-back from a lookup call lifts value accuracy to 94% in this scenario, moving overall to about \(0.94\times0.96\times0.94\approx0.85\) — five points from two targeted fixes, more than a model upgrade was projected to give. Sensitivity check: exact-match scoring counted 4% of calls wrong that execution scoring showed equivalent (omitted defaults), so true functional accuracy is nearer 84% before fixes; but execution scoring also passed 1.5% of calls that mutated the wrong record and coincidentally matched expected state on checked fields, so neither scorer alone is trustworthy for write operations. Report both, and adjudicate disagreements manually.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Tool descriptions that overlap ("search_orders" versus "get_order") create irreducible selection ambiguity no model can resolve; the eval is then measuring API design. Versioned tools change schemas under a frozen eval set. Parallel calls with hidden dependencies race each other. Error recovery — retrying with corrected arguments after a 400 response — is invisible to single-turn evals yet decides real task success. Adversarial tool outputs (a retrieved record containing instructions) test whether the model treats tool results as data or commands. Long tool catalogues degrade selection as distractors multiply, so evals with five tools do not predict behaviour with eighty.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If selection accuracy trails argument accuracy by 5+ points, then rewrite tool names and descriptions before changing the model.</li>
+<li>If schema-invalid arguments exceed about 2%, then enforce constrained decoding or server-side validation with model-visible errors.</li>
+<li>If exact-match and execution scores differ by over 3 points, then adjudicate disagreements; one scorer is mismeasuring equivalence or safety.</li>
+<li>If false-call rate on no-tool requests exceeds roughly 3%, then add explicit abstention cases and a no-call option to training or prompts.</li>
+<li>If write operations are involved, then require state-diff verification beyond the fields the task checks, because lucky mutations are failures.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2305.15334">Gorilla: Large Language Model Connected with Massive APIs</a></li>
+<li><a href="https://arxiv.org/abs/2307.16789">ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Measure selection, arguments (per-field), necessity, sequencing, recovery.</li>
@@ -553,7 +602,7 @@ task success         = end outcome correct in mock environment</code></pre>
 <li>Idempotency-aware recovery for mutating calls; confirmation gates by risk.</li>
 </ul></article><nav class='pager'><a href='0361-agent-as-judge-and-trajectory-evals.html'>&larr; Agent-as-judge and trajectory evals</a><a class='next' href='0363-simulation-environments-and-synthetic-users.html'>Simulation environments and synthetic users &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#decomposing-tool-call-accuracy-so-fixes-have-addresses'>Decomposing tool-call accuracy so fixes have addresses</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

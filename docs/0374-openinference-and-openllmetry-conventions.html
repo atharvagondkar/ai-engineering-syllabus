@@ -4,6 +4,9 @@
 <title>OpenInference and OpenLLMetry conventions · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,9 +482,9 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="openinference-and-openllmetry-conventions">OpenInference and OpenLLMetry conventions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OpenInference and OpenLLMetry conventions</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,654 words · ~8 min read</div><article><h1 id="openinference-and-openllmetry-conventions">OpenInference and OpenLLMetry conventions</h1>
 <h2 id="definition">Definition</h2>
-<p>OpenInference (Arize) and OpenLLMetry (Traceloop) are two open instrumentation ecosystems for LLM applications that predate and parallel the OpenTelemetry GenAI semantic conventions. OpenInference defines span kinds (LLM, CHAIN, RETRIEVER, EMBEDDING, TOOL, AGENT, RERANKER, GUARDRAIL, EVALUATOR, PROMPT) and attributes (<code>llm.model_name</code>, <code>llm.token_count.prompt/completion</code>, <code>retrieval.documents</code>, <code>input.value</code>/<code>output.value</code> with mime types) used by Arize Phoenix and other backends. OpenLLMetry builds on OpenTelemetry with <code>llm.<em></code> / <code>gen_ai.</em></code>-adjacent attributes and auto-instrumentation libraries for popular frameworks and providers, feeding any OTLP backend. Both aim at the same goal as OTel GenAI conventions — portable AI traces — with different attribute vocabularies and ecosystem gravity.</p>
+<p>OpenInference (Arize) and OpenLLMetry (Traceloop) are two open instrumentation ecosystems for LLM applications that predate and parallel the OpenTelemetry GenAI semantic conventions. OpenInference defines span kinds (LLM, CHAIN, RETRIEVER, EMBEDDING, TOOL, AGENT, RERANKER, GUARDRAIL, EVALUATOR, PROMPT) and attributes (<code>llm.model_name</code>, <code>llm.token_count.prompt/completion</code>, <code>retrieval.documents</code>, <code>input.value</code>/<code>output.value</code> with mime types) used by Arize Phoenix and other backends. OpenLLMetry builds on OpenTelemetry with <code>llm.*</code> / <code>gen_ai.*</code>-adjacent attributes and auto-instrumentation libraries for popular frameworks and providers, feeding any OTLP backend. Both aim at the same goal as OTel GenAI conventions — portable AI traces — with different attribute vocabularies and ecosystem gravity.</p>
 <h2 id="intuition">Intuition</h2>
 <p>Standards arrive after tools. Teams needed LLM tracing before OTel GenAI conventions stabilised, so OpenInference and OpenLLMetry filled the gap with working instrumentations and backends. The practical question today is not which vocabulary is philosophically best but how to avoid lock-in while conventions converge: instrument once, map between vocabularies at ingestion or export, and keep your dashboards/alerts expressed in terms you control. Knowing the mapping — span kinds to operation names, token attributes to usage fields — is the difference between a migration and a rewrite.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
@@ -500,7 +503,27 @@ Retrieval docs     retrieval.documents.*         retrieval span attributes/event
 Session/user       session.id / user.id          custom attributes (careful: cardinality)</code></pre>
 <p>OpenLLMetry's libraries historically emitted a mix, increasingly aligning toward <code>gen_ai.*</code> names as OTel conventions matured; check the version you deploy rather than assuming. Architectural options: (1) instrument with OTel GenAI conventions directly and use backends that understand them; (2) instrument with OpenInference for Phoenix-style analysis and translate at the collector for other consumers; (3) dual-emit during migration. Collector processors can rename attributes and map span kinds, centralising translation instead of touching every service. Content attributes (<code>input.value</code> etc.) carry the same privacy duties in every vocabulary: opt-in, redaction, retention limits.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">OpenInference and OpenLLMetry conventions</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. OpenInference: span kinds (LLM/RETRIEVER/TOOL/AGENT...) + llm</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. OpenLLMetry: OTLP auto-instrumentation, aligning toward gen_ai</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Map at the collector; keep OTel GenAI as canonical for platform</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">dashboards</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Audit content-capture defaults in every vocabulary</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | OpenInference and OpenLLMetry conventions                          |
 +--------------------------------------------------------------------+
                                   |
@@ -523,7 +546,7 @@ Session/user       session.id / user.id          custom attributes (careful: car
                                   v
 +--------------------------------------------------------------------+
 | 4. Audit content-capture defaults in every vocabulary              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: team built on LangChain + Phoenix with OpenInference spans; company platform standardises on an OTLP backend expecting GenAI conventions for cost dashboards. Rather than re-instrumenting twelve services, they add a collector transform: span.kind LLM→operation chat, token counts→usage attributes, model name→request model, retrieval documents preserved as events. Phoenix continues receiving the original stream via a second exporter. Dashboards built on <code>gen_ai.*</code> now cover these services alongside natively instrumented ones. When OTel conventions revise attribute names, the mapping updates in one collector config instead of twelve codebases. The team records convention versions on both sides so future mappings stay auditable.</p>
 <p>There is also a feature dimension beyond vocabulary. Phoenix-style tooling offers evaluation and dataset workflows integrated with traces; OpenLLMetry's strength is breadth of auto-instrumentation across providers and frameworks; OTel-native backends offer unified signals across AI and conventional services. Choosing an ecosystem purely on attribute names misses these workflow differences, while choosing purely on workflow features risks lock-in that mapping layers mitigate. A sound evaluation runs the same agent workload through candidate stacks and compares trace completeness, analysis workflows your team will actually use, export openness, and total cost including storage of content-heavy spans. Exit criteria belong in the decision: how traces, dashboards and eval datasets leave the platform if you switch. Open vocabularies plus OTLP export keep that exit real; proprietary-only instrumentation quietly removes it.</p>
@@ -547,6 +570,18 @@ Session/user       session.id / user.id          custom attributes (careful: car
 <p><strong>Q: What is lost in translation?</strong> A: Ecosystem-specific richness (retrieval document structures, evaluator spans) may flatten. Preserve original attributes alongside mapped ones where storage allows.</p>
 <p><strong>Q: Who owns the mapping?</strong> A: Platform/observability team, versioned as code with tests on sample traces — not each service team independently.</p>
 <p><strong>Q: How do you verify mapping correctness?</strong> A: Golden trace fixtures through the collector, asserting mapped attributes and aggregate equality (token totals, span counts) before/after.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Two convention ecosystems describing the same span create a mapping problem whose risk is measurable as attribute coverage. Define coverage for a target dashboard as the fraction of required attributes that the source instrumentation actually populates with compatible semantics, not merely compatible names. Token counts illustrate semantic mismatch: one convention may report prompt tokens including cached tokens while another reports them separately, so a naive rename preserves the field and corrupts the cost calculation. Span-kind mapping is many-to-one in places, since OpenInference distinguishes chain, agent and prompt construction while GenAI operations classify by model, tool, agent invocation or retrieval, and collapsing kinds loses distinctions that some views depend on. Translation in the collector centralises the mapping, turning \(s\) services times \(t\) target backends of pairwise adaptation into \(s+t\) adapters around a canonical form. That hub arithmetic is the real argument for conventions: integration cost grows linearly rather than quadratically as frameworks and backends multiply.</p>
+<div class="math-display">\[\text{coverage}=\frac{\#\text{required attributes populated compatibly}}{\#\text{required attributes}},\qquad \text{pairwise cost}=s\times t\ \text{vs}\ s+t\]</div>
+<p>Consider a second hypothetical, distinct from the LangChain and Phoenix migration: a bank runs nine AI services, five emitting OpenInference and four emitting OpenLLMetry-style attributes, feeding three backends for tracing, cost and audit. Pairwise translation would imply up to twenty-seven mappings to maintain, while a collector hub needs nine ingest mappings and three export mappings. Sensitivity analysis on coverage shows the trap: renaming achieves ninety-five percent field coverage, but semantic coverage for cost is only seventy percent because cache-token accounting differs across two providers. Fixing those two provider mappings matters more than adding the remaining five percent of cosmetic fields. A dual-emit period, where spans carry both convention sets for two weeks, lets dashboards be compared numerically; if token totals differ by more than one percent between views, the mapping, not the workload, is investigated first.</p>
+<p>Edge cases include auto-instrumentation versions that change attribute names on upgrade, nested spans where both framework and provider libraries instrument the same call and double-count tokens, and content attributes whose redaction rules differ between ecosystems. Evaluator and guardrail spans have no exact GenAI operation equivalent in some convention versions, forcing a documented custom mapping. Session and user identifiers may be present in one ecosystem and absent in another, breaking conversation reconstruction after migration. Sampling decisions made upstream cannot be undone by translation downstream.</p>
+<p>Decision rules favour measured migration. If semantic coverage for cost and latency attributes is below ninety percent, then do not cut dashboards over. If dual-emit totals diverge by more than one percent, then halt migration and reconcile token accounting. If a span kind has no target equivalent, then preserve it as a namespaced custom attribute rather than dropping it. If double instrumentation is detected through duplicate model spans with identical timing, then disable one instrumentor at the source. If a new service is added, then require canonical attributes at emission instead of adding another collector translation.</p>
+<p>Governance decides whether translation stays a bridge or becomes a permanent dialect. Naming a canonical convention for new services, while tolerating legacy emission behind collector mapping, gives migration a direction and a measurable endpoint. Contract tests should assert required attributes on spans from each instrumentor version before upgrades reach production, catching renames in CI rather than in dashboards. Documentation for each mapping should record semantic decisions, especially token accounting and content redaction, in the repository beside the transform. When a backend natively supports both ecosystems, that support should be verified with real traces rather than assumed from marketing, because partial rendering can hide exactly the spans needed during incidents.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://github.com/Arize-ai/openinference">OpenInference</a></li>
+<li><a href="https://github.com/traceloop/openllmetry">OpenLLMetry</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>OpenInference: span kinds (LLM/RETRIEVER/TOOL/AGENT...) + <code>llm.*</code> attributes, Phoenix ecosystem.</li>
@@ -561,7 +596,7 @@ Session/user       session.id / user.id          custom attributes (careful: car
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0373-otel-genai-metrics-and-events.html'>&larr; OTel GenAI metrics and events</a><a class='next' href='0375-otlp-and-collector-pipelines.html'>OTLP and collector pipelines &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Vector DB scaling, ACL filtering and freshness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vector-db-scaling-acl-filtering-and-freshness">Vector DB scaling, ACL filtering and freshness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Vector DB scaling, ACL filtering and freshness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,635 words · ~8 min read</div><article><h1 id="vector-db-scaling-acl-filtering-and-freshness">Vector DB scaling, ACL filtering and freshness</h1>
 <h2 id="definition">Definition</h2>
 <p>Scaling a vector database means sharding and replicating indexes across nodes while preserving recall and latency. ACL filtering ensures retrieval returns only chunks the requesting user is authorised to see — permission-aware search enforced in the data layer. Freshness covers incremental inserts, updates and deletes, and index rebuild strategy, so answers reflect current documents rather than last month's corpus. In enterprise and banking settings, ACL correctness is non-negotiable: a fluent answer citing a document the user cannot access is a security incident.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,30 @@ freshness: upsert/delete incremental + tombstones; rebuild when
 test: cross-tenant leakage suite — user A queries must never return B chunks,
   including via citations, counts or error messages</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Vector DB scaling, ACL filtering and freshness</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. ACL filtering inside search; post-filter is backstop, never the</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">control</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Shard by tenant/collection; replicate reads</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Incremental upsert/delete with tombstones</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Leakage test suite: cross-tenant queries must return nothing,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">ever</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Vector DB scaling, ACL filtering and freshness                     |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +545,7 @@ test: cross-tenant leakage suite — user A queries must never return B chunks,
 +--------------------------------------------------------------------+
 | 4. Leakage test suite: cross-tenant queries must return nothing,   |
 | ever                                                               |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: enterprise search over 80M chunks, 400 tenants. Per-tenant indexes for the 20 largest tenants, shared sharded index with ACL pre-filtering for the rest. A leakage test suite runs nightly: synthetic users per tenant query for other tenants' distinctive terms; any returned chunk, citation or count fails the build. Freshness: document updates upsert within 15 minutes; access revocations propagate in under 5 minutes via ACL version bump checked at query time; deleted documents tombstoned immediately, physically compacted nightly. A post-filter-only prototype had returned empty results for small tenants whose permitted chunks ranked below forbidden ones — pre-filtering fixed both security posture and recall for those users.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +571,20 @@ test: cross-tenant leakage suite — user A queries must never return B chunks,
 <p><strong>Q3. How fresh must deletions be?</strong> Revocations and deletions in minutes with tombstones and ACL version checks; routine updates per SLA; compaction/rebuild scheduled.</p>
 <p><strong>Q4. How do you prove no cross-tenant leakage?</strong> Automated leakage suite with synthetic per-tenant users and distinctive terms, checking chunks, citations and counts — run in CI and nightly.</p>
 <p><strong>Q5. When rebuild the index?</strong> Embedding model change, fragmentation degrading recall/latency, or major parameter change — blue-green swap with eval validation before cutover.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Selectivity decides whether filtering is a nuisance or a recall catastrophe. If a user may see fraction \(s\) of the corpus and post-filtering keeps each of \(k\) retrieved chunks independently with probability \(s\), expected survivors are \(ks\) and emptiness probability is \((1-s)^k\). For \(s=0.01\) and \(k=50\), expectation is 0.5 chunks and emptiness about 60%; oversampling to 500 yields only about five expected survivors while forbidden candidates enter the pipeline. Pre-filtering changes the searched set itself; cost depends on whether the index traverses only admitted nodes or scans a posting list of size \(sN\). Sharding adds merge and tail effects: \(S\) shards each returning \(k\) means sorting \(Sk\) candidates, trivial beside search, but response latency is the maximum shard latency, so p95 worsens as \(S\) grows even at fixed per-shard p95. Replication helps reads but multiplies delete propagation work.</p>
+<p>Freshness lag \(L\) between source change and searchable state gives expected stale answers per day near query rate times probability a query touches changed content times \(L\) in days:</p>
+<div class="math-display">\[\mathbb{E}[\text{stale/day}]\approx Q\cdot p_{\text{changed}}\cdot L,\qquad P(\text{empty post-filter})=(1-s)^k\]</div>
+<p>Revocation is not averaged this way: one forbidden chunk is an incident, so ACL lag needs a hard bound, not an expectation. Tombstone fraction similarly degrades graph search because traversal wastes visits on dead nodes.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a bank holds 30 million chunks across 2,000 branches; a typical adviser sees 0.4% (\(s=0.004\)). Post-filtering top 100 gives 0.4 expected chunks, so the prototype looks broken. Partitioning by region into 20 shards raises within-shard selectivity to 8%, and filter-aware search then returns full top-10 reliably. Sensitivity: if a merger doubles tenants per shard, \(s\) halves and post-filter oversampling must double for the same yield, whereas pre-filter cost grows mainly with admitted posting-list size. If daily churn rises from 0.2% to 3%, nightly compaction stops being cosmetic and fragmentation begins taxing recall and p95. Adding replicas for read scale triples delete fan-out, so freshness SLA must be measured at the slowest replica, not the primary.</p>
+<p>Edge cases include group membership cached longer than the ACL itself, chunk ACLs copied before reclassification, tombstones honoured by the vector index but not the keyword index, and replicas serving deletes at different times. Counts, autocomplete and citation titles can leak existence even when chunk text is filtered. Hot tenants skew shard load, and merging per-shard scores is invalid if shards use different embedding versions or normalisation.</p>
+<p>Decision rules: if typical \(s&lt;0.05\), then pre-filtering or partitioning is mandatory and post-filtering is only a backstop. If a tenant exceeds roughly 20% of corpus or query load, then give it dedicated shards. If revocation SLA is under 15 minutes, then check an ACL version at query time rather than relying on reindexing. If tombstoned entries exceed about 20% of an index, then compact or rebuild blue-green. If any leakage query returns forbidden text, titles or counts, then block release regardless of recall gains.</p>
+<p>Consistency semantics deserve explicit choice. Read-your-writes matters when a user uploads a document and immediately asks about it; without session stickiness or version checks, a lagging replica answers as if the upload never happened. Bounded staleness can be expressed as a version watermark: queries carry the minimum index version they must observe, and routers wait or redirect until a replica reaches it. ACL changes have the same structure but stricter stakes, so permission version should travel with the request and be compared against chunk ACL version inside the search layer. Shard rebalancing during growth must preserve these guarantees while data moves, which argues for dual-read or shadow-index cutovers rather than in-place migration. Capacity tests should include the largest tenant, the most selective ACL and a delete-heavy workload simultaneously, because each stresses a different subsystem and failures compound: hot shards slow replication, slow replication widens freshness lag, and lag turns revocation into exposure.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1603.09320">Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs</a></li>
+<li><a href="https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html">DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>ACL filtering inside search; post-filter is backstop, never the control.</li>
@@ -555,7 +595,7 @@ test: cross-tenant leakage suite — user A queries must never return B chunks,
 </ul>
 <p>Capacity planning should model growth in chunks, query rate and ACL selectivity together: a corpus doubling with stricter filtering changes index choice, not just node count. Review the trio quarterly against measured recall, latency and leakage-test results rather than extrapolating any single axis.</p></article><nav class='pager'><a href='0341-ann-indexes-hnsw-ivf-pq-and-vector-quantisation.html'>&larr; ANN indexes: HNSW, IVF, PQ and vector quantisation</a><a class='next' href='0343-graphrag-and-lazygraphrag.html'>GraphRAG and LazyGraphRAG &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

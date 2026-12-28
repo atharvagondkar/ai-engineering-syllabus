@@ -4,6 +4,9 @@
 <title>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning">Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,700 words · ~8 min read</div><article><h1 id="choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning">Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</h1>
 <h2 id="definition">Definition</h2>
 <p>This is the architecture-selection problem for giving an LLM knowledge it does not have in weights. The candidate mechanisms: <strong>RAG</strong> (retrieve relevant chunks from an index at query time), <strong>CAG</strong> (preload a bounded corpus into a cached context prefix), <strong>KAG</strong> (schema-constrained knowledge graph with logical-form reasoning over structured facts plus chunks), <strong>long-context stuffing</strong> (put everything in the prompt per query, no cache engineering), and <strong>fine-tuning</strong> (bake behaviour/knowledge into model weights via training). They are not mutually exclusive — production systems layer them — but each has a regime where it dominates and regimes where it fails expensively.</p>
 <h2 id="intuition">Intuition</h2>
@@ -500,7 +503,27 @@ Update cadence:
   knowledge must be in weights (offline)   -&gt; fine-tuning with refresh plan</code></pre>
 <p>Cost comparison per query, schematically: RAG ≈ retrieval + prefill(top-k tokens); CAG ≈ decode over N cached positions (cheap prefill, pricier attention, resident KV memory); long-context ≈ prefill(N) every query; fine-tuning ≈ training amortised + plain inference, but knowledge refresh means retraining and facts in weights are unauditable and hard to delete. Audit needs push toward RAG/KAG with citations; latency pushes toward CAG/fine-tuning; freshness pushes toward RAG/TAG.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Size/churn/ACLs/question-shape/audit decide</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. CAG: N &lt; ~0.5W, stable, uniform access</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. KAG/text-to-SQL: typed joins + arithmetic + audit</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Layer mechanisms; assign each sub-problem to the mechanism that</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">fits it</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning          |
 +--------------------------------------------------------------------+
                                   |
@@ -523,7 +546,7 @@ Update cadence:
 +--------------------------------------------------------------------+
 | 4. Layer mechanisms; assign each sub-problem to the mechanism that |
 | fits it                                                            |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical three scenarios. (A) Employee handbook, 90k tokens, updates monthly, 2,000 queries/day, same access for all staff → CAG: one cached prefix, no retrieval misses, re-preload monthly; verify context-rot probes at depth. (B) Support knowledge base, 3M documents, hourly updates, customer-specific entitlements → RAG with hybrid search, reranking and ACL filtering; CAG impossible on size and permissions, fine-tuning impossible on freshness. (C) Financial QA over structured filings with ratio calculations and audit requirements → KAG/text-to-SQL for typed facts and arithmetic, RAG over filing text for narrative context, fine-tuning only for answer format. One company, three correct architectures — the corpus and question shape decide, not fashion.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +570,29 @@ Update cadence:
 <p><strong>Q: When does fine-tuning beat RAG outright?</strong> A: When the gap is behaviour — format, style, tool-use patterns, domain reasoning routines — or when latency/offline constraints forbid retrieval and knowledge is stable. Even then, RAFT-style training often combines both.</p>
 <p><strong>Q: How do you layer CAG and RAG?</strong> A: CAG for the stable hot core (policies, manuals), RAG for the long tail and fresh content; route or merge with source labels, and watch total context budget.</p>
 <p><strong>Q: What evidence would flip your choice?</strong> A: Corpus growth past window headroom, churn increase, ACL requirements appearing, measured context-rot failures, or per-query cost crossing the alternative at real volume. Name the flip conditions in the design doc.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="a-cost-model-that-actually-separates-the-options">A cost model that actually separates the options</h3>
+<p>The five options differ mainly in where knowledge lives and what you pay per query versus per update. Let \(Q\) be queries per day, \(U\) knowledge updates per day, \(T\) corpus tokens, and \(c\) the per-token inference price. Long-context stuffing pays roughly \(Q \cdot T \cdot c\) daily (minus prompt-cache discounts), RAG pays \(Q \cdot k \cdot c\) for \(k\) retrieved tokens plus indexing cost proportional to \(U\), cache-augmented generation (CAG) preloads a fixed corpus into KV cache and pays near-RAG marginal cost but only while the corpus fits and stays static, knowledge-augmented generation (KAG) adds graph construction and maintenance cost scaling with entity churn, and fine-tuning pays a large fixed training cost per refresh, scaling with \(U\) if knowledge must stay current. The break-even between long context and RAG is approximately</p>
+<div class="math-display">\[Q^{*} \approx \frac{\text{daily fixed cost of retrieval stack}}{(T-k)\,c_{\text{effective}}},\]</div>
+<p>so long context wins at low query volume or small \(T\), and loses quadratically in attention cost and linearly in token billing as either grows. Fine-tuning rarely wins on knowledge freshness at all: its comparative advantage is behaviour — format, style, tool-use patterns, domain reasoning habits — because weights are a lossy, uneditable store for facts. Any proposal to fine-tune for facts must answer how a wrong fact is deleted, and "retrain" is an answer whose cost scales with \(U\).</p>
+<p>Accuracy has a parallel decomposition: long context degrades with distractors as \(T\) grows, RAG degrades with recall@k, KAG degrades with graph extraction errors, CAG inherits long-context degradation inside its cached window, and fine-tuning degrades silently as facts drift after the training cutoff.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Imagine, hypothetically, an internal policy assistant over 900,000 tokens of HR documents, serving 3,000 queries daily, with documents changing weekly. Long-context stuffing at an effective cached price of $0.30 per million input tokens costs $3000 \times 0.9 \times 0.30 \approx $810$ per day before output tokens, and every query re-reads mostly irrelevant policies. RAG retrieving 6,000 tokens per query costs $3000 \times 0.006 \times 0.30 \approx $5.40$ daily plus embedding and index overhead — two orders of magnitude less — but introduces recall risk. CAG looks attractive until the weekly update invalidates the cached prefix and the corpus exceeds comfortable cache residency across replicas. Sensitivity check: if query volume were 30 per day instead of 3,000, long context costs about $8 daily and its simplicity and perfect "recall" win outright; if the corpus were 80,000 tokens rather than 900,000, long context at 3,000 queries costs roughly $72 daily and may still beat RAG once engineering time for chunking, evals and index operations is priced in. The decision flips on \(Q \times T\), not on fashion.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Access control is the underrated constraint: RAG can filter by user permissions at retrieval time, while long-context and CAG designs tend to stuff documents the asker may not be entitled to see. Fine-tuned models leak memorised training facts across tenants. KAG graphs built by LLM extraction accumulate plausible-but-wrong edges that are hard to audit. Hybrid reality: most mature systems combine RAG for facts, fine-tuning or adapters for behaviour, and long context for the retrieved set plus conversation. Evaluating options on public benchmarks instead of your own query distribution is another trap, since corpus structure dominates.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(Q \times T\) daily token volume exceeds roughly 50 million tokens, then default to RAG and require justification for stuffing.</li>
+<li>If knowledge changes more often than weekly and answers must reflect changes within a day, then eliminate fine-tuning-for-facts and CAG.</li>
+<li>If per-user document permissions differ, then retrieval-time filtering is mandatory; do not stuff shared context.</li>
+<li>If questions are predominantly multi-hop over explicit entity relations and extraction quality is audited, then consider KAG; otherwise its maintenance cost rarely pays.</li>
+<li>If the gap is format, tone or tool behaviour rather than facts, then fine-tune (or use adapters) and keep facts in retrieval.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Size/churn/ACLs/question-shape/audit decide; fashion does not.</li>
@@ -556,7 +602,7 @@ Update cadence:
 <li>Cost per query at real volume, with named flip conditions.</li>
 </ul></article><nav class='pager'><a href='0355-retrieval-evals-recall-k-mrr-ndcg-context-precision-recall-faithfulness.html'>&larr; "Retrieval evals: recall@k, MRR, nDCG, context precision/recall, faithfulness"</a><a class='next' href='0357-offline-vs-online-evals-and-the-eval-loop.html'>Offline vs online evals and the eval loop &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#a-cost-model-that-actually-separates-the-options'>A cost model that actually separates the options</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

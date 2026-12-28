@@ -4,6 +4,9 @@
 <title>"CAG: cache-augmented generation and KV-preload maths" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cag-cache-augmented-generation-and-kv-preload-maths">CAG: cache-augmented generation and KV-preload maths</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"CAG: cache-augmented generation and KV-preload maths"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,752 words · ~9 min read</div><article><h1 id="cag-cache-augmented-generation-and-kv-preload-maths">CAG: cache-augmented generation and KV-preload maths</h1>
 <h2 id="definition">Definition</h2>
 <p>Cache-Augmented Generation (CAG; Chan et al., "Don't Do RAG: When Cache-Augmented Generation is All You Need", arXiv:2412.15605, 2024) removes retrieval entirely for bounded, relatively stable corpora: the entire knowledge base is loaded into a long-context model's context window once, its key–value (KV) cache is precomputed and kept resident, and each query is answered by appending the question to the cached prefix. Between queries the cache is truncated/reset back to the preloaded state so conversations do not contaminate each other. The paper showed CAG matching or beating RAG on their QA benchmarks when the corpus fits comfortably in context, with lower latency because there is no retrieval step and no per-query re-encoding of documents.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,33 @@ Example (hypothetical 8B-class GQA model):
   2 × 80 × 8 × 128 × 2 = 320 KB/token → 32 GB for 100k tokens</code></pre>
 <p>Amortisation: preloading costs one prefill pass over <code>N</code> corpus tokens. Each query then pays prefill only for the question plus decode, attending over <code>N + q</code> cached positions. Compare RAG per query: embedding + search + prefill of retrieved chunks (say 4k tokens) every time. CAG wins on latency and simplicity when query volume is high and corpus stable; it loses when <code>N</code> approaches the context limit (no room for questions/output), when many distinct corpora/tenants each need their own resident cache (memory multiplies), or when updates are frequent (re-prefill <code>N</code> tokens per edit, or accept staleness). Prompt-caching APIs from hosted providers are the managed version of this idea: cached prefix tokens billed at a steep discount with a TTL, which changes the maths from GPU memory you own to cache-hit economics you rent.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">CAG: cache-augmented generation and KV-preload maths</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. CAG: preload corpus -&gt; precompute KV -&gt; append query -&gt;</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">truncate/reset between queries (arXiv:2412.15605)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. KV bytes/token = 2 x layers x kv_heads x head_dim x</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">bytes/element</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Wins: corpus window, low churn, many queries, uniform ACLs</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Loses: big/churning/multi-tenant corpora, per-user permissions,</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">citation rigour</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | CAG: cache-augmented generation and KV-preload maths               |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +548,7 @@ Example (hypothetical 8B-class GQA model):
 +--------------------------------------------------------------------+
 | 4. Loses: big/churning/multi-tenant corpora, per-user permissions, |
 | citation rigour                                                    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a product manual of 60k tokens, 500 questions/day. RAG: each query prefills ~3k retrieved tokens → 1.5M prefill tokens/day, plus retrieval infrastructure and its failure modes. CAG: one 60k prefill at deploy (and on each manual revision, say weekly), then each query prefills only ~100 question tokens → 50k/day, a 30× reduction in prefill, at the cost of holding ~8–19 GB KV cache resident (model-dependent, per the formula above) and attending over 60k positions during decode, which raises per-token decode latency versus a 3k context. If the manual were 2M tokens, CAG is simply impossible in a 200k window and RAG (or hierarchical summarisation) is mandatory. Decision rule: corpus ≤ ~50% of context window, low churn, high query volume → CAG candidate; otherwise RAG.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +573,19 @@ Example (hypothetical 8B-class GQA model):
 <p><strong>Q: How do hosted prompt caches change the design?</strong> A: You rent the prefix cache with a TTL and discounted cached-token pricing; design for cache-hit rate (stable prefix ordering, keep-alive traffic) instead of GPU memory, and handle cold-cache latency spikes.</p>
 <p><strong>Q: How do you cite sources in CAG?</strong> A: Embed document/section markers in the preloaded text and instruct citation of markers, then verify cited markers exist; weaker than RAG's chunk IDs, so validate citation accuracy explicitly.</p>
 <p><strong>Q: Corpus grows past the window — migration path?</strong> A: Partition by topic into multiple CAG caches with a router, or fall back to RAG over the full corpus with CAG for the hot subset. Measure the crossover before it is forced on you.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>KV preload memory is linear in corpus tokens with a large constant. For \(L\) layers, \(H_{kv}\) key-value heads, head dimension \(d_h\) and \(b\) bytes per element, bytes per token are \(2LH_{kv}d_hb\), the factor 2 covering keys and values. Grouped-query attention reduces \(H_{kv}\) below query heads, so models with similar parameter counts can differ several-fold in cache size. Int8 KV halves \(b\); latent-attention designs compress differently again, so parameter count never predicts preload feasibility. Amortisation compares one prefill of \(N\) tokens against per-query retrieval plus prefill of \(k\) retrieved tokens. If prefill cost per token is \(c\), edits force re-prefill \(u\) times daily, and \(Q\) queries arrive daily, CAG wins on compute roughly when \(uNc+Qc_q&lt;Q(c_{ret}+kc)\) for small query prefill \(c_q\):</p>
+<div class="math-display">\[M_{KV}=N\cdot2LH_{kv}d_hb,\qquad Q&gt;\frac{uNc}{c_{ret}+kc-c_q}\ \text{for CAG compute advantage}\]</div>
+<p>Decode still reads the whole cache per generated token, so latency and memory bandwidth grow with \(N\) even though document prefill is prepaid. Prefix-cache hits also depend on exact token-prefix match; a changed system prompt invalidates everything after it.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a 60,000-token manual is served by a model with \(L=40\), \(H_{kv}=8\), \(d_h=128\) and fp16 KV. Bytes per token are \(2\times40\times8\times128\times2=163{,}840\), so cache is about 9.8 GB before weights and activations. Ten tenant-specific manuals need roughly 98 GB resident if kept simultaneously, turning a neat single-corpus trick into a scheduling problem. Sensitivity: int8 KV halves this to about 49 GB with some quality risk; doubling corpus to 120k tokens doubles memory and per-token decode bandwidth, while query volume does not change memory. Hourly edits mean \(u=24\) re-prefills of 60k tokens daily, which retrieval savings must exceed before CAG wins. Hosted prompt caching converts memory into discounted-token economics, but TTL expiry can silently restore full prefill cost.</p>
+<p>Edge cases include facts buried mid-context being ignored, one tenant's cache leaking into another session if reset fails, and cache eviction under memory pressure. Access control is all-or-nothing per cache, so mixed-permission corpora cannot share one preload. Long outputs compete with corpus for window space, and multi-turn chat appended after the prefix gradually becomes an uncurated second corpus.</p>
+<p>Decision rules: if corpus exceeds about 60% of usable window, then prefer RAG or hybrid retrieved subsets. If distinct corpora times \(M_{KV}\) exceeds GPU memory with headroom for weights, then do not keep all caches resident. If edits outpace the amortisation inequality, then use retrieval. If per-user ACLs differ inside the corpus, then partition caches by permission class or disqualify CAG. If needle tests show mid-context recall below target, then chunk and retrieve even when everything fits.</p>
+<p>Position and ordering inside the preload are design variables. Placing frequently queried sections near the beginning or end can exploit attention biases, but that is brittle across model versions; test with needle probes at several depths after every model upgrade. Separating stable instructions from corpus, and corpus from conversation, preserves prefix reuse and simplifies reset: truncate to the corpus boundary, never into it. When several corpora share a model, cache scheduling resembles paging — evicting a tenant's KV to serve another imposes re-prefill cost on return, so admission control should weigh query rate per gigabyte of cache. A hybrid pattern often dominates pure CAG: preload the small, stable, high-value core such as policies and glossaries, and retrieve from the long tail. That keeps most latency benefit while bounding memory, ACL scope and staleness to the curated core, and it degrades gracefully as the tail grows.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2412.15605">Don't Do RAG: When Cache-Augmented Generation is All You Need for Knowledge Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>CAG: preload corpus → precompute KV → append query → truncate/reset between queries (arXiv:2412.15605).</li>
@@ -553,7 +595,7 @@ Example (hypothetical 8B-class GQA model):
 <li>Test context rot with depth probes; never assume fit = recall.</li>
 </ul></article><nav class='pager'><a href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>&larr; "KAG: schema-constrained KG + logical-form reasoning"</a><a class='next' href='0347-mag-and-tag-memory-and-tool-augmented-generation.html'>"MAG and TAG: memory- and tool-augmented generation" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

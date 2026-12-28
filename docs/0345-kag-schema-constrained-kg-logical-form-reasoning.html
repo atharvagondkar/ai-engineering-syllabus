@@ -4,6 +4,9 @@
 <title>"KAG: schema-constrained KG + logical-form reasoning" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="kag-schema-constrained-kg-logical-form-reasoning">KAG: schema-constrained KG + logical-form reasoning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"KAG: schema-constrained KG + logical-form reasoning"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,647 words · ~8 min read</div><article><h1 id="kag-schema-constrained-kg-logical-form-reasoning">KAG: schema-constrained KG + logical-form reasoning</h1>
 <h2 id="definition">Definition</h2>
 <p>KAG (Knowledge Augmented Generation; Liang et al., arXiv:2409.13731, 2024, from Ant Group's OpenSPG project) is a framework for professional-domain QA that combines a schema-constrained knowledge graph with chunk retrieval and explicit logical-form reasoning. Unlike GraphRAG's free-form entity extraction, KAG builds the graph against a defined schema (entity types, relation types, constraints), represents graph knowledge in an LLM-friendly textual form, mutually indexes graph elements and source chunks, and answers questions by decomposing them into logical forms — sequences of retrieval, KG-query and numeric/comparison operators — executed step by step with evidence carried along.</p>
 <h2 id="intuition">Intuition</h2>
@@ -501,7 +504,33 @@ plan:
   4. FILTER: growth &gt; 0.10  -&gt; answer with evidence paths</code></pre>
 <p>The paper reports KAG outperforming strong RAG baselines on professional-domain benchmarks (e.g. +~10 F1 points over naive RAG on some datasets in their evaluation) — again, vendor-reported; the transferable lesson is the architecture, not the exact delta.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">KAG: schema-constrained KG + logical-form reasoning</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. KAG = schema-constrained KG + mutual graphchunk indexing +</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">logical-form hybrid reasoning + knowledge alignment...</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Operators: retrieve, traverse, filter, compute - LLM plans,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">code executes</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Wins in professional/regulated domains needing typed facts,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">arithmetic and audit trails</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Costs: schema design, alignment quality, plan validation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | KAG: schema-constrained KG + logical-form reasoning                |
 +--------------------------------------------------------------------+
                                   |
@@ -526,7 +555,7 @@ plan:
                                   v
 +--------------------------------------------------------------------+
 | 4. Costs: schema design, alignment quality, plan validation        |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a compliance assistant over 5,000 policy documents and a schema with types {Policy, Regulation, Obligation, Team} and relations {governed_by, owned_by, effective_from}. Question: "Which obligations under Regulation R took effect after Jan 2025 and are owned by teams without a named approver?" Vector RAG retrieves chunks mentioning R and dates, then the LLM must filter and join in its head — error-prone. KAG compiles: traverse R→obligations, filter effective_from &gt; 2025-01-01 (a typed date comparison, not text matching), traverse owned_by→team, check approver attribute is null, then retrieve the source chunk for each surviving obligation as citation. If the schema lacks an <code>approver</code> attribute, the plan fails loudly at compile time instead of hallucinating — a feature in audited settings.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -549,6 +578,19 @@ plan:
 <p><strong>Q: Where does the LLM still exercise judgement?</strong> A: Extraction, entity alignment, plan generation and final verbalisation. Traversal, filtering and arithmetic are deterministic operators — that separation is the point.</p>
 <p><strong>Q: How do you evaluate it?</strong> A: End-answer accuracy plus plan correctness (did operators match gold reasoning), evidence-path validity, and schema-violation rate during extraction. A right answer via a wrong plan is a latent failure.</p>
 <p><strong>Q: What if the schema is incomplete for a question?</strong> A: Fall back to chunk retrieval via mutual indexing, flag the schema gap, and feed it into schema evolution — never silently force-fit entities into wrong types.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A logical form composes operators whose errors multiply. If plan generation is correct with probability \(p_{plan}\), each of \(h\) traversals picks the right relation with probability \(p_{trav}\), and extraction populated each needed fact with probability \(p_{ext}\), success is bounded near \(p_{plan}(p_{trav}p_{ext})^h\) unless verification or fallback intervenes. At \(p_{plan}=0.92\), \(p_{trav}=0.97\), \(p_{ext}=0.9\) and \(h=3\), that is about 0.61, showing schema discipline cannot rescue sparse extraction. Schema constraints raise precision by rejecting type-invalid triples, but recall falls when true facts do not fit the schema; mutual indexing bounds damage because chunk retrieval can still surface unmodelled evidence. Fanout is hidden cost: traversing from a hub with 50,000 children then filtering is a scan, whereas an indexed attribute filter first can cut work by orders of magnitude, so operator ordering is query optimisation:</p>
+<div class="math-display">\[P(\text{correct chain})\lesssim p_{plan}(p_{trav}p_{ext})^h,\qquad \text{cost}\approx\sum_i \text{fanout}_i\cdot c_i\]</div>
+<p>Selectivity estimation matters as in databases: if a filter keeps fraction \(s\) of a hub's children, expected intermediate rows are \(s\) times fanout, and plans should push selective filters before expensive joins or retrievals.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a pharmacovigilance assistant finds drugs interacting with a compound where trial evidence postdates 2022. The schema has 40 entity types; gold-plan accuracy is 88% on 200 questions and interaction-edge extraction recall is 81%, with two traversals needed, giving optimistic chain success near \(0.88\times0.81^2\approx0.58\) before generation. A verifier rejecting implausible intermediate counts, plus chunk fallback for missing edges, lifts measured answer accuracy to 0.74 in this scenario. Sensitivity: expanding schema coverage may raise extraction recall, but each added type creates new plan-confusion options, so plan accuracy must be re-measured. If \(h\) grows from two to four at the same rates, chain success roughly halves again, favouring decomposition with per-step checks over one long plan.</p>
+<p>Edge cases include units and currencies stored as text, timezone-ambiguous dates, negation extracted as positive assertion, and many-to-many relations flattened into attributes. Alignment can merge same-named companies across jurisdictions. A schema-valid plan can still be semantically inverted, returning suppliers instead of customers with plausible counts. Numeric operators fail quietly when source values mix millions and billions.</p>
+<p>Decision rules: if questions need arithmetic, typed filters or audit trails, then logical forms justify schema investment. If gold-plan accuracy is under 85%, then add plan validation, schema-constrained decoding or human review for high-stakes queries. If critical-relation extraction recall is under 0.85, then keep chunk retrieval in every answer path. If intermediate fanout exceeds about 10,000 rows, then reorder operators or require an indexed filter. If the domain schema changes weekly, then prefer freer graph or vector retrieval until concepts stabilise.</p>
+<p>Schema evolution is a versioning problem. Adding a relation type changes extraction prompts, alignment rules and valid plans, so graph contents built under schema v1 are not directly comparable with v2; stamp every triple with schema and extractor version, and backfill selectively where questions actually need the new relation. Confidence should propagate through operators: a traversal over edges extracted at 0.7 confidence should not produce an answer stated with certainty, and filtering on a low-confidence numeric attribute should trigger chunk verification. Representing uncertainty as intervals or probabilities in intermediate results lets the final answer hedge precisely where evidence is weak. Human review queues should sample by impact, prioritising low-confidence alignments for high-degree entities, because one wrong hub merge corrupts many future traversals while a leaf error corrupts one. These governance mechanics, unglamorous beside logical forms, determine whether professional-domain accuracy survives contact with changing documents.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2409.13731">KAG: Boosting LLMs in Professional Domains via Knowledge Augmented Generation</a></li>
+<li><a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>KAG = schema-constrained KG + mutual graph↔chunk indexing + logical-form hybrid reasoning + knowledge alignment (arXiv:2409.13731).</li>
@@ -558,7 +600,7 @@ plan:
 <li>Keep chunk fallback; graph recall is never complete.</li>
 </ul></article><nav class='pager'><a href='0344-lightrag-and-hipporag.html'>&larr; LightRAG and HippoRAG</a><a class='next' href='0346-cag-cache-augmented-generation-and-kv-preload-maths.html'>"CAG: cache-augmented generation and KV-preload maths" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

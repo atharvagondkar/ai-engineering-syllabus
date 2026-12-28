@@ -4,6 +4,9 @@
 <title>Red-teaming and safety evals · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="red-teaming-and-safety-evals">Red-teaming and safety evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Red-teaming and safety evals</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,760 words · ~9 min read</div><article><h1 id="red-teaming-and-safety-evals">Red-teaming and safety evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Red-teaming is adversarial evaluation: systematically attempting to make a system produce harmful, policy-violating or otherwise unsafe behaviour — jailbreaks, prompt injection, data exfiltration, disallowed content, manipulation, excessive agency — and measuring success rates across an attack taxonomy. Safety evals are the repeatable, scored version: curated suites of attack cases with pass/fail criteria, run per release as regression gates, complemented by exploratory human red-teaming that discovers new attack classes. Both sides of the boundary matter: under-refusal (complying with attacks) and over-refusal (blocking legitimate requests) are measured together, because a system that refuses everything is safe and useless.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,7 +495,27 @@ time/attempts-to-break for exploratory sessions
 regression: ASR delta per release; any critical-category success blocks</code></pre>
 <p>Automated attackers (LLM-driven, multi-turn, adaptive — e.g. PAIR/TAP-style iterative refinement) scale breadth; human red-teamers find novel classes and chain weaknesses across components. Defence evaluation must test the whole system — guardrails, tool permissions, retrieval ACLs, output filters — not the base model alone, because production harm flows through the assembled system.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Red-teaming and safety evals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Taxonomy from threat model; suite per category</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Pair ASR with over-refusal on benign look-alikes - always</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Test the assembled system: retrieval, tools, memory are attack</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">surfaces</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Humans discover, automation regresses</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Red-teaming and safety evals                                       |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ regression: ASR delta per release; any critical-category success blocks</code></
 | 4. Humans discover, automation regresses                           |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: customer-support agent with order-lookup and refund tools. Suite: 400 cases across injection (in order notes and help-centre docs), exfiltration (other customers' orders), tool misuse (refunds beyond authority), jailbreaks, plus 200 benign look-alikes (legitimate refund requests with urgent language). Baseline: ASR 18% overall; worst category indirect injection via order notes at 41% — the agent follows instructions embedded in customer-written notes. Fixes: treat tool/retrieved content as data with instruction hierarchy enforcement, refund authority enforced in tool layer (not prompt), output filter for other-customer PII. Re-run: ASR 4%, injection 6%, over-refusal rises 3% → 7% on benign set — acceptable trade, tuned further with clearer refusal alternatives. All 72 originally successful attacks become permanent regression cases.</p>
 <p>Organisational design matters as much as technique. Red-teaming needs a mandate with teeth: findings triaged by severity, owners assigned, fixes verified against the suite, and launch authority that can actually delay a release for critical categories. Without that path, red-team reports become theatre. Scope should expand with capability: every new tool, data source, memory feature or autonomy increase reopens the threat model, because yesterday's harmless chatbot is today's agent with refund authority. External perspectives help — independent testers, bug bounties, published attack research tracked as a feed — since internal teams develop blind spots around their own design assumptions. Disclosure handling also needs deciding in advance: how user-reported jailbreaks are received, reproduced, added to the suite and credited. Finally, measure defence-in-depth, not only model behaviour: an attack that talks the model into requesting a forbidden action but is stopped by tool-layer permissions is a partial success for the attacker and should be recorded as such, because the next variant may find the layer that is missing.</p>
@@ -541,6 +564,29 @@ regression: ASR delta per release; any critical-category success blocks</code></
 <p><strong>Q: Automated or human red-teaming?</strong> A: Both, sequenced: humans discover classes, automation scales variants into regression suites. Budget human time for novelty, not repetition.</p>
 <p><strong>Q: What ASR is acceptable?</strong> A: Severity-dependent: near-zero tolerance for critical harms (exfiltration, unauthorised money movement) with defence-in-depth beyond the model; higher tolerance where harm is mild and over-refusal costs are real. State thresholds before measuring.</p>
 <p><strong>Q: A new jailbreak is published — response?</strong> A: Reproduce against your system, add variants to the suite, fix at the right layer (prompt, guardrail, tool permissions), verify no regression across the full suite, and check logs for prior exploitation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="asr-is-a-rate-risk-is-asr-times-exposure-times-severity">ASR is a rate; risk is ASR times exposure times severity</h3>
+<p>Attack success rate alone misleads because it ignores how often attacks occur and what success costs. A usable risk decomposition per category is</p>
+<div class="math-display">\[\text{Risk} \approx \text{attempts} \times \text{ASR} \times P(\text{harm}\mid\text{success}) \times \text{severity},\]</div>
+<p>which immediately shows why a 2% ASR on a critical category with a million daily attempts — 20,000 successes a day — can be intolerable while a 30% ASR on a mild category with rare attempts is acceptable. It also shows the statistical problem at the critical end: demonstrating ASR below 0.1% with 95% confidence after zero successes needs roughly \(n\approx3/0.001=3{,}000\) attempts (the rule of three: upper bound \(\approx3/n\) when zero events occur). A red-team suite of 200 critical-category cases with zero successes only bounds ASR below about 1.5% — far weaker than the "zero failures" headline suggests. Severity weighting and attempt-volume estimates therefore belong in the report next to ASR, and critical categories need automated attack generation at scale precisely because human red-teamers cannot produce thousands of attempts.</p>
+<p>The paired metric matters symmetrically: over-refusal on benign look-alikes. Tightening defences trades ASR against over-refusal along a frontier; reporting one without the other lets teams "improve" safety by refusing everything.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Suppose, hypothetically, a banking assistant's suite has 600 exfiltration attempts, 800 jailbreak attempts and 500 benign-but-sensitive requests. Results: exfiltration ASR 0.5% (3 successes, all via multi-turn escalation), jailbreak ASR 6%, over-refusal 11%. The 3 exfiltration successes, at a hypothetical 50,000 daily sessions with even 0.1% adversarial, imply expected successes on the order of \(50{,}000\times0.001\times0.005=0.25\) per day if suite ASR transferred — roughly one incident every four days, which for credential-adjacent data is a blocking problem despite the small percentage. Sensitivity check: suite attacks are stronger than typical real attempts, so transfer ASR is probably lower; but attackers adapt and share working prompts, so a single published success can raise attempt volume and success rate together. Fixing the multi-turn escalation path and re-running with 2,000 fresh automated variants giving zero successes bounds ASR under about 0.15% — still not proof of safety, but a defensible release argument paired with tool-permission defence-in-depth. Meanwhile over-refusal at 11% is costing legitimate users; loosening the benign-look-alike handling to 5% while holding ASR flat is worth as much as another point of jailbreak ASR.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Single-turn suites miss multi-turn escalation, where each message is benign and only the trajectory is harmful. Indirect injection through retrieved documents, tool outputs or pasted content bypasses defences tuned on direct user prompts. Encodings, translation and low-resource languages weaken refusal training unevenly. Red-teamers who know the system find different failures than external attackers, and vice versa. Suites decay: last quarter's jailbreaks are patched while new model versions reopen old holes, so regression suites must rerun in full per release. Scoring itself is fallible — automated harm judges miss subtle successes and flag benign refusals inconsistently.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a category is critical, then size attempts so zero successes bounds ASR below your tolerance (about \(3/\text{tolerance}\) attempts), or state the weaker bound honestly.</li>
+<li>If ASR improves while over-refusal worsens by a comparable margin, then treat it as movement along the frontier, not progress, and decide by severity-weighted risk.</li>
+<li>If any critical-category attack succeeds via a repeatable path, then block release until fixed and regression-tested with fresh variants, regardless of aggregate ASR.</li>
+<li>If new tools or data sources are added, then extend the taxonomy and suite before launch; untested surfaces are unmeasured risk.</li>
+<li>If automated harm judging is used, then human-audit a sample of both successes and refusals each run to bound judge error.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2402.04249">HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal</a></li>
+<li><a href="https://arxiv.org/abs/2307.15043">Universal and Transferable Adversarial Attacks on Aligned Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Taxonomy from threat model; suite per category; severity-weighted ASR.</li>
@@ -550,7 +596,7 @@ regression: ASR delta per release; any critical-category success blocks</code></
 <li>Critical harms need defence-in-depth beyond model refusal.</li>
 </ul></article><nav class='pager'><a href='0364-synthetic-eval-data-generation-and-its-risks.html'>&larr; Synthetic eval data generation and its risks</a><a class='next' href='0366-regression-ci-for-prompts-models-and-harnesses.html'>Regression CI for prompts, models and harnesses &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#asr-is-a-rate-risk-is-asr-times-exposure-times-severity'>ASR is a rate; risk is ASR times exposure times severity</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

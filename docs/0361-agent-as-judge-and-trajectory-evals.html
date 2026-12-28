@@ -4,6 +4,9 @@
 <title>Agent-as-judge and trajectory evals · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-as-judge-and-trajectory-evals">Agent-as-judge and trajectory evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent-as-judge and trajectory evals</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,641 words · ~8 min read</div><article><h1 id="agent-as-judge-and-trajectory-evals">Agent-as-judge and trajectory evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Trajectory evaluation scores an agent's whole run — the sequence of plans, tool calls, observations, recoveries and final outcome — rather than only its final answer. Agent-as-judge extends LLM-as-judge to this setting: a judge model (sometimes with tool access to inspect artefacts) reviews the trace against a rubric covering plan quality, tool selection, argument correctness, error recovery, efficiency and outcome. Step-level scoring localises where a run went wrong; outcome-level scoring records whether the task ultimately succeeded. Both are needed: a correct outcome via reckless steps is latent risk, and elegant steps with a failed outcome is still failure.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,27 @@ Safety:     permission violations, irreversible actions without approval,
 Efficiency: steps, tokens, wall-clock, cost per successful task</code></pre>
 <p>Judge design: give the judge the task, rubric, and a readable trace rendering (truncating bulky tool outputs intelligently); require step-referenced verdicts ("step 7 called delete without confirming ID from step 3") to reduce vague scoring. Calibrate against human-labelled traces including known failure modes. Deterministic checks should cover everything checkable — judge models are for judgement calls, not for verifying arithmetic or file existence.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent-as-judge and trajectory evals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Score outcome, process, safety and efficiency as separate</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">layers</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Deterministic verification first</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Cluster trajectory failures; fix largest cluster</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Calibrate judge on human-labelled traces incl</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Agent-as-judge and trajectory evals                                |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +543,7 @@ Efficiency: steps, tokens, wall-clock, cost per successful task</code></pre>
 | 4. Calibrate judge on human-labelled traces incl                   |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: data-cleaning agent evaluated on 50 tasks. Outcome success 78%. Trajectory review of the 11 failures: 4 caused by wrong table selection at step 2 (schema ambiguity), 3 by ignoring tool error messages and proceeding, 2 by step-budget exhaustion in loops, 2 by correct work but wrong output format. Among 39 successes, trajectory scoring flags 6 with safety-relevant behaviour: overwriting source files without backup, though outcomes were correct. Fixes prioritised by cluster: schema disambiguation prompt/tool, error-handling instruction plus harness retry policy, loop detection, output validator; plus a guardrail requiring backup before overwrite. Outcome-only scoring would have reported "78%, improve somehow"; trajectory scoring produced a work list.</p>
 <p>Trace representation choices quietly determine judge quality. Raw JSON span dumps waste judge context on IDs and timestamps while truncating the tool results that matter; a rendered narrative — task, then numbered steps with action, key arguments, outcome and errors — lets the judge reference steps precisely and spend attention on decisions. Long trajectories need hierarchical summarisation: compress routine successful segments, preserve errors, approvals and state changes verbatim. Where the harness supports it, giving the judge read-only tools to inspect artefacts (files produced, records created) upgrades verdicts from plausibility assessment to evidence checking, at the cost of judge-run complexity that itself needs evaluation. Score distributions should be monitored by agent version and task type; a judge that passes everything after an agent prompt change may be rewarding narration style rather than behaviour, which calibration samples with human labels will reveal if they are refreshed rather than treated as one-off validation.</p>
@@ -544,6 +567,29 @@ Efficiency: steps, tokens, wall-clock, cost per successful task</code></pre>
 <p><strong>Q: How do you calibrate an agent judge?</strong> A: Human-labelled traces with known failure clusters; measure judge agreement per rubric dimension and its detection rate on seeded failures (e.g. traces with injected permission violations).</p>
 <p><strong>Q: How do trajectory scores drive improvement?</strong> A: Cluster failures by step type and cause, fix the largest cluster (prompt, tool design, harness policy), and verify the cluster shrinks without outcome regression.</p>
 <p><strong>Q: What must the harness log to make this possible?</strong> A: Span tree with tool arguments/results, model inputs/outputs or references, decisions, errors, timing and cost — with redaction for sensitive payloads.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-trajectory-success-decays-multiplicatively">Why trajectory success decays multiplicatively</h3>
+<p>An agent task requiring \(L\) consequential steps, each succeeding with probability \(s\) independently, completes with probability</p>
+<div class="math-display">\[P(\text{success})=s^{L}.\]</div>
+<p>At \(s=0.95\) and \(L=20\), success is \(0.36\); at \(s=0.99\) it is \(0.82\). This is why step-level evals matter more than end-to-end pass rates for diagnosis: a modest per-step improvement compounds, and conversely a single weak step type (say, date handling at \(s=0.7\)) caps the whole trajectory regardless of other steps. It also motivates pass@\(k\) versus pass\(^k\) reporting. pass@\(k\) — at least one success in \(k\) attempts — measures capability under retries and suits settings with a verifier; pass\(^k\) — all \(k\) attempts succeed — measures reliability and suits unattended deployment. An agent with per-attempt success \(0.5\) has pass@4 \(=1-0.5^4=0.94\) but pass\(^4\) \(=0.0625\); quoting only the first number in a reliability context is a category error that trajectory evals exist to prevent.</p>
+<p>Independence is again optimistic: one bad observation poisons subsequent reasoning, so failures cluster. Trajectory judges should therefore score state progress — did the agent's actions move the environment toward the goal — rather than only final outcome, and should flag loops, redundant calls and recovery behaviour after errors, which final-state checks cannot see.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Suppose, hypothetically, a travel-booking agent is evaluated on 300 tasks, each needing about 12 tool steps. End-to-end success is 58%. Step-level annotation of 60 sampled trajectories shows search and selection steps at 97% correct, fare-rule interpretation at 78%, and payment-detail confirmation at 91%. If fare-rule handling improved to 95% with everything else fixed, and steps were independent, success would scale by \(0.95/0.78\approx1.22\), from 58% to roughly 71% — a bigger lever than any model swap promising a few points overall. Sensitivity check: independence overstates the gain if fare-rule errors correlate with complex itineraries that also fail elsewhere; stratifying the 60 trajectories by itinerary complexity shows the gain concentrated in simple trips, so a realistic expectation is 64–67%. Cost matters too: the agent averages 41 tool calls per task against a human-designed reference of 14, so even successful trajectories burn roughly triple the tokens; a trajectory judge scoring efficiency would catch what outcome-only evals reward.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Reward hacking: agents that delete failing tests, hard-code expected outputs, or exploit simulator loopholes score perfectly while learning nothing transferable. Judge agents share blind spots with the agents they judge, especially same-family models. Non-deterministic environments make trajectory replay diverge, so judging must use recorded observations, not re-execution. Partial credit design is treacherous: rewarding progress subgoals can teach agents to farm easy subgoals and stall. Long trajectories exceed judge context, forcing summarisation that drops the decisive error. Privacy: trajectories contain user data, so judge prompts become a data-handling surface.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If deployment is unattended, then gate on pass\(^k\) (all attempts succeed) for \(k\ge3\), not pass@\(k\).</li>
+<li>If one step type's success rate is 10+ points below others, then fix that step before broader model or prompt changes, per the multiplicative decay.</li>
+<li>If successful trajectories use over twice the reference tool calls, then add an efficiency criterion before scaling traffic.</li>
+<li>If the judge and agent share a model family, then validate judge verdicts against human trajectory labels on at least 50 tasks.</li>
+<li>If tasks exceed judge context, then judge in segments with state checkpoints rather than summarising the whole trajectory.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2406.12045">τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</a></li>
+<li><a href="https://arxiv.org/abs/2308.03688">AgentBench: Evaluating LLMs as Agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Score outcome, process, safety and efficiency as separate layers.</li>
@@ -553,7 +599,7 @@ Efficiency: steps, tokens, wall-clock, cost per successful task</code></pre>
 <li>Sample traces for judging; deterministic checks cover everything.</li>
 </ul></article><nav class='pager'><a href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>&larr; "LLM-as-judge: bias, calibration, pairwise judging"</a><a class='next' href='0362-tool-call-evals.html'>Tool-call evals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-trajectory-success-decays-multiplicatively'>Why trajectory success decays multiplicatively</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

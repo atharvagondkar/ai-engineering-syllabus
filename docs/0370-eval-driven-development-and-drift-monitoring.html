@@ -4,6 +4,9 @@
 <title>Eval-driven development and drift monitoring · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="eval-driven-development-and-drift-monitoring">Eval-driven development and drift monitoring</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval-driven development and drift monitoring</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,625 words · ~8 min read</div><article><h1 id="eval-driven-development-and-drift-monitoring">Eval-driven development and drift monitoring</h1>
 <h2 id="definition">Definition</h2>
 <p>Eval-driven development (EDD) is building AI features eval-first: define the failure taxonomy and evaluation cases before or alongside the feature, iterate against measured scores rather than anecdotal demos, and gate release on thresholds. Drift monitoring is its production counterpart: continuously measuring whether inputs, outputs and quality are shifting away from the conditions the system was validated under — input drift (new query types, languages, document formats), output drift (length, refusal rate, format), quality drift (sampled judge/human scores), and concept drift (the correct answer itself changes as policy/world changes). Together they close the loop between development-time measurement and production reality.</p>
 <h2 id="intuition">Intuition</h2>
@@ -497,7 +500,33 @@ Alert design:   threshold + window + minimum volume + runbook action;
                 burn-rate style alerts for SLOs, not single-point spikes</code></pre>
 <p>Distinguish drift types because responses differ: input drift may need new eval slices and data; concept drift needs label/policy updates; quality drift with stable inputs points at model/provider/harness changes — version attribution in traces makes this diagnosable.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Eval-driven development and drift monitoring</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. EDD: quality definition + seed eval before tuning</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Drift types: input, output, quality, concept, system -</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">different responses each</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Alerts need threshold + window + volume + runbook action +</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">owner</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Golden sets must absorb new production slices or scores become</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">fiction</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Eval-driven development and drift monitoring                       |
 +--------------------------------------------------------------------+
                                   |
@@ -524,7 +553,7 @@ Alert design:   threshold + window + minimum volume + runbook action;
 | fiction                                                            |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: document-QA feature built eval-first: 300 cases across five document types, launch bar 85% accuracy with no slice below 75%. Iteration: baseline 71%, chunking fix 79%, reranker 86% with worst slice 78% — launch. Three months later drift dashboard: input mix shows a new document format rising from 0% to 18% of traffic (a partner integration), sampled quality on that slice is 63%, overall acceptance down 4 points, while the golden set still scores 86% because it contains none of the new format. Response: add 80 cases of the new format to the golden set (score honestly drops to 82%), fix parsing for the format, recover slice to 84%, add input-mix alerting for new sources. Without drift monitoring, the team would have trusted the stale 86% for quarters.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +576,18 @@ Alert design:   threshold + window + minimum volume + runbook action;
 <p><strong>Q: Which drift signal do you alert on first?</strong> A: Sampled quality score by slice plus input-mix shift; together they distinguish "world changed" from "system broke". Refusal/escalation rates are cheap early warnings.</p>
 <p><strong>Q: Quality drift detected — first steps?</strong> A: Slice it (intent, source, version), check provider/model/config changes in traces, sample failing cases, reproduce offline, then fix and add regression cases.</p>
 <p><strong>Q: How often refresh eval sets?</strong> A: Continuously from production failures; formally review coverage against traffic mix quarterly or on major product changes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Drift monitoring is change detection on a stream, and its mathematics is dominated by the trade-off between detection delay and false alarms. A cumulative sum statistic accumulates evidence that the mean has shifted from a reference \(\mu_0\) toward an alternative, resetting when evidence favours stability. Population Stability Index compares binned production proportions \(q_i\) with reference proportions \(p_i\) through \(\sum_i (q_i-p_i)\ln(q_i/p_i)\), which is symmetric in spirit to a divergence and grows when mass moves between bins. Neither statistic knows whether the movement matters. Input drift can be harmless if the new segment is easy, while tiny input movement can be catastrophic if it crosses a policy boundary. Quality drift estimated from sampled judge scores inherits sampling bias: if sampling over-represents short, English, successful sessions, the monitored mean estimates the sampled population rather than the served population. Importance weighting can correct known sampling probabilities, but weights with high variance trade bias for noise and must be clipped with the clipping reported.</p>
+<div class="math-display">\[S_t=\max(0,S_{t-1}+x_t-\mu_0-k),\qquad \mathrm{PSI}=\sum_i (q_i-p_i)\ln\frac{q_i}{p_i}\]</div>
+<p>Consider a second hypothetical, distinct from document QA: a travel-planning assistant sees queries mentioning rail passes rise from two percent to nine percent after a marketing campaign. PSI on intent bins reaches \(0.28\), conventionally large, yet sampled task success on rail queries is \(91\%\) because timetable tools handle them well, so overall quality barely moves. Sensitivity runs the other way for a smaller shift: refund-policy questions rise only from one percent to three percent, PSI stays modest, but success on that slice is \(54\%\) after a policy change, dragging overall acceptance down and creating compliance risk. Weighting slices by traffic share multiplied by failure cost would rank the refund shift first despite its smaller PSI. The lesson is that drift alarms should be denominated in expected harm, approximately traffic share times quality drop times cost per failure, not in distributional distance alone.</p>
+<p>Edge cases include feedback loops where the system changes the inputs it later monitors, seasonality masquerading as drift every Monday, and delayed labels that make quality drift visible weeks after input drift. A golden set refreshed too eagerly chases production and loses value as a fixed regression anchor; refreshed too rarely, it certifies a vanished world. Judge drift is especially treacherous because the measurement instrument moves while appearing to report model movement, so a frozen human-labelled audit sample must anchor the judge. Concept drift, where the correct answer changes, cannot be detected from inputs alone at all.</p>
+<p>Decision rules should route by harm. If PSI exceeds \(0.25\) on a major input dimension, then slice quality by the moved bins before retraining anything. If expected harm, traffic share times failure-rate increase, exceeds one percent of sessions, then page the owning team rather than filing a dashboard note. If sampled quality falls but input mix is stable, then suspect model, index or judge change and bisect by version. If a new segment exceeds five percent of traffic with no golden cases, then add cases before the next release gate. If alarms fire on a known seasonal cycle twice, then move to seasonally adjusted baselines instead of widening thresholds blindly.</p>
+<p>Monitoring cadence should match the speed at which harm accumulates. High-traffic safety slices warrant hourly checks with tight alarms, while slow-moving quality trends are better judged weekly to avoid chasing noise. Every drift alert needs a named response playbook distinguishing data refresh, index rebuild, prompt revision, model rollback and judge recalibration, because an alarm without a differentiated response trains teams to ignore it. Eval-driven development also implies versioning the failure taxonomy itself: when a new failure class appears in production, adding cases for it is part of closing the incident. The golden set then becomes a living record of everything the system has ever been caught doing wrong.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+<li><a href="https://arize.com/docs/phoenix">Arize Phoenix documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>EDD: quality definition + seed eval before tuning; pre-registered launch bars.</li>
@@ -556,7 +597,7 @@ Alert design:   threshold + window + minimum volume + runbook action;
 <li>Version attribution in traces turns drift alerts into diagnoses.</li>
 </ul></article><nav class='pager'><a href='0369-human-annotation-operations-and-inter-rater-agreement.html'>&larr; Human annotation operations and inter-rater agreement</a><a class='next' href='0371-agent-trace-span-trees-the-debugging-unit.html'>"Agent trace span trees: the debugging unit" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

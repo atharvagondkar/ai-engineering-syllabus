@@ -4,6 +4,9 @@
 <title>OTLP and collector pipelines · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="otlp-and-collector-pipelines">OTLP and collector pipelines</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OTLP and collector pipelines</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,743 words · ~9 min read</div><article><h1 id="otlp-and-collector-pipelines">OTLP and collector pipelines</h1>
 <h2 id="definition">Definition</h2>
 <p>OTLP (OpenTelemetry Protocol) is the wire protocol for exporting telemetry — traces, metrics, logs — from instrumented applications to collectors and backends, over gRPC or HTTP/protobuf (or JSON). The OpenTelemetry Collector is a vendor-agnostic pipeline process: receivers accept telemetry in many formats, processors transform it (batching, filtering, redaction, sampling, attribute manipulation, memory limiting), and exporters route it to one or more backends. For AI systems, the collector is the control point where privacy redaction, cost-driven sampling, convention translation and multi-backend routing are enforced centrally instead of in every service.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,7 +496,33 @@ extensions: health checks, pprof, authentication</code></pre>
 <p>Key processors for AI workloads: <strong>batch</strong> (amortise export cost; tune size/timeout against latency), <strong>filter</strong> (drop health-check spans, keep error/agent spans), <strong>transform/redaction</strong> (hash or delete prompt content attributes, mask emails/IDs via regex or attribute rules), <strong>tail sampling</strong> (decide after seeing the whole trace: keep errors, slow traces, guardrail hits; sample routine successes at 1–10%), <strong>probabilistic sampling</strong> (head-based, cheap, blind to outcome). Backpressure: exporter queues with retry/backoff; memory limiter sheds load before OOM; persistent queues survive restarts. Sizing: collector CPU/memory scale with span volume and processor complexity — regex redaction and tail sampling are the expensive stages; load-test with realistic AI span sizes, which include large attributes when content capture is on.</p>
 <p>Routing patterns: metrics → time-series backend, traces → trace backend, logs/events → log store, with a second sampled stream to an evaluation/analysis platform. Multi-tenancy: tenant attributes stamped at ingestion, per-tenant sampling/retention where required.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">OTLP and collector pipelines</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. OTLP: gRPC 4317 / HTTP 4318; collector = receivers -&gt;</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">processors -&gt; exporters</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. AI pipeline essentials: memory limiter, redaction, tail</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">sampling, batching, routing</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Keep failures/guardrail traces at 100%, sample routine</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">successes</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Fixture-test transforms/redaction in CI</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | OTLP and collector pipelines                                       |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +547,7 @@ extensions: health checks, pprof, authentication</code></pre>
                                   v
 +--------------------------------------------------------------------+
 | 4. Fixture-test transforms/redaction in CI                         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: agent platform emitting 40M spans/day, content capture on for debugging. Collector pipeline: memory limiter, redaction transform masking emails/phone numbers and dropping raw prompt attributes beyond 2k characters, tail sampling keeping 100% of error/guardrail traces and 5% of successes, batching to trace backend; metrics pipeline aggregates token/duration histograms to the metrics backend at full fidelity; a filtered stream of evaluation events goes to the eval platform. Result: trace storage cost down ~70% versus keep-everything, failures always available for debugging, privacy review satisfied because redaction is enforced centrally and tested with fixture payloads. When a backend outage hits, exporter queues absorb 30 minutes without application impact.</p>
 <p>Pipeline configuration deserves the same engineering rigour as application code: version-controlled configs, staged rollout to collector tiers, load testing before traffic shifts, and dashboards for collector health reviewed like any production service. Processor ordering has semantic consequences, with redaction before sampling decisions that inspect content, memory limiting first so overload sheds predictably, and batching last before export; misordering creates subtle data loss or privacy gaps that only fixture tests catch. Multi-region deployments add data-residency routing: telemetry containing personal data may need to stay in-region while aggregated metrics flow globally, which collector routing expresses cleanly if tenant and region attributes are stamped at ingestion. Cost governance also lives here: per-service telemetry budgets, noisy-span reports back to owning teams, and sampling policies reviewed against debugging value, so observability spend tracks usefulness rather than span volume growth.</p>
@@ -543,6 +572,18 @@ extensions: health checks, pprof, authentication</code></pre>
 <p><strong>Q: How do you size collectors?</strong> A: Load-test with production-like span volume/size and processor chain; watch CPU, memory, queue depth and dropped-data metrics; scale horizontally with trace-ID-aware load balancing for tail sampling.</p>
 <p><strong>Q: Backend migration strategy?</strong> A: Add new exporter alongside old, dual-write, compare aggregates, cut dashboards over, remove old exporter — no application changes. This is the collector's core payoff.</p>
 <p><strong>Q: What telemetry about telemetry?</strong> A: Collector self-metrics: received/refused/dropped spans, exporter queue and failures, processor latency. Alert on drops; silent loss is the worst failure.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A collector pipeline is a queueing system, and its stability condition is unforgiving: if arrival rate \(\lambda\) exceeds service rate \(\mu\) for a sustained period, queues grow until memory limits drop data. Batching trades latency for throughput by amortising per-request overhead, while the memory limiter protects the process by refusing or shedding load before the operating system kills it. Tail sampling improves evidence quality by deciding after seeing whether a trace contains errors, but it requires buffering spans until traces complete or a decision window expires, so memory cost scales with arrival rate multiplied by window length. Head sampling is cheaper and stateless yet discards failures at the same rate as successes. Processor ordering matters semantically: redaction must run before export to any backend, sampling before expensive transforms saves compute, and attribute translation before routing allows routes to key on canonical fields. Backpressure behaviour, whether exporters queue, drop or block receivers, determines whether a backend outage becomes an application outage.</p>
+<div class="math-display">\[\rho=\frac{\lambda}{\mu}&lt;1,\qquad M_{\text{tail}}\approx \lambda_{\text{spans}}\times W_{\text{decision}}\times \bar s_{\text{span}}\]</div>
+<p>Take a second hypothetical, distinct from the 40-million-span platform: a hospital summarisation service emits 6,000 spans per second averaging 2 kilobytes, with a thirty-second tail-sampling decision window. Buffered payload is roughly \(6000\times30\times2\) kilobytes, about 360 megabytes before overhead, which fits a collector with two gigabytes but not one capped at 512 megabytes once queues and exporters are counted. Sensitivity is linear and therefore predictable: doubling traffic during clinic hours doubles buffer demand, while shortening the window to ten seconds cuts memory by two-thirds at the risk of deciding before late error spans arrive. If the trace backend slows so exporter service rate falls to eighty percent of arrival rate, the queue grows by 1,200 spans per second and a ten-minute outage accumulates over 700,000 spans, forcing a pre-planned shed policy rather than improvisation.</p>
+<p>Edge cases include poison spans with enormous attributes that stall batching, clock skew defeating tail-sampling trace assembly, and redaction transforms that miss content split across events. Collector upgrades can change processor defaults. Multi-tenancy in one pipeline risks one tenant's burst evicting another's error traces. Exporting to two backends with different retention and privacy rules from one pipeline can accidentally send raw content to the backend approved only for aggregates. Compression helps bandwidth but costs CPU exactly when the collector is busiest.</p>
+<p>Decision rules should be capacity-based. If sustained utilisation \(\rho\) exceeds \(0.7\) on any exporter, then scale collectors or reduce volume before adding features. If tail-sampling memory estimate exceeds half the collector limit, then shorten the window or shard by trace identifier. If a backend is down and queues exceed a set depth, then shed success traces before error traces according to a written policy. If redaction is required, then place it before every exporter and test it with synthetic secrets in CI. If span payload p99 exceeds ten times the median, then truncate or reference large attributes at emission.</p>
+<p>Operational maturity shows in how the collector itself is observed. Its own metrics for refused spans, queue depth, exporter failures and processor latency should alert before data loss becomes silent. Configuration should be versioned and tested with synthetic telemetry in CI, including redaction cases and sampling policies, because a pipeline change can blind every dashboard at once. Load testing should use realistic span sizes and burst patterns rather than average rates, since incidents correlate traffic spikes with the moments observability matters most. Capacity plans need headroom for the error storms that multiply span volume precisely when the system is failing, which is when dropping telemetry is most damaging.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/collector/">OpenTelemetry Collector documentation</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/otlp/">OTLP specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>OTLP: gRPC 4317 / HTTP 4318; collector = receivers → processors → exporters.</li>
@@ -557,7 +598,7 @@ extensions: health checks, pprof, authentication</code></pre>
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0374-openinference-and-openllmetry-conventions.html'>&larr; OpenInference and OpenLLMetry conventions</a><a class='next' href='0376-token-cost-and-latency-instrumentation-ttft-tpot.html'>Token, cost and latency instrumentation (TTFT/TPOT) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

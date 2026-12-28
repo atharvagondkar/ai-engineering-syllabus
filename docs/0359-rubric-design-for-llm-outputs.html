@@ -4,6 +4,9 @@
 <title>Rubric design for LLM outputs · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,22 +482,65 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rubric-design-for-llm-outputs">Rubric design for LLM outputs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Rubric design for LLM outputs</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,702 words · ~9 min read</div><article><h1 id="rubric-design-for-llm-outputs">Rubric design for LLM outputs</h1>
 <h2 id="definition">Definition</h2>
 <p>A rubric is an explicit scoring instrument that decomposes output quality into named dimensions with anchored level descriptions, so human raters and LLM judges score consistently instead of by impression. <strong>Analytic rubrics</strong> score each dimension separately (correctness, completeness, groundedness, tone, format); <strong>holistic rubrics</strong> assign one overall level. Well-designed rubrics define observable criteria per level ("3 = all key facts present, minor omission; 1 = missing or wrong key fact"), include pass/fail gates for critical failures, and are calibrated against human judgement before being trusted for automated scoring.</p>
 <h2 id="intuition">Intuition</h2>
 <p>"Rate this answer 1–5" produces numbers that mean different things to different raters and drift over time; two judges can agree on the score while disagreeing on why, hiding the fixable defect. Rubrics force the quality definition into the open: what dimensions matter, what counts as good on each, and which failures are disqualifying regardless of other strengths. The rubric-writing process itself is valuable — teams discover they never agreed on what a good answer is until they try to anchor level 3 versus level 4.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Design steps: (1) derive dimensions from failure taxonomy — look at real bad outputs and name the defect classes; (2) choose analytic vs holistic (analytic for diagnosis and judge reliability, holistic for quick overall ranking); (3) anchor each level with observable descriptors and example outputs; (4) add gates — e.g. any fabricated citation or policy violation caps total score at fail; (5) decide aggregation — weighted sum, minimum-dimension rule, or profile reporting without aggregation; (6) calibrate: multiple raters score a common sample, measure agreement (weighted kappa / ICC), revise ambiguous anchors, repeat.</p>
-<pre><code>Example analytic rubric (support answer):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Example analytic rubric (support answer):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Correctness 0 wrong | 1 partly | 2 correct, minor imprecision | 3 fully correct</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Groundedness 0 unsupported claims | 1 some | 2 all claims cited &amp; supported</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Completeness 0 misses ask | 1 partial | 2 full, incl. next step</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Tone/format 0 violations | 1 acceptable | 2 exemplary</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">Gate: fabricated policy/citation</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">overall FAIL regardless of sum</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>Example analytic rubric (support answer):
   Correctness   0 wrong | 1 partly | 2 correct, minor imprecision | 3 fully correct
   Groundedness  0 unsupported claims | 1 some | 2 all claims cited &amp; supported
   Completeness  0 misses ask | 1 partial | 2 full, incl. next step
   Tone/format   0 violations | 1 acceptable | 2 exemplary
-  Gate: fabricated policy/citation -&gt; overall FAIL regardless of sum</code></pre>
+  Gate: fabricated policy/citation -&gt; overall FAIL regardless of sum</code></pre></details></figure>
 <p>For LLM judges, the rubric becomes the judge prompt; anchored levels with examples materially improve judge–human agreement versus bare numeric scales. Keep dimensions few (3–6): beyond that, raters and judges conflate them.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Rubric design for LLM outputs</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Dimensions from failure taxonomy</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Gates for disqualifying failures</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Calibrate: rater agreement (kappa/ICC) and judge-human</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">agreement before trusting automation</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Version rubrics; score changes after edits need re-baselining</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Rubric design for LLM outputs                                      |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +563,7 @@
                                   v
 +--------------------------------------------------------------------+
 | 4. Version rubrics; score changes after edits need re-baselining   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: team scoring summarisation outputs with a single 1–5 "quality" score finds rater agreement kappa 0.31 — noise. Failure review shows defects cluster into factual errors, omissions, and invented details. New analytic rubric: Faithfulness (0–3, gate at 0), Coverage of key points (0–3), Conciseness (0–2). Anchors written with examples from real outputs. Two raters rescore 60 summaries: weighted kappa 0.74 on faithfulness, 0.68 coverage. LLM judge prompted with the same rubric agrees with human consensus at kappa 0.71, sufficient for regression gating with human audit sampling. The rubric also reveals the product insight: coverage is fine, faithfulness is the problem — effort redirects to grounding, which a single quality score never showed.</p>
 <p>Rubrics also need maintenance as the product evolves. When a new failure class appears in production — a new document type mishandled, a new policy dimension — the rubric gains a dimension or a gate, and scores before and after are not directly comparable until the set is rescored. Plan for this: keep raw dimension scores, not only aggregates, so historical outputs can be re-aggregated under new weightings; rescore a fixed anchor sample whenever the rubric changes to quantify the shift. For LLM judges, rubric wording is prompt engineering with measurement consequences: small phrasing changes move scores, so judge prompts are versioned, regression-tested on calibration sets, and changed only with agreement re-measured. A useful discipline is treating every rubric edit like a schema migration — proposed with examples, reviewed against disagreements it is meant to resolve, and shipped with a changelog entry explaining expected score movement.</p>
@@ -541,6 +587,29 @@
 <p><strong>Q: How do you know the rubric works?</strong> A: Inter-rater agreement on a common sample, judge–human agreement if automated, and sensitivity: known-bad outputs must score badly, known-good well. Revise anchors where raters diverge.</p>
 <p><strong>Q: How many levels per dimension?</strong> A: Three to five; more levels than raters can distinguish adds noise. Binary where the criterion is truly binary (citation exists and supports claim).</p>
 <p><strong>Q: Rubric vs reference-answer comparison?</strong> A: Reference-based scoring suits tasks with one right answer; rubrics suit open-ended quality. Combine: correctness against reference, rubric for the rest.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="rubrics-as-measurement-reliability-before-validity">Rubrics as measurement: reliability before validity</h3>
+<p>A rubric criterion is useful only if different judges — human or model — apply it consistently. For a binary criterion, Cohen's kappa corrects observed agreement \(p_o\) for chance agreement \(p_e\):</p>
+<div class="math-display">\[\kappa=\frac{p_o-p_e}{1-p_e}.\]</div>
+<p>Kappa punishes skewed criteria: if 95% of outputs pass "no disallowed content", two judges agreeing 96% of the time may still yield modest \(\kappa\), because chance agreement is already high. That is not a defect; it warns that the criterion carries little discriminative information in this population. For graded scales, intraclass correlation or Krippendorff's alpha plays the same role. The design implication is to pilot every criterion on 50–100 outputs with two independent judges, compute agreement, and rewrite or drop criteria below about \(\kappa=0.6\) before scaling — vague criteria like "helpfulness: 1–5" routinely land near 0.3, while behaviourally anchored criteria ("states the refund amount and timeline: yes/no") exceed 0.8.</p>
+<p>Weighting is the second hidden decision. A composite score \(S=\sum_i w_i s_i\) with weights chosen by intuition lets many minor criteria outvote one critical failure. Gating criteria (safety, factual correctness on the main claim) should be multiplicative or pass/fail gates, not additive terms: an answer that is beautifully formatted and wrong must not average out to acceptable. Where trade-offs are real, weights should be elicited from consequences — what does failing this criterion cost a user — rather than from round numbers.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Suppose, hypothetically, a rubric for medical-information answers has five 1–5 criteria: accuracy, completeness, empathy, formatting, brevity, equally weighted. Model A scores accuracy 2 but 5 on everything else, composite \(4.4\); model B scores accuracy 5, completeness 4, empathy 3, formatting 3, brevity 3, composite \(3.6\). Equal weighting crowns the dangerous model. Restructuring with accuracy as a gate (below 4 fails outright) and weighting the rest by user-impact reverses the ranking. Sensitivity check: in a pilot, empathy agreement is \(\kappa=0.38\) while accuracy-with-reference is \(\kappa=0.81\); keeping empathy at high weight injects judge noise directly into release decisions, so either anchor empathy behaviourally ("acknowledges the concern before advising") and re-pilot, or cut its weight until reliability improves. If anchoring lifts \(\kappa\) to 0.65, empathy can stay as a minor criterion; if it stays under 0.5 after two rewrites, drop it from gating and track it qualitatively.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Rubric stuffing: twenty criteria where five matter, diluting signal and multiplying judge cost. Halo effects, where fluent writing inflates accuracy scores when the same judge scores all criteria in one pass — separate passes or criterion order randomisation helps. Scale compression: judges cluster at 3–4 on 1–5 scales, so binary or three-point anchored scales often discriminate better. Rubrics written against one model's style penalise equally good different styles. Adversarial outputs can satisfy surface criteria (citations present, confident tone) while failing substance, which is why at least one criterion must check content against a reference. Finally, rubric drift: criteria edited mid-experiment invalidate comparisons across the edit.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a criterion's pilot \(\kappa\) is under 0.6, then rewrite it with behavioural anchors and re-pilot; under 0.5 after two rewrites, remove it from gating.</li>
+<li>If failing a criterion can harm users, then make it a gate, never an additive term that style points can offset.</li>
+<li>If judges use fewer than half the scale points in a pilot, then collapse to binary or three anchored levels.</li>
+<li>If criteria exceed about eight, then justify each by a distinct failure it catches or merge the rest.</li>
+<li>If the rubric changes, then re-score a fixed calibration set under both versions before comparing across the change.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2306.05685">Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena</a></li>
+<li><a href="https://arxiv.org/abs/2303.16634">G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Dimensions from failure taxonomy; 3–6 analytic dimensions, anchored levels with examples.</li>
@@ -550,7 +619,7 @@
 <li>The rubric is the quality definition — write it with product owners, not alone.</li>
 </ul></article><nav class='pager'><a href='0358-golden-dataset-curation-at-scale.html'>&larr; Golden dataset curation at scale</a><a class='next' href='0360-llm-as-judge-bias-calibration-pairwise-judging.html'>"LLM-as-judge: bias, calibration, pairwise judging" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#rubrics-as-measurement-reliability-before-validity'>Rubrics as measurement: reliability before validity</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

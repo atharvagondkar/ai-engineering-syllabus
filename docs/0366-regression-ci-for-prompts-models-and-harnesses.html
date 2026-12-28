@@ -4,6 +4,9 @@
 <title>Regression CI for prompts, models and harnesses · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="regression-ci-for-prompts-models-and-harnesses">Regression CI for prompts, models and harnesses</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Regression CI for prompts, models and harnesses</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,782 words · ~9 min read</div><article><h1 id="regression-ci-for-prompts-models-and-harnesses">Regression CI for prompts, models and harnesses</h1>
 <h2 id="definition">Definition</h2>
 <p>Regression CI applies continuous-integration discipline to AI system changes: every change to a prompt, model version, retrieval configuration, tool schema or harness code triggers automated evaluation against versioned suites, with gates that block, warn or pass based on statistically meaningful quality deltas. Because LLM outputs are stochastic and judges are noisy, the engineering differs from unit-test CI: suites are tiered by cost (fast smoke subsets per commit, full suites nightly or pre-release), comparisons are paired against the previous version, flaky cases are managed explicitly, and thresholds distinguish blocking regressions from noise.</p>
 <h2 id="intuition">Intuition</h2>
@@ -499,7 +502,30 @@ Gating logic:
   pass:  deltas within tolerance; report effect sizes with confidence intervals</code></pre>
 <p>Flakiness handling: run stochastic cases multiple times or set temperature 0 where representative; track per-case pass rates and quarantine chronically flaky cases for repair rather than letting them train the team to ignore red builds. Cost control: cache judge verdicts for unchanged outputs, sample large suites intelligently (stratified subsets with known detection power), use smaller judges for screening. Version everything: prompts, model snapshots, dataset, rubric, judge — a score without versions is not reproducible. Provider model changes are treated as code changes: pin versions where possible, and run Tier 2 before adopting new snapshots.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Regression CI for prompts, models and harnesses</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Tier suites by cost: smoke per commit, full pre-release, deep</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">periodically</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Paired comparisons, slice-level gates, confidence intervals -</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">not raw deltas</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Version prompts, models, data, rubrics, judges</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Manage flakiness explicitly or the gate will be ignored</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Regression CI for prompts, models and harnesses                    |
 +--------------------------------------------------------------------+
                                   |
@@ -523,7 +549,7 @@ Gating logic:
                                   v
 +--------------------------------------------------------------------+
 | 4. Manage flakiness explicitly or the gate will be ignored         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: team edits a support prompt to be "more concise". Tier 1 smoke passes. Tier 2 paired comparison on 800 cases: aggregate score 86.1% → 85.7% (within noise), but dispute-resolution slice drops 88% → 79% — concise answers omit required disclosure text. Gate blocks with slice-level report; prompt revised to exempt compliance disclosures; slice recovers to 87%, aggregate 86.4%. Separately, provider announces a model snapshot update; Tier 2 run against the new snapshot shows tool-argument accuracy down 3 points, so adoption is delayed pending a tool-description fix. Both incidents would previously have shipped on vibes.</p>
 <p>Suite composition should mirror risk, not just traffic. Alongside the golden set, CI typically carries a safety/regression suite (every past jailbreak and policy failure), a tool-call suite with mocked tools, format/schema contract tests that run deterministically without judges, and cost/latency assertions so a quality gain bought at triple the tokens is a deliberate decision. Test data management becomes real engineering: fixtures for retrieval corpora and tool responses must be versioned with the suite, or results drift for reasons unrelated to the change under test. Reporting quality determines adoption: a red build should show which slices regressed, example failing cases with diffs against baseline behaviour, and effect sizes with intervals — not a single percentage. Teams that invest in this reporting get engineers who trust and use the gate; teams that emit opaque scores get override culture, after which the suite might as well not exist.</p>
@@ -547,6 +573,18 @@ Gating logic:
 <p><strong>Q: How do you handle stochastic outputs in CI?</strong> A: Temperature control where representative, repeated runs with pass-rate thresholds for inherently variable cases, paired comparisons, and flakiness tracking per case.</p>
 <p><strong>Q: Prompt change vs model change — same pipeline?</strong> A: Same suites and gates; model changes additionally warrant Tier 3 depth (simulation, safety, cost/latency profiling) because blast radius is larger.</p>
 <p><strong>Q: When may a red gate be overridden?</strong> A: Documented exception with owner, reason, compensating monitoring and expiry — never silently. Override rate itself is a health metric for the suite.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A regression gate is a hypothesis test disguised as a build step, so its false-alarm rate is a design parameter rather than an accident. Suppose a suite has \(m\) independently gated slices, each tested at level \(\alpha=0.05\) under no real change. The chance that at least one slice blocks a harmless merge is not five percent but grows with the number of opportunities to be unlucky. Pairing old and new outputs on identical cases removes case-difficulty variance, yet it does not remove multiplicity across slices, metrics, judges and repeated reruns. A team that reruns a red suite until it turns green has silently changed \(\alpha\) again, because optional stopping selects favourable noise. The useful quantity is therefore the family-wise error for the whole gate, together with power against the smallest regression worth blocking, often called the minimum detectable effect. If the smoke tier contains only \(n=80\) cases near \(p=0.85\), its standard error is about four percentage points, so a two-point threshold mostly measures sampling weather. Tiering is justified only when each tier is honest about which effect sizes it can and cannot see.</p>
+<div class="math-display">\[P(\text{at least one false block})=1-(1-\alpha)^m,\qquad \mathrm{SE}(\hat p)\approx\sqrt{\frac{p(1-p)}{n}}\]</div>
+<p>Consider a second, distinct hypothetical: a legal-drafting assistant gates 24 clause-type slices at \(\alpha=0.05\) on every pull request. Even with perfect pairing inside each slice, the family-wise false-block probability is \(1-0.95^{24}\approx71\%\), so most harmless prompt edits would stall. Bonferroni correction to \(\alpha'=0.05/24\approx0.0021\) restores the family rate near five percent, but sensitivity falls: a slice with 120 cases and baseline \(0.90\) now needs roughly an eleven-point drop before the corrected test reliably objects, whereas the uncorrected test reacts near seven points. The remedy is not to abandon correction but to separate blocking slices, perhaps four safety-critical clause types, from warning slices whose excursions create tickets and accumulate evidence nightly. Sensitivity analysis should be printed in the CI report: if halving the threshold doubles false blocks while catching only one extra point of true regression, the threshold is buying drama rather than safety.</p>
+<p>Edge cases concentrate where determinism is faked. Temperature zero still permits provider-side batching nondeterminism, tool results change underneath a supposedly frozen case, and a cached judge verdict can certify an output that the current rubric would fail. Golden cases leak into prompt examples, turning the suite into a memorisation test. A model alias silently resolves to a new snapshot, so the diff under review is empty while behaviour moves. Flaky-case quarantine can also become a graveyard: if quarantined cases are disproportionately hard, the headline score rises by exclusion rather than improvement, a form of selection bias that must be reported as coverage loss.</p>
+<p>Decision rules should be explicit. If a critical slice falls by more than its pre-registered margin and the paired interval excludes zero, then block regardless of aggregate score. If the aggregate moves within one standard error and no critical slice breaches, then pass with the interval shown rather than a naked delta. If more than two percent of cases are quarantined or judge-errored, then treat the run as invalid instead of green. If a provider snapshot identifier changes, then require the full tier even when no repository file changed. If rerunning is needed, then predefine at most two attempts and report both, never the best alone.</p>
+<p>Cost accounting completes the design, because a gate that developers route around protects nothing. Judge spend per merge equals cases multiplied by judge price, and smoke tiers exist to keep that product small enough for every commit while full tiers run where latency is tolerable. Caching verdicts for unchanged outputs, screening with deterministic checks before invoking a judge, and sampling slices proportional to risk all reduce spend without reducing detection where it matters. Report gate latency and cost beside quality deltas, and review monthly which blocked merges were true regressions. A suite whose blocks are mostly false alarms will be bypassed socially long before it is removed technically, so precision of the gate is itself a tracked metric with an owner.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+<li><a href="https://arxiv.org/abs/2107.03374">Evaluating Large Language Models Trained on Code</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Tier suites by cost: smoke per commit, full pre-release, deep periodically.</li>
@@ -556,7 +594,7 @@ Gating logic:
 <li>Every production failure becomes a permanent regression case.</li>
 </ul></article><nav class='pager'><a href='0365-red-teaming-and-safety-evals.html'>&larr; Red-teaming and safety evals</a><a class='next' href='0367-pass-k-pass-k-and-reliability-metrics.html'>Pass@k, Pass^k and reliability metrics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

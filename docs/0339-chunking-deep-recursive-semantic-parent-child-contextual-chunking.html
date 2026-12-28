@@ -4,6 +4,9 @@
 <title>Chunking deep: recursive, semantic, parent–child, contextual chunking · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunking-deep-recursive-semantic-parent-child-contextual-chunking">Chunking deep: recursive, semantic, parent–child, contextual chunking</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Chunking deep: recursive, semantic, parent–child, contextual chunking</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,585 words · ~8 min read</div><article><h1 id="chunking-deep-recursive-semantic-parent-child-contextual-chunking">Chunking deep: recursive, semantic, parent–child, contextual chunking</h1>
 <h2 id="definition">Definition</h2>
 <p>Chunking splits documents into retrievable units; its parameters — size, overlap, boundary rules — bound retrieval quality before any model runs. Recursive chunking splits hierarchically by separators (headings, paragraphs, sentences) to a target size. Semantic chunking cuts where embedding similarity between adjacent sentences drops, following topic shifts. Parent–child (small-to-big) retrieval indexes small child chunks for precise matching but returns larger parent passages for context. Contextual chunking prepends an LLM-written situating summary to each chunk before embedding, so isolated chunks carry their document context.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,30 @@ contextual: chunk' = LLM_context(doc, chunk) + chunk; embed(chunk')
 evaluate: recall@k + answer quality across size/overlap/strategy grid</code></pre>
 <p>Chunk metadata — document, section path, page, date, ACL — travels with every chunk; retrieval filtering and citations depend on it.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Chunking deep: recursive, semantic, parent-child, contextual</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">chunking</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Start recursive structure-aware, 256-512 tokens, 10-20% overlap</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Parent-child: small match, large read</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Contextual chunking: LLM situating prefix, ingestion cost for</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">recall</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Never split tables/code by token count alone</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Chunking deep: recursive, semantic, parent-child, contextual       |
 | chunking                                                           |
 +--------------------------------------------------------------------+
@@ -518,7 +544,7 @@ evaluate: recall@k + answer quality across size/overlap/strategy grid</code></pr
                                   v
 +--------------------------------------------------------------------+
 | 4. Never split tables/code by token count alone                    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 12k policy documents, chunking ablation on 400 labelled queries. Fixed 1024-token chunks: recall@5 68%. Recursive structure-aware 512/overlap 64: 76%. Parent–child (child 192, parent 1024): 81% recall with better faithfulness from fuller context. Contextual chunking on recursive 512: 84% recall, ingestion cost a hypothetical ₹0.35 per chunk with a small model and prompt caching — accepted for the policy corpus, rejected for a fast-changing news corpus where re-chunking cost recurs daily. Semantic chunking: 77%, no better than recursive here, at higher ingestion complexity. The grid, not fashion, decides.</p>
 <p>Chunking interacts with access control and freshness: chunks inherit document ACLs, and document updates must invalidate exactly their chunks — no orphaned chunks from superseded versions answering queries. Deterministic chunk IDs derived from document version make incremental updates and deletions tractable instead of full re-ingestion.</p>
@@ -545,6 +571,25 @@ evaluate: recall@k + answer quality across size/overlap/strategy grid</code></pr
 <p><strong>Q3. When is contextual chunking worth it?</strong> Stable, high-value corpora where ingestion cost amortises over many queries; less so for volatile corpora re-ingested daily.</p>
 <p><strong>Q4. Semantic vs recursive?</strong> Semantic follows topic shifts but needs threshold tuning; recursive exploits structure cheaply. Measure; structure-aware recursive is the strong default.</p>
 <p><strong>Q5. What metadata must chunks carry?</strong> Source document, section path, date/version, ACL/tenant, chunk position — for filtering, citation and freshness.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Chunk geometry trades boundary loss against dilution, and both sides can be estimated. Suppose an answer-bearing span has length \(a\) tokens, chunks have size \(c\), and consecutive chunks overlap by \(o\), so chunk starts advance by stride \(c-o\). A span is captured whole by some chunk when it fits within a window; spans longer than the overlap risk being split across every boundary they cross. Roughly, the probability a randomly placed span of length \(a\) survives intact rises with \(o\) and falls as \(a\) approaches \(c\), which is why overlap near 10–20% of \(c\) rescues short spans cheaply but cannot save spans nearly as long as the chunk itself. Index size moves the other way: a corpus of \(T\) tokens yields about \(T/(c-o)\) chunks, so halving chunk size roughly doubles vectors, storage, and near-duplicate crowding in top-\(k\):</p>
+<div class="math-display">\[\text{chunks} \approx \frac{T}{c-o}, \qquad \text{context tokens per query} \approx k \cdot c_{\text{returned}}.\]</div>
+<p>Parent–child retrieval decouples the two \(c\) values: children sized for matching precision, parents sized for reading completeness, so \(c_{\text{returned}}\) can be four times the indexed child without diluting the match. Contextual prefixes shift the trade again, spending ingestion compute to make each chunk's embedding represent its situated meaning rather than its isolated wording; the prefix tokens also enter BM25, which is why contextual chunking helps lexical and dense signals simultaneously.</p>
+<p>Second, hypothetical example: a clinical-trial protocol corpus of 40 million tokens is chunked at \(c=512\) with overlap \(o=64\), giving stride 448 and roughly \(40{,}000{,}000/448 \approx 89{,}300\) chunks. Eligibility criteria spans run about 120 tokens, comfortably inside the overlap-protected regime, and recall@5 measures 78%. Sensitivity check: shrinking to \(c=256\), \(o=32\) doubles the index to about 178,600 chunks and lifts recall@5 to 81% on precise criteria questions, but returned context per query at \(k=5\) falls from 2,560 to 1,280 tokens and faithfulness on multi-criteria questions drops, because neighbouring criteria now sit in chunks that were not retrieved. Parent–child with 256-token children and 1,024-token parents keeps the 81% matching recall while returning fuller context, at the cost of storing parents and deduplicating siblings that map to the same parent — the sensitivity analysis points to decoupling, not to a single magic size.</p>
+<p>Edge cases: tables split across chunks lose header rows, so a retrieved fragment of numbers arrives without column meanings; repeating headers or keeping tables atomic matters more than token targets. Semantic chunking thresholds tuned on one genre misfire on another, producing thousand-token chunks in repetitive boilerplate and confetti in dialogue. Contextual prefixes generated from a document version that later changes leave chunks describing superseded content, and the prefix's authority makes the staleness harder to spot. Overlap near 50% floods top-\(k\) with near-identical chunks, simulating recall while starving diversity. Chunks inheriting the wrong ACL from a merged document create confidentiality failures that no retrieval metric will surface.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If answer spans routinely exceed half the chunk size, then increase chunk size or adopt parent–child rather than raising overlap beyond about 25%.</li>
+<li>If near-duplicates occupy more than two of the top five results, then cut overlap, deduplicate by parent, or diversify before blaming the embedder.</li>
+<li>If the corpus is stable and queried heavily, then contextual chunking's per-chunk ingestion cost amortises; if documents churn daily, then prefer parent–child.</li>
+<li>If tables, code, or lists form a large share of the corpus, then structure-aware atomic units override any token-size target.</li>
+<li>If a chunking change alters more than about 5% of chunk boundaries, then treat it as a re-indexing migration with side-by-side recall validation.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/news/contextual-retrieval">Anthropic, Introducing Contextual Retrieval</a></li>
+<li><a href="https://arxiv.org/abs/2409.04701">Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Start recursive structure-aware, 256–512 tokens, 10–20% overlap; then ablate.</li>
@@ -555,7 +600,7 @@ evaluate: recall@k + answer quality across size/overlap/strategy grid</code></pr
 </ul>
 <p>Re-chunking is a migration, not a tweak: changing strategy means re-embedding the corpus and re-validating retrieval, so version chunking configurations and keep the previous index until the new one proves itself on the labelled set. Report chunk-length distributions per corpus; a long tail of tiny fragments usually signals parsing problems upstream. Chunk boundaries should also respect language boundaries in multilingual documents, since mixed-language chunks embed poorly for both languages.</p></article><nav class='pager'><a href='0338-query-transformation-rewriting-hyde-multi-query-decomposition-step-back.html'>&larr; Query transformation: rewriting, HyDE, multi-query, decomposition, step-back</a><a class='next' href='0340-embedding-model-selection-and-embedding-evals.html'>Embedding model selection and embedding evals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

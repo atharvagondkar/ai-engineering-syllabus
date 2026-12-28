@@ -4,6 +4,9 @@
 <title>RAPTOR and hierarchical summarisation retrieval · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="raptor-and-hierarchical-summarisation-retrieval">RAPTOR and hierarchical summarisation retrieval</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>RAPTOR and hierarchical summarisation retrieval</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,613 words · ~8 min read</div><article><h1 id="raptor-and-hierarchical-summarisation-retrieval">RAPTOR and hierarchical summarisation retrieval</h1>
 <h2 id="definition">Definition</h2>
 <p>RAPTOR (Recursive Abstractive Processing for Tree-Organized Retrieval; Sarthi et al., 2024) builds a tree over a corpus by recursively clustering text chunks by embedding similarity and summarising each cluster with an LLM, then clustering and summarising the summaries, until a small set of top-level summaries remains. All nodes — original chunks and summaries at every level — are embedded into one index. At query time, retrieval can pull a leaf chunk for a specific fact or a high-level summary node for a thematic question, matching the abstraction level of the question to the abstraction level of the evidence. Hierarchical summarisation retrieval is the general pattern; RAPTOR is its best-known instantiation.</p>
 <h2 id="intuition">Intuition</h2>
@@ -491,7 +494,30 @@
 Query cost ≈ one vector search over chunks + summary nodes (cheap)</code></pre>
 <p>The paper reported gains on long-document QA (e.g. QuALITY, where RAPTOR with GPT-4 reached ~82% accuracy in their setup) — treat as benchmark-specific. The durable point: summarisation cost is paid once at index time, queries stay as cheap as flat RAG, unlike GraphRAG global search which pays map-reduce per question.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">RAPTOR and hierarchical summarisation retrieval</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. RAPTOR: chunk -&gt; embed -&gt; soft-cluster (GMM) -&gt; summarise -&gt;</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">recurse</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Collapsed-tree retrieval usually beats traversal</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Pay summarisation once at index</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Provenance summary-&gt;leaves is mandatory for citation and error</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">tracing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | RAPTOR and hierarchical summarisation retrieval                    |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +543,7 @@ Query cost ≈ one vector search over chunks + summary nodes (cheap)</code></pre
 | tracing                                                            |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a 2,000-page regulatory handbook. Chunking at 200 tokens gives ~25,000 chunks. Level-1 clustering into ~1,200 clusters, summarised at ~150 tokens each; level-2 into ~120 clusters; level-3 into ~12 top summaries. Index summarisation processes roughly 25k×200 = 5M tokens at level 1 input, then far less above — a one-off job. Query A: "What is the reporting deadline in section 7.3?" retrieves leaf chunks. Query B: "How does the handbook's approach to liquidity risk evolve across chapters?" retrieves level-2/3 summaries plus a few leaves. Flat RAG answers A well and B with disconnected fragments; RAPTOR's extra index cost buys B. If the handbook updates weekly, re-summarising affected clusters each time becomes the operating cost to budget.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +566,19 @@ Query cost ≈ one vector search over chunks + summary nodes (cheap)</code></pre
 <p><strong>Q: Collapsed tree or traversal?</strong> A: Collapsed is simpler and lets similarity decide the level; traversal enforces hierarchical coherence but can prune the right branch early. Start collapsed, add level quotas if mix is wrong.</p>
 <p><strong>Q: How do you evaluate summary quality?</strong> A: Faithfulness checks of summaries against child chunks (claim-level), plus end-task QA split by question abstraction level. A tree that helps thematic but hurts factual questions needs retrieval-mix tuning, not removal.</p>
 <p><strong>Q: Update strategy for a changing corpus?</strong> A: Re-cluster incrementally is hard; practical approach is periodic rebuilds with versioned indexes, or branch-level regeneration for changed documents, accepting temporary inconsistency.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>RAPTOR builds a tree by clustering leaf chunks, summarising clusters, then clustering summaries recursively. If each summary node covers about \(b\) children and there are \(N\) leaves, node counts form a geometric series \(N+N/b+N/b^2+\cdots\approx N\cdot b/(b-1)\), so total indexed nodes exceed leaves by factor \(b/(b-1)\): at \(b=5\), about 25% overhead; at \(b=2\), double. Depth is about \(\log_bN\), so 100,000 leaves with \(b=10\) need roughly five levels including leaves, while \(b=4\) needs about eight. Summarisation cost is dominated by the first level because total summary input tokens shrink geometrically if summaries are shorter than children. Retrieval can search all levels in one flattened index or traverse top-down; flattened search risks summary nodes crowding out leaf evidence because summaries match broad queries well:</p>
+<div class="math-display">\[N_{\text{total}}\approx N\frac{b}{b-1},\qquad \text{depth}\approx\log_bN,\qquad \text{overhead}=\frac{1}{b-1}\]</div>
+<p>Soft clustering, where a chunk belongs to multiple clusters, raises node count and duplicates evidence but reduces boundary losses when a passage spans themes. Summary fidelity bounds upper-level recall: a fact omitted from every summary is invisible to thematic search even though its leaf exists.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> an annual-report corpus has 80,000 leaf chunks. With average cluster size \(b=8\), expected summary nodes are about \(80{,}000/7\approx11{,}400\), total nodes near 91,400, and depth about \(\log_8 80{,}000\approx5.4\) levels. If each leaf averages 400 tokens and summaries 150, first-level summarisation reads 32 million tokens; later levels add comparatively little. Sensitivity: halving \(b\) to 4 raises overhead from about 14% to 33% and depth to roughly eight levels, improving granularity but multiplying summary calls; raising \(b\) to 20 cuts overhead to about 5% while forcing each summary to compress 20 children, increasing omission risk. Rebuilding after 5% document churn is not 5% work if clusters reshuffle globally, so incremental assignment to existing clusters matters.</p>
+<p>Edge cases include summaries hallucinating a unifying theme, numeric details averaged away, and contradictory leaves merged into false consensus. Queries needing exact wording should retrieve leaves, while thematic queries need upper nodes; one ranking over both must calibrate scores across levels. Cluster quality depends on embedding geometry, so near-duplicate boilerplate can form huge uninformative clusters.</p>
+<p>Decision rules: if questions span detail and corpus-wide themes over a stable corpus, then RAPTOR-style hierarchy earns its build cost. If exact figures dominate, then retrieve leaves and treat summaries as routing aids only. If \(b\) below about 4, then check node overhead and summary-call cost before scaling. If churn is high, then assign new chunks to existing clusters and re-summarise only affected paths. If summary-node hits crowd out leaves in evaluation, then cap per-level results or search levels separately and merge.</p>
+<p>Cluster assignment quality can be measured before summarising anything: silhouette-style cohesion, cluster size distribution and the fraction of leaves in giant or singleton clusters predict whether summaries will be coherent. Oversized clusters should be split recursively regardless of level, because one summary over hundreds of leaves becomes a generic abstract that matches everything and informs nothing. Retrieval evaluation should stratify by question type — detail, thematic, comparative — since aggregate scores hide the exact trade RAPTOR is meant to win. Citation practice also changes by level: a summary node citation should expand to its source leaves for verification, otherwise users cannot check whether compression distorted a claim. Version summaries with their leaf sets so document updates invalidate precisely the affected ancestors; without lineage, freshness requires full rebuilds and the tree quietly becomes a snapshot of last quarter's corpus.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2401.18059">RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval</a></li>
+<li><a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>RAPTOR: chunk → embed → soft-cluster (GMM) → summarise → recurse; index all levels together.</li>
@@ -549,7 +588,7 @@ Query cost ≈ one vector search over chunks + summary nodes (cheap)</code></pre
 <li>Best for long documents with mixed fact + theme questions.</li>
 </ul></article><nav class='pager'><a href='0349-self-rag-crag-flare-and-adaptive-rag.html'>&larr; "Self-RAG, CRAG, FLARE and Adaptive-RAG"</a><a class='next' href='0351-raft-and-retrieval-aware-fine-tuning.html'>RAFT and retrieval-aware fine-tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

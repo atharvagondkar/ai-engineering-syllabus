@@ -4,6 +4,9 @@
 <title>Prompt/model/config version attribution in traces · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-model-config-version-attribution-in-traces">Prompt/model/config version attribution in traces</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Prompt/model/config version attribution in traces</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,705 words · ~9 min read</div><article><h1 id="prompt-model-config-version-attribution-in-traces">Prompt/model/config version attribution in traces</h1>
 <h2 id="definition">Definition</h2>
 <p>Version attribution is stamping every trace and span with the exact versions that produced it: prompt template version (or content hash), model requested and model snapshot actually served, harness/agent code version, retrieval index version, tool schema versions, sampling parameters, feature flags and experiment assignments. When quality, cost or latency shifts, attribution lets you bisect the change to a specific version boundary by filtering traces, instead of guessing among simultaneous changes. It is the AI-system analogue of build IDs in crash reports: without it, production behaviour is irreproducible and regressions are unassignable.</p>
 <h2 id="intuition">Intuition</h2>
@@ -496,7 +499,27 @@ Retrieval spans: index name+version, embedding model version, reranker version,
 Tool spans:     tool name+schema version, downstream service version if known</code></pre>
 <p>Implementation principles: versions are immutable identifiers (semantic version or content hash), never mutable labels like "latest" or "prod"; stamping happens in instrumentation libraries/harness, not by developer discipline per call site; attributes propagate to child spans and into metrics dimensions (low-cardinality versions are safe dimensions) and eval records, so offline and online data join on versions. Prompt content itself is stored by reference (template registry) with hash verification, respecting privacy — the version ID plus registry gives reproducibility without copying user data into traces. Deployment practice: canary releases differ by exactly one version dimension where possible; dashboards default to version-split views during rollouts; rollback means reverting a version pointer, and traces confirm which version actually served after rollback.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Prompt/model/config version attribution in traces</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Stamp prompt, served model, harness, index, tool schema, flags</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">- immutably</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Automatic stamping in harness/libraries</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Version-split dashboards are the regression bisection tool</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Mutable labels ("latest", "prod") destroy attribution</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Prompt/model/config version attribution in traces                  |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +542,7 @@ Tool spans:     tool name+schema version, downstream service version if known</c
                                   v
 +--------------------------------------------------------------------+
 | 4. Mutable labels ("latest", "prod") destroy attribution           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: sampled quality score drops 4 points over a weekend; no application deploy occurred. Version-split analysis: prompt version constant, index version changed Saturday 02:00 (nightly rebuild with a new embedding model version — an infrastructure change nobody announced), served model snapshot constant. Slice by index version: old index 88%, new index 81%, concentrated in table-heavy documents the new embedding handles worse. Rollback to previous index version restores 88%; embedding upgrade re-enters through eval gates with a table-document slice added. Total diagnosis time with attribution: under an hour. Without it: days of prompt archaeology while users absorb the regression.</p>
 <p>Attribution also enables controlled experimentation on AI behaviour. When prompt or model variants run as experiments, version stamps define the arms precisely and join exposure to quality, cost and latency outcomes without bespoke logging per experiment. This only works if assignment is stamped at run creation and immutable for the run's duration; mid-run flag flips that change behaviour without changing stamps poison analysis. The same stamps support incident forensics months later: given a user complaint with a timestamp, filtering traces by cohort and version reconstructs exactly what system they experienced, which matters for regulated advice, financial calculations and safety incidents where a vague recollection is not a sufficient record. Retention of version metadata should therefore outlive payload retention: small, non-sensitive, and disproportionately valuable when questions arrive late.</p>
@@ -544,6 +567,18 @@ Tool spans:     tool name+schema version, downstream service version if known</c
 <p><strong>Q: How does attribution interact with evals?</strong> A: Eval records carry the same version dimensions, so offline scores and online quality join cleanly; regression gates compare version tuples, not vibes.</p>
 <p><strong>Q: Rollback verification?</strong> A: After reverting a version pointer, filter traces by timestamp and version to confirm traffic actually moved; stale caches/config propagation show up immediately.</p>
 <p><strong>Q: Privacy limits?</strong> A: Version IDs and hashes, not content. Rendered prompts with user data stay out of traces unless opt-in capture with redaction is justified.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Version attribution turns debugging into a stratification problem: a quality change is explained when conditioning on a version variable makes the change disappear within strata and concentrate between them. Formally, overall quality is a mixture \(\sum_v w_v q_v\) over versions \(v\) with traffic weights \(w_v\) and per-version quality \(q_v\). An overall drop can arise because a worse version gained traffic, because quality fell inside every version, or both, and Simpson's paradox warns that aggregate and per-version trends can even disagree in sign when weights shift. Content hashes are stronger than human version labels because they change whenever the artefact changes, including edits someone forgot to bump. The attribution set must include every input that can move behaviour: prompt hash, served model snapshot, sampling parameters, tool schema version, retrieval index version, feature flags and harness code revision. Missing one dimension does not merely leave a gap; it confounds the others, because the unrecorded change will be blamed on whichever recorded version happened to move at the same time.</p>
+<div class="math-display">\[Q=\sum_v w_v q_v,\qquad \Delta Q=\sum_v \bar w_v\Delta q_v+\sum_v \bar q_v\Delta w_v\]</div>
+<p>Take a second hypothetical, distinct from the weekend index change: a shopping assistant's conversion-assist score falls from \(84\%\) to \(80\%\) during a gradual rollout. Stratifying by prompt hash shows the new prompt at \(86\%\) on thirty percent of traffic and the old prompt at \(83\%\) on seventy percent, which cannot explain an eighty percent aggregate, revealing that a third stratum exists. Adding tool-schema version exposes a checkout tool revision serving twenty-five percent of sessions at \(64\%\) because a required field was renamed. Sensitivity analysis on traffic weights shows the aggregate is most responsive to the broken stratum's share: every ten-point increase in its traffic share costs about two aggregate points. Rolling back the tool schema, not the prompt, is the intervention the mixture decomposition points to, and the prompt rollout can continue.</p>
+<p>Edge cases include versions recorded at request start while configuration changes mid-run, canary assignments correlated with customer size so version effects confound segment effects, and hashes computed after templating so every user gets a unique prompt hash and stratification collapses. Provider-side model changes may not expose a snapshot identifier, leaving requested model constant while behaviour moves; divergence between requested and served identifiers, when available, is the only trace-level witness. Experiment frameworks that log assignment in a separate system require join keys on the trace or attribution arrives too late.</p>
+<p>Decision rules make attribution routine. If any behaviour-affecting artefact lacks a version or hash on traces, then treat that as an observability bug blocking rollout. If aggregate quality moves two points while per-version quality is stable, then investigate traffic-weight shifts before changing prompts. If a version stratum underperforms by more than five points on at least five hundred traces, then roll back or halt its rollout. If prompt hashes are unique per request, then hash the template before variable substitution. If served model diverges from requested on more than one percent of calls, then open a provider-change investigation with timestamps.</p>
+<p>Attribution data also enables safe experimentation, because every canary and A/B assignment recorded on traces allows quality, cost and latency to be compared within the same time window rather than across different traffic periods. Rollback decisions become evidence-based when the previous version's traces remain available for direct comparison. Audit requirements in regulated settings may demand reconstructing exactly which prompt, model and index produced a given answer months later, which only version stamps plus retained artefacts can satisfy. The discipline is cheap at emission time and impossible to retrofit, since unrecorded versions cannot be recovered from outputs alone once traffic has moved on.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stamp prompt, served model, harness, index, tool schema, flags — immutably.</li>
@@ -558,7 +593,7 @@ Tool spans:     tool name+schema version, downstream service version if known</c
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0376-token-cost-and-latency-instrumentation-ttft-tpot.html'>&larr; Token, cost and latency instrumentation (TTFT/TPOT)</a><a class='next' href='0378-retrieval-and-tool-spans.html'>Retrieval and tool spans &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

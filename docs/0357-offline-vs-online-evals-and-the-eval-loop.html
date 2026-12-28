@@ -4,6 +4,9 @@
 <title>Offline vs online evals and the eval loop · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="offline-vs-online-evals-and-the-eval-loop">Offline vs online evals and the eval loop</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Offline vs online evals and the eval loop</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,668 words · ~8 min read</div><article><h1 id="offline-vs-online-evals-and-the-eval-loop">Offline vs online evals and the eval loop</h1>
 <h2 id="definition">Definition</h2>
 <p>Offline evaluation scores a system against a fixed, labelled dataset (golden set) before release: deterministic, comparable across versions, and able to block bad changes in CI. Online evaluation measures the deployed system on real traffic: task success, acceptance/edit/override rates, escalation, CSAT, latency, cost, plus sampled automated scoring of live outputs. The eval loop is the discipline connecting them — production failures discovered online are curated into offline cases, fixes are validated offline, shipped, and then watched online to confirm the fix and catch the next failure class. Neither half alone is sufficient.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,24 @@
 6. Ship + watch: canary, compare online metrics, confirm cluster shrinks</code></pre>
 <p>Cadence matters: failure mining weekly, golden-set refresh as distribution shifts, and retirement of cases that no longer reflect product behaviour. Sample sizes must support decisions — a 1-point online move on 200 sessions is noise; know your minimum detectable effect before reacting.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Offline vs online evals and the eval loop</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Offline = controlled gate; online = reality detector</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Paired comparisons offline; stratified sampled scoring online</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Refresh golden sets from production</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Sanitise production data before it enters eval sets</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Offline vs online evals and the eval loop                          |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +538,7 @@
 | 4. Sanitise production data before it enters eval sets             |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: support copilot offline score 88% on 600 golden cases. Online, acceptance rate drops from 71% to 64% over two weeks while offline score is unchanged. Sampled scoring of live traces shows a new failure cluster: questions about a recently launched product the golden set predates — retrieval returns old-product docs, answers are fluent and wrong. Loop response: 40 real failing queries (sanitised) become golden cases; the fix (index the new product docs, add recency boost) is validated offline — new slice 45% → 90%, overall suite no regression — then canaried; acceptance recovers to 72% within a week. The golden set now permanently guards that failure class, and a freshness slice is added to weekly monitoring.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,29 @@
 <p><strong>Q: How do you sample online traffic for scoring?</strong> A: Stratified random sampling by intent/slice plus oversampling of signals (edits, escalations, low confidence), with weights recorded so population estimates stay honest.</p>
 <p><strong>Q: What gates a release?</strong> A: Offline regression thresholds on the full suite and critical slices, then canary with online guardrails and automatic rollback triggers. Neither gate alone.</p>
 <p><strong>Q: How big must the golden set be?</strong> A: Big enough that the minimum detectable effect is smaller than changes you care about — compute from variance; hundreds of cases for coarse gates, thousands for 1-point decisions, or use paired comparisons to cut required size.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="power-how-big-an-online-delta-can-you-even-see">Power: how big an online delta can you even see?</h3>
+<p>Offline evals fail by unrepresentativeness; online evals fail by noise. For a binary online metric with baseline rate \(p\), detecting an absolute improvement \(\delta\) at 80% power and 5% significance needs roughly, per arm,</p>
+<div class="math-display">\[n \approx \frac{16\,p(1-p)}{\delta^{2}}.\]</div>
+<p>At \(p=0.30\) (say, task completion) and \(\delta=0.01\), \(n\approx16\times0.21/0.0001=33{,}600\) sessions per arm. A product with 2,000 sessions daily needs about a month for that read, by which time the model, prompts and user mix have drifted. This arithmetic forces the loop design: offline evals must be sensitive enough to kill most bad changes, because online tests can only adjudicate large effects or accumulate over long windows. It also explains why offline–online correlation, not offline score alone, is the asset to manage. Track pairs of (offline delta, online delta) across releases; if the sign agreement is poor, your offline set measures the wrong thing and adding more cases of the same kind will not fix it. Variance reduction helps online: CUPED-style adjustment using pre-period covariates, and paired designs where the same user or task sees both variants, can cut required \(n\) substantially when covariate correlation is high.</p>
+<p>Offline sample size has the same structure: a 500-case set with pass rate near 0.8 has standard error \(\sqrt{0.8\times0.2/500}\approx0.018\), so release-to-release wiggles under about 3.5 points are indistinguishable from noise unless cases are paired across versions, which they should be — same cases, both models, McNemar-style analysis on discordant pairs.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Suppose, hypothetically, a support copilot ships a new retriever. Offline, 800 golden cases improve from 71.0% to 74.5% pass, with 92 cases flipping fail-to-pass and 64 flipping pass-to-fail. The net gain is \(28/800=3.5\) points, but McNemar's statistic is \((92-64)^2/(92+64)=5.03\), significant at roughly \(p=0.025\) — real but modest, and 64 regressions hide inside the improvement. Online, deflection rate moves from 30.0% to 30.6% over 18,000 sessions per arm; the standard error of the difference is about \(\sqrt{2\times0.21/18000}\approx0.0048\), so the 0.6-point move is well inside noise. Sensitivity check: had the team pre-registered "ship if offline gain exceeds 2 points with no critical-category regression", the decision is clean; without pre-registration, the ambiguous online number invites motivated reasoning. The 64 regressed cases, clustered by topic, turn out to matter more than either headline: they concentrate in billing disputes, a high-severity slice the aggregate dilutes.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Offline sets leak into training or prompt-tuning, inflating scores while online reality stalls. Online metrics get gamed by the system itself — shorter answers raise satisfaction clicks while resolution falls. Seasonality and marketing launches confound before/after comparisons that lack randomisation. Guardrail metrics (latency, cost, refusal rate) regress while the primary metric improves. Feedback loops: online thumbs-down data, used naively for training, over-represents angry users and easy-to-judge failures. Finally, eval-loop latency: if offline runs take a day, engineers stop running them and the loop exists only on slides.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If required online \(n\) for your minimum meaningful \(\delta\) exceeds two weeks of traffic, then gate on paired offline evals and use online only for guardrails and large effects.</li>
+<li>If offline and online deltas have disagreed in sign on two of the last five releases, then rebuild offline cases from recent production failures before trusting either.</li>
+<li>If a change regresses any critical slice by more than its pre-set tolerance, then block release regardless of aggregate gain.</li>
+<li>If offline pass-rate deltas are under twice the paired standard error, then call it a tie and decide on cost, latency or simplicity.</li>
+<li>If production failure sampling is not feeding new offline cases monthly, then treat the golden set as stale and discount its verdicts.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2406.12045">τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</a></li>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Offline = controlled gate; online = reality detector; the loop converts failures into tests.</li>
@@ -553,7 +596,7 @@
 <li>Know your minimum detectable effect before reacting to metric moves.</li>
 </ul></article><nav class='pager'><a href='0356-choosing-rag-vs-cag-vs-kag-vs-long-context-vs-fine-tuning.html'>&larr; Choosing RAG vs CAG vs KAG vs long-context vs fine-tuning</a><a class='next' href='0358-golden-dataset-curation-at-scale.html'>Golden dataset curation at scale &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#power-how-big-an-online-delta-can-you-even-see'>Power: how big an online delta can you even see?</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

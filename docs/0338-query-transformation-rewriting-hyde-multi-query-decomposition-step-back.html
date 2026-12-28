@@ -4,6 +4,9 @@
 <title>Query transformation: rewriting, HyDE, multi-query, decomposition, step-back · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="query-transformation-rewriting-hyde-multi-query-decomposition-step-back">Query transformation: rewriting, HyDE, multi-query, decomposition, step-back</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Query transformation: rewriting, HyDE, multi-query, decomposition, step-back</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,549 words · ~8 min read</div><article><h1 id="query-transformation-rewriting-hyde-multi-query-decomposition-step-back">Query transformation: rewriting, HyDE, multi-query, decomposition, step-back</h1>
 <h2 id="definition">Definition</h2>
 <p>Query transformation modifies the user's query before retrieval to close the gap between how people ask and how documents answer. Techniques include rewriting (clarifying, expanding abbreviations, adding context from conversation), HyDE (generating a hypothetical answer document and searching by its embedding), multi-query (generating several phrasings and fusing results), decomposition (splitting multi-part questions into sub-queries), and step-back (asking a more general question first to retrieve background principles).</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,27 @@ step-back: q_general + q_specific -&gt; retrieve both -&gt; combined context
 cost: +1 LLM call (rewrite/HyDE) or n retrievals (multi/decomp); measure recall gain</code></pre>
 <p>Route transforms by query type: conversational follow-ups need rewriting; vague questions benefit from HyDE; comparisons need decomposition. Applying all transforms to all queries burns latency and can hurt precision.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Query transformation: rewriting, HyDE, multi-query, decomposition,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">step-back</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Rewrite for context, HyDE for vagueness, decompose comparisons</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Multi-query buys recall at multiplied retrieval cost</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Step-back retrieves principles</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Route transforms by query type</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Query transformation: rewriting, HyDE, multi-query, decomposition, |
 | step-back                                                          |
 +--------------------------------------------------------------------+
@@ -517,7 +540,7 @@ cost: +1 LLM call (rewrite/HyDE) or n retrievals (multi/decomp); measure recall 
                                   v
 +--------------------------------------------------------------------+
 | 4. Route transforms by query type                                  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: hard-query eval set of 300 questions where naive retrieval recall@10 is 58%. Rewriting conversational queries: +9 points on the follow-up subset. HyDE on vague questions: +7 points, but −3 on precise code-lookup queries (hallucinated specifics mislead), so HyDE is routed only to vague natural-language queries. Decomposition on comparison questions: answer completeness 64%→85%. Multi-query everywhere: +4 points recall at 4× retrieval cost and +300ms — adopted only for a deep-search mode. Step-back helps policy-interpretation questions (+6 faithfulness) and does nothing for factual lookups. The router, not any single transform, is the production win.</p>
 <p>Latency budgeting decides where transforms run: a small fast model for rewriting conversational queries is usually sufficient and keeps added latency near 100–200ms, while HyDE generation quality matters more and may justify a stronger model. Cache transforms for repeated queries, and skip transformation entirely for queries that already retrieve with high confidence.</p>
@@ -544,6 +567,25 @@ cost: +1 LLM call (rewrite/HyDE) or n retrievals (multi/decomp); measure recall 
 <p><strong>Q3. How do you evaluate transforms?</strong> Hard-query labelled set, recall@k and answer quality per transform per query type, latency/cost reported; route only where gains are real.</p>
 <p><strong>Q4. Decomposition risks?</strong> Sub-queries losing interaction effects and synthesis favouring one aspect; require evidence coverage checks per sub-question.</p>
 <p><strong>Q5. Step-back in one line?</strong> Retrieve general principles alongside specifics so the model grounds interpretation, not just facts.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-query recall is a union probability, and unions punish correlation. If each of \(n\) query variants independently retrieves a sufficient chunk with probability \(r\), the chance at least one succeeds is \(1-(1-r)^n\), which for \(r=0.55\) and \(n=4\) promises \(95.9\%\). Real variants are paraphrases generated by one model from one question, so their failures correlate heavily: they share the same misconception about what the user wants and retrieve the same wrong neighbourhood. With pairwise failure correlation, the union gain shrinks toward the single-query rate, and the honest model treats effective variant count \(n_{\text{eff}}\) as far below \(n\):</p>
+<div class="math-display">\[P(\text{union}) = 1-(1-r)^{n_{\text{eff}}}, \qquad 1 \le n_{\text{eff}} \le n.\]</div>
+<p>HyDE attacks a different geometry. A question embedding and a document embedding live in different regions of the space because interrogative phrasing differs from declarative answer text; embedding a hypothetical answer moves the query point toward the document manifold, reducing the systematic offset. The risk is variance: hallucinated specifics displace the point in random directions, helpful when the offset dominates, harmful when the original query was already precise. Decomposition changes the target instead — each sub-query needs its own sufficient chunk, so completeness is a product over sub-questions, and a four-part question with 85% per-part recall completes fully only \(0.85^4 \approx 52\%\) of the time unless synthesis tolerates gaps explicitly.</p>
+<p>Second, hypothetical example: a manufacturing troubleshooting assistant fields vague symptom reports where single-query recall@10 is \(r=0.52\). Four generated variants, measured on labelled failures, behave like \(n_{\text{eff}} \approx 1.9\) independent draws, giving union recall near \(1-0.48^{1.9} \approx 75\%\) rather than the naive \(94.7\%\) — still a large gain, bought at four retrievals plus fusion. Sensitivity check: pushing to eight variants raises measured \(n_{\text{eff}}\) only to about \(2.3\), lifting recall to roughly \(81\%\) while doubling retrieval cost again; meanwhile HyDE alone on the same vague subset reaches \(71\%\) with one extra generation. The sensitivity verdict is that variant count saturates fast because correlation, not count, is the binding constraint, so diversity of variant strategy — one lexical, one HyDE, one step-back — beats eight paraphrases of the same idea.</p>
+<p>Edge cases: rewriters that resolve pronouns using conversation history can attach the wrong antecedent and retrieve confidently about the wrong entity, worse than the ambiguous original. Transforms applied to queries containing exact identifiers dilute the identifier's weight across generated text. Decomposition can split a question whose parts interact — a comparison where the answer depends on a shared constraint — into sub-queries that each retrieve evidence violating that constraint. Step-back generalisation sometimes retrieves principles from the wrong domain entirely, and the generator then grounds a fluent answer in irrelevant theory. Cached transforms freeze yesterday's interpretation of a query whose meaning depends on fresh context.</p>
+<p>Decision rules with thresholds:</p>
+<ul>
+<li>If a query contains an exact code, identifier, or quoted phrase, then skip HyDE and multi-query paraphrasing; retrieve lexically first.</li>
+<li>If measured union recall from variants beats single-query by under five points, then cut variant count or diversify strategies instead of adding paraphrases.</li>
+<li>If decomposition produces more than about five sub-queries, then expect completeness problems and require per-part evidence checks before synthesis.</li>
+<li>If transform latency exceeds roughly 300 ms for interactive search, then use a smaller rewrite model, cache, or route only hard queries through transformation.</li>
+<li>If rewritten queries drop constraints in more than 2% of regression tests, then block deployment of that rewriter version.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2212.10496">Precise Zero-Shot Dense Retrieval without Relevance Labels (HyDE)</a></li>
+<li><a href="https://arxiv.org/abs/2310.06117">Take a Step Back: Evoking Reasoning via Abstraction in Large Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Rewrite for context, HyDE for vagueness, decompose comparisons.</li>
@@ -554,7 +596,7 @@ cost: +1 LLM call (rewrite/HyDE) or n retrievals (multi/decomp); measure recall 
 </ul>
 <p>Transform prompts are production code: version them, regression-test rewrites for constraint preservation, and log original plus transformed queries in traces. When retrieval quality shifts mysteriously, the transform layer is a prime suspect that only logs can convict or clear. Every transform should be individually disable-able by configuration so incidents can shed latency without a deploy.</p></article><nav class='pager'><a href='0337-rerankers-cross-encoders-and-llm-reranking.html'>&larr; Rerankers: cross-encoders and LLM reranking</a><a class='next' href='0339-chunking-deep-recursive-semantic-parent-child-contextual-chunking.html'>Chunking deep: recursive, semantic, parent–child, contextual chunking &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

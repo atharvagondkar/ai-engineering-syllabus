@@ -4,6 +4,9 @@
 <title>LightRAG and HippoRAG · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="lightrag-and-hipporag">LightRAG and HippoRAG</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>LightRAG and HippoRAG</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,728 words · ~9 min read</div><article><h1 id="lightrag-and-hipporag">LightRAG and HippoRAG</h1>
 <h2 id="definition">Definition</h2>
 <p>LightRAG (HKUDS, 2024) is a graph-based RAG system that extracts entities and relationships into a knowledge graph, then retrieves at two levels: <em>low-level</em> retrieval matches specific entities and their immediate relations for detail questions, while <em>high-level</em> retrieval matches abstract themes and relationship keywords for conceptual questions. HippoRAG (Ohio State, NeurIPS 2024) is a neurobiologically inspired design: an LLM extracts schemaless (subject, predicate, object) triples into a knowledge graph, and retrieval runs Personalized PageRank (PPR) seeded from entities recognised in the query, spreading activation across the graph the way hippocampal indexing is hypothesised to support associative memory. HippoRAG 2 (2025) adds passage nodes into the graph and improves factual recall alongside multi-hop reasoning.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,7 +495,30 @@ s = seed distribution over query entities, d ≈ 0.5 in HippoRAG
 passage score = sum of PPR mass on entities contained in the passage</code></pre>
 <p>Top-ranked passages go to the reader LLM. The paper reported large multi-hop gains (up to ~20 points on some benchmarks versus strong iterative-retrieval baselines) with retrieval 10–30× cheaper than iterative LLM hopping, because one PPR run replaces several rounds of LLM calls. Those are benchmark numbers on datasets like MuSiQue and 2WikiMultihopQA; expect smaller deltas on messy enterprise corpora where extraction quality dominates.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">LightRAG and HippoRAG</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. LightRAG: low-level (entities) + high-level (themes) keyword</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">retrieval over an incrementally updatable graph</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. HippoRAG: schemaless triples + synonymy edges + Personalized</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">PageRank seeded by query entities</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. PPR: r = (1-d)s + dADr; passage score aggregates entity mass</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Both live or die on extraction quality</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | LightRAG and HippoRAG                                              |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +542,7 @@ passage score = sum of PPR mass on entities contained in the passage</code></pre
                                   v
 +--------------------------------------------------------------------+
 | 4. Both live or die on extraction quality                          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical toy graph: entities {Maya Chen, Northwind, Helios Labs, Priya Nair, Vertex Fund} with edges Maya→CEO-of→Northwind, Northwind→acquired→Helios Labs, Priya→founded→Helios Labs, Priya→partner-at→Vertex Fund. Question: "Who founded the company Northwind acquired, and where do they work now?" NER seeds {Northwind}. PPR with d=0.5 spreads mass: Helios Labs gets strong activation (one hop), Priya Nair next (two hops via founded), Vertex Fund weaker (three hops). Passages mentioning Priya and Vertex rank above generic Northwind passages, so the reader sees the full chain in one retrieval. In LightRAG terms, "Northwind acquisition" is a low-level keyword hitting the acquired relation, while a question like "what is Northwind's M&amp;A strategy?" would route through high-level keywords to thematic relations instead.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +565,19 @@ passage score = sum of PPR mass on entities contained in the passage</code></pre
 <p><strong>Q: How do you choose the damping factor?</strong> A: Lower d keeps mass near seeds (precision, shallow hops); higher d diffuses further (recall, more hub contamination). Tune on multi-hop questions with known hop counts; HippoRAG's 0.5 is a starting point, not a law.</p>
 <p><strong>Q: LightRAG vs HippoRAG for a product?</strong> A: LightRAG if questions mix detail and themes and the corpus updates often; HippoRAG if multi-hop factual chaining is the core workload and you can invest in extraction quality.</p>
 <p><strong>Q: How do you debug a wrong answer?</strong> A: Check in order: was the fact extracted, was the query entity linked, did PPR rank the right passage in top-k, did the reader use it. Each stage needs its own logged artefact.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Personalized PageRank is a random walk with restart: follow an edge with probability \(d\) or teleport to seed distribution \(s\) with probability \(1-d\). Its fixed point \(r=(1-d)s+dP^Tr\), with \(P\) row-normalised adjacency, expands over path lengths as \(r=(1-d)\sum_{t\ge0}d^t(P^T)^ts\). A node \(h\) hops away receives mass scaled near \(d^h\) times branching dilution, so \(d=0.5\) gives two-hop evidence roughly a quarter of seed-scale weight before degree effects, while \(d=0.85\) reaches farther but lets hubs accumulate mass. Effective horizon is about \(1/(1-d)\) steps. Passage scoring sums entity mass, so long passages mentioning many mediocre entities can outrank a short passage with the decisive one unless length normalisation is applied:</p>
+<div class="math-display">\[r=(1-d)\sum_{t=0}^{\infty}d^t(P^T)^ts,\qquad \mathrm{score}(p)=\frac{\sum_{e\in p}r_e}{|p|^{\alpha}}\]</div>
+<p>LightRAG has different failure algebra: low-level and high-level results are unioned under a token budget, so if thematic relations consume fraction \(f\), detail evidence receives only \(1-f\); ranking within each level does not guarantee the right split across levels. Keyword extraction errors therefore become budget-allocation errors.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a supply-chain graph has 2 million entities and average degree 6, hence about 12 million edges. Power iteration costs \(O(|E|)\) per sweep; 20 sweeps are 240 million edge relaxations, feasible in optimised sparse code but wasteful per query without local push approximations that expand only where residual mass exceeds a threshold. Sensitivity: raising \(d\) from 0.5 to 0.8 lengthens horizon from about 2 to 5 steps, improving three-hop recall while increasing hub contamination in skewed graphs; lowering synonymy threshold from 0.8 to 0.7 merges more aliases but can fuse distinct subsidiaries sharing a brand stem. Seeding with three entities instead of one dilutes each seed to \(1/3\) under uniform \(s\), which can bury the one chain that mattered.</p>
+<p>Edge cases include seed entities absent from the graph, pronouns hiding subjects during extraction, and reversed relation direction when directed edges are treated as undirected. LightRAG may emit a theme where a part number was needed. Incremental inserts create duplicate entities that split PPR mass between twins, and stale edges keep deleted relationships retrievable. Passage nodes in later HippoRAG variants help grounding but add another node type whose degree can distort diffusion.</p>
+<p>Decision rules: if questions need two or more hops and extraction recall exceeds 0.85, then PPR retrieval is worth graph cost. If questions mix themes and details with frequent updates, then dual-level LightRAG retrieval is the safer default. If top passages share one hub entity, then add degree penalisation or lower \(d\) before adding passages. If seed-linking confidence is low, then fall back to vector retrieval rather than diffusing from a wrong entity. If passage lengths vary over about 5x, then tune \(\alpha\) on labelled multi-hop questions.</p>
+<p>Local push algorithms make PPR practical at query time by maintaining residual mass and expanding only nodes whose residual exceeds a threshold \(\epsilon\); work then scales with volume of the explored neighbourhood rather than whole graph, at approximation error controlled by \(\epsilon\). This changes capacity planning: hub-heavy graphs still explode neighbourhoods, so degree caps or hub splitting may matter more than raw entity count. For LightRAG, profile update behaviour separately: incremental insertion avoids rebuilds, but repeated merges can accumulate description text until entity profiles bloat context; cap profile length and re-summarise periodically. Both systems should log the retrieval artefact — seed entities, PPR top nodes, or low- and high-level keywords — because answer errors are otherwise indistinguishable from generation errors. A useful ablation is oracle seeding: if supplying gold query entities fixes answers, invest in linking; if not, extraction or passage ranking is the bottleneck and better seeds will not save the design.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2410.05779">LightRAG: Simple and Fast Retrieval-Augmented Generation</a></li>
+<li><a href="https://arxiv.org/abs/2405.14831">HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>LightRAG: low-level (entities) + high-level (themes) keyword retrieval over an incrementally updatable graph.</li>
@@ -548,7 +587,7 @@ passage score = sum of PPR mass on entities contained in the passage</code></pre
 <li>Graph retrieval complements, not replaces, passage-level evidence for citation.</li>
 </ul></article><nav class='pager'><a href='0343-graphrag-and-lazygraphrag.html'>&larr; GraphRAG and LazyGraphRAG</a><a class='next' href='0345-kag-schema-constrained-kg-logical-form-reasoning.html'>"KAG: schema-constrained KG + logical-form reasoning" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

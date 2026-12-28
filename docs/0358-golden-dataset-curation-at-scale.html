@@ -4,6 +4,9 @@
 <title>Golden dataset curation at scale · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="golden-dataset-curation-at-scale">Golden dataset curation at scale</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Golden dataset curation at scale</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,764 words · ~9 min read</div><article><h1 id="golden-dataset-curation-at-scale">Golden dataset curation at scale</h1>
 <h2 id="definition">Definition</h2>
 <p>A golden dataset is a versioned, labelled set of evaluation cases that acts as the ground truth for offline quality decisions: inputs representative of real usage plus edge and adversarial cases, expected outputs or scoring rubrics, and metadata slices (intent, difficulty, language, risk tier) enabling sliced analysis. Curation at scale is the operational discipline around it — sourcing from production and synthesis, deduplication, labelling guidelines, inter-rater quality control, coverage management, refresh and retirement — so the set stays representative as the product and its traffic evolve, rather than fossilising at launch.</p>
 <h2 id="intuition">Intuition</h2>
@@ -490,7 +493,36 @@
         slices: [intent, difficulty, language, risk], source, created, version}</code></pre>
 <p>Coverage matrix: slices × counts, reviewed against traffic distribution; deliberate oversampling of rare-but-critical slices (safety, money movement) with weights noted so aggregate scores can be reported both raw and traffic-weighted. Versioning: dataset changes are code changes — changelog, diff review, and score comparability notes, because a score jump caused by easier cases is fraud against yourself. Refresh cadence: add production failures continuously, review slice proportions quarterly, retire cases whose expected behaviour policy has changed (with tombstones, not silent deletion).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Golden dataset curation at scale</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Golden set = versioned cases + expected behaviour + slice</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">metadata</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Mix sources: production, failure-mined, expert</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">edge/adversarial, synthetic gap-fill - tagged</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Coverage matrix vs traffic; oversample rare-but-critical,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">report weighted and raw</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Deduplicate, hold out a private partition, retire policy-stale</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">cases with tombstones</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Golden dataset curation at scale                                   |
 +--------------------------------------------------------------------+
                                   |
@@ -516,7 +548,7 @@
 +--------------------------------------------------------------------+
 | 4. Deduplicate, hold out a private partition, retire policy-stale  |
 | cases with tombstones                                              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: banking assistant golden set grows from 200 launch cases to 1,500 over a year. Coverage audit finds: balance/transaction queries 55% of set vs 40% of traffic (over-weighted), dispute queries 3% of set vs 12% of traffic and highest complaint severity, Hindi-language queries absent despite 8% of traffic, adversarial prompt-injection cases only 15. Curation sprint: mine 200 dispute cases from resolved tickets (sanitised), commission 120 Hindi cases with native-speaker labelling, expand injection suite to 80 variants, deduplicate 140 near-identical balance queries. Result: aggregate score drops from 91% to 86% — not a regression, a more honest measurement — and the next prompt change is gated on dispute-slice performance specifically.</p>
 <p>Scale also introduces governance questions that small sets dodge. Who may add cases, who approves label changes, and how are disputes resolved when product policy itself is ambiguous? Mature programmes treat the golden set like a regulated artefact: named owner, change review, access control (cases often derive from real user data), retention rules, and an audit trail linking each case to its source and labelling history. Coverage should also be reviewed against risk, not only traffic: a slice representing 0.1% of queries but involving money movement, safety advice or legal exposure deserves case counts far beyond its traffic share, because the cost of a regression there dwarfs its frequency. Conversely, slices the product has deliberately deprecated should be retired so the set measures the product you ship, not the one you used to ship. Documenting these decisions in a dataset card — sources, proportions, known gaps, labelling process, version history — lets new team members interpret scores correctly instead of treating the number as self-explanatory.</p>
@@ -541,6 +573,29 @@
 <p><strong>Q: How do you keep it representative?</strong> A: Periodic coverage audits against traffic distribution, stratified production sampling, slice quotas with deliberate oversampling of high-risk rarity, and refresh/retirement discipline.</p>
 <p><strong>Q: Who labels, and how do you trust labels?</strong> A: Trained annotators with guidelines and examples, dual labelling with adjudication on samples, agreement metrics tracked, gold-seed cases inserted to detect drift.</p>
 <p><strong>Q: Synthetic cases — yes or no?</strong> A: Yes for coverage gaps and adversarial breadth, tagged by source, human-audited on a sample, and never allowed to dominate the set or replace production cases.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="sizing-slices-and-why-label-noise-caps-everything">Sizing slices, and why label noise caps everything</h3>
+<p>A golden set is a measurement instrument, and its resolution is set per slice, not overall. To estimate a slice pass rate within \(\pm e\) at 95% confidence in the worst case (\(p=0.5\)) needs</p>
+<div class="math-display">\[n_{\text{slice}} \approx \frac{1.96^{2}\times0.25}{e^{2}} \approx \frac{0.96}{e^{2}},\]</div>
+<p>so \(\pm5\) points needs about 384 cases per slice and \(\pm10\) points needs about 96. A 2,000-case set split across 20 intent slices gives 100 per slice — enough to spot catastrophes, not to rank close models per slice. Teams that report per-slice deltas of 3 points on 100 cases are reading noise. The remedy is tiering: a large cheap set for aggregate gating, plus deliberately oversampled critical slices where decisions actually hinge.</p>
+<p>Label noise imposes a second cap. If gold labels are wrong with rate \(\eta\), a perfect system scores at most \(1-\eta\), and measured differences between systems shrink by roughly a factor \((1-2\eta)\) under symmetric noise. At \(\eta=0.08\), a true 5-point gap appears as about 4.2 points, and chasing the last points of "improvement" means fitting annotator mistakes. Estimating \(\eta\) via double-labelling a sample and adjudicating disagreements is therefore not bureaucracy; it tells you when to stop optimising against the set. Inter-annotator agreement (Cohen's \(\kappa\)) below about 0.6 usually signals rubric ambiguity rather than annotator carelessness, and the fix is rewriting the labelling guide with the disagreed examples, then relabelling.</p>
+<h3 id="a-second-quantified-example-hypothetical">A second quantified example (hypothetical)</h3>
+<p>Imagine, hypothetically, curating 3,000 cases for a claims assistant from production logs. Stratified sampling by intent and outcome yields 22 slices; the rarest critical slice, suspected fraud referrals, is 1.5% of traffic, so proportional sampling gives only 45 cases — a \(\pm15\)-point margin, useless for gating. Oversampling that slice to 300 cases (and weighting aggregate scores back to traffic proportions) gives roughly \(\pm5.7\) points worst case. Double-labelling 400 random cases finds 7% disagreement, adjudication shows the guide was ambiguous on "partially covered" claims; after guide revision and relabelling, disagreement falls to 3%. Sensitivity check: if oversampled slices are not reweighted in the aggregate, the headline score overstates fraud-referral difficulty and a model improving common intents looks worse than it is; if they are reweighted, slice scores must still be reported raw alongside, or the critical slice disappears into the average it was oversampled to escape.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Sampling only from successful production sessions bakes in survivorship bias; failures that users abandon leave thin logs. PII and consent constraints can silently remove exactly the sensitive slices you most need. Near-duplicate cases from templated traffic inflate effective sample size on paper while adding little information — deduplicate by semantic similarity. Temporal drift makes last year's golden set a museum: product, policy and user language move. Annotator drift is subtler: the same team labels differently in month six than month one unless calibration sets are re-scored. Finally, golden answers written by experts may be unachievable from the retrieved evidence alone, punishing systems for missing information no system could access.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a slice drives release decisions, then size it to at least about 100 cases for catastrophe detection and 350+ for ranking close models.</li>
+<li>If double-labelling disagreement exceeds 5%, then fix the guide and relabel before using the set to compare models within that margin.</li>
+<li>If critical slices are under 5% of traffic, then oversample them and report raw slice scores plus traffic-weighted aggregates.</li>
+<li>If more than roughly a fifth of cases predate the last major product or policy change, then refresh from recent production before the next gate.</li>
+<li>If deduplication removes over 15% of cases, then your effective sample size was overstated; resize slices using post-dedup counts.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1803.09010">Datasheets for Datasets</a></li>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Golden set = versioned cases + expected behaviour + slice metadata; changes are code changes.</li>
@@ -550,7 +605,7 @@
 <li>Score drops after curation usually mean measurement got honest.</li>
 </ul></article><nav class='pager'><a href='0357-offline-vs-online-evals-and-the-eval-loop.html'>&larr; Offline vs online evals and the eval loop</a><a class='next' href='0359-rubric-design-for-llm-outputs.html'>Rubric design for LLM outputs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sizing-slices-and-why-label-noise-caps-everything'>Sizing slices, and why label noise caps everything</a><a class='toc-3' href='#a-second-quantified-example-hypothetical'>A second quantified example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

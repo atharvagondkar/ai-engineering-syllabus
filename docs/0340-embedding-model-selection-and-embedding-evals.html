@@ -4,6 +4,9 @@
 <title>Embedding model selection and embedding evals · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="embedding-model-selection-and-embedding-evals">Embedding model selection and embedding evals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Embedding model selection and embedding evals</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,633 words · ~8 min read</div><article><h1 id="embedding-model-selection-and-embedding-evals">Embedding model selection and embedding evals</h1>
 <h2 id="definition">Definition</h2>
 <p>Embedding model selection chooses the model that maps queries and passages into a vector space where relevance becomes geometric closeness. Selection variables include dimensions, context length, multilingual and domain fit, asymmetric query/passage encoding, Matryoshka truncation support, latency and cost. Embedding evaluation measures retrieval quality on your corpus and query distribution — labelled query–passage pairs scored by recall@k, MRR and nDCG — rather than trusting public leaderboard rankings.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,24 @@ check: query/passage prefixes, normalisation, metric match training
 bake-off: 3 candidate models, same chunking/index, decide on quality per rupee</code></pre>
 <p>Changing embedding models means re-embedding the corpus and rebuilding indexes — a migration to plan, version and A/B test, not a config flip.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Embedding model selection and embedding evals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Evaluate on your corpus/queries</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Check prefixes, normalisation, distance metric against training</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Storage = chunks x dims x bytes</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Segment evals by language and query type</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Embedding model selection and embedding evals                      |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +538,7 @@ bake-off: 3 candidate models, same chunking/index, decide on quality per rupee</
 | 4. Segment evals by language and query type                        |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: bake-off for a bilingual support corpus (English/Hindi, 2M chunks). Model A (leaderboard favourite, 1536 dims): recall@10 84% English, 61% Hindi. Model B (multilingual, 1024 dims): 82% English, 79% Hindi. Model C (small, 384 dims): 76%/70% at one-fifth storage. Weighted by actual traffic (60% English, 40% Hindi), B wins overall; Matryoshka truncation of B to 512 dims loses 0.8 points and halves storage — adopted. Fine-tuning B on 20k in-domain pairs later adds 3 points on product-specific queries. Total cost comparison includes re-embedding 2M chunks and index memory, not just API price per token.</p>
 <p>Query-side caching and batching also belong in the cost model: repeated or near-duplicate queries can reuse embeddings, and ingestion embedding should batch aggressively to use provider throughput. These operational details often separate two models whose headline quality is identical but whose monthly bills differ by multiples.</p>
@@ -546,6 +566,19 @@ bake-off: 3 candidate models, same chunking/index, decide on quality per rupee</
 <p><strong>Q3. What is asymmetric encoding?</strong> Different treatment for queries vs passages (prefixes/instructions), reflecting their different length and role; must match model training.</p>
 <p><strong>Q4. When fine-tune embeddings?</strong> When generic models plateau on domain vocabulary and you have labelled pairs; measure gain against re-embedding and maintenance cost.</p>
 <p><strong>Q5. How do you build the eval set?</strong> Real queries, judged relevant passages, hard negatives, language/type segments; refresh as distribution shifts.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Recall is a set-overlap statistic, not a probability that an answer is right. For query \(q\) with relevant set \(R_q\) and retrieved set \(S_k\) of size \(k\), \(\mathrm{Recall@k}=|R_q\cap S_k|/|R_q|\), whereas precision divides by \(k\) and MRR uses only the first relevant rank. When \(|R_q|\) is one, each query scores 0 or 1, so averaging 200 queries gives standard error near \(\sqrt{p(1-p)/200}\), about 3.5 points at \(p=0.5\). Model gaps below roughly two standard errors are noise unless queries are paired and a paired test is used. Graded relevance needs nDCG, whose discount makes rank 1 worth far more than rank 10:</p>
+<div class="math-display">\[\mathrm{nDCG@k}=\frac{\sum_{i=1}^{k}(2^{rel_i}-1)/\log_2(i+1)}{\sum_{i=1}^{k}(2^{rel_i^*}-1)/\log_2(i+1)}\]</div>
+<p>where \(rel_i^*\) is the ideal ordering. Storage and scan bandwidth scale as \(Ndb\) for \(N\) chunks, dimension \(d\) and \(b\) bytes, so doubling \(d\) doubles memory even if recall gains one point. Matryoshka truncation changes \(d\) after encoding; ordinary truncation does not, because coordinates were not ordered by importance during training. Query encoding cost also matters at high QPS: a model twice as slow to embed queries can dominate p95 even with a smaller index.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a legal corpus has 400 judged queries, 25% code-heavy. Model X scores recall@10 0.88 overall and 0.70 on codes, implying 0.94 elsewhere; model Y scores 0.86 overall and 0.84 on codes, implying about 0.87 elsewhere. If code queries rise to 50% of traffic, X falls to \(0.5(0.94)+0.5(0.70)=0.82\) while Y becomes \(0.5(0.87)+0.5(0.84)=0.855\), reversing the ranking without either model changing. Sensitivity: at 800 queries the standard error shrinks by \(\sqrt{2}\) versus 400, so a 1.5-point paired gap may become actionable; at 100 queries it should not trigger costly re-embedding. Weighting segments by revenue or risk rather than traffic can reverse the choice again, so weights must be declared before seeing results.</p>
+<p>Edge cases include near-duplicate gold passages inflating recall, answers spanning two chunks so neither alone is judged relevant, and instruction prefixes applied at indexing but not query time. Long passages can win by containing more terms while diluting the exact clause, and multilingual tokenisation may truncate a passage earlier than its English twin. Identifier-heavy text often needs lexical retrieval because embeddings smooth over digits that carry all the meaning. Score distributions also shift with corpus growth, so a fixed similarity threshold calibrated on 10,000 chunks misbehaves at ten million.</p>
+<p>Decision rules: if the paired recall@10 gap is under 2 points and its interval crosses zero, then choose on cost, latency and licence. If any segment above 15% of traffic trails the aggregate by over 8 points, then require a segment fix or hybrid retrieval before launch. If halving dimension loses under 0.5 points, then adopt the smaller index and spend saved memory on rescoring. If exact identifiers drive failures, then add BM25 or grep instead of a larger embedding model. If re-embedding cost exceeds a month of serving savings, then defer migration to a scheduled rebuild.</p>
+<p>A subtler derivation concerns pooling judgements. If assessors label only pooled top results from candidate systems, unpooled relevant passages are treated as irrelevant, biasing recall against a new model that finds different material. Pool depth should cover every candidate's top \(k\), and residual unjudged rate should be reported beside recall. Likewise, chunking is a confounder: changing chunk size changes \(|R_q|\) and gold mapping, so model bake-offs must freeze chunking, index parameters and \(k\), or attribute gains to the pipeline rather than the encoder. Finally, normalisation interacts with quantisation: int8 codes of unit vectors preserve cosine ranking better than codes of vectors with wide magnitude spread, so evaluate the exact stored representation, not the float original. A model winning in float32 can lose after binary quantisation if its information is spread thinly across coordinates rather than concentrated in signs. Report the full operating point — dimension, precision, index, latency and segment scores — because that bundle, not the model name, is what production actually runs.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2210.07316">MTEB: Massive Text Embedding Benchmark</a></li>
+<li><a href="https://arxiv.org/abs/2205.13147">Matryoshka Representation Learning</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Evaluate on your corpus/queries; leaderboards are hints, not verdicts.</li>
@@ -556,7 +589,7 @@ bake-off: 3 candidate models, same chunking/index, decide on quality per rupee</
 </ul>
 <p>Embedding drift monitoring belongs in production: query distribution shifts, new product vocabulary arrives, and recall decays silently. Periodic re-evaluation on fresh labelled samples, plus tracking retrieval score distributions, catches decay before answer quality complaints do. Document the chosen model, prefixes and metric in the index metadata so future migrations start from facts, not archaeology.</p></article><nav class='pager'><a href='0339-chunking-deep-recursive-semantic-parent-child-contextual-chunking.html'>&larr; Chunking deep: recursive, semantic, parent–child, contextual chunking</a><a class='next' href='0341-ann-indexes-hnsw-ivf-pq-and-vector-quantisation.html'>ANN indexes: HNSW, IVF, PQ and vector quantisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

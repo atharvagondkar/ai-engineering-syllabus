@@ -4,6 +4,9 @@
 <title>"OpenTelemetry GenAI semantic conventions: operations and attributes" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="opentelemetry-genai-semantic-conventions-operations-and-attributes">OpenTelemetry GenAI semantic conventions: operations and attributes</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"OpenTelemetry GenAI semantic conventions: operations and attributes"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,737 words · ~9 min read</div><article><h1 id="opentelemetry-genai-semantic-conventions-operations-and-attributes">OpenTelemetry GenAI semantic conventions: operations and attributes</h1>
 <h2 id="definition">Definition</h2>
 <p>The OpenTelemetry GenAI semantic conventions standardise how AI operations are named and described in telemetry, so traces from different frameworks and providers are comparable in any observability backend. Core elements: <code>gen_ai.operation.name</code> classifying the span (values include chat, text_completion, embeddings, execute_tool, invoke_agent, create_agent, retrieval, and others as the conventions evolve), <code>gen_ai.provider.name</code> and <code>gen_ai.request.model</code> / <code>gen_ai.response.model</code> identifying who served what, token usage attributes (<code>gen_ai.usage.input_tokens</code>, <code>gen_ai.usage.output_tokens</code>, with cache and reasoning token splits in newer revisions), finish reasons, and request parameters such as temperature and max tokens. The conventions are under active development — status has been Development/experimental, with the GenAI conventions moving to their own repository — so pinning the convention version you emit is part of correct implementation.</p>
 <h2 id="intuition">Intuition</h2>
@@ -501,7 +504,36 @@ Events (opt-in): prompt/response content capture as span events or log records,
   gated by privacy controls; evaluation results as events in newer revisions.</code></pre>
 <p>Agent-specific operations (invoke_agent, create_agent, execute_tool) let agent span trees be built consistently across harnesses. Because conventions evolve — attribute renames have occurred, e.g. around system/provider naming — production practice is: emit a pinned convention version, record that version in resource attributes, map at ingestion if backends lag, and treat convention upgrades as migrations with dashboard/alert updates, not silent library bumps. Where conventions lack a field you need (prompt template version, tenant, feature flag), use your own namespaced attributes alongside, never overload standard ones.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">OpenTelemetry GenAI semantic conventions: operations and</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">attributes</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. gen_ai.operation.name: chat, execute_tool, invoke_agent,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">retrieval, embeddings</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">2. Capture provider, requested vs served model, token usage</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">splits, finish reasons</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">3. Conventions are evolving (Development status): pin and record</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">the version</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">4. Custom needs go in your own namespace</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | OpenTelemetry GenAI semantic conventions: operations and           |
 | attributes                                                         |
 +--------------------------------------------------------------------+
@@ -527,7 +559,7 @@ Events (opt-in): prompt/response content capture as span events or log records,
                                   v
 +--------------------------------------------------------------------+
 | 4. Custom needs go in your own namespace                           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: platform team supports three agent frameworks across two model providers. Before conventions: cost dashboard joins on three different model attribute names; a provider silently routes requests to a newer snapshot and quality shifts with no visible cause. After adopting GenAI conventions with pinned version: every chat span carries operation, provider, requested vs served model, and token splits; the snapshot change appears as <code>gen_ai.response.model</code> divergence and is correlated with the quality dip within an hour. Tool spans (<code>execute_tool</code>) and agent spans (<code>invoke_agent</code>) from different frameworks render in one trace view. Migration cost: instrumentation updates plus dashboard rewrites, amortised across every future framework/provider change.</p>
 <p>Adoption strategy matters because conventions only pay off when coverage is broad. Partial instrumentation, with model spans conformant but tool and retrieval spans homegrown, still fragments the trace view and breaks cross-framework aggregation. A pragmatic rollout instruments the harness layer first, since harness-emitted spans cover every agent built on it, then provider SDK auto-instrumentation, then custom tools. Validation tooling helps: schema checks in CI that emit sample spans and assert required attributes, types and naming, catching instrumentation regressions before they reach production dashboards. Attribute value conventions deserve equal attention, with operation names and provider identifiers from the standard enumerations, model names as served, and error types from the standard taxonomy where possible, because free-text values fragment aggregation just as surely as inconsistent keys. The goal is boring uniformity: any span, from any service, readable by any tool, aggregatable without per-service translation tables.</p>
@@ -551,6 +583,18 @@ Events (opt-in): prompt/response content capture as span events or log records,
 <p><strong>Q: How do you handle convention churn?</strong> A: Pin versions, record them in resource attributes, dual-emit or map during transitions, and update dashboards/alerts as part of the migration.</p>
 <p><strong>Q: Which attributes are non-negotiable?</strong> A: Operation name, provider, requested and served model, input/output tokens (with cache/reasoning splits where available), finish reasons, error type — plus your prompt/config versions as custom attributes.</p>
 <p><strong>Q: Where does content belong?</strong> A: Opt-in events/log records with redaction and retention controls, referenced from spans — not default span attributes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Semantic conventions are a schema contract, and their economic value follows cardinality arithmetic. A metric or indexed attribute combination creates one time series per distinct label tuple, so adding an attribute with \(v\) values multiplies series count by up to \(v\) when combined with existing labels. Model name with a dozen values is manageable; conversation identifier with millions of values is a cardinality explosion that can dominate backend cost and query latency. Span attributes tolerate higher cardinality than metric labels because spans are stored as events rather than pre-aggregated series, but indexing every attribute for search recreates the same cost in another form. The convention design therefore separates low-cardinality operational attributes, such as operation name, provider and model, from high-cardinality identity and content, which belong in traces or logs with retention controls. Requested versus served model is the canonical example of a cheap attribute pair with outsized diagnostic value: their divergence rate is a direct measure of silent provider routing or alias movement.</p>
+<div class="math-display">\[N_{\text{series}}\approx\prod_j v_j,\qquad \text{divergence rate}=\frac{\#\{\text{requested}\neq\text{served}\}}{\#\text{calls}}\]</div>
+<p>Consider a second hypothetical, distinct from the multi-framework platform: a voice-agent company emits chat spans from four services and adds tenant identifier, with 8,000 tenants, as a metric label beside model and operation. Series count jumps from roughly \(4\times6=24\) combinations to a theoretical \(192{,}000\), and the metrics backend bill rises before any dashboard uses tenant-level latency. Sensitivity is multiplicative, so adding region with five values on top would approach a million series. Moving tenant to span attributes and keeping a separate, deliberately aggregated per-tenant daily rollup preserves billing questions without paying streaming cardinality. In the same hypothetical, requested-versus-served divergence sits at \(0.3\%\) normally, then spikes to \(18\%\) for one provider region; that single ratio localises a routing change faster than quality sampling, which needs thousands of judged calls to confirm a two-point drop.</p>
+<p>Edge cases include convention version skew, where one service emits an older attribute name and dashboards silently split one population into two. Provider names that embed deployment regions fragment aggregation. Token attributes can double-count when cache-read tokens are included in input tokens by one provider and reported separately by another, so cost formulas must know each provider's accounting convention. Finish reasons are provider-specific strings that need mapping before cross-provider refusal rates mean anything. Content capture enabled for debugging in one environment can leak into production through shared configuration.</p>
+<p>Decision rules protect the contract. If an attribute has more than roughly one hundred distinct values, then keep it out of metric labels. If requested-versus-served divergence exceeds one percent for an hour, then alert as a provider-change event. If a convention version changes, then dual-emit or map in the collector and update dashboards in the same change. If token splits are unavailable from a provider, then record totals only and flag cost estimates as approximate rather than inventing splits. If a custom attribute is needed, then namespace it under your organisation instead of overloading a standard field.</p>
+<p>Adoption works best when conventions are enforced by instrumentation libraries rather than by reviewer vigilance. Shared wrappers that set operation, provider, model and token attributes make the correct span the easy span, while lint rules or collector transforms can reject or repair spans missing required fields. Dashboards should display convention version alongside data so a rename is visible as a schema event instead of a mysterious traffic drop. During transitions, mapping old names to new in the collector preserves historical queries, but the mapping needs an expiry date or it becomes permanent translation debt. The goal is boring uniformity at the boundary so that interesting variation in behaviour remains visible.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+<li><a href="https://github.com/traceloop/openllmetry">OpenLLMetry</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li><code>gen_ai.operation.name</code>: chat, execute_tool, invoke_agent, retrieval, embeddings...</li>
@@ -565,7 +609,7 @@ Events (opt-in): prompt/response content capture as span events or log records,
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0371-agent-trace-span-trees-the-debugging-unit.html'>&larr; "Agent trace span trees: the debugging unit"</a><a class='next' href='0373-otel-genai-metrics-and-events.html'>OTel GenAI metrics and events &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

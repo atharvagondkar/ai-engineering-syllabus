@@ -4,6 +4,9 @@
 <title>OTel GenAI metrics and events · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="otel-genai-metrics-and-events">OTel GenAI metrics and events</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>OTel GenAI metrics and events</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,662 words · ~8 min read</div><article><h1 id="otel-genai-metrics-and-events">OTel GenAI metrics and events</h1>
 <h2 id="definition">Definition</h2>
 <p>Beyond spans, the OpenTelemetry GenAI conventions define metrics and events for AI operations. Metrics include operation duration histograms (<code>gen_ai.client.operation.duration</code>), token usage histograms (<code>gen_ai.client.token.usage</code>, split by token type — input/output and, in newer revisions, cache/reasoning categories), and time-to-first-token style measures for streaming responses as conventions have expanded. Events are timestamped records attached to spans or emitted as logs: prompt/response content capture (opt-in), evaluation results, and other notable occurrences during an operation. Metrics give cheap, aggregatable, alertable time series; events preserve discrete, contextual detail that aggregation would destroy.</p>
 <h2 id="intuition">Intuition</h2>
@@ -489,7 +492,30 @@
 <p>Events in the GenAI conventions have evolved: earlier revisions defined span events for system/user/assistant messages and tool calls; the direction of travel is toward log-based event records with standardised names, including evaluation-result events (<code>gen_ai.evaluation.result</code> style) carrying evaluator name, score and label. Because this area is actively changing, pin convention versions and verify event names against the version you emit. Content-bearing events remain opt-in with redaction: the default telemetry posture records that an operation happened, how long it took and what it cost — not what the user said.</p>
 <p>Aggregation architecture matters at scale: SDKs aggregate histograms in-process and export periodically via OTLP; collectors can further aggregate, filter dimensions, and route metrics to time-series backends while traces go to trace stores. Exemplar links connect histogram buckets back to example trace IDs, closing the loop from alert to diagnosis.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">OTel GenAI metrics and events</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Metrics: operation duration + token usage histograms, TTFT/TPOT</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">for streaming</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Events: opt-in content capture, evaluation results, guardrail</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">occurrences</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Low-cardinality dimensions only</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Percentiles with volume minimums</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | OTel GenAI metrics and events                                      |
 +--------------------------------------------------------------------+
                                   |
@@ -513,7 +539,7 @@
                                   v
 +--------------------------------------------------------------------+
 | 4. Percentiles with volume minimums                                |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: chat product emitting GenAI metrics for two models. Dashboard: operation duration p50/p95 by model, token usage by type, TTFT p95, error rate. A release shifts traffic to a reasoning model: duration p95 rises 4s → 11s, output tokens per request triple (reasoning tokens now visible as their own type), cost rate doubles, while TTFT stays flat — users see first tokens quickly but wait longer for completion. Alert on cost-rate burn fires before the monthly bill does; product decides reasoning depth is worth it for complex intents only and routes simple intents back. An evaluation-result event stream from sampled quality scoring shows accuracy up 2 points on complex slice, flat elsewhere, supporting the routing decision with evidence rather than preference.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -537,6 +563,18 @@
 <p><strong>Q: What belongs in an event versus a span attribute?</strong> A: Discrete occurrences during an operation (eval verdict, guardrail hit, content sample) as events; stable operation descriptors as attributes.</p>
 <p><strong>Q: How do you alert on token spend?</strong> A: Cost-rate burn alerts over windows with budget-derived thresholds, dimensioned by model/feature so the alert names the culprit.</p>
 <p><strong>Q: TTFT vs total duration — which SLO?</strong> A: Both: TTFT for perceived responsiveness in streaming, total duration/TPOT for completion and cost. Report by model and intent slice.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Histograms, not averages, are the honest primitive for GenAI latency and token metrics because both distributions are heavy-tailed. A histogram with bucket boundaries \(b_i\) estimates quantiles by interpolation inside buckets, so bucket placement determines which percentile questions can be answered accurately; coarse buckets above ten seconds make p99 little more than a guess. Mean duration can stay flat while p95 doubles when a reasoning mode affects a minority of requests, which is exactly the failure mode averages conceal. Token-usage histograms split by token type allow cost rate to be derived as a weighted sum, where input, output, cache and reasoning tokens carry different prices. Events complement metrics by preserving individual occurrences, such as evaluation results or content capture, but event volume scales with requests, so sampling and retention decide whether events are evidence or merely expensive logs. The design question is which questions must be answerable in aggregate, cheaply and alertably, and which require per-request reconstruction from traces.</p>
+<div class="math-display">\[\text{cost rate}=\sum_{\text{type}} \text{price}_{\text{type}}\times \text{tokens}_{\text{type}}/\text{second},\qquad \hat q_p \approx b_i+\frac{pN-C_{i-1}}{c_i}(b_{i+1}-b_i)\]</div>
+<p>Take a second hypothetical, distinct from the reasoning-model traffic shift: a code-review assistant emits duration and token histograms for two models. Mean duration is 3.1 seconds for both, yet p95 is 6 seconds for one and 19 seconds for the other because long diffs trigger extended reasoning. Sensitivity to bucket design is immediate: with buckets ending at 5, 10 and 30 seconds, the p95 estimate for the slow model interpolates across a twenty-second-wide bucket and can err by several seconds, while adding boundaries at 15 and 20 seconds sharpens the estimate without new instrumentation. Cost sensitivity is similar. Output tokens average 900, but the top decile averages 6,000 reasoning-heavy tokens and contributes over forty percent of spend, so an alert on mean tokens per request fires late compared with an alert on cost rate computed from the token-type split.</p>
+<p>Edge cases include histogram aggregation across services with different bucket boundaries, which cannot be merged exactly after the fact. Exemplars linking metrics to traces are valuable but sampled exemplars may point to unrepresentative requests. Evaluation events emitted only for sampled traffic can be mistaken for population quality. Metric labels carrying prompt version with hundreds of values recreate cardinality problems. Clock-based duration includes queueing that users feel but model providers do not control, so alert ownership must match the measured interval.</p>
+<p>Decision rules keep signals actionable. If p95 latency matters for an SLO, then place histogram buckets densely around the SLO threshold. If cost rate rises twenty percent while request rate is flat, then inspect token-type mix before blaming traffic. If evaluation events cover under five percent of requests, then report coverage beside every quality number derived from them. If a label would exceed about one hundred values, then move that dimension to traces. If mean and p95 move in opposite directions, then trust the percentile and segment by request size or intent.</p>
+<p>Alert design should pair every metric threshold with the action it triggers, because a duration alert without an owner is decoration. Burn-rate alerts on cost and error budgets react faster than fixed monthly thresholds and scale with traffic. Events carrying evaluation scores need the evaluator identity and version, since a judge upgrade can shift scores without any product change. Sampling rates for events must be emitted as metadata so analysts can weight estimates correctly. Cardinality budgets should be reviewed when new labels are proposed, with the same seriousness as database index changes, because metric series are long-lived commitments that are painful to retract once dashboards depend on them.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+<li><a href="https://langfuse.com/docs">Langfuse documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Metrics: operation duration + token usage histograms, TTFT/TPOT for streaming.</li>
@@ -551,7 +589,7 @@
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>&larr; "OpenTelemetry GenAI semantic conventions: operations and attributes"</a><a class='next' href='0374-openinference-and-openllmetry-conventions.html'>OpenInference and OpenLLMetry conventions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

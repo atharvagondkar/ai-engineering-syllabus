@@ -4,6 +4,9 @@
 <title>"Agent trace span trees: the debugging unit" · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-trace-span-trees-the-debugging-unit">Agent trace span trees: the debugging unit</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>"Agent trace span trees: the debugging unit"</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,767 words · ~9 min read</div><article><h1 id="agent-trace-span-trees-the-debugging-unit">Agent trace span trees: the debugging unit</h1>
 <h2 id="definition">Definition</h2>
 <p>An agent trace is the structured record of one agent run as a tree of spans: a root span for the task, child spans for each agent step, model call, tool execution, retrieval operation and subagent invocation, each with start/end times, status, and attributes (model, token counts, tool name, arguments/results references, errors). Parent–child structure mirrors the control flow — a subagent's spans nest under the step that spawned it; parallel tool calls appear as siblings. The trace is the debugging unit because agent failures are sequential and contextual: understanding them requires reconstructing what the agent saw, decided and did, in order, not just reading its final output.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,33 @@ Attribution: prompt template version, model snapshot, harness/config version
 Status:      ok / error with error type; retries as linked spans or events</code></pre>
 <p>Sampling and retention: capture all traces' structure/metrics, sample content-heavy payloads, retain failures longer than successes. Trace data feeds trajectory evals, cost attribution, drift monitoring and incident review — one instrumentation investment, many consumers.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Agent trace span trees: the debugging unit</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. One trace per run; spans for</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">agent/model/tool/retrieval/subagent</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Attributes: tokens (incl; cache/reasoning), timing, status,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">versions, errors</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Content capture opt-in, redacted, sampled</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Trace = debugging unit, eval input, cost ledger, incident</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">record</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Agent trace span trees: the debugging unit                         |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +549,7 @@ Status:      ok / error with error type; retries as linked spans or events</code
 +--------------------------------------------------------------------+
 | 4. Trace = debugging unit, eval input, cost ledger, incident       |
 | record                                                             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: research agent returns a confident report with a fabricated statistic. Trace walk: root span 42s, 11 steps. Retrieval spans at steps 2–4 return relevant documents with scores; model span at step 5 synthesises; tool span at step 7 (calculator) shows an error — division by zero — followed by model span at step 8 producing the statistic anyway, uncited. Root cause localised: error-recovery behaviour, not retrieval. Fix: harness policy that tool errors must be surfaced in the next model input with explicit handling instruction, plus a verification step for numeric claims. The failing trace becomes a trajectory-eval case. Without the tree, the team would likely have tuned retrieval prompts for a week.</p>
 <p>Trace data also becomes a product analytics asset beyond debugging. Aggregated span trees reveal which tools agents actually use versus those built, where step budgets are consumed, which subagent patterns correlate with success, and how behaviour differs across task types and user cohorts. These aggregates guide roadmap decisions: deprecating unused tools, investing in the retrieval source that carries successful runs, redesigning the step where failures cluster. Retention design should anticipate these uses: structured span attributes kept long-term in a warehouse, payloads short-term under stricter control. Privacy review belongs at instrumentation design time, not after a warehouse full of prompts exists; deciding which attributes are safe to aggregate, which need hashing, and which must never be stored is far cheaper before collection begins. Done well, the trace store is simultaneously the debugger, the eval corpus, the cost ledger and the behaviour analytics platform.</p>
@@ -544,6 +573,18 @@ Status:      ok / error with error type; retries as linked spans or events</code
 <p><strong>Q: How do traces support evals?</strong> A: Trajectory judges score span trees; deterministic checks scan for loops, permission violations and error-ignoring; failing production traces become eval cases with full context.</p>
 <p><strong>Q: Privacy approach for trace content?</strong> A: Opt-in content capture, redaction processors, access control, short retention for payloads, longer for aggregated metrics. Structure and metrics rarely need raw content.</p>
 <p><strong>Q: First debugging step with a bad answer?</strong> A: Open the trace, find the first span diverging from expectation — retrieval, tool result, model decision — and fix at that layer instead of prompt-tweaking blindly.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A span tree encodes causality through parent pointers, and its cost and usefulness both follow from tree shape. If an agent performs \(d\) sequential steps and each step fans out to \(b\) parallel tool or subagent spans, total spans grow as roughly \(d(b+1)\) for flat fan-out but multiplicatively when subagents themselves fan out, approaching \((b^{d+1}-1)/(b-1)\) in a full tree. Storage cost is spans multiplied by average attribute bytes, yet debugging value is not linear in span count: the critical path, the longest chain of dependent spans determining wall-clock latency, usually matters more than total work. Self-time for a span is its duration minus the union of child intervals, which distinguishes a slow model call from a parent merely waiting on children. Overlapping siblings must be unioned rather than summed, otherwise parallel tool calls double-count and self-time can go negative. Trace completeness also has a sampling dimension: head sampling that keeps one percent of traces uniformly will keep roughly one percent of rare failure modes, which may be zero examples in a week.</p>
+<div class="math-display">\[T_{\text{self}}=T_{\text{span}}-\left|\bigcup_i T_{\text{child},i}\right|,\qquad N_{\text{spans}}\approx\frac{b^{d+1}-1}{b-1}\]</div>
+<p>Take a second hypothetical, distinct from the fabricated-statistic report: a procurement agent runs 18 steps, each spawning three supplier-lookup tools in parallel, for about 72 spans per trace and 2.1 million traces monthly. At an average 1.8 kilobytes of attributes per span, raw span payload approaches 273 gigabytes monthly before indexing, yet the critical path shows one supplier API dominating latency while the other two finish early. Sensitivity analysis on attribute size is decisive: attaching full tool responses averaging 12 kilobytes to every span multiplies storage nearly sevenfold, while storing response references plus a 300-character summary preserves debuggability at a fraction of the cost. Sampling sensitivity matters too. Keeping all error traces plus two percent of successes retains every failure example while cutting volume by roughly ninety percent when errors are rare, but it biases latency percentiles unless sampling weights travel with the data.</p>
+<p>Edge cases arise when context propagation breaks across queues, retries create sibling spans that look like independent decisions, or a subagent runs in another process and its spans arrive after the root closes. Clock skew between services can make children appear to start before parents. Extremely deep recursion produces trees that renderers truncate exactly where the failure lives. Orphan spans from crashed processes are evidence, not noise, and discarding them hides the crash boundary.</p>
+<p>Decision rules can be mechanical. If self-time exceeds fifty percent of root duration for a model span, then optimise that call before parallelising tools. If span count per trace grows more than twenty percent week over week without a feature launch, then suspect retry loops or fan-out bugs. If attribute payload per span exceeds a budgeted ceiling such as four kilobytes, then move content to referenced storage. If error traces are sampled below one hundred percent, then justify why rare failures can be discarded. If orphan spans exceed one percent of volume, then fix context propagation before trusting tree-based diagnosis.</p>
+<p>Trace design should plan for the questions asked during incidents, not only for completeness. Root spans need outcome, user-visible error class and total cost so traces can be filtered before opening trees. Span events mark retries, guardrail interventions and human approvals inside long spans where separate child spans would fragment the story. Links connect traces that are causally related but not parent-child, such as a background job spawned by a request or an evaluation run scoring a production trace. Retention tiers can keep full trees briefly and sampled or error trees longer, provided the sampling policy is documented where analysts will see it before drawing conclusions about frequency.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry GenAI semantic conventions</a></li>
+<li><a href="https://github.com/Arize-ai/openinference">OpenInference</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One trace per run; spans for agent/model/tool/retrieval/subagent; parent IDs encode causality.</li>
@@ -558,7 +599,7 @@ Status:      ok / error with error type; retries as linked spans or events</code
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0370-eval-driven-development-and-drift-monitoring.html'>&larr; Eval-driven development and drift monitoring</a><a class='next' href='0372-opentelemetry-genai-semantic-conventions-operations-and-attributes.html'>"OpenTelemetry GenAI semantic conventions: operations and attributes" &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

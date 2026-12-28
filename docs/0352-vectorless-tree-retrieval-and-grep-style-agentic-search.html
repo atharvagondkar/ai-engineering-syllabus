@@ -4,6 +4,9 @@
 <title>Vectorless / tree retrieval and grep-style agentic search · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vectorless-tree-retrieval-and-grep-style-agentic-search">Vectorless / tree retrieval and grep-style agentic search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Vectorless / tree retrieval and grep-style agentic search</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,650 words · ~8 min read</div><article><h1 id="vectorless-tree-retrieval-and-grep-style-agentic-search">Vectorless / tree retrieval and grep-style agentic search</h1>
 <h2 id="definition">Definition</h2>
 <p>Vectorless retrieval answers questions over documents without embeddings or a vector index. Two main forms: <strong>tree retrieval</strong> (PageIndex-style), where a document is parsed into a hierarchical tree of sections/subsections with titles and summaries, and an LLM navigates the tree — reasoning about which branches likely contain the answer, descending level by level; and <strong>grep-style agentic search</strong>, where an agent uses literal text search (grep/ripgrep), file listing and targeted reading over a corpus on disk, iterating like a developer searching a codebase. Both replace similarity search with structure- and reasoning-guided navigation.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,7 +495,30 @@ Grep search cost ≈ rounds × (match contexts returned) ; unbounded without cap
 Vector RAG cost  ≈ embedding + ANN search (ms) + top-k chunk reading</code></pre>
 <p>Determinism differs too: grep results are exact and reproducible; tree navigation is model-dependent but inspectable — you can log which branches were chosen and why.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Vectorless / tree retrieval and grep-style agentic search</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Tree retrieval: LLM navigates heading hierarchy to leaf</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">sections</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Grep-style: agent iterates literal search + targeted reads,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">like codebase navigation</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Strengths: exactness, structure, freshness, zero index</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Cap rounds/matches; widen beam against pruning errors</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Vectorless / tree retrieval and grep-style agentic search          |
 +--------------------------------------------------------------------+
                                   |
@@ -518,7 +544,7 @@ Vector RAG cost  ≈ embedding + ANN search (ms) + top-k chunk reading</code></p
 | 4. Cap rounds/matches; widen beam against pruning errors           |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: maintenance manual, 600 pages, well-structured headings. Question: "What torque for the M8 flange bolts on the Series-4 pump, and what threadlocker?" Vector RAG retrieves chunks mentioning torque values from several pump models — near-duplicates differing only in model name, a classic confusion. Tree retrieval: top-level chapters → "Series-4 Pump" → "Assembly" → "Fastener Specifications" table read in full; answer cites the exact table row. Grep variant: <code>grep -n "M8" manual.md</code> returns 23 matches; agent narrows with <code>grep -n "flange"</code> intersection, reads 40 lines around the hit. Both avoid the wrong-model chunk entirely because navigation is constrained by structure or exact strings rather than semantic proximity.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +570,19 @@ Vector RAG cost  ≈ embedding + ANN search (ms) + top-k chunk reading</code></p
 <p><strong>Q: How do you evaluate tree navigation?</strong> A: Log chosen paths versus gold sections; measure section-level recall and answer accuracy separately, so navigation errors and reading errors are distinguishable.</p>
 <p><strong>Q: Hybrid design?</strong> A: Route by query type: identifiers/codes to grep, structured-manual questions to tree, fuzzy cross-corpus questions to vector search; merge evidence with source labels. Routing accuracy becomes a measured component.</p>
 <p><strong>Q: Security considerations?</strong> A: File-access tools need path allowlists and per-user permissions enforced in the tool layer; an agent with unrestricted grep over a shared drive is a data-exfiltration surface.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Tree retrieval cost is governed by branching and beam width. If each level shows \(B\) node summaries of \(t\) tokens and depth is \(D\), navigation context is about \(DBt\) tokens before leaf reading; keeping beam \(w\) branches multiplies shown children but reduces pruning error. If the correct branch is retained at each level with probability \(p\), end-to-end navigation success is \(p^D\), so \(p=0.95\) over six levels gives only about 0.74, while beam search retaining top three can raise per-level retention sharply at linear token cost. Grep cost is rounds times returned match context; an unselective pattern matching fraction \(s\) of \(N\) lines returns \(sN\) matches, so caps and count-first queries are essential. Literal search has perfect precision for the pattern asked and zero recall for synonyms not asked, inverting embedding search's error profile:</p>
+<div class="math-display">\[P(\text{navigation success})\approx p^{D},\qquad \text{nav tokens}\approx D\cdot B\cdot t\cdot w,\qquad \text{grep matches}\approx sN\]</div>
+<p>Hybrid routing can be scored by query features: identifiers, quoted phrases and section references favour grep or tree; paraphrased conceptual questions favour vectors. Router error then becomes the ceiling for both paths.</p>
+<p><strong>Second hypothetical (labelled, distinct):</strong> a 600-page equipment manual parses into a tree of depth 5 with average branching 9 and node summaries of 40 tokens. Single-path navigation shows about \(5\times9\times40=1{,}800\) summary tokens plus leaf sections, far below stuffing the manual. If per-level correct-branch retention is 0.93, success is \(0.93^5\approx0.70\); beam width three lifting retention to 0.985 gives about 0.93, at roughly triple navigation tokens. Sensitivity: poor OCR headings flatten the tree, raising branching at the top level and making first-choice errors likely; grep for a fault code succeeds in one round regardless of tree quality, while a symptom described in lay words may need several synonym rounds. At 50,000 documents, per-query LLM navigation over each tree is untenable without a corpus-level index to choose documents first.</p>
+<p>Edge cases include tables split across pages, cross-references pointing outside the chosen branch, appendices containing the operative exception, and scanned PDFs with no heading structure. Grep agents can exfiltrate through overly broad file access or follow injected instructions in documents. Match flooding and regex denial-of-service patterns need tool-side limits.</p>
+<p>Decision rules: if corpus is small, structured and identifier-heavy, then tree plus grep can beat building a vector index. If depth exceeds about five, then use beam width at least two or three and log branch choices. If a pattern returns over a few hundred matches, then require refinement before reading contexts. If questions are fuzzy across many documents, then add vector search for candidate generation. If file tools touch shared drives, then enforce path allowlists and per-user permissions in the tool layer.</p>
+<p>Parsing quality is the hidden index. Heading detection, table extraction, footnote handling and page-range accuracy determine whether tree navigation can succeed at all, so invest in document-understanding checks: compare parsed outline against the document's own table of contents where present, and flag documents whose tree is degenerate. Node summaries should include discriminating terms — entities, codes, dates — rather than generic prose, because the navigating model chooses branches by matching question vocabulary against summary vocabulary. For grep, return counts and file-level grouping before line contexts, letting the agent narrow scope cheaply; cap context lines per match and total matches per call in the tool itself. Hybrid systems should record which path answered, enabling per-path accuracy measurement and router tuning. When tree, grep and vector paths disagree, prefer the path whose evidence is verbatim and citable for factual claims, and treat summary-only evidence as a pointer to read, not as proof.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://github.com/VectifyAI/PageIndex">PageIndex: vectorless, reasoning-based RAG</a></li>
+<li><a href="https://arxiv.org/abs/2401.18059">RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Tree retrieval: LLM navigates heading hierarchy to leaf sections; PageIndex-style.</li>
@@ -553,7 +592,7 @@ Vector RAG cost  ≈ embedding + ANN search (ms) + top-k chunk reading</code></p
 <li>Hybrid routing by query type is often the production answer.</li>
 </ul></article><nav class='pager'><a href='0351-raft-and-retrieval-aware-fine-tuning.html'>&larr; RAFT and retrieval-aware fine-tuning</a><a class='next' href='0353-multimodal-rag-and-colpali-style-page-retrieval.html'>Multimodal RAG and ColPali-style page retrieval &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
