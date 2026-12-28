@@ -78,6 +78,25 @@ Hypothetical: a research agent at step 38, transcript 165k tokens of a 200k wind
 
 **Q5. Subagents vs compaction — which first?** Subagent isolation prevents bulk entering the main context; compaction cleans what accumulates anyway. Prevention first, compaction as the safety net.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Compaction is a rate–distortion problem: you are encoding a transcript into fewer tokens while minimising distortion on the future decisions that transcript must support. That framing clarifies what to keep. Verbatim preservation is warranted for low-entropy, high-consequence items — identifiers, numbers, user constraints, exact error strings — because paraphrase destroys them and they are cheap to store. Narrative reasoning, by contrast, compresses well into conclusions plus pointers, because future steps rarely need the path, only the destination and the evidence. Tool outputs sit at the extreme: they are bulky, mostly irrelevant after consumption, and re-fetchable, so a stub recording what was queried, what matched, and where the full result lives captures nearly all future value at a tiny fraction of the tokens. A simple accounting makes the trade explicit:
+
+$$\text{value density} = \frac{P(\text{needed again}) \times \text{cost of re-deriving}}{\text{tokens retained}}$$
+
+and compaction keeps items in decreasing density until the token budget $B$ is met, exactly like a cache eviction policy where the working set is future reasoning.
+
+Work through a hypothetical coding agent debugging a payment service. At step 52 its transcript holds 178,000 tokens in a 200,000 window: 118,000 in tool outputs (logs, file dumps, test runs), 38,000 in reasoning and discussion, 14,000 in recent turns, 8,000 in system and tools. Compaction stubs tool outputs down to 6,000 tokens of references, summarises older reasoning into a 7,000-token brief with a decisions table, keeps the last 14,000 verbatim, and leaves the prefix untouched: about 35,000 tokens, a fivefold reduction, with per-call input cost falling roughly 80%. Sensitivity check: suppose the brief is written more aggressively at 3,000 tokens to squeeze further. The extra saving is 4,000 tokens per call — small against 35,000 — but if the shorter brief drops the reason a particular retry policy was rejected, the agent may re-propose it and burn six steps rediscovering the objection, each step re-sending the whole context. One avoided re-derivation loop pays for thousands of tokens of brief. The optimum is therefore not maximum compression; it is compression up to the point where re-derivation risk starts rising, which usually means generous briefs and ruthless tool-output pruning.
+
+Failure modes follow from summarisation being model output. Constraints phrased negatively — never deploy on Fridays, do not email the client — are exactly what paraphrase drops, because they read as absence of content. Numbers mutate: a threshold of 0.85 becomes 0.8, a port changes digit, and later steps fail mysteriously. Summary-of-summary drift compounds across repeated compactions, each pass smoothing away another qualifier, until the brief describes a task nobody asked for. Compacting at a moment of confusion crystallises the confusion into authoritative-looking state. Cache economics punish frequent small compactions: each rewrite invalidates the cached prefix after the edit point, so compacting every few steps can cost more than the tokens saved. And a brief without artifact references forces the agent to either trust conclusions blindly or redo the work to verify them.
+
+Rules with numbers attached: if history passes roughly 60–70% of the window, or a phase boundary arrives, then compact in one batch rather than dribbling edits. If an item is an identifier, number, or user constraint, then copy it verbatim into a pinned section — never paraphrase. If tool outputs exceed half the transcript, then stub them with re-fetch references before summarising any reasoning. If the agent cannot restate goal, constraints, and next step correctly after compaction, then re-compact from stored history with a stricter template instead of continuing. If the same fact has survived two compactions, then promote it to a durable progress file outside the transcript. If subagents can absorb exploration bulk, then delegate first and compact only what still accumulates.
+
+### Sources
+
+- Anthropic, Effective context engineering for AI agents: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+- MemGPT: Towards LLMs as Operating Systems: https://arxiv.org/abs/2310.08560
+
 ## Cheat sheet
 
 - Trigger at 60–70% window or phase boundaries; target 5–20× on tool-log bulk.

@@ -83,6 +83,26 @@ Hypothetical: a support-ticket pipeline receives 2 million tickets daily for a c
 **Q4: How do you backfill safely?** Parameterise by date partition, write to a staging location, run the same gates, then atomically swap or upsert; verify row counts against the original run.
 **Q5: ETL or ELT for documents containing personal data?** Transform and redact before broad loading, or load raw into a restricted zone with strict access; convenience does not override minimisation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Streaming correctness turns on the distinction between event time and processing time. Each record carries when it happened and when the system saw it; the difference is its lateness. A watermark $W(t)$ is a promise, usually probabilistic, that events with event time below $W(t)$ have mostly arrived, so windows ending before the watermark can be emitted. Choosing the watermark lag is choosing a point on a completeness-latency curve: if lateness follows a distribution with cumulative function $F$, waiting $L$ minutes captures approximately $F(L)$ of events in the first emission, and the remainder must be handled by late updates, side outputs, or accepted loss. There is no setting that is both immediate and complete when producers can be arbitrarily late, which is why the Dataflow model treats watermarks, triggers, and allowed lateness as separate knobs.
+
+Idempotency is the batch counterpart. A transformation is replay-safe when applying it twice to the same input yields the same curated state, typically because writes are keyed upserts or because a partition is replaced atomically rather than appended to. Exactly-once end-to-end is then an emergent property: at-least-once delivery plus deduplication on a stable event identifier plus idempotent sinks. If any leg is missing, retries during an outage become duplicate training rows or double-counted features.
+
+$$
+\mathrm{completeness}(L) \approx F(L), \qquad \mathrm{state}_{after\ replay} = \mathrm{state}_{after\ first\ run}
+$$
+
+Hypothetical sensitivity analysis: a clickstream pipeline emits five-minute windows for a recommendation feature. Measured lateness is $90\%$ within $1$ minute, $97\%$ within $5$ minutes, $99.5\%$ within $30$ minutes, and the tail stretches to hours when a mobile client reconnects. A $5$-minute watermark gives features about $5$ minutes stale with $3\%$ of events arriving late; extending allowed lateness to $30$ minutes with retractions recovers most of the remainder but complicates the serving store, which must accept corrections. If the downstream decision is a nightly model retrain, none of this matters and batch is correct. If the feature drives in-session ranking, the $3\%$ missing may be precisely the newest intent signal, so the team should measure model quality at each lag rather than argue from freshness slogans.
+
+Failure modes are often quiet. A source that changes a field from cents to currency units passes schema checks while shifting a feature by $100\times$; only range and distribution checks catch it. A join that uses the latest dimension row instead of the row valid at event time leaks future information into training. Daylight-saving transitions make local-time daily partitions $23$ or $25$ hours long. Backfills that overwrite partitions without versioning destroy the ability to reproduce a model that was trained last month. Quality gates that only warn, in a channel nobody reads, are equivalent to no gates.
+
+Decision rules: choose batch unless a named decision improves when data arrives sooner, and quantify that improvement. Land raw data append-only with schema version and ingestion timestamp, transform deterministically, quarantine rather than drop bad records, and gate publication on freshness, volume, uniqueness, completeness, and distribution drift. Parameterise every job by partition so backfills are routine, write to staging and swap atomically, and record lineage from source snapshot to model artefact. Set watermark and allowed-lateness values from measured lateness percentiles, reviewed when a new producer joins. If a pipeline cannot be replayed from raw inputs to the same output, treat that as a defect blocking model work, not as technical debt to note in passing.
+
+### Sources
+- Apache Kafka documentation: https://kafka.apache.org/documentation/
+- Apache Beam programming guide: https://beam.apache.org/documentation/programming-guide/
+
 ## Cheat sheet
 - Raw zone: append-only, schema-versioned, replayable.
 - Separate event time from ingestion time; set explicit watermarks for streams.

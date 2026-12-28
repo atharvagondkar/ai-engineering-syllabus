@@ -78,6 +78,37 @@ Operationally, the service should treat extraction as a versioned product. Schem
 4. **Why not just use the biggest model?** Measured cost/accuracy trade-off; small model plus escalation met accuracy targets at a fraction of cost/latency.
 5. **What would you do next with more time?** Active learning from corrections, fine-tuning on accumulated labels, broader document types, batch processing.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Error budgeting across fields, and why routing beats raw accuracy
+
+Extraction quality is multiplicative across fields. If a document has $F$ fields extracted independently with per-field accuracy $a$, the probability that the whole record is correct is $a^F$. At $a = 0.98$ and $F = 18$, that is only about 69.5% fully correct records, even though every field looks excellent in isolation. Independence is again a simplification — a blurry scan corrupts many fields together — but the direction is robust: record-level correctness demands either very high per-field accuracy or a mechanism that catches errors. Validators provide that mechanism for checkable fields. Arithmetic identities, checksum digits, date ordering, and reference-table lookups convert silent errors into detected ones. Routing then concentrates human effort: if validators plus confidence signals flag a fraction $r$ of documents containing most errors, post-review record accuracy approaches $1 - (1 - a^F)(1 - \text{catch rate})$. The design objective is therefore not maximum model accuracy but maximum correct records per dollar, where dollars include review labour. Confidence estimation deserves care: raw model self-reported confidence is poorly calibrated, while agreement across two sampled extractions, validator pass patterns, and field-level source-span grounding give signals that can actually be calibrated against labelled data. A reliability diagram — predicted confidence bucketed against observed accuracy — should be part of the project evidence.
+
+$$
+\text{cost per correct record} = \frac{C_{model} + r \cdot C_{review}}{P(\text{record correct after routing})}
+$$
+
+### A second scenario: onboarding forms at volume
+
+Imagine a hypothetical service extracting 14 fields from 60,000 employee onboarding forms monthly. Per-field accuracy is 97.5%, implying fully correct records near $0.975^{14} \approx 70.2\%$ before review. Validators catch 80% of erroneous records while flagging 24% of all forms for review; reviewers fix flagged records to 99.5% correctness. Overall correct records become roughly $0.702 + 0.298 \times 0.80 \times 0.995 \approx 93.9\%$, with the unflagged residual errors dominating the remaining gap. Sensitivity: tightening flagging to 35% of forms raises catch rate to 90% and correctness to about 97.0%, but review labour grows by 46% — from 14,400 to 21,000 forms monthly. If review costs \$1.10 per form and a wrong record costs \$25 downstream, the tighter setting spends about \$7,260 more on review to prevent roughly $60{,}000 \times 0.031 \times \$25 \approx \$46{,}500$ of downstream cost, so it wins easily; if downstream cost were only \$2, it would lose. Thresholds are economic decisions wearing technical clothes.
+
+### Edge cases that break naive pipelines
+
+Multi-page documents split tables across pages, so line items detach from headers; page-aware chunking with header repetition prevents silent row loss. Handwritten amendments override printed values, and the correct extraction is the amendment — a rule the schema and prompts must state explicitly. Duplicate submissions of the same document must deduplicate by content hash, or downstream systems double-count. Fields that are legitimately absent must return null rather than a plausible invention, and abstention quality needs its own metric. Currency, date-format, and decimal-separator conventions vary by locale; a total of 1.234 means different things in different countries, and validators should parse with locale context. Finally, adversarial documents can embed instructions in text layers; extraction prompts must treat document content as data.
+
+### Decision rules
+
+- If $a^F$ at measured per-field accuracy is below your record-level target, then invest in validators and routing before buying a larger model.
+- If a field is checkable deterministically, then validate it in code; never rely on model confidence for arithmetic or checksums.
+- If review flag rate exceeds staffing capacity, then rank flagged items by expected error cost and review from the top rather than raising thresholds blindly.
+- If confidence signals are uncalibrated on labelled data, then do not use them for routing until a reliability check passes.
+- If schema changes, then version it, run old and new extractors in parallel, and diff outputs before cutover.
+
+### Sources
+
+- JSON Schema specification: https://json-schema.org/specification
+- OpenAI, Structured outputs documentation: https://platform.openai.com/docs/guides/structured-outputs
+
 ## Cheat sheet
 
 - Schema first: types, enums, nulls, field descriptions.

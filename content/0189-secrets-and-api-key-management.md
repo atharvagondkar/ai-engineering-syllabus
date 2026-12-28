@@ -60,6 +60,37 @@ Inventory every key: owner, scope, creation date, last rotation, where used — 
 
 Key management extends to the long tail of credentials LLM systems accumulate: vector database tokens, tool API keys, webhook secrets, evaluation platform keys, each a potential entry point. Apply the same vaulting, scoping, and rotation discipline uniformly rather than reserving it for the main provider key. Webhook and callback secrets deserve signature verification so forged tool results cannot inject instructions. Periodically test that revoked keys actually fail and that rotation automation works in staging; untested revocation is a hope, not a control. The inventory review — every key, owner, scope, last used — remains the highest-value routine in this area.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Exposure windows multiply, they do not add
+
+A credential's risk is roughly the product of how long it is valid, how much it can do, and how quickly misuse is noticed. Short-lived tokens attack the first term directly. If a static key rotates every $90$ days, a leak at a random moment has an expected remaining lifetime of $45$ days; a $15$-minute token leaked at a random moment has about $7.5$ minutes. The ratio is $45\times24\times60/7.5=8{,}640$, so short lifetimes shrink the exposure window by nearly four orders of magnitude before any other control is considered. Entropy governs a different attack: a uniformly random $128$-bit secret cannot be brute-forced, but most real compromises are not guessing — they are copying, from repositories, logs, traces, screenshots and prompts. That is why scoping and caps dominate entropy in practice. Expected loss from a leaked inference key is bounded by
+
+$$L \le \min(\text{spend cap},\ \text{burn rate}\times\text{time to revoke})$$
+
+and both terms on the right are engineering choices. A key with no cap and a weekly usage review has an effectively unbounded $L$; a key capped per day with hourly anomaly alerts has a small, knowable one. Rotation with overlap — new credential valid before the old is revoked — converts rotation from a flag day into a routine, which matters because procedures that hurt are procedures that get skipped.
+
+### Capping the damage from a leaked summarisation key
+
+Take a hypothetical document-summarisation service whose provider key leaks into a public gist. The key is scoped to one model, capped at $\$250$ per day, and usage alerts fire when hourly spend exceeds twice the trailing baseline of $\$9$ an hour. An attacker burning at the cap rate spends at most about $\$10.40$ an hour if the cap is enforced smoothly, so even a $6$-hour detection-and-revoke delay costs roughly $\$63$, and the absolute worst case is the $\$250$ daily ceiling. Sensitivity check: remove the cap and let the attacker run $40$ parallel high-throughput jobs at a combined $\$180$ an hour; the same $6$ hours now cost $\$1{,}080$, and a leak noticed only on the monthly invoice could reach six figures. Tightening detection instead — alerts at $15$-minute granularity with automatic key suspension at $4\times$ baseline — cuts the uncapped scenario's loss to roughly $\$45$ before suspension, showing that detection speed and caps are substitutes within limits. Neither helps if the key also reads stored files, which is why capability scope, not just spend, belongs in the bound.
+
+### Where secrets hide in LLM systems specifically
+
+Prompts are the obvious trap: anything in a system prompt should be treated as extractable, so keys, internal URLs with tokens, and customer data do not belong there. Traces and eval datasets replicate the problem at rest, copying headers or tool arguments into stores with wider read access and longer retention than production. Fine-tuning and feedback corpora memorise credentials that users pasted into chats, and the model may regurgitate them to strangers. Agent tooling adds a confused-deputy path: the harness holds powerful credentials and a prompt-injected model asks it to use them, so per-operation scoping and audience-bound tokens matter more than vault brand. Rotation itself has an edge — overlapping validity doubles the number of live secrets during the window, and forgetting to revoke the old one afterwards silently converts rotation into accumulation.
+
+### Credential rules with teeth
+
+- If a credential can be short-lived (under an hour) via workload identity or token exchange, then a static key needs written justification and an expiry date.
+- If a key's daily spend cap exceeds what the owning feature legitimately spends in a day by more than $2\times$, then lower the cap; headroom is attacker budget.
+- If secret scanning finds a live credential anywhere, then revoke first and investigate second — revocation is reversible, exfiltration is not.
+- If a key has not been used in $30$ days, then disable it automatically and let the owner re-request; dormant keys are pure liability.
+- If rotation requires downtime or manual steps in more than two places, then fix the mechanism before the next scheduled rotation, because the current one will be deferred.
+
+### Sources
+
+- [HashiCorp Vault documentation: Leases](https://developer.hashicorp.com/vault/docs/concepts/lease)
+- [NIST SP 800-57 Part 1 Rev. 5, Recommendation for Key Management](https://doi.org/10.6028/NIST.SP.800-57pt1r5)
+
 ## Cheat sheet
 - Vault storage, runtime injection, audited access.
 - Scope per service/environment; spend caps and rate limits per key.

@@ -76,6 +76,30 @@ Hypothetical: tuning LightGBM on 90,000 rows. A grid over depth {4,6,8} × learn
 **Q4: How do you avoid validation overfitting?** Cross-validated objective, modest trial counts, nested CV for final estimates, and choosing stable configurations over the argmax.
 **Q5: Which hyperparameters matter most for boosting?** Learning rate with tree count, depth/leaves, minimum child weight, and row/column subsampling — roughly in that order.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: search efficiency and selection noise
+Random search works because effective dimensionality is low. If a fraction $q$ of the search space is "good" — within noise of the optimum — then $n$ independent random trials hit that region at least once with probability
+
+$$P(\text{hit}) = 1 - (1-q)^n$$
+
+independent of how many irrelevant dimensions the space has, whereas a grid must spend trials on every combination of irrelevant values. Sampling scale matters as much as strategy: learning rates and regularisation strengths act multiplicatively, so they should be sampled log-uniformly, giving equal probability to each order of magnitude. The countervailing force is selection noise. Each trial's validation score is the true score plus noise $\sigma$, and choosing the maximum of $n$ trials inflates the reported score by roughly $\sigma\sqrt{2\ln n}$. Bayesian optimisation and successive halving reduce the number of full evaluations needed, but they do not repeal selection bias; they concentrate trials where scores look good, which includes where noise looked good. Cross-validated objectives shrink $\sigma$ and are therefore a bias-control measure, not merely a variance nicety.
+
+### Second worked example (hypothetical)
+Hypothetical: suppose the top 5% of a LightGBM search space, $q = 0.05$, gives near-optimal validation PR-AUC. With $n = 27$ random trials, the chance of hitting that region is $1 - 0.95^{27} = 1 - 0.250 \approx 0.75$. Sensitivity: doubling to 60 trials raises the hit probability to $1 - 0.95^{60} \approx 1 - 0.046 = 0.954$, while if the good region is only $q = 0.01$ of the space, even 27 trials hit it with probability just $1 - 0.99^{27} \approx 0.238$, and 200 trials are needed to reach about $1 - 0.99^{200} \approx 0.866$. The practical reading is that trial budgets should be set from how narrow the good region plausibly is: broad plateaus need dozens of trials, sharp optima need hundreds or a smarter proposer. Meanwhile, with validation noise $\sigma = 0.005$, selecting the best of 200 trials inflates the reported score by about $0.005 \times 3.26 = 0.016$, larger than most genuine gains at that stage.
+
+### Edge cases and failure modes
+Search spaces that include absurd regions — learning rate 1.0, depth 30 — waste budget and occasionally produce a lucky validation score that generalises terribly. Early stopping inside tuning leaks when the same validation fold both stops training and scores the trial, favouring configurations that overfit that fold's noise. Objective metrics misaligned with deployment, such as AUC when alert volume is capped, tune precisely toward the wrong target. Parallel trials with shared data caches or nondeterministic training make scores incomparable across the search. Retraining the winner on train plus validation changes effective dataset size, so iteration counts chosen by early stopping may no longer be optimal.
+
+### Decision rules
+Sample multiplicative parameters log-uniformly and state the search space, budget, and stopping rule before launching. Use random search as the baseline; switch to Bayesian optimisation when a single trial is expensive enough that proposer overhead is negligible, and to successive halving when partial training predicts final quality. Stop when best-so-far gains across a doubling of trials fall within validation noise. Prefer a robust plateau configuration over the single argmax when their scores differ by less than about one standard error. Fix leakage, features, and the objective metric before searching; tuning cannot rescue any of them.
+
+Record every trial, not only the winner. The full trial history reveals which dimensions actually move the score, so future searches can fix flat dimensions at defaults and spend budget where sensitivity lives. It also exposes suspicious patterns, such as scores improving exactly when a data cache warmed or a validation fold changed, which would otherwise be mistaken for hyperparameter effects. Treat the search log as an experiment artefact with the same retention as model checkpoints.
+
+### Sources
+- [Bergstra and Bengio, Random Search for Hyper-Parameter Optimization](https://www.jmlr.org/papers/v13/bergstra12a.html)
+- [Hyperband (arXiv:1603.06560)](https://arxiv.org/abs/1603.06560)
+
 ## Cheat sheet
 - Sample learning rates and regularisation log-uniformly.
 - Random search is the baseline; Bayesian when trials are expensive.

@@ -86,6 +86,28 @@ SLM deployed beyond its trained scope without detection; confidence thresholds s
 **Q4. Edge deployment constraints?** Memory (quantisation), battery/thermal, model update path, offline behaviour, privacy gains.
 **Q5. Distillation governance?** Teacher licence terms, data provenance, student evaluation independent of teacher.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Small models earn their place through two mechanisms: distillation and cascading. In distillation a student with parameters $\theta$ is trained to match a teacher's softened distribution, not just its argmax. With temperature $T$, the loss is
+
+$$\mathcal{L} = \alpha \, \mathcal{L}_{\text{CE}}(y, p_\theta) + (1-\alpha) T^2 \, D_{\text{KL}}\!\left(p_{\text{teacher}}^{(T)} \,\|\, p_\theta^{(T)}\right)$$
+
+The $T^2$ factor compensates for gradient shrinkage under softening. Soft targets carry "dark knowledge" — which wrong answers are plausible — so a 3B student can approach a much larger teacher inside a narrow distribution while remaining far weaker outside it. Specialised decision models go further: an encoder classifier or gradient-boosted model has an output space of a few labels or a score, so all capacity serves one decision boundary, and its probability can be calibrated with isotonic regression or Platt scaling on held-out data. Calibration is what makes cascading safe. If the small model answers when its calibrated confidence exceeds a threshold $\tau$ and escalates otherwise, expected cost and accuracy are
+
+$$C(\tau) = C_s + P(\text{esc}\mid\tau)\,C_f, \qquad A(\tau) = P(\text{keep})\,A_s(\tau) + P(\text{esc})\,A_f$$
+
+Raising $\tau$ escalates more, buying accuracy at frontier prices; the right $\tau$ sits where the marginal accuracy gained per escalated request equals its marginal cost, which is an empirical curve you plot from validation data, not a constant copied from a blog post.
+
+**Second worked example (hypothetical).** Ticket routing runs 5M requests/month. A fine-tuned 3B model costs \$0.0004/request; a frontier model costs \$0.008. At threshold $\tau=0.90$, the small model keeps 88% of traffic at 97% accuracy on that subset and escalates 12%, where the frontier model achieves 92%. Blended accuracy is $0.88\cdot0.97+0.12\cdot0.92=0.964$, and blended cost is $0.0004+0.12\cdot0.008=\$0.00136$/request, an 83% saving against frontier-only for perhaps one point of accuracy. Sensitivity: loosening to $\tau=0.75$ escalates only 5%, cutting cost to \$0.0008, but kept-subset accuracy falls to 94%, so blended accuracy drops to $0.95\cdot0.94+0.05\cdot0.92=0.939$. That trade — 2.5 points of accuracy for \$0.00056/request, or \$2,800/month at this volume — is good only if a misroute costs under about \$0.022 in rework. The escalation slice also deserves scrutiny: escalated cases are the hardest, so frontier accuracy there (92%) is below its headline average, and using the headline number overstates cascade quality.
+
+Edge cases concentrate at the boundary of the small model's competence. Confidently wrong out-of-scope inputs — a new product line, a language the fine-tune never saw, adversarial text — bypass escalation precisely because confidence is miscalibrated off-distribution; an explicit out-of-scope detector or input-distribution monitor is part of the design, not an extra. Distillation inherits teacher biases and may inherit licence restrictions if teacher terms forbid training competing models on outputs. Quantising an SLM to int4 for on-device use can degrade rare-label recall while leaving headline accuracy intact, so evaluate per-class recall after quantisation. Decision models trained on historical outcomes encode historical policy: a risk model trained on past approvals cannot learn about applicants who were never approved, and its calibrated score is calibrated to a biased label. Latency claims need the same care: a 30 ms model behind a 200 ms feature-fetch is a 230 ms system.
+
+Decision rules: (1) prefer a specialised model when the output space is bounded, labelled data exists, and volume or latency makes frontier pricing painful; (2) set $\tau$ from the validation cost–accuracy curve using your failure cost, and re-derive it when traffic mix shifts; (3) require calibration error (expected calibration error under roughly 0.03–0.05 on kept traffic) before trusting confidence-based routing; (4) always pair the cascade with out-of-scope detection and a sampled audit of kept traffic, since silent drift shows up there first; (5) escalate by expected loss, not confidence alone — a low-stakes request can accept 80% confidence, a payment decision cannot. If escalation exceeds about 40% at the accuracy you need, the small model is not carrying its weight; retrain, widen it, or simplify to frontier-only.
+
+### Sources
+- Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network: https://arxiv.org/abs/1503.02531
+- Gunasekar et al., Textbooks Are All You Need: https://arxiv.org/abs/2306.11644
+
 ## Cheat sheet
 - Narrow task + volume → specialised/SLM first; frontier for hard tail via cascade.
 - Blended cost = C_small + P(escalate)×C_frontier; calibration makes routing work.

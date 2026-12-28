@@ -76,6 +76,26 @@ Hypothetical: a due-diligence memo on a target company. Single agent: 25 searche
 
 **Q5. Does a critic agent actually help?** When it checks against external evidence — citations, tests, rubrics with concrete criteria. A critic grading prose quality with the same model mostly adds cost and sycophancy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-agent design is justified only when parallelism or context isolation buys more than coordination destroys. Suppose a task decomposes into $k$ subtasks with worker times $t_i$, an orchestrator spends $t_o$ planning and synthesising, and communication adds overhead proportional to returned material. Idealised wall-clock is
+
+$$T_{\text{multi}} \approx t_o + \max_i t_i + t_{\text{synth}}, \qquad C_{\text{multi}} \approx C_o + \sum_i C_i + C_{\text{synth}}$$
+
+so latency follows the slowest worker while cost follows the sum. That asymmetry is the whole trade. Breadth-first research, independent document review and parallel hypothesis testing fit because subtasks genuinely separate. Tightly coupled design work fits poorly because each worker needs the others' evolving decisions, and the orchestrator becomes a lossy message bus. Context isolation is the second benefit: workers burn tokens exploring dead ends that never pollute the synthesis context, provided their returns are compressed findings with evidence rather than raw transcripts.
+
+Decomposition quality caps everything downstream. Overlapping briefs duplicate spend and create contradictory returns that synthesis must adjudicate without ground truth. Gaps leave the final answer confidently incomplete. A critic helps only when checking is cheaper or more reliable than generating, as with numeric claims against citations, code against tests, or drafts against a rubric. Voting helps when errors are independent; agents sharing a model, prompt and retrieved sources often err together, so unanimity can signal correlation rather than truth.
+
+Imagine a hypothetical market-entry analysis split into five workers, each taking 7 to 13 minutes and spending $\$1.90$ in model costs, with orchestration and synthesis adding 4 minutes and $\$1.40$. Wall-clock lands near $4+13=17$ minutes if synthesis is included in the four, while total spend is $5(1.90)+1.40=\$10.90$. A single agent might take 44 minutes and cost $\$4.60$. Sensitivity check: if one worker stalls to 26 minutes awaiting slow sources, multi-agent latency rises to about 30 minutes and the speed advantage halves, while cost stays fixed. If worker briefs overlap by 30%, effective unique coverage resembles three and a half workers, yet the invoice still charges for five. Timeouts, partial-return contracts and deduplication of sources therefore matter as much as the headline architecture.
+
+Failure signatures are distinctive. Orchestrators spawn workers for trivial queries because delegation looks diligent. Workers optimise their local brief and contradict global constraints nobody repeated. Handoffs summarise away caveats, so uncertainty evaporates at each hop. Shared files or databases invite write conflicts. A charismatic synthesiser invents connective claims no worker supported. Costs explode through recursive spawning when workers delegate without depth or budget caps inherited from the parent.
+
+Decide with explicit thresholds. If subtasks cannot be stated as disjoint briefs with separate evidence sources, then use a single agent with tools. If expected token cost exceeds three times the single-agent baseline, then require a named latency or quality benefit measured on representative tasks. If worker returns exceed roughly 1,000 words each, then tighten the findings contract before adding workers. If one worker's timeout would block synthesis, then define partial-result handling and a deadline after which its absence is disclosed. If a critic cannot point to checkable evidence for its objections, then treat its verdict as another opinion, not verification, and do not let it gate delivery.
+
+### Sources
+- Anthropic, How We Built Our Multi-Agent Research System: https://www.anthropic.com/engineering/multi-agent-research-system
+- Wu et al., AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation: https://arxiv.org/abs/2308.08155
+
 ## Cheat sheet
 
 - Value = context isolation + parallelism; tax = coordination + token multiplier (2–15×).

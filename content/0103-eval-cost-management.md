@@ -98,6 +98,26 @@ Hypothetical: a team's eval bill reaches $9,000/month: full 2,000-case suite wit
 
 **Q5. How do you report eval cost?** Cost per run, per suite, and per decision, with runtime, tracked monthly against incidents caught and launches gated.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+Eval spend buys statistical resolution, and resolution has a known price curve. To detect a quality difference $\delta$ between two candidates on binary-scored cases, the required sample per candidate scales as $n \propto \sigma^2/\delta^2$: halving the smallest detectable regression quadruples the cases, and therefore roughly quadruples candidate-plus-judge inference. This inverse-square law is the central fact of eval budgeting — most runaway bills come from demanding resolution the decision does not need, such as certifying a 0.3-point difference for a copy change. Paired evaluation on identical cases cuts the constant, not the exponent: scoring both candidates on the same cases removes case-difficulty variance, leaving only disagreement variance, which for similar candidates can be several times smaller. Sequential testing attacks the other side, stopping early when the verdict is already clear at a pre-set error rate, so easy decisions cost a fraction of the full suite.
+
+The full cost identity should be written per decision, not per run: cost per launch decision equals runs per decision times cases times per-case candidate and judge token costs, plus human labels amortised over the decisions they inform, plus engineer waiting time valued at loaded salary. Waiting time is frequently the largest term for PR gates and the reason a nominally cheap 40-minute gate is expensive — it also gets bypassed, destroying the very sensitivity it was bought for. Caching changes the identity only when the cache key captures everything that determines the output: input, prompt version, model version, decoding parameters, and retrieved context version; omit one and the saving is purchased with silently stale verdicts.
+
+$$n \;\propto\; \frac{\sigma^2}{\delta^2}, \qquad C_{\text{decision}} = R \cdot n \cdot (c_{\text{cand}} + c_{\text{judge}}) + C_{\text{human}} + C_{\text{wait}}$$
+
+Hypothetical sensitivity analysis: a suite of 2,000 cases, candidate cost \$0.004 per case and frontier-judge cost \$0.03 per case, run 60 times a month across PRs and reruns. Per run that is $2000 \times 0.034 = \$68$, or about \$4,080 monthly, with the judge contributing 88% of it. Swapping in a calibrated judge at \$0.004 per case cuts the run to \$16 (a 76% saving) at some agreement cost; pruning 40% of cases that every candidate passes for a quarter cuts resolution negligibly if they are kept in the nightly tier; caching with a 50% hit rate on unchanged prompt versions halves candidate cost but barely moves the total because the judge dominates. The sensitivity ordering is the point: judge choice first, case count second, candidate caching third — teams that optimise in the reverse order save little. Production sampling shows the same arithmetic: judging a stratified 3% of 100,000 daily conversations gives 3,000 scores, a standard error near 0.6 points on a 90% pass rate, ample for drift detection; judging 20% improves that to about 0.23 points at nearly seven times the cost, resolution no dashboard decision uses.
+
+Edge cases: a cheaper judge whose errors correlate with the candidate's errors (same model family, same blind spots) inflates scores precisely where the candidate is weakest, so judge swaps need agreement checks sliced by failure type, not just overall kappa. Batch pricing trades latency for discount and is unusable for PR gates but ideal nightly; mixing the two tiers' scores in one trend line without noting the judge or pricing path invites phantom movements. Human labels are the scarcest input and decay: labels bought for last quarter's rubric do not calibrate this quarter's. Finally, cost cuts verified only by "scores look similar" can hide sensitivity loss; the verification is a seeded-regression test — inject known-bad variants and confirm the cheaper setup still catches them at the old rate.
+
+Decision rules: set the detectable difference $\delta$ from the decision (launch, PR merge, drift alarm) before sizing the suite; spend first where variance per dollar falls fastest, usually pairing and judge calibration; require any cost cut to pass a seeded-regression check and a kappa check against the previous judge; report cost per decision and gate runtime alongside quality monthly; and treat a suite that has caught nothing in a quarter as a candidate for shrinking, while a gate that caught a launch-blocking regression has earned its budget for the next quarter.
+
+### Sources
+
+- Anthropic, "Batch processing" documentation — https://platform.claude.com/docs/en/build-with-claude/batch-processing
+- OpenAI, "Batch API" guide — https://platform.openai.com/docs/guides/batch
+
 ## Cheat sheet
 
 - Account fully: candidate + judge + human + infra + waiting time.

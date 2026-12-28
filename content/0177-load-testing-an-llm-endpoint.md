@@ -63,6 +63,26 @@ Build a replayable workload from sampled production requests, scrubbed of PII, p
 
 Report load-test results as a capacity curve, not a single number: latency percentiles and error rates at each offered load, with the SLO crossing marked. That curve lets product and finance trade headroom against cost with eyes open. Repeat tests after changes that alter token economics — prompt growth, new tools, reasoning modes, quantisation — because capacity is a property of the whole configuration. Finally, include failure injection during load: kill a replica at peak and verify latency and errors stay within budget, since capacity that evaporates when one node dies was never really capacity for a production service.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Queueing theory explains the cliff. Model a replica as a server with mean service time $1/\mu$ and arrival rate $\lambda$; utilisation is $\rho = \lambda/\mu$. Even in the simplest M/M/1 model, mean waiting time grows as $\rho/(1-\rho)$ times service time, so latency does not degrade linearly — it explodes as $\rho \to 1$. LLM serving softens this with batching, which raises $\mu$ with concurrency, but KV-cache limits cap batch size, after which the same divergence returns. This is why capacity must be defined at a latency SLO with headroom: running at $\rho = 0.95$ leaves almost no room for arrival bursts, and tail latency is dominated by queueing, not generation.
+
+$$W_q \approx \frac{\rho}{1-\rho} \cdot \frac{1}{\mu}, \qquad \rho = \frac{\lambda}{\mu}, \qquad L = \lambda W \;\; \text{(Little's Law)}$$
+
+Coordinated omission is the measurement counterpart. A closed-loop generator with $N$ virtual users offers load $\lambda \approx N/W$; when latency $W$ doubles, offered load halves automatically, so the test reports stable latency at a load the system chose, not the load production will impose. Open-loop generation fixes $\lambda$ independently of completions, exposing queue growth. Any load tool must also timestamp from intended send time, not actual send time, or client-side queueing hides the same effect.
+
+Hypothetical worked example: a replica completes a mean request in 2.0 s at low load, so $\mu = 0.5$ requests/s per sequence slot; with effective batching it sustains 40 RPS at p95 TTFT within SLO. Offered load rises to 48 RPS during a launch, 20% over capacity. The queue then grows at $48 - 40 = 8$ requests/s; after 5 minutes, 2,400 requests are queued and a new arrival waits roughly $2400/40 = 60$ s before service — timeouts cascade and retries add load. Sensitivity: at 38 RPS ($\rho = 0.95$ of the 40 RPS knee), the M/M/1 factor $\rho/(1-\rho) = 19$ warns that burst absorption is minimal; at 30 RPS ($\rho = 0.75$) the factor is 3, giving far calmer tails for a 25% capacity sacrifice. If output lengths double, $\mu$ roughly halves and the knee moves to about 20 RPS, so a prompt or product change can halve capacity without any code change.
+
+Edge cases: load generators saturate on CPU, sockets or TLS before the endpoint does, producing false cliffs. Cache-warm tests overstate capacity versus cold-start production after deploys. A small fraction of very long generations stalls batch slots and dominates p99 while medians look fine. Gateway timeouts shorter than generation time convert slow successes into errors and retries. Autoscaling on GPU utilisation reacts late because utilisation saturates before queue depth signals distress.
+
+Decision rules: (1) Use open-loop ramps with production token-length distributions; hold each step at least 5–10 minutes to reach steady state. (2) Define capacity as the highest offered load with p95 TTFT within SLO, errors below 0.1%, and queue depth stable, then plan production at no more than 70–80% of that knee. (3) Always test beyond capacity to verify bounded queues and clean 429 shedding rather than cascading timeouts. (4) Soak at expected peak for at least 2 hours before launches; watch memory, preemptions and thermal throttling. (5) Re-run the full ramp after model, quantisation, engine or prompt changes that shift token lengths by more than about 10%.
+
+Workload realism is the highest-leverage choice in the whole exercise. Token-length distributions should be sampled from production traces including the long tail, because a test built on median lengths can overstate capacity severalfold. Task mix matters too: reasoning-heavy prompts, tool calls and structured outputs exercise different engine paths. Where production traces are unavailable, construct a synthetic mix deliberately pessimistic — longer prompts, longer outputs, burstier arrivals than expected — so that surprises in production are pleasant. A load test that flatters the system is worse than none, because it converts uncertainty into false confidence.
+
+### Sources
+- [Grafana k6 documentation](https://grafana.com/docs/k6/latest/)
+- [vLLM documentation](https://docs.vllm.ai/en/latest/)
+
 ## Cheat sheet
 - Open-loop ramp, production-like token distributions, steady-state holds.
 - Capacity = max load at p95 SLO with error budget, plus headroom.

@@ -72,6 +72,24 @@ Hypothetical: extracting invoice fields — vendor, invoice number, date, line i
 **Q4: Does structured output reduce hallucination?** It reduces format errors, not factual ones; semantic validation and source grounding remain necessary.
 **Q5: Pydantic's role beyond schema generation?** Runtime validation, type coercion rules, serialisation, and a single source of truth shared by API, storage, and prompts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Mechanism: constrained decoding renormalises the distribution.** A language model produces logits $z_i$ over its vocabulary; ordinary sampling uses $p_i = e^{z_i}/\sum_j e^{z_j}$. Schema-constrained decoding computes, at each position, the set $A$ of tokens that keep the partial output a valid prefix of some schema-conforming document, masks everything else, and renormalises:
+
+$$p'_i = \frac{e^{z_i}}{\sum_{j \in A} e^{z_j}} \quad \text{for } i \in A, \qquad p'_i = 0 \text{ otherwise}$$
+
+This guarantees syntactic and schema validity where the provider implements it fully, but notice what it does to semantics: probability mass that wanted to express something outside the schema — an unlisted category, a caveat, a missing value — is forcibly redistributed among allowed tokens. The model does not become more truthful; it becomes unable to say "none of the above" unless the schema provides that escape. Pydantic's role is the contract layer around this: one model definition generates the JSON Schema sent to the provider, validates what returns, and gives typed objects to the rest of the codebase. Validation then has layers with different owners — syntax and schema can be enforced by decoding, but semantic rules (totals reconcile, dates are possible, referenced IDs exist) and policy rules (amounts within authority) can only be checked by your code after generation.
+
+**Second worked example (hypothetical).** A ticket-triage extractor processes 100,000 tickets monthly. Prompt-only JSON is schema-valid on the first attempt 92% of the time; one retry with the validation error appended succeeds for 75% of failures, giving overall validity of $92\% + 8\% \times 75\% = 98\%$, leaving 2,000 tickets for human handling at $1.50 each, or $3,000. Expected model calls are 1.08 per ticket; at $0.02 per call that is $2,160, for a total of $5,160. A strict-schema mode at $0.025 per call costs $2,500 with no syntax retries, but semantic checks still route 1% to humans, adding $1,500, for $4,000 total — strict wins. Sensitivity: if human handling costs only $0.50, prompt-only totals $2,160 + $1,000 = $3,160 against strict at $2,500 + $500 = $3,000, nearly a tie decided by latency and complexity instead. If first-attempt validity drops to 80% on messier input, prompt-only validity after retry is $80\% + 20\% \times 75\% = 95\%$, human cost rises to $7,500, and strict mode wins decisively. The crossover depends on failure rate and human cost, both measurable before committing.
+
+**Edge cases and failure modes.** Enums without an "other" or "unknown" value force confident misclassification of novel cases. Nullable fields omitted versus explicitly null mean different things to downstream code; decide and enforce one. Pydantic coercion can silently destroy information — an identifier "00123" coerced to integer 123 no longer matches the source system. Providers support different subsets of JSON Schema, and unsupported keywords such as some numeric bounds or patterns may be ignored rather than rejected, so client validation remains mandatory. Deeply nested or recursive schemas raise failure rates and latency. Field order matters: asking for a conclusion before the evidence fields denies the model its own reasoning in the output. Very large schemas consume prompt tokens on every request and dilute attention from the actual input.
+
+**Decision rules.** Use strict schema mode where available for machine-consumed output, and validate client-side regardless — trust is not a layer. Design schemas flat, with enums for categories plus an explicit escape value, explicit nulls for genuinely optional data, and evidence or confidence fields only if something downstream acts on them. Put reasoning or evidence fields before verdict fields. Cap retries at one or two with the error fed back, then route to a human queue or safe default; log failure rate by field to find schema defects. Measure semantic-check failure separately from schema failure — if semantic failures exceed roughly 2%, the problem is grounding or schema design, not formatting. Version the schema with the prompt, since changing either changes behaviour.
+
+### Sources
+- [Pydantic documentation](https://docs.pydantic.dev/latest/)
+- [JSON Schema specification](https://json-schema.org/specification)
+
 ## Cheat sheet
 - Schema is a contract: enums, flat structures, explicit nulls, rich descriptions.
 - Strict modes guarantee shape, never truth.

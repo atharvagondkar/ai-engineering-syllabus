@@ -86,6 +86,26 @@ Hypothetical: a developer-docs assistant evaluates 300 questions. BM25 alone rea
 **Q4: How do you evaluate hybrid search?** Recall@k for retrieval stages, MRR or nDCG for ranking, and end-to-end answer correctness with citations on a fixed question set.
 **Q5: Query is a product SKU. What changes?** Boost lexical weight or route exact-pattern queries to BM25-first; query-type routing beats one global weighting.
 
+## Deep dive — derivations, edge cases and decision rules
+
+BM25 can be read as two saturating mechanisms multiplied together. The term-frequency factor $f(k_1+1)/(f+k_1(1-b+b|d|/\mathrm{avgdl}))$ rises steeply for the first occurrences of a term and then flattens toward $k_1+1$, so the tenth repetition adds far less than the second. Differentiating with respect to $f$ shows the marginal gain falling roughly as $1/f^2$ once $f$ exceeds the length-normalised $k_1$ term, which is the formal reason keyword stuffing has diminishing returns. The inverse document frequency factor rewards rarity across the corpus, so a shared error code outweighs a shared common verb. Length normalisation through $b$ penalises long documents that accumulate term matches by size alone; setting $b=0$ disables that correction and biases toward manuals over concise answers.
+
+Fusion exists because the two score scales are incommensurable: BM25 is unbounded and corpus-dependent, cosine similarity lies in a narrow band, and neither is a calibrated probability of relevance. Reciprocal rank fusion discards magnitudes and sums $1/(k+\mathrm{rank})$, so agreement between lists is rewarded and a single list's enthusiasm is damped by $k$. The derivative with respect to rank, $-1/(k+r)^2$, shows that with $k=60$ the difference between rank $1$ and rank $2$ is tiny compared with $k=1$, meaning RRF mostly rewards being present near the top of both lists rather than winning one list outright. A cross-encoder reranker then applies a learned relevance function to each query-chunk pair, but it can only reorder candidates it receives, so final recall is bounded by candidate recall.
+
+$$
+\mathrm{RRF}(d)=\sum_{lists}\frac{1}{k+\mathrm{rank}_{list}(d)}, \qquad \mathrm{recall}_{final}\le\mathrm{recall}_{candidates}
+$$
+
+Hypothetical sensitivity analysis: on a labelled set, BM25 recall@50 is $0.84$, dense recall@50 is $0.88$, and their union reaches $0.93$, so fusion has something real to work with. Reranking the fused top $50$ lifts precision@5 from $0.61$ to $0.76$. Cutting candidates to top $10$ before reranking saves latency but caps recall at the fused recall@10 of $0.79$, and precision gains shrink because the right chunk is often absent. Raising candidates to $150$ adds only $0.01$ candidate recall while tripling reranker cost and adding, say, $120$ ms. The operating point is where the candidate-recall curve flattens, found by plotting recall against candidate count per query type. Exact-identifier queries may already saturate with BM25 alone, while paraphrase queries need the dense list, so a single global candidate count is a compromise to revisit with query routing.
+
+Edge cases include tokenisation mismatch, where an error code is indexed as one token and queried as three, destroying the lexical advantage. Negation is another: BM25 rewards documents containing the negated term, and dense models may embed a statement and its negation nearby, leaving the reranker to rescue precision. Stale sparse indexes beside fresh vectors produce results that cite deleted text. Score thresholds for abstention calibrated on one corpus misfire after a corpus or model change. Duplicated chunks from overlap can fill the candidate list with copies of one passage, starving diverse evidence before reranking begins.
+
+Decision rules: apply access and metadata filters inside both retrievers, deduplicate by span before reranking, and log per-stage recall on a stratified query set covering identifiers, paraphrases, misspellings, and unanswerable questions. Start with RRF at $k=60$, retrieve enough candidates that candidate recall plateaus, and tune $k$, candidate count, and any lexical boost only against labelled data. Route exact-pattern queries toward lexical weight when measurements support it. Calibrate an abstention threshold so weak evidence produces a refusal or a clarifying question rather than a confident answer built on irrelevant context, and recalibrate after every index or model change.
+
+### Sources
+- Cormack, Clarke and Büttcher, Reciprocal Rank Fusion outperforms Condorcet and individual Rank Learning Methods (SIGIR 2009): https://cormack.uwaterloo.ca/cormacksigir09-rrf.pdf
+- Elasticsearch similarity module documentation: https://www.elastic.co/guide/en/elasticsearch/reference/current/index-modules-similarity.html
+
 ## Cheat sheet
 - BM25: exact terms; dense: meaning; reranker: precision on candidates.
 - Fuse ranks with RRF: Σ 1/(60 + rank); do not add raw incomparable scores.

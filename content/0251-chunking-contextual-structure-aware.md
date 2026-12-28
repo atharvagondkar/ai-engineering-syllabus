@@ -76,6 +76,25 @@ Hypothetical: HR policy corpus, 800 documents. Baseline fixed 512/overlap: recal
 
 **Q5. Chunking for tables/code vs prose?** Keep tables intact with headers (or row-level chunks with header repetition); split code by function/class with signatures. Prose strategies applied to structured content destroy it.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Chunk size trades two error terms against each other, and writing them down prevents purely aesthetic choices. A chunk that is too small fails by omission: the retrieved fragment lacks subject, conditions, or units, so even a correct match produces a wrong or unanswerable prompt. A chunk that is too large fails by dilution: its embedding averages several topics, so similarity to any one query drops, and when it is retrieved it spends prompt budget on irrelevant text that can distract the model. Overlap and contextual prefixes are targeted repairs for the omission term — overlap ensures boundary-spanning facts appear whole in at least one chunk, while a generated prefix restores the document-level subject that splitting removed. Parent–child retrieval decouples the two roles entirely: small children optimise the matching term, large parents optimise the reading term. A compact way to compare strategies on a golden set is
+
+$$\text{score} = \text{recall@}k \times \text{answer accuracy given retrieved} - \lambda \times \text{tokens per query}$$
+
+with $\lambda$ converting prompt cost into accuracy points at your prices, so a strategy that wins recall by flooding the prompt is charged for it.
+
+Test this on a hypothetical engineering-standards corpus: 3,400 documents, about 9 million tokens. Fixed 512-token chunks with 15% overlap produce roughly 20,700 chunks. Structure-aware splitting by heading produces about 14,800 chunks averaging 610 tokens, because sections run longer than 512. Adding 70-token contextual prefixes to the structure-aware chunks raises embedded text by about 12% and costs one small-model call per chunk — at a hypothetical \$0.35 per thousand chunks, about \$5.20 one-time for this corpus, trivial against re-embedding. Suppose recall@5 moves 0.74 → 0.81 → 0.88 across the three strategies, while tokens sent per query at $k = 5$ move 2,560 → 3,050 → 3,400. Sensitivity check: shrink the corpus refresh cycle from monthly to hourly, as with a live incident log. The contextual-prefix cost is no longer one-time; at 14,800 chunks re-prefixed hourly it becomes about \$125 a day plus ingestion latency in the freshness path, and the calculus flips toward structure-aware chunks with heading paths, reserving prefixes for the stable standards library. Chunking strategy is therefore partly a function of update rate, not only of document shape.
+
+Edge cases are content-specific. Tables split across chunks lose header rows, turning numbers into orphans; keep tables intact or repeat headers per row-group. Code split mid-function loses signatures and imports; split on syntactic boundaries with the signature attached. Lists of conditions — eligibility criteria, exclusion clauses — must travel together, because retrieving three of five conditions is worse than retrieving none: the answer looks complete. Heading-less documents (transcripts, tickets, chat logs) make structure-aware splitting degrade to fixed-size, so detect structure quality per document and fall back deliberately. Semantic splitting thresholds tuned on one corpus produce pathological size distributions on another; always inspect the chunk-size histogram, watching for a long tail of tiny fragments or giant sections. Contextual prefixes can hallucinate the very context they add, so sample-audit them, especially where documents are near-identical versions differing in one number.
+
+Decision rules: if recall@k failures show subjectless fragments, then add heading paths or contextual prefixes before changing the embedding model. If failures show the right chunk retrieved but answers still wrong, then the reading term dominates — enlarge parents or return more surrounding context rather than shrinking chunks. If the corpus updates hourly or faster, then avoid per-chunk LLM calls in the ingestion path unless their gain is measured and large. If a content type has native structure (tables, code, clauses), then give it a dedicated splitter; one global size is a bug. If overlap exceeds about 20%, then check whether top-k is returning near-duplicates and crowding out diverse evidence. If a strategy change cannot be expressed as movement in recall, answer accuracy, and tokens per query on a golden set, then it is not yet a decision, only a preference.
+
+### Sources
+
+- Anthropic, Contextual Retrieval: https://www.anthropic.com/news/contextual-retrieval
+- Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models: https://arxiv.org/abs/2409.04701
+
 ## Cheat sheet
 
 - Self-contained chunks: subject, conditions, heading path, metadata, ACLs.

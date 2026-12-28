@@ -86,6 +86,27 @@ Set explicit policies per source: maximum age for retrieved documents, authority
 **Q4: How do you allocate the budget?** By measured yield per token per block on an eval set; reserve output first, then fund blocks by marginal quality gain.
 **Q5: Where does memory fit?** Memory is one context source, retrieved selectively with provenance and expiry, not an ever-growing transcript.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Context engineering is constrained optimisation under an attention budget. With $n$ tokens in the window, self-attention forms $O(n^2)$ pairwise relationships, and each additional token competes for a finite pool of attention mass. A block of context therefore has two costs: its token price, and the dilution it imposes on every other block. Formally, choose blocks $i$ with token counts $t_i$ and expected quality contributions $q_i$ to maximise $\sum_i q_i$ subject to $\sum_i t_i \le B$, where $B$ is the usable budget after reserving output space. Because $q_i$ is not additive — duplicate chunks contribute almost nothing jointly, and a contradictory stale chunk contributes negatively — the practical algorithm is greedy by marginal value density, re-estimated after each admission:
+
+$$\text{admit next block maximising }\frac{\Delta Q(\text{block}\mid\text{already admitted})}{t_{\text{block}}}$$
+
+The conditioning is the discipline. Relevance scores from a retriever estimate standalone value, not marginal value given what is already in the pack, which is why near-duplicate top-ranked chunks waste budget: the second copy's $\Delta Q$ is near zero while its dilution cost is full price. Deduplication, version filtering and diversity-aware selection are approximations to this marginal calculation. Authority and freshness enter as multipliers on $q_i$; a slightly less relevant clause from the current executed contract outranks a highly relevant clause from a superseded draft, because the draft's expected contribution, once the risk of citing it is priced in, is negative.
+
+Diagnosis should decompose failure before redesigning assembly. Measure evidence recall $R$ (the needed fact was present), and accuracy conditional on presence $A\mid R$. Overall accuracy is bounded by roughly $R\cdot(A\mid R)$ plus lucky guesses. If $R=0.70$ and $A\mid R=0.95$, retrieval is the bottleneck and prompt edits are theatre. If $R=0.97$ and $A\mid R=0.75$, the fact is present but buried, contradicted or badly positioned, and ordering, tagging and compression are the levers. Teams that skip this decomposition routinely spend weeks polishing instructions for a problem located in the briefing pack.
+
+Hypothetical worked example: a 32,000-token usable budget is initially split as 2,000 system, 18,000 retrieved chunks, 10,000 raw history and 2,000 tool output. Ablation on 500 cases shows chunks beyond the top six add 0.3 points for 9,000 tokens, while summarising history to 2,500 tokens loses 0.2 points, and adding a 400-token structured state block (open commitments, resolved facts) gains 2.1 points. Reallocating to 9,000 tokens of chunks, 2,500 of summary, 400 of state and leaving the rest unspent lifts accuracy from 78% to 84% at lower cost. The unspent budget is not waste; it is reduced dilution. Sensitivity check: doubling retrieved chunks again in the new design drops accuracy back to 82.5%, confirming the optimum is interior, not at the window limit.
+
+Edge cases arise from state that context assembly forgets: tool schemas silently consuming thousands of tokens, timestamps that make cached prefixes miss, user profile facts injected without provenance so the model cannot weigh them, and retrieved text containing imperative language that competes with system instructions. Just-in-time loading trades latency for freshness and budget, but introduces a new failure mode — the model must decide to fetch, and may not. Hybrid designs preload the small set of always-needed facts and expose the long tail through tools, with the fetch decision itself evaluated.
+
+Decision rules: budget explicitly per block type and alert when a block overruns; rank candidate context by marginal value density, not raw similarity; tag every block with source, date and authority so conflicts are resolvable by the model; place the highest-value evidence near the start and end and restate the task last. Re-run the $R$ versus $A\mid R$ decomposition after any assembly change, and treat "the window is bigger now" as a reason to re-measure the optimum, not to abandon budgeting.
+
+### Sources
+
+- Anthropic, "Effective context engineering for AI agents" — https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+- Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172
+
 ## Cheat sheet
 - Budget: window − output reserve − margin; allocate by yield per token.
 - Evidence recall and distraction rate diagnose assembly quality.

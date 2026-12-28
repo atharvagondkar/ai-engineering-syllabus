@@ -94,6 +94,25 @@ Hypothetical: a shopping assistant's acceptance rate slides from 31% to 26% over
 
 **Q5. How do you avoid alert fatigue?** Baseline variation bands, sustained-shift rules, severity tiers, and alerts that link to sliced evidence and example traces.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Drift monitoring is distribution comparison under noise, and the Population Stability Index is best understood through its relationship to divergence. For bins $i$ with reference shares $r_i$ and current shares $p_i$,
+
+$$\mathrm{PSI}=\sum_i (p_i-r_i)\ln\frac{p_i}{r_i} = D_{\mathrm{KL}}(p\|r)+D_{\mathrm{KL}}(r\|p),$$
+
+the symmetrised KL divergence between the two binned distributions (the Jeffreys divergence). Each bin's term is non-negative, so bins cannot cancel — a topic that grows and another that shrinks both add to PSI, which is correct for detecting mix change but means PSI alone cannot say whether the shift is harmful. PSI is also binning-dependent: finer bins inflate it, empty bins need smoothing, and thresholds like 0.1/0.25 are banking folklore calibrated on scorecards, not universal constants; the defensible procedure is to bootstrap PSI between two reference-period samples to learn its null distribution for your traffic volume and binning, then alert at a high percentile of that null. For quality signals over time, exponentially weighted moving averages, $z_t=\lambda x_t+(1-\lambda)z_{t-1}$, and CUSUM accumulators detect sustained small shifts faster than thresholding daily values, at the price of tuning $\lambda$ or the reference value to the shift size worth catching.
+
+**Hypothetical sensitivity analysis.** Reference topic mix is $[0.50,0.30,0.20]$; current mix is $[0.35,0.35,0.30]$. PSI $=(-0.15)\ln(0.70)+(0.05)\ln(1.167)+(0.10)\ln(1.50)\approx 0.0535+0.0077+0.0405\approx 0.102$ — right at the conventional "moderate" boundary, driven mostly by the shrinking first topic. Now hold the proportions fixed and vary volume: with 500 requests per window, sampling noise alone gives bin-share standard errors near $\sqrt{0.5(0.5)/500}\approx 2.2$ points, and PSI values around 0.02–0.04 arise from pure noise; with 50,000 requests, the same PSI of 0.102 is overwhelmingly real. Thresholds divorced from $n$ either cry wolf on small slices or sleep through shifts on large ones. A second sensitivity: if acceptance falls 31% to 26% while mix PSI is 0.31, decompose before acting — reweighting current per-topic acceptance at reference mix separates "users changed" from "system worsened," and the two causes demand opposite responses (content coverage versus rollback).
+
+Edge cases: concept drift where $P(y\mid x)$ changes but $P(x)$ does not — a policy update making yesterday's correct answer wrong — is invisible to input monitors and only sampled quality scoring catches it. Label delay means the freshest quality data describes last week's system. Judge drift masquerades as quality drift when the provider updates the judge; pin judge versions and run a frozen audit set through the judge on a schedule so instrument change is measured separately. Seasonality and weekly cycles make naive day-over-day comparisons alarm every Monday; compare against same-weekday baselines or model the cycle. Embedding-centroid drift can be dominated by a few outlier inputs; robust distances and per-cluster shares behave better. Alerting on dozens of sliced monitors without multiplicity control guarantees daily false pages and trained indifference.
+
+Decision rules: monitor four layers — input mix, output characteristics, sampled judge/human quality, operational signals — each sliced by intent, language, tier, and version; calibrate PSI and quality thresholds against bootstrapped null distributions per slice volume rather than importing 0.1/0.25 blindly; require sustained breach (for example EWMA beyond three baseline sigmas, or CUSUM exceedance) before paging, with single-window spikes creating tickets, not pages; on detection, classify cause — user mix, policy/facts, provider change, own release, expectation shift — from sliced traces before intervening, and re-baseline reference windows only after a diagnosed, accepted change, versioning the new baseline so trend history stays interpretable.
+
+### Sources
+
+- Gama et al., *A Survey on Concept Drift Adaptation* — https://doi.org/10.1145/2523813
+- Evidently AI, *documentation* — https://docs.evidentlyai.com/
+
 ## Cheat sheet
 
 - Monitor inputs, outputs, sampled quality, user signals, ops — sliced.

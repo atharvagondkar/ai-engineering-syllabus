@@ -82,6 +82,26 @@ Hypothetical: task "add rate limiting to the /login endpoint, 5 attempts/minute/
 
 **Q5. How do you measure harness quality?** Task success on a private repo-task benchmark (SWE-bench-style), cost and wall-clock per merged PR, revert rate, and review comments per diff — not vibes from a demo task.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A coding harness converts an unreliable generator into a reviewable engineering process by inserting cheap oracles between proposal and acceptance. Model the workflow as search: the agent proposes a patch, compilers and tests return evidence, and the loop either accepts, repairs or abandons. If a patch is correct with probability $q$, a test suite detects an incorrect patch with sensitivity $d$, and false alarms reject correct patches with probability $f$, then the probability that an accepted patch is actually correct is
+
+$$P(\text{correct}\mid\text{accepted}) = \frac{q(1-f)}{q(1-f) + (1-q)(1-d)}$$
+
+This Bayesian view clarifies why test quality dominates raw generation flair. Raising $q$ helps, but a suite with poor sensitivity lets plausible wrong patches through, after which reviewers anchor on green output. It also warns against treating lint, typecheck and unit tests as interchangeable: each oracle covers a different defect class, and coverage gaps, not average pass rates, determine escape risk.
+
+Editing primitives shape the search space. Exact-match replacement fails loudly when context drifts, preserving untouched code and producing small diffs a human can audit. Whole-file regeneration maximises the surface for silent deletions. Search tools determine whether the agent reuses existing utilities or invents parallel ones. Sandbox policy decides which evidence the agent may gather autonomously: running targeted tests is usually safe and high-value, while network access, credential reads and destructive shell commands change the risk category entirely. Git worktrees complete the mechanism by making experiments disposable and parallel attempts comparable.
+
+Take a hypothetical repository where first patches are correct 62% of the time, the targeted suite catches 85% of incorrect patches, and false alarms reject 4% of correct ones. Accepted-patch correctness equals $0.62(0.96) / [0.62(0.96) + 0.38(0.15)] \approx 91.3\%$. Sensitivity check: improving generation so $q$ rises to 72% lifts the figure to about 94.3%. Improving test sensitivity from 85% to 95% at the original $q$ lifts it to roughly 96.9%, a larger gain, because escapes shrink threefold. If the agent is allowed to weaken tests, sensitivity might quietly fall to 60%, dropping accepted correctness near 79.7% despite identical generation quality. Protecting the oracle is therefore a security property, not pedantry.
+
+Awkward cases include flaky tests that teach the agent to rerun until green, generated code that passes unit tests while violating an unstated performance budget, and migrations whose correctness only appears under production data volumes. Monorepos punish naive context loading; generated files pollute search results; secrets hide in fixtures. Long tasks suffer plan drift, where early architectural decisions vanish from context and later edits contradict them. Parallel agents editing overlapping files create merge conflicts that consume the speed they promised.
+
+Set harness rules with teeth. If a diff touches tests, then require explicit task justification and separate human review of test changes. If targeted tests pass but the touched module lacks coverage for the changed branch, then require a new test or a written risk acceptance. If a patch exceeds roughly 400 changed lines outside generated files, then split it or demand a plan checkpoint before continuing. If the same file is re-read three times without progress, then force a written plan update and context compaction. If shell commands need network or credentials, then gate them behind approval and scope the credential to the single operation; convenience never justifies ambient secrets in a coding sandbox.
+
+### Sources
+- Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770
+- AGENTS.md, An Open Format for Guiding Coding Agents: https://agents.md/
+
 ## Cheat sheet
 
 - Harness = tools + context strategy + sandbox + verification gates + git flow.

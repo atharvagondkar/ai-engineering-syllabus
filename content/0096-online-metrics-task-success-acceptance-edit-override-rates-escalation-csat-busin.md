@@ -96,6 +96,23 @@ Hypothetical: an email-drafting copilot. Baseline: acceptance unchanged 22%, edi
 
 **Q5. Leading versus lagging indicators?** Acceptance, edit distance, rephrase rate for fast iteration; retention, revenue, cost per resolution for ground truth on a slower cadence.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Online metrics are ratios estimated on shifting populations, and two algebraic facts govern their interpretation. First, any aggregate rate is a mix-weighted average, $R=\sum_s w_s r_s$ over segments $s$ with weights $w_s$; $R$ can move because segment rates $r_s$ moved, because weights $w_s$ moved, or both, and only the first is a quality signal. Second, survey metrics like CSAT are estimated on a self-selected subsample: if response propensity correlates with satisfaction, the observed mean is biased by $\mathrm{Cov}(\text{respond},\text{satisfied})/P(\text{respond})$, which no sample size fixes. Edit distance needs the same care: normalising Levenshtein distance by output length, $d/L$, distinguishes a two-word fix in a 200-word draft ($d/L\approx0.01$, polish) from the same edit in a 20-word reply ($0.10$, substantial rewrite), and the distribution's median and 90th percentile say more than its mean, which a few full rewrites dominate. Acceptance, edit, override, and discard form a partition of shown outputs and should sum to one; reporting acceptance alone hides whether non-acceptance became light edits (good) or discards (bad).
+
+$$R=\sum_s w_s r_s,\qquad R_{\text{adj}}=\sum_s w_s^{(0)} r_s^{(1)},\qquad \text{bias}_{\text{CSAT}}=\frac{\mathrm{Cov}(\text{respond},\text{satisfied})}{P(\text{respond})}.$$
+
+**Hypothetical sensitivity analysis — Simpson's paradox in production.** A drafting copilot serves easy internal mail and hard legal mail. Baseline: easy is 80% of volume at 70% acceptance, legal is 20% at 40%, aggregate $0.8(70)+0.2(40)=64\%$. After a model change plus a marketing push that shifts mix, easy is 90% of volume at 68% acceptance and legal 10% at 38%: aggregate $0.9(68)+0.1(38)=65\%$. The headline improves a point while every segment degrades two points. A team gating on the aggregate ships a regression; a team reporting mix-adjusted rates — reweighting current segment rates at baseline weights, $0.8(68)+0.2(38)=62\%$ — sees the truth. The same decomposition should accompany every online metric review: report the rate change split into within-segment effect and mix effect. CSAT sensitivity is similar: with a 3% response rate drawn disproportionately from delighted and furious users, a shift in who responds can move CSAT several points with zero change in underlying satisfaction, so CSAT deltas need response-rate and respondent-mix companions before they mean anything.
+
+Edge cases arise from metric definitions interacting with product design. Acceptance rises if the accept button grows or if suggestions become bland enough to be inoffensive and useless; pair it with downstream outcome (reply rate, revert rate, reopen rate) to detect empty acceptance. Escalation falls if the human handoff is buried, so containment must be read with abandonment and repeat-contact rates. Task success proxies lag: a ticket "resolved" that reopens in nine days was not resolved, so windows must exceed the reopen horizon and recent cohorts must be flagged as immature rather than compared naively with mature ones. Override rate depends on default placement and ordering, not only recommendation quality. Novelty inflates engagement for new features for one to three weeks; burn-in periods or cohort comparisons prevent mistaking curiosity for value.
+
+Decision rules: pre-register one primary metric and a small guardrail set per launch, with numerator, denominator, attribution window, and segment slices frozen in a versioned definition; require mix-adjusted reporting whenever segment weights shift more than a few points; treat any efficiency gain (containment, acceptance, speed) as unproven until its paired quality metric (resolution, outcome, accuracy) is shown non-inferior within a pre-set margin; power experiments on the primary metric using the same two-proportion arithmetic as canary sizing, and refuse to adjudicate launches on CSAT alone when response rate is under roughly 5%.
+
+### Sources
+
+- Rodden, Hutchinson & Fu, *Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications* — http://static.googleusercontent.com/media/research.google.com/de//pubs/archive/36299.pdf
+- Kohavi et al., *Trustworthy Online Controlled Experiments* (experiment guide) — https://experimentguide.com/
+
 ## Cheat sheet
 
 - Define numerator, denominator, window for every metric; version definitions.

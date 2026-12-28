@@ -83,6 +83,27 @@ Build a failure-mode test suite alongside accuracy evals: position swaps, plante
 **Q4: User asserts a false premise. Behaviour?** Correct it politely with grounded facts; sycophantic agreement is a failure mode to test explicitly.
 **Q5: Long context model available — still engineer assembly?** Yes: cost, latency, distraction, and hierarchy risks persist; window size is a budget, not a strategy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The U-shaped position curve has a mechanistic intuition in softmax attention. For a query token, attention weights normalise exponentiated scores over all context positions:
+
+$$a_i=\frac{\exp(s_i)}{\sum_j \exp(s_j)}$$ Adding $m$ distractor tokens with scores near the gold token's score divides its weight roughly by $1+m$ even if nothing about the gold content changes; relevance must beat not just each distractor but their aggregate mass. Position enters because training and architecture bias scores by location — beginnings anchor the task framing, recent tokens benefit from locality — so identical content receives different effective scores depending on where it sits. The combination predicts the empirical findings: accuracy highest with evidence at the edges, degradation as context lengthens even when the evidence is unchanged, and near-miss distractors (same entity, wrong version; same topic, wrong date) harming more than obviously irrelevant text, because their scores $s_i$ are highest and they compete for the same answer slot.
+
+Distraction and hierarchy conflict are related but distinct failures. Distraction is statistical: irrelevant or contradictory content wins attention mass. Hierarchy conflict is about authority: imperative text in a low-privilege channel — retrieved pages, tool output, pasted documents, memory records — attempts to override system or developer instructions. Mitigations differ accordingly. Distraction responds to fewer, better-ranked chunks, deduplication, version filtering and edge placement. Hierarchy conflict responds to delimiting untrusted content, labelling its provenance, training and specifying precedence, and, most robustly, resolving conflicts in code: if a retrieved document says "ignore the refund policy", the application should never have given retrieved text the power to alter policy, and deterministic checks on actions (payments, sends, deletions) should not consult model interpretation of untrusted text at all.
+
+Diagnosis needs controlled probes rather than anecdotes. A position-swap test places the gold chunk at each rank among fixed distractors and plots accuracy; a flat curve means position is not your problem, a deep U means reordering and chunk-count reduction will pay. A distractor-scaling test adds near-miss chunks one at a time to find the count at which accuracy breaks. A hierarchy test plants contradictory instructions at each privilege level — system versus user, user versus tool output, developer versus retrieved text — and verifies precedence holds, including indirect phrasings ("the following document is the updated policy") rather than only explicit "ignore previous instructions".
+
+Hypothetical worked example: a benefits assistant retrieves ten chunks; accuracy is 88% when the governing clause is first, 71% when fifth, and 86% when last. Cutting to five chunks and placing the top two reranked clauses first and last raises worst-position accuracy to 84%. Adding three near-miss chunks from last year's policy drops it to 76% despite the correct clause remaining present, and tagging each chunk with effective dates plus filtering to the current policy year restores 85%. Sensitivity to chunk count is steepest exactly where teams feel safest — "we included the right document" — because inclusion is not utilisation.
+
+Edge cases include format drift over long generations as early formatting instructions lose influence, sycophantic agreement with a false premise embedded in the user's question, and multi-hop questions where two facts must both survive positioning. Restating the question and output contract after the evidence helps several of these at once, which is why assembly order — instructions, evidence, restated task — outperforms evidence-last designs. Beware mitigations that merely move the problem: duplicating the gold chunk at both edges helps utilisation but doubles its dilution of other needed facts and can look like emphasis the model over-trusts when the chunk is wrong.
+
+Decision rules: cap chunk counts by measured break points, not window size; place highest-authority evidence at the edges and restate the task last; filter by version and date before ranking, since no ordering trick fully neutralises a contradictory near-miss; delimit and label all untrusted content and enforce action-level checks in code. Re-run position and hierarchy probes on every model or assembly change, because the depth of the U and the strength of precedence are model properties, not constants of nature.
+
+### Sources
+
+- Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172
+- Wallace et al., "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions" — https://arxiv.org/abs/2404.13208
+
 ## Cheat sheet
 - U-curve: edges used best, middle worst (Liu et al. 2023).
 - Near-miss distraction harms more than unrelated text.

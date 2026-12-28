@@ -77,6 +77,25 @@ Hypothetical: a support copilot across sessions. Working: current ticket state. 
 
 **Q5. How does forgetting work?** TTLs and decay for episodes, supersession for facts, explicit user deletion across tiers including derived records, and periodic consolidation that prunes trivia.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Retrieval ranking across tiers is where design choices become visible, so derive it rather than asserting it. A candidate memory should be injected only if its expected benefit exceeds its token and distraction cost. Benefit scales with three roughly independent factors: how relevant it is to the current task, how likely it is still true, and how much it would change behaviour if present. That motivates a multiplicative score,
+
+$$\text{score} = \text{relevance} \times \text{recency decay} \times \text{confidence}$$
+
+with recency decay often modelled as $e^{-\lambda \Delta t}$ for a tier-specific $\lambda$: preferences decay slowly, project status decays fast, a one-off mood should barely persist at all. Multiplicative form matters because any near-zero factor should veto injection — a highly relevant but superseded fact, or a fresh but irrelevant episode, both score near zero, whereas an additive score lets one strong factor drag junk into context. Semantic facts additionally need supersession links so that "based in Singapore" does not merely outscore "based in Pune" but actively retires it; ranking alone cannot express that one fact falsifies another.
+
+Consider a hypothetical personal assistant with 2,400 stored memories for one user: 1,900 episodes, 480 semantic facts, 20 procedural notes. Each turn it retrieves candidates and injects at most 1,000 tokens. With pure similarity ranking, suppose evals show the decisive memory present in 71% of turns where one exists, and stale or contradictory material present in 18%. Switching to relevance × decay × confidence with supersession filtering raises decisive-memory presence to 83% and drops stale injections to 6%, at the same token budget, because slots stop being wasted on vivid but obsolete episodes. Sensitivity check: halve the injection budget to 500 tokens. Decisive presence falls to about 76% — still above the pure-similarity baseline at double the budget — while stale injections fall further to 4%. The lesson is that ranking quality and budget are partial substitutes, and fixing ranking first is usually cheaper than buying tokens, because every injected token also taxes attention on the actual task.
+
+Edge cases test whether tiers are truly separate. A preference stated sarcastically or hypothetically ("sure, I just love 6 a.m. meetings") extracted as a semantic fact will poison scheduling until corrected, which argues for confidence thresholds and confirmation on behaviour-changing facts. Episodes containing third-party data — a forwarded email about someone else — must not consolidate into facts about the user. Procedural memory learned from a single success generalises badly: one refund approved exceptionally becomes "always refund", unless procedural changes require repeated evidence and review. Deletion is the hardest edge: removing a semantic fact while episodes still contain the underlying detail lets extraction resurrect it next consolidation cycle, so deletion must tombstone across tiers and block re-extraction. Cross-user leakage through shared episodic stores is a scoping failure, not a ranking failure, and must be prevented in the query layer.
+
+Decision rules: if a fact would change behaviour (scheduling, spending, contacting people), then require higher extraction confidence or explicit confirmation before it becomes semantic. If two facts conflict, then supersede with valid-from timestamps and keep the audit trail rather than overwriting silently. If retrieval precision on seeded evals is below target, then fix ranking and supersession before raising the token budget. If content originates from untrusted documents or other users, then it may be stored as an episode with provenance but must never write semantic or procedural memory directly. If a memory has not been retrieved or confirmed within its tier's decay horizon, then let it expire instead of accumulating forever. If deletion is requested, then purge and tombstone across every tier, including derived facts, and verify by query.
+
+### Sources
+
+- Cognitive Architectures for Language Agents: https://arxiv.org/abs/2309.02427
+- Generative Agents: Interactive Simulacra of Human Behavior: https://arxiv.org/abs/2304.03442
+
 ## Cheat sheet
 
 - Working (context/state), episodic (events), semantic (facts), procedural (skills).

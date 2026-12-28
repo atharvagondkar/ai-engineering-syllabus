@@ -82,6 +82,26 @@ Hypothetical: two teams build coding agents on the same model. Team A's harness:
 4. **Where do prompts fit?** One component of context engineering; often tool descriptions, error messages and state summaries matter more.
 5. **How do you version a harness?** As code: versioned prompts/tools/config, eval-gated releases, rollback, changelog tied to measured effects.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Harness quality can be decomposed multiplicatively. For a task requiring context selection, tool use, execution and verification, approximate end-to-end success as
+
+$$P(\text{success}) \approx P(\text{relevant context}) \times P(\text{valid action}\mid\text{context}) \times P(\text{effect verified})$$
+
+with the caveat that the terms are correlated through task difficulty. The product form explains a familiar disappointment: improving the middle term with a stronger model yields little when relevant files are missing 30% of the time or when nobody checks whether the claimed effect occurred. It also explains why verification sometimes lowers measured success initially. A checker that rejects false completions converts invisible failures into visible retries; pass rate on first attempt falls, while trustworthy completion rises. Evaluating a harness therefore needs at least two numbers, raw completion and verified completion, plus cost per verified success rather than cost per attempt.
+
+Mechanistically, each harness component controls a different conditional probability. Retrieval and repo maps govern the first term. Tool schemas, descriptions and error messages govern the second, because the model can only choose among actions as presented. Sandboxes, timeouts and permission policy determine whether a valid-looking action is safe to execute. Tests, validators and independent judges govern the third. Observability does not directly raise any term, yet it determines whether failures can be attributed to a term at all; without traces, teams tune prompts superstitiously. Versioning the whole bundle matters because a retrieval tweak, a renamed tool and a model upgrade shipped together make regression attribution impossible.
+
+Imagine a hypothetical claims-processing agent evaluated on 500 tasks. Relevant policy clauses reach context in 88% of cases, valid tool sequences occur in 82% of those, and verification catches or confirms completion in 90%, giving $0.88 \times 0.82 \times 0.90 \approx 65\%$ verified success. Sensitivity check: raising valid-action rate from 82% to 92% through narrower tools lifts the product to about 73%, an eight-point gain. Raising context recall from 88% to 96% instead yields roughly 71%. Raising verification from 90% to 98% yields about 71% as well, but with a different risk profile because fewer bad outputs escape. If two improvements interact negatively, say richer context confuses tool choice and drops validity to 78%, the combined product can fall despite each change looking sensible in isolation, which is why harness changes need factorial or at least sequential ablation testing.
+
+Edge cases cluster around measurement and control. A verifier sharing the generator's prompt and blind spots produces correlated approval, not independence. Retrieval optimised for recall floods context with near-duplicates and depresses action validity. Strict schemas reject legitimate values the designers forgot, pushing the model into workarounds. Generous retries hide flaky tools while multiplying side effects. Human approval becomes theatre when reviewers see summaries instead of exact arguments. Benchmarks leak into prompts through repeated tuning, so internal pass rates climb while fresh tasks stagnate.
+
+Adopt thresholds that force attribution before escalation. If verified success trails claimed success by more than five percentage points, then invest in checkers and state inspection before buying a larger model. If invalid tool calls exceed 3% of attempts, then simplify schemas, add enums or split overloaded tools. If median context contains under 20% tokens that traces show were actually used, then tighten retrieval rather than expanding the window. If a harness change improves pass rate but raises cost per verified success by over 25%, then require a named quality or risk justification. If failures cannot be classified into context, action, execution or verification buckets for at least 90% of sampled traces, then fix instrumentation first; optimisation without attribution is guesswork dressed as iteration.
+
+### Sources
+- Anthropic, Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents
+- Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770
+
 ## Cheat sheet
 
 - Harness = context + tools + control + verification + guardrails + memory + observability.

@@ -64,6 +64,37 @@ Write playbooks with the on-call engineers who will execute them, keep them shor
 
 Communication during LLM incidents needs pre-agreed language for quality failures, which are harder to describe than downtime: what is affected, since when, what users should do, and when the next update arrives. Support teams need talking points and authority to offer remedies without waiting for engineering. After mitigation, resist declaring victory until quality metrics confirm recovery on live traffic, since rollbacks can introduce their own surprises. Track time-to-detect separately from time-to-mitigate; most LLM incidents are lost in detection, where fluent wrongness hides for hours before anyone with authority believes the signal.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Harm is an integral, and detection is part of it
+
+Incident cost is rarely a step function; it accumulates. If traffic arrives at rate $\lambda(t)$, a fraction $f$ is exposed to the fault, and each exposed request carries expected harm $h$ (a wrong answer acted on, a dollar of runaway spend, a support contact), total harm is
+
+$$H=\int_{t_0}^{t_1} \lambda(t)\,f(t)\,h\,dt$$
+
+where $t_0$ is fault introduction, not detection. Every term is a lever: canarying shrinks $f$, monitoring shrinks $t_1-t_0$, and guardrails shrink $h$ by catching bad outputs before users act. Error-budget burn rate operationalises the time term. Against a $99.9\%$ monthly objective, the budget allows about $43$ minutes of full outage equivalent; burning at $14.4\times$ the sustainable rate exhausts a month of budget in roughly two days, and at $144\times$ in about five hours, which is why multi-window burn alerts page on fast burn and merely ticket on slow burn. Quality incidents need an analogous budget — say, sampled quality below floor for more than $X$ user-hours per month — or fluent-but-wrong failures never acquire the organisational urgency that downtime gets for free.
+
+### A bad release at a travel-booking assistant
+
+Imagine a hypothetical assistant handling $18{,}000$ requests an hour at peak. A prompt release reaches $25\%$ of traffic before sampled quality alerts fire $35$ minutes later; review shows $12\%$ of exposed answers quote a fare rule incorrectly. Exposed requests in that window: $18{,}000\times0.25\times(35/60)\approx2{,}625$, of which about $315$ carried the wrong rule. Rollback by traffic repointing takes $9$ minutes, adding roughly $675$ exposed requests and $81$ more bad answers, for a total near $396$ affected users. Sensitivity check: had the release gone to $100\%$ immediately, the same detection delay produces about $1{,}260$ bad answers before rollback even starts — four times the harm from the rollout decision alone. Had detection taken $5$ minutes instead of $35$, exposed bad answers fall to about $45$ plus rollback tail, showing that alert latency and rollout fraction are interchangeable currencies. A cost-spike variant of the same incident: a retry loop tripling tokens per request at $\$0.03$ baseline adds $\$0.06$ per request, which at $18{,}000$ requests an hour is $\$1{,}080$ an hour until a spend cap bites.
+
+### Playbook assumptions that collapse under stress
+
+Rollback assumes the previous release still works against current data; a schema migration, re-embedded index or rotated credential shipped alongside can make the known-good version the new outage. Fallback providers fail correlatedly when everyone fails over at once, or quietly differ in refusal behaviour, output format and data-residency terms that legal approved only for the primary. Spend caps that alert without enforcing convert a control into a notification. Communication templates age badly: status pages promising updates every $30$ minutes become a second incident when nobody posts. Evidence evaporates when traces rotate on a $7$-day retention while the post-incident review happens on day $10$. And the human system matters — an on-call engineer who needs three approvals to disable a feature will watch harm accumulate while escalating, which is a design flaw, not a courage deficit.
+
+### Escalation and mitigation thresholds
+
+- If sampled quality drops more than $5$ points against the release baseline for $15$ minutes, then roll back first and diagnose on the quarantined release, not on live users.
+- If burn rate exceeds $14\times$ over a one-hour window, then page; if it exceeds $3\times$ over six hours, then open a same-day ticket with an owner.
+- If projected spend at the current rate exceeds $150\%$ of the daily feature budget, then enforce the cap automatically — degrade to a smaller model or queue — rather than alerting a human to decide.
+- If fallback capacity has not been load-tested within the quarter, then treat failover as unavailable in severity calculations and shorten canary steps accordingly.
+- If mitigation is not achieved within $30$ minutes of a SEV1 declaration, then escalate to incident command with authority to disable the feature entirely.
+
+### Sources
+
+- [Google SRE Book: Managing Incidents](https://sre.google/sre-book/managing-incidents/)
+- [NIST SP 800-61 Rev. 3, Incident Response Recommendations](https://doi.org/10.6028/NIST.SP.800-61r3)
+
 ## Cheat sheet
 - Spine: detect → triage scope → mitigate → communicate → review.
 - Mitigation menu: rollback, fallback provider, disable, caps, stricter guardrails.

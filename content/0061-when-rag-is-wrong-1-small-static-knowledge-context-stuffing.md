@@ -85,6 +85,27 @@ Testing stuffed bundles needs the same rigour as retrieval evaluation: questions
 **Q4: Migration trigger to retrieval?** Corpus growth, per-user permissions, update frequency, or accuracy decay — defined in advance.
 **Q5: Hybrid pattern?** Stuff the stable core, retrieve the long tail.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Stuffing is best analysed as buying perfect *presence* at a per-request token price, while retrieval buys cheap requests at the price of imperfect presence. Let the corpus be $C$ tokens, the retrieved context $R$ tokens, the uncached input price $p$ per token, the cache-read multiplier $m_r$ (often near $0.1$), the cache-write multiplier $m_w$ (often above $1$), and the cache hit rate $h$. The expected stuffed input cost per request is then
+
+$$E[\text{cost}_{\text{stuff}}] = Cp\left[h m_r + (1-h)m_w\right], \qquad E[\text{cost}_{\text{RAG}}] \approx Rp + c_{\text{search}},$$
+
+where $c_{\text{search}}$ covers embedding the query, vector search, and any reranker call. Stuffing wins on variable cost exactly when $h$ exceeds the break-even hit rate obtained by setting the two sides equal. Note what is absent from this equation: accuracy. Presence is not use. Attention must still locate the relevant passage among $C$ distractors, and the lost-in-the-middle results show retrieval accuracy degrading when the needed evidence sits mid-context in long inputs, even though it is unambiguously present. So the real objective is cost per correct answer, $\text{cost}/A$, where $A$ is measured accuracy for each design on the same question set; a design that is cheaper per request but five points less accurate can easily lose once escalations to humans are priced in.
+
+A second mechanism is prefill latency. Without a cache hit, time-to-first-token grows roughly linearly in $C$ because every stuffed token must pass through the transformer before generation begins; with a hit, the stored key–value states for the prefix are reused and that cost mostly vanishes. This makes hit rate a latency variable as well as a billing variable, and it makes prefix stability an engineering requirement: a timestamp, a per-user greeting, or a reshuffled document order placed before the corpus silently invalidates the cached prefix on every request, converting an apparently cheap design into the most expensive one available.
+
+**Second worked example (hypothetical).** Suppose $C=25{,}000$ tokens, $R=6{,}000$, $p=\$3$ per million input tokens, $m_r=0.1$, $m_w=1.25$, and negligible search cost. Retrieval input costs $6{,}000 \times 3/10^6 = \$0.018$ per request. Stuffing costs $0.075 \times [0.1h + 1.25(1-h)]$ dollars. Equating: $0.1h+1.25(1-h)=0.24$, so $h=(1.25-0.24)/1.15 \approx 0.88$. Sensitivity: at $h=0.95$ stuffing costs about $\$0.0144$ and wins; at $h=0.5$ it costs about $\$0.0506$, nearly triple retrieval; with caching disabled entirely it is $\$0.075$, over four times retrieval. The same corpus at 20,000 requests a day therefore swings between roughly $\$288$ and $\$1{,}012$ daily on hit rate alone — measure $h$ in production logs before trusting any spreadsheet, and re-measure after every prompt-template change.
+
+Edge cases cluster around silent change. A corpus that grows 2% a week crosses the reliable-use threshold without any single alarming deploy, so alert on $C$ itself, not just on errors. Contradictory versions stuffed together (last year's refund policy beside this year's) produce answers that blend both; retrieval at least surfaces which chunk was used, whereas stuffing hides the conflict inside one prefix — deduplicate and date-stamp aggressively. Multi-turn conversations compound the problem: history grows on top of $C$, so a bundle that fits turn one may crowd out reasoning room by turn eight. Tables and numeric grids tokenise poorly and are exactly where mid-context attention is weakest; converting critical tables to compact labelled rows often helps more than adding instructions. Finally, one stuffed bundle means one permission scope: the moment two user classes may see different subsets, stuffing either leaks or forks into per-class bundles whose cache hit rates each collapse.
+
+Decision rules: stuff when $C$ is under roughly a third of the usable window, updates are weekly or slower, one permission scope covers all readers, measured $h$ clears the break-even from the formula above with margin, and accuracy on a position-stratified test set (questions whose answers sit at the start, middle, and end of the bundle) matches or beats the retriever. Migrate to retrieval when any one of those fails persistently, and prefer the hybrid — stuff the small stable core such as definitions and policy summaries, retrieve the long tail — when the corpus has a clear head–tail split. Re-run the break-even whenever pricing, model, or corpus size changes; the threshold is arithmetic, not architectural taste.
+
+### Sources
+
+- Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172
+- Anthropic, "Prompt caching" documentation — https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+
 ## Cheat sheet
 - Stuff small, static, single-scope corpora; retrieve large/changing/permissioned ones.
 - Cached prefix economics decide viability at volume.

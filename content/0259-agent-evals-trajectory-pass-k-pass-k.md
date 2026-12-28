@@ -77,6 +77,39 @@ Hypothetical: order-management agent, 60 tasks (modify, cancel, refund with poli
 
 **Q5. Agent evals are expensive. Cost control?** Tiered suites (smoke subset per commit, full suite nightly), cheaper models for user simulation, cached environments, and cost-per-success as a tracked metric.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Independence is the hidden assumption
+
+Pass@k and Pass^k look like two views of one success probability, but both derivations lean on repeated attempts being independent draws with stable per-run probability $p$. Under that model, the chance of at least one success in $k$ tries is one minus the chance that every attempt fails, while the chance that all $k$ succeed is a simple power. Real agents violate independence in instructive ways: the same ambiguous instruction, broken tool, or poisoned record can doom every retry, while caching or environment state left by attempt one can make attempt two artificially easier.
+
+$$
+\mathrm{Pass@}k=1-(1-p)^k, \qquad \mathrm{Pass}^{k}=p^k, \qquad E[\mathrm{attempts\ to\ first\ success}]=\frac{1}{p}
+$$
+
+The geometric expectation matters commercially. If each run costs $c$ and retries continue until success, expected spend per resolved task approaches $c/p$ before human escalation, assuming failures are detected reliably. Undetected false success breaks that formula completely, because the loop stops on a wrong state. Trajectory scoring adds path constraints that end-state checks cannot express: an agent may reach the right database state after reading records it had no authorisation to see. Conversely, a cautious agent that asks a clarifying question may be marked incomplete by a rigid harness although that behaviour is preferable with real users. Evaluation design therefore has to state whether clarification, abstention, and partial completion count as success, failure, or a separate outcome class.
+
+### A second, quantified scenario
+
+Take a hypothetical travel-rebooking agent with per-run success $p=0.82$ on a fixed task family. Best-of-six performance is $1-0.18^6\approx0.99997$, which sounds production-ready. Consistency over six consecutive customers is only $0.82^6\approx0.304$, meaning at least one failure is likely within a short sequence. Expected attempts to first success are $1/0.82\approx1.22$; at $0.42$ dollars per attempt, expected model and tool spend is about $0.51$ dollars per eventual success if verification is trustworthy. Sensitivity near the top end is steep. Raising $p$ from $0.82$ to $0.90$ lifts Pass$^6$ from $0.304$ to $0.531$, and reaching $p=0.95$ lifts it further to $0.735$. Those gains dwarf what best-of-k reporting reveals, because Pass@6 was already saturated. If failures are perfectly correlated by task, however, $p^k$ understates consistency for easy tasks and overstates rescue-by-retry for hard ones; per-task success histograms expose that mixture better than one pooled rate.
+
+### Edge cases in environments and scoring
+
+A reset that restores database rows but not caches, queues, feature flags, or third-party sandboxes lets runs contaminate one another. User simulators can be too cooperative, volunteering identifiers that real customers would not know, or too adversarial in ways that measure simulator quirks. Tool latency and rate limits are often removed in evaluation, hiding timeout-driven loops. Rewarding fewer steps can punish necessary verification, while rewarding thoroughness can teach redundant tool calls. Partial credit needs care: refunding the right amount to the wrong account is not 50% success. Long-horizon tasks also suffer compounding argument errors, where an early wrong entity selection makes every later step internally consistent and externally wrong. Finally, deterministic checks can be gamed when the agent learns to edit the checked field without performing the underlying business action.
+
+### Rules for interpreting repeated runs
+
+- If no verifier or human selects among attempts in production, then gate releases on Pass$^k$ for a $k$ matching a realistic customer sequence, not on Pass@k.
+- If pooled $p$ rises but the share of tasks with zero successes in eight runs stays flat, then investigate hard-task blockers rather than celebrating the average.
+- If policy violations occur in over $1\%$ of trajectories, then block deployment regardless of end-state success until harness constraints prevent the violation.
+- If retry cost per verified success, $c/p$, exceeds the human-handling cost, then restrict autonomy to higher-$p$ task slices or add cheaper verification.
+- If run outcomes cluster by task rather than varying within task, then report per-task rates and treat independence-based Pass^k as an approximation, not a promise.
+
+### Sources
+
+- [$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+
 ## Cheat sheet
 
 - p=0.7: Pass@4 ≈ 0.99, Pass^4 ≈ 0.24 — report consistency, not best-of.

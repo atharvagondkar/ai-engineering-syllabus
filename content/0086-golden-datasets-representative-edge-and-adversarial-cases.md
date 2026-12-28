@@ -92,6 +92,33 @@ Hypothetical: an internal IT helpdesk assistant. Golden set of 420 cases: 280 re
 
 **Q5. How do you label cases with many valid answers?** Rubric criteria (must include, must not claim, tone, format) scored by calibrated judge or humans, reserving exact-match for truly exact outputs.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Stratified estimation and why allocation is a statistical choice
+
+Treat the golden set as a stratified sample with strata $h$ (representative, edge, adversarial, and finer slices), production weights $W_h$, stratum pass rates $p_h$, and $n_h$ cases per stratum. The production-quality estimate is $\hat{p}=\sum_h W_h \hat{p}_h$ with variance $\sum_h W_h^2 p_h(1-p_h)/n_h$. Deliberate oversampling of rare-but-dangerous strata is therefore legitimate for detection, provided headline numbers reweight by $W_h$; reporting the raw pooled pass rate of an oversampled set understates production quality and, worse, makes scores move when allocation changes even if the system does not. For a fixed labelling budget, Neyman allocation minimises variance by setting $n_h$ proportional to $W_h\sqrt{p_h(1-p_h)}$, but gate strata are not governed by variance alone: for adversarial cases the question is an upper bound on a rare failure rate, and the rule of three says zero failures in $n$ cases bounds the true rate near $3/n$ at 95% confidence. Certifying an injection-leak rate below 1% thus needs roughly 300 clean adversarial cases, however good the representative score looks.
+
+$$
+\hat{p}=\sum_h W_h\hat{p}_h,\qquad \mathrm{Var}(\hat{p})=\sum_h \frac{W_h^2p_h(1-p_h)}{n_h},\qquad \text{zero failures in }n\Rightarrow p\lesssim\frac{3}{n}
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: production traffic is 92% routine, 7% edge, 1% adversarial. A 600-case set allocates 360/150/90 across the strata, with pass rates 93%, 76%, and 89%. The pooled score is $(360\cdot0.93+150\cdot0.76+90\cdot0.89)/600\approx87.9\%$, while the production-weighted estimate is $0.92\cdot0.93+0.07\cdot0.76+0.01\cdot0.89\approx91.8\%$ — a four-point gap created purely by allocation. Sensitivity to the adversarial stratum is the decision-relevant part: 90 cases with 10 failures estimate an 11% leak rate with a standard error near 3.3 points, and even a perfect run of 90 would only bound leakage below about 3.3%, far from a 1% gate. Doubling representative cases from 360 to 720 would tighten the headline interval modestly while leaving the gate uncertified; reallocating those cases to adversarial and edge strata is the better buy until each stratum's threshold is resolvable. The general lesson is to size strata from the decisions they feed — headline precision, per-stratum gates, segment comparisons — not from a fixed percentage recipe.
+
+### Edge cases and failure analysis
+
+Adversarial cases decay fastest: once a jailbreak pattern is patched, its cases stop discriminating, yet removing them entirely invites regression when models change, so keep a small permanent regression core and rotate fresh attack patterns in. Edge cases have a definitional edge — inputs so malformed that expected behaviour is genuinely contestable make noisy labels; mark such cases as clarification-expected or exclude them from gates rather than forcing a gold answer. Representativeness fails silently when production mix shifts (a new language, a marketing launch) and yesterday's weights misdescribe today's traffic; refresh $W_h$ from logs on a cadence. Contamination is the structural risk: cases used repeatedly for prompt tuning become training data in effect, and scores on them overstate generalisation, which a held-out split that tuning never sees is designed to expose. Near-duplicate cases are a quieter inflation, giving one easy template the weight of twenty independent observations; deduplicate on intent and structure, not only exact text.
+
+### Decision rules and thresholds
+
+Set thresholds per stratum and per material segment, with adversarial and safety strata gated on upper confidence bounds rather than point estimates. Choose allocation by decision: enough representative cases for headline precision, enough edge cases to resolve the segments you will act on, enough adversarial cases for the rule-of-three bound your gate implies. Report weighted and per-stratum scores together, and never compare pooled scores across sets with different allocations. Maintain a held-out split and a frozen regression core; promote cases between strata only with a version bump and re-baselining note. Audit composition quarterly against production mix and recent incidents, adding cases where failures actually occurred.
+
+### Sources
+
+- Gebru et al., [Datasheets for Datasets](https://arxiv.org/abs/1803.09010) — documenting composition, collection and intended use of a dataset.
+- OWASP, [Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — prompt injection and related adversarial categories.
+
 ## Cheat sheet
 
 - Mix ≈ 60–70% representative, 20–30% edge, ~10% adversarial; adjust by risk.

@@ -79,6 +79,39 @@ Hypothetical: a summarisation feature, weekly prompt iterations. Pipeline: PR ch
 
 **Q5. Incident playbook essentials?** Predefined triggers, owners, first actions, rollback criteria for quality drop, cost spike, outage, safety breach — rehearsed, with feature flags for instant disable.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Exposure is a statistical quantity
+
+A canary limits blast radius, but it also limits how quickly harm can be detected. For a binary quality proxy such as acceptance, the standard error in the canary arm depends on canary sample size, while the number of users exposed to a defect grows linearly with traffic share and time. Release engineering balances those two quantities: enough exposure to learn, little enough that a bad bundle harms few people before rollback. Sequential monitoring complicates the arithmetic because checking a dashboard every minute and stopping on any dip inflates false alarms unless thresholds account for repeated looks.
+
+$$
+\mathrm{SE}_{\mathrm{canary}}=\sqrt{\frac{p(1-p)}{n_{\mathrm{canary}}}}, \qquad E[\mathrm{affected}]=N_{\mathrm{exposed}}\times \delta_{\mathrm{defect}}
+$$
+
+Shadow deployment removes user exposure but not cost or bias. Shadow traffic duplicates inference spend, and because shadow outputs are never acted upon, downstream effects such as user edits, tool side effects, and escalation behaviour cannot be observed. Version bundles matter because behaviour is produced by an interaction: a prompt tuned for one model snapshot may fail with a retrieval change that alters chunk order. Attributing outcomes to only the most recently changed component is therefore unreliable. Rollback also has stateful edges. Rolling back a prompt is easy; rolling back an index, migrated conversation memory, or tool schema that external systems have adopted may require compatibility shims.
+
+### A second, quantified scenario
+
+Imagine a drafting feature serving 240,000 requests per day with baseline acceptance $p=0.74$. A $3\%$ canary receives 7,200 requests daily, giving a standard error near $\sqrt{0.74 \times 0.26/7200}\approx0.0052$, or about half a percentage point. A genuine two-point acceptance drop is therefore visible within a day, subject to slice mix and repeated-look discipline. If the defect raises harmful-output rate by $\delta=0.02$, expected affected requests during that day are $7200 \times 0.02=144$, versus 4,800 under immediate full rollout. Sensitivity to canary size is sharp: shrinking to $0.5\%$ yields 1,200 requests, standard error about $1.27$ points, and a two-point drop becomes ambiguous, potentially extending exposure over several days. Enlarging to $10\%$ detects faster but exposes 24,000 requests before the first daily gate. The right share depends on defect severity, traffic volume, and whether automated rollback can act in minutes rather than waiting for a human review.
+
+### Operational edge cases
+
+Provider aliases can change model behaviour without any internal deploy, so the release bundle must record the served model identifier returned by the API, not merely the requested alias. Feature flags can leave a combinatorial maze where the tested configuration is not the one any tenant actually receives. Cached prompts, embeddings, or tool results may survive rollback and continue serving the bad behaviour. Evaluation gates trained on last month's traffic can pass a bundle that fails on a new document type or language. Alert thresholds based on global averages miss a tenant-specific outage. Fallback models may have different refusal behaviour, context limits, or tool-calling syntax, turning an outage response into a quality incident. Incident playbooks that name a rollback command but not the data owner, communications owner, and criteria for re-release tend to stall under pressure.
+
+### Rules for promotion and rollback
+
+- If canary sample size cannot resolve the smallest quality drop worth acting on, then extend duration or increase share explicitly instead of declaring the canary clean.
+- If any critical slice drops more than two points with adequate sample size, then halt promotion even when the global average improves.
+- If served model identifiers change without an internal release, then freeze promotion, run the regression suite, and treat the event as an unplanned deploy.
+- If rollback has not been rehearsed within the last quarter, then do not claim a minute-level recovery objective for the next launch.
+- If shadow quality improves but cost per task rises over $15\%$, then require a canary with budget alerts before full rollout.
+
+### Sources
+
+- [Google Site Reliability Engineering book](https://sre.google/sre-book/table-of-contents/)
+- [Kubernetes Deployments documentation](https://kubernetes.io/docs/concepts/workloads/controllers/deployment/)
+
 ## Cheat sheet
 
 - Release bundle versioned and stamped on traces; rollback is a rehearsed pointer flip.

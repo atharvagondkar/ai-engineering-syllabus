@@ -92,6 +92,26 @@ Where reviewers disagree with the model frequently in one category, treat that a
 **Q4: Feedback loop value?** Edits/rejections become eval and training data; visible impact sustains reviewer quality.
 **Q5: Queue operations essentials?** Staffing model, SLAs, prioritisation, fatigue management, escalation for ageing items.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An approval gate is a queue with a human server, and queueing theory predicts its failure mode precisely. If items arrive at rate $\lambda$ per hour and a reviewer clears $\mu$ per hour, utilisation is $\rho=\lambda/\mu$; as $\rho\to1$, waiting time explodes roughly like $1/(1-\rho)$, so a gate staffed to exactly match average volume guarantees long delays at every burst. Worse, review quality is not constant in $\rho$: a reviewer facing an unbounded queue rationally switches from inspecting to rubber-stamping, so the gate's detection probability collapses at exactly the load where you needed it. The design variable is therefore not "human or no human" but which items consume scarce human attention.
+
+That allocation should be by expected loss. For an item where the model errs with probability $e$, an undetected error costs $L$, and human review catches errors with probability $q$, gating is worthwhile when $eLq$ exceeds the review cost $r$ plus delay cost. Equivalently, auto-approve when
+
+$$e < \frac{r}{Lq}.$$
+
+Note what is absent: model confidence as a raw number. What matters is calibrated error probability for this item class, the loss asymmetry, and realistic reviewer catch rate — which must be measured with seeded errors, because self-reported vigilance is fiction.
+
+**Second worked example (hypothetical).** A claims agent proposes payouts. Review costs \$4 of adjuster time; a wrong payout averages \$600 loss; reviewers catch 85% of errors shown to them. The auto-approve threshold is $e<4/(600\times0.85)\approx0.78\%$. If the model errs on 3% of clean, well-documented claims under \$200 (where $L$ is smaller, say \$120), the threshold there is $3.9\%$, so those can flow automatically, while large or ambiguous claims gate. Sensitivity: if reviewer catch rate is really 50% under load rather than 85%, thresholds tighten by 70% — staffing and queue length are safety parameters, not operational details. Audit a random 2% of auto-approved items anyway; without that sample you cannot estimate $e$ for the auto-approved population, and drift becomes invisible.
+
+Edge cases are mostly about attention and accountability. Approval fatigue makes the hundredth item effectively unreviewed, so randomise order and insert known-bad canaries to measure live catch rate. Diff-blindness: showing the model's polished rationale anchors the reviewer; show evidence and the proposed action, with the rationale collapsed or clearly labelled as advocacy. Authority gradients cut both ways — junior reviewers defer to the system, senior ones override correct outputs on hunches — so record override outcomes and feed them back. Timeouts need a defined default: for irreversible actions, no-response must mean no-action, never implicit approval. Batch approval ("approve all 50") quietly converts fifty decisions into one; cap batch size for high-loss classes.
+
+Decision rules: gate by expected loss, not by action category alone; keep utilisation below roughly 0.7 so queues absorb bursts without quality collapse; present the minimum evidence needed to verify, including what the model did *not* check; make reject-and-edit as easy as approve, or reviewers will approve flawed items to avoid friction; and publish gate metrics — volume, catch rate on canaries, override rate, time-to-decision — because a gate nobody measures is theatre that also slows you down. Revisit thresholds quarterly against audited error rates, because a threshold calibrated on last year's model silently misallocates attention as the model, the case mix, and reviewer staffing all change underneath it.
+
+### Sources
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+- [Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)
+
 ## Cheat sheet
 - Gate by risk and confidence, not uniformly.
 - Gate UI: action, parameters, evidence, effect, approve/edit/reject.

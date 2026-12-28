@@ -81,6 +81,28 @@ Reading attention maps as explanations; forgetting √d_k scaling in hand implem
 **Q4. Causal mask purpose?** Prevents position t attending to >t, enabling parallel training of autoregressive models.
 **Q5. GQA/MQA why?** Shrink KV cache memory/bandwidth at decode, small quality cost vs full multi-head.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Deriving scaled dot-product attention
+Attention answers a retrieval question differentiably: given a query $q$, keys $k_i$ describing what each position offers, and values $v_i$ carrying content, return a weighted average $\sum_i \alpha_i v_i$ with weights from compatibility. The scaling factor is not cosmetic. If components of $q$ and $k$ are independent with unit variance, their dot product over $d_k$ dimensions has variance $d_k$, so unscaled scores grow like $\sqrt{d_k}$ and push softmax into saturated regions where gradients vanish. Dividing by $\sqrt{d_k}$ restores unit variance:
+
+$$\text{Attention}(Q,K,V)=\text{softmax}\!\left(\frac{QK^\top}{\sqrt{d_k}}+M\right)V,$$
+
+where $M$ is a mask adding $-\infty$ to forbidden positions, such as future tokens in causal decoding or padding. Multi-head attention runs $h$ such retrievals in learned subspaces of dimension $d_k=d_{\text{model}}/h$ and concatenates them, letting different heads specialise — positional, syntactic, semantic — at roughly constant total compute, since $\sum_{\text{heads}} n^2 d_k = n^2 d_{\text{model}}$. Cross-attention differs only in provenance: queries come from the decoder, keys and values from the encoder, which is how translation and retrieval-augmented designs let one sequence interrogate another. Positional information must be added separately, via sinusoidal encodings, learned embeddings, or rotary embeddings that rotate query and key vectors by position-dependent angles so their dot product depends on relative offset.
+
+### Second worked example (hypothetical): temperature and sharpness sensitivity
+Hypothetically, a head has $d_k=64$ and a query whose raw dot products with three keys are $16$, $8$, and $0$. Without scaling, softmax weights are proportional to $e^{16}, e^{8}, e^{0}$, giving essentially $0.9997$ to the first key — a hard selection with near-zero gradient to the others. With scaling by $\sqrt{64}=8$, scores become $2,1,0$ and weights are $0.67, 0.24, 0.09$: a soft mixture that still prefers the best match while keeping alternatives trainable. Sensitivity runs the other way too: if trained queries and keys grow large in norm, attention re-sharpens toward hard routing, which can be desirable for copying tasks but risks brittle behaviour where one token dominates and context is effectively discarded. Monitoring attention entropy per head during evaluation is a cheap diagnostic: near-zero entropy everywhere suggests over-sharpening, near-maximum entropy suggests heads that never learned to select.
+
+### Edge cases and failure analysis
+Attention weights are not explanations: a high weight shows where information could flow, not that it caused the output, since value vectors and downstream layers mediate the effect; ablation, not weight inspection, tests importance. Softmax forces weights to sum to one, so a query with no relevant key must still attend somewhere, smearing irrelevant content into the representation — attention-sink behaviour, where early tokens absorb surplus weight, is one learned workaround. Quadratic cost in sequence length remains the hard constraint, and approximations such as sliding-window or sparse attention trade exactness for reach. Padding and masking bugs are a perennial silent failure, letting models attend to pad tokens or future labels and inflating offline scores. Finally, attention is content-based addressing, so duplicated or near-identical keys split weight arbitrarily, which can destabilise counting and exact-retrieval behaviour.
+
+### Decision rules
+Use attention when relationships between positions are content-dependent and long-range; prefer convolution or recurrence when locality or streaming dominates. Always scale by $\sqrt{d_k}$, verify masks with a unit test that future-token changes cannot alter earlier outputs, and check attention entropy when debugging quality. For serving, budget KV-cache memory per request as $2\times\text{layers}\times n\times d_{\text{model}}$ values before promising context length or batch size. Treat interpretability claims from attention maps as hypotheses requiring ablation evidence.
+
+### Sources
+- Vaswani et al., "Attention Is All You Need": https://arxiv.org/abs/1706.03762
+- Bahdanau, Cho & Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate": https://arxiv.org/abs/1409.0473
+
 ## Cheat sheet
 - Attn = softmax(QKᵀ/√d_k + mask)V; Q=XW_Q etc. Multi-head = parallel subspaces.
 - Causal mask for decoders; cross-attention Q from decoder, K/V from encoder.

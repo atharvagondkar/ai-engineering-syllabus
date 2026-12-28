@@ -87,6 +87,27 @@ Budget eval runtime realistically. A 1,000-case suite at a few cents per case is
 **Q4: Who can edit production prompts?** Named owners, peer review, CI gate passing; emergency path exists but is logged and time-boxed.
 **Q5: Offline suite passes, live metrics dip. Next?** Check slice mix shift, canary comparison, and trace samples; roll back first if harm is plausible, diagnose after.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The statistical core of prompt regression testing is that candidate and incumbent are evaluated on the same cases, so the comparison is paired. Let $b$ be cases the candidate gets right and the incumbent wrong, and $c$ the reverse. Cases both get right or both get wrong carry no information about the difference. McNemar's test uses only the discordant pairs:
+
+$$\chi^2=\frac{(b-c)^2}{b+c}$$
+
+This has a practical consequence teams miss: a 1,000-case suite where the two prompts agree on 940 cases is really a 60-case experiment for detecting change. If $b=38$ and $c=22$, the headline gain is 1.6 percentage points and $\chi^2=256/60\approx4.27$, borderline significant; if $b=30$ and $c=22$ on the same suite, the 0.8-point gain is well within noise. Reporting only aggregate scores therefore overstates confidence. Report discordant counts, and size suites by expected discordance: to detect a true 2-point improvement when prompts disagree on about 8% of cases, you need on the order of a thousand cases, not two hundred. Slice gates face the same arithmetic with smaller denominators, which is why a 3-point slice threshold on a 60-case slice will fire on noise alone.
+
+Version identity must cover everything that can change behaviour: system text, exemplars and their order, schema, model snapshot, temperature and other decoding parameters, retrieval configuration, and tool definitions. A prompt version pinned to a floating model alias is not reproducible; when the provider silently updates the alias, yesterday's regression result describes a system that no longer exists. Log the full tuple on every request, together with a hash of the rendered prompt, so any production answer can be traced to an exact artefact and replayed. Changelog entries should record the hypothesis ("restating policy after context recovers refund slice"), the measured paired delta, and the slices watched — intent without measurement cannot guide rollback decisions later.
+
+Hypothetical sensitivity analysis: a candidate prompt scores 87.4% against the incumbent's 86.0% on 800 golden cases, with $b=64$, $c=53$. The 1.4-point gain gives $\chi^2=121/117\approx1.03$, not significant, and the safety slice contains two new failures the incumbent did not produce. Promoting on the headline number would ship noise plus a safety regression. The team instead expands the suite with 400 fresh production-sampled cases — fresh matters, because repeatedly tuning against the same golden set overfits it, inflating scores while production quality stagnates. On the enlarged set the gain shrinks to 0.5 points, and the candidate is rejected in favour of a smaller edit targeting one diagnosed slice. Note the asymmetry: regression suites are better at blocking harm than at certifying improvement, and gates should be designed accordingly.
+
+Edge cases include nondeterminism at temperature zero across provider infrastructure, judge-model drift when an LLM grades outputs, and eval contamination when golden cases leak into exemplars. Canary releases introduce sequential-peeking risk: checking live metrics hourly and stopping at the first dip manufactures false alarms, so predefine canary sample sizes and rollback thresholds before exposure. Cost and latency belong in the gate, since a prompt that adds 40% output length is a pricing change disguised as a wording change. Rollback must be a config flip to the previous tuple, rehearsed, not an edit-and-redeploy.
+
+Decision rules: block promotion on any new critical-safety failure regardless of aggregate gain; require paired significance or a pre-registered minimum effect for quality claims; set slice thresholds scaled to slice size, using counts of new failures for small slices. Refresh a rotating portion of the suite from production monthly and keep a sealed holdout touched only at release gates. Re-run the full suite on model-snapshot changes even when the prompt is untouched. If the suite cannot detect the effect size you care about, say so in the release note rather than implying the gate verified safety it was too small to see.
+
+### Sources
+
+- OpenAI Evals framework — https://github.com/openai/evals
+- Liang et al., "Holistic Evaluation of Language Models" (HELM) — https://arxiv.org/abs/2211.09110
+
 ## Cheat sheet
 - Prompt + model + settings + schema = one versioned artefact.
 - Log prompt_version and model_version on every request.

@@ -82,6 +82,39 @@ For practitioners, the immediate value is procurement and deployment literacy. B
 4. **How do you read a system card critically?** Check eval methods, contamination controls, slices, baselines, limitations, mitigations and incident process — not headline scores.
 5. **What does interpretability add?** Mechanistic understanding of internal features/circuits, potentially enabling verification beyond black-box testing; still maturing.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Measurement validity: what a score can and cannot support
+
+An eval score estimates performance on a task distribution; every inferential step beyond that distribution needs justification. Statistical noise is the easiest limit to quantify. For a benchmark of $n$ items with observed accuracy $\hat{p}$, the standard error is $\sqrt{\hat{p}(1-\hat{p})/n}$; at $n = 500$ and $\hat{p} = 0.8$, that is about 1.8 percentage points, so a rival model scoring 82% is not demonstrably better. Paired comparisons on identical items shrink the interval, while slice-level claims shrink $n$ and widen it — a model can be significantly better overall and significantly worse on the slice you deploy. Contamination attacks validity differently: if test items or near-duplicates appeared in training, the score measures memorisation plus capability in unknown proportions, and no confidence interval repairs that. Elicitation is the third limit. A capability eval that prompts weakly measures a lower bound; strong scaffolding, tools, and sampling budgets reveal more, which is why dangerous-capability assessment deliberately elicits hard — the question is what a motivated actor could extract, not what a casual user sees. Formally, treat observed score $S$ as:
+
+$$
+S = \text{capability} + \text{elicitation} + \text{contamination} + \text{noise} - \text{eval-awareness suppression}
+$$
+
+Each term can move independently, so score changes across model versions cannot be attributed to capability alone without controls.
+
+### A procurement scenario with numbers
+
+Suppose a hypothetical insurer evaluates two models for claims summarisation on 400 private cases. Model A scores 86.0% acceptable, Model B 83.5%. The unpaired standard error of the difference is roughly $\sqrt{0.86 \cdot 0.14/400 + 0.835 \cdot 0.165/400} \approx 2.5$ points, so the 2.5-point gap is about one standard error — weak evidence. Paired analysis shows A wins 38 cases B loses and loses 28 B wins; the net 10-case edge on 66 discordant pairs is likewise inconclusive. Sensitivity: doubling the suite to 800 cases with the same rates cuts the standard error to about 1.8 points, making the gap borderline; alternatively, slicing reveals A leads by 9 points on injury claims but trails by 4 on property claims, which changes the decision from picking a winner to routing by claim type. The expensive mistake would have been signing an annual contract on the headline gap. Eval budget is best spent where decisions are close and slices diverge, not on confirming blowouts.
+
+### Failure modes in safety evaluation specifically
+
+Refusal evals can be gamed by over-refusal: a model that refuses everything scores perfectly on harmful prompts while being useless, so benign-prompt compliance must be measured alongside. Red-team coverage reflects the red team's imagination; absence of findings bounds only the attacks tried. Eval awareness means behaviour under test may be more cautious than in deployment, particularly for deception-related probes. Threshold frameworks face a cliff problem: capability just below a safeguard threshold still warrants preparation, because the next model may cross it quickly. Interpretability results, while scientifically valuable, rarely yet provide deployment-grade guarantees; a feature that correlates with deception is not a certified detector.
+
+### Decision rules
+
+- If a model comparison gap is under about two standard errors, then expand the suite, use paired analysis, or decide on cost and slices rather than the headline.
+- If contamination controls are unstated for a public benchmark, then treat its score as marketing and require private-suite evidence.
+- If dangerous-capability results approach a published threshold, then stage deployment and strengthen monitoring before the threshold is crossed, not after.
+- If refusal rates are reported without benign-compliance rates, then ask for both before judging safety tuning.
+- If deployment slices differ from eval slices, then re-evaluate on production-like traffic and schedule periodic re-checks as usage drifts.
+
+### Sources
+
+- Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110
+- NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Cheat sheet
 
 - Evals are driving tests: necessary, standardised, insufficient alone.

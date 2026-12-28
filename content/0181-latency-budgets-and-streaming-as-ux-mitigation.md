@@ -63,6 +63,37 @@ Instrument stage-level histograms in production and review budget consumption li
 
 Latency budgets should also cover the tail of the experience: cancellation responsiveness, error recovery time, and how quickly the interface acknowledges input even before generation starts. An immediate acknowledgement — echoing the user's message, showing a typing indicator tied to real pipeline state — buys patience honestly. Measure abandonment against TTFT in production to find your users' actual tolerance rather than importing targets from other products; a research tool and a chat companion have different patience curves. Revisit budgets after model changes, since a reasoning model that thinks for twenty seconds needs either a different UX contract or routing by task urgency.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why stage percentiles do not add up
+
+A budget written as "retrieval 300 ms, prefill 400 ms, decode 3 s" hides a statistical subtlety: the p95 of a sum is not the sum of the p95s. If stage times $X_1,\dots,X_k$ were independent, variances add while means add, so the tail of the total grows only with the square root of accumulated variance:
+
+$$\mathrm{Var}\left(\sum_i X_i\right)=\sum_i \mathrm{Var}(X_i)+2\sum_{i<j}\mathrm{Cov}(X_i,X_j)$$
+
+Positive covariance is the practical enemy. A traffic spike simultaneously lengthens queueing, slows retrieval (shared vector-store load) and reduces decode rate (larger batches), so the covariance terms are positive exactly when users are most numerous. Queueing makes this nonlinear: for a simple $M/M/1$ approximation with utilisation $\rho$, mean waiting time scales as $\frac{\rho}{1-\rho}$ times mean service time. Moving $\rho$ from $0.5$ to $0.8$ multiplies that factor from $1$ to $4$; at $\rho=0.95$ it is $19$. Headroom, not average speed, is the real latency asset. Prefill and decode also scale differently: prefill processes the whole prompt in parallel and is compute-bound, roughly linear in prompt length for the feed-forward layers with an attention term growing quadratically in context length, whereas decode emits one token per forward pass and is usually memory-bandwidth-bound, so its rate depends on model size and batch occupancy more than on prompt length.
+
+### A coding assistant, costed in milliseconds
+
+Consider a hypothetical code-review assistant. Measured p95 components: network $90$ ms, auth $40$ ms, repository retrieval $260$ ms, prompt assembly $30$ ms, and prefill of a $6{,}000$-token prompt at $12{,}000$ tokens/s, i.e. $500$ ms. Time to first token is therefore $920$ ms. The answer runs $420$ tokens at $38$ tokens/s, adding $11.1$ s, for a $12.0$ s total. Streaming changes what that total means: a developer reading at roughly $5$ tokens/s needs about $84$ s to read the full answer, so decode at $38$ tokens/s is never the reading bottleneck after the first screenful; perceived latency is dominated by the $920$ ms wait and by whether the first streamed lines are useful. Sensitivity check: if a repository grows and the prompt doubles to $12{,}000$ tokens with no prefix cache, prefill alone becomes $1{,}000$ ms and TTFT rises to $1{,}420$ ms, a $54\%$ increase from one input change. Conversely, if $80\%$ of that larger prompt is a cached prefix, effective prefill work falls to $2{,}400$ fresh tokens ($200$ ms) and TTFT drops to $620$ ms — better than the original despite the bigger context. A second sensitivity: under peak batching, decode slipping from $38$ to $19$ tokens/s stretches completion to $23.0$ s, yet the reading experience barely changes, which tells you where engineering effort belongs.
+
+### Where the model of latency breaks
+
+Streaming fails silently when an intermediary buffers: some proxies, serverless gateways and compression layers hold chunks until a buffer fills, converting a token stream into three large bursts while server-side metrics still look streamed. Reasoning models break the TTFT contract differently, emitting nothing user-visible during a long internal trace; the first token is fast, the first *useful* token is not. Token counts mislead across languages and content types — code, JSON and many non-English scripts tokenise less efficiently, so a fixed token cap is a shorter answer for some users. Cancellation is another edge: if the client disconnects but generation continues server-side, you pay full decode cost for an unread answer and occupy a batch slot that slows everyone else. Finally, optimistic first sentences ("Yes, that is refundable…") followed by a contradictory caveat trade trust for speed.
+
+### Thresholds worth writing down
+
+- If p95 TTFT exceeds $1$ s for interactive chat, then cut prompt size or add prefix caching before touching the model; prefill and retrieval are usually the movable parts.
+- If decode rate is above roughly $25$ tokens/s, then stop optimising decode for perceived latency and spend on TTFT and first-paragraph quality instead.
+- If utilisation $\rho$ at peak exceeds $0.8$ on any stage, then add capacity or shed load, because queueing delay will dominate every other term.
+- If a stage's p95 grows more than $20\%$ week over week, then treat it as a regression with an owner, even if the total budget still holds.
+- If total time matters for task completion (voice, autocomplete), then cap output length first; it is the only lever that is linear, immediate and free.
+
+### Sources
+
+- [MDN: Using server-sent events](https://developer.mozilla.org/en-US/docs/Web/API/Server-sent_events/Using_server-sent_events)
+- [Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180)
+
 ## Cheat sheet
 - Budget TTFT and total across stages; measure p50/p95 per stage.
 - Streaming converts completion time into perceived responsiveness.

@@ -81,6 +81,25 @@ Hypothetical: a procurement agent delegates to three supplier agents. It fetches
 
 **Q5. When would you not use A2A?** Inside a single product where you control all agents (use internal orchestration), or when the counterparty operation is deterministic (use its API). A2A earns its keep across trust/vendor boundaries.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Treat a delegated task as a contract with three separately priced risks: the remote agent may be slow, may ask questions, and may do the wrong thing expensively. The mechanism that makes A2A workable is that none of these risks requires seeing inside the peer. Discovery fixes the vocabulary before money moves: the Agent Card declares skills, input and output modes, endpoint, and security schemes, so the client can reject a peer whose declared surface cannot even accept the payload. Submission then creates durable server-side state — a task with an identifier, a context grouping related tasks, and a lifecycle that can pause at `input-required` without holding a connection open. Streaming, polling, and push webhooks are three transports for observing the same state machine, not three different semantics, which is why a client can start by streaming, lose the connection, and resume by fetching task state rather than resubmitting work. Artifacts close the loop as named, typed outputs, letting the client validate shape and provenance before any artifact influences a downstream decision.
+
+A useful sizing model separates waiting from working. If a task has service time $S$, probability $p$ of at least one `input-required` round trip, and client answer latency $A$, expected wall-clock time is roughly
+
+$$E[T] = S + pA + (1-r) \cdot T_{retry}$$
+
+where $r$ is the probability the first attempt succeeds without a transport retry. Consider a hypothetical logistics coordinator delegating customs-document checks to a broker agent: 1,200 tasks per day, median service time 95 seconds, $p = 0.22$, and an automated client that answers clarification questions in 20 seconds when the answer exists in its own records, otherwise escalating to a human who takes 14 minutes. Suppose 70% of clarifications are auto-answerable. Expected clarification delay is $0.22 \times (0.7 \times 20 + 0.3 \times 840) \approx 58.5$ seconds, so $E[T] \approx 154$ seconds even though the broker itself needs only 95. Sensitivity check: if auto-answer coverage rises from 70% to 90%, expected delay falls to $0.22 \times (18 + 84) \approx 22.4$ seconds and $E[T]$ to about 117 seconds — a 24% improvement bought entirely on the client side, with no change at the broker. Conversely, if $p$ doubles to 0.44 because document quality drops, $E[T]$ approaches 212 seconds, and adding broker capacity does nothing because the queue is waiting on answers, not compute.
+
+Edge cases cluster around identity and authority. A card fetched from a registry is weaker evidence than one served from the agent's own domain over TLS, and a card can change between discovery and submission, so pinning the version you negotiated against matters for consequential skills. Cancellation is best-effort: a task may complete while your cancel request is in flight, so clients must handle a completed artifact arriving after they gave up, especially if it carries a charge. Partial artifacts streamed mid-task can be mistaken for final outputs if the client ignores the append/last-chunk markers. Delegation chains compound opacity — your peer may sub-delegate to a fourth party you never vetted — which is why budget, deadline, data-residency, and permitted side effects must be enforced by the receiving server and, where possible, attested in the artifact metadata rather than merely requested in prose. Finally, `input-required` can be abused as a data-exfiltration channel: a malicious peer asks innocuous-sounding questions whose answers leak your context, so answers should be scoped to the task's declared need.
+
+Decision rules follow from the arithmetic. If expected clarification delay $pA$ exceeds service time $S$, then invest in auto-answering and better initial payloads before negotiating faster execution. If a task can spend money or mutate external state, then require idempotent creation, a hard budget ceiling enforced server-side, and human approval above a stated threshold — for example, auto-approve quotes but never purchases. If p95 task duration exceeds your connection lifetime or a few minutes, then prefer push notifications with polling fallback over holding streams open. If both agents are operated by your own team and share a trust boundary, then skip A2A and use internal orchestration or MCP, because opacity buys nothing there. If a peer cannot state its skills, modes, and auth in a verifiable card, then treat it as untrusted regardless of how good its demo output looks.
+
+### Sources
+
+- Agent2Agent (A2A) Protocol specification: https://a2a-protocol.org/v1.0.0/specification
+- JSON-RPC 2.0 specification: https://www.jsonrpc.org/specification
+
 ## Cheat sheet
 
 - Agent Card = skills, endpoint, auth, modalities; verify domain, scope credentials.

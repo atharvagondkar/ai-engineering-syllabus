@@ -81,6 +81,30 @@ Hypothetical: payment fraud prevalence is 0.2% across 1 million daily transactio
 **Q4: How do you choose the threshold?** Minimise expected cost on validation data, subject to operational capacity, then verify stability across time folds.
 **Q5: Probabilities after class weighting?** Recalibrate with Platt or isotonic regression on untouched data at natural prevalence.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: prevalence, precision, and the cost-optimal threshold
+Precision is prevalence-dependent even when the model's ranking is fixed. With prevalence $\pi$, recall $R$, and false-positive rate $f$, precision equals $R\pi / (R\pi + f(1-\pi))$, so at very low $\pi$ the denominator is dominated by false positives unless $f$ is comparably tiny. This is why ROC-AUC, which divides false positives by the huge negative count, can look excellent while precision is unusable. The decision layer has its own derivation: flagging a case with true probability $p$ costs $(1-p)C_{FP}$ in expectation, while passing it costs $p\,C_{FN}$. Flagging is cheaper when $p\,C_{FN} > (1-p)C_{FP}$, giving the cost-optimal threshold
+
+$$p^* = \frac{C_{FP}}{C_{FP} + C_{FN}}$$
+
+Class weights and resampling shift the model's effective threshold and distort its probabilities away from $\pi$, which is why recalibration on untouched, natural-prevalence data is required before $p^*$ arithmetic means anything. SMOTE and focal loss change the training distribution or loss geometry, but neither changes the prevalence identity governing precision at deployment.
+
+### Second worked example (hypothetical)
+Hypothetical: 100,000 daily transactions contain 200 frauds, a prevalence of 0.2%. At a strict threshold the model catches 140 frauds at 35% precision, so alerts total $140/0.35 = 400$ with 260 false positives and 60 missed frauds. With review cost $C_{FP} = \$6$ and missed-fraud cost $C_{FN} = \$400$, daily cost is $60 \times 400 + 260 \times 6 = 24{,}000 + 1{,}560 = \$25{,}560$. A looser threshold catches 170 frauds at 15% precision: alerts are $170/0.15 \approx 1{,}133$, false positives about 963, missed frauds 30, and cost is $30 \times 400 + 963 \times 6 = 12{,}000 + 5{,}778 = \$17{,}778$, cheaper despite worse precision, provided reviewers can work 1,133 alerts. Sensitivity: if $C_{FN}$ falls to \$100, the strict threshold costs $6{,}000 + 1{,}560 = \$7{,}560$ against the loose threshold's $3{,}000 + 5{,}778 = \$8{,}778$, and the ranking reverses. The optimal threshold from the formula at $C_{FN} = 400$ is $6/406 \approx 1.48\%$; at $C_{FN} = 100$ it is $6/106 \approx 5.66\%$.
+
+### Edge cases and failure modes
+Resampling before splitting leaks duplicated or synthetic positives across folds and inflates every metric. SMOTE over one-hot or categorical features creates fractional, impossible examples; over overlapping classes it synthesises positives inside majority territory. Extreme class weights make the model flag nearly everything, collapsing precision while recall looks heroic. Delayed labels mean production precision is measured weeks late, so drift hides behind pending outcomes. Prevalence itself shifts seasonally and under attack, invalidating thresholds tuned at last quarter's base rate. Alert capacity is a hard constraint: an unstaffable threshold converts true positives into unreviewed queue entries, which cost the same as misses.
+
+### Decision rules
+Fix metrics first: report precision, recall, and PR-AUC at the operating alert volume, never accuracy alone. Choose the threshold by minimising expected cost subject to review capacity, using the $p^*$ formula as a sanity check on calibrated probabilities. Apply class weights before resampling, resample only inside training folds, and recalibrate afterwards on natural-prevalence validation data. Re-derive the threshold whenever prevalence, costs, or capacity change materially. When positives number in the dozens, invest in labelling more of them; no resampling scheme manufactures information that scarce positives do not contain.
+
+Monitoring closes the loop that threshold arithmetic opens. Track alert volume, precision on reviewed cases, and recall estimated from sampled non-alerts, because precision alone can stay healthy while recall collapses under a shifting attack pattern. Reviewer feedback is data too: systematic overrides of model alerts often signal a feature or label problem before aggregate metrics move. When prevalence drifts, recalibrate and re-derive the threshold on recent data rather than defending the original operating point. The system is a queue with costs attached, and it should be managed with the same attention to capacity, backlog, and unit economics as any other operational process it feeds.
+
+### Sources
+- [SMOTE (arXiv:1106.1813)](https://arxiv.org/abs/1106.1813)
+- [Focal Loss for Dense Object Detection (arXiv:1708.02002)](https://arxiv.org/abs/1708.02002)
+
 ## Cheat sheet
 - Accuracy is void under imbalance; use precision, recall, PR-AUC.
 - Precision collapses at low prevalence even with low FPR — do the arithmetic.

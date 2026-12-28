@@ -89,6 +89,28 @@ Treating outputs as database lookups; no eval set, judging by demo prompts; temp
 **Q4. Why output tokens cost more?** Sequential decode vs parallel prefill; latency and pricing follow.
 **Q5. Determinism for production?** Low/zero temperature, pinned version, structured outputs, logged prompts; still validate outputs.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An LLM is a conditional distribution over token sequences, nothing more and nothing less: $P(x_{1:T})=\prod_t P(x_t\mid x_{<t};\theta)$, trained by minimising cross-entropy $-\sum_t\log P_\theta(x_t\mid x_{<t})$ over corpus tokens. Every capability claim must be translated back into that statement. Factual recall is the distribution placing mass on tokens that happened to follow similar contexts in training; reasoning is the distribution continuing a prompt in the style of worked solutions; instruction following is post-training reshaping the distribution toward assistant-like continuations. Decoding then samples or maximises from this distribution — temperature divides logits before softmax, $P(x)\propto\exp(z_x/\tau)$, so $\tau\to0$ approaches greedy decoding while large $\tau$ flattens toward uniform. The sampling distribution at each step is
+
+$$
+P_\tau(x_t=v\mid x_{<t})=\frac{\exp(z_v/\tau)}{\sum_{u}\exp(z_u/\tau)},
+$$
+
+where $z$ are the model's logits over the vocabulary. Top-$p$ (nucleus) sampling truncates to the smallest set with cumulative probability at least $p$ and renormalises, adapting the candidate pool to the model's confidence at each step.
+
+Perplexity, $\exp(\text{mean cross-entropy})$, measures average surprise but not usefulness: a model can lower perplexity by modelling formatting while remaining wrong on facts. The context window is a hard computational budget, not memory in the human sense — everything outside it is invisible, everything inside competes for attention, and material in the middle of a long context is empirically retrieved less reliably than material at the edges. Knowledge is similarly bounded: weights freeze at training cutoff, and the model has no internal flag distinguishing memorised fact from plausible confabulation, which is why hallucination is fluent, confident, and structurally expected rather than a bug awaiting a patch. Calibration of verbalised confidence is poor unless specifically trained and measured.
+
+**Second worked example (hypothetical).** A support assistant answers from a 120-page policy manual. Stuffing the whole manual (about 60,000 tokens) into every request at a hypothetical \$3 per million input tokens costs \$0.18 per query before output; at 50,000 queries monthly that is \$9,000, plus latency from prefill. Retrieval of the five relevant sections (about 2,500 tokens) costs roughly \$0.0075 per query, about \$375 monthly, and usually answers better because attention is not diluted across irrelevant clauses. Sensitivity: if the manual were 8 pages and queries 500 monthly, stuffing costs about \$6 monthly and avoids retrieval engineering entirely — the right choice flips with scale. Temperature shows a parallel trade-off: at $\tau=0$ answers are near-deterministic and auditable, appropriate for policy citation; at $\tau=0.8$ phrasing varies and occasional invented clause numbers appear in this scenario, raising review burden without improving correctness.
+
+Edge cases follow from tokenisation and distribution shift. Numbers, rare names, and code identifiers split into subword pieces, so arithmetic and exact string copying are brittle unless tools or structured decoding help. Prompts in low-resource languages, heavy code-switching, or adversarial formats sit far from training distribution and degrade unpredictably. Prompt injection exploits the fact that instructions and data share one token stream: retrieved text can contain imperatives the model may obey over the developer's intent. Long multi-turn conversations accumulate contradictions and stale assumptions; summarising history trades fidelity for space. Repeated sampling of the same question yields varying answers, which breaks naive regression tests unless temperature and seed handling are pinned.
+
+Decision rules: treat the LLM as a probabilistic text component inside a deterministic system — validate outputs against schemas, ground factual claims in retrieved sources with citations, and route arithmetic, lookups, and state changes to tools. Choose temperature by task: near zero for extraction, classification, and anything audited; moderate for drafting where variety has value. Size context by measured answer quality per token rupee, not by maximum window. Evaluate on your distribution with task-level metrics, and design fallbacks — abstention, clarification, human handoff — for the irreducible error rate rather than assuming the next model version removes it.
+
+### Sources
+- Vaswani et al., *Attention Is All You Need* — https://arxiv.org/abs/1706.03762
+- Brown et al., *Language Models are Few-Shot Learners* (GPT-3) — https://arxiv.org/abs/2005.14165
+
 ## Cheat sheet
 - Next-token prediction at scale + instruction/preference tuning = LLM.
 - Sampling: temperature, top-p/top-k control variance; T≈0 for factual tasks.

@@ -76,6 +76,24 @@ Hypothetical: a summarisation feature processes 50,000 documents monthly, averag
 **Q4: Streaming — what changes client-side?** Incremental rendering, partial-output handling, cancellation, and error recovery mid-stream.
 **Q5: How do you compare models for a task?** Fixed evaluation set, blind scoring where feasible, plus p95 latency, failure rates, and cost per successful task.
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Mechanism: token economics and the KV cache.** Hosted pricing makes cost linear in tokens, but self-hosting cost is governed by memory. During autoregressive decoding, each generated token attends to all previous tokens, so implementations cache keys and values for every layer. For grouped-query attention, KV-cache size per sequence is:
+
+$$\text{KV bytes} = 2 \times L \times H_{kv} \times d_{head} \times T \times b$$
+
+where $L$ is layers, $H_{kv}$ KV heads, $d_{head}$ head dimension, $T$ sequence length, and $b$ bytes per element. A hypothetical 32-layer model with 8 KV heads, head dimension 128, 8,192 tokens of context, and bf16 storage needs $2 \times 32 \times 8 \times 128 \times 8{,}192 \times 2 = 1{,}073{,}741{,}824$ bytes — exactly 1 GiB per sequence. Sixteen concurrent sequences need 16 GiB of KV cache alone, on top of weights. This is why local serving throughput collapses at long context even when the weights fit comfortably, and why providers price long inputs and caching the way they do. It also explains the latency split: prefill processes the prompt in parallel and sets time-to-first-token, while decode emits one token per step and sets total time for long outputs. Comparing providers on a single latency number hides which regime your workload lives in.
+
+**Second worked example (hypothetical).** A support-drafting feature makes 600,000 requests monthly, averaging 800 input and 200 output tokens. At invented prices of $2 per million input and $8 per million output tokens, monthly cost is $480\text{M} \times \$2/\text{M} + 120\text{M} \times \$8/\text{M} = \$960 + \$960 = \$1{,}920$. If 60% of input tokens are a stable system prompt and retrieved boilerplate eligible for prompt caching at 10% of the input price, input cost becomes $192\text{M} \times \$2/\text{M} + 288\text{M} \times \$0.20/\text{M} = \$384 + \$57.60 = \$441.60$, for a total of $1,401.60 — a saving of about 27% from prompt structure alone. Sensitivity: if output length doubles to 400 tokens, output cost doubles to $1,920 and the total rises to $2,361.60, making output-length control worth more than provider switching. A self-hosted GPU at an invented $1.20/hour costs about $876 monthly running continuously, but average load is only $600{,}000 / 2{,}592{,}000 \approx 0.23$ requests/second, so the GPU sits mostly idle unless traffic is batchable or peaks justify it; utilisation, not headline price, decides the comparison.
+
+**Edge cases and failure modes.** Tokenisers differ across providers, so the same text is not the same token count or cost. Rate limits bind on tokens per minute as well as requests per minute, and retries after a 429 can stampede. Streaming responses can fail mid-generation after partial output has been shown or billed. Finish reasons matter: truncation at the output cap, refusal, and stop-sequence hits need distinct handling, and silently treating truncated JSON as complete corrupts downstream state. Model aliases change behaviour under a stable name; pinned versions are deprecated on provider schedules. Local quantisation to 4-bit fits weights in memory but can degrade exactly the rare-token behaviour — code, numbers, names — that evaluations underweight. Tool-calling and structured-output guarantees differ enough that an abstraction layer leaking one provider's semantics breaks the fallback path when it is needed most.
+
+**Decision rules.** Compare providers on cost per successful task — including retries, validation failures, and human fallback — not cost per token. Structure prompts with the stable prefix first to qualify for caching, and measure cache-hit rate as a production metric. Self-host only when sustained utilisation is high, data-residency demands it, or latency control justifies operations effort; below roughly 30% average GPU utilisation, hosted usually wins once engineering time is counted. Pin model versions, log provider, model, token usage, and finish reason per request, and keep a second provider behind the same interface tested monthly, not merely configured. Cap output tokens from the task's real distribution, since output tokens are typically the expensive ones.
+
+### Sources
+- [OpenAI API documentation](https://platform.openai.com/docs/overview)
+- [vLLM documentation](https://docs.vllm.ai/en/latest/)
+
 ## Cheat sheet
 - Request = instructions + messages + sampling + tools/schema + limits.
 - Cost = input tokens × price_in + output tokens × price_out; log usage per request.

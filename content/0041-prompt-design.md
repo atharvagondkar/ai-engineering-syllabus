@@ -88,6 +88,27 @@ Write instructions in the positive where possible — state what to do, with the
 **Q4: Chain-of-thought always?** No: for classification and extraction it adds cost and latency with little gain; reserve it for genuinely multi-step reasoning.
 **Q5: How do you prioritise conflicting instructions?** Instruction hierarchy: system over developer over user over tool output; state precedence explicitly and test conflict cases.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A prompt does not add knowledge to the weights; it changes the conditional distribution from which the next tokens are drawn. Writing the assembled prompt as $x=(s,t,c,e,u)$ for system text, task, context, exemplars and user input, generation samples $y\sim P_\theta(y\mid x)$. Prompt design is therefore experimental control of a conditional distribution, not copywriting. Two prompts with identical intent can yield different error rates because tokenisation, ordering and exemplar labels shift probability mass between competing completions. This explains a frequently missed point: an instruction such as "be careful" has no operational semantics unless it is tied to a checkable behaviour — cite a field, return null when absent, compare two named criteria before labelling. Vague intensifiers mainly change style tokens, whereas decision rules change which answer tokens become probable.
+
+Few-shot exemplars work through at least three channels. They demonstrate the output space, they reveal the labelling boundary, and they induce a prior over labels. The third channel can hurt. If four of six exemplars carry label A, the model may favour A on ambiguous inputs regardless of evidence, a form of majority-label and recency bias documented in calibration studies of in-context learning. A useful mental model separates evidence from prior:
+
+$$P(y\mid x)\propto P(\text{evidence in }u\mid y)\,P_{\text{exemplars}}(y)$$
+
+You cannot read those factors off a hosted model directly, but you can probe them: permute exemplar order, rebalance labels, and replace exemplar content while keeping labels. If accuracy moves materially under permutation, the prompt is exploiting position rather than teaching the boundary, and production inputs will eventually find that instability. The same probe logic applies to instruction placement. Restating the output contract immediately before generation helps because the final tokens condition the first answer token most directly; burying the contract before 8,000 tokens of context invites format drift.
+
+Hypothetical sensitivity analysis: an invoice-field extractor is tested on 600 documents. Zero-shot accuracy is 81.0%. Adding field definitions raises it to 86.5%. Four balanced exemplars, including one credit note with negative totals and one missing purchase-order number returned as null, raise it to 91.2%. Eight exemplars reach only 91.7% while adding 1,900 input tokens per call, and sixteen reach 91.5%, because near-duplicate exemplars crowd out attention and skew the vendor-format prior. Reordering the same four exemplars so the two null cases sit last drops accuracy to 88.9%, with false nulls tripling. The lesson is not "four is magic"; it is that exemplar value saturates quickly, order is a variable to freeze, and hard negatives plus absence cases carry more information than additional typical cases.
+
+Edge cases deserve explicit clauses because models resolve silence by imitation. Negation is fragile: "do not include tax" can still prime tax figures, so state the positive target ("report the pre-tax subtotal only"). Conflicting instructions need a precedence rule inside the prompt only when you control both sides; user-supplied text must be delimited and labelled as data. Underspecified inputs need an abstention path, otherwise the model manufactures a plausible value. Multilingual inputs can silently switch the output language unless the response language is pinned. Long exemplars containing reasoning traces can leak that style into user-visible output, so separate a private criteria field from the final answer field, or drop traces once the label boundary is learned.
+
+Decision rules: start zero-shot with precise definitions; add exemplars only for observed boundary errors, choosing cases that change decisions rather than cases that look representative. Keep label counts near-balanced unless the true base rate is deliberately being encoded and measured. Freeze exemplar order in the versioned prompt and include a permutation test in evaluation. If two prompt variants differ by less than the eval set's noise — roughly $\sqrt{p(1-p)/n}$, about 1.6 percentage points at $p=0.85$, $n=500$ — do not declare a winner; enlarge the set or pick the shorter, clearer prompt. Finally, every prompt change should name the failure slice it targets and the slice it might harm, because gains bought by a stronger prior usually tax the minority class.
+
+### Sources
+
+- Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" — https://arxiv.org/abs/2201.11903
+- Zhao et al., "Calibrate Before Use: Improving Few-Shot Performance of Language Models" — https://arxiv.org/abs/2102.09690
+
 ## Cheat sheet
 - Parts: role, task, context, exemplars, constraints, schema, refusal rule.
 - 2–8 diverse exemplars; include hard negatives and edge cases.

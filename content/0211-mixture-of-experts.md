@@ -74,6 +74,41 @@ For API consumers, MoE surfaces through behaviour rather than architecture diagr
 4. **When is MoE a poor self-hosting choice?** Low concurrency: you pay memory for all experts while batching is too small to utilise them; dense or API may be cheaper.
 5. **How does MoE affect fine-tuning?** Adapter placement and router behaviour need care; monitor expert utilisation and validate quality per domain after tuning.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why sparsity buys capacity, priced in bytes moved
+
+Let a layer hold $E$ experts, each a two-matrix feed-forward block with hidden width $d$ and intermediate width $m$. One expert therefore owns roughly $2dm$ parameters, and the layer owns $2Edm$ before attention is counted. A router computes logits $z = W_r x$ for token state $x$, converts only the largest $k$ logits into weights, and returns $y = \sum_{i \in S} \tilde{g}_i E_i(x)$, where $S$ is the selected set and $\tilde{g}$ is renormalised over that set. Arithmetic per token scales with $k$, not $E$: about $2 \cdot k \cdot 2dm$ FLOPs for the expert block. Storage scales with $E$. That asymmetry is the whole design. Doubling $E$ while holding $k$ fixed roughly doubles stored knowledge-bearing parameters at nearly unchanged per-token arithmetic, whereas doubling $k$ doubles arithmetic for a smaller, usually diminishing, quality gain. Decode, however, is often bandwidth-bound rather than FLOP-bound. At batch size $B$, distinct tokens may summon distinct experts, so bytes read per step approach $\min(E, Bk)$ expert blocks. Sparsity thus helps most when batches are large enough to amortise each fetched expert across many tokens, yet not so large that every expert is fetched anyway and the layer behaves like a dense block with extra dispatch traffic.
+
+Load balance enters training through an auxiliary penalty. If $f_i$ is the fraction of tokens dispatched to expert $i$ and $P_i$ is mean router probability for that expert, a Switch-style term is:
+
+$$
+\mathcal{L}_{aux} = \alpha E \sum_{i=1}^{E} f_i P_i
+$$
+
+The product punishes experts that are both frequently chosen and confidently chosen. Its minimum under uniform routing is $\alpha$, while total collapse onto one expert gives $\alpha E$, an $E$-fold larger penalty. Capacity adds a second constraint: with capacity factor $c$, each expert accepts at most $c \cdot Bk/E$ tokens in a step, and overflow tokens are dropped, rerouted, or passed through residually depending on implementation.
+
+### A second sizing exercise, with sensitivity
+
+Suppose a hypothetical 48-layer model has $d = 4096$, $m = 8192$, $E = 128$, and $k = 4$. Each expert holds $2 \times 4096 \times 8192 \approx 67.1$ million parameters, so experts total $48 \times 128 \times 67.1\text{M} \approx 412$ billion parameters, while active expert parameters per token are $48 \times 4 \times 67.1\text{M} \approx 12.9$ billion. At one byte per parameter after 8-bit quantisation, weights alone need about 412 GB, before KV cache and activations. Sensitivity: raising $k$ from 4 to 8 leaves storage untouched but doubles active expert parameters to roughly 25.8 billion and doubles expert FLOPs per token; if expert arithmetic was 60% of decode time, total decode time rises by about 60%, not 100%, because attention and sampling stay fixed. Conversely, halving $E$ to 64 halves storage to roughly 206 GB but removes half the specialised capacity while barely changing latency at small batch. The two knobs answer different questions, and conflating them produces bad procurement.
+
+### Where the mechanism breaks
+
+Router collapse can reappear during fine-tuning on a narrow corpus, because gradient signal repeatedly rewards a few experts; utilisation histograms by layer expose this earlier than loss curves do. Token dropping is benign in pretraining averages yet harmful for rare-token slices: code identifiers, minority-language tokens, or numerals may overflow the very experts they need, silently degrading exactly the tail a buyer cares about. Expert parallelism adds all-to-all communication whose latency grows with node count and shrinks with tokens per expert, so a configuration that wins in a large training cluster can lose on four GPUs at concurrency eight. Quantising experts independently can also distort router calibration, since small logit shifts change which experts are selected, not merely how accurately a fixed expert computes.
+
+### Decision rules
+
+- If concurrency is routinely below about 16 sequences and weights exceed one node's memory, then prefer a dense model or an API over self-hosting the MoE checkpoint.
+- If p95 latency matters more than throughput, then benchmark at production batch sizes and reject designs whose all-to-all dispatch adds more than roughly 15% to step time.
+- If any expert receives under 0.3× or over 3× the uniform token share on representative traffic, then investigate routing before scaling traffic or fine-tuning further.
+- If dropped-token rate exceeds about 0.5% overall, or any protected slice drops at twice the average rate, then raise capacity factor or reroute overflow rather than accepting the loss.
+- If memory fits only after aggressive 4-bit expert quantisation, then require slice-level evals, because selection changes can hurt tails that aggregate scores hide.
+
+### Sources
+
+- Fedus, Zoph and Shazeer, Switch Transformers: https://arxiv.org/abs/2101.03961
+- Jiang et al., Mixtral of Experts: https://arxiv.org/abs/2401.04088
+
 ## Cheat sheet
 
 - MoE: many experts, router activates top-k per token; capacity decouples from compute.

@@ -94,6 +94,35 @@ Hypothetical: a team upgrades its support assistant to a newer model. Spot check
 
 **Q5. What makes an eval suite trustworthy?** Representative cases, calibrated scorers, sliced reporting, versioning, refresh from production failures, and a track record of catching real regressions.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Evals as statistical decision procedures
+
+An eval suite is a measurement instrument feeding a decision: ship, hold, or roll back. Formally, each case produces a score, the suite estimates a quantity such as the pass-rate difference $\Delta$ between two system versions, and the decision rule compares an interval estimate of $\Delta$ against a pre-set margin. The instrument's resolution is governed by sampling variance. For a pass rate near $p$ on $n$ independent cases, the standard error is $\sqrt{p(1-p)/n}$; pairing the same cases across versions removes case-difficulty variance and can halve the effective error when per-case outcomes correlate. This framing explains why evals are a core engineering skill rather than QA garnish: choosing cases, scorers, pairing, and thresholds is choosing what differences the team can detect, at what false-alarm rate, before users detect them instead. It also explains the asymmetry of value — a suite that prevents one bad launch a quarter usually pays for itself, because the cost of a regression scales with traffic while the cost of measurement scales with cases.
+
+Multiple comparisons quietly erode that protection. Slicing results into $s$ segments and reacting to the worst-looking one inflates false alarms: at a 5% per-slice error rate, twenty slices produce at least one spurious alarm with probability $1-0.95^{20}\approx64\%$. Guardrail slices therefore need either larger tolerances, correction, or a rule that a slice alarm triggers investigation rather than an automatic block.
+
+$$
+\text{SE}(\hat{p})=\sqrt{\frac{p(1-p)}{n}},\qquad P(\text{at least one false alarm})=1-(1-\alpha)^{s}
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: a team must detect a faithfulness regression from 94% to 91% before launch. With 200 unpaired cases per version, the standard error of the difference is about $\sqrt{0.94\cdot0.06/200+0.91\cdot0.09/200}\approx2.6$ points, so a true 3-point drop is barely one standard error — the suite would wave through roughly half of such regressions. At 800 cases per version the error halves to about 1.3 points and the same drop becomes detectable; pairing identical cases and scoring both versions typically achieves similar resolution at a few hundred cases when outcomes correlate. Sensitivity to baseline matters too: near $p=0.99$, variance is tiny and 200 cases can resolve a fall to 97%, whereas near $p=0.5$ the same suite cannot resolve anything smaller than about 7 points. The practical reading is that suite size should be derived from the smallest regression worth blocking, per metric, rather than copied from another team's 500-case habit. A cheap 100-case dev suite still earns its place for iteration speed, provided nobody mistakes its resolution for launch-grade evidence.
+
+### Edge cases and failure analysis
+
+Goodhart effects appear as soon as a suite gates promotion: prompts get tuned to its phrasings, retrieval is special-cased, and scores rise while held-out performance stagnates, which is why a never-tuned-against split and periodic fresh cases are structural necessities. Scorer drift is the mirror failure — an LLM judge updated silently, or a rubric reinterpreted, moves scores with no system change, so judge model, prompt, and rubric versions belong in every result record. Saturation is a subtler edge: when a suite sits at 98% for months it has stopped measuring the frontier, and effort should shift to harder capability cases while the saturated suite demotes to regression duty. Evals also fail socially when thresholds are negotiated after results arrive; a bar that moves to wherever the score landed converts measurement back into vibes with extra steps. Finally, offline suites cannot see distribution shift in live traffic, so a green suite plus deteriorating online acceptance means the cases, not the users, are wrong.
+
+### Decision rules and thresholds
+
+Pre-register the primary metric, guardrails, margins, and suite version before running a launch eval, and treat post-hoc threshold changes as a new decision requiring explicit sign-off. Size each suite from its decision: dev suites optimise latency of feedback, launch suites optimise resolution at the regression size worth blocking, and regression suites optimise coverage of historical failures. Require paired comparisons for version-versus-version claims and report intervals, not point deltas. Rotate in fresh production cases and retire saturated ones on a cadence, keeping a frozen core for trend. When eval and online signals disagree, fund the investigation before the next launch — that disagreement is the instrument reporting its own miscalibration.
+
+### Sources
+
+- Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) — capability versus regression suites and grader design.
+- OpenAI, [Evals framework](https://github.com/openai/evals) — open-source harness for building and running evaluations.
+
 ## Cheat sheet
 
 - Evals = cases + scorers + sliced aggregation + decision thresholds.

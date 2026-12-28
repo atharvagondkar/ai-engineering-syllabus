@@ -79,6 +79,28 @@ Hypothetical: a fraud model uses “count of transactions in the last hour” an
 **Q4: What happens when the online store is down?** Fallback to defaults or a degraded model, with explicit missing indicators — decided in advance, not improvised.
 **Q5: Do LLM applications need feature stores?** Sometimes: user context, entitlements, and personalisation signals served consistently to prompts and rankers benefit from the same discipline.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: two clocks, not one timestamp
+A point-in-time join is an as-of join over two distinct clocks: event time $t_e$, when the underlying fact became true, and created or ingestion time $t_c$, when the system could first know it. For an example scored at time $t$, the admissible feature value is the latest version satisfying both constraints, optionally bounded by a time-to-live $\tau$:
+
+$$x_e(t)=\text{value of } \arg\max_{t_e \le t,\ t_c \le t,\ t-t_e \le \tau} t_e$$
+
+Dropping the $t_c \le t$ condition is the commonest silent leak: a backfilled correction stamped with yesterday's event time but created today is joined into yesterday's training row, although no serving system could have seen it. Dropping the TTL bound has the opposite effect, serving arbitrarily old values as if fresh. Skew can be measured directly by logging served vectors $x^{serve}$ and recomputing $x^{offline}$ for the same entity and time, then tracking a divergence rate $d = P(x^{serve} \ne x^{offline})$ per feature, or a normalised mean absolute difference for continuous features. A feature can be perfectly fresh yet skewed (different window logic), or perfectly consistent yet stale (same logic, old materialisation); the two failure axes need separate monitors, because their fixes — definition unification versus pipeline latency — are unrelated.
+
+### Second worked example (hypothetical)
+Hypothetical: a velocity feature counts an account's transactions in the last hour, and accounts generate transactions as a Poisson process at rate $\lambda = 0.5$ per hour. If the online store is materialised with lag $L$, the probability that at least one transaction occurred since materialisation, so the served count is already wrong, is $1-e^{-\lambda L}$. With hourly materialisation, $L=1$ gives $1-e^{-0.5}=0.393$, so about 39% of lookups serve a stale count. Cutting lag to 15 minutes gives $1-e^{-0.125}=0.118$, roughly 12%. Sensitivity: for a busier segment with $\lambda=2$ per hour, hourly lag is stale $1-e^{-2}=0.865$ of the time, and even 15-minute lag is stale $1-e^{-0.5}=0.393$ of the time. The same pipeline therefore passes a freshness SLA for dormant accounts while failing badly for active ones, precisely the segment a fraud model cares about. The remedy differs by segment: request-time computation over a short event buffer for high-$\lambda$ entities, batch materialisation for the rest. Freshness budgets should be set from $\lambda L$, the expected number of missed events, not from lag alone.
+
+### Edge cases and failure modes
+Late-arriving events with old $t_e$ rewrite history unless $t_c$ filtering is enforced. Clock skew between services makes $t_e \le t$ comparisons wrong by seconds, which matters for velocity windows. Entity resolution changes — merged accounts, reissued cards — split one entity's history across keys, so counts reset to zero after a merge. TTL expiry during a pipeline outage converts a freshness incident into a missingness incident; if the model was never trained with that missing rate, scores shift abruptly. On-demand features computed from request payloads bypass the store entirely and reintroduce skew unless the identical function runs in training. Embedding features versioned separately from the model can silently change dimension or semantics.
+
+### Decision rules
+Require $t_c$ filtering whenever backfills or corrections exist; treat its absence as leakage until proven otherwise. Set TTL from the feature's change rate: choose $\tau$ so $\lambda\tau$ stays below about 0.1 for high-impact features. Alert when per-feature divergence $d$ exceeds 0.1% for exact-match features, or when online null rate moves more than 2 percentage points from its training rate. Adopt a full store when three or more models share features, or when any feature needs sub-minute freshness; below that, a shared library plus logged-value comparison usually suffices. Pin feature versions to model versions, and block promotion if the shadow comparison has not covered a full business cycle.
+
+### Sources
+- [Feast documentation](https://docs.feast.dev/)
+- [Vertex AI Feature Store overview](https://cloud.google.com/vertex-ai/docs/featurestore/overview)
+
 ## Cheat sheet
 - One definition, two materialisations: offline for training, online for serving.
 - Point-in-time join: feature value as of prediction time, never current value.

@@ -86,6 +86,42 @@ Pipeline observability should extend to cost: embedding spend per source, OCR pa
 **Q4: OCR strategy?** Native text first; OCR only scanned pages, confidence-gated, with numbers/names validated.
 **Q5: Freshness SLA design?** By source criticality: minutes for policy changes, hours for reference material; measure publish-to-searchable lag.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Identity, change detection and the arithmetic of freshness
+
+An ingestion pipeline is, at heart, a synchronisation problem between a source of truth and an index, and its correctness rests on identity. Each document needs a stable ID that survives edits, plus a content hash $H(\text{bytes})$ that changes exactly when content changes. With those two, incremental ingestion is a set operation: documents whose hash differs from the stored hash are reprocessed, IDs present in the index but absent from the source are deletions, and everything else is skipped. The saving is multiplicative — if a corpus of $N$ documents changes at rate $\lambda$ per day, full re-ingestion costs $O(N)$ embedding spend daily while hash-diffing costs $O(\lambda N)$, and for typical enterprise corpora where $\lambda$ is well under 1%, that is two orders of magnitude.
+
+Freshness can be modelled as a queue. If updates arrive at rate $\lambda$ and the pipeline processes $\mu$ documents per unit time, utilisation $\rho=\lambda/\mu$ must stay comfortably below 1, because mean waiting time in a simple queue grows like $1/(\mu-\lambda)$ and explodes as $\rho \to 1$. A pipeline sized exactly for average load therefore has unbounded lag during the Monday-morning publishing surge; headroom is a freshness feature, not waste. Deletion latency deserves the same treatment as a separate service-level objective, since a withdrawn document remaining searchable is a compliance incident, whereas a new document arriving late is merely an inconvenience — asymmetric costs that argue for prioritising tombstone processing ahead of ordinary updates in the queue.
+
+Near-duplicate detection scales through MinHash: shingle each document into word $n$-grams, hash each shingle under $k$ permutations, keep the minimum hash per permutation, and estimate Jaccard similarity from the fraction of matching minima,
+
+$$\hat{J}(A,B) = \frac{1}{k}\sum_{i=1}^{k} \mathbb{1}\big[\min h_i(A) = \min h_i(B)\big], \qquad \text{Var}(\hat{J}) \approx \frac{J(1-J)}{k}$$
+
+so $k=128$ signatures estimate similarity to within roughly ±0.04 standard error, enough to cluster drafts at a 0.85 threshold without pairwise comparison of the whole corpus.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, a 2-million-document corpus receives 8,000 updates and 300 deletions daily. Full nightly re-embedding at 1,500 tokens average would process 3 billion tokens a night; hash-diffed incremental processing touches about 12 million tokens, a 250× reduction, which converts embedding from the dominant cost into a rounding error and makes a 15-minute freshness SLA feasible. Now vary OCR quality: if 6% of pages are scans and OCR character accuracy drops from 99% to 96% on financial tables, digit errors roughly quadruple, and because numbers are exactly what users query, answer accuracy on the scanned slice can fall several points while corpus-wide metrics barely move — sensitivity is concentrated where measurement is thinnest. Similarly, if metadata completeness for effective-date falls from 99% to 90%, date-filtered queries silently lose a tenth of eligible documents, an error no ranking improvement can compensate.
+
+### Edge cases and failure analysis
+
+Multi-column PDFs and rotated pages scramble reading order; footnotes detach from their anchors; scanned tables lose cell boundaries so values migrate between rows. Encrypted or rights-managed files parse to empty text and, without an empty-chunk alarm, vanish silently. Sources that republish unchanged documents with fresh timestamps defeat timestamp-based change detection and cause re-embedding churn, which is why content hashing, not modification time, must be authoritative. Version sprawl is the semantic version of the same bug: drafts, redlines and the approved final all indexed as peers, with the draft sometimes ranking higher because it is longer. ACL capture fails in a characteristic way too — group names copied as strings break when groups are renamed, whereas stable group IDs survive. Finally, partial failures mid-batch leave an index that is neither the old nor the new state unless writes are idempotent and versioned, so a retried batch must converge to the same chunks rather than appending duplicates.
+
+### Decision rules
+
+- Treat stable ID plus hash over text, metadata and ACLs as the pipeline's contract; anything not hashed will eventually go stale.
+- Set separate SLAs for update freshness and deletion propagation, with deletions queue-jumping ordinary work.
+- Gate publication on quality metrics per source — parse success, OCR confidence, empty-chunk rate, metadata completeness — and quarantine, never silently drop, failures.
+- Keep immutable raw originals so a better parser or embedding model can reprocess history without re-collecting from sources.
+- Cluster near-duplicates with MinHash at a measured threshold and index only the authoritative version, keeping others as provenance.
+- Run a canary document through publish–search–delete–verify-gone on a schedule; an untested deletion path should be assumed broken.
+
+### Sources
+
+- Apache Tika project (parsing toolkit) — https://tika.apache.org/
+- Tesseract OCR engine — https://github.com/tesseract-ocr/tesseract
+
 ## Cheat sheet
 - Parse structure, OCR selectively, enrich metadata and ACLs at ingest.
 - Exclude drafts; dedupe exact and near copies; keep lineage.

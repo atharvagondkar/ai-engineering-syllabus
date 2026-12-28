@@ -82,6 +82,37 @@ Testing deserves its own environment. A simulation harness with fake tools and s
 4. **How do you prevent prompt injection from causing actions?** Untrusted content treated as data; actions validated against server state and policy regardless of model intent.
 5. **Agent vs deterministic workflow — why agent here?** Task variability justified model judgement in classification/drafting, while consequential steps stayed deterministic.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Budgets, blast radius, and the economics of approval
+
+An agent run is a stochastic process with absorbing failure states: loop forever, spend without bound, or take a harmful action. Guardrails convert each into a bounded quantity. A step cap $S$ and per-step cost cap bound worst-case spend; a tool allowlist with argument validation bounds blast radius to actions the designers enumerated; approval gates bound irreversibility by inserting a human before state changes that cannot be undone. The interesting design variable is where to place gates. Model each candidate action with expected loss $L = P(\text{wrong}) \times \text{cost if wrong}$, and compare it with review cost $R$, including latency and reviewer attention. Gate when $L > R$; automate when $L \ll R$; and notice that $P(\text{wrong})$ is not uniform — it spikes on ambiguous inputs, novel situations, and injected content, so gates triggered by uncertainty signals beat gates triggered by action type alone. Approval quality itself degrades with volume: reviewers rubber-stamp when 98% of proposals are fine, so a gate that fires constantly protects less than its design suggests. Keeping gate precision high — most gated actions genuinely needing scrutiny — is a safety property, not a UX nicety. Idempotency completes the picture: every write tool should accept a key such that retrying after a timeout cannot double-apply, because distributed systems guarantee that timeouts will eventually coincide with success.
+
+$$
+\text{gate if } P(\text{wrong} \mid \text{signals}) \times \text{loss} > \text{review cost} + \text{delay cost}
+$$
+
+### A second scenario: expense-claim processing
+
+Imagine a hypothetical agent processing 4,000 expense claims monthly, checking receipts, policy limits, and duplicates, then approving, rejecting, or escalating. In evaluation on 300 labelled claims, it auto-decides 78% with 99.1% accuracy on those, escalates 22%, and makes zero policy violations because payment release requires amount caps enforced in tool code. Human handling falls from 4,000 claims to about 880 escalations plus spot audits. Sensitivity: loosening the auto-approve ceiling from \$150 to \$400 raises auto-decision rate to 86% but, because larger claims correlate with ambiguity, auto-decision accuracy slips to 97.8%; expected wrong auto-approvals rise from roughly 28 to about 76 monthly. If average loss per wrong approval is \$210, added expected loss is near \$10,000 monthly, while saved review is about 320 claims at \$6 each, under \$2,000 — the looser ceiling loses money despite looking more automated. The optimum gate sits where marginal review savings equal marginal expected loss, and that point moves with claim mix, so it should be recomputed quarterly from audit data.
+
+### Failure modes the eval suite must include
+
+Tool outputs are injection vectors: a receipt image or claim note containing instructions must not alter policy enforcement, which lives in code. Partial failure mid-workflow — approval recorded, payment call timed out — needs reconciliation, not blind retry. The agent may satisfice, choosing the first plausible policy clause rather than the applicable one, which argues for citing the clause used in every decision. Escalation quality matters in both directions: escalating everything is safe and useless, while escalating too little hides errors. Audit trails must reconstruct decisions months later, including model and prompt versions, or disputes become unresolvable. Finally, adversarial users probe boundaries; rate limits and anomaly detection belong in the design.
+
+### Decision rules
+
+- If an action is irreversible and expected loss exceeds review cost, then gate it with the evidence and policy clause shown to the reviewer.
+- If gate volume grows until reviewers approve over roughly 97% without edits, then tighten gate triggers; the gate has become theatre.
+- If a write tool lacks idempotency, then do not let the agent retry it automatically after timeouts.
+- If eval shows any policy violation, then fix enforcement in tool code before prompt changes; prompts are not a control.
+- If escalation rate or auto-decision accuracy drifts beyond set bands, then pause autonomy expansion and re-audit with fresh labelled cases.
+
+### Sources
+
+- Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629
+- OWASP Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
 ## Cheat sheet
 
 - Bounded workflow, narrow tools, read/write separation.

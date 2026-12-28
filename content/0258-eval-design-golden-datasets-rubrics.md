@@ -76,6 +76,39 @@ Hypothetical: a summarisation feature shipping on vibes; complaints about invent
 
 **Q5. Golden dataset vs public benchmark?** Golden measures your distribution and failure modes; public benchmarks compare models generally and saturate/contaminate. Ship decisions need the former.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Sampling error and agreement are different uncertainties
+
+A golden set estimates a population rate from a finite sample. For pass rate $\hat{p}$ over $n$ independent cases, the binomial standard error is $\sqrt{\hat{p}(1-\hat{p})/n}$, so precision improves only with the square root of effort. Quadrupling cases halves the interval; adding another 10% barely moves it. Slice estimates inherit the slice's $n$, not the headline total, which is why a 2,000-case suite can still say almost nothing about a 35-case language slice. Inter-rater agreement addresses a distinct question: whether the target itself is stable enough to measure. Cohen's kappa corrects observed agreement for agreement expected from the raters' marginal label frequencies:
+
+$$
+\kappa=\frac{p_o-p_e}{1-p_e}, \qquad \mathrm{SE}(\hat{p})=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}
+$$
+
+Kappa has a prevalence paradox. When almost every case passes, $p_e$ becomes large and kappa can look mediocre despite high raw agreement; when labels are balanced, the same raw agreement yields a stronger kappa. Reporting $\kappa$ without prevalence, raw agreement, and the confusion pattern invites false comfort or false alarm. Rubric design also changes variance: binary criteria concentrate disagreement on boundary definitions, whereas five-point scales spread it across adjacent grades. Anchored examples reduce that spread by turning private taste into shared reference points, but examples drawn from only one product segment can quietly redefine quality for every other segment.
+
+### A second, quantified scenario
+
+Suppose a claims-triage assistant has 900 golden cases and passes $78\%$ overall. Its standard error is $\sqrt{0.78 \times 0.22/900}\approx0.0138$, so a rough 95% interval spans $\pm2.7$ percentage points. A variant scoring $80.5\%$ has not demonstrated a real improvement on independent samples, although a paired comparison on identical cases can be more sensitive because shared case difficulty cancels. The commercial-vehicle slice contains only 90 cases at the same pass rate; its standard error rises to about $4.4$ points and the interval to $\pm8.6$ points. Sensitivity is unforgiving: expanding that slice to 360 cases halves the interval to roughly $\pm4.3$ points, while expanding the already-large consumer slice does nothing for the decision that actually matters. Labelling shows a similar trap. Two reviewers agree on $84\%$ of cases with chance agreement $p_e=0.58$, giving $\kappa=(0.84-0.58)/0.42\approx0.62$. If prevalence shifts so $p_e=0.72$ while raw agreement remains $84\%$, kappa falls to $0.43$ without either reviewer changing behaviour.
+
+### Failure shapes in dataset construction
+
+Synthetic cases generated from the same documents used for retrieval often share phrasing with the source, flattering search. Production samples over-represent users who persisted, complained, or consented, and under-represent silent abandonment. Regression cases accumulate around yesterday's incidents until the suite becomes a museum that blocks improvements trading a rare old failure for broad gains. Rubrics can reward superficial completeness, encouraging longer answers with more opportunities for unsupported claims. Label leakage occurs when expected answers contain information unavailable at inference time, such as the eventual ticket resolution. Near-duplicate cases create an illusion of sample size: 300 paraphrases of 20 underlying scenarios have far less independent information than the count suggests, and random train-test splits place twins on both sides.
+
+### Rules for sizing and trusting a suite
+
+- If a decision needs resolution of a three-point difference, then size each decisive slice so its 95% interval is narrower than that difference, or use paired analysis with discordant-case counts.
+- If $\kappa<0.60$ on a criterion, then rewrite definitions and anchors before collecting more labels or training a judge on them.
+- If raw agreement exceeds $0.90$ but kappa is low because prevalence exceeds $0.90$, then inspect minority-class agreement directly instead of discarding the rubric automatically.
+- If synthetic cases exceed half the suite, then validate score ordering on a purely production-derived holdout before gating releases.
+- If a slice contributes under $5\%$ of cases but carries regulatory or revenue risk, then oversample it deliberately and report weighted and unweighted results separately.
+
+### Sources
+
+- [Holistic Evaluation of Language Models](https://arxiv.org/abs/2211.09110)
+- [OpenAI Evals official repository](https://github.com/openai/evals)
+
 ## Cheat sheet
 
 - Composition: representative core + edge + adversarial + regression slices, reported separately.

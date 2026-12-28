@@ -96,6 +96,24 @@ Hypothetical: an operations team must update supplier bank details in 40 vendor 
 
 **Q5. How do you evaluate one?** Task completion rate on a representative suite, steps and cost per completed task, escalation rate, and harmful-action rate — measured in a sandboxed replica, not by inspecting transcripts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Computer-use agents fail multiplicatively and recover only where the interface lets them verify. Model a task as $k$ grounded actions — locate element, click, type, confirm — each succeeding with probability $s$. Without recovery, success is $s^k$; the worked example's $0.97^{25}\approx0.47$ is typical. Recovery changes the exponent structure: split the task into $m$ verified segments, each retried up to $r$ times, and segment success becomes $1-(1-s^{k/m})^{r+1}$. For 25 steps in 5 segments of 5, segment success is $0.97^5\approx0.86$; one retry lifts it to $1-0.14^2\approx0.98$, and whole-task success to $0.98^5\approx0.90$. The derivation carries the design rule: verification checkpoints are worth more than raw per-step accuracy once tasks exceed a dozen steps, because they convert exponentiation into something closer to addition of small failure probabilities. But verification must observe ground truth — a screenshot after submit, a read-back of the saved field — not the agent's belief that it clicked correctly.
+
+**Second worked example (hypothetical).** A claims team automates 12-step portal submissions, 300 per day. Per-step success is 0.96, so unaided success is:
+
+$$0.96^{12}\approx0.61,$$
+
+meaning roughly two in five submissions need rescue; failures need 9 minutes of human rescue, costing $300\times0.39\times9\approx1{,}053$ minutes daily — worse than doing it manually at 6 minutes each ($1{,}800$ minutes) only modestly, and with worse morale. Adding two verification screenshots with one retry per segment raises success to about 0.88 and rescue load falls to 324 minutes. Sensitivity: if a portal redesign drops $s$ to 0.90 for a week, unaided success craters to $0.28$ while the segmented version holds near $0.72$ — checkpoints are also insurance against interface drift, which is the dominant production risk because you do not control the UI.
+
+Grounding is the technical core. Screenshot-only agents must map pixels to actions, so resolution, scaling, and element size directly set $s$; a 12-pixel checkbox in a downscaled screenshot is a coin flip. Accessibility trees and DOM access, where available, give exact element bounds and labels and should be preferred, with vision as fallback — but trees lie too, exposing hidden elements and stale labels. Temporal grounding matters as much as spatial: clicking before a page settles, or typing into a field that re-renders and drops focus, are step failures that look like model errors in traces. Waits should be condition-based (element present, network idle, text appeared) rather than fixed sleeps, which are simultaneously slow and flaky.
+
+Edge cases: modal dialogs and cookie banners occluding targets; session timeouts mid-task requiring re-authentication the agent must not improvise credentials for; CAPTCHAs and bot defences, which are a signal to stop and use an authorised channel, not an obstacle to defeat; destructive buttons adjacent to benign ones, where a grounding miss is irreversible; and silent partial saves, where the portal accepts half the form. Decision rules: prefer APIs whenever they exist and treat browser use as the integration of last resort; sandbox credentials to the minimum scope and never let the agent hold primary passwords; require human confirmation before irreversible submits until measured success on that exact portal exceeds a threshold you set in advance; log screenshots at every checkpoint so failures are diagnosable; and monitor per-portal success rate as a drift alarm, because the first sign of a redesign is a step-change in $s$.
+
+### Sources
+- [Anthropic, Developing a computer use model](https://www.anthropic.com/news/3-5-models-and-computer-use)
+- [OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments](https://arxiv.org/abs/2404.07972)
+
 ## Cheat sheet
 
 - Loop: observe → ground → act → verify postcondition; stop on success, step cap, budget, or approval gate.

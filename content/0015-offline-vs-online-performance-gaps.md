@@ -75,6 +75,28 @@ Random splits on temporal/grouped data; evaluating on data the model trained on 
 **Q4. Metric mismatch example?** AUC up, precision@analyst-capacity down because gains concentrated beyond reviewable ranks; evaluate at operating point.
 **Q5. Role of shadow mode?** Isolates engineering/skew/distribution gaps with zero user risk before canary measures outcome gaps.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### A decomposition of the gap
+Let $R_{\text{off}}$ be risk estimated on a holdout and $R_{\text{on}}$ realised production risk. The gap decomposes into estimation error (finite holdout, so $R_{\text{off}}$ has standard error $\approx\sqrt{\text{Var}(\ell)/n}$), distribution shift between holdout period and live traffic, leakage or skew that makes holdout features easier than serving features, and objective mismatch where the offline metric is a proxy for the business outcome. A useful formal lens is the shift bound: for losses in $[0,1]$, $|R_{\text{on}}-R_{\text{off}}|$ grows with the divergence between the two input distributions, so a model can be simultaneously excellent and irrelevant if live traffic occupies a region the holdout barely covered. Selection effects deserve their own term. Production outcomes are observed only for cases the current system acted on — approved loans, shown recommendations, reviewed alerts — so online metrics are conditioned on a policy, while offline metrics usually are not. Comparing the two numbers directly, without accounting for conditioning, manufactures a mystery gap out of arithmetic.
+
+Metric mismatch is quantifiable rather than vague. If offline AUC improves by $0.01$ but the operating threshold sits in a score region where the ROC curves cross, precision at the deployed threshold can fall while AUC rises. The remedy is to evaluate offline at the production operating point, with production costs: expected value per decision, not rank quality averaged over thresholds nobody will use.
+
+$$R_{\text{on}}-R_{\text{off}}=\Delta_{\text{est}}+\Delta_{\text{shift}}+\Delta_{\text{leak/skew}}+\Delta_{\text{selection}}+\Delta_{\text{metric}}.$$
+
+### Second worked example (hypothetical): leakage masquerading as skill
+Hypothetically, a churn model reports offline AUC $0.91$. One feature, "support tickets in the 30 days before churn date", is computed in training relative to the churn event but at serving time relative to today; it quietly encodes the outcome window. Removing it drops offline AUC to $0.78$, and the live model, which never had the leaked version, performs at $0.77$ — so the true gap was $0.01$, not $0.14$, and the incident was an evaluation bug, not a deployment failure. Sensitivity check: if a single feature's removal moves offline performance by more than the model's margin over a simple baseline, treat that feature as guilty until its point-in-time provenance is proven. A complementary probe is training on data up to time $T$ and evaluating on $(T, T+\Delta]$ for increasing $\Delta$; the decay curve forecasts how much of the offline score survives contact with the future, and a steep decay argues for shorter retraining cycles before any launch debate.
+
+### Edge cases and failure analysis
+Implementation skew — different tokenisation, scaling, or missing-value handling between training and serving code — produces gaps that look like drift but appear instantly at launch; replaying logged serving inputs through the training pipeline and diffing feature vectors isolates it in hours. Feedback loops widen gaps over time as the model's own decisions reshape the data it is judged on. Delayed and censored labels make early online readings pessimistic or optimistic depending on which outcomes mature first; fraud chargebacks arriving at day $45$ mean week-one precision is fiction. Survivorship in logging, where errors and timeouts drop exactly the hardest cases from online metrics, flatters production numbers and can invert the apparent gap.
+
+### Decision rules
+Require three offline views before launch: a time-based holdout, performance at the exact operating threshold with business costs, and slice metrics for segments that carry disproportionate value or risk. Log serving features and scores from day one so any gap can be replayed rather than debated. When a gap appears, diagnose in order — skew, leakage, shift, selection, metric mismatch — because the first two are bugs with deterministic fixes and the rest are modelling problems. Treat a persistent, unexplained gap above your pre-agreed tolerance as a launch blocker, not a monitoring footnote.
+
+### Sources
+- Sculley et al., "Hidden Technical Debt in Machine Learning Systems", NeurIPS 2015: https://proceedings.neurips.cc/paper/2015/file/86df7dcfd896fcaf2674f757a2463eba-Paper.pdf
+- Breck et al., "The ML Test Score", Google Research: https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/
+
 ## Cheat sheet
 - Gap sources: leakage, shift, skew, selection bias, metric mismatch, latency/fallbacks.
 - Time-split (and group-split) evaluation is the honest offline baseline.

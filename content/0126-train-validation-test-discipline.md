@@ -76,6 +76,30 @@ Hypothetical: a churn model has 60,000 customers. A random row split puts multip
 **Q4: How do you split data with repeated users?** Group-aware splitting so each user appears in exactly one partition; otherwise memorised user behaviour inflates scores.
 **Q5: Can you ever retrain on all data before launch?** Yes, after evaluation is complete and the recipe is frozen — accepting that the shipped model itself has no untouched estimate, only the procedure does.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: selection bias and the winner's curse
+Every evaluation used for a decision consumes some of its own honesty. If $n$ candidate configurations have true scores near $\mu$ and validation estimates carry Gaussian noise with standard deviation $\sigma$, the expected maximum of the estimates exceeds $\mu$ by roughly:
+
+$$E[\max_i \hat{\mu}_i] - \mu \approx \sigma\sqrt{2\ln n}$$
+
+This is the winner's curse: the selected configuration won partly by luck on that particular sample. The same mathematics governs test-set peeking — each peek that influences a choice adds to the effective $n$. Test-set sizing follows from the standard error of a proportion, $\sqrt{p(1-p)/n}$: to estimate accuracy near $p=0.9$ within a 95% margin $m$ requires $n \approx 1.96^2 p(1-p)/m^2$ examples. Split design must also match the deployment question: random splits estimate performance on exchangeable rows, group splits on new entities, and time splits on the future. Using the wrong split answers a question nobody asked, with great precision.
+
+### Second worked example (hypothetical)
+Hypothetical: a team tunes against a validation set whose score noise is $\sigma = 0.01$ AUC. Trying $n = 10$ configurations inflates the best reported score by about $0.01\sqrt{2\ln 10} = 0.01 \times 2.15 = 0.0215$. At $n = 50$ trials the inflation is $0.01 \times 2.80 = 0.028$, and at $n = 200$ it reaches $0.01 \times 3.26 = 0.0326$. Sensitivity: quadrupling trials from 50 to 200 adds only about 0.005 of extra bias, while halving $\sigma$ by quadrupling validation size halves the bias at every $n$ — validation size beats trial restraint once searching is extensive. Separately, estimating 90% accuracy within $\pm 1\%$ at 95% confidence needs $1.96^2 \times 0.09 / 0.0001 \approx 3{,}457$ test examples; tightening to $\pm 0.5\%$ quadruples that to about 13,830. A 500-row test set cannot adjudicate a half-point model difference, whatever the leaderboard says.
+
+### Edge cases and failure modes
+Near-duplicate rows — augmented images, templated tickets, repeated measurements — leak across random splits even when entities differ. Labels that mature over time, such as 90-day default, censor recent test rows and bias time splits unless label windows are aligned. Stratification preserves class ratios but not subgroup ratios, so a split can be balanced overall and skewed for the segment that matters. Cross-validation on autocorrelated series without gaps lets training rows adjacent to validation rows leak through shared windows. Retraining on all data after testing is legitimate, but the shipped model then has no untouched estimate, and claiming the test score for it is a category error.
+
+### Decision rules
+Size the test set from the smallest difference worth acting on, using the standard-error formula, before modelling begins. Log every test-set evaluation; if the count exceeds a handful, treat it as validation and draw a fresh holdout for the final claim. Choose the split that mirrors deployment: group by entity when new entities are scored, split by time when the future is scored, and add an embargo gap equal to the label window. Prefer nested cross-validation when the tuning procedure itself is the claim and data is small. Report intervals with every headline metric; a point estimate without one is an unfinished measurement.
+
+A related discipline is deciding in advance what evidence would change the launch decision. If the team cannot state the metric, threshold, and minimum sample that would block release, the test set becomes a reporting ritual rather than a gate, and disappointing results get explained away instead of acted on. Pre-registering the primary metric also prevents metric shopping, where accuracy, AUC, and F1 are each computed and the most flattering is reported. Where several models are compared on the same test set, the winner's-curse arithmetic applies there too, so the final claim should come from a fresh holdout or be discounted by the selection effect. Discipline is cheapest when it is procedural: locked data, logged access, and a written decision rule agreed before scores exist.
+
+### Sources
+- [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html)
+- [scikit-learn: Model evaluation](https://scikit-learn.org/stable/modules/model_evaluation.html)
+
 ## Cheat sheet
 - Train fits, validation decides, test judges — once.
 - SE = sqrt(p(1-p)/n); size the test set for the decision at hand.

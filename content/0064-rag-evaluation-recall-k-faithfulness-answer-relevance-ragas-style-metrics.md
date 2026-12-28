@@ -88,6 +88,27 @@ Report confidence intervals or at least sample sizes beside metric movements; a 
 **Q4: LLM judge trust?** Calibrate against human labels, pin versions, watch biases, audit samples.
 **Q5: Why unanswerable questions in eval?** To measure abstention; systems that always answer invent when evidence is absent.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Retrieval metrics are ratios over a labelled relevance set, and their definitions decide what you optimise. For question $q$ with relevant set $\text{Rel}_q$ and retrieved list $D_k$ of length $k$: $\text{recall@}k = |D_k \cap \text{Rel}_q|/|\text{Rel}_q|$, $\text{precision@}k = |D_k \cap \text{Rel}_q|/k$, and hit-rate@$k$ is the indicator that the intersection is non-empty. These diverge when questions need multiple chunks: a system can have hit-rate $1.0$ while recall is $0.5$, answering from half the evidence — precisely the failure that produces confident partial answers. Rank-sensitive scoring uses discounted cumulative gain,
+
+$$\text{DCG@}k = \sum_{i=1}^{k} \frac{2^{\text{rel}_i}-1}{\log_2(i+1)}, \qquad \text{nDCG@}k = \frac{\text{DCG@}k}{\text{ideal DCG@}k},$$
+
+so swapping a grade-3 chunk from rank 1 to rank 5 costs measurably, matching the generator's stronger use of early context. On the generation side, faithfulness is a claim-level ratio, supported claims over total claims, which makes it sensitive to claim granularity: splitting one supported sentence into three claims triples its weight, so the decomposition prompt is part of the metric definition and must be versioned with it. Context recall and precision in the RAGAS style similarly decompose the reference answer, tying scores to reference quality.
+
+Uncertainty quantification is where most RAG evals quietly fail. A proportion $\hat{p}$ from $n$ questions has standard error $\sqrt{\hat{p}(1-\hat{p})/n}$; comparing two systems on the *same* questions is a paired comparison, and the right test (McNemar) uses only discordant questions where the systems differ, which is far more powerful than treating the runs as independent samples. Judge-based metrics add a second error term: if the judge agrees with humans at rate $a$ on a calibration set, observed faithfulness differences smaller than roughly $(1-a)$ are not interpretable without larger samples.
+
+**Second worked example (hypothetical).** Recall@5 measures $0.83$ on $n=200$ questions. The standard error is $\sqrt{0.83 \times 0.17/200} \approx 0.027$, so the 95% interval is about $\pm 5.2$ points — a reported improvement to $0.86$ on the same set size is within noise unless the paired analysis shows the gains concentrated on previously-missed questions. Sensitivity to $k$: raising $k$ from 5 to 10 lifts recall to $0.89$ but halves precision and adds roughly $2{,}500$ context tokens per request; if faithfulness simultaneously drops from $0.94$ to $0.91$ because distractors multiply, end-to-end accuracy can fall while the headline retrieval metric improves. The decision variable is therefore the pair (recall@$k$, faithfulness) as a function of $k$, swept jointly, not recall alone. To detect a genuine 2-point recall change at $\hat{p}\approx0.85$ with independent samples would need on the order of $n \approx 2 \times 0.85 \times 0.15/(0.01)^2 \approx 2{,}550$ questions per arm; paired designs cut this substantially, which is an argument for fixed eval sets and per-question diffing in CI.
+
+Edge cases: incomplete gold labels punish good retrievers — a chunk that genuinely answers the question but was never labelled counts as a false positive, so pool and adjudicate top results from several systems when building gold sets. Questions generated from chunks leak the chunk's phrasing and inflate recall versus real user wording. Faithfulness rewards answers supported by wrong or stale context; pair it with context correctness checks against source dates. Answer relevance can be gamed by restating the question. Unanswerable questions need their own metric — correct abstention rate — since faithfulness is undefined or vacuous when the right answer is refusal. Multi-hop questions need recall over the full evidence set, not the first hop.
+
+Decision rules: gate releases on pre-registered thresholds per metric and slice, with sample sizes printed beside every number; require paired significance, or a minimum discordant-question count, before claiming a retrieval improvement; sweep $k$ jointly against faithfulness and cost; recalibrate judges whenever judge model, decomposition prompt, or answer style changes; and keep a sealed split that tuning never touches. Treat any single blended score as a reporting convenience, never as the gate.
+
+### Sources
+
+- Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — https://arxiv.org/abs/2309.15217
+- Ragas documentation, "Available metrics" — https://docs.ragas.io/en/stable/concepts/metrics/available_metrics/
+
 ## Cheat sheet
 - Stage metrics: recall@k/nDCG for retrieval, faithfulness/relevance for generation.
 - Faithfulness = supported claims ÷ total claims.

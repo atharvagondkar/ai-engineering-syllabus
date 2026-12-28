@@ -65,6 +65,30 @@ Hypothetical: credit default prediction on 120,000 loans, 40 features, 6% defaul
 **Q4: How do you explain a LightGBM decision?** SHAP values per feature, partial-dependence plots globally, and reason codes from the largest contributions.
 **Q5: Class imbalance handling per model?** `class_weight`/`scale_pos_weight`, threshold tuning on validation, and PR-based metrics rather than accuracy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: three different variance and bias strategies
+Logistic regression minimises log-loss for $p = \sigma(w \cdot x + b)$; its gradient, $(p-y)x$, pushes weights until predicted probabilities match observed frequencies along each feature direction, which is why its probabilities tend to be calibrated when the linear form is adequate. Random forests attack variance: averaging $B$ trees each with variance $\sigma^2$ and pairwise correlation $\rho$ gives ensemble variance
+
+$$\text{Var} = \rho\sigma^2 + \frac{(1-\rho)\sigma^2}{B}$$
+
+so adding trees only removes the second term, and reducing $\rho$ through feature subsampling matters more than growing $B$ beyond a few hundred. Gradient boosting attacks bias sequentially, fitting each tree to the negative gradient of the loss; XGBoost uses a second-order approximation with gradient $g_i$ and Hessian $h_i$, scoring a split by gain $\frac{1}{2}\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{G^2}{H+\lambda}\right] - \gamma$, where $\lambda$ penalises leaf weights and $\gamma$ charges for each additional leaf. Shrinkage $\eta$ scales each tree's contribution, trading more trees for smaller, less overfit steps.
+
+### Second worked example (hypothetical)
+Hypothetical: a forest of $B = 500$ trees has pairwise correlation $\rho = 0.3$. Ensemble variance is $0.3\sigma^2 + 0.7\sigma^2/500 = 0.3014\sigma^2$, so the standard deviation is about $0.55\sigma$ — barely better than the $\rho$ floor. Sensitivity: reducing correlation to $\rho = 0.1$ through stronger feature subsampling gives $0.1\sigma^2 + 0.9\sigma^2/500 = 0.1018\sigma^2$, a standard deviation near $0.32\sigma$, while doubling trees to 1,000 at $\rho = 0.3$ only moves variance to $0.3007\sigma^2$. Separately, a logistic coefficient $w_j = 0.7$ means each unit increase multiplies odds by $e^{0.7} \approx 2.01$; from a baseline default probability of 0.06, odds $0.0638$ become $0.1285$, a probability of $0.1285/1.1285 \approx 0.114$. Doubling odds roughly doubles probability only while probabilities stay small.
+
+### Edge cases and failure modes
+Trees cannot extrapolate: a boosted model trained on amounts up to a cap predicts flat beyond it, which fails under inflation or growth. Leaf-wise LightGBM growth overfits small datasets quickly when leaves are unconstrained. Logistic regression with collinear features produces unstable individual coefficients even when predictions are fine, undermining reason codes. Class weighting in any of the four shifts scores away from true probabilities, so thresholds set on weighted outputs misfire. Native categorical support differs across libraries; silently label-encoding nominal categories imposes an ordering trees will exploit spuriously. Probability calibration degrades under distribution shift faster than ranking quality, so AUC can hold while decisions break.
+
+### Decision rules
+Benchmark all four through identical pipelines and splits, reporting ranking, calibration, latency, and training time together. For forests, tune feature subsampling before tree count; stop adding trees when out-of-bag score plateaus. For boosting, pair $\eta$ in 0.01–0.1 with early stopping and depth 3–8, and treat a best iteration at the search boundary as a failed search. Recalibrate whenever class weights, resampling, or threshold-based costs are used. Prefer logistic regression when data is small, shift is expected, or coefficients must be defended; prefer boosting when tabular signal is nonlinear and validation data is plentiful enough to tune honestly.
+
+Hands-on competence also means knowing each model's data appetites. Logistic regression needs imputed, scaled numeric inputs and one-hot or otherwise encoded categoricals, and it degrades gracefully with modest data because its parameter count is small. Random forests tolerate unscaled features and monotone transformations without change, since splits depend only on order, but they need enough trees and depth to express interactions and they produce coarse probability estimates from vote fractions. Boosters exploit ordered splits and native missing-value routing, yet they are the most sensitive to label noise because later trees concentrate on the hardest, often mislabelled, examples. Checking learning curves — score against training-set size — tells you whether more data, more capacity, or better features is the binding constraint for the model you chose, and prevents tuning a model whose real problem is starvation. Error analysis by segment completes the picture: aggregate AUC can hide a model that wins overall while losing badly on new customers, rare categories, or the highest-value transactions, which is often where the business cost actually sits.
+
+### Sources
+- [XGBoost documentation](https://xgboost.readthedocs.io/en/stable/)
+- [LightGBM documentation](https://lightgbm.readthedocs.io/en/stable/)
+
 ## Cheat sheet
 - Logistic: linear log-odds, scale features, coefficients are odds ratios.
 - Forest: bootstrap + feature randomness, averaging kills variance.

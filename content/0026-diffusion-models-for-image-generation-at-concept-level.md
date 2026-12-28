@@ -82,6 +82,28 @@ Prompt-only brand control (use adapters/templates/compositing); text rendered in
 **Q4. Fewer sampling steps trade-off?** Speed vs detail/artefacts; advanced samplers/distillation narrow the gap.
 **Q5. Productise safely?** Filters, provenance/watermarking, human review tiers, licence checks, usable-rate evaluation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Diffusion training is tractable because the forward noising process has a closed form. With variance schedule $\beta_t$ and $\alpha_t=1-\beta_t$, $\bar\alpha_t=\prod_{s=1}^{t}\alpha_s$, repeated Gaussian composition gives $q(x_t\mid x_0)=\mathcal{N}(\sqrt{\bar\alpha_t}\,x_0,(1-\bar\alpha_t)I)$, so any noise level can be sampled in one step during training. The reverse step is also Gaussian when $\beta_t$ is small, and its mean can be reparameterised through the noise prediction $\epsilon_\theta(x_t,t,c)$:
+
+$$
+\mu_\theta(x_t,t)=\frac{1}{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t,c)\right).
+$$
+
+Minimising $\mathbb{E}\|\epsilon-\epsilon_\theta(x_t,t,c)\|^2$ is thus not a heuristic proxy; it is a reweighted variational bound on log-likelihood, with the weighting emphasising perceptually important noise levels. Score-based views say the same thing differently: $\epsilon_\theta$ estimates the score $\nabla_{x_t}\log p(x_t)$ up to scale, and sampling follows that gradient field from noise toward data density. Classifier-free guidance extrapolates between unconditional and conditional predictions, $\hat\epsilon=\epsilon_\theta(x_t,t,\varnothing)+w\,[\epsilon_\theta(x_t,t,c)-\epsilon_\theta(x_t,t,\varnothing)]$, where guidance weight $w$ trades prompt fidelity against diversity and artefact risk; very large $w$ oversaturates colour and collapses variation.
+
+Latent diffusion moves the process into an autoencoder's compressed space, typically downsampling spatial dimensions by a factor of 8, so a $512\times512$ image becomes a $64\times64$ latent — 64 times fewer spatial positions for attention. Sampler choice then governs cost: ancestral DDPM sampling may need hundreds of steps, DDIM and later ODE solvers reach comparable quality in 20--50 steps, and distilled models in a handful, each step being a full network evaluation. Negative prompts, ControlNet-style conditioning, and inpainting masks all enter as extra conditioning $c$, which is why diffusion became a general image-editing substrate rather than only a text-to-image generator.
+
+**Second worked example (hypothetical).** A marketing team generates 20,000 product-background images monthly. At 30 sampler steps and 0.9 seconds per image on one GPU, generation takes 5 GPU-hours; raising steps to 60 for marginally cleaner edges doubles that to 10 hours, while a distilled 8-step model at 0.25 seconds needs about 1.4 hours. Human review is the real bottleneck: if reviewers reject 18% for distorted logos, warped hands, or illegible text, effective cost per accepted image is generation plus review of the rejects. Sensitivity: tightening the prompt template and adding a logo-safe blank region cuts rejection to 9% in this scenario, which saves more than any sampler optimisation. Guidance weight shows a similar knee — moving $w$ from 5 to 7.5 improves prompt adherence in review scores, but $w=12$ increases saturation complaints without improving acceptance.
+
+Edge cases are structural, not incidental. Diffusion models struggle with exact text rendering, counting, spatial relations ("the cup left of the book"), and consistent identity across images, because none of these are enforced by the denoising objective. Memorisation can reproduce near-copies of training images, raising copyright and privacy exposure, and prompt-based generation of people raises consent, likeness, and deepfake concerns that provenance standards such as content credentials try to address. Inpainting can silently alter evidence-bearing regions of a document image, so generative editing must never touch records whose integrity matters. Distribution bias shows up as stereotyped depictions when prompts are underspecified.
+
+Decision rules: use diffusion for creative, illustrative, and background imagery where variation is acceptable and a human approves output; avoid it where exact text, logos, measurements, or identity fidelity are contractual requirements, preferring templates, rendering, or photography. Fix sampler steps and guidance by acceptance-rate experiments on your prompts, not by aesthetic demos, and track cost per accepted asset. Log prompts, seeds, and model versions for reproducibility, apply provenance marking where available, and keep a rights review for any output resembling real people or protected works.
+
+### Sources
+- Ho, Jain & Abbeel, *Denoising Diffusion Probabilistic Models* — https://arxiv.org/abs/2006.11239
+- Rombach et al., *High-Resolution Image Synthesis with Latent Diffusion Models* — https://arxiv.org/abs/2112.10752
+
 ## Cheat sheet
 - Forward: add noise; learn ε_θ(x_t,t,c); sample by iterative denoising.
 - Guidance w 5–12 typical; steps 20–50 typical; latent diffusion for efficiency.

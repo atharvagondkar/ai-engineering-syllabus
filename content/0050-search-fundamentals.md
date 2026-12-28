@@ -84,6 +84,29 @@ Operationally, separate the index into versioned builds with atomic alias swaps,
 **Q4: HNSW trade-off?** Approximate nearest neighbours: graph index giving large speedups for small recall loss, tuned by efSearch and M parameters.
 **Q5: Search quality suddenly drops. Checks?** Index freshness, embedding version mismatch, chunking change, filter bugs, and query mix shift, in that order.
 
+## Deep dive — derivations, edge cases and decision rules
+
+BM25's behaviour follows from two saturating mechanisms. The term-frequency factor $f(k_1+1)/(f+k_1(1-b+b\cdot|D|/\text{avgdl}))$ rises steeply for the first occurrences and flattens toward $k_1+1$, so the tenth mention of a term adds far less than the second — a deliberate defence against keyword stuffing and long documents winning by repetition. The parameter $k_1$ controls how quickly saturation bites; $b$ controls length normalisation, with $b=0$ ignoring document length and $b=1$ fully penalising long documents. Inverse document frequency supplies the other half: terms appearing in most documents carry little discriminating information, so their weight approaches zero, while rare terms — error codes, product names, identifiers — dominate scoring. This is precisely why lexical search excels on exact identifiers: rarity is rewarded by construction, whereas embedding models compress rare tokens toward their context and blur them.
+
+Vector search makes the opposite trade. Cosine similarity over learned embeddings retrieves paraphrases with no shared vocabulary, but scores are not calibrated probabilities and nearest neighbours in high dimensions concentrate, so small score gaps are weak evidence. Approximate nearest-neighbour indexes such as HNSW trade recall for speed: the graph search may miss true neighbours, and recall@k of the index itself must be measured separately from relevance of what it returns. Filters complicate both paradigms. Pre-filtering by metadata or permissions shrinks the candidate set before ranking and is correct for access control, but with approximate indexes it can strand the search in a sparse region of the graph; post-filtering preserves index recall yet may return fewer than $k$ permitted results. Permission filtering is non-negotiable either way — ranking must never surface documents the requester cannot see, even as titles or snippets.
+
+Hybrid fusion with Reciprocal Rank Fusion,
+
+$$\text{score}(d)=\sum_{\text{rankers}}\frac{1}{60+\text{rank}(d)}$$
+
+works because ranks are comparable when raw scores are not: BM25 scores are unbounded and corpus-dependent, cosine scores sit in a narrow band, and normalising either is fragile. The constant 60 dampens the difference between top ranks so that appearing moderately in both lists can beat topping one list alone, which encodes a preference for agreement between lexical and semantic evidence. Weighted variants tune that preference when one ranker is clearly stronger for a query class — identifier-heavy queries toward BM25, natural-language questions toward vectors — and query classification can route rather than fuse when the classes are separable.
+
+Hypothetical worked example: on 300 labelled support queries, BM25 alone reaches recall@5 of 0.78, vectors alone 0.74, and RRF fusion 0.89. Sensitivity analysis shows raising $k_1$ from 1.2 to 2.0 helps long runbooks slightly (+0.01) but hurts short FAQ entries where repetition is noise; lowering $b$ from 0.75 to 0.4 helps the runbooks more (+0.02) because their length is content, not padding. The identifier subset tells the sharper story: vector recall@5 is 0.41 on error-code queries versus 0.93 for BM25, while on paraphrased symptom descriptions the order reverses, 0.86 versus 0.63. A single global configuration leaves both subsets on the table; per-field boosts (title and code fields weighted above body) plus fusion capture most of both.
+
+Edge cases include tokenisation of identifiers — splitting "ERR-4021" into pieces destroys exact matching unless a keyword field preserves it whole — stemming that conflates distinct technical terms, stopword removal deleting meaningful words in names, and stale indexes serving deleted or superseded documents. Evaluation must separate index recall, ranking quality and end-task success: recall@k for candidate generation, nDCG or MRR for ordering, and answer accuracy for the full system, because each layer can fail while the others look healthy.
+
+Decision rules: default to hybrid retrieval for mixed corpora, keep exact-match fields for identifiers, tune $k_1$ and $b$ per corpus rather than accepting defaults, and measure ANN index recall independently before blaming the embedding model. Enforce permissions inside retrieval, monitor zero-result and low-score query rates as corpus-gap signals, and refresh evaluation sets from real query logs so tuning tracks the queries users actually ask.
+
+### Sources
+
+- Karpukhin et al., "Dense Passage Retrieval for Open-Domain Question Answering" — https://arxiv.org/abs/2004.04906
+- Malkov and Yashunin, "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs" — https://arxiv.org/abs/1603.09320
+
 ## Cheat sheet
 - Inverted index: term → postings; BM25 = TF saturation × IDF × length norm.
 - k1≈1.2–2.0, b≈0.75 are standard BM25 settings.

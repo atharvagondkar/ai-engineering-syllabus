@@ -77,6 +77,27 @@ Hypothetical: finance copilot over a warehouse with 340 tables. Raw text-to-SQL 
 
 **Q5. Text-to-SQL or RAG for a question?** Aggregations, filters, exact values → SQL. Narrative, policy, document evidence → RAG. Route by question class, sometimes both with citations plus computed figures.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Fan-out is the canonical silent error, and its arithmetic shows why semantic layers exist. Suppose orders join to line items one-to-many, averaging 3.2 items per order. Summing an order-level column such as order total after the join counts each order once per line item, inflating revenue by a factor near the average fan-out — not a rounding error but a 3.2-fold overstatement that still looks like a plausible number. Correct approaches aggregate at the right grain before joining, or use distinct-count and sum-over-distinct constructs with care, but a model writing raw SQL must rediscover the grain of every table on every query. A semantic layer encodes grain once: measures declare their aggregation and entity, dimensions declare their join paths, and the compiler generates fan-out-safe SQL by pre-aggregating each measure at its native grain before combining. The model's job shrinks from inventing joins to selecting governed metrics, dimensions, and filters — a classification-like task with a far smaller error surface. Schema linking then operates over metric and dimension descriptions, which are written in business vocabulary, rather than over cryptic column names.
+
+If the join fans each order out to an average of $f$ rows, naive summation reports
+
+$$\text{reported revenue} \approx f \times \text{true revenue}$$
+
+with $f$ varying by segment, so even ratios between segments are distorted, not just totals.
+
+Quantify with a hypothetical retail analytics copilot over 210 warehouse tables. Baseline raw text-to-SQL scores 57% execution accuracy on 400 golden questions; error analysis attributes 38% of failures to join and fan-out mistakes, 27% to metric-definition choices, 18% to date and fiscal-calendar logic, and the rest to schema linking and syntax. Introducing a semantic layer covering the 35 most-used metrics, which serve about 80% of question volume, lifts accuracy on covered questions to 86%, while uncovered questions routed to raw SQL with schema documentation reach 63%. Blended accuracy is $0.8 \times 86 + 0.2 \times 63 = 81.4\%$. Sensitivity check: expand coverage from 35 to 90 metrics so 93% of volume is governed, but assume the long-tail metrics are less carefully modelled and score 78% on their slice. Blended accuracy becomes $0.8 \times 86 + 0.13 \times 78 + 0.07 \times 63 \approx 83.4\%$ — still a gain, but each additional metric buys less, and modelling effort per point rises steeply. The stopping rule is economic: model metrics in descending volume order until marginal accuracy per modelling week falls below what better clarification or few-shot examples would buy.
+
+Edge cases survive good architecture. Ambiguous questions — "top customers", "recent churn" — have no correct SQL until a definition is chosen; clarifying or stating the assumption beats silent selection. Time zones and fiscal calendars shift boundaries so that correct-looking SQL answers a neighbouring question. Slowly changing dimensions require as-of joins; joining to the current dimension row rewrites history. Null semantics surprise: averages ignore nulls, counts of columns skip them, and not-in subqueries with nulls return empty results. Generated SQL can be valid, safe, and catastrophically expensive, scanning terabytes for a question a dashboard answers from a summary table; cost estimation and bytes-scanned caps belong before execution. Row-level security must come from the asker's identity in the warehouse, not from filters the model is asked to include. Finally, narration can outrun the result set, inventing causes for a trend the query merely displayed.
+
+Rules with thresholds: if a metric is asked about weekly or feeds decisions, then it belongs in the semantic layer with an owner and tests, not in prompt examples. If estimated bytes scanned exceed a set budget, then require confirmation or redirect to aggregated models before executing. If two plausible metric definitions differ materially, then clarify; if they differ trivially, then state the assumption and answer. If execution accuracy on the golden set is below roughly 80% for covered metrics, then audit definitions and join paths before changing models. If a question needs narrative evidence plus numbers, then route to both retrieval and SQL and keep citations separate from computed figures. If generated SQL touches tables outside the allowlist or lacks a limit on exploratory queries, then block it in validation regardless of how reasonable it looks.
+
+### Sources
+
+- dbt Semantic Layer documentation: https://docs.getdbt.com/docs/use-dbt-semantic-layer/dbt-sl
+- Spider: A Large-Scale Human-Labeled Dataset for Complex and Cross-Domain Semantic Parsing and Text-to-SQL: https://arxiv.org/abs/1809.08887
+
 ## Cheat sheet
 
 - Semantic layer governs metrics/joins; model selects, layer compiles fan-out-safe SQL.

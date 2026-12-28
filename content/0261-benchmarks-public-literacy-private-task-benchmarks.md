@@ -78,6 +78,39 @@ Hypothetical: choosing a model for a coding assistant. Public signals: Model A l
 
 **Q5. Model alias silently updated; how do you catch it?** Pin snapshots where possible; CI private-benchmark gates on schedule and on any detected change; canary before full rollout.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Contamination and harness effects as mixture problems
+
+A public score can be decomposed into genuine task ability, familiarity with leaked items, and harness assistance. If a fraction $c$ of items were effectively memorised and those items are answered with probability $m$, while unseen items are answered with probability $a$, the observed accuracy is a mixture. Even modest contamination can manufacture a leaderboard gap when true ability is close.
+
+$$
+p_{\mathrm{observed}}=(1-c)a+c\,m, \qquad \mathrm{SE}(\hat{p}_1-\hat{p}_2)\approx\sqrt{\frac{p_1(1-p_1)}{n_1}+\frac{p_2(1-p_2)}{n_2}}
+$$
+
+Harness choices act like an unreported treatment: extra retries, tool access, self-consistency voting, larger context, or a better agent scaffold can raise scores without changing base weights. Comparisons therefore estimate a system, not a model in isolation. Saturation compresses differences at the ceiling, while item difficulty mix can reverse rankings through Simpson-style effects when subsets are weighted differently. Private benchmarks avoid public leakage but introduce their own selection effects. Tasks contributed by enthusiastic teams, tasks with easy automated checks, and tasks that survived because previous models failed them all skew the distribution. Refreshing the suite solves staleness yet breaks longitudinal comparability unless a stable anchor subset is retained and versioned.
+
+### A second, quantified scenario
+
+Imagine two models evaluated on a private suite of 850 operational tasks. Model X resolves $73\%$ and Model Y resolves $69\%$, a four-point gap. Treating the runs as independent, the standard error of the difference is about $\sqrt{0.73(0.27)/850+0.69(0.31)/850}\approx0.022$, so a rough 95% interval for the gap spans approximately $-0.3$ to $8.3$ points. Paired analysis on identical tasks could narrow that interval, but the headline alone is weaker than it looks. Sensitivity to suite size is stark: at $n=200$, the same rates give a standard error near $4.6$ points, making the four-point gap well within noise. Contamination arithmetic is equally sobering. If true unseen-item accuracy is $68\%$, memorised items are answered at $98\%$, and contamination is $15\%$, observed accuracy becomes $0.85 \times 0.68+0.15 \times 0.98=0.725$. A model can therefore appear four to five points stronger without any improvement on fresh work.
+
+### Traps beyond the headline number
+
+Exact-match scoring punishes equivalent answers, while judge scoring imports judge bias and version drift. Multiple-choice accuracy can rise through test-taking heuristics that do not transfer to open-ended production tasks. Benchmarks with public solutions invite scaffold overfitting, where prompts encode item-specific tricks. Cost is often omitted, so a system using ten samples and a verifier is compared with a single greedy call as if compute were free. Latency distributions matter similarly: a benchmark allowing thirty minutes per task says little about an interactive assistant. Private suites can leak internally through prompt examples, fine-tuning data, or engineers repeatedly tuning against failures. Once that happens, the suite measures familiarity with the suite. Rotating fresh tasks and keeping an untouched audit set are structural defences, not bureaucratic extras.
+
+### Rules for reading and building benchmarks
+
+- If a claimed gap is smaller than twice its standard error, then describe it as unresolved and demand paired results or more items before switching models.
+- If harness, retry count, tools, or sampling budget differ, then compare total system cost and latency alongside score and do not attribute the gap to the base model alone.
+- If frontier scores exceed $90\%$ with shrinking spread, then treat the benchmark as saturated for selection and move to harder or private tasks.
+- If private-suite tasks have been used for prompt tuning, then retire or quarantine them and validate on a fresh holdout before gating a release.
+- If a cheaper model trails by under three points but costs under half per successful task, then prefer routing or the cheaper model unless a critical slice shows a larger deficit.
+
+### Sources
+
+- [Measuring Massive Multitask Language Understanding](https://arxiv.org/abs/2009.03300)
+- [GPQA: A Graduate-Level Google-Proof Q&A Benchmark](https://arxiv.org/abs/2311.12022)
+
 ## Cheat sheet
 
 - Benchmark claim = dataset + harness + scoring + subset + n. Interrogate all five.

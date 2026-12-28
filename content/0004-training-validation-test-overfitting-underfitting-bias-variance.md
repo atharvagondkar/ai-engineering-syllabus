@@ -78,6 +78,24 @@ Random splits on time-ordered or grouped data; preprocessing (imputation, scalin
 **Q4. Bias–variance for k-NN?** Small k: low bias, high variance. Large k: high bias, low variance. k chosen on validation.
 **Q5. Does more data fix bias?** No — bias is assumption error; more data mainly cuts variance. Fix bias with capacity/features.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The bias–variance decomposition is an identity, not a metaphor, and deriving it shows exactly what regularisation trades. Fix a point $x$, write $y=f(x)+\varepsilon$ with $\mathbb{E}[\varepsilon]=0$, $\text{Var}(\varepsilon)=\sigma^2$, and let $\hat f$ vary over training sets $\mathcal{D}$. Then
+
+$$\mathbb{E}_{\mathcal{D},\varepsilon}\left[(y-\hat f(x))^2\right]=\underbrace{(\mathbb{E}_{\mathcal{D}}\hat f(x)-f(x))^2}_{\text{bias}^2}+\underbrace{\text{Var}_{\mathcal{D}}(\hat f(x))}_{\text{variance}}+\sigma^2$$
+
+because the cross terms vanish: $\mathbb{E}[\varepsilon(\hat f-f)]=0$ by independence, and $\mathbb{E}[(\hat f-\mathbb{E}\hat f)(\mathbb{E}\hat f-f)]=0$ since the second factor is constant over $\mathcal{D}$. For 0–1 classification loss no such clean additive split exists, which is why bias–variance language in classification is qualitative. Ridge regression makes the trade computable: with singular values $d_j$ of the design matrix, ridge shrinks each component by $d_j^2/(d_j^2+\lambda)$, so directions with little data support (small $d_j$) are shrunk hardest, buying variance reduction exactly where estimates are fragile. Effective degrees of freedom $\sum_j d_j^2/(d_j^2+\lambda)$ falls smoothly from $p$ toward 0 as $\lambda$ grows. Selection bias has its own arithmetic: choosing the best of $m$ models on one validation set reports roughly $\mu+\sigma\sqrt{2\log m}$ for Gaussian score noise $\sigma$, so 200 trials at $\sigma=0.01$ AUC inflate the reported score by about 0.03 even if all models are identical — the winner's curse, and the reason a sealed test set or nested cross-validation exists.
+
+Hypothetical sensitivity analysis: a churn model with 4,800 validation customers at 8% churn has about 384 positives; recall near 60% then carries standard error $\sqrt{0.6\times0.4/384}\approx2.5$ percentage points, so a challenger claiming +2 points recall is indistinguishable from noise. Doubling validation to 9,600 cuts the error only to 1.8 points ($\sqrt{2}$ law), while pooling five CV folds uses all data for selection at the cost of correlated fold scores. Sensitivity to split design is sharper: a random split might report AUC 0.86, a customer-grouped split 0.81, and a time-based split (train Jan–Jun, validate Jul–Sep) 0.78; the 0.08 spread is not model quality but leakage and drift being priced in. Teams should budget split design before hyperparameter search, because the latter optimises within whatever fiction the former creates.
+
+Edge cases: double descent — test error falling again past the interpolation threshold in heavily overparameterised models — contradicts the textbook U-curve and is real for neural nets and random features, but it does not repeal validation discipline for tabular boosting, where deeper usually still overfits. Very small data (hundreds of rows) makes a single test split nearly meaningless; repeated stratified CV with intervals is more honest. Distribution shift masquerades as overfitting: train and validation agree, production disagrees, because validation was drawn from the past. Preprocessing fitted before splitting (scalers, imputers, vocabularies, target encodings) leaks distributional information that inflates every fold. Early stopping on validation, then reporting that same validation score, double-counts the stopping decision.
+
+Decision rules: (1) Train–validation gap large (say AUC gap above 0.05) with validation still improving from more data → variance: regularise, simplify, bag, or collect data. (2) Train and validation both poor and close → bias: richer features, more capacity, longer training. (3) Any entity, time, or geography structure in deployment must be mirrored in splits (group, time, or blocked folds). (4) Fit every preprocessing step inside the fold pipeline, no exceptions. (5) Report the test metric once, with a confidence interval and split sizes; if the interval contains the champion, the challenger has not won.
+
+### Sources
+- Hastie, Tibshirani and Friedman, "The Elements of Statistical Learning": https://hastie.su.domains/ElemStatLearn/
+- scikit-learn, "Cross-validation: evaluating estimator performance": https://scikit-learn.org/stable/modules/cross_validation.html
+
 ## Cheat sheet
 - Error = bias² + variance + noise. Diagnose with learning curves and train–val gap.
 - Split like deployment: time/group/stratified; fit preprocessing inside folds.

@@ -87,6 +87,35 @@ Hypothetical: a healthcare-information assistant. Quality dimensions: medical ac
 
 **Q5. How does the taxonomy stay current?** Version it, review new failure clusters monthly, merge dead categories, and re-label a sample when definitions change so trends stay honest.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### From dimensions to an aggregation rule that respects harm
+
+A quality definition becomes operational only when its aggregation rule is explicit. The common weighted mean, $Q=\sum_i w_i x_i$ over dimensions $x_i$, is compensatory: a gain in fluency can offset a loss in correctness at exchange rate $w_{\text{fluency}}/w_{\text{correctness}}$, whether or not anyone endorsed that trade. Gates repair this by making aggregation lexicographic — a case or release must first satisfy every gate $g_j\ge\tau_j$, and only then is the weighted score compared. The failure taxonomy supplies the other half of the arithmetic: expected harm per thousand outputs is $\sum_k f_k s_k$, where $f_k$ is the frequency of failure category $k$ and $s_k$ its severity weight. This decomposition separates two very different situations that a single error rate conflates — many cosmetic failures versus a few severe ones — and it directs engineering effort to the largest $f_k s_k$ term, which is frequently not the most frequent category. Severity weights should be anchored to consequences (money lost, legal exposure, user time) rather than to how embarrassing the screenshot looks.
+
+Taxonomy granularity has its own trade-off. Finer categories localise fixes but reduce per-category counts and inter-rater agreement; the usable frontier is where each category still accumulates enough labelled examples per review period to estimate $f_k$ and maps to a distinct owner or intervention.
+
+$$
+Q=\sum_i w_i x_i\ \text{subject to}\ g_j\ge\tau_j\ \forall j,\qquad \text{expected harm}=\sum_k f_k s_k
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: a benefits-eligibility assistant is scored on correctness, completeness, tone, and format with weights $0.5,0.25,0.15,0.10$. Version B improves tone from 3.8 to 4.6 and completeness from 4.0 to 4.2, but correctness slips from 4.4 to 4.25. The weighted mean moves from $4.17$ to $4.285$ — an apparent improvement bought by trading correctness for charm at the implicit exchange rate. Under a gate requiring correctness at least 4.3 on eligibility answers, B is blocked, which matches the actual risk. The harm decomposition sharpens it further: suppose per 1,000 answers, B produces 6 fabricated eligibility dates (severity weight 50), 40 incomplete explanations (weight 3), and 90 format slips (weight 0.2). Expected harm is $300+120+18=438$, dominated by the rarest category; fixing half the format slips saves 9 units, while halving fabrications saves 150. Sensitivity check: even if the fabrication weight is argued down to 20, that term is still 120 and ties the largest other contributor, so the prioritisation is robust to plausible disagreement about weights — a property worth verifying before acting on any such ranking.
+
+### Edge cases and failure analysis
+
+Categories that overlap in practice — an answer both unfaithful and incomplete — break mutually exclusive labelling and inflate whichever bucket raters reach for first; allow a primary cause plus secondary tags, and analyse primary-cause rates for prioritisation. Symptom-based categories such as "bad answer" or "user dissatisfied" collect unlike causes and strand ownership, while cause-based categories require raters to infer mechanism, which needs context such as retrieved passages; choose per category whether the label describes observable output or inferred cause, and do not mix the two levels in one list. Severity inflation is a political edge case: once S1 status attracts attention, teams lobby their failures into it, so severity needs anchored examples and periodic recalibration against actual incident outcomes. Dimension sets also age: a new capability such as tool use introduces failure modes (wrong tool, skipped confirmation) that a text-only taxonomy cannot express, and forcing them into "instruction disobedience" hides the fix. Finally, averages over segments can satisfy every gate while one language or user group fails it; gates should be evaluated per material segment, not only globally.
+
+### Decision rules and thresholds
+
+Write gates for harms that no average may offset — fabricated figures in regulated content, PII leakage, disallowed claims — and set their thresholds as rates with confidence bounds, not as zero-tolerance slogans a finite sample cannot certify. Publish weights and severity anchors alongside scores so trade-offs are contestable. Review the taxonomy when a category exceeds roughly a third of harm, when "other" exceeds about a tenth of labels, or when agreement on a category falls below the level the decisions need; each signals the instrument, not the model, needs work. Version definitions and re-baseline trends when they change. Assign every top harm term an owner and a countermeasure, or the taxonomy is reporting theatre.
+
+### Sources
+
+- Liang et al., [Holistic Evaluation of Language Models (HELM)](https://arxiv.org/abs/2211.09110) — multi-metric, scenario-based quality definition.
+- NIST, [Generative AI Profile (NIST AI 600-1)](https://doi.org/10.6028/NIST.AI.600-1) — risk categories for confabulation, privacy and information integrity.
+
 ## Cheat sheet
 
 - Quality = non-compensatory gates + anchored graded dimensions, sliced by segment.

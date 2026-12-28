@@ -79,6 +79,26 @@ Hypothetical: 2.4 million chunks averaging 420 tokens is about 1.0 billion token
 **Q4: Dimensions: 384 vs 3,072?** Higher dimensions can capture finer distinctions but cost storage and latency; decide by measured recall per dollar on your corpus, not leaderboard rank.
 **Q5: Multilingual corpus?** Use a multilingual model, keep language metadata for filtering, and evaluate recall per language, since averages hide weak languages.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Throughput in an embedding pipeline is set by the tightest of three limits: provider rate limits in requests and tokens per minute, network and serialisation overhead, and index write capacity. Batching trades latency for efficiency because each request carries fixed overhead; with batch size $B$ and per-request overhead $t_0$, overhead per chunk falls as $t_0/B$, while a failed batch retries $B$ chunks at once. A token bucket formalises politeness: tokens accumulate at the allowed rate, each request spends tokens proportional to its size, and bursts are permitted only up to bucket capacity. Backoff with jitter prevents synchronised retries from recreating the overload that caused the first rejection.
+
+Caching changes the cost equation from corpus size to churn. If a fraction $\delta$ of chunks change per cycle and the cache key includes model identifier, preprocessing version, and normalised text hash, embedding spend per cycle scales with $\delta$ rather than with the whole corpus. Quantisation trades memory for ranking fidelity: storing each dimension in $b$ bytes gives $Ndb$ bytes for $N$ vectors of dimension $d$, and reducing precision perturbs dot products by an amount that matters most when the gap between the $k$-th and $(k{+}1)$-th neighbour is small. That is why quantisation should be validated as recall at the operating $k$, ideally with exact rescoring of a shortlist.
+
+$$
+\mathrm{bytes}=N\,d\,b, \qquad \mathrm{cost}_{cycle}\approx \delta \cdot \mathrm{cost}_{full}, \qquad \mathrm{overhead/chunk}=\frac{t_0}{B}
+$$
+
+Hypothetical sensitivity analysis: $8$ million chunks at $1{,}024$ dimensions occupy about $32.8$ GB in float32, $16.4$ GB in float16, and $8.2$ GB in int8, before index overhead. Suppose measured recall@10 is $0.960$ in float32, $0.958$ in float16, and $0.941$ in int8, and that int8 with exact rescoring of the top $100$ candidates recovers recall@10 to $0.957$ while adding a few milliseconds. If memory is the binding constraint, int8 plus rescoring dominates float16 on both size and recall; if latency is binding and memory is plentiful, float32 simplicity wins. Meanwhile, if daily churn is $\delta=0.01$, hash-incremental updates cost about $1\%$ of a full re-embed each day, so a nightly full rebuild spends roughly one hundred times more for the same freshness. The sensitivity drivers are churn, neighbour-score gaps, and which resource is actually scarce.
+
+Edge cases begin with silent truncation when a chunk exceeds the model's input limit, especially with multilingual text where token counts per character differ. Asymmetric models expect different instruction prefixes for queries and documents; swapping them degrades recall without raising errors. Normalisation mismatches, where documents are unit-normalised and queries are not, distort dot-product ranking. Poison chunks, such as a single enormous base64 blob, can fail every batch they join unless the pipeline isolates failures down to individual records and dead-letters them with reasons. Deletions are the forgotten direction: a chunk removed from the source must leave the index, or the system keeps answering from retracted content.
+
+Decision rules: key the cache by model, preprocessing version, and text hash; checkpoint per batch so a crashed run resumes instead of restarting; reconcile source chunk counts against indexed plus dead-lettered counts every run. Enforce a maximum chunk length below the model limit and log truncations as defects. Treat a model change as a new index built in parallel, evaluated on labelled queries, and swapped atomically with the old index retained for rollback. Choose dimension and precision by measured recall per gigabyte and per millisecond on your corpus, per language where relevant, rather than by leaderboard position.
+
+### Sources
+- OpenAI, Embeddings guide: https://platform.openai.com/docs/guides/embeddings
+- Sentence Transformers documentation: https://www.sbert.net/
+
 ## Cheat sheet
 - Cache key = hash(model + preprocessing version + text); embed only changes.
 - Batch, rate-limit with a token bucket, backoff with jitter, dead-letter poison chunks.

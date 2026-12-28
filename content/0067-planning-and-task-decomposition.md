@@ -88,6 +88,27 @@ Plans also serve as the natural unit for human collaboration: a user who can edi
 **Q4: Evaluate planning quality?** Coverage/feasibility rubric, execution success given plan, end-to-end success.
 **Q5: Plans as artefacts why?** Tracking, resumption, user approval, audit — impossible if buried in reasoning text.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A plan is a directed acyclic graph whose nodes are sub-tasks and whose edges are dependencies; two quantities then govern execution. The critical path — the longest dependency chain by duration — lower-bounds makespan no matter how much parallelism is available, while total work divided by parallelism bounds it from the other side: 
+
+$$\text{makespan} \ge \max(\text{critical path},\ \text{total work}/W)$$
+
+for $W$ workers. Decomposition quality shows up in both terms: splitting a step only helps if the pieces are genuinely independent, and every added node carries fixed overhead — a model call, context assembly, verification — so granularity has an optimum rather than a monotone "smaller is better". Reliability compounds over nodes as $P=\prod p_i$, but verification nodes change the exponent's base: a check that catches fraction $d$ of a node's errors with retry converts $p$ to roughly $p+(1-p)d\,p$, so inserting verification after data-gathering nodes, where errors are cheap to detect against sources, usually buys more end-to-end success than splitting nodes further.
+
+Search-based planning adds a branching derivation. Exploring $b$ candidate continuations to depth $d$ visits $O(b^d)$ nodes before pruning; beam search with width $w$ caps this near $O(w \cdot b \cdot d)$ evaluations, each costing a model call, so the evaluator's quality decides whether the extra compute buys better plans or merely more confident wrong ones. This is the formal reason tree search shines where intermediate states are objectively scorable — arithmetic, code with tests, games — and disappoints where the "score" is the same model grading its own prose.
+
+**Second worked example (hypothetical).** A research brief decomposes into 12 sub-tasks totalling 48 minutes of sequential work. Dependency analysis shows a critical path of 18 minutes (identify sources → extract → normalise → compare → draft), so with enough parallelism the makespan floor is 18 minutes, a $2.7\times$ speedup, and adding workers beyond the width of the graph buys nothing. Reliability sensitivity: at per-node success $p=0.95$ with no checks, $P=0.95^{12} \approx 54\%$. Adding source-verification after the four extraction nodes with $d=0.85$ and retry lifts those nodes to $p_{\text{eff}} \approx 0.99$, giving $P \approx 0.95^{8} \times 0.99^{4} \approx 64\%$; verifying every node reaches $0.99^{12} \approx 89\%$ but adds twelve check calls. The planning decision is where verification is cheapest per point of $P$ — after extraction, where ground truth exists — not uniformly everywhere. Cost sensitivity runs parallel: if each node averages 6,000 tokens and verification 2,000, the fully verified plan costs about $96{,}000$ tokens versus $72{,}000$ unverified, a 33% premium for a 35-point success gain, which is cheap insurance when a human would otherwise redo the brief.
+
+Edge cases: hidden dependencies — two "independent" extractions that must use the same currency convention — surface only as inconsistency in the final artefact, so shared conventions belong in the plan as explicit inputs. Plans generated before any observation encode assumptions (a page exists, an API returns a field) that the first execution step may falsify; front-load cheap assumption-checking probes. Replanning can thrash, discarding completed work each time a step surprises; replan only the affected subgraph and cap replans, escalating when the cap is hit. Over-decomposition creates nodes too small to verify meaningfully ("open the page", "read the page"), multiplying overhead and failure surface. Under-decomposition hides multi-step reasoning inside one node where it cannot be checked or retried. Plans also decay: a plan approved yesterday against yesterday's data may be wrong today, so timestamp assumptions.
+
+Decision rules: require every node to state inputs, expected output, and a checkable success criterion before execution; reject plans with unverifiable nodes. Cap depth and node count from the budget using the compounding formula — if $p^n$ at realistic $p$ falls below your success floor, add verification or cut nodes. Parallelise only across true dependency-free branches and report the critical path as the latency promise. Define replan triggers quantitatively — step failure, assumption falsified, projected cost overrun beyond a set margin — with a maximum replan count. Prefer templates for recurring task shapes, letting the model fill parameters; reserve free-form decomposition for genuinely novel goals, and score planner quality separately from executor quality so you know which one to fix.
+
+### Sources
+
+- Yao et al., "Tree of Thoughts: Deliberate Problem Solving with Large Language Models" — https://arxiv.org/abs/2305.10601
+- Wang et al., "Plan-and-Solve Prompting: Improving Zero-Shot Chain-of-Thought Reasoning by Large Language Models" — https://arxiv.org/abs/2305.04091
+
 ## Cheat sheet
 - Decompose into verifiable, dependency-ordered sub-tasks.
 - Plans are structured artefacts with status, not reasoning prose.

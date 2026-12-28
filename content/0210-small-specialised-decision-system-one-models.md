@@ -78,6 +78,27 @@ Organisationally, specialists create a data flywheel generalists do not. Every r
 4. **Why do GBMs persist in fintech?** Tabular data, interpretability, monotonicity, calibration and regulatory acceptance — LLMs add little on structured risk features.
 5. **How do you set escalation thresholds?** From the cost of errors vs escalation cost, using calibrated probabilities and measured accuracy by confidence band.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A specialist-plus-escalation system is a mixture whose quality and cost are set by the routing threshold. Let the small model handle fraction $1-q$ of traffic at cost $c_s$ with error rate $e_s$ on that slice, and escalate fraction $q$ to a large model or human at cost $c_L$ with error $e_L$. Blended cost is $(1-q)c_s + q c_L$ and blended error is $(1-q)e_s + q e_L$; moving the confidence threshold trades one against the other along a curve you can measure before committing. Calibration makes the threshold meaningful: a specialist whose stated $0.9$ confidence is right $90\%$ of the time lets you sort traffic by true risk, while an uncalibrated score sorts by an arbitrary monotone transform and the optimal cut must be found empirically per slice. Distillation explains why specialists punch above their size — training on a teacher's softened output distribution transfers similarity structure between classes that hard labels discard, so a compact student can approach teacher accuracy on the target distribution while remaining far cheaper. The catch is distribution scope: the student inherits the teacher's behaviour only where training data covers, and outside that envelope it fails without the generalist's fallback knowledge, which is why out-of-distribution detection is part of the architecture, not an afterthought.
+
+$$
+C_{\text{blend}} = (1-q)c_s + q c_L, \qquad E_{\text{blend}} = (1-q)e_s + q e_L
+$$
+
+Picture a hypothetical insurer triaging 2.2 million inbound documents a month into 14 categories. A fine-tuned small classifier handles the stream at \$0.0004 per document with $96.8\%$ accuracy on the $88\%$ of traffic above its confidence threshold; the remaining $12\%$ escalate to a large model at \$0.03 per document, scoring $97.5\%$ on that harder slice. Blended cost per document is $0.88 \times 0.0004 + 0.12 \times 0.03 \approx \$0.0040$, about \$8,700 monthly, versus \$66,000 for the large model on everything — with blended accuracy near $96.9\%$. Sensitivity check: a new product launch shifts document mix, confidence falls, and escalation climbs to $26\%$; monthly cost jumps to roughly \$18,000 and, worse, the specialist's accuracy on its retained slice may sag as unfamiliar layouts leak above threshold. Monitoring escalation rate is therefore both a cost alarm and a drift detector, and retraining triggers should watch it alongside accuracy.
+
+Specialists fail in characteristic ways. Label taxonomies rot: categories merge, split or change meaning, and the model keeps confidently predicting yesterday's scheme. Feedback loops corrupt training data when only escalated cases receive human labels, leaving the auto-accepted slice unmeasured — random audit sampling of confident decisions is the antidote. Rare but critical classes drown in aggregate accuracy; a category comprising $0.2\%$ of traffic can be entirely wrong inside a $99\%$ headline. Adversarial inputs exploit narrowness, since a classifier with a fixed label set must put novel attacks somewhere. On-device deployment adds version skew, with old specialists running long after the server-side taxonomy moved on.
+
+Govern the portfolio with explicit rules. If a task is narrow, high-volume and labelled outcomes exist or can be distilled, then build a specialist before scaling generalist spend. If escalation fraction rises more than five points above its trailing baseline, then investigate drift and schedule retraining rather than absorbing cost silently. If a class carries outsized error cost, then set its threshold by that cost, not by global accuracy, and report its metrics separately. If confident-slice audit accuracy falls below target, then lower the auto-accept threshold immediately, even at higher escalation cost. If the task definition is still changing monthly, then keep the generalist in front and specialise only when the taxonomy stabilises.
+
+Procurement should mirror the architecture: price the blended system, including escalation and audit labour, rather than comparing a specialist licence against a generalist token bill as if either operated alone in production.
+
+### Sources
+
+- [Sanh et al., DistilBERT, a Distilled Version of BERT](https://arxiv.org/abs/1910.01108)
+- [Chen and Guestrin, XGBoost: A Scalable Tree Boosting System](https://arxiv.org/abs/1603.02754)
+
 ## Cheat sheet
 
 - Specialists for volume decisions; frontier models for ambiguity and reasoning.

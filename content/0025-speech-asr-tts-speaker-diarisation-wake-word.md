@@ -71,6 +71,28 @@ Evaluating WER only on clean speech; ignoring code-switching and accent segments
 **Q4. Wake-word design?** Tiny on-device model, FA/hour vs FRR operating point, second-stage verification, privacy by local processing.
 **Q5. Voice-agent latency budget?** ASR partials + endpointing + LLM first token + TTS first audio; stream every stage, target ~1 s perceived response.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Speech systems are sequence transducers over a lossy front end, and most production surprises trace back to that front end. Audio is framed into 25 ms windows every 10 ms and converted to log-mel features, so one second becomes 100 frames; a 30-second call segment is 3,000 frames before any downsampling. Connectionist temporal classification (CTC) handles the alignment problem by summing probability over all frame-level paths $\pi$ that collapse to the transcript $y$ after removing blanks and repeats:
+
+$$
+P(y\mid x)=\sum_{\pi\in\mathcal{B}^{-1}(y)}\prod_{t=1}^{T}P(\pi_t\mid x).
+$$
+
+That marginalisation is why CTC models need no forced alignment in training, but also why they are conditionally independent across frames given the encoder — a language model or attention decoder must supply linguistic coherence. Whisper-style encoder--decoder ASR instead predicts tokens autoregressively with cross-attention, gaining punctuation, casing, and robustness from massive weakly supervised data, at the cost of possible hallucinated phrases during silence and weaker streaming behaviour. Word error rate, $\mathrm{WER}=(S+D+I)/N$, weights a substituted account number the same as a substituted filler word, so entity-level error rates must accompany it for transactional use.
+
+Diarisation answers "who spoke when" via voice-activity detection, speaker embeddings over sliding windows, and clustering; its metric, diarisation error rate, decomposes into missed speech, false-alarm speech, and speaker confusion, each with different remedies. Wake-word detection is the opposite regime: a tiny always-on model optimised for false accepts per hour at a fixed false-reject rate, typically running on a low-power DSP, with a larger verifier confirming candidates before the main processor wakes. TTS inverts ASR: text normalisation expands numbers and abbreviations, an acoustic model predicts mel spectrograms or codec tokens, and a vocoder renders waveform; intelligibility failures usually originate in normalisation (reading "1,00,000" or a date wrongly) rather than in the vocoder.
+
+**Second worked example (hypothetical).** A call-centre ASR vendor quotes 8% WER on clean benchmark audio. Your traffic is 8 kHz telephony, Hindi--English code-switching, and street noise; a pilot on 200 real calls measures 19% WER overall but 31% error on numeric strings and names — the tokens that drive downstream actions. Streaming partials arrive at 300 ms, final transcript at 900 ms after end of speech. Sensitivity: adding domain vocabulary boosting for product names cuts name errors from 31% to 22% in this scenario, while a larger model cuts overall WER to 16% but doubles latency and cost per minute. If agents only need searchable transcripts, the larger offline model wins; if a voice bot must respond within a conversational beat, the streaming model with boosting and confirmation prompts for numbers ("Did you say 4-7-2-9?") produces fewer task failures despite worse headline WER.
+
+Edge cases include overlapping speech, where single-channel ASR interleaves two speakers into nonsense; far-field reverberation in cars and kitchens; children and elderly speakers underrepresented in training; and accents for which error rates run multiples of the average, creating unequal service quality. TTS can mispronounce names in ways users experience as disrespect, and voice cloning raises consent and fraud risks that require watermarking, consent records, and detection. Diarisation merges similar voices on a conference bridge and splits one speaker across a bad connection, corrupting per-speaker analytics built on top.
+
+Decision rules: evaluate ASR on your own recorded traffic, segmented by language, channel, and speaker group, reporting WER plus entity error and latency percentiles; never accept a benchmark number as a service level. Choose streaming CTC or transducer models when interaction latency binds, encoder--decoder models when offline accuracy and punctuation matter. Budget confirmation turns for high-cost tokens instead of chasing the last WER point. For wake word, specify false accepts per hour in realistic noise; for TTS, test normalisation on your numbers, dates, and names before judging voice quality.
+
+### Sources
+- Radford et al., *Robust Speech Recognition via Large-Scale Weak Supervision* (Whisper) — https://arxiv.org/abs/2212.04356
+- Hannun et al., *Deep Speech: Scaling up end-to-end speech recognition* — https://arxiv.org/abs/1412.5567
+
 ## Cheat sheet
 - WER=(S+D+I)/N; report by accent/noise/code-switch segment.
 - ASR stack: mel features → Conformer/Transformer → CTC/attention decode → normalisation.

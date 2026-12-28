@@ -83,6 +83,25 @@ Operationally, sandbox fleets need the same care as any production service: imag
 4. **How do you prevent resource exhaustion?** cgroup CPU/memory limits, wall-clock timeout with hard kill, process/disk/output quotas, per-tenant concurrency caps.
 5. **What do you log?** Code hash/source, inputs metadata, resource usage, exit status, network attempts — enough to forensically reconstruct abuse without storing tenant secrets.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Isolation strength is really a statement about how much trusted code an attacker must defeat. A container shares the host kernel, so the attack surface is roughly the full syscall interface — several hundred syscalls, each a potential privilege-escalation bug — filtered by seccomp to a smaller allowlist. A user-space kernel such as gVisor intercepts syscalls and re-implements them, shrinking what reaches the host kernel to a narrow set of operations. A microVM gives the workload its own guest kernel and exposes only a virtual device model to the host, so escape requires a hypervisor or device-emulation flaw. You can model expected loss crudely as $L = p_{\text{escape}} \times I$, where $I$ is impact given escape. The engineering lever is rarely $p$ alone; removing credentials, network egress and writable host mounts attacks $I$, which is why a mediocre boundary with nothing valuable inside often beats a strong boundary wrapped around production secrets. Resource limits follow a similar product logic: worst-case cost per run is bounded by $\text{CPU cap} \times \text{wall-clock cap}$, and fleet capacity must cover concurrency times that bound, or one tenant's loop becomes everyone's outage.
+
+$$
+L = p_{\text{escape}} \times I, \qquad C_{\text{run}} \le \text{cores} \times T_{\text{wall}} \times p_{\text{core-second}}
+$$
+
+Take a hypothetical notebook agent executing 120,000 snippets a day, each capped at 1 vCPU and 20 seconds, with a measured mean runtime of 1.6 seconds. Mean consumption is $120{,}000 \times 1.6 = 192{,}000$ core-seconds, about 53 core-hours daily — trivial. The tail is the design problem: if $2\%$ of runs hit the 20-second cap (infinite loops, pathological joins), those 2,400 runs consume 48,000 core-seconds, a quarter of total capacity, and they arrive in bursts when a popular prompt template generates looping code. Sensitivity check: halving the wall-clock cap to 10 seconds cuts worst-case tail consumption in half and barely touches legitimate work if the p99 legitimate runtime is 6 seconds; but if a new analysis feature legitimately needs 15-second aggregations, the same change converts a capacity safeguard into a correctness bug. The cap therefore belongs in per-task-class configuration, derived from measured runtime percentiles, not in a global constant chosen at launch.
+
+Failure modes worth rehearsing include the quiet ones. DNS is an exfiltration channel even when HTTP egress is denied, because queries encode data in subdomains; block or proxy resolution too. Package installation is code execution with extra steps, so an allowlisted registry mirror still needs hash verification. Time-of-check races appear when inputs are scanned, then mounted writable, letting code modify what was approved. Output files can be decompression bombs or parser exploits aimed at whatever renders them downstream. Warm pools create a subtle tenancy bug: a recycled microVM whose memory or filesystem was not fully scrubbed leaks the previous tenant's data, so reuse demands snapshot-restore discipline. Clock and randomness manipulation can defeat expiry checks inside the sandbox, which is another reason authorisation decisions belong outside it.
+
+Apply explicit thresholds when choosing the boundary. If code is model-generated and multi-tenant, then use a microVM or user-space-kernel sandbox; containers alone are acceptable only for trusted, reviewed code. If a task needs network access, then allowlist named hosts through an egress proxy and still block link-local and metadata ranges unconditionally. If a tool requires a secret, then broker it outside the sandbox and inject only the scoped result, never the credential. If p95 runtime for a task class exceeds half its wall-clock cap, then raise the cap deliberately or optimise the workload — do not let timeouts become the normal path. If a single tenant exceeds its concurrency quota, then queue rather than preempt, and alert when egress-denied attempts from one tenant exceed a handful per hour, since probing is a security signal, not a usability bug.
+
+### Sources
+
+- [Agache et al., Firecracker: Lightweight Virtualization for Serverless Applications (NSDI 2020)](https://www.usenix.org/conference/nsdi20/presentation/agache)
+- [gVisor documentation](https://gvisor.dev/docs/)
+
 ## Cheat sheet
 
 - Generated code is untrusted code; isolate with microVM/gVisor for multi-tenant use.

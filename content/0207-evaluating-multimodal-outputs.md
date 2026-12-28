@@ -78,6 +78,27 @@ Reporting format matters as much as metrics. A useful multimodal eval report sta
 4. **ASR WER is 8%. Is that good?** Depends on slice and slot impact: 8% overall with 25% on account numbers fails the task; report domain-term and slot accuracy.
 5. **How do evals gate releases?** Fixed regression sets in CI with thresholds per critical metric/slice, plus human audit for major model/prompt changes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Every multimodal metric is an estimator, and its uncertainty should travel with it. For an accuracy $\hat{p}$ measured on $n$ independent cases, the standard error $\sqrt{\hat{p}(1-\hat{p})/n}$ tells you which differences are real: at $\hat{p} = 0.95$ and $n = 400$, the error is about $1.1$ percentage points, so a rival model at $96.2\%$ has not demonstrably beaten yours. Slicing multiplies the problem — forty vendor slices of a 1,500-document set average under forty documents each, where a single failure swings the slice by points. Paired comparison rescues power: running both systems on identical inputs and analysing only discordant cases (McNemar-style) removes input-difficulty variance, often halving the sample needed. Judge-based scores add a second error source, judge bias, which does not shrink with $n$; agreement with human labels on a calibration sample estimates it, and rubric design — decomposing quality into checkable criteria — reduces it. Composite acceptance, requiring all checks to pass, multiplies per-check pass rates, so the weakest check dominates and deserves the largest evaluation investment.
+
+$$
+\text{SE}(\hat{p}) = \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad P(\text{accept}) = \prod_{c} P(\text{pass check } c)
+$$
+
+Imagine a hypothetical team comparing two document-extraction models on 600 labelled insurance forms. Model A scores $94.8\%$ field accuracy, model B $96.1\%$ — a 1.3-point gap. Treated as independent samples, each standard error is roughly $0.9$ points, so the gap is within noise. But the paired view shows they disagree on only 52 fields, with B correct on 38 of those and A on 14; that asymmetry is meaningful evidence for B on this distribution. Sensitivity check: if the eval set over-represents clean flatbed scans while production is $60\%$ phone photos, the ranking can flip on the photo slice, where A might lead by 4 points — the aggregate winner then depends entirely on slice weights. Reporting a single number without slice composition is therefore a decision to hide the most actionable information the evaluation produced.
+
+Failure modes of evaluation itself deserve a checklist. Golden labels contain errors, especially for ambiguous handwriting or overlapping speech; adjudication and label-noise audits bound how high measured accuracy can climb. Judges prefer verbose, confident, aesthetically polished outputs, rating a beautiful wrong image above an ugly correct one. Reference-based image scores reward resemblance to one reference when many valid outputs exist. Speech metrics punish harmless formatting differences in transcripts while forgiving a substituted digit that changes an amount. Temporal metrics can be gamed by predicting long intervals that inflate overlap. Leakage creeps in when eval documents resemble fine-tuning data or few-shot examples, flattering exactly the system that memorised them.
+
+Gate decisions on statistical rules. If a quality difference is smaller than about two standard errors, then collect more labelled data or run a paired analysis before switching models. If any production-significant slice falls more than five points below the aggregate, then block launch for that slice or route it to human review until fixed. If judge–human agreement drops below roughly $85\%$ on fresh calibration samples, then suspend judge-based gating and re-anchor with human labels. If acceptance requires multiple checks, then report each check's pass rate separately so the bottleneck is visible. If eval data provenance cannot be stated — source, date, channel mix, labelling process — then treat results as directional only, never as a release gate.
+
+Budget evaluation effort where decisions actually hinge: a metric nobody will act on differently at 91% versus 93% deserves a small sample, while a launch-gating slice deserves labels until its interval is decisively clear. Revisiting that allocation each quarter keeps the harness aligned with the product risks it exists to control.
+
+### Sources
+
+- [Hessel et al., CLIPScore: A Reference-free Evaluation Metric for Image Captioning](https://arxiv.org/abs/2104.08718)
+- [Heusel et al., GANs Trained by a Two Time-Scale Update Rule Converge to a Local Nash Equilibrium](https://arxiv.org/abs/1706.08500)
+
 ## Cheat sheet
 
 - Per-field/per-slice metrics matched to modality: exact match, WER, IoU, acceptance rate.

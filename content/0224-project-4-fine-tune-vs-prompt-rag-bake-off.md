@@ -77,6 +77,39 @@ Reproducibility separates a bake-off from an anecdote. Pin model versions, seeds
 4. **Why combine fine-tuning with RAG?** Weights carry behaviour, retrieval carries fresh facts; each covers the other's weakness.
 5. **What would flip your decision?** Data volume, update frequency, quality threshold, serving constraints — stated explicitly in the memo.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### What each adaptation actually changes, in parameter terms
+
+Prompting changes only the input distribution; the model's weights, and therefore its conditional behaviour given a context, are untouched. That is why prompting is instant to update and why it pays a per-request token tax for instructions and examples. Retrieval changes the input too, but with facts selected per query, converting a memorisation problem into a search problem. Fine-tuning changes weights: gradient updates shift the model's default behaviour so the desired format, style, or classification boundary is produced without being spelled out each time. LoRA constrains that shift to a low-rank subspace, $\Delta W = BA$ with rank $r \ll d$, so trainable parameters per matrix fall from $d^2$ to $2dr$ — at $d = 4096$ and $r = 16$, about 131 thousand instead of 16.8 million, under 1%. The constraint is also regularisation: the model cannot drift as far, which protects general abilities while limiting how much new behaviour can be installed. The economic comparison follows from where costs sit. Prompting and RAG concentrate cost per request; fine-tuning concentrates cost upfront and per update. Break-even volume $N^*$ satisfies:
+
+$$
+N^* = \frac{C_{setup} + C_{training} + C_{eval}}{c_{prompt} - c_{finetuned}}
+$$
+
+provided the denominator is positive and quality is genuinely comparable — the clause that does all the work. Update frequency enters as a multiplier on the numerator: facts changing monthly punish fine-tuning for knowledge, while style changing yearly barely matters.
+
+### A second bake-off: classifying regulatory documents
+
+Consider a hypothetical task classifying 14 categories of regulatory filings, with 6,000 labelled examples and a 900-document held-out test. Few-shot prompting on a frontier model reaches 88.4% accuracy at \$0.031 per document. RAG over labelled exemplars reaches 89.1% at \$0.036, barely helping because the task is boundary-learning, not fact recall. A LoRA fine-tune of an 8B model reaches 92.7% at \$0.0021 per document self-hosted, after \$85 of training compute and roughly 25 hours of data preparation and evaluation. Sensitivity: at 20,000 documents monthly, fine-tuning saves about $(0.031 - 0.0021) \times 20{,}000 \approx \$578$ monthly against prompting, repaying setup labour valued at \$1,500 in under three months; at 2,000 documents monthly, saving falls to about \$58 monthly and payback stretches past two years, so prompting wins despite worse accuracy. If categories are redefined quarterly, add retraining and re-evaluation each cycle — the fine-tune still wins at high volume, but the margin narrows and versioned label definitions become essential. Note what RAG's weak showing teaches: retrieval helps when answers live in documents, not when the skill is a learned decision boundary.
+
+### Failure modes in experimental design
+
+Leakage is the classic self-deception: near-duplicate documents across splits, test items inside the retrieval index, or few-shot examples drawn from test. Unfair baselines run both directions — a lazy prompt against a tuned model, or a frontier model against a tiny fine-tune with no cost normalisation. Metric mismatch hides product reality when exact match is scored but human acceptability pays. Fine-tunes can suffer catastrophic forgetting on adjacent abilities the test never probes, surfacing only in production edge cases. Small test sets make 1-point gaps meaningless; report intervals, not just winners. Finally, data licensing and provenance constrain whether a fine-tune can ship at all, however good its numbers.
+
+### Decision rules
+
+- If the gap is changing facts with citations required, then choose RAG; if it is stable format, style, or boundaries, then fine-tuning is the candidate.
+- If monthly volume is below break-even $N^*$ by a wide margin, then prompt or retrieve and revisit when volume grows.
+- If fine-tuning wins quality but loses on update cadence, then hybridise: weights for behaviour, retrieval for facts.
+- If test-set differences are within noise, then decide on cost, latency, and operational simplicity, and say so in the memo.
+- If labelled data is under roughly 500 quality examples, then invest in prompting and data collection before expecting a fine-tune to generalise.
+
+### Sources
+
+- Hu et al., LoRA: Low-Rank Adaptation of Large Language Models: https://arxiv.org/abs/2106.09685
+- Dettmers et al., QLoRA: Efficient Finetuning of Quantized LLMs: https://arxiv.org/abs/2305.14314
+
 ## Cheat sheet
 
 - Same task, same held-out test, same scoring for prompt vs RAG vs fine-tune.

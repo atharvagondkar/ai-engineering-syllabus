@@ -65,6 +65,37 @@ Design capture into the product surface where the work happens — edit diffs an
 
 Loop governance matters as volume grows: define who may promote feedback-derived data into training, what review it needs, and how poisoned or manipulated feedback is detected — coordinated rating campaigns and adversarial edits are real attack surfaces once users learn feedback trains the system. Rate-limit and weight feedback by account trust where appropriate. Also respect deletion requests: feedback tied to a user must be removable from datasets, which requires provenance tracking from capture to every derived artefact. Designing that lineage early is far cheaper than reconstructing it under a compliance deadline.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Feedback is a biased sample, and bias has a formula
+
+Users who rate are not a random draw from users who were served. If segment $s$ makes up share $w_s$ of traffic but responds with probability $r_s$, the naive average over ratings estimates $\sum_s w_s r_s \mu_s/\sum_s w_s r_s$, not the population mean $\sum_s w_s\mu_s$. Inverse-propensity weighting repairs this when response propensities are estimable: weight each rating from segment $s$ by $1/r_s$ (or by $w_s$ over its share of responses), accepting higher variance in exchange for removing systematic distortion. The same selection logic governs edit diffs and escalations, which over-represent long, high-stakes or badly failed outputs. Label quality needs its own check before curated data teaches anything. Cohen's kappa,
+
+$$\kappa=\frac{p_o-p_e}{1-p_e},$$
+
+compares observed annotator agreement $p_o$ with chance agreement $p_e$; two labellers agreeing $84\%$ of the time where chance alone predicts $52\%$ give $\kappa=(0.84-0.52)/0.48\approx0.67$, respectable but a warning that roughly a third of the apparent signal beyond chance is still contested. Training or evaluating against labels below $\kappa\approx0.6$ mostly fits annotator idiosyncrasy.
+
+### Weighting a legal-drafting assistant's ratings
+
+Consider a hypothetical drafting tool with $50{,}000$ sessions a month. Power users are $20\%$ of traffic, rate $12\%$ of sessions, and average $4.4$ stars; occasional users are $80\%$ of traffic, rate $1.5\%$ of sessions, and average $3.6$. Responses number $1{,}200$ and $600$ respectively, so the naive mean is $(1200\times4.4+600\times3.6)/1800\approx4.13$, while the traffic-weighted truth is $0.2\times4.4+0.8\times3.6=3.76$. The dashboard overstates satisfaction by $0.37$ stars and, worse, steers fixes toward the already-happy segment. Sensitivity check: if a prompt change lifts occasional users to $3.9$ but leaves power users flat, the true mean rises to $4.00$, a $0.24$ gain, yet the naive mean moves only to about $4.23$, a $0.10$ gain — real progress for the majority looks like a rounding error. Conversely, if power-user rating propensity doubles after an in-app nudge, the naive mean climbs with zero quality change, which is why capture-rate changes must be versioned alongside the metric.
+
+### How curation loops poison themselves
+
+Feedback can be gamed: coordinated down-rating, competitors seeding corrections, or users teaching the system their preferred falsehoods all enter the pipeline wearing the costume of ground truth. Near-duplicates inflate a single failure into an apparent epidemic unless clustering precedes counting. Promoting feedback cases into both training data and the eval set manufactures improvement, because the system is then tested on its homework. Consent and privacy cut across everything: an edit diff may contain client names, figures or privileged text, and scrubbing that misses one identifier in ten thousand is a breach at scale. There is also a subtler feedback effect — as the product improves for vocal segments, silent segments churn, their absence further skews the sample, and the loop congratulates itself on a shrinking, happier population.
+
+### Curation thresholds to enforce
+
+- If a segment's response propensity differs from the average by more than $3\times$, then report propensity-weighted metrics alongside raw ones and decide on the weighted figure.
+- If inter-annotator $\kappa$ on a labelling batch falls below $0.6$, then pause promotion of that batch and fix guidelines or examples before labelling more.
+- If a failure cluster exceeds $5\%$ of triaged feedback for two consecutive weeks, then it gets a named owner and either a fix or an explicit won't-fix rationale.
+- If a case enters training or few-shot material, then it is permanently excluded from eval sets, with provenance recorded at trace level.
+- If triage backlog exceeds two weeks of incoming feedback, then stop adding capture surfaces; collecting signals nobody reads teaches users to stop sending them.
+
+### Sources
+
+- [Ouyang et al., Training language models to follow instructions with human feedback](https://arxiv.org/abs/2203.02155)
+- [Gebru et al., Datasheets for Datasets](https://arxiv.org/abs/1803.09010)
+
 ## Cheat sheet
 - Capture edits, outcomes, reason-coded ratings; join to traces.
 - Cluster and label root causes before fixing.

@@ -82,6 +82,39 @@ A further design decision is where intelligence lives during the interaction. In
 4. **Cascaded vs speech-to-speech — why your choice?** Control/guardrails/auditability vs naturalness/latency, justified for the use case.
 5. **Safety/privacy controls?** Disclosure, consent, PII retention limits, confirmation for consequential actions, sensitive-digit handling.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Latency budgets and error propagation across modalities
+
+A voice turn is a pipeline of delays that mostly add: endpointing wait, recognition finalisation, model time-to-first-token, tool calls, speech synthesis first chunk, and network transit. Perceived responsiveness is governed by the sum, but each stage trades latency against accuracy differently. Endpointing is the clearest example: waiting longer after speech ends reduces premature cut-offs but adds dead air to every turn; semantic endpointing — predicting whether the utterance is complete from its content — shifts that trade-off rather than merely sliding along it. Errors propagate multiplicatively in effect if not in form. If recognition corrupts a critical slot (a date, an amount, a name) with probability $e$, and the dialogue fails to detect it, task success is capped near $1 - e$ regardless of model quality; read-back confirmation converts that cap into a much smaller residual, at the cost of one extra turn. Word error rate is therefore the wrong headline metric: errors on filler words are harmless, errors on slots are fatal, and slot error rate weighted by consequence is the quantity to optimise. The same logic governs vision builds, where field-level accuracy on amounts and identifiers matters more than generic caption quality, and grounding — showing which region produced a value — lets users and validators check the extraction. A compact budget keeps design honest:
+
+$$
+T_{turn} = T_{endpoint} + T_{ASR} + T_{LLM} + T_{tools} + T_{TTS} + T_{network} \le T_{target}
+$$
+
+Every feature proposal should state which term it grows and what it buys.
+
+### A second scenario: photographing utility bills
+
+Imagine a hypothetical assistant that reads photographed utility bills and answers questions about charges. On 600 real phone photos — varied angles, glare, crumpled paper — a VLM alone extracts the total amount due correctly 93.8% of the time. Adding an OCR cross-check that flags disagreement between OCR text and VLM output routes 11% of bills to a confirmation prompt showing the cropped amount region; confirmed totals reach 99.1% correctness, while unflagged bills are 99.6% correct. Sensitivity: if photo quality degrades in a new user segment and flag rate rises to 26%, confirmation friction grows but correctness holds near 98.7%, because the cross-check catches what the VLM misses; removing the cross-check to save 0.4 seconds per bill would drop correctness back toward 94% on that segment, an unacceptable trade when users pay the extracted amount. Cost is \$0.018 per bill with the VLM plus negligible OCR, versus \$0.006 for OCR alone at 89% correctness — the expensive component earns its place only in combination with verification.
+
+### Edge cases in real interaction
+
+Barge-in handling must truncate conversation history to what the user actually heard, or the model believes it said things that were interrupted. Accent, dialect, and code-switching slices often lag headline WER by double digits; evaluating only on standard accents ships a product that fails the users who most need voice access. Background speakers and television audio create false turns. Sensitive digits spoken aloud leak to bystanders; keypad entry or masked confirmation is a safety feature. Images carry metadata — location, timestamps — that must be stripped before storage. Synthetic voice disclosure and recording consent are legal requirements in many jurisdictions, not courtesy. Accessibility cuts both ways: voice helps some users and excludes others, so a text path must remain first-class.
+
+### Decision rules
+
+- If p95 time-to-first-audio exceeds roughly 1.8 seconds, then profile stage by stage and stream earlier; do not average away the tail.
+- If a slot is consequential (money, dates, identity), then confirm it by read-back or visual crop regardless of recognition confidence.
+- If any accent, noise, or document-quality slice lags the headline metric by over about 8 points, then fix that slice before adding features.
+- If two independent extraction paths disagree, then route to confirmation rather than silently choosing one.
+- If recordings or images contain personal data, then set retention limits, strip metadata, and obtain consent before launch, not after.
+
+### Sources
+
+- Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper): https://arxiv.org/abs/2212.04356
+- W3C, Web Speech API specification: https://www.w3.org/TR/speech-api/
+
 ## Cheat sheet
 
 - Pick voice or vision; build streaming, error recovery and eval properly.

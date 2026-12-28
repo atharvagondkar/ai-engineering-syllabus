@@ -86,6 +86,26 @@ Hypothetical: a support-reply drafter. Routing sends 60% of tickets (password, b
 
 **Q5. How do you test a graph?** Unit-test deterministic nodes and edge functions; replay recorded state snapshots through model nodes with a stubbed LLM; then run end-to-end evals on a golden set measuring task success and cost per success, per path taken.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Graph engineering is the discipline of deciding which transitions deserve code and which deserve judgement. Represent a workflow as nodes transforming typed state, with conditional edges choosing successors. For an evaluator-optimiser cycle, let $q$ be the probability that a draft passes evaluation on any given attempt, assumed roughly constant, and cap attempts at $k$. Expected attempts until acceptance or exhaustion follow a truncated geometric series:
+
+$$E[A] = \sum_{j=0}^{k-1} (1-q)^j = \frac{1-(1-q)^k}{q}, \qquad P(\text{accept}) = 1-(1-q)^k$$
+
+The derivation exposes a common design error: adding attempts feels like buying quality, yet marginal acceptance $(1-q)^{k-1}q$ decays geometrically while each attempt costs a full generation plus evaluation. When $q$ is low because the generator lacks needed information, looping mainly manufactures variations of the same deficiency. The correct repair is then retrieval, decomposition or human input upstream, not a larger $k$. Conversely, when failures are local and checkable, such as formatting, citation presence or arithmetic, a second attempt often captures most available gain.
+
+Reducers deserve equal attention. Parallel branches returning partial updates must merge deterministically; append reducers preserve every branch's evidence, overwrite reducers invite race-dependent state, and numeric reducers need explicit semantics for sums, maxima or last-write-wins. A graph whose join silently discards a branch can pass unit tests while failing under production timing. Likewise, routing edges should be pure functions of recorded state where possible. If an edge calls a model, log its input, output and rationale category, otherwise replaying a failed run cannot reproduce the path taken.
+
+Consider a hypothetical contract-redline assistant. A first draft satisfies the clause checklist with probability $q=0.55$, each draft costs $\$0.11$, each evaluation costs $\$0.025$, and at most three attempts are allowed. Expected attempts equal $1+0.45+0.2025=1.6525$, expected model cost is about $1.6525 \times \$0.135 \approx \$0.22$, and acceptance reaches $1-0.45^3 \approx 90.9\%$. Sensitivity check: if better clause retrieval raises $q$ to $0.75$, expected attempts fall to $1.3125$, cost drops to roughly $\$0.18$, and acceptance climbs to $98.4\%$. If instead the cap rises from three to five attempts at the original $q$, acceptance reaches $98.2\%$ but expected attempts grow to about $1.83$ and the extra drafts are precisely the hardest cases, where evaluator false-accepts also concentrate. Improving first-draft inputs dominates brute-force looping on both cost and trust.
+
+Failure modes often hide in graph topology. A cycle without a monotonic progress variable can revisit equivalent states under different wording. Fan-out without a join contract produces synthesis over incomplete evidence when one branch times out. Shared mutable state lets parallel workers overwrite each other's findings. A router trained on yesterday's ticket mix misroutes a new product launch. Evaluators that reward verbosity push generators toward longer, worse drafts across iterations, a Goodhart effect visible only when human quality is sampled alongside judge scores.
+
+Apply concrete topology rules. If a transition can be expressed as a deterministic predicate over state, then implement it in code and reserve model calls for genuinely semantic choices. If first-pass acceptance $q$ sits below $0.4$ on representative tasks, then fix inputs or decomposition before permitting more than two attempts. If parallel branches write the same key, then require an append or explicitly commutative reducer and a test with shuffled completion order. If a branch can time out, then define whether synthesis proceeds degraded, retries or escalates; never let absence masquerade as an empty finding. If judge scores rise across iterations while sampled human ratings stay flat for two evaluation cycles, then freeze the loop and recalibrate the evaluator.
+
+### Sources
+- LangGraph documentation: https://langchain-ai.github.io/langgraph/
+- Anthropic, Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents
+
 ## Cheat sheet
 
 - Anthropic shapes: chaining, routing, parallelisation (sectioning/voting), orchestrator–workers, evaluator–optimiser.

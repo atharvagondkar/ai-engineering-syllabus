@@ -78,6 +78,25 @@ Hypothetical: a legal assistant covers 8,000 contracts averaging 6,000 tokens ea
 4. **Describe a hybrid design.** Retrieve candidate documents with ACL filtering, load top documents in full into long context, cite sources, cache stable prefixes.
 5. **How do you evaluate the choice?** Realistic question sets split by type (point, multi-hop, synthesis), measuring accuracy, citation correctness, cost and latency at production scale.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The crossover between stuffing and retrieving is an accounting identity before it is a quality debate. Long-context cost per query scales with corpus tokens actually sent, discounted by prompt-cache hits; RAG cost per query scales with retrieved tokens plus search, while indexing cost amortises over query volume. Writing $S$ for corpus size, $r$ for retrieved tokens, $h$ for cache-hit fraction and $p$ for input price, long context wins on cost roughly when $S(1-h) < r + \text{search}/p$, which only holds for small corpora or very high cache reuse. Attention economics push the same direction: prefill compute grows superlinearly with context length in naive implementations and linearly at best with optimised kernels, so latency follows tokens sent. Quality has its own scaling: retrieval recall falls as corpora grow and near-duplicate distractors multiply, while in-context attention accuracy degrades with length and distractor similarity — both curves slope down, and architecture choice picks which degradation you manage. Hybrid designs exist precisely to flatten both: retrieval shrinks $S$ to a candidate set small enough that attention stays reliable, then full documents restore the context chunking destroyed.
+
+$$
+\text{cost}_{\text{LC}} \approx S(1-h)p, \qquad \text{cost}_{\text{RAG}} \approx rp + \text{search} + \frac{\text{index cost}}{\text{queries}}
+$$
+
+Take a hypothetical engineering-standards assistant over 1,400 documents averaging 4,500 tokens — $S = 6.3$ million tokens, far beyond one window, so pure long context is impossible corpus-wide. RAG retrieves 6 chunks totalling about 3,600 tokens per query. A hybrid variant retrieves the top 4 documents and loads them whole: roughly 18,000 tokens per query, five times the RAG context. At an illustrative input price of \$3 per million tokens, that is about \$0.011 versus \$0.054 per query before caching; across 60,000 monthly queries, \$650 versus \$3,240. If hybrid lifts synthesis-question accuracy from $71\%$ to $86\%$ and such questions are $25\%$ of traffic, the extra \$2,590 buys about 2,250 additional correct answers — roughly \$1.15 each. Sensitivity check: if prompt caching hits $80\%$ because engineers query the same standards repeatedly, hybrid cost falls toward \$0.016 per query and the premium nearly vanishes; if cache hits are $10\%$ because every query touches different documents, the premium stands and routing synthesis questions only becomes essential.
+
+Edge cases decide real deployments. Questions asking what is absent — which contracts lack a clause, which standards never mention a material — defeat retrieval, because absence has no chunk to retrieve; they need exhaustive scanning or structured metadata. Multi-hop questions whose hops share no vocabulary with the query break single-pass retrieval and need iterative search. Access control is asymmetric: RAG filters before generation, while a stuffed context relies on the model to respect boundaries it can see across, an unacceptable posture for tenant data. Freshness cuts both ways — an index can lag document edits, while a cached long context can silently serve last month's corpus with perfect confidence. Citation fidelity differs too: chunk-level provenance is natural in RAG and approximate when the model paraphrases from a 200k-token prompt.
+
+Choose by corpus and question shape. If the relevant set fits comfortably in context and questions demand cross-document synthesis, then load it whole and cache the prefix. If the corpus exceeds the window, changes daily, or carries per-document permissions, then retrieval with in-query ACL filtering is mandatory, whatever the quality temptation. If questions are point lookups with distinctive vocabulary, then RAG alone suffices and extra context is waste. If absence or aggregation questions exceed a small share of traffic, then build metadata indexes or exhaustive-scan jobs rather than hoping retrieval notices what is missing. If measured cache-hit rate falls below the level assumed in the cost model, then re-run the crossover arithmetic before renewing the architecture.
+
+### Sources
+
+- [Liu et al., Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+- [Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+
 ## Cheat sheet
 
 - Long context: perfect availability, imperfect attention, cost per query.

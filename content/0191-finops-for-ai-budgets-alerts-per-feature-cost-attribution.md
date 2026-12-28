@@ -81,6 +81,37 @@ Hypothetical: a support assistant handles 100,000 conversations/month. Each aver
 4. **How do you stop a single tenant bankrupting you?** Gateway-enforced per-tenant token/currency caps per hour and day, concurrency limits, and graceful degradation to a smaller model or queue rather than silent failure.
 5. **What metric do you report to leadership?** Cost per successful task and gross margin per task by feature, with quality held constant — not raw token spend.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Unit economics, and when caching actually pays
+
+Feature cost is a sum over calls, but the decision-relevant quantity divides by outcomes. If a feature spends $C$ in a period and produces $S$ successful tasks, cost per success is $C/S$, and any optimisation must be judged on that ratio: a change that cuts $C$ by $20\%$ while cutting $S$ by $25\%$ raises unit cost despite a smaller invoice. Prompt caching has a clean break-even. Suppose a reusable prefix of $P$ tokens is written to cache at price $p_w$ per token, read at $p_r$, and would otherwise be processed fresh at $p_i$ each time, with $p_r<p_i<p_w$ in typical pricing. Across $k$ reuses, caching wins when
+
+$$P\,p_w + k\,P\,p_r < (k+1)\,P\,p_i \quad\Longleftrightarrow\quad k > \frac{p_w-p_i}{p_i-p_r}$$
+
+so the required reuse count depends only on price ratios, not prefix size. With illustrative prices $p_w=1.25$, $p_i=1.0$, $p_r=0.1$ in arbitrary units, break-even is $k>0.25/0.9\approx0.28$: a single reuse already pays. The catch is time-to-live: a prefix reused after expiry is a fresh write, so effective $k$ is reuses *within* the cache window, which couples the economics to traffic shape. Batch discounts obey similar logic with latency as the currency — you are selling delay tolerance, and the trade only clears if the workload genuinely tolerates it.
+
+### Invoice extraction at scale, with a reasoning-model surprise
+
+Take a hypothetical accounts-payable pipeline extracting fields from $1.2$ million invoices a month. Each call averages $3{,}800$ input and $350$ output tokens; at illustrative prices of $\$2$ per million input and $\$8$ per million output, one call costs $3800\times2\times10^{-6}+350\times8\times10^{-6}=\$0.0076+\$0.0028=\$0.0104$, so monthly model spend is about $\$12{,}480$. If $94\%$ of invoices extract cleanly without human touch, cost per clean invoice is $\$12{,}480/(0.94\times1.2\times10^6)\approx\$0.0111$. Sensitivity check: switching to a reasoning model that emits $1{,}400$ output tokens per invoice (visible plus internal) at the same output price quadruples the output term to $\$0.0112$, lifting per-call cost to $\$0.0188$ and monthly spend to about $\$22{,}560$ — an $81\%$ increase that only pays if clean-extraction rate rises enough: at $97\%$ clean, unit cost is $\$0.0194$, still far worse than $\$0.0111$, so the upgrade fails on unit economics even though quality improved. The reverse sensitivity also instructs: caching a $2{,}900$-token instruction-and-schema prefix read at a tenth of input price saves roughly $2900\times0.9\times2\times10^{-6}\approx\$0.0052$ per call, about $\$6{,}260$ a month, with no quality change at all.
+
+### Attribution leaks and forecast traps
+
+Untagged calls pooling into "unallocated" destroy trust in showback faster than any pricing dispute; the fix is rejecting or quarantining untagged traffic at the gateway, not monthly archaeology. Retries and agent loops concentrate spend in failure modes, so average cost per task hides a tail where $1\%$ of tasks consume $30\%$ of budget — report percentiles of task cost, not just means. Forecasts built on token volume break when output length shifts after a prompt or model change, because output tokens are the expensive, behaviour-dependent term. Reserved capacity and committed-use discounts invert the risk: you save on steady load and pay for idle commitment when a feature is deprecated. Finally, provider price changes, cache-pricing revisions and currency effects mean the price table itself needs versioning, or finance reconciliation will chase phantom variances.
+
+### Budget rules that bite before the invoice
+
+- If unallocated spend exceeds $2\%$ of monthly AI cost, then freeze new feature launches on the gateway until tagging is fixed; attribution is infrastructure, not bookkeeping.
+- If p99 task cost exceeds $20\times$ the median, then impose per-run step and token ceilings before optimising average cost.
+- If a model or prompt change raises cost per success in eval, then it needs an explicit quality justification with a named approver, however good the demo looks.
+- If forecast error exceeds $15\%$ for two consecutive months, then re-derive the forecast from task volume and tokens per task rather than adjusting a growth percentage.
+- If a feature's cache hit rate within TTL falls below the break-even reuse implied by current prices, then stop writing cache entries for that prefix.
+
+### Sources
+
+- [FinOps Foundation: FinOps Framework](https://www.finops.org/framework/)
+- [AWS Cost Explorer documentation](https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html)
+
 ## Cheat sheet
 
 - Log per call: feature, tenant, model, in/cached/out tokens, retries, outcome id.

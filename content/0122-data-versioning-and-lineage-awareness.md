@@ -76,6 +76,30 @@ Hypothetical: a retrieval index suddenly returns outdated refund policies. Linea
 **Q4: Lineage for an LLM index?** Corpus snapshot, chunking config, embedding model version, index build ID, and the serving alias pointing at it.
 **Q5: Privacy deletion vs reproducibility?** Crypto-shredding or targeted snapshot expiry with documented exceptions; reproducibility yields to legal erasure, and affected models are retrained.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: content addressing and the lineage graph
+Content addressing makes a dataset version a function of its bytes: a manifest lists each file with a cryptographic hash, and the dataset identifier hashes the manifest together with schema, transform code version, and parameters. If any input changes, the identifier changes, which converts reproducibility from a promise into a checkable equality. For a hash of $b$ bits, the birthday bound says collisions become likely only after about $2^{b/2}$ objects, so a 256-bit hash makes accidental collision negligible; the realistic risk is not collision but incomplete manifests that omit a parameter, a random seed, or a lookup table. Lineage is a directed acyclic graph whose nodes are datasets, jobs, models, and indexes, and whose edges record derivation. Impact analysis is then graph reachability: the blast radius of a corrupted source is its forward reachable set, and the provenance of a model is its backward reachable set. Table formats such as Iceberg implement versioning physically with immutable data files plus snapshot metadata pointing at file sets, so time travel is selecting an older metadata pointer rather than restoring a copy:
+
+$$\text{snapshot}_k = \{\text{files}\}_k, \qquad \text{storage} = \left|\bigcup_k \{\text{files}\}_k\right|$$
+
+Storage therefore grows with the union of distinct files across snapshots, not with snapshot count times table size, provided unchanged files are shared and compaction does not rewrite everything.
+
+### Second worked example (hypothetical)
+Hypothetical: a 2 TB corpus is snapshotted daily for 90 days, with 0.5% of bytes changing each day, i.e. 10 GB of new files daily. Naïve full copies cost $90 \times 2 = 180$ TB. Content-addressed snapshots sharing unchanged files cost $2 + 89 \times 0.01 = 2.89$ TB, a 98.4% saving. Sensitivity: if daily churn rises to 2%, new data is 40 GB per day and total storage becomes $2 + 89 \times 0.04 = 5.56$ TB — still 97% below full copies, but nearly double the low-churn case, so retention budgets must be set from measured churn, not table size. If a compaction job rewrites the whole table weekly, each rewrite adds up to 2 TB of new files and destroys the sharing assumption; four compactions in the window would add roughly 8 TB. The operational conclusion is to schedule compaction and snapshot expiry together, expiring snapshots that pin pre-compaction files.
+
+### Edge cases and failure modes
+Schema evolution breaks naive hashing: adding a nullable column changes every file hash although no values changed, so schema must be versioned separately from data. Non-deterministic transforms — unseeded sampling, floating-point reduction order, dictionary iteration — make the same inputs produce different bytes, defeating equality checks. Lineage captured from orchestrators misses ad-hoc notebook writes and manual uploads, which are exactly the inputs nobody can later explain. Deletion requests conflict with immutability: crypto-shredding per-subject keys or rewriting affected files is required, and both invalidate snapshot hashes downstream. Lineage graphs also rot when jobs are renamed, splitting one logical pipeline into two apparent ones.
+
+### Decision rules
+Refuse to train or build an index from a mutable reference such as `latest`; require an immutable snapshot ID in the run record. Capture lineage automatically at job boundaries; manual lineage older than one release cycle should be treated as absent. Set snapshot retention from churn arithmetic: keep daily snapshots while projected storage stays within budget, then thin to weekly. Rehearse rollback quarterly and time it; a restore slower than the incident tolerance is not a capability. Any model whose backward reachable set cannot be enumerated within an hour fails the provenance bar for regulated use.
+
+A practical audit closes the loop: pick a deployed model at random, enumerate its backward reachable set, and rebuild its training data from recorded identifiers alone, timing the exercise. If reconstruction needs a person who remembers where a file lived, lineage is documentation rather than infrastructure. Record that rebuild time as a tracked metric; it is the honest measure of whether versioning would survive an incident, an audit, or the departure of the engineer who built the pipeline.
+
+### Sources
+- [Apache Iceberg documentation](https://iceberg.apache.org/docs/latest/)
+- [OpenLineage documentation](https://openlineage.io/docs/)
+
 ## Cheat sheet
 - Immutable, content-addressed dataset versions; never train on “latest”.
 - Dataset ID = sources + transform code + parameters + schema.

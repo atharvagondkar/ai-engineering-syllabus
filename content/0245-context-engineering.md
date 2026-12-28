@@ -78,6 +78,25 @@ Hypothetical: a contract-review agent initially stuffs the full 90k-token contra
 
 **Q5. How do you handle conflicting sources in context?** Label authority and timestamps, instruct precedence rules, and where conflicts matter, surface them rather than letting the model silently average.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Attention gives a concrete reason why context quality beats context quantity. In a transformer, every token can attend to every other token, so $n$ tokens induce $n^2$ pairwise relationships, while the attention weights for a given query must sum to one. Adding irrelevant tokens does not merely add cost; it dilutes the weight available to relevant tokens and gives the model more plausible-looking distractors to retrieve from, especially in the middle positions that receive less effective attention. A practical model is to score each candidate block $i$ by expected utility $u_i$ — the probability it changes the answer for the better, times the value of that change — against its token cost $c_i$, then fill the budget greedily by density:
+
+$$\text{include blocks in decreasing } \frac{u_i}{c_i} \text{ until } \sum c_i \le B$$
+
+where $B$ reserves room for instructions and output. This framing explains why a 300-token pinned fact sheet routinely beats a 30,000-token dump: density, not volume, is the objective, and blocks whose utility is speculative should lose to blocks whose utility is demonstrated by evals.
+
+Consider a hypothetical insurance claims assistant answering coverage questions. Version one loads the full 140,000-token policy library section plus 25,000 tokens of claim history into every call: accuracy 68%, input cost dominating at, say, \$0.31 per question. Version two retrieves the six most relevant clauses (3,600 tokens), pins definitions (700 tokens), summarises history to 1,200 tokens, and keeps instructions and tools at 4,500 tokens — about 10,000 tokens total — reaching 84% accuracy at roughly \$0.03 per question. Sensitivity check: double the retrieved clauses from six to twelve, adding 3,600 tokens. If recall of the decisive clause rises from 91% to 94% but two of the extra clauses are near-duplicate exclusions that occasionally flip answers, net accuracy might move only to 85% while cost rises about a third. The marginal token is buying less and less, and past some point the distraction term dominates: at twenty clauses the same system could plausibly fall back below 82% despite containing strictly more information. The curve to measure is accuracy against tokens, and its peak, not the window size, sets the budget.
+
+Edge cases arise when context components disagree or age. A retrieved clause from a superseded policy year and a current endorsement can both look authoritative; without effective-date labels the model averages them into a confident error. Conversation history can contain the user's earlier, abandoned instruction, which competes with the current one unless superseded turns are dropped or explicitly marked. Tool results that embed web text turn data into apparent instructions, so provenance wrapping is a security control, not formatting fussiness. Few-shot examples leak content patterns: examples all drawn from one product line teach the model to answer as if every claim were that product. Output headroom is the silent failure — a context filled to 98% of the window truncates the answer mid-structure, converting a correct reasoning trace into an unparseable response.
+
+Thresholds that work in practice: if a block cannot justify its tokens on an accuracy-versus-tokens eval, then cut or compress it. If retrieved evidence exceeds roughly a third of the window for a routine question, then retrieval is probably too loose and should be tightened or reranked. If sources can conflict, then label authority and dates and state precedence explicitly rather than hoping the model infers it. If content is volatile, then place it after the stable prefix so prompt caching survives; if a block changes every call, then it never belongs in the prefix. If the corpus is small, static, and fits comfortably with headroom, then long-context stuffing is acceptable — but only after an eval shows it matching retrieval, not before.
+
+### Sources
+
+- Anthropic, Effective context engineering for AI agents: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents
+- Lost in the Middle: How Language Models Use Long Contexts: https://arxiv.org/abs/2307.03172
+
 ## Cheat sheet
 
 - Budget the window: system/tools, evidence, history, headroom — yield per token is the metric.

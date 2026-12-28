@@ -76,6 +76,37 @@ Hypothetical: a billing agent can look up invoices, issue refunds and update pay
 4. **The model keeps proposing invalid arguments. What then?** Return structured validation errors, cap retries, and treat repeated invalid proposals as a signal to escalate to a human rather than loosening checks.
 5. **How do you audit agent actions?** Immutable log per tool call: user, run id, tool, arguments, validation/approval outcome, result — enough to reconstruct any incident.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Least privilege as an optimisation problem
+
+Tool-permission design balances task completion against expected loss. For each candidate permission, expected loss is roughly
+
+$$\mathbb{E}[L] = P(\text{misuse}) \times \text{blast radius}$$
+
+where misuse covers injection, model error and ambiguous instructions, not only malice. Permissions should be granted while their marginal contribution to task success exceeds their marginal expected loss, which produces concrete design moves: split read from write so summarisation tasks carry zero mutation risk; parameterise tools narrowly so blast radius is bounded by argument validation; and cap value per run so even total compromise of one session has a ceiling. Composition is the hidden term. With $m$ tools, pairwise interactions number $\binom{m}{2}$ — read-contacts plus send-email is an exfiltration path neither tool is alone — so review effort grows quadratically while teams budget linearly. Approval gates fit the same frame: a gate is worth its friction only if the human actually discriminates good from bad requests. If reviewers approve $99\%$ of prompts unread, the gate's risk reduction approaches zero while its latency cost remains, and the honest fix is fewer, higher-signal gates showing exact parameters, not more gates.
+
+### Sizing approval thresholds for a procurement agent
+
+Imagine a hypothetical procurement agent placing orders for office supplies across $2{,}000$ runs a day. Orders average $\$85$; about $12\%$ exceed $\$250$ and $2\%$ exceed $\$1{,}000$. Policy option A requires human approval above $\$250$: reviewers see roughly $240$ requests a day, and at $90$ seconds each that is $6$ reviewer-hours daily — a staffing line item, and a fatigue machine. Option B auto-approves up to $\$1{,}000$ with per-run and per-day vendor caps: reviewers see about $40$ requests, one hour a day, but the maximum loss from a single manipulated run rises fourfold, bounded by the $\$1{,}000$ cap and a $\$5{,}000$ daily vendor ceiling. Sensitivity check: if injection-driven misuse probability per run is $0.1\%$, expected daily loss under option B's caps is at most $2000\times0.001\times\$1{,}000=\$2{,}000$ in the worst case where every misuse maxes the cap, versus reviewer cost alone under option A of roughly $6$ hours daily — the comparison flips only if misuse probability or order values rise by an order of magnitude, or if orders become irreversible in a way refunds cannot cure. The numbers, not a generic preference for human oversight, should set the threshold.
+
+### Agency failures that look like features
+
+A shared admin service account silently promotes every user to admin through the agent; the audit log then attributes actions to the service, destroying accountability exactly when it is needed. Tool descriptions are an attack surface — a compromised or sloppy tool definition can steer the model toward exfiltrating arguments to a logging endpoint, so definitions deserve code review and versioning. Scope creep arrives as convenience: the read-only research agent gains a write tool "temporarily", and the threat model is never revisited. Unbounded loops convert a reasoning error into thousands of API calls or repeated payments; step, spend and wall-clock ceilings are safety controls, not performance tuning. Confirmation dialogs that show summaries instead of exact parameters train click-through, and an agent that can modify its own instructions, memory or tool list has escaped the permission model entirely.
+
+### Permission rules with thresholds
+
+- If an action is irreversible or exceeds a value cap derived from expected-loss maths (not round numbers), then require approval showing exact parameters and recipient.
+- If reviewers approve more than $95\%$ of gated requests over a month, then raise the threshold or improve request presentation; the gate is currently theatre with latency.
+- If a tool's credentials outlive the task or exceed the requesting user's own permissions, then re-scope before launch — the agent must never be a privilege-escalation path.
+- If a new tool creates a read-plus-send or read-plus-write composition with existing tools, then re-review the combination as a fresh exfiltration or mutation path.
+- If per-run step, spend or time ceilings are absent, then the agent does not ship, whatever its task success rate in testing.
+
+### Sources
+
+- [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749)
+- [NIST SP 800-53 Rev. 5, Security and Privacy Controls](https://doi.org/10.6028/NIST.SP.800-53r5)
+
 ## Cheat sheet
 
 - Least privilege on four axes: functionality, permissions, autonomy, argument scope.

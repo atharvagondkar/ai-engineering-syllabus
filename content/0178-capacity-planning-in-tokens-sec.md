@@ -61,6 +61,26 @@ Build a living capacity model: traffic forecast, token-length distributions per 
 
 Forecast uncertainty should be explicit: model demand under low, expected, and launch-success scenarios, and choose capacity that survives the expected case with a rehearsed burst path for the upside. GPU procurement and provider quota increases both have lead times measured in weeks, so trigger points belong in the plan — at sustained utilisation above a threshold, ordering starts automatically rather than after debate. Efficiency work also belongs in the forecast: scheduled prompt-trimming, caching, or routing improvements are capacity arriving on a date, and counting them requires the same delivery confidence as hardware.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Capacity planning is a max of constraints, not a single division. Prefill demand $D_{in}$ and decode demand $D_{out}$ draw on the same GPU, so per-replica capacities measured in isolation overstate what a mixed workload achieves; capacities must be measured under a representative mix, or derated. A third constraint is memory: by Little's Law, mean concurrent sequences equal arrival rate times mean latency, and each sequence holds KV state proportional to its length. A fleet can satisfy token throughput on paper while failing concurrency because long contexts exhaust KV memory. The planning equation therefore takes the maximum over prefill, decode and concurrency requirements, then applies headroom and redundancy.
+
+$$R = \left\lceil \max\left(\frac{D_{in}}{C_{in}}, \frac{D_{out}}{C_{out}}, \frac{\lambda \bar{W}}{B_{\max}}\right) \times h \right\rceil + 1$$
+
+Here $C_{in}$ and $C_{out}$ are sustainable per-replica token rates at SLO, $\lambda \bar{W}$ is mean concurrency, $B_{\max}$ the maximum sequences per replica that KV memory supports, and $h$ a headroom factor. Note the asymmetry: headroom multiplies the max, but the $+1$ for failure redundancy is additive, so small fleets carry proportionally more spare capacity than large ones — correctly, since losing one of three replicas removes a third of capacity.
+
+Hypothetical worked example: peak demand is 90 RPS with mean 1,500 input and 400 output tokens, so $D_{in} = 135{,}000$ and $D_{out} = 36{,}000$ tokens/s. Load tests give $C_{in} = 45{,}000$ and $C_{out} = 9{,}000$ tokens/s per replica at SLO. Prefill needs $135/45 = 3$ replicas; decode needs $36/9 = 4$. Mean latency is 6 s, so concurrency is $90 \times 6 = 540$ sequences; at $B_{\max} = 160$ per replica, concurrency needs $540/160 = 3.375$ replicas. The max is decode at 4; with $h = 1.4$, $4 \times 1.4 = 5.6$, rounding to 6, plus 1 gives 7 replicas. Sensitivity: a 60% prefix-cache hit rate cuts effective prefill demand to $54{,}000$ tokens/s (1.2 replicas) but does not change the answer, because decode binds. Cutting mean output from 400 to 300 tokens via length discipline drops $D_{out}$ to $27{,}000$ (3 replicas), making concurrency the binding constraint at 3.375; then $3.375 \times 1.4 = 4.725$, so 5 plus 1 equals 6 replicas — one GPU saved by output discipline, none by caching. Knowing which constraint binds tells you which optimisation pays.
+
+Edge cases: planning on mean token lengths while the top 5% of prompts contribute half of prefill tokens. Reasoning models multiplying output tokens per task after a model upgrade. Agent loops and retries multiplying demand per user-visible task. Regional GPU scarcity and data-residency rules preventing use of spare capacity elsewhere. Provider tokens-per-minute quotas binding before your own fleet does in hybrid designs.
+
+Decision rules: (1) Measure $C_{in}$, $C_{out}$ and $B_{\max}$ from load tests at SLO with production length mixes; never use vendor peak tokens/s. (2) Plan with $h$ between 1.3 and 2.0 scaled by burstiness, plus N+1 redundancy, and state both explicitly. (3) Identify the binding constraint before funding optimisations; only improvements to that constraint reduce replica count. (4) Trigger procurement or quota increases at sustained 65–70% of planned capacity, given GPU and quota lead times. (5) Recompute the model monthly and after any launch, prompt change or model swap that moves token distributions by more than 10%.
+
+Forecasting should present scenarios rather than a point estimate. A launch-success case with double the expected traffic, an expected case, and a slow-growth case each imply different replica counts and procurement triggers; choosing capacity for the expected case with a rehearsed burst path to provider APIs for the upside is usually cheaper than owning peak capacity year-round. Efficiency work belongs in the same forecast with delivery dates and confidence levels, since a prompt-trimming project that slips a quarter is capacity that does not arrive. Finance, product and engineering should sign the same scenario table.
+
+### Sources
+- [Anthropic API rate limits documentation](https://docs.anthropic.com/en/api/rate-limits)
+- [vLLM documentation](https://docs.vllm.ai/en/latest/)
+
 ## Cheat sheet
 - Demand in input and output tokens/sec at peak; capacities from load tests at SLO.
 - Replicas = max(prefill, decode) × headroom + N+1.

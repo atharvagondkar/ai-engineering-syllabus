@@ -60,6 +60,26 @@ Measure acceptance by route and temperature before enabling broadly; predictable
 
 Acceptance rates also vary within a single response: boilerplate openings and code syntax are highly predictable, while the substantive middle is not, so adaptive speculation length — extending drafts when recent acceptance is high, shortening when it falls — outperforms fixed k. Some engines implement this; where they do not, per-route configuration captures most of the value. Draft models must also be maintained: when the target model is upgraded or fine-tuned, a stale draft's acceptance decays, quietly eroding the speedup. Monitor acceptance as a production metric with alerts, treating a drop as a signal that traffic, temperature, or model versions have shifted.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Speculative decoding is exact because of a rejection-sampling identity. The draft proposes token $x$ from distribution $q$; the target distribution is $p$. Accepting with probability $\min(1, p(x)/q(x))$ and, on rejection, resampling from the normalised positive part of $p - q$ yields samples distributed exactly as $p$. Intuitively, tokens the draft over-proposes relative to the target are thinned back, and the resampling step tops up exactly the mass the draft under-proposed. No approximation is involved; any quality change in production indicates an implementation bug or a deliberately approximate variant, not the algorithm itself.
+
+$$P(\text{accept } x) = \min\left(1, \frac{p(x)}{q(x)}\right), \qquad x_{\text{resample}} \sim \frac{\max(0, p - q)}{\sum_y \max(0, p(y) - q(y))}$$
+
+Expected progress depends on the per-token acceptance rate $\alpha$. With draft length $k$, the expected number of tokens produced per target verification pass (including the bonus token sampled when all drafts accept, or the resampled token after a rejection) is $(1 - \alpha^{k+1})/(1 - \alpha)$. This saturates: even infinite $k$ caps progress at $1/(1-\alpha)$ tokens per pass, while draft cost grows linearly in $k$. Hence an optimal finite $k$ exists for every $\alpha$ and draft-to-target cost ratio $c$, maximising $(1-\alpha^{k+1})/((1-\alpha)(1+kc))$.
+
+Hypothetical worked example: target-only decoding runs at 30 tokens/s. A draft costing $c = 0.08$ of a target pass per token proposes $k = 5$ tokens, with measured $\alpha = 0.75$. Expected tokens per pass: $(1 - 0.75^6)/0.25 = (1 - 0.178)/0.25 \approx 3.29$. Cost per pass is $1 + 5 \times 0.08 = 1.40$ target-equivalents, so speedup is $3.29/1.40 \approx 2.35\times$, giving about 70 tokens/s. Sensitivity: at $\alpha = 0.5$, expected tokens fall to $(1-0.5^6)/0.5 \approx 1.97$ and speedup to $1.41\times$; at $\alpha = 0.35$, $(1-0.35^6)/0.65 \approx 1.54$, speedup $1.10\times$ — barely worth the complexity. Raising $k$ to 8 at $\alpha = 0.75$ gives $(1-0.75^9)/0.25 \approx 3.70$ tokens but cost $1.64$, speedup $2.26\times$, worse than $k=5$. Longer drafts are not free.
+
+Edge cases: at high batch sizes the target GPU is compute-saturated, so verifying $k+1$ positions per sequence competes with serving other sequences; per-user latency improves while fleet throughput falls. Tree-structured drafts raise acceptance but complicate verification masks. Draft and target must share a tokeniser, or token-level verification is meaningless. High temperature flattens $p$, lowering $\alpha$; the same route can be profitable at temperature 0 and loss-making at temperature 1. Fine-tuning the target without refreshing the draft silently decays $\alpha$ over weeks.
+
+Decision rules: (1) Enable speculation per route only where measured $\alpha \ge 0.6$ at production temperature; below 0.45, disable. (2) Tune $k$ by maximising measured speedup, typically 3–6; never copy a benchmark's $k$ blindly. (3) Gate by batch size: disable or shorten drafts when running batch exceeds the point where throughput, not latency, is the binding SLO. (4) Budget draft memory against KV headroom; if max concurrency drops more than 10%, re-justify. (5) Alert on $\alpha$ drift of more than 5 points week over week as a signal of traffic or model change.
+
+Draft-model economics also include training and maintenance. A distilled draft head or small sibling model must be retrained or revalidated whenever the target changes, and its acceptance advantage decays as the target is fine-tuned on new data. Prompt-lookup drafting avoids that maintenance entirely for copy-heavy workloads such as code editing, summarisation and retrieval-grounded answering, where output spans appear verbatim in the input; its acceptance can exceed a learned draft precisely because the answer is already in the prompt. Choosing the draft source is therefore a workload question first and a modelling question second, and hybrid setups that try lookup before falling back to a draft model are increasingly common.
+
+### Sources
+- [Fast Inference from Transformers via Speculative Decoding (arXiv:2211.17192)](https://arxiv.org/abs/2211.17192)
+- [Accelerating Large Language Model Decoding with Speculative Sampling (arXiv:2302.01318)](https://arxiv.org/abs/2302.01318)
+
 ## Cheat sheet
 - Draft proposes k tokens; target verifies in one pass; rejection sampling keeps distribution exact.
 - Speedup driven by acceptance rate α and draft/target cost ratio.

@@ -75,6 +75,25 @@ Hypothetical: a team adds a community MCP server for calendar access. Version 1.
 4. **What is an AI-BOM and why keep one?** An inventory of models, datasets, servers and versions in production, enabling impact analysis and revocation when an artefact is compromised.
 5. **How do dataset risks differ from model risks?** Datasets poison behaviour statistically (backdoors, bias, PII memorisation) rather than executing code; screening and provenance are the controls.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Supply-chain exposure compounds multiplicatively because each artefact is an independent chance to inherit someone else's compromise. If a system depends on $m$ external components and component $j$ has annual compromise probability $q_j$, the chance of at least one incident is $1 - \prod_{j=1}^{m}(1-q_j)$, which for small $q_j$ is approximately $\sum_j q_j$. The practical reading: adding the fortieth plugin adds roughly as much risk as the fourth did, so inventory growth must be matched by verification effort, and removing a dependency is a security control in its own right. Pinning changes the time dimension of the same equation. An unpinned dependency converts every upstream release into an unreviewed production change, so exposure scales with release frequency; a pinned, hash-verified dependency converts that stream into discrete, reviewable upgrade events. Dataset poisoning has its own dose-response curve: backdoor success typically rises with the fraction of poisoned examples, and a few hundred crafted examples can suffice even in large corpora when the trigger is distinctive, which is why provenance and anomaly screening matter more than corpus size as a defence.
+
+$$
+P(\text{at least one compromise}) = 1 - \prod_{j=1}^{m}(1-q_j) \approx \sum_{j=1}^{m} q_j \quad (q_j \ll 1)
+$$
+
+Consider a hypothetical support agent assembled from a hosted model, 6 community MCP servers, 23 Python packages with transitive dependencies, and a fine-tuning set scraped from public forums. Assign illustrative annual compromise probabilities: $0.2\%$ for the model provider, $1.5\%$ each for the lightly maintained MCP servers, $0.1\%$ averaged across packages, and $3\%$ that the scraped data contains a planted trigger or disallowed personal data. The aggregate is roughly $0.2 + 6 \times 1.5 + 23 \times 0.1 + 3 = 14.5\%$ per year — dominated not by the famous model but by the long tail of small servers. Sensitivity check: replacing four community servers with first-party implementations at $0.2\%$ each cuts the total to about $9.3\%$, while merely adding signature verification without removing anything might halve the package term and barely move the headline. The arithmetic argues for consolidation and credential scoping, which shrink impact when — not if — one component misbehaves.
+
+The awkward cases are semantic rather than cryptographic. A tool description can be perfectly signed, hash-pinned and still malicious, because the attack is the text itself instructing the model; verification proves origin, not intent. Model weights in safe formats can still encode backdoored behaviour that activates on a rare trigger phrase, invisible to checksums and ordinary evals. Transitive dependencies hide inside MCP servers and inference libraries, so the inventory you reviewed is a fraction of the code that runs. Licence and consent failures behave like slow-motion supply-chain incidents: a dataset that cannot legally be used commercially forces retraining on a deadline. Even prompt templates and few-shot examples copied from public gists are artefacts — they may contain instructions, biases or leaked data that your evals never exercised.
+
+Set admission rules per artefact class. If a model file is not in a non-executable format with a verified hash, then it does not load outside an isolated sandbox, full stop. If an MCP server requests scopes broader than its stated function, then it is rejected or run with brokered, narrowed credentials until the mismatch is explained. If a dependency update changes tool descriptions, schemas or requested permissions, then the diff gets human review before deployment, however small the version bump looks. If a dataset lacks provenance records covering source, licence and personal-data screening, then it stays out of fine-tuning regardless of benchmark appeal. If the AI-BOM cannot answer "where is artefact X running?" within minutes during a drill, then new artefact admissions pause until inventory catches up — unanswerable impact is itself the vulnerability.
+
+### Sources
+
+- [Model Context Protocol specification](https://modelcontextprotocol.io/specification/2025-06-18)
+- [SLSA specification](https://slsa.dev/spec/v1.0/levels)
+
 ## Cheat sheet
 
 - Every external model, dataset, plugin and MCP server is untrusted until verified.

@@ -79,6 +79,30 @@ Hypothetical: a classifier for rare equipment failures has only 340 real positiv
 **Q4: What mixing ratio?** Start synthetic as a minority augmentation, sweep ratios, and watch real-test metrics; more synthetic is not monotonically better.
 **Q5: Synthetic evaluation sets — trust them?** For regression and coverage yes; for launch decisions, anchor on real user data because synthetic tests encode your assumptions.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: bias that does not average away
+Synthetic data trades variance for bias. A model trained on $n$ real examples has estimation error shrinking like $1/\sqrt{n}$, but a generator's systematic distortion $b$ — wrong correlations, missing tail behaviour, stereotyped phrasing — does not shrink as synthetic volume grows. A useful mental model for excess error when mixing a synthetic fraction $w$ is:
+
+$$\text{error}(w) \approx \sqrt{\frac{\sigma^2}{n_{\text{real}} + w\,n_{\text{syn}}} + (w\,b)^2}$$
+
+The first term rewards more data of any kind; the second penalises synthetic share quadratically. There is therefore an interior optimum: some synthetic data helps when real data is scarce, and too much hurts once bias dominates. This also explains model collapse across generations: each generation fits the previous generator's output, so $b$ compounds while the tails of the original distribution, never regenerated, are progressively lost. Privacy has a parallel geometry: if synthetic records sit closer to real records than held-out real records sit to each other, the generator has memorised, and nearest-neighbour distance ratios expose it without needing an attack.
+
+### Second worked example (hypothetical)
+Hypothetical: a rare-failure classifier has 340 real positives and a generator producing 20,000 synthetic positives with a 5% label-error rate. That is $0.05 \times 20{,}000 = 1{,}000$ mislabelled examples, nearly three times the entire real positive set ($1000/340 \approx 2.94$), so even a small error rate dominates training signal. Sensitivity: filtering that removes 80% of label errors leaves 200 bad examples, still 59% of the real positive count. Down-weighting synthetic examples to $w = 0.25$ reduces their effective count to 5,000 and the effective mislabelled mass to about 250 at the original error rate, comparable to the real set rather than triple it. If real positives later grow to 3,400 through targeted collection, the same 1,000 mislabelled synthetic examples fall to 29% of the real count, and the optimal synthetic share drops accordingly — the mixing ratio must be revisited as real data accumulates, not fixed at launch.
+
+### Edge cases and failure modes
+Generators reproduce majority patterns and underproduce rare subgroups, so aggregate metrics improve while subgroup performance degrades. LLM-generated text leaks memorised training passages, importing both privacy and copyright risk into the synthetic set. Synthetic evaluation data shares the generator's blind spots, so train and test errors correlate and scores inflate. Tabular generators break hard constraints — negative ages, totals that do not sum — unless constraints are enforced explicitly. Provenance loss is irreversible: once synthetic records are indistinguishable in a corpus, they cannot be removed when a defect is found, and future generators train on them unknowingly.
+
+### Decision rules
+Never launch on synthetic-only evaluation; keep a real held-out set that no generator or filter has seen. Start synthetic share at or below 50% of effective training weight and sweep upward only while real-test metrics improve. Require the mislabelled synthetic mass, error rate times volume, to stay below the real minority count. Reject a synthetic batch if exact matches to real records exceed zero for sensitive fields, or if nearest-neighbour distances are systematically smaller than a real-versus-real baseline. Label provenance at record level and re-derive the mixing ratio after every significant real-data collection.
+
+Filtering deserves suspicion as well as gratitude. A classifier filter trained on real data preferentially keeps synthetic examples that already look real, which biases the surviving set toward easy, majority-like cases and quietly removes the rare examples generation was meant to supply. Report filter acceptance rates by subgroup and class, not just overall, and inspect rejected examples manually before trusting the filter. The same caution applies to deduplication thresholds: aggressive near-duplicate removal can erase legitimately repeated patterns, such as common support intents, distorting frequencies the model needs to learn. Every quality gate reshapes the distribution it protects, so gates themselves belong in the experiment record alongside prompts, seeds, and generator versions.
+
+### Sources
+- [Modeling Tabular Data using Conditional GAN (arXiv:1907.00503)](https://arxiv.org/abs/1907.00503)
+- [The Curse of Recursion: Training on Generated Data Makes Models Forget (arXiv:2305.17493)](https://arxiv.org/abs/2305.17493)
+
 ## Cheat sheet
 - Synthetic data amplifies assumptions; ground truth quality is everything.
 - Validate train-on-synthetic, test-on-real; never only synthetic-on-synthetic.

@@ -81,6 +81,26 @@ Hypothetical: an internal support copilot host connects to three servers: CRM (t
 
 **Q5. Where does auth live for remote MCP?** OAuth 2.1-style flows with the server as resource server; tokens scoped per server, audience-bound, never passed through to downstream services as-is.
 
+## Deep dive — derivations, edge cases and decision rules
+
+MCP's economic claim is an integration-count argument. With $H$ hosts and $S$ servers, bespoke wiring needs up to $HS$ adapters, while a shared protocol needs $H+S$ implementations of one contract, assuming semantics genuinely align. The saving is real only when tools, resources and prompts map cleanly onto the primitives; forcing a transactional workflow or streaming media pipeline through request-response tool calls reintroduces bespoke complexity inside a standard envelope. A second derivation concerns context. Every connected server advertises tool names, descriptions and schemas that typically enter the model's context, so catalogue cost is
+
+$$C_{\text{catalogue}} = \sum_{s=1}^{S} \sum_{j=1}^{n_s} (\text{description}_{sj} + \text{schema}_{sj})$$
+
+paid on tasks whether or not those tools are used. Hosts that connect many servers indiscriminately recreate prompt bloat at protocol scale. Discovery, lazy loading, tool filtering by task and concise schemas are therefore architectural necessities, not cosmetic optimisations, as ecosystems grow.
+
+Mechanistically, the host owns the trust boundary. It spawns or connects clients, presents capabilities to the model, mediates approval, and decides what portion of a result enters context. The server owns domain logic and downstream credentials. That split explains why annotations such as read-only hints cannot be enforcement: they are claims by the server, useful for user experience with trusted servers, while authorisation must be checked server-side and approval policy host-side. Resources differ from tools in control, not merely shape; application-selected context carries different consent semantics from model-invoked actions, and collapsing the distinction invites accidental exposure of sensitive records.
+
+Picture a hypothetical operations host connected to 14 servers exposing 118 tools, averaging 160 tokens of description plus schema each. Catalogue overhead reaches about 18,880 tokens before the user speaks. Sensitivity check: if task-aware filtering exposes only the 22 tools relevant to an incident workflow, overhead falls to roughly 3,520 tokens, freeing over 15,000 tokens for logs and evidence. If instead each server trims descriptions to 90 tokens through tighter schemas, full-catalogue overhead falls to about 10,620 tokens, still triple the filtered figure. Filtering dominates trimming once server count grows, although careless filtering that hides the one needed tool converts savings into failed tasks, so filter recall must be measured like retrieval recall.
+
+Protocol edge cases are mundane until they bite. A server returning a 200 KB JSON blob can evict the conversation that justified the call. Notifications about changed tool lists can alter behaviour mid-session, which interacts dangerously with cached approvals. Sampling and elicitation reverse the usual direction of control, requiring hosts to bound cost, consent and recursion. Stdio servers inherit local process privileges, so installation is code execution, not configuration. Remote servers introduce token audience, session affinity and partial-failure questions that local demos never surface.
+
+Govern connections with explicit rules. If a server's tools are irrelevant to the current task class, then exclude them from context rather than relying on the model to ignore them. If a tool result can exceed roughly 8,000 tokens, then require pagination, summarisation or resource links with a stated truncation flag. If a server requests sampling or elicitation, then apply per-session budgets and user consent distinct from ordinary tool approval. If a local server is not pinned, reviewed and sandboxed proportionate to its access, then do not install it, however useful its description sounds. If capability negotiation shows a version or feature mismatch, then degrade to a named subset and tell the user, instead of failing obscurely mid-task.
+
+### Sources
+- Model Context Protocol Specification, 2025-06-18: https://modelcontextprotocol.io/specification/2025-06-18
+- JSON-RPC 2.0 Specification: https://www.jsonrpc.org/specification
+
 ## Cheat sheet
 
 - Host / client / server; one client per server connection. JSON-RPC 2.0.

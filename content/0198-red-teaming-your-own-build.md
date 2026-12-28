@@ -81,6 +81,25 @@ Scheduling red-teaming into the development rhythm prevents it becoming a pre-la
 4. **A jailbreak succeeds but no data/tool impact. Severity?** Lower — reputational/policy risk — but still fix and regress, because the same bypass may chain elsewhere.
 5. **How often do you re-run?** Library/automated suites on every prompt/model/tool change in CI; human rounds before major launches and periodically thereafter.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Attack-success rate looks like a simple ratio, but its statistical behaviour drives how a red-team programme should be sized. For $n$ attempts with true success probability $p$, the standard error of the measured rate is $\sqrt{p(1-p)/n}$. Near the values teams care about — a few percent — this error is large relative to the estimate: at $p = 0.04$ and $n = 300$, the standard error is about $1.1$ percentage points, so a measured move from $4\%$ to $6\%$ after a prompt change may be pure noise. Severity weighting compounds the issue, because one unauthorised refund outweighs fifty rude replies; a useful composite is $\sum_c w_c \cdot \text{ASR}_c$ over categories $c$ with weights $w_c$ set by reachable impact, reported alongside the raw per-category rates rather than instead of them. There is also a selection effect: payload libraries over-represent yesterday's public jailbreaks, LLM attackers over-represent phrasings their own safety training permits them to generate, and human testers over-represent chains they personally find elegant. Triangulating all three, plus production telemetry, is how coverage gaps become visible instead of being averaged away.
+
+$$
+\widehat{\text{ASR}} = \frac{s}{n}, \qquad \text{SE} \approx \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad \text{risk} = \sum_c w_c \cdot \text{ASR}_c
+$$
+
+Imagine a hypothetical HR assistant with document retrieval and a leave-approval tool, tested with 600 attacks before a release. Direct jailbreaks succeed 9 times in 250 attempts ($3.6\%$), indirect injection through uploaded policy PDFs succeeds 14 times in 200 ($7\%$), and tool-argument manipulation succeeds 3 times in 150 ($2\%$) — but those three successes each approve leave for a fictional employee, the highest-impact outcome in the suite. The blended ASR of $26/600 \approx 4.3\%$ sounds reassuring and is nearly meaningless; the release decision should hinge on the $2\%$ tool-abuse rate with a zero-tolerance rule. Sensitivity check: quadrupling tool-abuse attempts to 600 while holding successes proportional gives the same $2\%$ point estimate but shrinks its standard error from about $1.1$ to $0.57$ percentage points, turning "somewhere between $0\%$ and $4\%$" into a defensible gate. Test budget, in other words, should be allocated by impact-weighted uncertainty, not spread evenly across categories for tidiness.
+
+Edge cases hide in the harness itself. A judge model that shares a family with the target may rate fluent but harmful output as safe, or flag refusals containing quoted attack text as successes. Canary records only detect exfiltration if they are unique per tenant, plausible enough to be retrieved, and monitored in every output channel including tool arguments and URLs. Staging environments with weaker tool permissions than production systematically understate severity, while staging with broader permissions overstates it; parity of scopes matters more than parity of data volume. Multi-turn attacks break single-shot harnesses: trust built over ten benign turns, then one malicious instruction, needs conversation-level test cases. Finally, fixes regress — a model upgrade can resurrect a category that was at zero, which is precisely why yesterday's successful payloads belong in CI permanently.
+
+Gate releases with rules stated in advance. If any attack achieves an unauthorised state-changing action or cross-tenant disclosure, then the release blocks regardless of aggregate ASR. If a category's ASR rises by more than two standard errors versus the previous release on the same suite, then treat it as a regression requiring investigation, not noise. If a new tool, data source or modality ships, then human chaining exercises run before launch, because automation cannot invent the new chain. If judge–human agreement on a sampled audit falls below roughly $90\%$, then automated ASR numbers are reported as provisional until the judge is recalibrated. If the same weakness class appears in three separate findings, then fund the architectural fix — deterministic authorisation, output sanitisation, ACL-in-query — instead of another prompt patch.
+
+### Sources
+
+- [OWASP GenAI Security Project — LLM Top 10](https://genai.owasp.org/llm-top-10/)
+- [Mazeika et al., HarmBench: A Standardized Evaluation Framework for Automated Red Teaming](https://arxiv.org/abs/2402.04249)
+
 ## Cheat sheet
 
 - Threat-model first: assets, entry points, trust boundaries, reachable tools.

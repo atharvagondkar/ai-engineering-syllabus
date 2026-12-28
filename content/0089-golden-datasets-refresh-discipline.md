@@ -95,6 +95,35 @@ Hypothetical: a travel assistant's golden set, built at launch, still shows 94% 
 
 **Q5. How do you know the set itself is healthy?** Composition metrics: strata balance, segment coverage, label age, per-case pass-rate distribution, and correlation with online outcomes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Staleness as a measurable quantity
+
+A golden set's validity decays through three channels: input drift (users ask different things), label drift (policy or facts change what counts as correct), and discrimination decay (cases every candidate now passes stop separating versions). Each is measurable. Input drift can be tracked by comparing the set's segment mix against current traffic, for example with population stability index over segment shares, $\text{PSI}=\sum_h (a_h-b_h)\ln(a_h/b_h)$ for set share $a_h$ versus traffic share $b_h$. Label staleness is the fraction of cases whose expected behaviour references superseded policy, prices, or product behaviour, estimable by auditing a sample against current sources. Discrimination decay shows up as a rising share of cases with pass rates pinned near 100% across versions; those cases still guard against catastrophic regression but contribute almost no information about improvements, since a Bernoulli outcome near $p=1$ has variance $p(1-p)$ near zero.
+
+The frozen-core-plus-living-set design separates the two estimands: trend on the core, coverage on the full set. When the core must change, a bridging study — scoring the same system versions on old and new cores — estimates the instrument shift so the trend break is quantified rather than hidden.
+
+$$
+\text{PSI}=\sum_h (a_h-b_h)\ln\frac{a_h}{b_h},\qquad \mathrm{Var}(\text{case outcome})=p(1-p)
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: a set of 800 cases turns over through monthly intake of 60 production cases and retirement of 40 obsolete ones. After six months, roughly $800-6\cdot40=560$ original cases remain if retirements hit originals, so 30% of the instrument is new — scores across that span mix system change with instrument change unless a frozen core anchors the trend. Suppose the 250-case frozen core shows 88% to 90% across two releases while the full living set shows 86% to 91%; the extra three points are composition, likely easier new cases or retired hard ones, and reporting only the full-set figure overstates progress. Sensitivity to label drift is sharper: if 12% of cases encode an old refund policy and the system now answers per new policy, those cases fail systematically, depressing the score by up to 12 points on affected segments and potentially blocking a correct launch. Auditing 100 sampled cases and finding 9 stale labels estimates staleness near 9% with a standard error around 2.9 points — enough to trigger a relabelling pass before the next gate. The arithmetic argues for budgeting refresh as a fixed fraction of eval effort, not as cleanup when time permits.
+
+### Edge cases and failure analysis
+
+Refresh itself introduces failure modes. Adding only cases from recent incidents skews the set toward yesterday's failures and away from representative traffic, so intake quotas per stratum should survive incident enthusiasm. Retiring every case the system now passes removes regression protection precisely where a model swap could re-break behaviour; keep a deliberate residue of solved cases as canaries. Relabelling under a clarified rubric without re-baselining creates phantom improvements or regressions in trend lines. Version sprawl is an operational edge: if teams score against different snapshots, results stop being comparable and arguments multiply, so snapshot identifiers belong in every reported number. Privacy obligations also refresh — cases sourced from production may need deletion or re-redaction as retention expires, and a frozen core does not exempt anyone from that. Finally, adversarial strata need faster rotation than representative ones because attack patterns evolve and patched cases saturate, so a single refresh cadence for the whole set under-serves its most volatile part.
+
+### Decision rules and thresholds
+
+Run scheduled intake and review with event triggers: incidents, launches, policy changes, and model swaps each add cases and revalidate affected labels within a set window. Track instrument-health metrics — segment-mix PSI against traffic, audited stale-label rate, saturated-case share, median label age — with thresholds that force action, such as PSI above 0.1 prompting rebalancing or stale labels above 5% prompting relabelling before gating. Report frozen-core trend and full-set coverage side by side, annotate breaks, and bridge with overlapping scoring when the core changes. Cap the share of any single incident or template in intake, dedupe against existing cases, and give every case a review-by date with an owner. Treat a rising score on an unrefreshed set as a hypothesis about the instrument, not evidence about the product.
+
+### Sources
+
+- Gebru et al., [Datasheets for Datasets](https://arxiv.org/abs/1803.09010) — maintenance, versioning and retirement documentation for datasets.
+- NIST, [AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) — measure and manage functions applied to ongoing monitoring.
+
 ## Cheat sheet
 
 - Refresh = add (new usage/failures) + retire (obsolete) + relabel (policy/facts), all versioned.

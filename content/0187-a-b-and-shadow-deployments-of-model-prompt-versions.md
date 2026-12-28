@@ -63,6 +63,37 @@ Experimentation velocity is itself a capability: teams that can shadow and A/B c
 
 Statistical discipline also means deciding in advance what result would change your mind. An experiment whose outcome cannot alter the decision is theatre consuming traffic; write the decision rule before launch, including the inconclusive case, and honour it when the numbers arrive.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Power, peeking and the price of a shadow
+
+For a two-arm test of proportions near baseline $p$, detecting an absolute lift $\delta$ at $\alpha=0.05$ with $80\%$ power needs approximately
+
+$$n_{\text{per arm}}\approx \frac{2\,(z_{0.975}+z_{0.80})^2\,p(1-p)}{\delta^2}\approx\frac{15.7\,p(1-p)}{\delta^2}$$
+
+observations per arm. The $\delta^2$ in the denominator is the whole story of experiment planning: effects worth having are often small, and small effects are quadratically expensive. Variance reduction softens this — adjusting for pre-experiment user behaviour (CUPED-style covariate adjustment) multiplies required $n$ by $(1-\rho^2)$ where $\rho$ is the correlation between covariate and outcome, so $\rho=0.6$ cuts sample needs by $36\%$. Peeking breaks the fixed-horizon maths: repeatedly checking a conventional p-value and stopping when it dips below $0.05$ inflates the true false-positive rate well above $5\%$, growing with the number of looks. Always-valid sequential methods exist precisely to license continuous monitoring, at the price of somewhat wider intervals. Shadow deployment has a different cost identity: it buys information about crashes, latency, cost and output divergence, but zero information about user behaviour, and it bills you full inference for the mirrored share while demanding that side effects be suppressed.
+
+### Planning a model swap for a billing copilot
+
+Suppose a hypothetical billing assistant resolves $62\%$ of chats without a human, and a cheaper candidate must be shown not to lose more than $2$ percentage points, or ideally to gain $2$. With $p=0.62$ and $\delta=0.02$, the formula gives $n\approx15.7\times0.62\times0.38/0.0004\approx9{,}245$ chats per arm. At $4{,}000$ eligible chats a day split evenly, that is under five days of runtime — but day-of-week effects argue for at least one full week regardless. Sensitivity check: tightening the detectable difference to $1$ point quadruples the requirement to about $36{,}980$ per arm, roughly eighteen days, during which the incumbent's cost advantage or disadvantage compounds. Before any of that, a shadow phase mirroring $15\%$ of $80{,}000$ daily requests at $\$0.04$ per candidate call costs $0.15\times80{,}000\times\$0.04=\$480$ a day; two weeks of shadowing is $\$6{,}720$ spent to learn about format errors and latency, which is cheap insurance if it prevents a bad launch, and pure waste if nobody reads the divergence report.
+
+### Contamination and other experimental artefacts
+
+Randomising by request rather than by user lets one person meet both variants, polluting satisfaction metrics and teaching users to retry until they draw the better model. Shared caches contaminate arms when a candidate's answer is served to control users, or when retrieval indexes update mid-test. Novelty and primacy effects make early days unrepresentative: users poke at a visibly different assistant, then settle. Guardrail metrics multiply the false-alarm problem, and a test stopped for a spurious guardrail breach teaches the organisation that experiments are where launches go to die. Shadow traffic is rarely a faithful mirror either — payload size limits, privacy exclusions and region restrictions skew it toward easy cases, so shadow quality estimates carry an optimism bias that only live exposure can correct.
+
+### Ship, extend or kill: explicit criteria
+
+- If the pre-registered runtime or sample size has not been reached, then no ship decision, whatever the dashboard shows, unless a sequential always-valid method was specified in advance.
+- If the primary metric's interval excludes harm beyond your margin (say $-1$ point) and every guardrail holds, then ship; if it straddles the margin at maximum runtime, then the answer is "unproven", not "probably fine".
+- If shadow divergence on format or refusal behaviour exceeds $1\%$ of mirrored requests, then fix and re-shadow before any user exposure.
+- If a segment comprising over $10\%$ of traffic shows harm beyond the margin while the aggregate wins, then hold the launch for a segment-specific decision.
+- If an experiment has run $30$ days without a decision, then kill it and remove the variant; stale arms are unreviewed production code.
+
+### Sources
+
+- [Johari, Pekelis and Walsh, Always Valid Inference: Continuous Monitoring of A/B Tests](https://arxiv.org/abs/1512.04922)
+- [Google SRE Workbook: Canarying Releases](https://sre.google/workbook/canarying-releases/)
+
 ## Cheat sheet
 - Shadow: mirrored traffic, no user impact, no side effects.
 - A/B: randomise by user/session, pre-register metrics and guardrails.

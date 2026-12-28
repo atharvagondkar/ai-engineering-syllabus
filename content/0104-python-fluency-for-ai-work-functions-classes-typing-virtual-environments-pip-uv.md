@@ -106,6 +106,26 @@ Hypothetical: an eval notebook that "worked last month" now produces different s
 
 **Q5. Dataclass or dict for model outputs?** Dataclass/Pydantic at boundaries so malformed output fails at parse time with a clear error, not downstream as a mystery.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+A virtual environment is a mechanism, not magic: `python -m venv` creates a directory containing a `pyvenv.cfg` and interpreter links, and when that interpreter runs it sets `sys.prefix` to the environment, so `site-packages` resolution points inside the project instead of the system. Isolation therefore holds only for packages installed through that interpreter; a stray `pip install` against the system Python, or an IDE pointing at the wrong interpreter, silently breaks the guarantee while everything looks configured. Dependency resolution is the harder half: choosing versions satisfying every constraint in the graph is NP-hard in general, and resolvers such as pip's and uv's perform backtracking search over candidate versions, which is why a single over-constrained package can make resolution slow or fail with a conflict that names packages you never directly requested. A lockfile records the resolver's chosen solution with hashes, converting a search problem into a lookup: installs become deterministic and verifiable, and "works on my machine" reduces to checking whether both machines installed from the same lock.
+
+Typing works by a different mechanism — gradual, structural checking. Annotations are mostly inert at runtime; mypy or pyright statically verify that values flowing into a function match its declared types, and `Protocol` types check shape rather than inheritance, so any object with the right methods satisfies the interface. The derivation of value is economic: each boundary where untyped dicts become dataclasses converts a class of runtime KeyErrors, discovered in production at request time, into static errors discovered at edit time, and the conversion is worth most exactly where model output, tool results, and retrieved metadata enter the system.
+
+$$\Pr(\text{at least one breaking upgrade}) = 1 - \prod_{i=1}^{m} (1 - q_i)$$
+
+Hypothetical sensitivity analysis: a project depends, directly and transitively, on $m = 40$ packages. Suppose each unpinned package has a modest $q_i = 2\%$ chance per month of a release that changes behaviour the project relies on. The probability of at least one such break in a month is $1 - 0.98^{40} \approx 55\%$; over a quarter it exceeds 90%. Pinning via a lockfile does not remove the risk, it converts it from a surprise into a scheduled decision: upgrades happen when someone runs the update command and reads the diff, with CI as the witness. The same arithmetic explains why "just upgrade everything" and "never upgrade" are both losing strategies — the first maximises simultaneous breakage surface, the second accumulates security and compatibility debt until the forced upgrade is enormous. A monthly cadence updating a few packages at a time keeps each change attributable.
+
+Edge cases that bite AI code specifically: mutable default arguments (`def f(tags=[])`) share one list across calls, corrupting eval case collections in ways that look like model nondeterminism; dataclasses with mutable fields need `field(default_factory=list)` for the same reason. `Optional` values from model APIs — a missing finish reason, an empty choices list — are the single most common crash class, and a checker configured to strict null checking finds them before users do. Notebook kernels hold imported module versions in memory, so editing a helper module and re-running a cell without restarting the kernel tests the old code while displaying new source. Environment variables read at import time freeze configuration before tests can patch it; reading them inside functions or a settings object keeps tests honest. Finally, the GIL means threads help I/O-bound API fan-out but not CPU-bound tokenisation or embedding maths, where processes or native libraries are the correct tool.
+
+Decision rules: graduate a notebook to a script the moment a second person, a schedule, or a rerun-after-a-month depends on it, and apply restart-and-run-all before trusting any notebook result meanwhile; commit `pyproject.toml` plus the lockfile, never the `.venv` directory; run the type checker in CI with errors treated as build failures, starting strict on new modules if the legacy code cannot comply at once; declare direct dependencies with compatible ranges and let the lockfile pin exact versions, rather than hand-pinning everything in the manifest; and schedule dependency updates as small, reviewed changes, because reproducibility is a property of the process, not of a frozen snapshot.
+
+### Sources
+
+- Python documentation, "venv — Creation of virtual environments" — https://docs.python.org/3/library/venv.html
+- uv documentation, "Working on projects" — https://docs.astral.sh/uv/guides/projects/
+
 ## Cheat sheet
 
 - Small pure functions; classes for stateful components; dataclasses/Pydantic at boundaries.

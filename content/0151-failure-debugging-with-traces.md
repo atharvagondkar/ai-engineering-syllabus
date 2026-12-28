@@ -72,6 +72,37 @@ Hypothetical: users report the assistant citing an old refund policy. Traces for
 **Q4: From single failure to systemic fix?** Aggregate traces by failure class, document type, and stage; prioritise by frequency and harm; add regression cases.
 **Q5: Tracing versus evaluation?** Traces explain individual requests; evaluations measure aggregate quality. Traces feed evaluation sets with real failures.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: attribution and unbiased sampling
+
+Treat a trace as evidence for a latent failing stage $S$ among ingestion, retrieval, ranking, assembly, generation, tool and presentation. With prior failure shares $\pi_s$ and likelihood $L_s$ of the observed span pattern under stage $s$, attribution is Bayesian rather than impressionistic:
+
+$$P(S=s\mid \text{trace})=\frac{\pi_s L_s}{\sum_j \pi_j L_j}$$
+
+A retrieved chunk set missing the gold document makes $L_{\text{retrieval}}$ large; the gold chunk present at rank one but uncited shifts mass to generation. Sampling complicates aggregate estimates: if failures are kept with probability $p_f$ and successes with $p_s$, raw retained counts overstate failure rates. Inverse-probability weighting repairs this, estimating a population total as $\hat{N}=\sum_i 1/p_i$ over retained traces $i$, provided the sampling probability is recorded on each trace. Tail-based retention (keep errors, low scores, slow requests) is therefore compatible with honest dashboards only when weights travel with the data.
+
+### Second worked example (hypothetical)
+
+Hypothetical: 200,000 requests/day, 2% failing, average stored trace 180 KB after redaction. Keeping every failure (4,000) and sampling 2% of 196,000 successes (3,920) retains 7,920 traces, or $7{,}920\times180\text{ KB}\approx1.43$ GB/day, versus 36 GB/day unsampled. Sensitivity: if prompts and chunk text push the average trace to 500 KB, retained volume rises to 3.96 GB/day; raising success sampling to 10% at 180 KB retains 23,600 traces and 4.25 GB/day. The weighted failure estimate stays $4{,}000/1.0$ failures against $3{,}920/0.02=196{,}000$ successes, recovering the true 2%, whereas the unweighted retained set misleadingly suggests failures are about half of traffic.
+
+### Edge cases and failure modes
+
+Head sampling decided before the outcome is known silently discards exactly the rare failures you need; decide retention at trace end. Asynchronous span export can drop the final generation span during a crash, leaving a trace that looks like a hang. Clock skew across services makes child spans appear to start before parents, corrupting latency attribution unless monotonic durations are stored. Hashing prompts prevents replay when the prompt store is purged earlier than traces. Retrieved documents can themselves contain personal data, so redacting only the user query is insufficient. Retried requests create sibling traces that double-count one user-visible failure unless linked by an idempotency or attempt key. Thumbs-down feedback is heavily selection-biased toward angry users and cannot estimate failure prevalence.
+
+### Decision rules
+
+Keep 100% of errors, guardrail blocks and negative-feedback traces, plus 1–5% of successes, and record $p_i$ on every retained trace. Alert if more than 0.5% of traces lack a generation span or a version field, because attribution is then compromised. Require every production incident review to name the failing stage and link at least five exemplar traces before a fix ships. Promote a failure class to the regression set when it reaches either 0.1% of weighted traffic or any severity-one harm, whichever comes first. Set retention in tiers — full payloads 7–14 days, span metadata 90 days — and verify redaction with seeded canary strings in staging.
+
+### Replay discipline and trace completeness
+
+A trace earns its storage only if a fix can be tested against it, so replay inputs must be frozen: the original query, filters, retrieved chunk identifiers with their index version, and the exact assembled prompt. Replaying against today's index answers a different question — whether the current system happens to succeed — and can mask a ranking bug that still exists for other phrasings. Keep two replay modes distinct: frozen-input replay to verify a generation or prompt fix, and live re-retrieval to verify an ingestion or ranking fix, and label results accordingly. Completeness checks should run as data-quality monitors: fraction of traces with all expected spans, fraction with model and prompt versions present, and median spans per trace by route. A sudden drop usually means an instrumentation regression after a deploy, which is itself an incident because failures during the gap are unrecoverable evidence. Finally, link traces to evaluation cases bidirectionally, so when a regression case is retired you know which production failure it came from and whether that failure class has actually disappeared from weighted traffic.
+
+### Sources
+
+- [OpenTelemetry traces concepts](https://opentelemetry.io/docs/concepts/signals/traces/)
+- [LangSmith observability](https://docs.langchain.com/langsmith/observability)
+
 ## Cheat sheet
 - Trace every stage: query, retrieval scores, prompt, generation, validation.
 - Capture model, prompt, index, and embedding versions per request.

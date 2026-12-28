@@ -81,6 +81,30 @@ Hypothetical: a fraud model starts with raw transaction amount, merchant categor
 **Q4: Trees vs linear models in feature needs?** Linear models need explicit interactions and transforms; trees find thresholds but still cannot build ratios or window aggregates alone.
 **Q5: How do you decide a feature is worth keeping?** Ablation on validation, stability across time folds, serving cost, and whether its meaning can be explained to stakeholders.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: shrinkage, ratios, and representation
+Target encoding is an empirical-Bayes shrinkage estimator. A category with $n_c$ observations and mean $\bar{y}_c$ is encoded by blending its own mean with the global mean $\mu$, with weight determined by a smoothing strength $m$:
+
+$$\text{encoded}_c = \frac{n_c\,\bar{y}_c + m\,\mu}{n_c + m} = \frac{n_c}{n_c+m}\bar{y}_c + \frac{m}{n_c+m}\mu$$
+
+When $n_c \ll m$ the encoding mostly says "average category", which is the honest statement given little evidence; when $n_c \gg m$ it trusts the category's own rate. The variance of $\bar{y}_c$ falls like $1/n_c$, so shrinkage optimally trades bias toward $\mu$ against variance from small samples. Ratio features work by a different mechanism: they make a multiplicative relationship linear. If risk depends on spending relative to income, the ratio $s/i$ is one feature a linear model can weight, whereas raw $s$ and $i$ require the model to approximate division with a plane, which it cannot do globally. Cyclical sin/cos encodings similarly embed circular distance so that hour 23 and hour 0 are neighbours in feature space, as they are in time.
+
+### Second worked example (hypothetical)
+Hypothetical: a merchant category has $n_c = 5$ transactions with fraud rate $\bar{y}_c = 0.8$, against a global rate $\mu = 0.2$. With smoothing $m = 20$, the encoding is $(5 \times 0.8 + 20 \times 0.2)/25 = (4+4)/25 = 0.32$, far below the raw 0.8. Sensitivity: with weaker smoothing $m = 5$, the encoding rises to $(4+1)/10 = 0.50$. If the same category later accumulates $n_c = 100$ transactions still at rate 0.8, then with $m = 20$ the encoding becomes $(80+4)/120 = 0.70$, approaching the observed rate as evidence mounts. The lesson is that $m$ controls how many observations a category needs before it is believed: choosing $m$ between 10 and 100 means categories need tens of examples to move far from the global mean, which protects against one-off categories memorising noise while still surfacing genuinely risky merchants with history.
+
+### Edge cases and failure modes
+Target encoding computed on the full dataset leaks each row's own label into its feature; out-of-fold computation is mandatory, and the encoding for serving must come from training data only. Ratios explode when denominators approach zero — new customers with near-zero median spend produce enormous relative-amount features — so clip ratios and add denominator-magnitude indicators. Rolling windows that include the current event, or events after prediction time, leak the future in behavioural clothing. High-cardinality identifiers encoded by frequency still memorise; unseen categories at serving need an explicit default, not an exception. Features whose meaning drifts — a category redefined by a product change — keep their name while changing semantics, defeating importance comparisons over time.
+
+### Decision rules
+Ask of every feature whether it was knowable at prediction time; if the answer needs a caveat, treat it as leakage until audited. Set target-encoding smoothing so a category needs at least $m$ observations to dominate its encoding, and compute encodings out-of-fold. Clip ratio features at a high percentile such as the 99.9th and add missingness indicators rather than imputing silently. Keep a feature only if ablation on time-based validation shows a gain exceeding fold noise and its serving cost is justified. Review top features with domain experts; implausible importance is a leakage signal, not a discovery.
+
+Feature stability over time is as important as feature strength at a snapshot. A feature whose distribution or relationship to the label shifts monthly forces constant retraining and makes validation on old data misleading; monitor population stability and per-feature missing rates in production, and prefer slightly weaker features with stable semantics when the difference is within noise. Cost belongs in the same ledger: a feature requiring an expensive join or a third-party call at serving time must earn its latency and failure modes, not merely its validation gain. Documenting each feature's owner, source, window, and expected range turns these judgements into reviewable artefacts instead of folklore, and gives the next engineer a basis for deleting features safely.
+
+### Sources
+- [scikit-learn: Preprocessing data](https://scikit-learn.org/stable/modules/preprocessing.html)
+- [LightGBM documentation](https://lightgbm.readthedocs.io/en/stable/)
+
 ## Cheat sheet
 - Features encode mechanism hypotheses; relative-to-baseline beats raw values.
 - Windows, recency, velocity, and ratios are the workhorses for behavioural data.

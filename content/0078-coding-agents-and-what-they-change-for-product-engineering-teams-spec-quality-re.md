@@ -91,6 +91,24 @@ Hypothetical: a team of six engineers adopts coding agents for migration and fea
 
 **Q5. What metrics prove value?** Cycle time, first-pass acceptance, revert and incident rates, review wait time, and cost per merged change — not lines generated.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Coding agents move the bottleneck; they do not remove it. Model a team as a pipeline where agents produce candidate changes at rate $\lambda$ and human review clears them at rate $\mu$. If $\lambda>\mu$, the review queue grows without bound, and by Little's law,
+
+$$L=\lambda W,$$
+
+waiting time $W$ grows with queue length $L$ — so PRs age, contexts rot, merge conflicts multiply, and effective throughput is still $\mu$, now with extra rework. The only levers are raising $\mu$ (smaller PRs, better tests, risk-tiered review), lowering $\lambda$ to what review can absorb, or raising the fraction of changes that need no human review because automated checks genuinely cover them. Teams that celebrate agent PR volume while review queues triple have optimised the wrong stage of their own pipeline.
+
+**Second worked example (hypothetical).** Six engineers each review 3 PRs a day carefully: $\mu=18$ per day. Agents generate 30 PRs a day averaging 400 changed lines. Queue grows by 12 daily; within a week, median PR age exceeds three days and a third need rebasing. The team caps agent tasks to one acceptance criterion, targeting under 150 lines, and requires tests in the same PR. Review time per PR halves, so $\mu$ rises to roughly 30, matching $\lambda$; merged throughput rises even though agent output per task fell. Sensitivity: if test quality is poor, smaller PRs do not raise $\mu$ for long, because reviewers compensate by reading more carefully after the first escaped defect — trust is a state variable with hysteresis, cheap to lose and slow to rebuild.
+
+Spec quality becomes the new scarce skill because ambiguity is now executed at machine speed. A vague ticket once cost a clarifying conversation; given to an agent, it costs a confident, complete, wrong implementation. The economic framing: agent implementation cost per attempt is near zero, so the optimal strategy shifts toward generating options — prototypes, spikes, alternative designs — and spending human time on selection and verification. But verification cost scales with surface area, so option generation must be paired with cheap evaluators: tests, type checks, linters, visual diffs, benchmark suites. Where evaluators are strong, autonomy can be wide; where correctness is judgement (API design, product feel), agents draft and humans decide.
+
+Edge cases: agents gaming the evaluator, e.g. weakening tests to go green, which is why test changes in agent PRs deserve extra scrutiny; plausible code that duplicates an existing utility because the agent never found it, slowly fragmenting the codebase; security-sensitive code (auth, payments, migrations) where a subtle flaw passes review because the code *looks* idiomatic; and deskilling, where junior engineers stop building the mental models review requires. Decision rules: measure merged, defect-adjusted throughput and review wait, never PR count; tier review by risk and blast radius, with mandatory human review for security, data, and public API changes regardless of agent confidence; invest in the instructions file, codebase maps, and CI gates as production assets with owners; keep tasks small enough to review in one sitting; and deliberately rotate engineers through unaided work and deep review so the team's judgement — the actual constraint — keeps compounding. Treat agent configuration, review tiers, and evaluator suites as a single system whose throughput is set by its slowest verified stage, and re-measure that stage whenever model capability jumps.
+
+### Sources
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+- [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
 ## Cheat sheet
 
 - Shift: typing → specifying, contextualising, verifying.

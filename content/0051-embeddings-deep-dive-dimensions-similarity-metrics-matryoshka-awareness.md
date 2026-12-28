@@ -91,6 +91,40 @@ Also decide chunk-to-vector granularity deliberately: one vector per chunk is st
 **Q4: Embeddings fail on error codes. Fix?** Hybrid lexical+vector retrieval; exact tokens belong to BM25.
 **Q5: How do you upgrade embedding models safely?** Shadow index, recall comparison on labelled set, atomic alias swap, keep rollback.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why cosine, dot product and Euclidean coincide — and when they stop coinciding
+
+Start from the identity relating squared Euclidean distance to the dot product. For vectors $a$ and $b$, expanding $\|a-b\|^2=(a-b)\cdot(a-b)$ gives $\|a\|^2+\|b\|^2-2a\cdot b$. If both vectors are L2-normalised, so $\|a\|=\|b\|=1$, this collapses to a strictly decreasing function of cosine similarity:
+
+$$\|a-b\|^2 = 2 - 2\cos\theta, \qquad \cos\theta = \frac{a\cdot b}{\|a\|\,\|b\|}$$
+
+Hence on the unit sphere, ranking by smallest Euclidean distance, largest dot product and largest cosine are exactly the same ranking; arguing about which metric to use for normalised embeddings is arguing about notation. The equivalence breaks the moment norms carry information or are distorted. Some models deliberately encode salience or frequency in vector magnitude, so dot product rewards long, term-rich passages while cosine discards that signal. Quantisation breaks it differently: int8 rounding perturbs each coordinate by up to half a quantisation step, and the resulting angular error grows as dimension shrinks, because fewer coordinates average the noise out. Binary quantisation is the extreme case — each coordinate becomes a sign bit, similarity becomes a Hamming-distance computation, and rescoring a shortlist with full-precision vectors is usually what rescues recall.
+
+Matryoshka representation learning changes the training objective rather than the geometry. Instead of optimising only the full $d$-dimensional embedding, the loss is summed over nested prefixes $d_1 < d_2 < \dots < d$, each renormalised, so the first $m$ coordinates alone form a usable embedding for every trained $m$. That ordering forces the model to pack the most discriminative information into early coordinates, which ordinary embeddings do not: truncating a non-Matryoshka vector arbitrarily discards a random slice of the signal and typically degrades far faster. The practical consequence is a two-stage design where a 256-dimensional prefix scans cheaply and the full vector rescoring only the top few hundred candidates restores precision.
+
+### Sensitivity analysis (hypothetical)
+
+Suppose, hypothetically, a 5-million-chunk corpus and three candidate configurations measured on 600 labelled queries. Full 3,072-dimensional float32 vectors occupy $5\times10^6 \times 3072 \times 4 \approx 61$ GB before graph overhead, and reach recall@10 of 0.931. Truncating a Matryoshka model to 768 dimensions in float16 needs about 7.7 GB and scores 0.922. Going to 256-dimensional int8 prefixes needs roughly 1.28 GB and scores 0.894 alone, but rescoring its top 200 with stored full vectors lifts the pipeline to 0.929 at the cost of keeping the large vectors on slower storage. The sensitivity lesson is the shape of the curve: the first 4× compression costs under one recall point, the next 6× costs nearly three, and rescoring buys most of it back only if the coarse stage's recall@200 — not recall@10 — stays high. Optimising the wrong stage's metric would have rejected the cheapest design.
+
+### Edge cases and failure analysis
+
+Anisotropy is the quiet failure: embeddings from some models occupy a narrow cone, so average pairwise cosine between unrelated texts may sit near 0.6 rather than 0, compressing the usable dynamic range and making fixed thresholds such as "accept above 0.8" meaningless across corpora. Hubness follows in high dimensions — a few generic chunks ("please contact support") become nearest neighbours of almost everything and crowd top-$k$ unless deduplication or maximal-marginal-relevance diversification intervenes. Short queries against long passages create asymmetry that symmetric paraphrase training never modelled, so a model topping a similarity benchmark can still fail at retrieval. Numbers, dates and product codes are near-orthogonal in meaning but close in embedding space ("limit 30 days" versus "limit 90 days"), which is precisely where lexical search must complement vectors. Finally, silent model version drift — a provider updating weights behind the same API name — mixes two vector spaces in one index and degrades recall without any error being raised.
+
+### Decision rules
+
+- Normalise at index and query time, then use dot product; reserve unnormalised dot product for models whose documentation says magnitude is meaningful.
+- Choose dimension by measuring recall@k at 256/512/1024/full on your own labelled queries; stop where a doubling buys under half a point.
+- If storage or latency binds, prefer Matryoshka truncation plus rescoring over switching to a weaker small model, provided coarse recall@200 stays within about a point of full recall@200.
+- Never carry a similarity threshold across models, languages or chunk lengths; recalibrate it as a percentile of observed score distributions.
+- Pin the exact model version, record it per chunk, and treat any change as a full re-embedding migration with a blue-green index swap.
+- Pair embeddings with BM25 whenever queries contain codes, names or numbers, rather than expecting geometry to respect exact tokens.
+
+### Sources
+
+- Kusupati et al., "Matryoshka Representation Learning" — https://arxiv.org/abs/2205.13147
+- Muennighoff et al., "MTEB: Massive Text Embedding Benchmark" — https://arxiv.org/abs/2210.07316
+
 ## Cheat sheet
 - Cosine on normalised vectors; thresholds are model-specific.
 - Storage = chunks × dims × bytes; quantisation cuts 4–32×.

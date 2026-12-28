@@ -73,6 +73,28 @@ Committing dates before label/data audit; target variable defined by whatever co
 **Q4. Proxy vs true target?** Use proxy for iteration speed, validate periodically against true outcome, document distortion, watch Goodhart effects.
 **Q5. Data scientist vs ML engineer ownership?** DS: framing/evaluation/experiments. MLE: pipelines/serving/reliability. Shared: monitoring, error analysis, launch decisions.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Framing is choosing the estimand
+The most consequential modelling decision is the target variable, because it defines what the model can ever learn. A usable framing specifies five things: the decision the score will drive, the unit of prediction, the prediction time, the outcome window, and the population. "Predict churn" specifies none of them; "for each active subscriber on the first of the month, probability of cancelling within 60 days, to prioritise retention offers" specifies all five. Formally the team is choosing an estimand $P(y_{t,t+h}=1\mid x_{\le t})$ and every later dispute about features or metrics traces back to ambiguity here. Proxy labels are where framing quietly fails: training on clicks when the business cares about purchases, or on confirmed fraud when only reviewed alerts can be confirmed, optimises a correlated but distinct quantity, and the correlation itself shifts under the model's own decisions. Feasibility then has three independent gates. Signal: does a simple baseline beat chance on a time-based split? Data: are features available at prediction time, at serving latency, with legal basis for use? Economics: at the achievable precision and recall, does expected value clear the cost of acting?
+
+$$\text{EV per decision} = P(\text{true positive})\cdot V - P(\text{false positive})\cdot C - c_{\text{serve}}.$$
+
+If this is negative at every threshold on honest validation, no architecture search rescues the project; the framing or the intervention must change.
+
+### Second worked example (hypothetical): label delay sets the timeline
+Hypothetically, a lender wants a default model with a $90$-day outcome window. The team estimates "four weeks to build". The calendar arithmetic disagrees: the most recent fully labelled training cohort is already $90$ days old, validation on matured outcomes cannot include anything younger, and after launch, the first trustworthy performance read arrives $90$ days later. A realistic plan therefore runs a shadow period with proxy metrics — score distribution, approval rate, early missed-payment indicators at day $30$ — and pre-commits to the date and criteria of the first real evaluation. Sensitivity: shortening the window to $30$-day delinquency makes labels mature three times faster and triples usable recent data, but the proxy correlates imperfectly with ultimate loss, so the team trades label fidelity for iteration speed. Making that trade explicitly, with the correlation measured on historical cohorts, is exactly the conversation product and data science must have before timelines are promised, not after a launch review discovers it.
+
+### Edge cases and failure analysis
+Class imbalance interacts with framing: at a $0.1\%$ positive rate, accuracy is meaningless, precision at fixed review capacity is the operative metric, and collecting enough positives for a reliable validation set may dominate the schedule. Leakage usually enters through framing rather than code — features recorded after the decision, or outcomes defined using information the intervention itself generates. Fairness and legality constraints belong in framing too, since a target variable that proxies a protected attribute, or features that cannot be used in a regulated decision, invalidate weeks of work if discovered late. Stakeholder metric drift, where success is redefined after results arrive, is prevented only by writing the metric, threshold policy, and decision rule down before modelling starts. Finally, feasibility studies that use cleaned historical extracts overstate readiness; production data access, join keys, and serving integration are frequently the critical path.
+
+### Decision rules
+Do not start modelling until the five-part framing fits in two sentences and both sides sign it. Require a dumb baseline and an EV calculation at the operating threshold before approving a complex model. Estimate timelines from label maturity plus experiment duration plus integration, not from modelling effort alone. Hold a framing review whenever the target, window, or population changes, because those changes silently invalidate prior validation. If signal, data, or economics gates fail, say so early and redirect effort — a fast, evidenced "no" is a successful feasibility outcome.
+
+### Sources
+- Amershi et al., "Software Engineering for Machine Learning: A Case Study": https://arxiv.org/abs/1905.00082
+- Google People + AI Guidebook: https://pair.withgoogle.com/guidebook/
+
 ## Cheat sheet
 - Frame: decision, unit, timing, y=g(events in (t,t+W]), features at t, baseline, economics, capacity.
 - Feasibility spike: label audit + quick baseline before committing timelines.

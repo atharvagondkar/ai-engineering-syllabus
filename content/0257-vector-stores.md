@@ -77,6 +77,39 @@ Hypothetical: SaaS copilot, 6M chunks across 800 tenants, 1024-dim embeddings, A
 
 **Q5. Embedding model change — migration plan?** New index version, backfill embeddings, shadow-query comparison, cut over, retire old. Never mix models in one index.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Graph traversal, quantisation and filter arithmetic
+
+HNSW search is greedy routing through a proximity graph: start at an entry point in a sparse upper layer, move to any neighbour closer to the query, drop a layer when no improvement is available, and finish with a bounded best-first search governed by `efSearch`. Larger $M$ stores more edges per node, shortening paths and improving navigability, while larger `efSearch` keeps more candidates alive at query time. Neither parameter changes the embedding geometry; both change how thoroughly that geometry is explored. Memory follows directly from representation choices:
+
+$$
+\mathrm{Bytes}\approx N\left(d \cdot b + M \cdot s_{\mathrm{link}} + s_{\mathrm{meta}}\right)
+$$
+
+where $N$ is vector count, $d$ dimensionality, $b$ bytes per component, and $s_{\mathrm{link}}$ the storage per graph link. Filtering introduces a separate probability problem. If only a fraction $f$ of records satisfy a tenant or ACL predicate and post-filtering inspects $K$ unfiltered neighbours, the expected surviving count is roughly $Kf$ when filter membership is independent of similarity. That independence assumption often fails because tenants cluster semantically, which is precisely why measured filtered recall can be much better or worse than the naive estimate. IVF has an analogous exploration knob: probing $p$ of $L$ cells examines about $p/L$ of the corpus if cells are balanced, but skewed clusters make some probes vastly more expensive than others.
+
+### A second, quantified scenario
+
+Imagine 22 million document chunks embedded at 1,536 dimensions, unlike the six-million-chunk case earlier. Stored as fp16, vectors alone occupy $22\times10^6 \times 1536 \times 2 \approx 67.6$ GB. Int8 scalar quantisation cuts that component to about $33.8$ GB, before graph links, payloads, replicas, and operating-system cache. With $M=32$ and an assumed four bytes per stored neighbour identifier in the base layer, identifiers add roughly $22\times10^6 \times 32 \times 4 \approx 2.8$ GB, again before overhead and upper layers. In a load test, raising `efSearch` from 64 to 256 might move recall@10 from $0.941$ to $0.982$ while p95 latency rises from 18 ms to 47 ms. Sensitivity to selectivity is sharper: for a tenant holding $f=0.002$ of records, post-filtering 500 candidates yields an expected $500 \times 0.002=1$ survivor under independence, so requesting ten results that way is hopeless. If that tenant's documents cluster tightly, survivors may be plentiful; if its vocabulary overlaps the global corpus, the shortfall is real. Partitioning, payload-aware traversal, or pre-filtered exact search over the tenant subset becomes necessary.
+
+### Where stores surprise operators
+
+Deletes are frequently tombstones, so a removed record can consume graph routes and occasionally resurface through replicas or stale snapshots until compaction finishes. Updates that change embedding model versions create two incompatible geometries in one index; cosine similarity across versions is numerically computable and semantically meaningless. Highly duplicated vectors form dense cliques that crowd diverse results out of the top $k$, especially after boilerplate-heavy ingestion. Skewed metadata creates hot partitions, while a rebuild during peak traffic can double memory exactly when headroom is smallest. Approximate indexes also have tail behaviour: average recall may be excellent while queries in sparse regions, rare languages, or newly inserted neighbourhoods fail repeatedly. Backups that capture vectors without the source documents, chunking version, and embedding model identifier cannot reliably reconstruct the service after corruption.
+
+### Rules for choosing parameters and platforms
+
+- If filtered recall at the smallest tenant's selectivity is more than five points below unfiltered recall, then reject post-filtering and require partition-aware or payload-aware search.
+- If int8 quantisation loses under $0.01$ recall@10 on judged queries but halves vector memory, then adopt it and spend the savings on replicas or a larger `efSearch`.
+- If p95 latency has at least $2\times$ headroom against budget while recall@10 is below $0.95$, then raise `efSearch` before rebuilding with larger $M$.
+- If corpus size stays below roughly 20 million vectors and transactional deletes matter, then prefer the incumbent relational store unless measured filtered recall or QPS proves inadequate.
+- If delete visibility must be under one minute for compliance, then verify tombstone and replica behaviour empirically rather than trusting API acknowledgements.
+
+### Sources
+
+- [Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs](https://arxiv.org/abs/1603.09320)
+- [pgvector official repository and documentation](https://github.com/pgvector/pgvector)
+
 ## Cheat sheet
 
 - HNSW (M, efSearch) vs IVF (nlist, nprobe): recall/latency/memory triangle, tune on your data.

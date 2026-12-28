@@ -85,6 +85,26 @@ Loop variants deserve explicit comparison in design reviews. A reactive loop dec
 4. **Where does safety live in the loop?** Validation/authorisation stage in deterministic code, approval gates, sandboxing, provenance tagging of observations.
 5. **How do you debug a misbehaving agent?** Per-iteration traces: context, decision, validation, tool result, cost; identify the stage at fault before touching prompts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An agent loop is best modelled as a noisy state machine whose context is rewritten at every turn. Write the state after step $t$ as $s_t$, the observation returned by a tool as $o_t$, and the harness transformation that compresses, truncates or annotates that observation as $f(o_t)$. Then $s_{t+1}=g(s_t, f(o_t))$, and the next action is sampled from a policy conditioned on $s_{t+1}$. This decomposition separates three faults that are often conflated. A bad action may reflect a weak policy, a lossy $f$ that deleted the decisive evidence, or a state representation $g$ that buried a constraint under thousands of irrelevant tokens. Debugging therefore starts by replaying one trace and asking, at the first wrong step, whether the needed fact was present, salient and still believed. If it was absent, fix retrieval or observation handling; if present but ignored, fix ordering, summarisation or instruction hierarchy; only then consider changing models.
+
+Cost growth supplies a second derivation. Suppose each iteration appends an average of $a$ tokens and the whole history is resent, with input price $p$ per token. Cumulative input tokens over $n$ steps grow approximately as
+
+$$T(n) \approx n s_0 + a\frac{n(n-1)}{2}$$
+
+for initial context $s_0$, because early observations are paid for again on every later call. Prompt caching softens the constant, not the quadratic shape, and latency follows a similar accumulation when tool results are verbose. This is why apparently harmless 4,000-token observations become the dominant expense in long research or debugging runs, and why summarising into a compact findings ledger can beat a cheaper model.
+
+Take a hypothetical procurement agent comparing supplier quotes. It runs a median of 14 steps, starts with 3,000 tokens, appends 2,500 tokens per step, and pays $\$3$ per million input tokens without caching. The formula gives $14(3000)+2500(91)=269{,}500$ input tokens, about $\$0.81$ before output charges. Sensitivity check: halving each observation to 1,250 tokens through structured extraction cuts cumulative input to $42{,}000+113{,}750=155{,}750$ tokens, saving roughly 42%, whereas cutting steps from 14 to 12 at the original verbosity saves only about 26%. Observation discipline is therefore the stronger lever in this regime. If caching discounts repeated prefixes by 90%, absolute savings shrink, yet ranking verbose tools by marginal information per token remains useful.
+
+Pathological loops have signatures worth instrumenting separately. Exact-repeat detection misses paraphrased searches, so hash the semantic intent plus normalised arguments rather than raw strings. A model may alternate between two tools, each undoing the other's premise, which appears as a period-two cycle in state hashes. Tool errors phrased as success payloads teach the policy to continue on false premises. Parallel calls can race when one call depends on another's identifier, producing retries that look like reasoning failures. Termination based solely on step count also fails when each step is cheap but useless, or when a nearly finished task needs one verification call beyond an arbitrary cap.
+
+Decision rules should bind budgets to progress, not merely elapsed effort. If three consecutive steps add no new verified fact, completed sub-goal or changed artefact, then force synthesis, replanning or escalation instead of another exploratory call. If cumulative context exceeds 60% of the window before half the sub-goals are closed, then compact into a ledger preserving citations, constraints and open questions. If a write tool times out, then query its status or replay with the same idempotency key; never issue a fresh write blindly. If malformed tool arguments occur twice for the same schema, then constrain decoding or simplify the schema rather than adding another apologetic prompt paragraph. If projected remaining cost exceeds the task's value threshold, then return partial results with explicit gaps instead of silently consuming the full allowance.
+
+### Sources
+- Yao et al., ReAct: Synergizing Reasoning and Acting in Language Models: https://arxiv.org/abs/2210.03629
+- Anthropic, Building Effective Agents: https://www.anthropic.com/engineering/building-effective-agents
+
 ## Cheat sheet
 
 - Loop stages: assemble → call → parse → validate → execute → observe → terminate-check.

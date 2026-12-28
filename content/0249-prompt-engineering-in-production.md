@@ -78,6 +78,25 @@ Hypothetical: a ticket-classification prompt, v7, accuracy 91% on 600 golden tic
 
 **Q5. Few-shot examples hurt accuracy — why might that be?** Skewed priors, examples teaching surface patterns, or context crowding. Balance categories, source from failures, and A/B with evals rather than assuming more examples help.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Prompt caching turns prompt structure into an economic variable, and the arithmetic is worth doing once. Suppose a stable prefix of $P$ tokens (system prompt, tools, examples) is sent on every call, cached input costs a fraction $\alpha$ of uncached input — often around 0.1, provider-dependent — and the cache hit rate is $h$. Effective prefix cost per call, in uncached-token equivalents, is
+
+$$C = P \left( h\alpha + (1-h) \right)$$
+
+so at $h = 0.9$ and $\alpha = 0.1$, you pay for 19% of the prefix; at $h = 0.5$ you pay 55%. The design consequences are mechanical: anything volatile — timestamps, user names, retrieved text, per-request identifiers — placed inside or before the prefix destroys hits for everything after it, and every prompt edit cold-starts the cache, which argues for batching edits and treating prefix length as a costed asset. Few-shot examples live in the prefix, so each example is nearly free at high hit rates but expensive during cache misses and canaries, a nuance that matters when comparing prompt variants on cost.
+
+Consider a hypothetical document-extraction service running 800,000 calls a day with a 3,200-token prefix. Uncached, that prefix alone is 2.56 billion input tokens daily. At a 92% hit rate with $\alpha = 0.1$, effective prefix tokens fall to $3{,}200 \times (0.092 + 0.08) \approx 550$ per call, about 440 million daily — an 83% reduction on the prefix line. Sensitivity check: a well-meaning engineer adds the current date and the customer's name at the top of the system prompt for personalisation. Hit rate collapses toward zero because every prefix is now unique, and daily prefix cost jumps back toward 2.56 billion token-equivalents, roughly a sixfold increase, with zero accuracy gain. Moving those two fields to the variable suffix restores the hit rate entirely. The same sensitivity applies to eval design: if a golden set has 500 cases and a prompt change moves accuracy from 91.0% to 92.0%, that five-case difference is well within noise — the standard error near $p = 0.91$ is about $\sqrt{0.91 \times 0.09 / 500} \approx 1.3$ points — so gates need either larger sets or paired comparisons on identical inputs before declaring victory.
+
+Edge cases in production prompting are rarely about wording. A model snapshot deprecation forces migration on the provider's schedule, and behaviour shifts even with identical text, so the eval suite must be runnable against a candidate model on demand. Temperature zero reduces variance but does not guarantee identical outputs across versions or batching conditions; downstream code must tolerate variation. Examples sourced from real traffic can contain personal data or teach the model to copy example values — account numbers, dates — into unrelated outputs. Instruction conflicts between system prompt, tool descriptions, and retrieved content produce behaviour that no single file review catches; audit the assembled context. Prompt length creep is organisational: every incident adds a rule, none are removed, until rules contradict and the prefix cost climbs. Adversarial inputs probe the seams — instructions embedded in documents, requests to reveal the prompt — and belong in the regression set permanently once observed.
+
+Decision rules: if cache hit rate drops below roughly 80% on a stable workload, then hunt for volatile content in the prefix before negotiating prices. If an eval improvement is smaller than about two standard errors, then enlarge the set or run paired tests instead of shipping on noise. If a category or slice regresses more than a point while the average improves, then block the release until the slice is understood. If a single call's accuracy plateaus after two prompt iterations, then decompose into staged calls with separate evals rather than adding more instructions. If a model upgrade is available, then treat it as a prompt change: full evals, shadow, canary, and only then move the pin. If a rule in the prompt cannot be tied to a measured failure, then it is a candidate for removal at the next revision.
+
+### Sources
+
+- OpenAI prompt engineering guide: https://platform.openai.com/docs/guides/prompt-engineering
+- Anthropic prompt engineering overview: https://docs.anthropic.com/en/docs/build-with-claude/prompt-engineering/overview
+
 ## Cheat sheet
 
 - Prompts are versioned artifacts: template + model pin + params + eval set.

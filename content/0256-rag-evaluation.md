@@ -79,6 +79,39 @@ Hypothetical: support RAG, 500 golden questions. Baseline: recall@5 = 0.76, fait
 
 **Q5. What accuracy target is realistic?** Depends on corpus and question class; report per-slice with refusal behaviour on unanswerable questions. A single number without slices is marketing.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why rank discounts and claim counts behave differently
+
+nDCG rewards putting a highly relevant passage early, but with diminishing value for each later position. For graded relevance $r_i$ at rank $i$, discounted cumulative gain divides by $\log_2(i+1)$, then normalises by the gain of a perfect ordering. Faithfulness operates on a different unit: atomic claims extracted from the generated answer. Mixing those units into one average hides whether the retriever buried evidence or the generator embellished it.
+
+$$
+\mathrm{nDCG@k}=\frac{\sum_{i=1}^{k} r_i/\log_2(i+1)}{\sum_{i=1}^{k} r_i^{*}/\log_2(i+1)}, \qquad F=\frac{C_{\mathrm{supported}}}{C_{\mathrm{total}}}
+$$
+
+Here $r_i^{*}$ is the relevance sequence after sorting judged passages descending. A passage moving from rank 2 to rank 1 gains more DCG than one moving from rank 9 to rank 8, because the logarithm flattens. Claim extraction has the opposite sensitivity: splitting one compound sentence into three claims can change $F$ even when the prose is unchanged, so the decomposition prompt and claim granularity must be versioned alongside the score. End-to-end success is also bounded multiplicatively when evidence is necessary. If $R$ is the probability that sufficient evidence is retrieved and $G$ is the probability of a correct grounded answer conditional on that evidence, then $P(\mathrm{correct})\approx R \times G$ plus a usually undesirable term for lucky answers produced without evidence. That product explains why generation polish cannot compensate indefinitely for missing passages.
+
+### A second, quantified scenario
+
+Consider a hypothetical internal policy assistant evaluated on 240 questions, distinct from the support example above. At $k=5$, recall is $0.71$, context precision is $0.42$, and conditional generation correctness is $0.90$, giving an evidence-based ceiling near $0.71 \times 0.90=0.639$. One sampled answer contains 14 atomic claims, of which 11 are supported, so faithfulness is $11/14=0.786$ despite sounding fluent. Raising retrieval depth to $k=10$ lifts recall to $0.83$, yet precision falls to $0.28$, prompt tokens roughly double, and distracting clauses reduce conditional correctness to $0.84$. The product becomes $0.83 \times 0.84=0.697$: still better than $0.639$, but far below the $0.747$ promised if generation quality had stayed fixed. Sensitivity therefore cuts both ways. If a reranker restores conditional correctness to $0.89$ while retaining recall $0.83$, expected correctness reaches $0.739$; if it instead pushes the decisive passage below the truncation point for long documents, recall measured before truncation overstates what the model actually saw. Always measure recall on the post-truncation context delivered to the generator, not merely on the retriever's candidate list.
+
+### Awkward cases that break tidy scores
+
+Multi-hop questions may require two passages jointly, so each passage alone looks only partly relevant and ordinary recall can look healthy while the pair is never co-retrieved. Aggregation questions need exhaustive coverage, where top-$k$ similarity is structurally the wrong tool and a database query or map-reduce pass is safer. Near-duplicate chunks inflate recall and precision counts while adding no new information. Temporal questions can retrieve a superseded policy that is textually perfect and operationally wrong; relevance judgements must encode validity date and authorisation, not topical similarity alone. Refusal behaviour creates another asymmetry: an answer that declines despite available evidence hurts helpfulness, whereas answering an unanswerable question with fabricated detail may be a compliance incident, so those errors should not share one penalty. Finally, citations can point to a real chunk that supports a neighbouring claim but not the sentence carrying the citation marker.
+
+### Rules for acting on the numbers
+
+- If recall@5 is below $0.80$ while conditional generation correctness exceeds $0.90$, then fund chunking, hybrid retrieval, or reranking before prompt rewrites.
+- If recall@10 minus recall@5 exceeds $0.10$ but precision@10 falls below $0.30$, then add reranking or context compression rather than sending all ten chunks.
+- If faithfulness is below $0.90$ on regulated slices, then require claim-level verification or abstention for unsupported claims, even when average accuracy looks acceptable.
+- If unanswerable-question false-answer rate exceeds $2\%$, then treat refusal calibration as a release blocker separate from ordinary accuracy.
+- If a slice has fewer than 40 judged questions, then report counts and intervals and avoid ranking variants on that slice alone.
+
+### Sources
+
+- [RAGAS: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217)
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+
 ## Cheat sheet
 
 - Decompose: retrieval (recall@k, MRR, nDCG) vs generation (faithfulness, relevance, citations).

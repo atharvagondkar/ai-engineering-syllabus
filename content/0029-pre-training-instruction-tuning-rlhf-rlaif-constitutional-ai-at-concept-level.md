@@ -85,6 +85,28 @@ Reward hacking: model exploits reward-model blind spots (verbosity, sycophancy, 
 **Q4. RLAIF/constitutional value?** Scales feedback beyond human labelling; principles make harmlessness criteria explicit/auditable.
 **Q5. Sycophancy/verbosity biases?** Preference data artefacts; mitigate with annotator guidelines, length-controlled evaluation, diverse judges.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The alignment pipeline is a sequence of distribution-shaping steps with sharply decreasing data and increasing leverage. Pretraining fits $P_\theta(x_t\mid x_{<t})$ on trillions of tokens. SFT then fits the same loss only on response tokens of curated demonstrations, teaching format and task stance. Preference optimisation starts from comparisons: given prompt $x$ and responses $y_w\succ y_l$, the Bradley--Terry model posits a latent reward $r(x,y)$ with
+
+$$
+P(y_w\succ y_l\mid x)=\sigma\bigl(r(x,y_w)-r(x,y_l)\bigr),
+$$
+
+and the reward model is trained by maximum likelihood on human rankings. RLHF then optimises the policy against that reward with a KL leash to the SFT reference, $\max_\pi \mathbb{E}[r(x,y)]-\beta\,\mathrm{KL}(\pi\|\pi_{\mathrm{ref}})$. The KL term is doing real work: without it, the policy exploits reward-model blind spots — verbosity, sycophancy, formatting tricks — a Goodhart failure called reward hacking, where measured reward rises while human judgement falls. Direct Preference Optimisation derives a closed form showing the optimal policy itself encodes the reward, $\hat r(x,y)=\beta\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}$, letting preference pairs train the policy directly without a separate reward model or RL loop, though it inherits the same data-quality limits.
+
+RLAIF replaces human rankers with a model judging against a rubric, and constitutional AI makes the rubric an explicit list of principles: the model critiques and revises its own outputs, generating preference data for harmlessness without humans labelling harmful content at scale. Both scale feedback cheaply but import the judge model's biases; agreement with human preferences must be measured, not assumed, especially across languages and cultures where the judge is weakest.
+
+**Second worked example (hypothetical).** A team aligning a support model collects 20,000 preference pairs at \$0.60 per pair fully loaded — \$12,000 — and finds inter-rater agreement of 78% on helpfulness but only 61% on tone. Training a reward model on all pairs yields a policy that becomes longer and more apologetic, because length correlates with winning in the data; held-out human win rate improves 4 points while average response length grows 35% and cost per answer rises. Sensitivity: filtering pairs where raters disagreed, and adding a length penalty to reward, recovers most of the win-rate gain at 8% length growth in this scenario. Doubling pairs to 40,000 without fixing the rubric buys less than rewriting the rubric with concrete examples of concise-but-complete answers. The lesson generalises: preference data quality and rubric specificity dominate raw pair count once a basic threshold is passed.
+
+Failure modes include sycophancy (agreeing with the user's false premise because raters reward agreeableness), refusal overreach (declining benign requests near a sensitive topic), and alignment tax (capability loss on coding or reasoning after heavy preference tuning). Reward models generalise poorly out of distribution, so RL against them on novel prompts can degrade behaviour precisely where evaluation is thinnest. SFT data containing subtle errors teaches confident wrongness in house style. Constitutional principles can conflict — honesty versus kindness, obedience versus harmlessness — and the resolution ordering is a policy decision that should be explicit and versioned, not emergent from training noise.
+
+Decision rules: invest in SFT quality first, since preference optimisation cannot easily teach capabilities absent from demonstrations. Write the preference rubric as observable criteria with examples, measure inter-rater agreement per criterion, and audit winning responses for length and style confounds. Keep the KL budget or DPO $\beta$ under experimental control with held-out human evaluation, not reward score alone. Version principles, rubrics, and datasets together so behaviour changes are attributable. For most product teams, buying an aligned model and shaping behaviour with system prompts, retrieval, and evals beats running RLHF; reserve custom preference tuning for measured, persistent behaviour gaps that prompting cannot close.
+
+### Sources
+- Ouyang et al., *Training language models to follow instructions with human feedback* (InstructGPT) — https://arxiv.org/abs/2203.02155
+- Bai et al., *Constitutional AI: Harmlessness from AI Feedback* — https://arxiv.org/abs/2212.08073
+
 ## Cheat sheet
 - Pre-train capability → SFT format → preference optimisation judgement.
 - Reward model: Bradley–Terry on ranked pairs; PPO with KL penalty β; DPO direct alternative.

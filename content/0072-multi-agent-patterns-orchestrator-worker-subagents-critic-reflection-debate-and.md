@@ -90,6 +90,24 @@ Shared blackboard state, where agents read and write a common structured workspa
 **Q4: Debate — evidence?** Surfaces arguments but risks confident consensus; expensive, use selectively.
 **Q5: Bounding multi-agent cost?** Agent/depth caps, token budgets, routing by task breadth, output contracts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-agent patterns trade tokens for parallelism and context isolation, and the trade can be priced. Suppose a task decomposes into $n$ subtasks, a fraction $f$ of the work is inherently serial (planning, synthesis, reconciliation), and each worker costs $T$ tokens including its own system prompt and tool results. Wall-clock latency follows an Amdahl-style bound:
+
+$$S(n)=\frac{1}{f+(1-f)/n},$$
+
+while token cost grows roughly linearly in $n$ plus the orchestrator's synthesis context. The asymmetry is the lesson: latency gains saturate quickly, costs do not. With $f=0.25$, going from one worker to four gives $S=1/(0.25+0.1875)\approx2.29\times$; eight workers give only $2.91\times$ for double the worker spend. Any proposal quoting linear speedup has implicitly assumed $f=0$, which is false whenever one agent must read and merge everyone's output.
+
+**Second worked example (hypothetical).** A diligence team runs a lead agent plus five researcher subagents. Each subagent burns 60k tokens; the lead burns 40k planning and synthesising, for 340k tokens per report versus 90k for a single agent that reads sequentially. At a blended \$6 per million tokens, that is \$2.04 versus \$0.54. If the multi-agent report is worth using only when it saves an analyst more than the extra \$1.50 — trivially true — the real question is quality per dollar against alternatives: a single agent with better retrieval, or three subagents instead of five. Sensitivity: if subagent briefs overlap so that two of five return near-duplicate findings, effective $n$ is three but you paid for five, and cost per unique finding rises 67%. Measuring overlap in returned citations is therefore a first-class metric, not a nicety.
+
+Critic and debate patterns need the same scepticism. A critic helps only if its errors are sufficiently independent of the generator's. If generator and critic share the same base model, prompt framing, and retrieved evidence, their mistakes correlate: the critic ratifies plausible-but-wrong claims precisely because it would have made them. Formally, if the generator errs with probability $e$ and the critic catches an error with probability $q$ conditional on one existing, residual error is $e(1-q)$; same-model critics often have low $q$ on exactly the systematic errors that matter, while adding a full extra generation of latency and cost. Debate among $k$ agents can even degrade truth-tracking when confident wrong agents persuade correct hesitant ones, because persuasion optimises rhetorical force, not evidence. Reflection loops have a quieter failure: each revision round tends to lengthen and hedge the answer, so quality scores from a length-biased judge rise while factual precision falls.
+
+Edge cases: orchestrators that spawn subagents recursively without a depth cap; workers that silently exceed their brief and duplicate each other's tool calls; synthesis that averages contradictory findings instead of surfacing the contradiction; and partial failure, where one worker times out and the lead writes as if coverage were complete. Decision rules: parallelise only breadth-first, decomposable work with independent evidence sources; keep tightly-coupled reasoning (a single proof, one codebase refactor with shared invariants) in one context. Give every subagent an objective, output schema, source guidance, and explicit boundaries, plus a token budget it cannot exceed. Cap $n$ by the Amdahl calculation using your measured serial fraction, not by enthusiasm. Use critics with different evidence or tools than the generator — a verifier that re-runs code or re-fetches sources beats a second opinion from the same weights. Always report which subtasks failed or returned thin evidence in the final synthesis.
+
+### Sources
+- [Anthropic, How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
+- [Anthropic, Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
 ## Cheat sheet
 - Patterns: orchestrator–worker, subagents, critic, debate.
 - Benefits: parallelism, isolation, checking. Costs: tokens, handoffs, synthesis.

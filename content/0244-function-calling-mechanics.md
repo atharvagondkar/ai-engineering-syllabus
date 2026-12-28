@@ -81,6 +81,27 @@ Hypothetical: "What's the weather in Pune and Mumbai, and book a cab if either i
 
 **Q5. Model keeps calling tools instead of answering. Fixes?** Step/cost caps, clearer tool descriptions on when not to call, result design that signals completeness, and a forced final-answer turn (tool_choice=none) after budget exhaustion.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Constrained decoding deserves a precise mental model, because it explains both the guarantee and its limits. At each generation step the model produces a probability distribution over the vocabulary. A schema-aware decoder maintains a parser state for the JSON being emitted — inside a string, expecting a key, expecting a number, and so on — and masks out every token that would make the partial output unextendable into a schema-valid document. The surviving distribution is renormalised, so probability mass that would have gone to invalid tokens is redistributed among valid ones. Two consequences follow. First, syntactic validity becomes a property of the sampler, not a hope about the model. Second, masking can distort choices: if the model's preferred value is schema-invalid, mass flows to the nearest valid alternative, which may be semantically arbitrary — an enum forces a choice among listed cities even when the correct answer is none of them. Strict mode therefore converts parse failures into value errors, which are quieter and must be caught by validation and evals rather than by a JSON parser.
+
+For independent calls with latencies $L_1, \dots, L_m$ and one model turn costing $M$, the contrast is
+
+$$T_{sequential} = mM + \sum_{i=1}^{m} L_i, \qquad T_{parallel} = M + \max_i L_i$$
+
+which is the whole economic case for batching independent calls into a single turn.
+
+Latency arithmetic shows where parallel calls pay. Suppose a support agent must check order status, shipment tracking, and refund eligibility, each tool taking about 450 ms, with model turns costing 900 ms. Sequentially that is three model turns and three tool waits: $3 \times (900 + 450) \approx 4.05$ seconds before the final answer turn. If the three calls are independent and emitted in one turn, the cost is one model turn plus the slowest tool: $900 + 450 = 1.35$ seconds, plus the answer turn either way. Sensitivity: let one tool degrade to 2.5 seconds at p95 while the others stay at 450 ms. Parallel latency becomes $900 + 2{,}500 = 3.4$ seconds — still better than sequential, but now the tail tool dominates, and a per-tool timeout with a partial-results answer (status and eligibility now, tracking pending) beats waiting. The general rule is that parallel fan-out converts sum-of-latencies into max-of-latencies, which helps until variance, not mean, becomes the binding constraint.
+
+Failure modes concentrate at the harness boundary. Answering only some parallel call ids — because one tool threw and the code skipped its result — makes the next provider request invalid, so every call id needs a result, even if that result is a structured error. Tool results containing instructions from untrusted data can steer the next call; the harness, not the model, must enforce authorisation on each proposed call. Streaming argument fragments tempt UIs to execute early on partial JSON; execution waits for the complete call, always. `tool_choice` forcing has a shadow side: forcing a named tool on an input where the tool is inappropriate manufactures confident garbage, so forced calls belong in pipelines where the step is genuinely unconditional. Retries of non-idempotent tools after ambiguous timeouts double-execute; the call may have succeeded server-side while the response was lost. Finally, tool definitions are re-sent every request, so a bloated catalogue is a per-call tax that prompt caching only partly refunds.
+
+Decision rules: if calls are independent and read-only, then emit them in parallel and bound each with its own timeout. If a call's arguments depend on another's result, then sequence them across turns and say so in descriptions so the model does not batch them. If output is a final structured answer rather than an action, then prefer strict structured outputs over a dummy function. If a tool writes or spends, then validate arguments, check permissions, and require idempotency keys in the harness no matter how strict the schema is. If the catalogue exceeds roughly 20 tools, then scope subsets per task or route, because definition tokens and selection confusion both grow. If a forced call could be inappropriate for some inputs, then use auto with a strong description and measure the no-call rate instead.
+
+### Sources
+
+- OpenAI function calling guide: https://platform.openai.com/docs/guides/function-calling
+- JSON Schema specification: https://json-schema.org/specification
+
 ## Cheat sheet
 
 - Model proposes calls; your code validates, authorises, executes, returns results by id.

@@ -72,6 +72,27 @@ Deployment channel shapes design as much as model choice. Telephony brings 8kHz 
 4. **How do you evaluate ASR for your domain?** WER on representative calls, sliced by accent/noise/channel, plus slot-level accuracy for names/numbers that drive actions.
 5. **Safety controls specific to voice?** AI disclosure, recording consent, DTMF for sensitive digits, read-back confirmation for irreversible actions, transcript PII handling.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A voice turn is a race between two clocks: the user's expectation of a reply, shaped by human conversation gaps of a few hundred milliseconds, and a pipeline whose stages each add delay. Endpointing is the hidden tax — waiting for silence to confirm the user finished costs the full silence threshold on every turn, so semantic endpointing that predicts completion from partial transcript meaning buys back hundreds of milliseconds. Streaming changes the arithmetic from a sum of stage totals to a sum of stage first-output latencies: ASR emits partials while the user still speaks, the LLM can begin on a stable prefix, and TTS speaks the first clause while later clauses generate. What the user perceives is time-to-first-audio, $T = t_{\text{endpoint}} + t_{\text{ASR-final}} + t_{\text{LLM-first-token}} + t_{\text{TTS-first-chunk}} + t_{\text{network}}$, but what determines conversational quality also includes variance: a system averaging 900ms with a p95 of 2.4 seconds feels broken, because unpredictable pauses read as failure. Barge-in adds a state-consistency requirement — the dialogue history must record only the prefix of the agent's utterance the user actually heard, estimated from playback position at interruption.
+
+$$
+T_{\text{first-audio}} = t_{\text{endpoint}} + t_{\text{ASR}} + t_{\text{LLM}} + t_{\text{TTS}} + t_{\text{net}}, \qquad \text{WER} = \frac{S + D + I}{N}
+$$
+
+Consider a hypothetical utility-company voice agent handling outage reports. Measured stage latencies at p50: endpointing 350ms, ASR finalisation 180ms, LLM first token 520ms, TTS first chunk 160ms, network 90ms — total $1{,}300$ms, noticeably sluggish. Two changes: semantic endpointing cuts the silence wait to 180ms on clearly complete utterances, and speculative LLM generation on partial transcripts hides 300ms of model latency when the final transcript matches the speculation, which happens in $78\%$ of turns. Expected time-to-first-audio falls to roughly $1{,}300 - 170 - 0.78 \times 300 \approx 900$ms. Sensitivity check: during a storm, callers speak over background noise and partial transcripts churn, so speculation hit rate drops to $45\%$ and ASR finalisation stretches to 320ms; expected latency climbs back near $1{,}150$ms exactly when call volume spikes. Designing to the calm-weather average therefore fails at peak need — budgets should be set at p95 under degraded audio, with graceful fillers when the budget is blown.
+
+Real audio supplies the edge cases. Echo from speakerphone playback makes the agent hear itself and barge in on its own voice unless echo cancellation is tuned. Names, addresses and account numbers concentrate ASR errors where consequences live; overall WER can look fine while slot accuracy is unacceptable. Code-switching speakers defeat language identification that commits to one language per call. Long numbers spoken digit-by-digit collide with endpointing, which hears pauses as turn endings. TTS mispronounces the very names ASR struggled with, undermining trust in confirmation read-backs. Silence itself is ambiguous — thinking, confusion, a muted phone, a dropped line — and each interpretation wants a different response, from patient waiting to a reprompt to a callback offer.
+
+Set channel-aware rules. If p95 time-to-first-audio exceeds about 1.5 seconds on telephony traffic, then add fillers, speculation or a faster turn model before adding features. If a slot drives an irreversible action, then confirm it by read-back or keypad entry regardless of ASR confidence. If the user interrupts, then stop playback within roughly 200ms and truncate history to the heard prefix. If WER on domain terms exceeds twice the overall WER, then invest in vocabulary boosting and slot-specific grammars rather than a bigger general model. If audio quality metrics collapse mid-call, then offer a channel switch — SMS link, callback, human — instead of forcing repeated failed turns.
+
+Recording consent, retention limits and transcript redaction deserve the same latency-style budgeting: decide them per channel before launch, since retrofitting compliance onto stored call audio is far harder than collecting it correctly.
+
+### Sources
+
+- [Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)](https://arxiv.org/abs/2212.04356)
+- [Ren et al., FastSpeech 2: Fast and High-Quality End-to-End Text to Speech](https://arxiv.org/abs/2006.04558)
+
 ## Cheat sheet
 
 - Latency budget: endpoint + ASR + LLM first token + TTS first chunk + network; target ~1s to first audio.

@@ -60,6 +60,26 @@ Start with rules for obviously-easy and obviously-hard classes, measure, then ad
 
 Routing also creates a data flywheel worth designing deliberately: log every request the small model handled, sample its outputs for large-model or human grading, and use disagreements to retrain the router and target fine-tuning data. Over months this converts routing from a static cost trick into the mechanism that tells you exactly where the small model falls short. Conversely, beware feedback blindness: requests routed away from the large model stop generating large-model comparison data, so periodic shadow evaluation on routed-down traffic is essential to confirm the small model still deserves its share as traffic evolves.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A cascade is a sequential decision problem. Let the small model cost $c_s$ with accuracy $a_s$ on the traffic it accepts, the large model cost $c_L$ with accuracy $a_L$, and escalation probability $e$. Expected cost is $c_s + e c_L$; expected accuracy is $(1-e) a_s^{\text{acc}} + e a_L$, where $a_s^{\text{acc}}$ is small-model accuracy conditional on acceptance — the quantity the router or verifier actually controls. The cascade beats all-large on cost whenever $e < 1 - c_s/c_L$, which is almost always; the binding constraint is accuracy. If the quality floor is $A$, we need $(1-e) a_s^{\text{acc}} + e a_L \ge A$, which bounds how much traffic may be accepted and how accurate accepted traffic must be. False accepts enter directly: every wrong-but-accepted answer subtracts from $a_s^{\text{acc}}$ with no chance of repair.
+
+$$C = c_s + e\,c_L, \qquad A_{\text{cascade}} = (1-e)\,a_s^{\text{acc}} + e\,a_L, \qquad e < 1 - \frac{c_s}{c_L}$$
+
+Threshold choice is a cost-of-error optimisation. For a request with estimated small-model success probability $\hat{p}$ and error cost $L$ (rework, churn, compliance), accepting costs $(1-\hat{p})L$ in expectation, while escalating costs $c_L$ plus residual large-model error. Accept only when $(1-\hat{p})L < c_L$, i.e. $\hat{p} > 1 - c_L/L$. High-stakes classes therefore demand near-certain small-model success, while low-stakes classes can accept aggressive routing. This is why one global threshold is almost always wrong.
+
+Hypothetical worked example: $c_s = \$0.001$, $c_L = \$0.025$, escalation $e = 0.30$, $a_s^{\text{acc}} = 0.97$, $a_L = 0.985$. Cost per request is $0.001 + 0.3 \times 0.025 = \$0.0085$, a 66% saving versus all-large. Accuracy is $0.7 \times 0.97 + 0.3 \times 0.985 = 0.679 + 0.2955 = 0.9745$, about one point below all-large. Sensitivity: if verifier quality slips so $a_s^{\text{acc}}$ falls to 0.93 at the same escalation rate, accuracy drops to $0.7 \times 0.93 + 0.2955 = 0.9465$ — nearly four points lost while cost saving is unchanged, showing that verifier quality, not escalation rate, is the sensitive variable. If instead $e$ rises to 0.5 with $a_s^{\text{acc}} = 0.98$, cost becomes \$0.0135 (46% saving) and accuracy $0.5 \times 0.98 + 0.5 \times 0.985 = 0.9825$, near all-large. Trading escalation for accuracy is usually the safer direction.
+
+Edge cases: confidence from logprobs is often miscalibrated, especially after fine-tuning, so $\hat{p}$ must be recalibrated on held-out production samples. Routers trained on large-model labels inherit the large model's blind spots. Escalated requests pay both latencies, so p95 can worsen while p50 improves; latency SLOs must be checked on the escalated slice. Feedback blindness arises because accepted traffic stops generating large-model comparisons, hiding drift. Segment-level harm — one language routed down and degrading — disappears in aggregate metrics.
+
+Decision rules: (1) Set per-class thresholds from $\hat{p} > 1 - c_L/L$ with explicit error costs, not a global confidence cutoff. (2) Require $a_s^{\text{acc}}$ measured on accepted traffic to sit within a fixed margin, e.g. 1 point, of $a_L$ per segment. (3) Shadow-evaluate a random 2–5% of accepted traffic against the large model continuously. (4) Auto-rollback to all-large for any class whose sampled quality breaches its floor. (5) Price router, verifier, retries and escalations in cost per successful task; if net saving falls below 20%, simplify back to a single model.
+
+Latency deserves equal billing with cost in cascade design. Escalated requests pay small-model latency, verifier latency and large-model latency in series, so the escalated slice is slower than all-large serving would have been. If escalations are also the hardest and longest requests, tail latency concentrates exactly where users are already struggling. Mitigations include streaming a provisional small-model answer while verification runs, capping small-model output length on likely-escalation classes, and routing predicted-hard requests directly to the large model so they never pay the double latency at all.
+
+### Sources
+- [FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance (arXiv:2305.05176)](https://arxiv.org/abs/2305.05176)
+- [RouteLLM: Learning to Route LLMs with Preference Data (arXiv:2406.18665)](https://arxiv.org/abs/2406.18665)
+
 ## Cheat sheet
 - Triage: easy requests to small models, hard ones escalate.
 - Cascade cost = small + P(escalate) × large; false accepts are the danger.

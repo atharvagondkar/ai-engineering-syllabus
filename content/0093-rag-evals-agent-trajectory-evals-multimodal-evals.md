@@ -77,6 +77,25 @@ Hypothetical: a policy-document assistant's answer accuracy stalls at 81%. Compo
 
 **Q5. How do you keep these evals honest?** Labelled relevance/passages, calibrated judges with sources provided, held-out cases, and periodic correlation with online outcomes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Component decomposition is an application of the law of total probability. For a RAG system, let $R$ be the event that retrieval surfaces a passage sufficient to answer, and $C$ the event of a correct final answer. Then
+
+$$P(C)=P(R)\,P(C\mid R)+P(\bar R)\,P(C\mid \bar R),$$
+
+which separates the retrieval ceiling $P(R)$ — estimated by recall@$k$ against labelled relevant passages — from generation quality $P(C\mid R)$, estimated by faithfulness and correctness on cases where retrieval succeeded. The third term is the trap: $P(C\mid\bar R)$ is rarely zero because models answer from parametric memory, so end-to-end accuracy can look respectable while groundedness is poor, and those ungrounded successes become hallucinations the day the underlying facts change. Ranking quality inside the retrieved set matters separately: $\mathrm{nDCG@}k$ discounts gains by $\log_2(\text{rank}+1)$, capturing that a sufficient passage at rank 9, possibly truncated or lost in the middle of a long context, is worth less than the same passage at rank 1. For agents the analogous decomposition is multiplicative over steps: if each of $m$ tool steps succeeds independently with probability $p$, trajectory success is $p^m$, and reliability across $k$ repeated runs, pass$^k$, is $p_{\text{task}}^k$ — a system with 90% single-run success passes five consecutive runs only $0.9^5\approx 59\%$ of the time, which is the number that matters for unattended automation. Multimodal systems add a perception stage in front of reasoning, so $P(C)=P(\text{perceive correctly})P(C\mid\text{perception})$ and extraction accuracy bounds everything downstream.
+
+**Hypothetical sensitivity analysis.** A document assistant has recall@5 of 0.89, correctness given retrieval of 0.96, and correctness without retrieval of 0.20. End accuracy is $0.89(0.96)+0.11(0.20)=0.876$. Raising recall to 0.95 gains $0.06\times(0.96-0.20)\approx 4.6$ points; instead perfecting generation to 1.00 gains only $0.89\times0.04\approx 3.6$ points and leaves the ungrounded-answer risk untouched. Now vary $k$: recall@20 might reach 0.96, but stuffing twenty passages dilutes attention and can drop $P(C\mid R)$ to 0.90, giving $0.96(0.90)+0.04(0.20)=0.872$ — worse despite better recall. The optimum $k$ is where marginal recall gain equals marginal generation loss, and it must be found empirically per corpus, not copied from a tutorial. The same arithmetic disciplines agent work: lifting per-step reliability from 0.95 to 0.98 over a 12-step trajectory moves success from $0.54$ to $0.78$, far more than most model swaps deliver.
+
+Edge cases hide in label definitions. Recall@$k$ is meaningless if relevance labels mark topical similarity rather than sufficiency to answer; a retrieved passage about refunds that lacks the specific window does not make $R$ true. Citation accuracy must check entailment, not presence: a citation pointing at a real passage that does not support the sentence is worse than none, because it manufactures trust. Trajectory evals that score the transcript rather than final environment state reward confident narration of actions never taken. Multimodal suites built from clean screenshots miss the production distribution of skewed scans, glare, and cropped tables; word error rate on accented speech and extraction accuracy on degraded documents are the honest perception metrics. Across all three, judge-based component scores inherit judge bias, so faithfulness judges must receive the retrieved passages and be calibrated like any other judge.
+
+Decision rules: never report end-to-end accuracy without its decomposition — recall@$k$ at the production $k$, $P(C\mid R)$, and citation entailment rate; treat recall below roughly 0.85 as a retrieval project (chunking, hybrid search, query rewriting) before any model upgrade; require pass$^k$ with $k\ge 3$ for agents that act without review, and cap trajectory length or add checkpoints when $p^m$ arithmetic makes success unlikely; slice multimodal results by input degradation level and block launch if the worst realistic slice, not the average, misses the bar.
+
+### Sources
+
+- Es et al., *RAGAS: Automated Evaluation of Retrieval Augmented Generation* — https://arxiv.org/abs/2309.15217
+- Yao et al., *$\tau$-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains* — https://arxiv.org/abs/2406.12045
+
 ## Cheat sheet
 
 - Decompose: component metrics diagnose, end-to-end metrics decide.

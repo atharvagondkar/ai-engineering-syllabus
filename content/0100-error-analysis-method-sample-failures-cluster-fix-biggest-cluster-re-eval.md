@@ -95,6 +95,25 @@ Hypothetical: a legal-document QA assistant at 82% eval pass. Reviewing 120 fail
 
 **Q5. When is a model upgrade the right fix?** When root-cause labelling shows capability-bound reasoning failures dominating, after retrieval, prompt, and data causes are excluded by evidence.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Error analysis is estimation under a sampling budget, and its arithmetic should be explicit. If $n$ failures are reviewed and cluster $c$ contains $n_c$ of them, the cluster share $\hat p_c=n_c/n$ has standard error $\sqrt{\hat p_c(1-\hat p_c)/n}$; with $n=120$ and $\hat p_c=0.32$, that is about 4.3 points, so the cluster's true share plausibly ranges 24–40% and rankings between similarly sized clusters are genuinely uncertain. Expected gain from fixing cluster $c$ with realistic fix rate $f_c$ (the fraction of cluster cases the intervention actually resolves) on a system with overall failure rate $F$ is
+
+$$\Delta \approx F\,\hat p_c\, f_c,$$
+
+which caps ambition honestly: at $F=18\%$, a cluster holding 32% of failures fixed at $f_c=0.7$ buys about 4 points of pass rate, not 32. Priority extends this by severity $s_c$ and cost: $\text{priority}_c \propto \hat p_c s_c f_c / \text{cost}_c$, and the ranking's sensitivity to $s_c$ is the point — severity weights are policy choices that should be argued explicitly, because a rare cluster with $s_c$ twenty times a cosmetic cluster correctly outranks a frequent one. Saturation has a statistical signature borrowed from species estimation: when newly reviewed failures keep landing in existing clusters and singleton clusters (seen once) become rare, the taxonomy is near complete for that sample source; a high singleton rate means more sampling will keep revealing new failure shapes, and fixing "the biggest cluster" is premature.
+
+**Hypothetical sensitivity analysis.** Reviewing 120 failures gives clusters of 38 retrieval misses, 27 citation-format violations, 21 over-hedging refusals, 18 reasoning errors, and 16 miscellaneous. Citation format is a prompt/schema fix with $f\approx0.9$ and low cost: expected gain $0.18\times(27/120)\times0.9\approx 3.6$ points. Retrieval is larger but the OCR fix has $f\approx0.5$ and ten times the cost: expected gain $0.18\times(38/120)\times0.5\approx 2.9$ points at far higher cost, so format first is correct despite ranking second by frequency. Now vary severity: if 4 of the 18 reasoning errors are wrong legal conclusions that users acted on, assigning them severity weight 10 makes that sub-cluster's priority exceed both larger clusters, and the right move is a targeted guardrail — routing multi-clause questions to a stronger model or mandatory citation check — before either broad fix. Finally vary $n$: at $n=40$ reviewed failures, the 38-vs-27 distinction would be well inside noise and sequencing by observed counts would be superstition; the sample must be large enough that cluster-share intervals separate the contenders, or the team should fix by fixability and severity rather than pretend precision.
+
+Edge cases: sampling only from thumbs-down or only from eval failures biases cluster shares toward vocal users or synthetic cases; stratify across production signals, eval suites, and random traffic audits, and keep shares computed per source before pooling. Labelling the first visible symptom instead of the upstream cause — "wrong amount" instead of "retrieved superseded policy" — creates clusters no single fix addresses; label from full traces and record the earliest point where the trajectory went wrong. Fixes interact: a prompt change that cures over-hedging can create policy violations, so re-eval must cover the full suite and guardrail slices, and cluster-level improvement with flat overall score means failures migrated, not vanished. Taxonomies decay as the system improves; merge clusters that no longer discriminate decisions and split clusters whose fixes diverge.
+
+Decision rules: review 50–200 failures per cycle, stratified by source and severity, continuing until singleton rate falls and top-cluster intervals separate; rank by $\hat p_c s_c f_c/\text{cost}_c$ with severity weights stated in the open, and sanity-check the winner's expected gain $\Delta$ before committing engineering time; lock every fixed cluster into the regression suite with its reviewed cases; re-run the full suite plus slice guardrails after each fix and require the targeted cluster to shrink without another growing equivalently; repeat the cycle on a fixed cadence, because the cluster ranking after each fix is the roadmap for the next.
+
+### Sources
+
+- Husain, *A Field Guide to Rapidly Improving AI Products* — https://hamel.dev/blog/posts/field-guide/
+- Chung et al., *Slice Finder: Automated Data Slicing for Model Validation* — https://arxiv.org/abs/1810.09976
+
 ## Cheat sheet
 
 - Sample → label root cause from traces → cluster → quantify → fix biggest → re-eval everything.

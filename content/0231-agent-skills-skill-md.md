@@ -79,6 +79,26 @@ Hypothetical: a finance-ops team packages "invoice-extraction". Description: "Ex
 
 **Q5. What is the security model?** Skills are trusted instructions plus executable code. Review before install, least-privilege credentials for scripts, no secrets in the folder, and treat skill content from untrusted sources as prompt injection with a file extension.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Progressive disclosure is an information-budgeting mechanism disguised as a file format. Let a catalogue contain $N$ skills, each advertising metadata of $m$ tokens, while an activated body costs $b$ tokens and referenced resources cost $r$ tokens when actually opened. Expected context overhead per task is approximately
+
+$$C = Nm + P(\text{trigger})\,b + P(\text{resource needed}\mid\text{trigger})\,r$$
+
+whereas placing every procedure in the system prompt costs roughly $Nb$ on every task. The saving grows with catalogue size, but so does a subtler cost: trigger selection becomes a classification problem over $N$ descriptions, and near-duplicate descriptions raise false-trigger probability. Metadata therefore cannot shrink indefinitely. A description must carry discriminating vocabulary, boundary conditions and negative cues, trading a few dozen tokens against the much larger cost of loading and following the wrong procedure. The optimum is empirical, found by measuring trigger precision and recall on realistic phrasings rather than by admiring brevity.
+
+Inside the body, the mechanism that creates value is usually not prose elegance but delegation to deterministic artefacts. Scripts collapse arithmetic, parsing and formatting into code whose behaviour can be unit-tested; reference files hold volatile facts that would stale inside instructions; checklists convert tacit quality bars into verifiable predicates. A skill that merely restates what a competent model would improvise adds trigger risk without adding capability. Conversely, a skill encoding an organisation's exact template, approval order and exception handling captures knowledge the model cannot infer, which is where the format earns its keep.
+
+Consider a hypothetical legal-operations library with 65 skills, metadata averaging 85 tokens, bodies averaging 2,800 tokens, and one skill triggering on 70% of tasks. Metadata overhead is $65 \times 85 = 5{,}525$ tokens per task, plus expected body cost $0.7 \times 2800 = 1{,}960$, totalling about 7,485 tokens. Sensitivity check: doubling the catalogue to 130 skills raises metadata alone to 11,050 tokens, at which point catalogue organisation, namespacing or retrieval over descriptions becomes necessary. If instead descriptions are trimmed to 45 tokens each at the original size, overhead falls by 2,600 tokens per task, but suppose trigger precision drops from 94% to 86%; on 10,000 tasks that is 800 additional wrong-procedure activations, likely swamping token savings through rework. Cheap metadata that misleads is expensive.
+
+Edge cases arise at boundaries between skills. Two skills may legitimately match a compound request, requiring composition order rather than winner-takes-all. A script may depend on a package version absent in one host, so compatibility notes and graceful failure messages matter. Reference files can contradict the body after partial updates, leaving the model to arbitrate silently. User phrasing in another language may miss English trigger vocabulary entirely. Bundled scripts from third parties execute with the agent's privileges, turning a documentation artefact into a supply-chain decision.
+
+Govern the catalogue with measurable rules. If trigger precision on a held-out phrasing set falls below 90%, then rewrite descriptions with explicit exclusions before adding more skills. If a body exceeds roughly 5,000 tokens, then split it or move detail into referenced files loaded on demand. If a step involves exact arithmetic, parsing or file transformation, then implement it as a tested script rather than instructing the model to be careful. If two skills trigger together in more than 5% of sampled tasks, then define precedence or merge their overlapping portion. If a skill has not triggered correctly in production for a full review cycle, then retire or re-scope it; dormant metadata still taxes every task.
+
+### Sources
+- Agent Skills Specification: https://agentskills.io/specification
+- Anthropic, Agent Skills Repository: https://github.com/anthropics/skills
+
 ## Cheat sheet
 
 - Three levels: metadata always (~50–100 tokens), body on trigger (<~5k tokens), resources on demand.

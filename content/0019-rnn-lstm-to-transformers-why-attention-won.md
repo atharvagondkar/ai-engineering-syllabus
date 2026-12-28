@@ -66,6 +66,28 @@ Assuming transformers are universally superior: tiny datasets, strict streaming 
 **Q4. How is order represented without recurrence?** Positional encodings/embeddings (sinusoidal, learned, RoPE rotary, ALiBi biases).
 **Q5. When choose recurrent/SSM today?** Streaming fixed-state inference, very long sequences, small-data regimes, edge latency/memory limits.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Path length, parallelism, and why recurrence lost
+The architectural contest between RNNs and Transformers is decided by three quantities: sequential operations during training, maximum path length between two positions, and per-step computation. An RNN computes $h_t=f(h_{t-1},x_t)$, so training a length-$n$ sequence needs $n$ sequential steps that cannot be parallelised across time, and information from position $1$ reaches position $n$ through $n$ successive transformations. Each transformation multiplies gradients by a Jacobian, so the gradient contribution scales like $\prod_t \|\partial h_t/\partial h_{t-1}\|$ — exponentially vanishing or exploding unless carefully controlled. LSTMs mitigate this with an additive cell state, $c_t=f_t\odot c_{t-1}+i_t\odot\tilde{c}_t$, whose gradient path is governed by forget gates near one, but the sequential bottleneck and the fixed-size state bottleneck remain: everything the model remembers about the past must squeeze through one vector $h_t$.
+
+Self-attention inverts the trade-offs. Every position connects directly to every other, so path length is $O(1)$ and training parallelises across positions as matrix multiplication, which maps perfectly onto GPUs. The cost is $O(n^2 d)$ attention computation and memory, plus the need to inject order explicitly through positional encodings, since attention itself is permutation-equivariant. Transformers won not because recurrence is wrong but because, at scale, parallelisable compute and short gradient paths beat sequential elegance — and because hardware economics rewarded exactly the operations attention needs.
+
+$$\text{RNN: } O(n)\ \text{sequential steps},\qquad \text{attention: } O(n^2 d)\ \text{work},\ O(1)\ \text{path length}.$$
+
+### Second worked example (hypothetical): scaling sensitivity
+Hypothetically, compare training throughput on sequences of length $n=1{,}024$ with model width $d=1{,}024$. An LSTM layer performs about $n$ sequential steps, each dominated by matrix products of size $d\times d$; even if each step is fast, the $1{,}024$ dependent steps serialise latency and leave the GPU underutilised on small per-step matrices. A Transformer layer instead forms $QK^\top$, a single $1{,}024\times1{,}024$ product per head, fully parallel, but materialising attention scores costs $n^2=1{,}048{,}576$ values per head per layer before softmax. Double the context to $8{,}192$ and attention compute grows $64\times$ while RNN compute grows only $8\times$ — which is why very long-context regimes revive interest in state-space and linear-attention hybrids that recover linear scaling. The sensitivity lesson: architecture choice is a function of sequence length, batch size, and hardware, not a timeless ranking. For short sequences on a CPU at the edge, a small recurrent or convolutional model can still win on latency and memory.
+
+### Edge cases and failure analysis
+Transformers have no built-in notion of order or locality, so they need more data or pretraining to learn what recurrence assumed for free; on small datasets LSTMs historically remained competitive. Attention's quadratic cost makes naive long-context inference memory-bound, and the KV cache grows linearly with context per request, capping batch size. Recurrent models fail differently: state saturation on long inputs, slow training, and difficulty exploiting modern accelerators. Both families share exposure bias in generation, training on ground-truth prefixes but inferring on their own outputs, so small errors compound over long generations regardless of architecture.
+
+### Decision rules
+Default to Transformers when pretraining or large data is available, sequences are up to tens of thousands of tokens, and GPU serving is assumed. Consider recurrent, convolutional, or state-space models for streaming inputs with unbounded length, strict per-step latency, or tiny on-device budgets. Estimate attention memory $O(n^2)$ and KV-cache size before committing to a context length, and treat claims of long context as a serving-cost commitment, not a free feature. When evaluating architecture papers, check sequence lengths and hardware; results rarely transfer across regimes unchanged.
+
+### Sources
+- Vaswani et al., "Attention Is All You Need": https://arxiv.org/abs/1706.03762
+- Sutskever, Vinyals & Le, "Sequence to Sequence Learning with Neural Networks": https://arxiv.org/abs/1409.3215
+
 ## Cheat sheet
 - RNN h_t=f(h_{t−1},x_t): sequential, vanishing gradients. LSTM gates fix partially.
 - Attention softmax(QKᵀ/√d)V: parallel, O(1) path, O(n²) cost.

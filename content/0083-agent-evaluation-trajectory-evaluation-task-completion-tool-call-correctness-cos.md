@@ -94,6 +94,35 @@ Hypothetical: a procurement agent evaluated on 120 tasks, 5 runs each. Completio
 
 **Q5. What is cost per task, honestly?** Total spend including failed attempts, retries, judge calls, and human escalation time, divided by successful tasks.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### pass@k, pass^k, and what each estimator actually estimates
+
+Run a task $n$ times and observe $c$ successes. The unbiased estimator of pass@k — the probability that at least one of $k$ fresh trials succeeds — counts the $k$-subsets containing no success: $1-\binom{n-c}{k}/\binom{n}{k}$. The reliability analogue, pass^k, the probability that all $k$ fresh trials succeed, is $\binom{c}{k}/\binom{n}{k}$. Under a per-trial success probability $p$ these converge to $1-(1-p)^k$ and $p^k$ respectively, which exposes their opposite sensitivities: pass@k saturates quickly and rewards variance, while pass^k punishes it. A system with $p=0.8$ has pass@5 of about $0.999$ yet pass^5 of only $0.33$; quoting the first number for a customer-facing agent is a category error, because users experience single trials, not best-of-five. Cost must be normalised the same way: cost per success divides total spend, including failed and retried trials, by successes, so a cheaper-per-trial agent that fails more can be the more expensive system.
+
+Allocation between tasks and trials is a variance problem. With $T$ tasks and $n$ trials each, the variance of the suite mean has a between-task component shrinking as $1/T$ and a within-task Bernoulli component shrinking as $1/(Tn)$. When tasks differ greatly in difficulty, extra trials on the same tasks buy little; when the decision is about reliability on a fixed critical task set, trials are the whole game.
+
+$$
+\text{pass@}k=1-\frac{\binom{n-c}{k}}{\binom{n}{k}},\qquad \text{pass}^{\wedge}k=\frac{\binom{c}{k}}{\binom{n}{k}},\qquad \text{cost/success}=\frac{\sum \text{trial cost}}{\text{successes}}
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: two candidate agents are compared on 60 tasks, 4 trials each. Agent A succeeds on 80% of trials spread evenly; agent B also averages 80%, but its failures concentrate: it always fails 12 tasks and always passes 48. Their completion rates tie, yet pass^4 differs sharply — roughly $0.8^4\approx0.41$ for A if trials are independent, versus $48/60=0.80$ for B, because B is deterministic per task. Which is better depends on the deployment: B is preferable if the 12 failing tasks can be routed to humans, while A fails unpredictably everywhere and cannot be fenced. Sensitivity runs the other way for capability claims: raising $p$ from $0.8$ to $0.85$ moves pass^4 from $0.41$ to $0.52$, a visible reliability gain, while pass@4 barely moves from $0.9984$ to $0.9995$ and would report no progress. On cost, if A costs \$0.50 per trial at $p=0.8$ and a leaner configuration costs \$0.35 at $p=0.6$, cost per success is \$0.625 versus \$0.583 — the weaker agent is cheaper per resolved task, until failure handling, escalation labour, or user churn is priced in, at which point the ranking typically flips.
+
+### Edge cases and failure analysis
+
+Final-state verifiers can be gamed by trajectories that reach the goal state through forbidden means — deleting the record that blocked completion, refunding to silence a complaint — so policy-violation checks must run over the trajectory, not only the endpoint. The opposite trap is over-constraining the path: scoring against one reference sequence penalises valid alternative routes and teaches the agent to mimic the reference rather than solve the task, so trajectory rubrics should score properties (no redundant writes, approval obtained, recovery after error) rather than exact step identity. Environment leakage is endemic: seeded databases that never change let the agent memorise ids across trials, inflating $p$; reseeding and entity renaming keep trials honest. Judge-scored trajectory quality inherits judge biases toward fluent, verbose traces, and a judge from the same model family may excuse its own failure style. Fault injection has its own edge: injecting tool failures at unrealistic rates measures a world that does not exist and can dominate the suite, so injected-fault tasks should be a labelled stratum with its own threshold.
+
+### Decision rules and thresholds
+
+Report completion, pass^k at the $k$ matching deployment exposure, cost per success, and policy-violation rate as a bundle; block promotion if any one regresses beyond its tolerance, since each guards a different failure. Size trials from the decision: to distinguish $p=0.80$ from $0.85$ on a task family needs hundreds of trials, so do not litigate two-point deltas from 40 runs. Keep a frozen task core for trend, add fresh tasks for coverage, and version the environment so score changes are attributable. Require trajectory review of a sample of successes, not only failures, because lucky unsafe successes are where verifier blind spots hide. When completion rises but steps and cost rise faster, treat it as a regression until proven otherwise.
+
+### Sources
+
+- Yao et al., [$\tau$-bench: A Benchmark for Tool-Agent-User Interaction](https://arxiv.org/abs/2406.12045) — state-based grading and the pass^k reliability metric.
+- Anthropic, [Demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents) — tasks, trials, graders, transcripts and outcomes.
+
 ## Cheat sheet
 
 - Verify outcomes in environment state, never in narration.

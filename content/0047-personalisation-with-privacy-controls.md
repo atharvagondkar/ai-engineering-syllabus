@@ -82,6 +82,29 @@ Consider children, employees, and other power-asymmetric contexts separately: co
 **Q4: Prevent profile exfiltration via injection?** Minimise profile in context, delimit it as data, output-filter for profile fields, and red-team extraction prompts.
 **Q5: Deletion request handling?** Propagate across stores, embeddings, caches; confirm completion; keep only legally required audit records.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Personalisation value and privacy risk scale with different variables, and conflating them produces bad trade-offs. Value comes from relevance of the signal to the current task; risk grows with sensitivity, identifiability, retention and sharing breadth. A useful decomposition is to ask, for each stored attribute, what quality lift it buys on measured outcomes versus which risk factor it inflates. Explicit preferences ("examples first", "Hindi glosses for finance terms") typically buy most of the lift at the lowest risk, because the user stated them for this purpose. Behavioural history buys less per unit risk, since its meaning is context-bound. Inferred attributes buy the least reliable lift at the highest risk: the inference may be wrong, the user never agreed to it, and sensitive inferences — health, politics, financial distress, sexuality — can cause harm merely by existing in a profile that leaks, is subpoenaed, or is shown back at the wrong moment.
+
+Where aggregate statistics about users are needed, differential privacy gives a formal dial. A mechanism is $\epsilon$-differentially private if for neighbouring datasets $D, D'$ differing in one person and any output set $S$,
+
+$$P[M(D)\in S]\le e^{\epsilon}\,P[M(D')\in S]$$
+
+Smaller $\epsilon$ means stronger privacy and, via mechanisms such as adding Laplace noise scaled by sensitivity over $\epsilon$, noisier outputs. The equation's practical lesson is that privacy loss composes: ten queries at $\epsilon=0.5$ are not $\epsilon=0.5$ overall. Personalisation of an individual's own experience is usually not a differential-privacy problem — the user is meant to see their own data reflected — but analytics, model improvement and any cross-user learning are, and budgets must be tracked across releases rather than per query.
+
+Consent and purpose limitation are architectural, not copywriting. Each profile attribute should carry purpose tags, and the read path checks purpose at retrieval time, so data collected to personalise explanations cannot silently be reused for advertising ranking or credit-like decisions. Revocation must propagate: deleting a profile fact means removing it from the store, the embedding index, caches and derived summaries, and stopping its influence on future context assembly. Retention TTLs bound the blast radius of both breaches and stale inferences; mastery estimates, mood-like signals and location history decay in validity quickly and should expire by default, while user-stated preferences persist until changed.
+
+Hypothetical sensitivity analysis: a learning assistant tests three profile designs on 20,000 users. Explicit-preferences-only lifts task completion by 3.1 points with near-zero complaints. Adding behavioural history (topics attempted, error patterns, 90-day TTL) lifts completion 4.4 points. Adding inferred attributes (ability band, inferred first language, inferred income tier for pricing examples) lifts it only to 4.7 points while generating a complaint rate forty times higher and one regulatory inquiry about the income inference. The marginal 0.3 points cost disproportionate risk, so the inferred tier is removed and the behavioural tier kept with its TTL and an inspector UI. Note how the decision required measuring complaint and risk rates alongside lift; a quality-only dashboard would have shipped all three tiers.
+
+Edge cases include shared devices and family accounts where personalisation exposes one person's profile to another, minors' data with stricter rules, and personalisation that degrades service for sparse-data groups — new users or minority-language users receiving worse defaults because the model leans on profile signals they lack. Evaluate quality by cohort, including the no-profile cohort, so personalisation does not quietly become a tax on privacy-conscious users who opt out.
+
+Decision rules: prefer explicit over behavioural over inferred signals, and refuse to store inferred sensitive attributes at all unless a named, consented purpose requires them. Minimise retention with per-attribute TTLs, tag purposes and enforce them at read time, and ship a profile inspector with edit and delete before shipping new signal collection. Measure lift, complaint rate and cohort gaps together; if a signal's marginal lift is within measurement noise, delete the signal. Design to the strictest applicable regime among your markets — GDPR and India's DPDP Act both formalise consent, purpose limitation and erasure — rather than retrofitting after expansion.
+
+### Sources
+
+- Regulation (EU) 2016/679 (GDPR), official text — https://eur-lex.europa.eu/eli/reg/2016/679/oj
+- NIST Privacy Framework — https://www.nist.gov/privacy-framework
+
 ## Cheat sheet
 - Prefer explicit > behavioural > inferred; ban sensitive inference.
 - Minimise fields, purpose-tag reads, TTL retention, audit access.

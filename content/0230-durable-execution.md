@@ -78,6 +78,26 @@ Hypothetical: an invoice-processing agent runs 12 steps, including "post payment
 
 **Q5. What do you checkpoint — full state or diffs?** Full state is simpler and fine while state stays under a few hundred KB; diffs or reference-based storage when transcripts grow. Measure state size per step before optimising.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Durable execution rests on separating intent, effect and acknowledgement. A step that mutates the world passes through three moments: the harness records that it intends to act, the external system applies the effect, and the harness records the outcome. A crash can fall between any pair. If intent was never persisted, resume may choose a different action. If the effect happened but acknowledgement was lost, resume cannot distinguish success from failure by inspection alone. Idempotency resolves that ambiguity by making the effect addressable: replaying the same deterministic key returns the original outcome instead of applying a second effect. Formally, for key $\kappa = H(\text{run}, \text{step}, \text{tool}, \text{canonical arguments})$, the downstream system should guarantee
+
+$$\text{apply}(\kappa, x) \circ \text{apply}(\kappa, x) = \text{apply}(\kappa, x)$$
+
+in observable state, with the second call returning the first call's receipt. At-least-once delivery plus that guarantee yields effectively-once outcomes, whereas exactly-once execution across independent systems is generally unattainable because no atomic commit spans the model harness, network and downstream service.
+
+Checkpoint placement follows from the same reasoning. Persist before a side effect to capture intent, persist after it to capture the receipt, and treat the interval between as a reconciliation zone rather than a gap. Human interrupts are simply long-lived checkpoints with an external resume event, which means expiry, ownership and authorisation of the resuming actor belong in the state schema. Replay-based engines add another constraint: workflow code must be deterministic so re-executing history reconstructs the same decisions, while nondeterministic work is pushed into activities whose results are recorded.
+
+Suppose a hypothetical grants-disbursement agent processes 3,000 cases daily across nine steps, checkpoints averaging 180 KB of state, and each run waits a median of five hours for approval. Storage for one day of checkpoints, keeping every step, is roughly $3000 \times 9 \times 180\text{ KB} \approx 4.9$ GB before indexes and replication, which argues for pruning intermediate checkpoints after completion while retaining an audit summary. Sensitivity check: if transcript-heavy state grows to 900 KB per checkpoint, daily volume jumps to about 24 GB, and write latency may rival tool latency; storing references to large artefacts instead of embedding them becomes mandatory rather than elegant. On reliability, if workers crash during 0.4% of payment steps and idempotency is absent, expected duplicate-payment exposure is $3000 \times 0.004 = 12$ cases daily, a number that dwarfs most model-quality concerns.
+
+Edge cases include clocks and schemas as much as crashes. A timer that fires during a deploy must not be lost or doubled. Resuming a month-old run under new policy may be legally wrong even when technically clean, so policy version belongs in state. Compensating actions can fail halfway, leaving a saga neither completed nor undone. Secrets captured in checkpoints outlive their intended scope. Two resume events racing, such as an approver clicking while a timeout escalates, need compare-and-swap transitions rather than last-writer-wins updates.
+
+Use thresholds tied to blast radius. If a step is irreversible and its receipt cannot be queried, then require pre-persisted intent, a deterministic idempotency key and a manual reconciliation path before automation. If median human wait exceeds the deploy interval, then checkpointed suspension is compulsory; in-memory runs will strand work. If checkpoint state exceeds roughly 500 KB per step, then externalise transcripts and artefacts by reference. If a suspended run's schema or policy version is older than the supported migration window, then route it to an operator instead of resuming silently. If retry attempts exceed five without a changed input or error class, then park the run with full state and page an owner; further retries are noise, not resilience.
+
+### Sources
+- Temporal, What Is Durable Execution?: https://docs.temporal.io/durable-execution
+- Temporal, Workflow Execution Overview: https://docs.temporal.io/workflow-execution
+
 ## Cheat sheet
 
 - Checkpoint after every step; persist intent before side effects.

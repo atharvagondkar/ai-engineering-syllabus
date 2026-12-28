@@ -96,6 +96,26 @@ Hypothetical: a customer-support assistant team runs the loop for two quarters. 
 
 **Q5. What breaks the loop most often?** Ritual without decisions, skipped calibration, and capacity starvation; each has a structural fix rather than a motivational one.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+Calibration has a measurable core: agreement between the judge and human labels, corrected for chance. Cohen's kappa is $\kappa = (p_o - p_e)/(1 - p_e)$, where $p_o$ is observed agreement and $p_e$ is the agreement expected if both raters labelled independently at their observed base rates. The correction matters because a judge that passes everything agrees with humans on every good answer; with a 90% pass base rate that useless judge still shows $p_o = 0.90$, while $p_e$ is also near 0.90 and kappa correctly collapses toward zero. Kappa's known weakness is prevalence sensitivity: when one class dominates, $p_e$ rises and kappa falls even at fixed raw agreement, so a kappa drop must be read alongside the confusion matrix and class balance before concluding the judge degraded. Drift in inputs is tracked separately, for example with population stability index over score or topic buckets, $\text{PSI} = \sum_i (a_i - e_i)\ln(a_i/e_i)$, comparing actual shares $a_i$ against expected shares $e_i$; the common heuristics (below 0.1 stable, 0.1–0.25 investigate, above 0.25 major shift) are conventions, not laws, and should be re-derived from the metric's own historical wobble.
+
+The loop's other derivation is sample sizing for the calibration set itself. Agreement estimated from $n$ double-labelled cases carries standard error about $\sqrt{p_o(1-p_o)/n}$, so distinguishing kappa 0.70 from 0.60 — a drop worth acting on — needs on the order of a few hundred labels, not the fifty a busy team grabs. Control-chart thinking applies to the weekly score trend: an exponentially weighted moving average with a small smoothing constant detects slow decay that week-to-week comparisons drown in noise, while a frozen anchor set, never refreshed, separates product change from instrument change because any movement on identical inputs is instrument or model drift by construction.
+
+$$\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad \text{SE}(p_o) \approx \sqrt{\frac{p_o(1-p_o)}{n}}$$
+
+Hypothetical worked example: a monthly calibration sample of 300 production answers is human-labelled; judge and humans agree on 255, so $p_o = 0.85$. Humans pass 70% and the judge passes 74%, giving $p_e = 0.70 \times 0.74 + 0.30 \times 0.26 = 0.596$, hence $\kappa = (0.85 - 0.596)/(1 - 0.596) \approx 0.63$. The standard error on $p_o$ is $\sqrt{0.85 \times 0.15/300} \approx 2.1$ points, so agreement is 85% ± about 4 points at 95% confidence — if last month's kappa was 0.70 on a similar sample, this month's 0.63 is within noise and should trigger a larger sample, not a rubric rewrite. Sensitivity check: had the same 85% agreement occurred on a set where humans pass 90%, $p_e$ would approach 0.83 and kappa would fall near 0.12, exposing that the sample, not necessarily the judge, changed character.
+
+Failure analysis for the loop itself: sampling only escalated or downvoted conversations calibrates the judge on the hardest slice and biases prevalence, so calibration samples must be drawn from all traffic with stratification, while failure mining draws from the unhappy tail — two different samples for two different questions. Goodhart effects appear when teams optimise the judge's visible criteria (length, formatting, hedging) and real quality stalls; rotating in fresh human benchmarks is the antidote. Annotator drift is indistinguishable from judge drift in a single agreement number; the identification trick is a small set of gold cases with settled labels re-inserted blindly each cycle, so movement on gold implicates annotators or judge, and movement only on new cases implicates the product or the traffic. Simpson's paradox can make every segment improve while the aggregate falls, purely from mix shift toward harder segments, which is why trends are reported per segment and mix-adjusted.
+
+Decision rules: recalibrate when kappa's confidence interval excludes the value the thresholds were derived under, when PSI on input mix crosses the investigate band for two consecutive cycles, or when the provider changes the judge model — whichever comes first; change one instrument at a time and annotate series breaks rather than silently rebasing; promote a production failure cluster into the golden set only with a label and a dedupe check, or the set fills with near-identical cases that overweight one bug; and cap loop work by expected value, fixing clusters in frequency × severity order and stopping when the next cluster's expected gain is below the cost of the cycle that would fix it.
+
+### Sources
+
+- Cohen, J. (1960), "A coefficient of agreement for nominal scales" — https://doi.org/10.1177/001316446002000104
+- Google, "Rules of Machine Learning" — https://developers.google.com/machine-learning/guides/rules-of-ml
+
 ## Cheat sheet
 
 - Weekly: sample → cluster → fix top cluster → verify → gated rollout.

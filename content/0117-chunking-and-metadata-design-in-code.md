@@ -79,6 +79,26 @@ Hypothetical: a 900-page operations manual averages 650 tokens per page, about 5
 **Q4: A chunk is retrieved but the answer needs the previous paragraph. Fix?** Parent-child retrieval or neighbour expansion: match small, return the enclosing section within the token budget.
 **Q5: How do you update one corrected page?** Stable chunk IDs plus document version let you delete and re-embed only affected chunks, then verify no stale version remains retrievable.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The dilution problem can be derived from mean pooling intuition. If a chunk vector behaves roughly like an average of its passage representations, a chunk covering one relevant topic and four irrelevant ones has its similarity to a focused query shrunk by the irrelevant mass. Real embedding models are not literal averages, and attention can weight salient spans, but the direction holds: topical heterogeneity inside a chunk blurs the match. The opposing force is context starvation. A chunk that states a limit without its unit, population, or effective date may match a query perfectly and still mislead the generator. Optimal chunk size is therefore where marginal recall gained from sharper matching equals marginal loss from missing qualifiers, and that point depends on document genre, which is why a single global size is a starting guess rather than a law.
+
+Overlap and headers change the accounting. With chunk size $s$ and overlap $o$, the stride is $s-o$, so vector count grows by the factor $s/(s-o)$ relative to no overlap; $20\%$ overlap means $25\%$ more vectors. A context header of $h$ tokens prepended to each chunk consumes prompt budget on every retrieval, so $k$ retrieved chunks cost $k(s+h)$ tokens before the question and instructions. Parent-child indexing separates the matching unit from the reading unit: small children maximise match precision, parents restore context, and deduplication by parent prevents the same section filling the prompt several times.
+
+$$
+N_{vectors}\approx\frac{T}{s-o}, \qquad \mathrm{prompt\ tokens}\approx k\,(s+h)+\mathrm{question}+\mathrm{instructions}
+$$
+
+Hypothetical sensitivity analysis: a corpus holds $40$ million tokens and the prompt budget for retrieved text is $6{,}000$ tokens. At $s=800$, $o=100$, $h=40$, the index holds about $57{,}000$ vectors and $k=7$ chunks fill the budget. At $s=350$, $o=50$, $h=40$, vectors rise to about $133{,}000$ and $k=15$ chunks fit, but each carries less surrounding argument and headers consume $600$ of the $6{,}000$ tokens. If labelled evaluation shows recall@7 of $0.81$ for the larger size and recall@15 of $0.84$ for the smaller, the smaller size wins on recall while costing roughly $2.3\times$ the vectors and more reranking candidates. If instead answers require multi-step procedures, the larger chunks may produce higher answer correctness despite lower recall, because the retrieved unit contains the whole procedure. Measure both stages; optimising recall alone can degrade the final answer.
+
+Edge cases are structural. Tables split across chunks lose headers, code split mid-function loses signatures, and lists split between items lose the governing instruction. Headings that are also questions, such as FAQ pages, want the question kept with its answer. Metadata errors are as damaging as boundary errors: a wrong effective date makes version filtering confidently wrong, and access labels applied after ranking leak through result counts. Semantic splitting can produce wildly variable sizes that break prompt budgeting unless caps and merges are enforced. Near-duplicate chunks from overlapping windows crowd out diverse evidence unless span-level deduplication runs before prompting.
+
+Decision rules: start structure-aware where headings exist, cap oversized sections and merge tiny ones, and fall back to recursive splitting for unstructured text. Prepend title and section path to the embedded text, keep metadata typed and filterable, enforce access control inside the query, and give every chunk a stable identifier derived from document and position or content hash. Tune size, overlap, and $k$ together on a labelled question set, reporting recall and answer correctness, and revisit the choice when the corpus, embedding model, or question mix changes. If chunks must be small for matching but answers need context, adopt parent-child rather than compromising on one size for both jobs.
+
+### Sources
+- Anthropic, Introducing Contextual Retrieval: https://www.anthropic.com/engineering/contextual-retrieval
+- Günther et al., Late Chunking (arXiv:2409.04701): https://arxiv.org/abs/2409.04701
+
 ## Cheat sheet
 - Chunk = smallest self-contained meaning; start 400–800 tokens, tune by recall@k.
 - Prefer structure-aware boundaries; cap oversized sections, merge tiny ones.

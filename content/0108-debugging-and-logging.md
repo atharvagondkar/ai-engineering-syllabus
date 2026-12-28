@@ -94,6 +94,26 @@ Hypothetical: intermittent 500 errors in an AI summarisation endpoint, roughly 2
 
 **Q5. How do you control log cost and privacy?** Sample high-volume success, keep errors, limit cardinality, redact PII/secrets, set retention, restrict access.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+Logging is a sampling and storage problem before it is a formatting problem. Volume scales as request rate times record size times retention: at 5,000 requests per second with a 1 KB structured record each, a service emits about 432 GB per day, and a 30-day retention holds roughly 13 TB before replication — a real budget line that must be allocated deliberately. Sampling successes at rate $s$ while keeping all errors preserves failure evidence and still supports rate estimation, because the sampled success count divided by $s$ is an unbiased estimator of total successes, with variance growing as $s$ shrinks; dashboards built on sampled logs must carry that uncertainty instead of displaying false precision. Cardinality is the silent multiplier in metrics derived from logs: a field with unbounded values (user id, prompt hash, free-text error) used as a metric label creates a time series per value, and storage and query cost explode combinatorially when several such fields combine. High-cardinality data belongs in logs and traces, which are searched, not in metrics, which are aggregated.
+
+Debugging itself is search over hypotheses, and its efficiency follows information gain: each test should split the remaining hypothesis space as evenly as possible, which is why bisecting commits, components, or input features beats testing hypotheses in order of personal suspicion. A trace id propagated through every hop converts that search from archaeology into query: one identifier joins API, queue, model, and tool records into a single causal story, and head-based trace sampling (decide at request start) risks discarding exactly the rare failing traces, which tail-based sampling (decide after seeing the outcome) exists to retain at higher infrastructure cost.
+
+$$V = \lambda \cdot b \cdot T, \qquad \hat{N}_{\text{success}} = \frac{n_{\text{sampled}}}{s}, \qquad \text{Var}(\hat{N}) \approx \frac{N(1-s)}{s}$$
+
+Hypothetical worked example: an AI endpoint serves 2,000 requests per second. Logging one 800-byte structured record per request plus one per model call doubles that to roughly 276 GB per day. Keeping all errors (1.5% of traffic) and sampling successes at 5% cuts volume to about $276 \times (0.015 + 0.985 \times 0.05) \approx 18$ GB per day, a 94% reduction, while a sampled-success estimate of daily volume still has a relative standard error well under 1% because the sampled count is in the millions. Sensitivity: the same 5% sampling applied to a rare segment that is 0.1% of traffic yields only about 860 sampled records per day for that segment, so segment-level error rates estimated from logs become noisy — the remedy is stratified sampling that keeps rare or high-value segments at higher rates, or deriving segment rates from metrics rather than sampled logs. Retention sensitivity cuts the other way: halving retention from 30 to 15 days halves storage but destroys the ability to compare against last month's incident, so retention should be set from the debugging questions actually asked, with cheap cold storage for the long tail.
+
+Edge cases: logging can change the behaviour being debugged — synchronous log writes in a hot path add latency, and verbose logging can mask race conditions (the classic Heisenbug), so logging should be asynchronous and its overhead measured. Async code loses implicit context unless context variables carry the trace id across awaits; a log line missing its trace id is an orphan that cannot join the story. Clock skew across services makes timestamp ordering unreliable for causality; trace parentage, not wall time, defines what caused what. Prompts and payloads logged raw leak PII and secrets into a system with broader access and longer retention than the product database; log identifiers, hashes, token counts, and redacted excerpts, with full payload capture behind explicit, audited, short-lived debug flags. ERROR level inflation destroys alerting: if routine validation failures log as ERROR, the alert threshold must rise until real failures hide inside it.
+
+Decision rules: emit structured records with stable field names at boundaries and decision points, never inside hot loops; propagate one trace id end to end and include model, prompt version, token counts, and outcome on AI calls; sample successes, keep errors, stratify rare segments, and publish the sampling rate with every dashboard derived from logs; alert on burn rate against an error budget with links to example traces, rather than on raw error counts that scale with traffic; and close every incident by adding the log field or test whose absence made the diagnosis slow, so instrumentation improves from scars like the test suite does.
+
+### Sources
+
+- OpenTelemetry documentation, "Traces" — https://opentelemetry.io/docs/concepts/signals/traces/
+- Python documentation, "logging" — https://docs.python.org/3/library/logging.html
+
 ## Cheat sheet
 
 - Method: reproduce → bisect → hypothesise → refute cheaply → fix root cause → regression test.

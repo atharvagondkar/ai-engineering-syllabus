@@ -78,6 +78,28 @@ Retraining on a broken pipeline and baking the bug in; monitoring only aggregate
 **Q4. PSI interpretation?** Rule of thumb <0.1 stable, 0.1–0.25 moderate, >0.25 large; always inspect which bins moved and whether pipeline or population caused it.
 **Q5. Online learning risks?** Poisoning, feedback loops, instability; needs guardrails, validation, rollback — most teams use frequent batch retraining instead.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Decomposing drift so the remedy matches the cause
+Write the joint distribution as $P(x,y)=P(y\mid x)P(x)$. Covariate drift changes $P(x)$ while $P(y\mid x)$ holds; concept drift changes $P(y\mid x)$ itself; label drift changes $P(y)$, which by Bayes' rule must move at least one of the other two. The distinction is operational, not academic. Under pure covariate drift, importance weighting can correct training: weight each example by $w(x)=P_{\text{new}}(x)/P_{\text{old}}(x)$, and the weighted old sample estimates risk under the new input distribution. Under concept drift no reweighting of old data helps, because the labels themselves encode an obsolete relationship; only fresh labelled data, or a shorter training window, repairs it. Detection statistics quantify distributional distance: population stability index $\text{PSI}=\sum_b (a_b-e_b)\ln(a_b/e_b)$ over bins, the Kolmogorov–Smirnov supremum gap between CDFs, or a classifier two-sample test whose AUC above $0.5$ signals separability. None of these measures harm directly; harm is drift multiplied by the model's sensitivity in the region that moved, which is why score-distribution and calibration monitoring complement feature-level tests.
+
+Label delay shapes everything. If outcomes mature after $60$ days, performance monitoring is blind for two months, so proxy signals — input drift, score drift, approval-rate shifts, early delinquency indicators — carry the monitoring load, with matured-label metrics as confirmation rather than first alarm.
+
+$$P_t(x,y)=P_t(y\mid x)\,P_t(x),\qquad \text{PSI}=\sum_b (a_b-e_b)\ln\frac{a_b}{e_b}.$$
+
+### Second worked example (hypothetical): PSI sensitivity
+Hypothetically, a credit model's top feature is utilisation, binned into deciles from training. In production one bin expected at $e=0.10$ now holds $a=0.16$; its PSI contribution is $(0.16-0.10)\ln(0.16/0.10)=0.06\times0.47\approx0.028$. If three adjacent bins shift similarly, total PSI approaches $0.09$, conventionally "moderate". Now the sensitivity question: if the model's score barely depends on utilisation above the median because a cap feature dominates, realised AUC may move by $0.001$; if utilisation is the dominant split, the same PSI can coincide with calibration error doubling in the affected segment. The lesson is to pair every drift statistic with a segment-level performance or calibration check before triggering retraining, and to calibrate PSI thresholds on your own history of harmless seasonal movement — salary-day and festival seasonality in Indian payments data routinely produces PSI excursions that revert within a week.
+
+### Edge cases and failure analysis
+Drift detectors false-alarm on their own plumbing: a logging change, a new app version sending a field in different units, or a marketing campaign that legitimately changes mix. Retraining on such artefacts bakes the bug into the model. Feedback loops are subtler: a model that declines applicants generates no outcomes for them, so retraining data confirms its own decisions and drift in the declined region is unobservable without randomised approvals or reject inference. Abrupt drift after a policy or product change needs immediate intervention, while gradual drift suits scheduled retraining; confusing the two either wastes compute or leaves a broken model live. Adversarial drift — fraud rings probing and adapting — is concept drift with an opponent, and retraining cadence becomes part of the security posture.
+
+### Decision rules
+Monitor in layers: data quality and schema first, feature and score drift second, calibration and performance on matured labels third. Retrain on a schedule as a floor, with drift-triggered retraining only when drift coincides with calibration or segment degradation, otherwise you chase noise. Prefer expanding-window training under stability, sliding windows under genuine concept drift, and always validate a retrained model on the most recent time slice, never a random split that leaks the new regime into training. Keep the previous model deployable for instant rollback when a retrain itself turns out to be the incident.
+
+### Sources
+- Gama et al., "A survey on concept drift adaptation", ACM Computing Surveys 2014: https://doi.org/10.1145/2523813
+- TensorFlow Data Validation guide: https://www.tensorflow.org/tfx/guide/tfdv
+
 ## Cheat sheet
 - P(x) drift vs P(y|x) drift vs P(y) drift: different signatures, different fixes.
 - PSI <0.1 / 0.1–0.25 / >0.25 heuristic bands; inspect bins, check pipeline first.

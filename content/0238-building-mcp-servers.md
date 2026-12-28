@@ -87,6 +87,26 @@ Hypothetical: wrapping an internal billing system. First attempt exposes `query_
 
 **Q5. Local stdio or remote HTTP for a team tool?** Remote HTTP with OAuth when shared, audited, or holding sensitive credentials; stdio when it must touch local files/processes. Never distribute a stdio server that bundles shared secrets.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Tool design is interface design for a probabilistic caller. Each additional tool competes for selection, and each ambiguous description raises the chance that a neighbouring tool is chosen. A useful mental model treats selection accuracy as falling with catalogue size and description overlap; if pairwise confusion between similar tools occurs with small probability $\epsilon$, then expected confusions grow roughly with the number of similar pairs, on the order of
+
+$$E[\text{confusions}] \propto \binom{n}{2}\epsilon$$
+
+for $n$ tools in a family. The quadratic term is why CRUD sprawl hurts disproportionately: adding the fortieth table-shaped tool does not add one unit of confusion, it adds thirty-nine new pairwise boundaries the model must keep straight. Task-shaped tools shrink $n$ and make boundaries semantic, such as searching versus fetching by known identifier, which descriptions can state crisply and evaluations can measure.
+
+Schemas are the second line of defence. Enums, ranges, required fields, format constraints and closed objects convert whole classes of model error into validation failures before execution. Error messages then become teaching signals: naming the violated constraint and the acceptable alternative lets the model repair in one step, whereas a bare failure invites identical retries. Results need equal discipline, with structured content for machines, a compact rendering for context, pagination cursors for lists, and explicit truncation flags so absence of evidence is not mistaken for evidence of absence.
+
+Imagine a hypothetical inventory server initially exposing 46 tools across tables and actions. Golden-prompt selection accuracy sits at 79%, with most errors among near-identical lookup tools. Consolidating to 13 task-shaped tools, tightening descriptions with when-to-use and when-not-to-use clauses, and adding schema constraints raises selection to 93% in this scenario. Sensitivity check: if catalogue growth later adds 20 specialised tools without removing old ones, pairwise boundaries jump from $\binom{13}{2}=78$ to $\binom{33}{2}=528$, nearly sevenfold, and selection would be expected to sag unless filtering by task context hides irrelevant families. If instead descriptions alone are polished while all 46 tools remain, gains plateau because the model still arbitrates among redundant options under time and context pressure.
+
+Implementation traps include tools that mirror internal endpoints rather than user intents, arguments accepting free-form filters that smuggle in query languages, and write tools whose idempotency depends on the model remembering a key. Returning database rows verbatim leaks fields nobody intended to expose. Timeouts without partial-result semantics leave the model unsure whether an action happened. Audit logs that record tool names but not caller, arguments hash and outcome cannot reconstruct incidents. Versioning tools in place silently breaks hosts whose prompts and evaluations assumed prior behaviour.
+
+Apply builder's thresholds. If two tools are confused in over 3% of golden prompts, then merge them, rename around the distinguishing condition, or state that condition first in both descriptions. If a list tool can return more than about 50 items, then paginate by default and cap page size server-side. If a write is not idempotent by construction, then add a deterministic key or an approval step before exposing it. If validation errors exceed 5% of calls, then strengthen schemas and examples rather than blaming the model. If a new tool cannot name the user task it serves in one sentence, then do not ship it; catalogue restraint is a feature.
+
+### Sources
+- Model Context Protocol, Tools Specification: https://modelcontextprotocol.io/specification/2025-06-18/server/tools
+- JSON Schema Specification: https://json-schema.org/specification
+
 ## Cheat sheet
 
 - Task-shaped tools, tight schemas (enums, bounds, no extra props), honest annotations.

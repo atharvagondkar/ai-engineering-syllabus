@@ -78,6 +78,37 @@ Hypothetical: a support copilot reads tickets, searches a knowledge base, and ca
 4. **What goes in a system prompt safely?** Behavioural instructions only — no API keys, no confidential business rules you cannot afford to see quoted back.
 5. **How do you test coverage of the Top 10?** Maintain a red-team regression suite with at least one exploit attempt per applicable category, run on every prompt/model/tool change.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### From a catalogue to a risk number
+
+A top-ten list becomes engineering input when each entry is scored for your system rather than recited. A usable model multiplies exposure, exploitability and impact, then discounts by control effectiveness:
+
+$$R = E \times X \times I \times (1-c)$$
+
+with each factor on a small ordinal scale, say $1$–$5$, and $c$ the fraction of risk a tested control removes. The multiplication matters: a catastrophic impact ($I=5$) behind negligible exposure ($E=1$, an internal tool on a segmented network) can rank below a moderate flaw on a public endpoint, which is the correct prioritisation and the opposite of sorting by scariness. Chained risks deserve explicit treatment because the catalogue's entries compose. Prompt injection (LLM01) is often the entry, excessive agency (LLM06) the amplifier, and sensitive information disclosure (LLM02) the payload; the chain's probability is roughly the product of conditional probabilities at each step, so breaking any single link — least-privilege tools, output validation, tenant-scoped retrieval — collapses the whole chain's risk. Scoring links individually and missing the chain is how a system passes ten reviews and still gets breached through their combination.
+
+### Scoring a hospital intake assistant
+
+Consider a hypothetical patient-intake assistant that reads uploaded referral letters, queries appointment slots and can book or cancel visits. Score three chains. Injection via a referral letter steering the booking tool: exposure $4$ (uploads are attacker-controllable), exploitability $4$, impact $4$ (wrong bookings, cancelled care), existing control effectiveness $c=0.5$ from instruction hierarchy alone, giving $R=4\times4\times4\times0.5=32$. Cross-patient disclosure through a shared vector index without tenant filtering: $E=3$, $X=3$, $I=5$, $c=0.2$ because filtering exists but is applied after ranking, so $R=3\times3\times5\times0.8=36$ — the top priority despite injection's higher catalogue position. Unbounded consumption via huge uploads: $E=4$, $X=5$, $I=2$, $c=0.7$ with size limits and quotas, $R=12$. Sensitivity check: adding server-side booking validation that rejects cancellations not matching the authenticated patient raises the first chain's $c$ to $0.9$ and drops $R$ to $6.4$, below consumption risk, without improving the model's injection resistance at all. Conversely, exposing the same assistant on a public website raises exposure terms across the board and reorders priorities again — the scores are properties of the deployment, not the model.
+
+### Where checklist thinking fails
+
+The list lags the field: agent-specific risks, tool-ecosystem supply chain issues and multimodal injection evolve faster than annual revisions, so absence from the catalogue is not absence of risk. Controls claimed on paper inflate $c$; an output filter that has never been tested against encoded payloads deserves $c$ near zero until red-teamed. Classic vulnerabilities hide inside LLM entries — model output rendered as HTML is cross-site scripting with extra steps, and treating it as a novel AI problem delays applying two decades of known fixes. Misinformation (LLM09) resists the scoring frame because impact depends on whether users act on outputs, which is a product-design question about presentation and verification affordances, not only model accuracy. And supply-chain risk (LLM03) is routinely under-scored because the compromised component — a fine-tuned adapter, an MCP server, a dataset — arrives through a trusted channel wearing a version number.
+
+### Decision rules for applying the catalogue
+
+- If a risk chain scores $R\ge25$ on your deployment's numbers, then it blocks launch until a tested control brings it below threshold; catalogue rank alone neither blocks nor clears.
+- If a control's effectiveness $c$ has not been measured by an adversarial test in the current quarter, then score it at most $0.3$ regardless of vendor claims.
+- If the system gains a new tool, data source or user population, then re-score all ten entries before release, because exposure terms changed even if code did not.
+- If model output reaches a browser, database, shell or another tenant, then apply the corresponding classic control (encoding, parameterisation, sandboxing, authorisation) in deterministic code, not in the prompt.
+- If two entries chain into a plausible attack path, then score the chain as its own line item and assign it an owner.
+
+### Sources
+
+- [OWASP GenAI Security Project: LLM Top 10](https://genai.owasp.org/llm-top-10/)
+- [NIST AI 100-1, Artificial Intelligence Risk Management Framework](https://doi.org/10.6028/NIST.AI.100-1)
+
 ## Cheat sheet
 
 - 2025 list: Injection, Disclosure, Supply Chain, Poisoning, Output Handling, Excessive Agency, Prompt Leakage, Vector Weaknesses, Misinformation, Unbounded Consumption.

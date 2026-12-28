@@ -94,6 +94,25 @@ Hypothetical: replacing a support assistant's model. Two weeks shadow: candidate
 
 **Q5. How do you handle a mid-rollout slice regression?** Hold or roll back exposure, fix and shadow-test the correction, then resume phases; the flag makes this a config change, not an incident.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Rollout design is sequential hypothesis testing with asymmetric costs: shipping a regression to everyone is expensive, but so is delaying a genuine improvement while gathering certainty nobody needs. The sample size for comparing a binary success rate between candidate and control, per arm, at two-sided $\alpha=0.05$ and 80% power is
+
+$$n \approx \frac{(1.96+0.84)^2\,[p_1(1-p_1)+p_2(1-p_2)]}{(p_1-p_2)^2}.$$
+
+At a baseline success rate of 80%, detecting a 2-point drop to 78% requires about $7.84(0.160+0.172)/0.0004\approx 6{,}500$ users per arm; detecting a 5-point drop needs only about 1,100 per arm. This arithmetic, run before choosing canary percentages, is what separates a designed rollout from theatre: a 1% canary on a feature with 20,000 daily users yields 200 candidate users a day, so a 2-point regression needs over a month to confirm statistically — during which the honest options are accepting a wider tolerance band, using shadow-mode judge comparisons on far larger samples, or gating on more sensitive leading indicators such as edit rate. Repeated peeking compounds the problem: checking a nominal $p<0.05$ gate daily for two weeks inflates the false-alarm rate several-fold, so either pre-commit to fixed decision windows or use alpha-spending / always-valid sequential tests that price in continuous monitoring.
+
+**Hypothetical sensitivity analysis.** A support assistant serving 100,000 sessions a day shadows a candidate for a week: judge comparison on 20,000 sampled pairs shows the candidate preferred 54% of the time, a standard error near 0.35 points, so the preference is real but says nothing about user behaviour. Canary at 2% gives 2,000 candidate sessions daily; escalation baseline is 18%, and the pre-registered guardrail is escalation no worse than +1.5 points. After two days ($n=4{,}000$ per arm roughly, counting control subsample), the standard error on the escalation difference is about $\sqrt{2(0.18)(0.82)/4000}\approx 0.86$ points, so the guardrail can just barely be adjudicated; a +0.4 observed difference is consistent with both safety and a true +1.2 harm. Promoting to 10% for 48 hours shrinks the error to roughly 0.4 points and makes the same guardrail meaningful. The sensitivity lesson: phase durations should be set by the guardrail metric's variance, not by calendar habit, and rare harms — a 1-in-10,000 safety failure — will never be canary-detectable, which is why offline gate cases and shadow checks carry that risk instead.
+
+Edge cases: shadow traffic doubles inference cost and can distort latency measurements if it shares capacity with production; shadow agents must run with write tools disabled and credentials scoped read-only, verified by attempting a side effect in staging. Consistent assignment matters — randomising per request rather than per user contaminates metrics when users see both versions and learn to game the better one. Novelty and weekday effects mean a canary launched Monday morning compares against a different user mix than the weekend baseline; concurrent control arms, not historical baselines, are the valid comparator. Rollback triggers on cost velocity deserve the same pre-registration as quality: a candidate that loops tool calls can burn budget faster than quality dashboards refresh.
+
+Decision rules: pre-register primary metric, guardrails, minimum $n$ and window per phase, and automatic rollback thresholds before exposure begins; size phases from the power formula so each phase can actually adjudicate its guardrails; hold or roll back on slice regressions even when totals pass, since totals dilute segment harm; require instant flag-based rollback tested in production-like conditions, with a named owner empowered to trigger it without a meeting; and treat shadow disagreement hotspots — intents where candidate and production diverge most — as mandatory human-review queues before canary starts.
+
+### Sources
+
+- Google SRE Workbook, *Canary Releases* — https://sre.google/workbook/canary-releases/
+- Argo Project, *Argo Rollouts documentation* — https://argoproj.github.io/argo-rollouts/
+
 ## Cheat sheet
 
 - Shadow (no user impact) → canary (small %) → phased gates to 100%.

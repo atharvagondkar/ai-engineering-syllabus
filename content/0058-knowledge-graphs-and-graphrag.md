@@ -86,6 +86,40 @@ Budget honestly for the graph lifecycle: initial extraction is the visible cost,
 **Q4: How do you keep the graph fresh?** Incremental extraction on document change, versioned builds, provenance per edge.
 **Q5: Cost concern?** LLM extraction over every chunk at index time; scope entity types and measure lift before scaling.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### What traversal buys that similarity cannot, and what it costs
+
+Vector retrieval answers "what text resembles this question"; graph traversal answers "what is connected to this entity, through which typed relationships, within how many hops". The difference is compositional: a two-hop question — which suppliers provide components used in products affected by this recall — requires joining three facts that may never co-occur in one chunk, so no chunk embedding can rank the answer highly because the answer is not a passage, it is a path. Formally, local GraphRAG retrieves a neighbourhood $N_k(e)$ of matched entities $e$ within $k$ hops and conditions generation on its nodes, edges and provenance chunks; global GraphRAG instead precomputes community summaries and map-reduces partial answers over them. Community detection via the Leiden algorithm optimises modularity, roughly
+
+$$Q = \frac{1}{2m}\sum_{ij}\left[A_{ij} - \frac{k_i k_j}{2m}\right]\delta(c_i,c_j),$$
+
+rewarding partitions where entities link densely within communities and sparsely between them, which is why summaries align with topical clusters rather than arbitrary slices. The cost structure is inverted relative to plain RAG: extraction runs an LLM over every chunk at index time, so indexing cost scales with corpus size and re-indexing on document updates must maintain entity identity, while query-time cost for global questions scales with the number of communities summarised.
+
+Extraction quality compounds multiplicatively along paths. If entity extraction precision is 0.95 and relation extraction precision is 0.90, a two-hop path relying on two relations and three entities is fully correct with probability around $0.95^3 \times 0.90^2 \approx 0.69$ under independence — before entity resolution merges or splits nodes wrongly. That arithmetic is why provenance matters: every edge should point back to its source chunk so answers can cite text, and why graph answers need the same groundedness checking as chunk answers, with the graph treated as a retrieval aid rather than a source of truth.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, index 50,000 incident and supplier documents. Plain hybrid RAG answers factoid questions at 0.86 accuracy, multi-hop connection questions at 0.52, and global theme questions at 0.44. Adding graph expansion — retrieve chunks, add one-hop neighbouring entities and their chunks, rerank — lifts multi-hop to 0.68 with factoid unchanged, for about 1.8× index-time cost. Full GraphRAG with community summaries lifts global questions to 0.71 and multi-hop to 0.72, but indexing costs roughly 6× plain chunking due to extraction calls, and a 5% monthly document churn forces continual re-extraction and entity re-resolution. Sensitivity to extraction model choice is high: a cheaper extractor dropping relation precision from 0.90 to 0.82 erases most of the multi-hop gain, because spurious edges create confident wrong paths that reranking cannot distinguish from real ones. The decision therefore hinges on measured question mix: if global and multi-hop questions are under a tenth of traffic, the expensive index serves a rounding error.
+
+### Edge cases and failure analysis
+
+Entity resolution is the failure centre: "Mercury" the element, planet and bank; subsidiaries sharing names with parents; people with identical names in different regions. Over-merging creates super-nodes that connect everything to everything, making traversal meaningless; under-merging fragments one entity into many, breaking paths. Hallucinated relations from extraction are worse than missing ones because they are asserted with graph authority. Temporal validity is usually absent — an edge true in 2023 ("X is CEO of Y") persists after it stops being true, and traversal has no notion of as-of. Permissions cut across the graph awkwardly: an entity node may be visible while some of its edges derive from restricted documents, so traversal must filter edges by provenance ACL, not just nodes. Scale brings hub nodes — a country, a common product — whose neighbourhoods explode combinatorially at two hops, requiring degree caps or typed-edge restrictions.
+
+### Decision rules
+
+- Adopt graph methods only after measuring question mix; require a meaningful share of multi-hop or global questions to justify extraction cost.
+- Start with hybrid expansion — vector retrieval plus one-hop graph neighbours — before committing to full community-summary GraphRAG.
+- Store provenance from every node and edge to source chunks, enforce ACLs at edge level, and cite chunks, not graph assertions.
+- Budget for entity resolution as a first-class component with its own precision/recall measurement; it is not a preprocessing detail.
+- Cap traversal by hops, degree and edge types, and timestamp edges so as-of queries can exclude expired relations.
+- Re-extract incrementally on document change and version the graph, so stale communities are detectable rather than silent.
+
+### Sources
+
+- Edge et al., "From Local to Global: A Graph RAG Approach to Query-Focused Summarization" — https://arxiv.org/abs/2404.16130
+- Microsoft GraphRAG project — https://github.com/microsoft/graphrag
+
 ## Cheat sheet
 - Graph = entities + typed edges + provenance.
 - Local: traverse neighbourhoods. Global: community summaries map-reduce.

@@ -97,6 +97,26 @@ Hypothetical: a RAG service ships three bugs in a month — a chunker splitting 
 
 **Q5. Where does coverage matter most?** Critical deterministic logic and error paths; coverage percentage alone is a weak target beside failure-class coverage across layers.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+Eval tests are statistical tests wearing the clothes of assertions, and their design follows from power calculations. To detect a drop from 90% to 88% pass rate with conventional error rates (two-sided $\alpha = 0.05$, power 0.8), an unpaired comparison needs on the order of 3,800 cases per side — far more than most golden sets — while a paired comparison on identical cases, where only discordant outcomes carry information, can need several times fewer when candidates mostly agree. The practical consequence is that a 200-case smoke suite cannot certify two-point differences; it can catch five-to-ten-point collapses and gate-case violations, and pretending otherwise manufactures both false alarms and false confidence. Gate cases invert the logic: a single failure is decisive by policy, not by statistics, so their count should reflect coverage of catastrophic behaviours rather than power.
+
+Flakiness compounds across a suite by simple probability. If each of $n$ tests independently flakes with probability $f$ per run, the chance of at least one spurious failure is $1 - (1-f)^n$. A suite of 500 tests each flaking once in a thousand runs therefore fails spuriously on about 39% of runs — enough to train a team to ignore red CI entirely, at which point the suite's real signal is also ignored. This is why flaky-test budgets are quantitative: keeping spurious suite failure under 5% with 500 tests requires per-test flake rates near $10^{-4}$, achieved by quarantining offenders with owners and expiry dates rather than rerunning until green, which also biases eval results upward by selecting lucky runs.
+
+$$\Pr(\text{at least one flake}) = 1 - (1-f)^n, \qquad n_{\text{per side}} \approx \frac{2\,(z_{\alpha/2} + z_{\beta})^2\,\bar{p}(1-\bar{p})}{\delta^2}$$
+
+Hypothetical sensitivity analysis: a team gates prompt changes on a 300-case eval suite with a threshold of "no more than 2 points below baseline". Baseline pass rate is 90%, so the standard error of a single run's score is $\sqrt{0.9 \times 0.1/300} \approx 1.7$ points, and the difference between two independent runs has standard error near 2.4 points — meaning an unchanged system breaches the 2-point band on roughly one run in five, purely from sampling and model stochasticity. Pairing on identical cases and fixing decoding settings shrinks the difference variance substantially; widening the band to 5 points makes false alarms rare but lets real 3-point regressions through; enlarging the suite to 1,200 cases halves the standard error and makes a 2-point band meaningful at four times the per-run cost. There is no free parameter: band width, suite size, and false-alarm rate trade against each other on a curve the team should choose from explicitly, ideally by tier — a fast wide-band smoke gate per PR and a narrow-band deep suite nightly.
+
+Edge cases: mocks that encode your assumptions about a provider's API pass forever while the real API drifts, which contract tests or a small live-canary suite exist to catch. Test-order dependence — shared database rows, leaked environment variables, a mutated global fixture — produces failures that vanish when run alone, so randomising order in CI is a detection tool, not a nuisance. Snapshot tests of model output fail on every legitimate improvement and teach developers to bless diffs unread; asserting schema, required fields, and forbidden content survives model changes. Coverage percentages reward testing trivial getters while error paths stay bare; mutation testing, which checks whether tests kill deliberately introduced faults, measures the thing coverage only proxies, at higher compute cost. Eval cases promoted from production failures must be deduped and labelled, or one loud bug becomes thirty near-identical cases that overweight its fix.
+
+Decision rules: place each check at the cheapest layer that can catch its failure class — pure logic in unit tests, wiring in integration tests with real components where feasible, behaviour quality in eval tests with bands derived from measured variance; mock the model client for deterministic layers and never assert exact generated text there; give every flaky test an owner and a quarantine expiry, deleting or fixing by that date; size eval suites from the smallest regression worth blocking, and state that number in the suite's documentation; and treat a newly found production bug as unfinished until a test at the appropriate layer reproduces it.
+
+### Sources
+
+- pytest documentation — https://docs.pytest.org/en/stable/
+- Python documentation, "unittest.mock" — https://docs.python.org/3/library/unittest.mock.html
+
 ## Cheat sheet
 
 - Three layers: unit (logic), integration (wiring), eval (behaviour quality).

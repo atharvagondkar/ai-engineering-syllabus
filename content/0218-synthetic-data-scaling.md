@@ -75,6 +75,41 @@ Practical pipelines also separate generation from selection. Generating ten cand
 4. **Distillation vs self-instruct?** Distillation learns from a stronger teacher; self-instruct bootstraps from the model itself — cheaper, higher collapse/error risk.
 5. **How do you prove synthetic data helped?** Held-out real-world evals, especially rare slices, comparing mixes; never judge on synthetic test data.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### The arithmetic of tails, mixtures, and recursive training
+
+Synthetic data helps when it increases coverage of regions where the model is weak; it harms when it narrows the distribution the model sees. A simple lens is the effective sample size after deduplication. If generated examples cluster into near-duplicates with average cluster size $s$, then $N$ generated rows carry roughly $N/s$ independent pieces of information, and training compute spent beyond that mostly rehearses the same patterns. Mixture proportion matters similarly. Let $r$ be the real-data fraction and suppose a rare behaviour occurs with probability $\pi$ in real data but only $\pi' < \pi$ in synthetic data, because generators underproduce tails. The behaviour's frequency in training is $r\pi + (1-r)\pi'$, which shrinks toward $\pi'$ as synthetic share grows. Recursive training compounds this: each generation trained largely on the previous generation's output applies the same tail-trimming repeatedly, so rare-event mass decays roughly geometrically across generations. Verification interrupts the decay by re-injecting ground truth — a unit test, an answer key, a simulator — which is why verified synthetics behave qualitatively differently from unverified ones. Rejection sampling adds selection pressure: generate $k$ candidates per prompt, keep those passing verification, and the kept set's quality rises with $k$ while diversity falls, because easy prompts yield many passes and hard prompts yield none unless sampling is stratified by difficulty.
+
+A compact planning relation captures the trade-off:
+
+$$
+\text{gain} \approx \text{coverage of weak slices} \times \text{verification strength} - \text{tail loss} \times \text{synthetic share}
+$$
+
+Neither term is directly observable; both must be estimated from slice-level evals on real held-out data.
+
+### A second scenario: teaching a classifier rare intents
+
+Consider a hypothetical intent classifier with 42 intents, where the rarest five together make up 1.8% of 90,000 real labelled messages and score 41% recall. The team generates 30,000 synthetic messages targeted at those intents, verifies them with a rule-based checker plus a judge model, deduplicates aggressively (removing 38%), and mixes the surviving roughly 18,600 examples with all real data. Rare-intent recall on a real held-out set rises to 68%, while overall accuracy moves only from 91.2% to 91.9% — exactly the signature of targeted generation working. Sensitivity: if deduplication is skipped, near-duplicates inflate the rare intents' effective weight, recall still rises to about 65%, but precision on neighbouring common intents drops by 3 points as the decision boundary shifts; if synthetic share is doubled again without new verification, rare recall plateaus near 70% while calibration worsens, because the model grows confident on generator-flavoured phrasing that real users rarely produce. The optimum is a measured interior point, not maximum volume.
+
+### Failure modes that hide in aggregate metrics
+
+Generator artefacts become shortcuts: synthetic examples may share formatting tics, vocabulary, or length distributions that the student learns instead of the intended skill, and performance collapses on real phrasing. Judge filtering can encode the judge's blind spots, systematically removing valid but unusual examples. Contamination runs both ways — eval items leak into generation prompts, and synthetic items leak into future eval sets built from logs. Privacy fails quietly when teachers memorise and regurgitate real personal data present in seed prompts. Cost accounting often omits the filtering and spot-checking labour that makes synthetics trustworthy, overstating the saving versus labelling.
+
+### Decision rules
+
+- If a slice's real-data recall lags the average by more than about 15 points, then targeted verified generation for that slice is a strong candidate.
+- If deduplication removes over roughly a third of generated rows, then fix generation diversity before generating more volume.
+- If synthetic share would exceed about 70% of training tokens, then require verified examples and a real-data anchor, with tail slices monitored per generation.
+- If gains appear on synthetic tests but not on real held-out slices, then stop scaling and audit for artefacts and contamination.
+- If no verifier exists for the domain, then cap synthetic share lower and budget human spot-checks as part of the pipeline cost.
+
+### Sources
+
+- Shumailov et al., AI models collapse when trained on recursively generated data: https://doi.org/10.1038/s41586-024-07566-y
+- Wang et al., Self-Instruct: Aligning Language Models with Self-Generated Instructions: https://arxiv.org/abs/2212.10560
+
 ## Cheat sheet
 
 - Synthetic data scales coverage; verification and diversity create the value.

@@ -97,6 +97,25 @@ Hypothetical: a drafting copilot collects edits as implicit feedback. Clustering
 
 **Q5. How do you measure loop health?** Signal-to-fix cycle time, coverage of top failure clusters, eval-set growth from production, and whether targeted online signals actually move after fixes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Feedback becomes training signal through preference pairs, and the mathematics shows both the power and the bias. Direct Preference Optimisation fits a policy $\pi_\theta$ against a reference $\pi_{\text{ref}}$ using pairs $(x,y_w,y_l)$ where $y_w$ was preferred:
+
+$$\mathcal{L}_{\text{DPO}}=-\mathbb{E}\left[\ln \sigma\left(\beta\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)\right].$$
+
+The loss increases the implicit reward margin between chosen and rejected responses, with $\beta$ controlling how far the policy may drift from the reference. What the derivation assumes is that $y_w$ is genuinely better; production feedback only guarantees $y_w$ was *selected* — accepted, unedited, or thumbed-up — under a particular interface, by a self-selected user, possibly because it was longer, more confident, or more agreeable. Selection bias enters formally: feedback observes outcomes conditional on the user bothering to react, so naive training optimises $P(\text{approve}\mid x,y,\text{reacted})$ rather than quality, and vocal segments dominate the gradient in proportion to their reaction rate, not their population share. Edit pairs are richer — the user's edited draft $y'$ against the model's $y$ is a near-ideal preference pair — but edits mix error correction with personal style, and training on style edits teaches the model one segment's voice as universal truth.
+
+**Hypothetical sensitivity analysis.** A copilot shows 1 million drafts monthly: 25% accepted unchanged, 50% edited, 25% discarded; thumbs feedback arrives on only 2% of drafts, 70% positive. Treating accepts as chosen and discards as rejected yields 500,000 pairs, but acceptance is confounded by task difficulty — easy drafts are accepted regardless of model quality — so pairs must be matched within intent and difficulty strata or the model learns "be the kind of answer easy tasks get." Suppose a coordinated or merely enthusiastic segment comprising 3% of users generates 30% of thumbs-downs targeting a policy-compliant refusal style; unfiltered preference training on thumbs data would erode that refusal behaviour, which is why policy-gated behaviours must be excluded from feedback training entirely, not merely downweighted. Volume sensitivity cuts the other way for eval routing: if the top failure cluster is 8% of edited drafts, 60 curated cases from it give a regression set where a fix moving cluster pass rate from 70% to 88% is detectable, whereas the same 60 cases spread across all feedback would measure nothing precisely.
+
+Edge cases: implicit signals invert under interface changes — moving the regenerate button changes rephrase rates without any quality change, breaking trend comparability; version feedback definitions with UI releases. Silence is ambiguous between satisfaction and surrender, and abandonment after a wrong answer looks identical to abandonment after a sufficient one in shallow logs; joining to downstream outcomes (task completed elsewhere, repeat contact) disambiguates. Feedback text and edits contain PII and occasionally credentials; they inherit production-data governance before entering any training set. Delayed feedback — a correction arriving days later — must join to the trace and version that produced the output, not the current one. Feedback loops also create feedback *effects*: showing users a model tuned to past approvers narrows the distribution of future reactions, a narrowing that looks like rising satisfaction while coverage of minority needs decays.
+
+Decision rules: route cheapest-first — eval case, then prompt/retrieval/content fix, then training — and require evidence that cheaper routes plateaued before preference training; stratify and cap per-user and per-segment contribution to any training set, exclude policy-gated behaviour, and hold out feedback from a random traffic sample as an untouched audit stream; validate every feedback-trained candidate on offline evals including slices with low feedback propensity, and ship through canary gates watching the silent segments, not only the vocal ones; measure loop health by median signal-to-verified-fix time and share of top clusters addressed per cycle, since feedback volume alone measures interface placement, not learning.
+
+### Sources
+
+- Ouyang et al., *Training Language Models to Follow Instructions with Human Feedback* — https://arxiv.org/abs/2203.02155
+- Rafailov et al., *Direct Preference Optimization: Your Language Model is Secretly a Reward Model* — https://arxiv.org/abs/2305.18290
+
 ## Cheat sheet
 
 - Capture explicit (thumbs, reasons, corrections) + implicit (accept, edit, override, rephrase, escalate).

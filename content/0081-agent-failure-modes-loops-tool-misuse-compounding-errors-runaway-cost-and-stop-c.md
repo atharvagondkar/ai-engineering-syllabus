@@ -91,6 +91,35 @@ Hypothetical: a research agent is asked to compile competitor pricing. Without c
 
 **Q5. What stop conditions are non-negotiable?** Step cap, budget cap, wall-clock cap, loop detection, risk-tier approval gate, and a working kill switch.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why small per-step error rates become large run failure rates
+
+Model a trajectory as $n$ consequential steps, where step $i$ is correct with probability $p_i$ conditional on everything before it. A completely clean run requires every step to be correct, so by the chain rule $P(\text{clean})=\prod_{i=1}^{n} p_i$, which reduces to $p^n$ when the $p_i$ are equal. The logarithm makes the compounding visible: $\log P(\text{clean})=n\log p$, so reliability decays exponentially in horizon, not linearly. Recovery changes the model rather than merely improving $p$: if a verifier catches a fraction $r$ of errors before they enter state, the effective per-step survival becomes $p+(1-p)r$, and checkpointing converts one $n$-step gamble into independent segments whose failures can be retried without discarding verified work. This is why inserting a cheap postcondition check after a write is often worth more than a marginal model upgrade: it raises the exponent's base at exactly the steps where errors become premises for later reasoning.
+
+Cost compounds through a different mechanism. If each step appends $a$ tokens of tool output to a resent history starting at $c_0$ tokens, step $t$ costs roughly $c_0+at$ input tokens, and total input over $n$ steps is the arithmetic series below. Doubling the horizon therefore roughly quadruples resent-context spend once $an$ dominates $c_0$, even at a constant per-token price. Retries and parallel subagents multiply this further, and a loop is the pathological case where $n$ itself is unbounded, so no per-step price discipline can rescue the total.
+
+$$
+C_{\text{input}}(n)=\sum_{t=0}^{n-1}(c_0+at)=nc_0+a\frac{n(n-1)}{2},\qquad P(\text{clean})=\prod_{i=1}^{n}p_i
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: an invoice-processing agent takes 25 consequential steps. At $p=0.98$ per step, clean-run probability is $0.98^{25}\approx0.60$; at $p=0.95$ it falls to $0.28$, and at $p=0.90$ to $0.07$. Now add verification after every fifth step that catches 80% of accumulated errors and triggers a segment retry. Treating each five-step segment independently, segment success before retry at $p=0.95$ is $0.95^5\approx0.77$; with detection-and-retry the chance a segment eventually passes cleanly rises toward $0.77/(0.77+0.23\times0.2)\approx0.94$, and five such segments give roughly $0.74$ overall instead of $0.28$, at the price of extra verifier calls and occasional rework. Sensitivity to horizon is equally stark on cost: with $c_0=2{,}000$ and $a=800$ tokens, 25 steps resend about $290{,}000$ input tokens, while a 100-step loop resends about $4.16$ million — fourteen times more for four times the steps. The tail of the step distribution, not the median run, is decision-relevant.
+
+### Edge cases and failure analysis
+
+Duplicate-call detection has false positives: polling a job-status endpoint, paging through results, and retrying after a transient 503 all repeat a tool legitimately, so hash on arguments plus relevant state version, and exempt declared polling tools with their own interval and deadline. Oscillation evades exact hashing when the agent alternates between two pages or paraphrases the same search query; near-duplicate detection needs semantic similarity over arguments or a progress measure, such as new entities extracted per five steps. A subtler failure is the successful-looking loop: each step changes state (creating drafts, tickets, files) so progress metrics fire, yet none of the changes advance the goal, which is why progress should be defined against subgoals or postconditions rather than state churn. Budget caps also interact badly with partial side effects: stopping mid-sequence can leave a payment authorised but unrecorded, so caps must trigger a safe-abort path — finish or roll back the current atomic unit, then stop — rather than a hard kill. Finally, a verifier that shares the agent's false premise (for example, checking a total against the same misread invoice) certifies compounding errors instead of catching them; independence of the check matters as much as its existence.
+
+### Decision rules and thresholds
+
+Set caps from the distribution of successful trajectories, not from intuition: a step cap near the p95 of successful runs plus headroom, a cost cap derived from value per task, and a wall-clock cap from the user's latency tolerance, all enforced in the harness. Require a progress signal — subgoal completed, new verified fact, postcondition advanced — within a window sized to the task, and escalate with the full trajectory when it is absent. Treat repeated identical write calls as a hard stop after two attempts, since writes are where loops become damage, while allowing more latitude for idempotent reads. Route any action whose blast radius exceeds a pre-set tier to approval regardless of remaining budget, and make the success exit depend on an independent postcondition check, never on the model declaring itself done. Review cap-hit runs weekly: a rising rate signals a tool, prompt, or environment change, not a need for a bigger cap.
+
+### Sources
+
+- Anthropic, [Building effective agents](https://www.anthropic.com/research/building-effective-agents) — agent loop patterns and guardrail guidance.
+- OWASP, [Top 10 for Large Language Model Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/) — excessive agency and related failure categories.
+
 ## Cheat sheet
 
 - Failures: loops, tool misuse, compounding errors (p^n), runaway cost, goal drift, premature stop.

@@ -73,6 +73,27 @@ Index engineering choices follow from scale and update patterns. HNSW indexes gi
 4. **What breaks when you upgrade the embedding model?** All stored vectors become incomparable; plan full re-embedding, dual-index migration and eval gates.
 5. **How do you measure quality?** Recall@k for candidate generation, precision/nDCG after reranking, per modality pair, plus downstream conversion/task success.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Contrastive training optimises a classification problem in disguise: given a batch of $N$ matched image–text pairs, the model must pick each image's true caption from $N$ candidates, minimising cross-entropy over similarity scores scaled by a learned temperature $\tau$. Larger batches supply harder negatives and sharper alignment, which is why these models are trained with enormous batch sizes. The geometry that emerges has a known quirk, the modality gap: image and text embeddings occupy offset cones in the shared space, so raw cosine values are not comparable across query types — a text-to-image score of $0.28$ may be excellent while an image-to-image $0.28$ is weak. Thresholds must therefore be calibrated per modality pair, ideally as percentiles of a validation score distribution. Retrieval quality then decomposes into candidate generation and ranking: recall@$k$ bounds everything downstream, because a reranker cannot promote a document the first stage never fetched, while precision at the top determines what users see. Index choice trades memory against recall — graph indexes keep vectors in RAM for speed, quantised indexes compress each vector to a few bytes at some recall cost.
+
+$$
+\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp(\text{sim}(x_i, y_i)/\tau)}{\sum_{j=1}^{N} \exp(\text{sim}(x_i, y_j)/\tau)}
+$$
+
+Suppose a hypothetical home-improvement retailer indexes 4.5 million product images plus manuals as page images, each embedded at 768 dimensions in float16. Raw vectors occupy $4.5\text{M} \times 768 \times 2 \approx 6.9$ GB before index overhead — feasible in memory, but a graph index with links can double or triple that. Offline evaluation shows text-to-image recall@50 of $88\%$ and precision@10 of $64\%$; adding a cross-encoder reranker over the top 50 lifts precision@10 to $81\%$ at 140ms extra latency, while recall stays capped at $88\%$. Sensitivity check: if catalogue growth to 18 million items forces product quantisation at 64 bytes per vector, memory falls to about 1.15 GB but recall@50 typically drops several points, say to $83\%$; the reranker then polishes a weaker candidate set and precision@10 gains shrink accordingly. The decision is thus coupled — compression savings must be weighed against the recall ceiling they impose on every downstream improvement.
+
+Fine detail is where shared embeddings systematically mislead. Counting ("three chairs"), negation ("dress without sleeves"), spatial relations and small text on packaging are weakly encoded, so queries depending on them retrieve semantically adjacent but wrong items. Near-duplicates — the same shoe in six colourways — cluster tightly, and without diversification the top ten becomes one product repeated. Screenshots and scanned pages whose meaning is textual need OCR or page-level late-interaction embeddings, not a single global image vector. Embedding model upgrades invalidate the index wholesale; mixing versions silently corrupts similarity. Access control must filter inside the search, since post-filtering a top-$k$ can return empty or leak existence through result counts.
+
+Adopt measurable rules. If recall@50 for a modality pair falls below the product's target, then fix candidate generation — better embeddings, hybrid keyword fusion, larger $k$ — before tuning the reranker. If top results are near-duplicates, then apply diversification or per-product caps so the shortlist spans distinct options. If queries contain SKUs, model numbers or exact names, then route them through keyword search fused with vector scores, never vectors alone. If the embedding model version changes, then re-embed the full corpus and dual-run indexes until the new one wins on labelled queries. If a similarity threshold gates auto-actions such as duplicate detection, then calibrate it per modality pair on validation data and re-check quarterly for drift.
+
+Freshness belongs in the ranking conversation as well: newly added items with no interaction history need an exploration allowance, or the index quietly freezes around whatever was popular when it was built.
+
+### Sources
+
+- [Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020)
+- [Faysse et al., ColPali: Efficient Document Retrieval with Vision Language Models](https://arxiv.org/abs/2407.01449)
+
 ## Cheat sheet
 
 - Shared vector space; cosine similarity; ANN index (HNSW/IVF) for scale.

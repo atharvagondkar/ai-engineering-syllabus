@@ -93,6 +93,24 @@ Rate limits and backpressure between agents prevent a delegating system from ove
 **Q4: Biggest risks?** Trust verification, scoped authority, liability, audit across delegation chains.
 **Q5: When not to delegate?** When direct tools/APIs give control and the counterparty adds no specialisation or live access.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A2A is best modelled not as remote procedure call with friendlier naming, but as delegation under partial observability. The client cannot inspect the remote agent's tools, prompts, or internal state; it observes an Agent Card, sends a message, and receives task-state transitions and artifacts. That opacity is deliberate: it lets a supplier change its internal workflow without breaking clients. It also means the contract surface is unusually thin. A skill description such as "book freight" does not specify units, cancellation semantics, price validity windows, or whether a quoted artifact is an offer or a commitment. Formally, let a delegated task succeed with probability $p$, produce value $V$ on success, impose loss $L$ on a harmful failure, and cost fee plus integration overhead $C$. Delegation beats doing nothing only when
+
+$$pV-(1-p)L-C>0 \quad\Longleftrightarrow\quad p>\frac{L+C}{V+L}.$$
+
+The threshold is the whole design problem in one line. For read-only search, $L$ is small (a wasted shortlist), so even a mediocre remote agent clears the bar. For payment, shipment release, or medical scheduling, $L$ can exceed $V$ by an order of magnitude, so the required $p$ approaches one and no marketing claim on an Agent Card should satisfy you; you need evidence: signed identity, scoped credentials, test tasks, audit logs, and contractual recourse.
+
+**Second worked example (hypothetical).** A procurement assistant delegates supplier quotations to three external agents in parallel. Each returns a usable quote with probability $0.8$, independently. The probability of at least one usable quote is $1-0.2^3=0.992$, which looks excellent. But suppose all three secretly resell the same underlying catalogue, so failures are perfectly correlated: the probability collapses back to $0.8$. Sensitivity to correlation, not the headline per-agent rate, dominates. Now add price: each delegation costs \$0.40 in fees and the saving from a third quote is only \$0.25 in expectation because the first two usually bracket the market. The third agent destroys value despite raising reliability. The decision rule is marginal: add a counterparty only if $\Delta p \cdot V$ exceeds its fee plus the review burden its extra artifacts create.
+
+Edge cases cluster around lifecycle semantics. A task stuck in `working` may be progressing, deadlocked awaiting input it never signalled, or finished with a lost push notification; clients need polling fallback, deadlines, and idempotency keys so a retried `message/send` does not create two bookings. `input-required` is a security boundary, not a chat turn: a remote agent asking for "the traveller's passport number to continue" may be legitimate or may be harvesting data the original task never authorised, so the client must check requests against the original delegation scope before answering. Cancellation is racy — a cancel can cross a completion in flight — so treat terminal artifacts as authoritative and reconcile side effects rather than assuming cancel won. Version skew is another trap: Agent Cards are cacheable, skills evolve, and a card fetched last week may advertise a binding the server has retired; honour cache headers and re-fetch on protocol errors before retrying blindly.
+
+Decision rules follow. Use A2A when the counterparty genuinely owns live state or judgement you cannot replicate (airline inventory, a bank's compliance checks) and the task is naturally asynchronous. Prefer MCP tools or plain APIs when you need deterministic schemas, transactional guarantees, or full observability, because opacity is a cost you pay only for organisational independence. Cap delegated authority in the credential, not the prompt: read-only scopes for discovery, single-use payment tokens for commitment, per-task spend ceilings. Require every artifact that could trigger a downstream action to carry provenance — which agent, which task, what timestamp, what validity window — and verify signatures where the stakes justify it. Finally, log the full task transcript on your side; when a delegated agent errs, your log is the only evidence that survives the boundary.
+
+### Sources
+- [A2A Protocol specification](https://a2a-protocol.org/latest/specification/)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+
 ## Cheat sheet
 - A2A: horizontal agent delegation; MCP: vertical tool access.
 - Agent Cards for discovery; tasks with lifecycle states and artifacts.

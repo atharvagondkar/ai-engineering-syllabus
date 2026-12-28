@@ -81,6 +81,40 @@ Citation design also affects user behaviour: showing sources prominently invites
 **Q4: Why constrain citation IDs?** Prevents invented references; remaining risk is misattachment, caught by entailment checks.
 **Q5: Citation precision 0.7 — first fixes?** Per-claim citation instruction, constrained IDs, entailment filter, better chunk granularity.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Groundedness as an entailment problem, and why the metrics diverge
+
+Formalise an answer as a set of atomic claims $c_1,\dots,c_n$ extracted from the generated text, and the retrieved evidence as chunks $e_1,\dots,e_m$. A claim is grounded when the evidence entails it, written $E \models c_i$, where entailment means a reader given only $E$ would conclude $c_i$ — a stricter test than topical relatedness, and the distinction most citation failures violate. Citation precision and recall then measure different halves of honesty:
+
+$$\text{Precision} = \frac{|\{c_i : E_{cit(i)} \models c_i\}|}{|\{c_i : c_i \text{ has a citation}\}|}, \qquad \text{Recall} = \frac{|\{c_i : c_i \text{ cited and supported}\}|}{|\{c_i : c_i \text{ factual}\}|}$$
+
+A system can game either alone: cite everything indiscriminately and recall saturates while precision collapses; cite one safe claim and precision is perfect while most of the answer floats unsupported. Reporting one without the other is therefore a measurement choice with an agenda, whether intended or not. The entailment check itself is usually an NLI model or LLM judge estimating $P(\text{entail} \mid e, c)$, and its error rate bounds the whole audit: if the judge has a 5% false-entailment rate, measured groundedness cannot be trusted below that floor, which is why judge calibration against human labels — reporting the judge's own precision on a labelled claim set — is part of the metric, not an optional extra. Compound claims complicate extraction further: "the limit is 30 days for retail and 60 for corporate" is two claims with possibly different support, and scoring it as one lets a half-supported sentence pass.
+
+Abstention closes the loop. When retrieval returns weak evidence, the expected cost of answering is the probability of an unsupported claim multiplied by its harm, so the decision rule is a threshold on evidence strength calibrated per domain: the same retrieval score that justifies answering a trivia question does not justify stating an eligibility rule.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, audit 400 production answers containing 2,600 extracted claims. Baseline prompt-only citations: precision 0.71, recall 0.83, groundedness 0.68. Constraining citation IDs to the provided chunk set eliminates invented references and lifts precision to 0.79, because misattachment to real-but-wrong chunks remains. Adding quote-then-answer for numeric claims pushes precision on that slice from 0.63 to 0.94, since copying a span forces the number to exist in evidence. An entailment gate that removes or regenerates unsupported claims reaches precision 0.93 and groundedness 0.95, but abstention rises to 9% and answer coverage falls correspondingly; loosening the judge threshold from 0.8 to 0.6 recovers half the coverage while giving back three precision points. The sensitivity lesson is that precision, coverage and abstention form a three-way frontier, and any single-number claim of improvement without the other two is hiding where the cost went. Judge choice matters as much as threshold: swapping to a judge from the same model family as the generator inflates measured groundedness by several points on identical answers, a correlation that human spot-audits expose immediately.
+
+### Edge cases and failure analysis
+
+Synthesis claims are the hardest case: a conclusion correctly drawn from two chunks is entailed by neither alone, so per-chunk checking flags good reasoning as unsupported unless the checker sees the union of cited evidence. Negation and modality flip entailment on a word — "may be eligible" versus "is eligible" — and judges are weakest exactly there. Temporal grounding fails quietly when a chunk was true at publication but superseded since; the citation is faithful and the answer still wrong, which is a corpus freshness problem wearing a citation costume. Citations can also leak: citing a document the user cannot open reveals its existence and title, so citation rendering must respect the same permissions as retrieval. Finally, users over-trust cited text, reading the presence of markers as verification, so decorative citations actively increase harm compared with an honestly uncited answer.
+
+### Decision rules
+
+- Report citation precision, citation recall, groundedness and abstention together, sliced by claim type, with numbers and eligibility held to stricter thresholds.
+- Constrain citation IDs to the retrieved set mechanically; never rely on prompting to prevent invented references.
+- Require quote-then-answer where a wrong figure is costly, and verify the quote is a verbatim substring of the chunk.
+- Calibrate the entailment judge on human-labelled claims, prefer a different model family from the generator, and publish the judge's error rate alongside scores.
+- Set abstention thresholds from expected harm per domain, and include unanswerable questions in every evaluation set.
+- Treat a citation-precision regression after any model or prompt change as release-blocking, on par with an accuracy drop.
+
+### Sources
+
+- Gao et al., "Enabling Large Language Models to Generate Text with Citations" (ALCE) — https://arxiv.org/abs/2305.14627
+- Es et al., "RAGAS: Automated Evaluation of Retrieval Augmented Generation" — https://arxiv.org/abs/2309.15217
+
 ## Cheat sheet
 - Metrics: citation precision/recall, groundedness, abstention rate.
 - Numbered chunks, constrained IDs, cite per claim.

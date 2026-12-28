@@ -85,6 +85,26 @@ Hypothetical: a remote MCP server for a CRM, built in early 2025 on HTTP+SSE wit
 
 **Q5. How do you stay current without chasing every draft?** Track dated revisions and SDK releases, build on stable features, isolate protocol code behind an adapter layer, and verify claims against the spec repo before committing architecture.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Spec evolution in MCP is best read as state being pushed out of the transport and into explicit, addressable objects. Early stateful sessions coupled three concerns: who the client is, what it can do, and where a multi-step interaction currently stands. Stateless revisions separate them. Identity and authorisation travel in tokens, capabilities travel per request or through discovery, and workflow state travels in handles, cursors or server-side records keyed by identifiers the client presents. The scaling consequence follows from load-balancer arithmetic. With sticky sessions, capacity is constrained by the hottest instance and deploys drain connections; with stateless requests, any of $k$ instances can serve the next call, so utilisation smooths and rolling deploys stop being client-visible events, provided shared stores handle the state that remains. In symbols, sticky routing caps throughput at the hottest node,
+
+$$\text{capacity}_{\text{sticky}} \approx \frac{\text{node capacity}}{\max_j \text{share}_j}$$
+
+whereas balanced stateless routing approaches the sum of node capacities.
+
+That proviso is where migrations fail. Elicitation, subscriptions and long-running tasks are inherently stateful interactions; declaring the transport stateless does not abolish their state, it relocates responsibility to the implementer. A task handle without expiry, ownership checks or cancellation semantics is a session wearing a new name. Similarly, structured tool output and output schemas shift validation earlier, letting hosts reject malformed results deterministically, but only if servers actually populate structured content and clients validate rather than trusting the text rendering.
+
+Consider a hypothetical remote analytics server handling 90,000 tool calls daily. Under sticky sessions across four instances, imbalance leaves the busiest instance at 38% of traffic while the quietest takes 14%, so effective headroom is set by the hot node. Sensitivity check: moving to stateless requests with even balancing puts each instance near 25%, raising usable capacity before saturation by roughly half relative to the hot-node constraint, without adding hardware. If, however, 20% of calls become long-running tasks whose state lives in one instance's memory, those calls reintroduce affinity for a fifth of traffic and deploys again strand work. The migration win depends on externalising task state into a shared store with leases and expiry, not on changing the endpoint shape alone.
+
+Version skew is the permanent edge case. Hosts and servers upgrade independently, annotations may be ignored by older clients, and new elicitation modes may be unavailable exactly when a server wants clarification. Deprecated features create a long tail: supporting them preserves reach while expanding test matrix and security surface. Auth changes interact with enterprise identity providers, token audiences and consent screens in ways protocol diagrams omit. A server that assumes the newest revision everywhere will break in the field, while one that supports everything forever accumulates unreviewed code paths.
+
+Migration rules should be dated and testable. If a server needs horizontal scaling or zero-disconnect deploys, then remove session affinity and prove it by killing instances during load tests. If long-running work exceeds roughly 30 seconds, then expose a task handle with polling, cancellation and expiry instead of holding a request open. If a feature depends on elicitation or structured output, then define the degraded behaviour for hosts lacking it before shipping. If a deprecated capability is the only path for a workflow, then schedule its replacement and measure remaining client usage monthly. If design documents cite spec behaviour, then name the revision date and verify field names against that revision's schema; undated protocol claims rot quickly.
+
+### Sources
+- Model Context Protocol Specification, 2025-06-18: https://modelcontextprotocol.io/specification/2025-06-18
+- Model Context Protocol Specification, 2025-03-26: https://modelcontextprotocol.io/specification/2025-03-26
+
 ## Cheat sheet
 
 - Verify revision details at modelcontextprotocol.io; this space moves quarterly.

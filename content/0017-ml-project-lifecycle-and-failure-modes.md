@@ -77,6 +77,28 @@ Prototype-to-production gap: notebook model with manual features presented as ne
 **Q4. Model card contents?** Purpose, data window/label definition, features, metrics overall+segments, limitations, monitoring/retraining policy, owner.
 **Q5. Retire a model when?** Value re-validation fails, drift unfixable, data source deprecated, or simpler rules match performance at lower risk.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why the lifecycle is a loop with compounding failure modes
+Deterministic software fails when code paths are wrong; ML systems additionally fail when the world moves, so every stage of the lifecycle carries a data-dependent failure mode that testing alone cannot close. The economics compound: a defect introduced at framing or labelling is amplified by every downstream stage, because features, model, and evaluation all optimise the wrong quantity consistently and therefore look internally coherent. This is the entanglement problem — changing anything changes everything — applied to process. A useful way to reason about lifecycle risk is expected loss per stage, probability of the failure multiplied by cost of late detection. Label definition errors are cheap to fix in week one and catastrophic after launch, when retraining data, dashboards, and stakeholder expectations have crystallised around them. Hence the lifecycle's real design principle: front-load validation of the things that are expensive to reverse — target definition, data contracts, evaluation design, serving integration — and keep reversible things, like model architecture, deliberately late and cheap to swap.
+
+Reproducibility is the connective tissue. A model artefact is only meaningful alongside the data snapshot, feature definitions, code version, and hyperparameters that produced it; without that bundle, incidents cannot be replayed and improvements cannot be attributed. Versioning data and configuration with the same discipline as code is unglamorous and is precisely where production ML programmes succeed or stall.
+
+$$\text{Expected stage loss}=P(\text{failure at stage})\times \text{cost of detecting it late}.$$
+
+### Second worked example (hypothetical): where the schedule actually goes
+Hypothetically, a team plans a recommendations model in eight weeks: two for modelling, the rest vaguely for "productionising". A lifecycle-based estimate instead allocates one week to framing and metric design, two to data access and point-in-time feature construction, one to a baseline plus honest time-based evaluation, two to serving integration and latency work, one to shadow deployment and logging verification, and one to canary analysis — with model iteration happening inside, not instead of, that structure. Sensitivity: if data access slips by three weeks, which it commonly does when a new source needs approvals, the launch slips by three weeks regardless of modelling speed, because every later stage depends on real data. Conversely, halving modelling time saves almost nothing. The managerial implication is to staff and de-risk the pipeline, evaluation, and serving stages first, and to treat a notebook metric as roughly the halfway point of the work, not the finish line.
+
+### Edge cases and failure analysis
+Pipeline jungles accumulate when each model grows bespoke data preparation that nobody can safely modify; glue code then dominates the codebase and every change risks silent breakage. Correction cascades, where a second model patches the first model's errors, create coupled systems that cannot be improved independently. Undeclared consumers — downstream teams quietly depending on a score — turn routine model updates into breaking changes for systems the owners never knew existed. Retirement is the most neglected stage: models whose product surface died continue consuming compute and, worse, continue being retrained on increasingly meaningless data. Feedback loops close the circle, as the model's decisions shape future training data and can entrench early mistakes into apparently validated behaviour.
+
+### Decision rules
+Gate each stage explicitly: framing signed off, data contracts tested, baseline beaten on a time-based split, shadow metrics sane, canary guardrails green, monitoring and rollback rehearsed before full launch. Budget at least as much time for data, evaluation, and serving as for modelling. Assign an owner for the model's whole life, including retraining cadence and retirement criteria, at project approval rather than after launch. Score production readiness with a rubric covering data, model, infrastructure, and monitoring, and let the weakest area set the launch decision, because that is where the incident will come from.
+
+### Sources
+- Breck et al., "The ML Test Score", Google Research: https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/
+- TensorFlow Extended (TFX) guide: https://www.tensorflow.org/tfx/guide
+
 ## Cheat sheet
 - Lifecycle is a loop: frame → data → model → shadow/canary → monitor → retrain → retire.
 - Stage gates with artefacts: framing doc, data audit, baseline, model card, experiment record.

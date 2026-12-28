@@ -76,6 +76,25 @@ Hypothetical: an expense agent reads receipts from email, creates expense report
 4. **What belongs in the audit log?** User id, agent id, token id, scopes used, action, resource, validation/approval outcome and timestamp.
 5. **How does revocation work?** Short TTLs limit exposure; revoking the grant stops new token exchanges immediately; sensitive APIs can also check token status per call.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Delegation is attenuation: every hop from user to agent to tool should strictly shrink authority along four axes — scope, audience, lifetime and resource set. Formally, if the user's authority is a set $A_u$ of (action, resource) pairs, the agent's token should encode $A_a \subset A_u$, and a tool should execute only when the requested pair lies in $A_a$ and also passes its own policy check against current server state. The subset relation is what defeats the confused deputy: even a fully manipulated model cannot express a request outside $A_a$, because the credential itself cannot represent it. Lifetime interacts with revocation: expected exposure from a leaked token scales with its remaining validity window, so halving TTL roughly halves the window in which a stolen token is useful, at the cost of more frequent exchanges. Audience binding closes a subtler hole — a token minted for the calendar API replayed against the payments API must fail on audience mismatch even if scopes coincidentally overlap. Actor claims complete the picture by making authority two-dimensional: the token asserts both who delegated and who is acting, so policy can distinguish "user did this" from "agent did this for user" and apply stricter limits to the latter.
+
+$$
+A_{\text{agent}} \subset A_{\text{user}}, \qquad \text{execute} \iff (\text{action}, \text{resource}) \in A_{\text{agent}} \;\land\; \text{policy}(\text{state}) = \text{allow}
+$$
+
+Picture a hypothetical travel-booking agent used by 25,000 employees. Each run exchanges the user's token for a 6-minute token scoped to flight search and booking up to a fare cap, audience-bound to the travel API, with the agent recorded as actor. Suppose prompt injection succeeds in $0.3\%$ of sessions — 75 manipulated sessions a month — and in each, the attacker tries to book refundable tickets to a personal card. The scope excludes payment-instrument changes, the fare cap binds amount, and policy requires the traveller name to match the employee record, so the reachable harm collapses to nuisance bookings in the employee's own name, which are visible and reversible. Sensitivity check: widening the token TTL from 6 minutes to 8 hours for convenience multiplies the replay window eightyfold while changing nothing about scope; a single token leaked into a log then remains a working credential for a full workday. Short TTLs are nearly free insurance because token exchange is one cheap round trip per run.
+
+Edge cases live at the seams between identity systems. Refresh tokens stored by the agent runtime become the real long-lived credential, so their storage deserves the scrutiny usually reserved for passwords. Multi-agent chains raise delegation depth: agent A calls agent B, and unless actor chains are preserved, audit collapses to the last hop. Shared inboxes and delegated mailboxes blur the subject — whose authority applies when an assistant agent acts on a team mailbox? Offline or scheduled agents act when the user is absent, so consent captured at setup must bound future actions by amount, counterparty and expiry, not merely by scope name. Clock skew between services can make fresh tokens look expired or stale tokens look valid, arguing for small leeway windows and monotonic checks on sensitive APIs. Break-glass admin paths, finally, tend to bypass the very logging that makes agent actions attributable.
+
+Write the rules into the platform, not the prompt. If an action moves money, changes payment details or grants access, then require step-up confirmation showing exact parameters, regardless of token scope. If a requested scope was not in the user's original consent, then pause and re-consent for that scope specifically; never widen silently during a run. If token TTL would exceed roughly 15 minutes for a tool-calling agent, then justify it in writing or shorten it. If an API cannot verify audience, expiry and actor, then front it with a gateway that can, rather than trusting the agent to behave. If a user revokes an agent's grant, then new token exchanges must fail immediately and in-flight high-risk actions must re-check grant status before committing. If audit logs cannot join user, agent, token and outcome for a sampled action, then the integration is not production-ready.
+
+### Sources
+
+- [RFC 8693: OAuth 2.0 Token Exchange](https://www.rfc-editor.org/rfc/rfc8693.html)
+- [RFC 6749: The OAuth 2.0 Authorization Framework](https://www.rfc-editor.org/rfc/rfc6749.html)
+
 ## Cheat sheet
 
 - Delegate, don't impersonate: token exchange with actor claim, narrowed scopes, minute-scale TTL.

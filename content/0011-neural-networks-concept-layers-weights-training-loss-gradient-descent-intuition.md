@@ -79,6 +79,30 @@ Unscaled inputs wrecking optimisation; learning rate too high (loss diverges/NaN
 **Q4. Diagnose loss = NaN?** LR too high, exploding gradients, log(0), unscaled inputs; clip gradients, lower LR, check data.
 **Q5. When MLP over boosting?** Unstructured inputs (text/image embeddings), very large data, smooth function structure, or multi-task representation sharing.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why depth helps, and what backpropagation actually computes
+A layer $a^{(l)}=\phi(W^{(l)}a^{(l-1)}+b^{(l)})$ is only an affine map if $\phi$ is linear, because a composition of affine maps collapses to one affine map; the nonlinearity is what lets successive layers carve the input space into regions with different local behaviour. For a ReLU network each unit is either on or off for a given input, so the whole network is piecewise linear, with the number of linear regions potentially growing exponentially in depth even at fixed width. That is the representational bargain: depth reuses intermediate features compositionally, at the price of a non-convex optimisation problem with no closed-form solution.
+
+Training minimises an empirical risk plus a regulariser, $\mathcal{L}(\theta)=\frac{1}{N}\sum_i \ell(f_\theta(x_i),y_i)+\lambda\Omega(\theta)$. Backpropagation is not a learning rule in itself; it is an efficient way to evaluate $\nabla_\theta\mathcal{L}$ by reverse-mode automatic differentiation. Defining the error signal $\delta^{(l)}=\partial\mathcal{L}/\partial z^{(l)}$ where $z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}$, the chain rule gives the recursion
+
+$$\delta^{(l)}=\left(W^{(l+1)\top}\delta^{(l+1)}\right)\odot\phi'(z^{(l)}),\qquad \frac{\partial\mathcal{L}}{\partial W^{(l)}}=\delta^{(l)}a^{(l-1)\top}.$$
+
+Reverse mode costs roughly one forward pass plus one backward pass, independent of the number of parameters, whereas finite differences would need one extra forward pass per parameter. This asymmetry is why models with $10^9$ parameters are trainable at all. Gradient descent then steps $\theta\leftarrow\theta-\eta\hat{g}$, where $\hat{g}$ is a minibatch estimate. Its noise is not merely a defect: the covariance of $\hat{g}$ scales as $1/B$ in batch size $B$, so small batches inject exploration that can escape sharp minima, while very large batches need learning-rate warmup and often generalise slightly worse at equal epochs.
+
+### Second worked example (hypothetical): learning-rate sensitivity
+Suppose, hypothetically, a fraud MLP has loss curvature along its stiffest direction $\lambda_{\max}=400$. Plain gradient descent on a quadratic is stable only for $\eta<2/\lambda_{\max}=0.005$, and progress along a flat direction with curvature $4$ then shrinks by a factor $1-\eta\cdot4=0.98$ per step at $\eta=0.005$, needing about $230$ steps to reduce that component a hundredfold. Raise $\eta$ to $0.02$ and the stiff direction multiplies by $|1-0.02\cdot400|=7$ each step: loss explodes within a few updates despite the flat direction improving faster. This condition-number argument explains three practical tools at once: feature standardisation (it compresses curvature spread), Adam-style per-coordinate rescaling (it approximates diagonal preconditioning), and gradient clipping (it caps the damage when a rare batch produces an enormous $\hat{g}$). If training loss oscillates with period two, suspect $\eta$ near the stability edge rather than a data bug.
+
+### Edge cases and failure analysis
+Dead ReLUs occur when a unit's pre-activation is negative for every training example, making $\phi'=0$ and its gradient exactly zero forever; a large negative bias update early in training can kill a substantial fraction of a layer. Vanishing gradients arise when $\prod_l \|W^{(l)}\|\,|\phi'|$ shrinks geometrically with depth, the sigmoid-era pathology that residual connections and normalisation largely fix by giving gradients an identity path. Exploding gradients are the same product exceeding one. Label noise sets a floor: with symmetric label flips at rate $\rho$, cross-entropy minimisation still recovers the right ranking for $\rho<0.5$ in simple settings, but predicted probabilities are systematically shrunk toward $0.5$, so calibration must be repaired afterwards. Finally, a network can fit random labels given enough capacity, so near-zero training loss proves memorisation capacity, not learning; only held-out performance discriminates.
+
+### Decision rules
+Use a neural network when inputs are unstructured or high-dimensional with compositional structure, data volume is at least tens of thousands of examples, or transfer from a pretrained model is available; prefer gradient-boosted trees for small tabular data, where they typically match accuracy with far less tuning. Diagnose before tuning: overfit one small batch to near-zero loss first — failure there means a bug, not a hyperparameter problem. If train and validation loss both plateau high, increase capacity or train longer; if they diverge, regularise, augment, or stop earlier. Keep $\eta$ the first knob you sweep, on a log scale, because most other choices are second-order relative to it.
+
+### Sources
+- Rumelhart, Hinton & Williams, "Learning representations by back-propagating errors", Nature 1986: https://www.nature.com/articles/323533a0
+- PyTorch documentation, Automatic Differentiation mechanics: https://pytorch.org/docs/stable/notes/autograd.html
+
 ## Cheat sheet
 - Layer: h=σ(Wx+b). Loss + gradient descent θ←θ−η∇L; backprop = chain rule.
 - ReLU + residuals + norm made deep training practical; Adam is the default optimiser.

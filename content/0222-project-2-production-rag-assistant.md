@@ -76,6 +76,37 @@ Operational details separate a portfolio RAG system from a tutorial. Document in
 4. **How do you handle unanswerable questions?** Abstention training via prompt/examples, threshold on retrieval scores, measured refusal precision/recall.
 5. **What did reranking buy you?** Quantified recall/precision and correctness gains vs latency/cost added.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Retrieval recall as a ceiling, and fusion arithmetic
+
+Generation quality is capped by retrieval: if the chunk containing the answer is absent from context, the model can only guess or abstain. Decompose end-to-end correctness as $P(\text{correct}) \approx P(\text{retrieved}) \times P(\text{correct} \mid \text{retrieved}) + P(\text{correct guess})$, and the last term should be engineered toward abstention rather than luck. This decomposition tells you where to invest: when recall@k is 75% and conditional correctness is 92%, retrieval improvements have roughly three times the headroom of generation improvements. Hybrid retrieval exists because dense vectors and BM25 fail differently — vectors miss exact identifiers, rare terms, and negation; keyword search misses paraphrase. Reciprocal rank fusion merges rankings without score calibration: a chunk ranked $r_1$ by one system and $r_2$ by another receives score $\frac{1}{60 + r_1} + \frac{1}{60 + r_2}$, rewarding agreement between systems. Reranking then applies a cross-encoder that reads query and chunk together, trading latency for precision at the top of the list, where it matters because context assembly typically keeps only five to ten chunks. Chunk size trades recall against dilution: small chunks localise answers but strip context; large chunks preserve context but bury the answer among distractors and consume the token budget that could hold more sources. Parent-child indexing splits the difference by retrieving small and presenting large.
+
+$$
+P(\text{correct}) \le P(\text{answer in context}) + P(\text{abstention is correct})
+$$
+
+### A second scenario: engineering runbooks
+
+Consider a hypothetical assistant over 8,500 engineering runbooks answering 25,000 queries monthly. Baseline vector-only retrieval achieves recall@6 of 71%; conditional answer correctness given retrieval is 90%, so end-to-end correctness is near 64% before abstentions. Adding BM25 fusion lifts recall@6 to 79%, and a reranker over 40 candidates lifts effective recall in the final context to 86%, pushing correctness toward 77%. Sensitivity: if the corpus doubles to 17,000 runbooks with overlapping, near-duplicate procedures, recall@6 may fall back to about 80% even with reranking, because distractors multiply; deduplication and version-aware indexing then matter more than another retrieval component. Latency also binds: the reranker adds 180 ms at p50, acceptable inside a 2-second budget, but if candidate depth rises from 40 to 100 for a further 1 point of recall, reranking cost and latency roughly double — a poor trade unless error costs are high. Cost per query moves from \$0.004 to \$0.007 across these upgrades, still trivial against the cost of an engineer following a wrong runbook.
+
+### Failure modes in production corpora
+
+Stale and superseded documents are the quiet killer: retrieval happily surfaces last year's procedure, and citations make the wrong answer look authoritative; version metadata and freshness weighting are retrieval features, not housekeeping. Access control must filter inside the retrieval query, because post-filtering leaks through ranking signals and citation text. Tables and code blocks chunk badly under naive splitting, separating values from headers. Multi-hop questions need decomposition or iterative retrieval, since no single chunk contains the answer. Citation fabrication — citing a real chunk that does not support the claim — requires claim-level verification, not just presence of citations. Feedback loops can poison the corpus if user corrections are indexed without review.
+
+### Decision rules
+
+- If recall@k is below roughly 85% on labelled questions, then fix ingestion, chunking, or hybrid retrieval before tuning generation prompts.
+- If conditional correctness given gold context is the weaker term, then invest in prompting, model choice, and citation verification instead.
+- If reranking adds latency beyond about 20% of the response budget for under 2 points of recall, then reduce candidate depth or drop it.
+- If documents have versions or expiry, then filter or down-weight superseded content in retrieval and display source dates with answers.
+- If unanswerable questions exceed roughly 10% of traffic, then tune abstention explicitly and measure false-refusal rate alongside hallucination.
+
+### Sources
+
+- Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401
+- Karpukhin et al., Dense Passage Retrieval for Open-Domain Question Answering: https://arxiv.org/abs/2004.04906
+
 ## Cheat sheet
 
 - Ingestion: structure-aware chunking, metadata/ACLs, incremental updates.

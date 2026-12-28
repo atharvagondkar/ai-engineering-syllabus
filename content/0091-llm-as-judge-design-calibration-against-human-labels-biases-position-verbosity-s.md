@@ -94,6 +94,25 @@ Hypothetical: a team judges support-answer quality with a rubric. Initial judge�
 
 **Q5. When is a judge not enough?** High-stakes, novel, or adversarial cases; legal/medical correctness; and periodic audits — humans remain the reference instrument.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Treat a binary judge as a noisy classifier of a latent human verdict $Y\in\{0,1\}$, not as a score generator. Its operating characteristics are sensitivity $\mathrm{TPR}=P(\hat Y=1\mid Y=1)$ and specificity $\mathrm{TNR}=P(\hat Y=0\mid Y=0)$, estimated on the calibration set. If the true pass rate is $\pi$, the rate the judge reports is a mixture of true and false positives:
+
+$$\hat\pi = \pi\,\mathrm{TPR}+(1-\pi)(1-\mathrm{TNR}),\qquad \pi=\frac{\hat\pi+\mathrm{TNR}-1}{\mathrm{TPR}+\mathrm{TNR}-1}.$$
+
+The second expression is the Rogan–Gladen correction. Its denominator, Youden's $J=\mathrm{TPR}+\mathrm{TNR}-1$, is the judge's discrimination: differentiating gives $d\hat\pi/d\pi=J$, so every real improvement is compressed by factor $J$ in raw judge scores, and sampling noise is amplified by $1/J$ after correction. A judge with $J=0.4$ needs roughly $(0.7/0.4)^2\approx 3.1$ times as many cases as one with $J=0.7$ to resolve the same true delta. Cohen's $\kappa=(p_o-p_e)/(1-p_e)$ complements this by removing chance agreement $p_e$ implied by the marginals, which is why 86% raw agreement can be $\kappa=0.64$ when $p_e=0.61$ yet only $\kappa=0.30$ when one class dominates and $p_e=0.80$.
+
+**Hypothetical sensitivity analysis.** Suppose calibration on 400 human-labelled answers gives $\mathrm{TPR}=0.90$, $\mathrm{TNR}=0.80$, so $J=0.70$. At a true pass rate of 70%, the judge reports $0.70(0.90)+0.30(0.20)=0.69$ — deceptively accurate, because false negatives and false positives nearly cancel. If a prompt change truly drops quality to 60%, the judge reports $0.54+0.08=0.62$: a real 10-point fall appears as 7 points. If instead the same judge is reused on a harder slice where true pass rate is 30%, it reports $0.27+0.14=0.41$, overstating quality by 11 points. The lesson is that a judge calibrated to look unbiased at one prevalence is biased at another; report $\mathrm{TPR}$ and $\mathrm{TNR}$ per slice, and correct $\hat\pi$ before comparing slices with different base rates. For pairwise judging, run every pair in both orders: if the verdict flips on swap in 18% of pairs, at most 82% of verdicts carry signal, and counting only consistent pairs (with ties for flips) is the honest estimator.
+
+Edge cases cluster around construct validity rather than sampling. A judge can achieve high $\kappa$ by matching humans on easy cases while failing on exactly the borderline cases that decide launches, so stratify calibration by difficulty and report agreement within the disagreement-prone band. Reference-free faithfulness judging is a category error: without sources the judge grades plausibility, and fluent hallucinations score well. Rubric criteria that correlate with surface form — headings, bullet lists, confident tone — invite Goodhart drift once teams optimise against the judge; periodically re-anchor with blind human audits and length-matched controls. Self-preference is subtler than family loyalty: a judge may favour its own tokenisation of numbers, date formats, or hedging style, so anonymising model names does not remove it. Finally, judge prompts are code: a one-line rubric edit can shift scores as much as a model upgrade, invalidating trend lines unless the frozen audit set is re-scored.
+
+Decision rules that work in practice: do not gate releases on a judge with $J<0.5$ or $\kappa$ more than about 0.15 below human–human $\kappa$ on the same cases; require swap-consistency above 85% for pairwise use, else average both orders and widen intervals; recalibrate whenever judge model, rubric, or answer distribution changes materially, and keep at least 200–400 fresh human labels per recalibration so $\kappa$ standard error stays near 0.03–0.04; escalate to humans when judge confidence is low, criteria conflict, or the case is safety-relevant regardless of score.
+
+### Sources
+
+- Zheng et al., *Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena* — https://arxiv.org/abs/2306.05685
+- Wang et al., *Large Language Models are not Fair Evaluators* — https://arxiv.org/abs/2305.17926
+
 ## Cheat sheet
 
 - Judge = instrument; calibration against human labels is mandatory.

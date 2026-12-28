@@ -76,6 +76,25 @@ Hypothetical: 2M chunks, English + Hindi support content. Candidates: a 1536-dim
 
 **Q5. Multilingual corpus — what changes?** Evaluate per-language subsets explicitly; multilingual models vary widely by language pair; consider language-specific indexes or models where quality gaps are large.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Late interaction changes what is being compared. A single-vector model compresses a document into one point, so the score $\cos(q, d)$ must summarise every aspect of the match in one number; two documents about refunds, one for premium EU accounts and one for basic US accounts, land near each other and near both queries. ColBERT instead keeps a vector per token and scores by MaxSim,
+
+$$\text{score}(q, d) = \sum_{i \in q} \max_{j \in d} \; q_i \cdot d_j$$
+
+so each query token — "premium", "EU", "refund" — finds its best counterpart in the document independently, and a document missing the EU aspect is penalised on exactly that term rather than vaguely overall. The cost is structural: storage scales with total tokens, not documents, and scoring touches many more vectors, mitigated by compression and candidate pruning. Matryoshka embeddings attack a different axis: trained so that prefixes of the vector are themselves useful embeddings, they let you search cheaply in, say, 256 dimensions and rerank survivors at full 1,536, trading a small recall loss in stage one for large storage and latency savings.
+
+Put figures on a hypothetical patent corpus of 4 million chunks averaging 180 tokens. A 1,024-dimension fp16 single-vector index needs $4\text{M} \times 1024 \times 2 \approx 8.2$ GB. Late interaction at 128 dimensions per token, compressed to roughly 1 byte per dimension after residual quantisation, needs about $4\text{M} \times 180 \times 128 \approx 92$ GB — eleven times more — before index overhead. Suppose golden-set recall@10 is 0.83 single-vector, 0.87 with a cross-encoder reranking the top 50, and 0.90 for late interaction. Sensitivity check: let chunk length double to 360 tokens because the team switches to section-level chunks. Single-vector storage is unchanged; late-interaction storage doubles toward 184 GB, while its recall edge may shrink because longer chunks give MaxSim more chances for spurious token matches. Conversely, if the corpus were 400,000 chunks instead of 4 million, late interaction needs only about 9 GB and the fidelity gain becomes easy to justify. Scale and chunk length, not leaderboard rank, decide whether token-level fidelity is affordable.
+
+Edge cases in selection are easy to miss in benchmarks. Embedding models with short input limits silently truncate long chunks, making tails unsearchable while dashboards show successful indexing. Asymmetric models require query and document prefixes or instructions; omitting them degrades quality in ways that look like corpus problems. Domain vocabulary — chemical names, legal terms of art, internal codenames — may tokenise into fragments that generic models embed poorly, which only a golden set from your corpus reveals. Multilingual quality varies sharply by language pair and script; aggregate scores hide the language your users actually write in. Quantisation to int8 or binary vectors saves storage but interacts with index type and recall in corpus-specific ways. And every model change implies re-embedding the corpus: at 4 million chunks, migration time and dual-index storage belong in the selection spreadsheet from day one.
+
+Thresholds to apply: if a cross-encoder reranker closes most of the gap to late interaction on your golden set, then buy the reranker first and defer multi-vector storage. If corpus size times average chunk tokens pushes late-interaction storage past roughly ten times the single-vector index, then require a measured recall gain of several points to proceed. If any language subset trails the aggregate by more than about five recall points, then evaluate multilingual or language-specific models explicitly. If chunks exceed the model's input limit for more than a small fraction of the corpus, then fix chunking or choose a long-input model before comparing quality. If dimensionality can be truncated Matryoshka-style with under a point of recall loss, then two-stage search usually beats paying full-dimension costs everywhere. If re-embedding migration cannot run dual-index with shadow evaluation, then postpone the model change until it can.
+
+### Sources
+
+- ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT: https://arxiv.org/abs/2004.12832
+- MTEB: Massive Text Embedding Benchmark: https://arxiv.org/abs/2210.07316
+
 ## Cheat sheet
 
 - Cosine similarity over normalised vectors; storage = chunks × dims × bytes.

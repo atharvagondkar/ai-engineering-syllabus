@@ -76,6 +76,25 @@ Hypothetical: a bank's policy RAG over 12,000 PDFs and wiki pages. Audit finds 9
 
 **Q5. Deduplication strategy?** Exact content hash for identical files, near-duplicate detection for versions/copies, canonical-source preference in ranking, and version stamps so updates replace rather than accumulate.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Ingestion quality caps retrieval quality through a simple multiplicative chain. For a fact to be answerable, its document must be synced, its page parsed into usable text, its table structure preserved if the fact lives in a table, and its chunk indexed with correct permissions. If those stages succeed with probabilities $s_1, s_2, s_3, s_4$ for a given fact, the ceiling on answer accuracy for that fact is their product:
+
+$$P(\text{answerable}) \le \prod_i s_i$$
+
+No embedding model or reranker can exceed that ceiling, because retrieval cannot return text that never entered the index in recognisable form. This is why ingestion audits precede model work: measuring empty-text rate, table-parse success, sync lag, and ACL correctness estimates each $s_i$, and the smallest factor is where money should go. Near-duplicate detection has its own arithmetic — MinHash signatures estimate Jaccard similarity between document shingle sets, letting you flag probable duplicates at scale without pairwise comparison — but the decision it feeds is canonicalisation: which copy is authoritative, and do the others get suppressed or merely demoted?
+
+Quantify with a hypothetical legal-research corpus of 60,000 contracts averaging 18 pages. An audit samples 400 documents and finds 6% of pages are scanned images yielding near-empty text, table extraction mangles about 25% of fee and liability tables, and 3% of documents in the index were deleted or superseded at source. For a fact inside a scanned exhibit table, the ceiling is roughly $0.94 \times 0.75 \approx 0.71$ before retrieval even starts — and that assumes sync and permissions are perfect. Fixes priced against the ceiling: OCR fallback on low-text pages lifts the first factor to about 0.995; a layout-aware parser lifts table success to about 0.93; together the ceiling rises to roughly 0.925, a 21-point gain available nowhere else in the stack. Sensitivity check: if instead the team spends the same budget on a better embedding model that improves retrieval recall on indexed text from 0.88 to 0.92, end-to-end fact coverage moves from $0.71 \times 0.88 \approx 0.62$ to $0.71 \times 0.92 \approx 0.65$ — three points, because the ingestion ceiling multiplies everything downstream. Order of investment is not a matter of taste; the product formula decides it.
+
+Edge cases lurk in formats and lifecycles. Password-protected or rights-managed PDFs parse as empty and need explicit handling rather than silent indexing. Multi-column layouts read across columns produce grammatically plausible nonsense that embeddings happily index. Footnotes and endnotes detach from the clauses they qualify, so a retrieved chunk states a rule without its exception. Documents updated in place with the same identifier defeat naive change detection unless content hashes are compared. ACLs captured at ingestion go stale when permissions change at source; permission sync needs its own freshness budget, tighter than content sync. Language detection misfires on short or mixed-language documents, routing them to the wrong analyser. Embedded spreadsheets and attachments inside PDFs and emails are invisible to page-level parsers unless explicitly extracted.
+
+Operational thresholds: if empty or low-text pages exceed roughly 1–2% for a source, then OCR fallback and parser investigation come before any retrieval tuning. If table-bearing documents drive a meaningful share of questions, then require layout-aware parsing with header repetition and measure table-question accuracy separately. If source-versus-index count drift exceeds about 0.5%, then alert and reconcile, because silent sync breakage compounds. If permission changes are not reflected within minutes for sensitive corpora, then treat ACL sync as a security bug, not a freshness preference. If near-duplicates exceed a few percent of the corpus, then canonicalise before indexing so top-k is not five copies of one document. If a parser upgrade is proposed, then re-run ingestion quality gates on a sampled audit set and compare ceilings, not just downstream vibes.
+
+### Sources
+
+- Docling Technical Report: https://arxiv.org/abs/2408.09869
+- Apache Tika project: https://tika.apache.org/
+
 ## Cheat sheet
 
 - Parse layout-aware; OCR fallback on low-text pages; tables keep headers and captions.

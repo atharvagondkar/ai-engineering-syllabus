@@ -66,6 +66,37 @@ Logging prompts and tool outputs verbatim into analytics stores, leaking PII and
 ## Implementation notes
 Adopt an existing tracing convention such as OpenTelemetry spans with agent-specific attributes rather than inventing a bespoke format; you inherit tooling for storage, querying, and visualisation. Propagate a single trace id across model calls, tool calls, and downstream services so one run can be followed end to end. Build a replay capability: given a stored trajectory, re-run the same inputs against a new prompt or model version and diff the paths — this turns anecdotal regressions into controlled experiments. For human review, present trajectories as a readable timeline with expandable payloads, and let reviewers label the first bad step; first-bad-step labels are far more actionable than a thumbs-down on the whole run, and they accumulate into a dataset for targeted fixes. Watch for distribution shift in task mix before concluding quality changed: if harder tasks grew as a share of traffic, success rate falls without any regression. Segment every metric by task type, user cohort, and version, and keep a fixed benchmark set of trajectories re-scored on every release.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: path metrics and honest uncertainty
+
+Trajectory evaluation decomposes success into outcome and path quality. Cost per successful task, $\text{CPS}=\sum_i c_i/\sum_i \mathbb{1}[\text{success}_i]$, penalises both expensive runs and failures, unlike mean cost per run which rewards cheap failure. Tool-use precision and recall against a reference set, $P=|\text{used}\cap\text{needed}|/|\text{used}|$ and $R=|\text{used}\cap\text{needed}|/|\text{needed}|$, separate wasteful calls from missing ones. Recovery rate is a conditional probability, $P(\text{success}\mid\text{tool error})$, and must be reported with its denominator. Every rate needs uncertainty: for observed proportion $\hat{p}$ over $n$ tasks, the standard error is
+
+$$\text{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}},\qquad \text{95\% CI}\approx\hat{p}\pm1.96\,\text{SE}$$
+
+so small evaluation sets cannot support fine-grained regression claims, however precise the dashboard looks.
+
+### Second worked example (hypothetical)
+
+Hypothetical: 200 evaluation tasks, 78% success (156 successes), mean run cost \$0.42. Total spend is \$84, so cost per success is $84/156\approx\$0.54$. The standard error is $\sqrt{0.78\times0.22/200}\approx0.029$, giving a 95% interval of roughly 72% to 84% — a later run scoring 81% proves nothing. Sensitivity: shrinking the interval to ±3 points at the same $\hat{p}$ needs $n\approx1.96^2\times0.1716/0.03^2\approx733$ tasks. If a prompt change lifts success to 84% but raises mean cost 20% to \$0.504, cost per success becomes $(200\times0.504)/168=\$0.60$, worse than before despite the higher headline success rate — exactly the trade-off path metrics exist to expose.
+
+### Edge cases and failure modes
+
+Gold trajectories penalise valid alternative paths if scored as exact sequence matches; compare required tool sets and forbidden actions instead. Judge models from the same family as the agent grade leniently, inflating rubric scores. Logging only failed trajectories destroys base rates and makes recovery rate uncomputable. Truncated tool outputs in logs hide the very observation that misled the agent. Task-mix shift mimics regression: harder tasks growing as a share of traffic lowers success with no quality change, a Simpson's-paradox trap unless metrics are segmented. Optimising step count alone teaches the agent to skip verification, improving efficiency metrics while harming safety.
+
+### Decision rules
+
+Dashboard success rate with confidence intervals, cost per success, loop rate, tool error rate and post-error recovery rate, sliced by task type and model/prompt version. Require a minimum evaluation size before acting on a delta — for example, treat changes within the 95% interval as noise and expand the set instead of tuning. Run deterministic trajectory checks (budgets, forbidden tools, repeated calls) on 100% of runs and model-graded rubrics on a calibrated sample. Label the first bad step in human review; if one step class accounts for over a quarter of failures, fix that class before broader prompt work. Version the event schema and keep a fixed benchmark set re-scored every release.
+
+### Building a trajectory dataset that stays useful
+
+Trajectory data compounds in value only if it remains comparable over time. Freeze a benchmark set of tasks with reference outcomes and re-score it on every model or prompt change, while separately sampling production trajectories for drift and new failure classes; the benchmark detects regressions, the production sample detects reality moving. Stratify sampling by task type, user cohort and outcome so rare but important paths — escalations, guardrail blocks, recoveries — are represented rather than drowned by routine successes. Human labelling should capture the first bad step and its category, because that label trains both fixes and automated graders, whereas whole-run thumbs-down labels train nothing specific. Calibrate model graders against those human labels per category and report grader agreement; a rubric score without known agreement is an opinion with decimals. Finally, close the loop visibly: every trajectory-derived fix should cite the failure cluster it addresses and the metric expected to move, then verify movement on the next evaluation run, or the logging programme becomes expensive archaeology.
+
+### Sources
+
+- [LangSmith observability concepts](https://docs.langchain.com/langsmith/observability-concepts)
+- [AgentBench: Evaluating LLMs as Agents](https://arxiv.org/abs/2308.03688)
+
 ## Cheat sheet
 - Log events, not blobs: run id, step, type, tool, hashes, tokens, latency, cost, status.
 - Evaluate outcome + path: success, steps/cost per success, loops, recovery rate.

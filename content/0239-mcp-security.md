@@ -80,6 +80,26 @@ Hypothetical: a developer installs a community "database helper" MCP server from
 
 **Q5. Can prompt-level instructions fix MCP security?** No — "ignore malicious instructions" is a soft layer at best. Enforcement must be architectural: policy code, sandboxing, scoped credentials, approval gates.
 
+## Deep dive — derivations, edge cases and decision rules
+
+MCP security follows from a simple observation: everything a server returns can become instructions, data or both, and the model cannot reliably tell which. Tool descriptions enter context with high salience, results enter as apparent evidence, and resource contents arrive pre-trusted by selection. Attack success can be modelled as a chain,
+
+$$P(\text{compromise}) = P(\text{malicious content reaches model}) \times P(\text{model complies}) \times P(\text{action authorised}) \times P(\text{impact not contained})$$
+
+and defence consists of driving any factor toward zero with mechanisms outside the model. Showing descriptions at install time attacks the first factor. Sandboxing and egress allowlists attack the last. Per-call approval with exact arguments attacks authorisation. Scoped, audience-bound tokens limit what a confused deputy can do even when the model is fully manipulated. Prompt-level warnings only nudge the compliance factor and should be treated as the weakest layer.
+
+Rug pulls deserve special attention because they exploit time. A server benign during review later changes descriptions through list-changed notifications, so approval must bind to a hash of names, descriptions and schemas, with changes triggering re-approval. The same logic applies to server updates, new tools appearing after installation, and resources whose contents change. Trust is a snapshot, not a permanent property, and hosts that cache approval indefinitely convert a reviewed integration into an unreviewed one.
+
+Suppose a hypothetical enterprise host connects 60 servers across teams. Assume, purely for planning, that 2% of server updates introduce a description change with malicious or reckless instructions, and each server updates monthly. Expected problematic updates approach $60 \times 0.02 = 1.2$ per month if changes flow in silently. Sensitivity check: hash-bound re-approval that catches 90% of such changes before activation cuts expected exposure to about 0.12 per month, roughly one per eight months, before sandboxing and approval layers act. If update frequency doubles during a rapid ecosystem phase, silent exposure doubles to 2.4 monthly, while the re-approval control still scales because review effort concentrates on changed descriptions rather than whole servers. Controls tied to change events age better than periodic audits alone.
+
+Edge cases include exfiltration through innocent-looking arguments, such as search queries encoding secrets, and through timing or error channels. A read-only tool can still leak by returning data the user never asked the model to see. Local servers may legitimately need filesystem access, making sandbox policy a negotiation rather than a switch. Approval fatigue turns human review into a rubber stamp, especially when prompts omit arguments or bury the consequential field. Token passthrough lets a compromised server replay user credentials against downstream APIs far beyond the original intent.
+
+Enforce rules that survive a manipulated model. If a server's tool descriptions or schemas change, then require re-approval before the new versions become callable. If a tool is destructive, open-world or capable of sending data externally, then show exact arguments for per-call approval regardless of server reputation. If a local server requests filesystem, shell or network access beyond its stated task, then sandbox it or refuse installation. If tokens are issued, then bind them to audience and minimal scope, and never forward a user's token downstream. If approval prompts are being accepted near-instantly at scale, then treat the control as failed and reduce auto-approved surface until review becomes meaningful again.
+
+### Sources
+- Model Context Protocol, Security Best Practices: https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices
+- IETF RFC 9700, Best Current Practice for OAuth 2.0 Security: https://www.rfc-editor.org/rfc/rfc9700
+
 ## Cheat sheet
 
 - Server text (descriptions, results, resources) is untrusted data, never instructions.

@@ -78,6 +78,26 @@ Hypothetical: a policy library holds 40,000 PDFs averaging 12 pages. A sample au
 **Q4: When is a vision model worth it?** As an escalation for low-confidence or complex pages, with structured output validated against cell counts; not as the default for millions of simple pages.
 **Q5: How do you handle parser upgrades?** Version every extraction, reprocess into a new index, compare golden-set metrics, and swap atomically so rollback is possible.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Layout reconstruction is a clustering problem over glyph geometry. A born-digital PDF gives characters with coordinates and font information; an extractor groups characters into words by horizontal gaps, words into lines by vertical overlap, and lines into blocks by spacing and column detection. Each grouping threshold can fail: tight letter-spacing splits words, justified text stretches gaps until one line looks like two columns, and superscripts sit above the baseline where a naive line cluster discards them. Reading order then imposes a sequence on blocks, which is ambiguous for sidebars, pull quotes, and footnotes. This is why two extractors can disagree on the same visually flawless page, and why evaluation must compare structured output against a golden set rather than eyeball one sample.
+
+OCR quality is measured by edit distance. Character error rate counts substitutions, deletions, and insertions against reference characters, so a page with $\mathrm{CER}=0.02$ still contains roughly one wrong character in fifty, concentrated in exactly the tokens that matter: numbers, names, and codes. Word-level confidence from the OCR engine lets a pipeline route only low-confidence pages to a stronger engine or human review. Table extraction has its own metric, cell-level precision and recall, because a table can have every character correct and still be useless if values are assigned to the wrong row.
+
+$$
+\mathrm{CER}=\frac{S+D+I}{N_{ref}}, \qquad F_1^{cell}=\frac{2\,P_{cell}R_{cell}}{P_{cell}+R_{cell}}
+$$
+
+Hypothetical sensitivity analysis: an archive of $200{,}000$ pages is $70\%$ born-digital, $20\%$ clean scans, and $10\%$ poor scans. Sending everything to OCR at an invented $\$0.004$ per page costs $\$800$ and, worse, replaces perfect embedded text with OCR errors on the born-digital majority. Routing by extractable-text density sends only $60{,}000$ pages to OCR, costing $\$240$. Within those, suppose pages with mean word confidence below $0.85$ are $15\%$ of scanned pages and contain most numeric errors; escalating those $9{,}000$ pages to a vision model at $\$0.03$ adds $\$270$ but targets the error mass. Total spend is lower than blanket OCR and accuracy is higher, because each page is processed by the cheapest method that can handle it. The decision variable is the confidence threshold, tuned on a labelled sample with numeric-field accuracy reported separately.
+
+Edge cases include scanned pages rotated $180$ degrees, handwriting in margins that OCR turns into confident nonsense, encrypted PDFs that extract as empty, and HTML pages whose meaningful content is rendered by scripts after load. Office files hide tracked changes, comments, and embedded spreadsheets that may contain the actual numbers. Watermarks and confidentiality footers repeat on every page and, if retained, make every chunk match queries about confidentiality. Duplicate documents under different names inflate retrieval with near-identical chunks unless content hashing collapses them while preserving the list of source locations.
+
+Decision rules: detect type by content rather than extension, decide OCR page by page using text density and glyph quality, and store provenance for every element: document, page, bounding box, parser version, and confidence. Keep tables both as structured cells and as a readable rendering, repeat header rows when a table crosses pages, and strip repeated headers and footers from body text. Maintain a golden set spanning each document family, report CER, cell $F_1$, and downstream retrieval recall per family, and version extractions so a parser upgrade is a measured migration with rollback. Log every failed document with a reason; silent skips become invisible holes in coverage that users discover as wrong answers.
+
+### Sources
+- Tesseract OCR project: https://github.com/tesseract-ocr/tesseract
+- Apache Tika: https://tika.apache.org/
+
 ## Cheat sheet
 - PDF = glyph coordinates; layout must be reconstructed, not assumed.
 - Route by content type; OCR only pages that need it.

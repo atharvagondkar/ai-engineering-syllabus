@@ -72,6 +72,41 @@ Adjacent concepts worth distinguishing: digital twins simulate a specific asset 
 4. **What is the sim-to-real gap?** Policies trained in simulation degrade under real physics/sensor differences; domain randomisation and real fine-tuning mitigate.
 5. **How do you evaluate a robotics vendor?** Per-task success and intervention rates by object/condition slice, safety guardrails, data provenance — not demo videos.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Planning inside a learned simulator, and how error compounds
+
+A world model approximates the transition distribution $\hat{p}(s_{t+1} \mid s_t, a_t)$, usually in a latent space rather than raw pixels. Model-predictive control then scores candidate action sequences by imagined return, $\hat{J} = \sum_{t=0}^{H-1} \gamma^t \hat{r}(s_t, a_t)$, executes only the first action, observes the real outcome, and replans. The catch is compounding error. If each one-step prediction deviates by at most $\varepsilon$ in some state metric and the true dynamics amplify deviations by a Lipschitz factor $\ell$ per step, the horizon-$H$ error is bounded by a geometric series:
+
+$$
+e_H \le \varepsilon \sum_{j=0}^{H-1} \ell^{j} = \varepsilon \cdot \frac{\ell^{H} - 1}{\ell - 1}
+$$
+
+When $\ell$ is slightly above one, error grows exponentially in horizon; contact-rich manipulation often behaves this way because a millimetre of gripper offset decides whether an object slips or lifts. Two consequences follow. First, long imagined rollouts are useful for ranking coarse strategies but untrustworthy for precise trajectories, which is why practical systems replan every step or two. Second, the planner can exploit model errors, selecting actions whose imagined outcomes are flattering precisely because the model is wrong there — the robotics analogue of reward hacking. Ensembles and uncertainty penalties counter this by discounting trajectories where several learned models disagree.
+
+Vision-language-action models take the opposite route: instead of explicit simulation, they amortise planning into a policy $\pi(a \mid \text{image}, \text{instruction})$ trained on demonstrations. Inference is fast and generalisation borrows from web-scale pretraining, but the policy cannot inspect consequences before acting, so safety must come from action limits, filtering, and supervision outside the network.
+
+### A fleet-level calculation with a sensitivity check
+
+Imagine a hypothetical inspection robot visiting 240 checkpoints per shift, where a learned planner evaluates 512 candidate trajectories of horizon 20 at each decision point, replanning at 2 Hz. Each replan costs $512 \times 20 = 10{,}240$ imagined transitions; at 0.4 ms per transition on the onboard accelerator, planning takes about 4.1 seconds — far beyond the 500 ms budget, so the robot would spend most of its shift standing still. Cutting candidates to 64 and horizon to 12 gives 768 transitions, roughly 0.31 seconds, which fits. Sensitivity: if per-transition cost doubles to 0.8 ms because a larger world model is adopted, the reduced configuration needs 0.61 seconds and again misses the budget, forcing either fewer candidates, a distilled dynamics model, or slower robot motion. Compute, horizon, and physical speed form one coupled budget; quoting model accuracy without that budget hides the real constraint.
+
+### Edge cases and failure modes
+
+Deformable objects, transparent surfaces, and reflective floors violate the visual regularities video-trained models rely on, so predicted futures can look plausible while being physically wrong. Distribution shift in lighting or camera placement degrades perception before dynamics even run, and the planner then optimises confidently inside a misread scene. Latency is a safety variable: a correct plan computed 800 ms late describes a world that no longer exists, particularly near moving people. Data collection creates its own trap — demonstrations gathered by expert teleoperators underrepresent recovery behaviour, so policies rarely learn how to escape states that experts never entered. Finally, simulation-trained policies may exploit simulator artefacts, such as unrealistically rigid contacts, that vanish on hardware.
+
+### Decision rules
+
+- If imagined rollouts beyond roughly 10–20 steps drive decisions, then require uncertainty estimates or ensemble disagreement checks before trusting the ranking.
+- If planning latency exceeds about a quarter of the control period, then shorten horizon, cut candidates, or slow the robot; never let stale plans execute.
+- If failure cost involves human proximity, then hard limits on speed, force, and workspace must sit outside the learned policy, independent of its confidence.
+- If success is reported only as an aggregate, then demand slices by object type, lighting, and novelty before any deployment commitment.
+- If recovery from perturbed states is untested, then treat demonstration success rates as an upper bound and budget for human intervention accordingly.
+
+### Sources
+
+- Hafner et al., Mastering Diverse Domains through World Models (DreamerV3): https://arxiv.org/abs/2301.04104
+- Brohan et al., RT-2: Vision-Language-Action Models: https://arxiv.org/abs/2307.15818
+
 ## Cheat sheet
 
 - World model: predict next state given action; plan by imagination.

@@ -96,6 +96,26 @@ Hypothetical: a support assistant costs $0.11 per resolved conversation at 200k 
 
 **Q5. When is a more expensive model worth it?** When eval-measured quality gains convert to outcomes — resolution, conversion, retention — worth more than the unit-cost increase, per segment.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Routing is where cost engineering becomes a decision under uncertainty. Suppose a cheap model costs $c_s$ per request and succeeds with probability $s_s$ on the traffic routed to it, while failures escalate to a frontier model costing $c_f$. Expected cost per routed request is $c_s+(1-s_s)c_f$, ignoring the user's cost of a bad answer. Routing beats sending everything to the frontier model when $c_s+(1-s_s)c_f < c_f$, equivalently when $s_s > c_s/c_f$. That threshold is surprisingly forgiving when the price ratio is large, which is why routing is attractive; but it is also incomplete, because a confidently wrong cheap answer that never escalates imposes quality cost outside the token bill. The honest objective therefore adds an expected harm term for undetected failures, and the threshold tightens for high-stakes intents such as payments, medical advice, or account closure.
+
+Caching has a similar break-even. If a cache lookup and storage add overhead $h$ per request, a hit saves the model cost $c$, and the hit rate is $q$, expected saving is $qc-h$ before staleness risk. Prompt-prefix caching saves only the repeated prefix portion, so its value scales with prefix length and reuse across requests, while exact-result caching scales with duplicated questions. Context trimming saves input tokens on every call but can remove the one chunk that contained the answer; its net value must be measured as cost per successful task, not tokens removed.
+
+$$
+\mathbb{E}[C_{route}] = c_s + (1-s_s)c_f + (1-s_s)(1-d)\,H, \qquad \mathbb{E}[saving_{cache}] = qc - h
+$$
+
+Here $d$ is the probability that a cheap-model failure is detected and escalated, and $H$ is the expected harm or rework cost when it is not. Hypothetical sensitivity analysis: let $c_s=\$0.002$, $c_f=\$0.030$, and cheap-model success $s_s=0.85$ on simple intents. Pure token arithmetic gives $\$0.002+0.15\times\$0.030=\$0.0065$ per request, a $78\%$ saving. If detection is only $d=0.6$ and each undetected failure costs $\$0.50$ in human rework, the harm term is $0.15\times0.4\times\$0.50=\$0.030$, wiping out the saving entirely. Improving detection to $d=0.95$ cuts that term to $\$0.00375$ and restores most of the benefit. The sensitivity lesson is that escalation quality, not the sticker price of the small model, is often the controlling variable.
+
+Edge cases include retries that multiply cost during provider outages, agent loops with no step budget, adversarial users pasting book-length inputs, and output-length explosions when a model starts repeating itself. Batch discounts tempt teams to delay work users are waiting for. Fine-tuning to save inference cost can backfire when the tuned model needs frequent retraining or when traffic is too low to amortise dataset curation. Currency and price changes are another edge: a routing threshold derived under one price sheet should be recomputed when relative model prices move, because $c_s/c_f$ is the quantity that matters.
+
+Decision rules: instrument cost per successful task by feature, intent, model, and customer segment before optimising anything. Set per-request ceilings on input tokens, output tokens, tool calls, and retries, plus per-user and per-feature spend quotas with alerts on velocity. Route only intents whose cheap-model success and failure detection are measured on labelled data, and keep a frontier fallback for low-confidence cases. Require any cost-saving change to pass the same quality eval as a model change, with results sliced by segment so averages cannot hide a harmed minority. Revisit the Pareto choice quarterly or whenever prices, traffic mix, or success rates shift materially.
+
+### Sources
+- FinOps Foundation, FinOps Framework: https://www.finops.org/framework/
+- AWS Well-Architected Framework, Cost Optimization Pillar: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html
+
 ## Cheat sheet
 
 - Unit: cost per successful task, failures and human time included, sliced.

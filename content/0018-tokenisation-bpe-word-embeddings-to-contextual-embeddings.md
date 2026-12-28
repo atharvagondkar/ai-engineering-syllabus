@@ -81,6 +81,28 @@ Counting characters/words instead of tokens for context/cost budgeting; assuming
 **Q4. Vocab size trade-off?** Larger vocab: shorter sequences, more embedding parameters, rarer tokens undertrained.
 **Q5. Token budget management in production?** Count with real tokenizer, reserve output, truncate/summarise lowest-value context first, monitor tokens/request by language/segment.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### BPE as compression, embeddings as geometry
+Byte-pair encoding is greedy compression applied to a corpus: start from bytes or characters, repeatedly merge the most frequent adjacent pair, and record the merge order as the tokeniser. After $M$ merges the vocabulary holds the base symbols plus $M$ merged units, and encoding new text applies merges in learned order. The objective being approximated is a trade-off between vocabulary size and sequence length: larger vocabularies shorten sequences, reducing attention cost quadratically, but grow the embedding matrix $V\times d$ and leave rare tokens undertrained. Byte-level BPE guarantees no unknown tokens, since any string decomposes to bytes, at the price of long sequences for scripts or formats poorly represented in training — code, numbers, and many non-English languages pay a "token tax" of more tokens per unit of meaning, which directly raises cost and latency and can degrade quality. Numbers are a notorious case: inconsistent digit grouping makes arithmetic harder, which is why some tokenisers force one token per digit.
+
+Static word embeddings assign each type one vector, trained so distributionally similar words are close; the classic objective makes $v_w^\top v_c$ approximate shifted pointwise mutual information, $\log\frac{P(w,c)}{P(w)P(c)}-\log k$. Contextual embeddings replace the lookup table with a function: the same token receives different vectors depending on its neighbours, resolving polysemy — "bank" beside "river" versus "loan" — that a single vector must average away.
+
+$$v_w^{\top}v_c \approx \log\frac{P(w,c)}{P(w)P(c)}-\log k,\qquad \text{storage}_{\text{emb}}=V\cdot d.$$
+
+### Second worked example (hypothetical): vocabulary-size sensitivity
+Hypothetically, a support-chat model serves English and Hindi. With a $32$k vocabulary trained mostly on English, an average Hindi message tokenises into $140$ tokens versus $55$ for its English equivalent. At a $4{,}096$-token context, Hindi conversations therefore hold roughly $2.5\times$ fewer turns, and per-message inference cost scales similarly. Expanding the vocabulary to $128$k with balanced training data might cut Hindi to $80$ tokens but adds $(128\text{k}-32\text{k})\times4{,}096\approx393$ million embedding parameters — about $0.8$ GB in bf16 — and those new embeddings need enough training occurrences to be useful. Sensitivity analysis of this kind, tokens-per-message by language and domain measured on real traffic, should precede any tokeniser choice; headline vocabulary size alone predicts almost nothing about cost or quality for a specific workload. The same measurement exposes pathological inputs, such as base64 blobs or long identifiers exploding into hundreds of tokens.
+
+### Edge cases and failure analysis
+Tokenisation creates brittle boundaries: a misspelling, extra space, or capitalisation change can split a familiar word into unfamiliar pieces and shift model behaviour discontinuously, which matters for classification thresholds and prompt stability. Prompt injection and filtering evasion exploit the gap between human-visible text and token sequences, using homoglyphs or unusual spacing that filters miss but models read. Truncation at context limits cuts token streams mid-word or mid-document, silently discarding the tail that may contain the actual question. Embedding anisotropy — vectors occupying a narrow cone so all cosine similarities are high — makes naive similarity thresholds misleading without calibration. And because the tokeniser is baked into pretrained weights, changing it after pretraining is effectively changing the model; tokeniser decisions are among the least reversible in the stack.
+
+### Decision rules
+Measure fertility, tokens per word or per message, on your own traffic by language and format before selecting a model or vocabulary. Prefer byte-level tokenisers when arbitrary user text, code, or mixed scripts are expected, since unknown-token failures are worse than longer sequences. Budget context and cost using worst-decile token counts, not averages. Never compare embedding similarities across models or tokeniser versions, and re-embed corpora when either changes. For numeric-heavy tasks, verify how numbers tokenise and test arithmetic explicitly rather than assuming competence.
+
+### Sources
+- Sennrich, Haddow & Birch, "Neural Machine Translation of Rare Words with Subword Units": https://arxiv.org/abs/1508.07909
+- Devlin et al., "BERT: Pre-training of Deep Bidirectional Transformers": https://arxiv.org/abs/1810.04805
+
 ## Cheat sheet
 - BPE: iterative frequent-pair merges; byte-level variant has no UNK.
 - ~4 chars/token English prose; code/JSON/non-English far denser — measure, don't assume.

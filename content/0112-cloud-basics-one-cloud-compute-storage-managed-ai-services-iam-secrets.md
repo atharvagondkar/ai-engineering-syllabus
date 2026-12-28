@@ -94,6 +94,26 @@ Hypothetical: deploying an AI document-QA service on one cloud. FastAPI backend 
 
 **Q5. How do you prevent surprise cloud bills?** Budgets with alerts, resource tagging, autoscaling caps, experiment auto-shutdown, and per-feature cost dashboards including model tokens.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Cloud authorisation is best understood as set intersection under an explicit-deny override. A request carries a principal, an action, a resource, and context such as source network or MFA presence. Identity policies say what the principal may do, resource policies say who may touch the resource, and boundary or organisation policies cap the maximum. In simplified form, an action is allowed only when every applicable layer permits it and no layer explicitly denies it. That derivation explains a common debugging puzzle: attaching a broad identity policy does not help if a bucket policy, permission boundary, or service control policy still excludes the action. It also explains why least privilege is a subtraction exercise. Start from the actions the workload demonstrably calls, scope them to named resources or prefixes, add conditions, then remove anything unused after observing access logs.
+
+$$
+\mathrm{Allow} = \left(\bigcap_{layers} \mathrm{Permit}_{layer}\right) \setminus \mathrm{ExplicitDeny}
+$$
+
+Compute choice can be derived from utilisation. A managed model API charges roughly in proportion to tokens, while a self-hosted GPU charges for provisioned time whether it is busy or idle. If a GPU instance costs $C_{gpu}$ per hour and can sustain $R$ requests per hour at the required latency, its compute cost per request is $C_{gpu}/(uR)$ at utilisation $u$. Break-even against an API price $p$ per request occurs at $u^{*}=C_{gpu}/(Rp)$. Below that utilisation the API wins on direct cost; above it self-hosting may win before counting engineering time, quota risk, patching, and the cost of idle headroom for peaks. Storage has an analogous shape: object storage is cheap per gigabyte-month but requests, retrieval tiers, and egress can dominate when many small objects are read across regions.
+
+Hypothetical sensitivity analysis: assume one GPU node costs $\$3$ per hour, sustains $1{,}800$ requests per hour at target latency, and the managed alternative costs $\$0.004$ per request. Break-even utilisation is $3/(1800\times0.004)\approx0.42$, so the node must average above $42\%$ useful utilisation. At $15\%$ overnight utilisation its effective cost is about $\$0.011$ per request, nearly triple the API; at $70\%$ daytime utilisation it falls to about $\$0.0024$. A hybrid that self-hosts the predictable daytime base load and bursts to the API can therefore beat either pure option, provided data-residency rules allow both paths and outputs are evaluated for parity. If peak-to-mean traffic is $5{:}1$, provisioning for peak without autoscaling destroys the arithmetic even when the model itself is efficient.
+
+Failure analysis should follow blast radius. A leaked long-lived key with administrator rights compromises the account; a leaked short-lived role credential scoped to one bucket prefix compromises that prefix for minutes. Public object storage, unencrypted snapshots shared across accounts, security groups open to the world, and metadata-service credentials reachable from a compromised container are variations on the same theme: a convenience default widened the reachable set. Cost failures are also security-adjacent, because an attacker or a retry loop can convert an unauthenticated endpoint into a token-spending machine. Region choice is another edge case: the cheapest region may violate residency duties or add latency that forces larger, pricier models to compensate.
+
+Decision rules: default to managed containers or serverless for spiky AI APIs, reserve VMs and GPUs for sustained utilisation you can demonstrate, and keep state in managed storage rather than on instance disks. Give every workload its own role, prohibit long-lived keys for deployed code, block public storage at account level, and require MFA plus role assumption for humans. Put budgets at the account and feature level, alert on spend velocity rather than only month-end totals, and tag resources so a bill can be attributed to an owner. Choose one primary region deliberately, document why, and rehearse restoring the database and redeploying from infrastructure code before calling the setup production-ready.
+
+### Sources
+- AWS Identity and Access Management User Guide: https://docs.aws.amazon.com/IAM/latest/UserGuide/introduction.html
+- AWS Secrets Manager User Guide: https://docs.aws.amazon.com/secretsmanager/latest/userguide/intro.html
+
 ## Cheat sheet
 
 - One cloud deeply: compute spectrum, object storage, managed DB, managed AI APIs.

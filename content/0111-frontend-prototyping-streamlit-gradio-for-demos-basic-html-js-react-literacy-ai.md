@@ -79,6 +79,26 @@ Hypothetical: validating an AI meeting-notes assistant. Day one: Gradio demo —
 
 **Q5. When do you throw prototype code away?** When production requirements — auth, scale, accessibility, maintainability — exceed what hardening the prototype can credibly deliver; keep the learning, rebuild the surface.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The mechanism that governs a Streamlit prototype is not the widget library but the rerun contract: an interaction re-executes the script from the top, ordinary local variables are rebuilt, and only session state, cached values, and external storage survive. Model one interaction as $T_{interaction}=T_{script}+T_{model}+T_{render}$, where $T_{script}$ is all Python executed before and after the model call on that rerun. If a data load, dataframe filter, or prompt assembly sits above the chat box, it is paid again on every submission unless it is cached or moved behind a form. Gradio inverts the emphasis: a function maps declared inputs to declared outputs, so the unit of reuse is the event handler rather than the whole page. A React prototype makes state explicit in components and effects, which costs more code but lets one panel update without re-deriving its neighbours. These are not cosmetic differences; they decide where accidental work accumulates as the demo grows.
+
+Concurrency follows from the same accounting. By Little's law, mean in-flight requests $L=\lambda W$ for arrival rate $\lambda$ and mean residence time $W$. Streaming changes perceived latency without changing total generation time: if time to first token is $0.8$ s and tokens then arrive steadily for $12$ s, the user can judge relevance almost immediately, whereas a blocking response exposes the full $12.8$ s as dead time. A useful prototype therefore budgets separately for time to first token, inter-token gaps, and completion, because each produces a different complaint and a different fix.
+
+$$
+L = \lambda W, \qquad T_{perceived} \approx T_{first\ token} + \alpha\,T_{remaining},\quad 0 \le \alpha < 1
+$$
+
+Hypothetical sensitivity check: suppose a Streamlit review tool reruns $350$ ms of uncached filtering plus a $6$ s model call, and $30$ pilot users each submit twice per minute, so $\lambda=1$ request/s and $W\approx6.35$ s, giving about $6.4$ requests in flight on average. Caching the filter to $20$ ms barely moves concurrency, because the model dominates $W$; it does, however, remove a visible stutter on every widget change. Now suppose the same team adds a synchronous $4$ s document parse inside the rerun for each submission. Residence time rises to roughly $10.35$ s and in-flight work to about $10.4$ requests, while users who only changed a dropdown may also trigger parsing they never asked for. The lesson is quantitative: optimise the term that dominates the budget you care about, and isolate expensive work behind an explicit action, a cache keyed by file hash, or a background job.
+
+Edge cases cluster around state identity. Two browser tabs are two sessions, a refresh can discard session state, and a widget whose key changes is effectively a new widget with a fresh value. File uploads can be reprocessed on unrelated reruns, chat history stored only in session state vanishes when the session ends, and a shared mutable object in a cache can leak one user's edits into another's view if the cache scope is wrong. Generated React code has parallel traps: effects that fetch twice in development strict mode, stale closures capturing an old prompt, API keys placed in client-visible environment variables, and optimistic UI that shows an answer the server later rejects. Accessibility failures are also functional failures in a pilot: a demo that cannot be operated by keyboard or read by a screen reader excludes exactly the users whose feedback may matter.
+
+Decision rules: use Gradio when the question is whether one model transformation is good enough and the input-output shape is stable; use Streamlit when the question involves exploring data, parameters, or a chat flow in Python and the audience is internal; move to React when the prototype needs durable accounts, fine-grained interaction, offline behaviour, a design system, or more than a handful of concurrent external users. Treat any prototype that touches real personal data, payments, or irreversible actions as production for security purposes regardless of its label. Set a kill criterion before building, such as task success, edit distance on generated drafts, or time saved per case, and record the threshold that would justify hardening versus rebuilding. If the team cannot name the decision the prototype informs, reduce fidelity until it can.
+
+### Sources
+- Streamlit, Session State architecture: https://docs.streamlit.io/develop/concepts/architecture/session-state
+- Gradio documentation: https://www.gradio.app/docs
+
 ## Cheat sheet
 
 - Match fidelity to the question; prototype to learn, not to impress.

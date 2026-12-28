@@ -81,6 +81,35 @@ Hypothetical: evaluating a new prompt for invoice extraction plus summary. Extra
 
 **Q5. How do the three methods combine in one system?** Exact/programmatic for canonical and format aspects, rubric for semantic quality and gates, pairwise for version-versus-version decisions.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Three scorers, three estimands, and the Bradley–Terry link
+
+Exact match estimates the probability that normalised output equals a canonical reference; its bias is governed by normalisation, which trades false negatives (correct variants marked wrong) against false positives (real errors normalised away). Rubric scoring estimates expected quality against criteria, with variance from both cases and markers; averaging $m$ independent markers per case cuts marker variance by $m$, which is why judge ensembles and human panels help only to the extent their errors are independent. Pairwise comparison estimates a preference probability, and the Bradley–Terry model turns many such comparisons into latent strengths: $P(A\succ B)=\sigma(\theta_A-\theta_B)$ with $\sigma$ the logistic function, fitted by maximum likelihood over observed wins. The log-likelihood gradient equates each system's observed wins with its model-expected wins, so ratings are calibrated to the comparison graph; disconnected graphs (systems never compared, directly or through intermediaries) leave relative strengths unidentified, a real risk when teams run separate pairwise studies and compare ratings across them. Elo is the online approximation to the same idea, with the 400-point scale corresponding to a tenfold odds ratio.
+
+Ties and position bias need explicit handling. Discarding ties inflates apparent decisiveness; modelling them (for example as half-wins or via a tie parameter) preserves information. Swapping presentation order and averaging cancels first-position advantage to first order, and the swap-disagreement rate itself measures judge reliability.
+
+$$
+P(A\succ B)=\frac{1}{1+e^{-(\theta_A-\theta_B)}},\qquad \ell(\theta)=\sum_{\text{games}}\log P(\text{winner}\succ\text{loser})
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: a new summarisation prompt wins 228 of 400 decisive pairwise comparisons against the incumbent, a 57% win rate. The standard error is $\sqrt{0.57\cdot0.43/400}\approx2.5$ points, giving an approximate 95% interval of 52% to 62% — evidence of improvement, but compatible with a true edge as small as two points. In Bradley–Terry terms, $\theta$ difference is $\ln(0.57/0.43)\approx0.28$, equivalent to roughly 49 Elo points. Sensitivity: halving the study to 200 comparisons widens the interval to about 50%–64%, which no longer excludes parity, so the same observed rate would not support a launch claim. Now add a rubric result: mean score rises 4.10 to 4.22 with a paired standard error of 0.05, also supportive, while exact-match checks on required figures stay flat at 96% and a no-invented-figures gate fails 1.8% in both versions. The coherent decision is to ship for style and completeness while treating the gate failure as the binding constraint — pairwise sensitivity must not outvote a gate. If order-swap disagreement is 18%, judge noise is material and the win-rate interval should be widened or the judge improved before the next comparison.
+
+### Edge cases and failure analysis
+
+Exact match fails by brittleness when references admit multiple correct forms — dates, units, set orderings, equivalent SQL — and by leniency when tolerance windows swallow meaningful differences, such as accepting totals within 1% on large invoices. Rubrics fail by anchoring drift, criterion bleed (a fluent answer earning correctness points), and scale compression where judges cluster at 4 of 5; binary criterion checks with explicit fail conditions usually travel better than holistic scales. Pairwise fails by verbosity and position bias, by intransitivity across systems, and by rewarding style over substance when the judge cannot verify facts. All three share the small-sample trap and the slice trap: an aggregate win can coexist with losses on the highest-value segment. Judge–system correlation is the modern edge: a judge from the same family as one contestant may prefer its phrasing, so cross-family judges or human spot-checks on a subsample are the control.
+
+### Decision rules and thresholds
+
+Assign scorers by output type: exact or programmatic checks wherever a canonical answer or verifiable property exists, rubric criteria with gates for semantic quality, pairwise for version-versus-version deltas too small for absolute scales. Pre-register the primary scorer, margin, and sample size from the smallest effect worth shipping; report intervals and per-segment results, and let gates veto aggregate wins. Randomise and swap pairwise order, report tie and swap-disagreement rates, and keep comparison graphs connected when ratings will be compared. Calibrate judges against human labels on a recurring subsample and re-check after any judge change. When scorers disagree, investigate the disagreement cases before deciding — that is usually where the product insight lives.
+
+### Sources
+
+- Zheng et al., [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685) — pairwise judging, position and verbosity bias.
+- Bradley and Terry, [Rank analysis of incomplete block designs](https://doi.org/10.2307/2334029) — the original paired-comparison model.
+
 ## Cheat sheet
 
 - Exact match: canonical answers only; normalisation is a design decision.

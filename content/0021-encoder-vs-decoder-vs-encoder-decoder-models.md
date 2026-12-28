@@ -65,6 +65,28 @@ Using a frontier decoder LLM for high-volume classification an encoder does chea
 **Q4. Masked vs causal pretraining?** Masked: bidirectional representation. Causal: generation. Objective determines downstream strengths.
 **Q5. Summarise 200-page document — architecture?** Long-context decoder with chunking/retrieval, or encoder–decoder with hierarchical encoding; evaluate faithfulness, not just fluency.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The three families differ first in which conditional distribution they estimate, and only secondarily in layer wiring. An encoder models a representation $h_i = f_\theta(x_1,\ldots,x_n)_i$ in which position $i$ may attend to both sides, so a classification head estimates $P(y\mid x_{1:n})$ directly. A decoder factorises a sequence as $P(x_{1:n})=\prod_{t=1}^{n} P(x_t\mid x_{<t})$, which is exactly the chain rule; causal masking is not an aesthetic choice but the mechanism that prevents the factorisation from leaking its own target. An encoder--decoder model estimates $P(y_{1:m}\mid x_{1:n})=\prod_{t=1}^{m} P(y_t\mid y_{<t},x_{1:n})$, where cross-attention supplies the conditioning on the complete source. That distinction explains a persistent empirical pattern: encoders are sample-efficient discriminators because every token representation is contextualised by the whole input, whereas decoders must spend parameters and context re-reading the source as a prefix before they can label it.
+
+Masked-language-model pretraining makes the encoder objective explicit. If $\mathcal{M}$ is the randomly masked subset, typically about $15\%$ of tokens in BERT-style training, the loss is
+
+$$
+\mathcal{L}_{\mathrm{MLM}}=-\sum_{i\in\mathcal{M}}\log P_\theta(x_i\mid x_{\setminus\mathcal{M}}).
+$$
+
+Only masked positions contribute gradient, so one pass yields roughly $0.15n$ supervised predictions rather than $n$. Decoder pretraining supervises every position, but each prediction sees only a prefix. Neither is universally more efficient: MLM buys bidirectional context at the cost of sparse supervision and a train--serve mismatch (mask tokens never appear downstream), while causal training buys dense supervision and native generation at the cost of left-to-right blindness. Modern encoder variants narrow the gap with replaced-token detection or longer training, but they do not remove the representational asymmetry for span labelling.
+
+**Second worked example (hypothetical).** Suppose a bank must classify 2 million support tickets per day into 40 intents, median length 90 tokens, and also draft replies for the $8\%$ that need a response. A 110M-parameter encoder at batch 64 might classify at, say, 3,000 tickets/second/GPU, i.e. about 11 GPU-minutes for the daily volume, with p95 latency under 40 ms. Routing everything through a 7B decoder prompted to emit a label could plausibly manage 60 requests/second/GPU under continuous batching, i.e. roughly 9.3 GPU-hours, before reply drafting is counted. Sensitivity: if ticket length triples to 270 tokens, encoder cost grows roughly quadratically in attention but linearly in feed-forward layers, so throughput might fall to about 1,400/second; decoder prefill cost also rises, and label-only decoding still pays full prefill. The conclusion flips only if intents change weekly with no labelled data, because then prompting flexibility outweighs a 50-fold serving-cost penalty. For the reply subtask the encoder is not merely worse, it is inapplicable without bolting on a generator.
+
+Edge cases expose where the tidy taxonomy breaks. Prefix-LM decoders allow bidirectional attention over a prompt and causal attention over the continuation, blurring into encoder behaviour. Encoder--decoder speech models such as Whisper must handle source lengths far exceeding target lengths, so cross-attention cost $O(nm)$ and alignment errors (skipped or repeated phrases) dominate failure analysis. Long-document classification defeats vanilla encoders capped near 512 tokens; truncating the tail can delete the decisive clause in a contract, so chunk-and-pool or long-context encoders are required, with pooling choices trading recall of rare clauses against noise. Decoder-only extraction can emit a label outside the allowed set or a syntactically invalid span offset, failures an encoder head cannot produce by construction because its output space is closed.
+
+Decision rules follow from output shape and volume. Choose an encoder when the output is a label, span, score, or embedding, labelled data exceed a few thousand examples, and throughput or latency is binding. Choose a decoder when output length is open-ended, instructions vary, or labelled data are scarce relative to task variety. Choose encoder--decoder when source and target are both sequences with a faithful-transformation requirement — translation, transcription, abstractive summarisation of a fixed document — and you can afford separate source encoding that is reused across beam hypotheses. Revisit the choice if a decoder's measured label accuracy exceeds the encoder's by enough to pay its serving multiplier, computed per million requests, not per benchmark point.
+
+### Sources
+- Devlin et al., *BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding* — https://arxiv.org/abs/1810.04805
+- Raffel et al., *Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer* (T5) — https://arxiv.org/abs/1910.10683
+
 ## Cheat sheet
 - Encoder reads bidirectionally (classify/embed); decoder writes causally (generate); enc–dec transforms.
 - Objectives: masked-LM vs next-token vs span corruption.

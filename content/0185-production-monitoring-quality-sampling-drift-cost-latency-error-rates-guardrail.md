@@ -61,6 +61,37 @@ Define service-level objectives for quality as well as latency: for example, sam
 
 Quality monitoring should include slice-level floors with their own alerts, because aggregate health routinely conceals a failing language, region, or customer tier. Define those slices from product risk, not convenience, and accept noisier signals on small slices in exchange for visibility. Pair automated scores with a standing human review sample whose labels recalibrate the judge and catch failure shapes no metric anticipated. When monitoring detects degradation, the response path — rollback, routing change, feature disable — should already exist in playbooks; detection without a rehearsed response merely documents decline in higher resolution.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Drift statistics, derived rather than incanted
+
+The population stability index compares a baseline distribution $e_j$ over bins with the current distribution $a_j$:
+
+$$\mathrm{PSI}=\sum_j (a_j-e_j)\ln\frac{a_j}{e_j}$$
+
+Each term is a symmetrised log-ratio weighted by how much mass moved, so PSI is zero only when distributions match and grows when mass shifts into bins that were previously rare. The folk thresholds — under $0.1$ stable, $0.1$–$0.25$ investigate, above $0.25$ act — come from credit-scoring practice and should be recalibrated against your own incident history rather than treated as physics. Quality sampling has its own derivation. To detect a drop $\Delta$ in mean judge score with per-sample standard deviation $\sigma$, the sample size for a two-sided test at $\alpha=0.05$ and $80\%$ power is roughly $n\approx 16\sigma^2/\Delta^2$ per window. Halving the detectable drop quadruples the required sample, which is why "alert me on any quality dip within the hour" is usually an unfunded mandate: either the window lengthens, the sample grows, or the alert threshold coarsens. Exponentially weighted moving averages trade the same quantities continuously, with smoothing factor $\lambda$ setting an effective memory of about $1/\lambda$ observations.
+
+### A claims-triage monitor, sized honestly
+
+Suppose a hypothetical insurance triage assistant scores a sampled mean of $4.20$ with $\sigma=0.70$ on a five-point judge scale, and the team wants to catch a fall to $4.05$, so $\Delta=0.15$. The formula gives $n\approx16(0.49)/0.0225\approx348$ scored samples per window. At a $2\%$ sampling rate on $60{,}000$ daily requests, $1{,}200$ samples arrive daily, so a four-hour window yields about $200$ — too few; detection at that sensitivity needs roughly seven hours of traffic. Sensitivity check: if the team instead insists on catching a $0.075$ drop, required samples quadruple to about $1{,}393$, pushing detection past a full day at the same sampling rate, or forcing the sampling rate to $8\%$ with four times the judge spend. Meanwhile the input mix shifts: long documents rise from $50\%$ to $70\%$ of traffic. With two bins, $\mathrm{PSI}=(0.2)\ln(1.4)+(-0.2)\ln(0.6)\approx0.067+0.102=0.169$, squarely in investigate territory, and slicing quality by document length shows the entire score drop concentrated in the long bin — a routing fix, not a model problem.
+
+### Signals that mislead in production
+
+Judge scores drift when the judge model, its prompt or the answer style changes; a more verbose release can gain points while correctness falls, so a frozen judge plus periodic human calibration is not optional decoration. Simpson's paradox bites when segment mix shifts: every language slice can improve while the aggregate worsens because a harder segment grew. Guardrail hit rates are ambiguous in sign — rising hits may mean more attacks, a stricter classifier, or a prompt change that provokes refusals on benign requests, and only sampled review distinguishes them. Cost per task can fall for bad reasons, such as truncations that make answers useless, which is why cost alerts should be paired with a quality floor. Seasonality and marketing launches produce legitimate distribution shifts that train teams to ignore drift alerts unless baselines are segmented by known regimes.
+
+### Alerting rules that respect the maths
+
+- If the sampled window holds fewer cases than the power calculation requires, then widen the window or the threshold; never alert on noise and call it vigilance.
+- If PSI exceeds $0.25$ on an input feature and quality in the shifted slice drops, then route or roll back that slice before investigating the whole system.
+- If cost per successful task rises $30\%$ day over day while volume is flat, then hunt retry loops and agent step counts within the hour, not at invoice time.
+- If guardrail hits triple against a seven-day baseline, then sample $50$ hits for human review before tuning thresholds, to learn which of the three causes you have.
+- If an alert fires more than twice a week without action, then recalibrate or delete it; a muted channel is worse than none.
+
+### Sources
+
+- [Google SRE Book: Monitoring Distributed Systems](https://sre.google/sre-book/monitoring-distributed-systems/)
+- [OpenTelemetry documentation: Metrics](https://opentelemetry.io/docs/concepts/signals/metrics/)
+
 ## Cheat sheet
 - Monitor quality, drift, cost, latency, errors, guardrail hits — sliced by version/segment.
 - Sampled judge scoring calibrated against human labels.

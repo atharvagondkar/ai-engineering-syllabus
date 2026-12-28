@@ -63,6 +63,26 @@ Instrument hit rate, wrong-hit rate from sampled review, latency saved, and cost
 
 Cache economics deserve the same scrutiny as hit rates. Provider prefix caches typically charge a premium to write and a discount to read, with short TTLs, so a prefix reused twice an hour may cost more than it saves; compute break-even reuse within the TTL window from your actual traffic pattern. Semantic caches add embedding and vector-search cost per lookup, trivial individually but relevant at scale, plus the operational cost of reviewing wrong hits. The honest comparison is net saving after wrong-hit remediation, review labour, and infrastructure — several teams discover their semantic cache is a quality liability dressed as a cost saving.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The two caches have different mathematics. Exact prefix caching is a pricing and latency calculation: if writing a cached prefix costs a premium and each read costs a fraction of normal input price, break-even is a reuse count within the TTL. Let uncached input price be $p$ per token, cache write $w p$, cache read $r p$, with typical $w > 1$ and $r \ll 1$. For a prefix reused $n$ times after the first write, caching wins when $w + nr < (n+1)$, i.e. $n > (w-1)/(1-r)$. Semantic caching is instead a classification problem: threshold $\tau$ on embedding similarity trades hit rate against wrong-hit rate, and expected value must price the wrong hits.
+
+$$n^{*} > \frac{w - 1}{1 - r}, \qquad EV_{\text{semantic}} = h \cdot C_{\text{call}} - h \cdot \epsilon(\tau) \cdot C_{\text{wrong}} - C_{\text{lookup}}$$
+
+Here $h$ is hit rate and $\epsilon(\tau)$ the fraction of hits that are materially wrong at threshold $\tau$. Because $\epsilon$ rises steeply as $\tau$ falls, the optimum is usually at a conservative threshold even though hit rate looks unimpressive. Similarity is also not transitive and not calibrated across domains: 0.95 cosine on support questions and 0.95 on medical questions imply very different wrong-hit risks, so $\tau$ must be fitted on labelled pairs from your own traffic.
+
+Hypothetical worked example: a 4,000-token prefix, input price \$3 per million tokens, so uncached prefix cost is \$0.012 per call. Assume write premium $w = 1.25$ and read fraction $r = 0.1$. Break-even reuses: $n > 0.25/0.9 \approx 0.28$, so even a single reuse within TTL wins. At 20,000 calls/day with 90% prefix hits, daily prefix cost falls from $20000 \times 0.012 = \$240$ to roughly $18000 \times 0.0012 + 2000 \times 0.015 = \$21.60 + \$30 = \$51.60$, saving about \$188/day. Sensitivity: if TTL expiry forces rewrites every 5 minutes and traffic is sparse — say 2 calls per TTL window — writes dominate: per window cost $0.015 + 0.0012 = \$0.0162$ versus $2 \times 0.012 = \$0.024$ uncached, still winning but thinly; at 1 call per window it loses outright. For the semantic layer, suppose $h = 0.2$, call cost \$0.02, wrong-hit cost \$2 in support rework: value per query is $0.2 \times 0.02 - 0.2 \times \epsilon \times 2 = 0.004 - 0.4\epsilon$, positive only if $\epsilon < 1\%$. That inequality, not hit rate, should set $\tau$.
+
+Edge cases: a single variable token early in the prompt — timestamp, user name, request id — destroys exact-prefix reuse for everything after it. Semantic caches leak across tenants if permission metadata is not part of the key, and they freeze answers through knowledge updates unless versioned. Negation is the classic semantic trap: "how do I enable X" and "how do I disable X" embed closely but need opposite answers. Cached answers also bypass new safety policies unless policy version is in the key.
+
+Decision rules: (1) Always structure prompts stable-first and enable exact prefix caching when expected reuses per TTL exceed $n^{*}$ with margin. (2) Set $\tau$ from labelled pairs to keep measured wrong-hit rate below a pre-agreed budget, often 0.5–1%, not to maximise hits. (3) Never semantically cache personalised, permissioned, volatile or high-stakes answers; filter by tenant, language, product version and freshness. (4) Version every cache key with model, prompt and policy versions; purge on knowledge change. (5) Report net saving after wrong-hit remediation monthly; retire the semantic cache if it is not clearly positive.
+
+Observability closes the loop. Log cache hits with the matched source query, similarity score and answer age, then sample hits for human or judge review to estimate $\epsilon(\tau)$ continuously rather than once at launch. Near-misses just below $\tau$ are equally valuable: they show how much hit rate a small threshold change would buy and what kinds of queries sit at the boundary. Without that telemetry, teams tune thresholds blind, and the first sign of trouble is a user complaint about a confidently wrong cached answer rather than a dashboard alert.
+
+### Sources
+- [Anthropic prompt caching documentation](https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching)
+- [GPTCache: An Open-Source Semantic Cache for LLM Applications (arXiv:2303.16303)](https://arxiv.org/abs/2303.16303)
+
 ## Cheat sheet
 - Prefix cache: exact tokens, safe, needs stable-first prompt design.
 - Semantic cache: similarity ≥ τ plus tenant/freshness filters; wrong hits are the price.

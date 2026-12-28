@@ -95,6 +95,26 @@ Hypothetical: launching an AI summary in a finance app. Pre-agreed go criteria: 
 
 **Q5. How do you know thresholds are calibrated well?** Track launch outcomes: incidents that gates missed, good launches gates blocked, override frequency — and adjust bars per cycle.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+A threshold is a decision rule under uncertainty, so it can be derived rather than negotiated. Let $p$ be the true rate of a harmful outcome (say fabricated figures) and $\hat{p}$ its estimate on $n$ eval cases. Shipping when $\hat{p}$ merely sits below a bar $p^{*}$ ignores sampling noise: the relevant quantity is an upper confidence bound, because the cost asymmetry runs one way — users absorb the harm if the true rate exceeds the bar, while the team only absorbs delay if it waits. The go rule is therefore $\hat{p} + z\sqrt{\hat{p}(1-\hat{p})/n} \le p^{*}$ for a one-sided $z$ chosen by risk tier, with the mirror form (lower bound above the bar) for quality metrics where higher is better. Gate cases are the limiting case $p^{*}=0$: no sample size proves a rate is exactly zero, so zero observed failures on $n$ cases only bounds the rate at roughly $3/n$ (the rule of three for a 95% bound), which is why gate suites must be large or the claim must be phrased as a bound, not a guarantee.
+
+Rollback triggers obey the same statistics in the time domain. Checking a breach condition every minute is repeated significance testing: even a healthy system crosses a two-sigma band occasionally, so a trigger needs either a sustained-breach window ($k$ consecutive windows) or a sequential test that spends its false-alarm budget over time. If each minute independently false-alarms with probability $q$, requiring $k$ consecutive breaches cuts the false-trigger rate to about $q^{k}$ per starting minute, at the price of $k$ minutes of extra exposure. Expected harm during a bad rollout is an exposure integral: traffic rate times exposed fraction times harm rate times detection-plus-revert delay, so halving canary share and halving detection delay are interchangeable levers, and both are usually cheaper than perfecting the offline gate.
+
+$$H \approx \lambda \cdot f \cdot p_{\text{harm}} \cdot (t_{\text{detect}} + t_{\text{revert}})$$
+
+Hypothetical sensitivity analysis: a faithfulness bar of 97% with an observed 97.4%. On $n=500$ cases the standard error is $\sqrt{0.974 \times 0.026/500} \approx 0.71$ points, so a one-sided 95% lower bound is about 96.2% — below the bar, a no-go despite the passing point estimate. On $n=2{,}000$ the standard error halves to roughly 0.36 points and the lower bound rises to about 96.8%, still short; only near $n=5{,}000$ (bound $\approx$ 97.0%) does the same observed score certify the bar. The lesson is that suite size and threshold are one decision: setting a tight bar on a small suite silently converts the gate into a coin flip, and the honest fixes are more cases, a wider margin between candidate quality and bar, or an explicitly accepted weaker confidence level recorded in the launch doc.
+
+Edge cases break naive versions of this machinery. Slice guardrails multiply comparisons: checking twenty language slices at 95% confidence each expects one false alarm per launch even when nothing regressed, so either widen slice tolerances, correct for multiplicity, or pre-declare which slices are blocking versus advisory. Correlated failures violate the independence assumption behind every interval above — one broken retrieval index can fail fifty cases for a single reason, making the effective sample size far smaller than $n$. Rollback does not undo side effects: emails sent, records written, and downstream caches poisoned by the bad version survive the revert, which is why irreversible actions need pre-action gates rather than post-hoc triggers. Finally, traffic mix shifts between canary and full launch (early adopters, one region, business hours only), so a canary pass certifies the population actually exposed, not the population about to be.
+
+Decision rules that follow: pre-register thresholds, sample sizes, confidence level, and slice list before scoring the candidate; treat a narrow miss as a no-go or a logged override by the named owner, never as a redefinition of the bar; arm automatic rollback only on signals with a tested revert path and a false-trigger rate the on-call can tolerate (a trigger that fires spuriously twice will be disabled before it fires truly); rehearse the revert, including data-migration compatibility, before the canary starts; and review threshold calibration after each launch by comparing gate verdicts with production outcomes, tightening bars that repeatedly pass harmful changes and loosening bars that only ever block harmless ones.
+
+### Sources
+
+- Google SRE Workbook, "Canarying Releases" — https://sre.google/workbook/canarying-releases/
+- NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Cheat sheet
 
 - Write go criteria before seeing candidate results; name owners and no-go authority.

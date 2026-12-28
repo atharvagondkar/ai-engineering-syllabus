@@ -79,6 +79,39 @@ Hypothetical: support copilot, answer quality complaints spike after a deploy. T
 
 **Q5. Privacy handling for prompt capture?** Redact PII/secrets at capture, hash identifiers, retention windows, access controls, regional storage, and metadata-only mode where policy requires.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Sampling changes the estimator, not just the bill
+
+Trace storage scales with request volume, spans per request, and content captured per span. Sampling reduces that product, but naive averages over sampled traces become biased when errors are kept at a higher rate than successes. Inverse-probability weighting repairs the estimate: each retained trace contributes its measured value divided by its retention probability. A success sampled at $2\%$ therefore represents fifty successes in aggregate estimates, while an always-retained error represents itself.
+
+$$
+\hat{\mu}=\frac{1}{N}\sum_{i\in\mathrm{kept}}\frac{x_i}{\pi_i}, \qquad \mathrm{Storage/day}=N \cdot \bar{s} \cdot r_{\mathrm{effective}}
+$$
+
+Here $\pi_i$ is the retention probability for trace $i$, $\bar{s}$ mean stored trace size, and $r_{\mathrm{effective}}$ the overall retained fraction. Latency attribution needs similar care. Summing span durations double-counts parallel tool calls and asynchronous children; the user-visible delay follows the critical path through the span tree, not the arithmetic total. Clock skew across services can produce child spans that appear to start before parents, so trace assembly should tolerate small negative offsets and record monotonic durations locally. Cardinality is the metrics analogue of storage blow-up: tenant, model, prompt version, and outcome are manageable dimensions, whereas raw query text or user identifier as a metric label creates unbounded series that can overwhelm the backend even when trace storage itself is healthy.
+
+### A second, quantified scenario
+
+Consider a hypothetical assistant handling 18 million requests per day, with an average stored trace of 42 KB after redaction. Capturing everything would write $18\times10^6 \times 42$ KB, roughly 756 GB per day before replication and indexes. Suppose errors are $0.4\%$ of traffic and always retained, while successes are sampled at $2\%$. The effective retention rate is about $0.004+0.996 \times 0.02\approx0.0239$, yielding near 430,000 traces and about 18 GB per day. Sensitivity to content capture is severe: if prompts and tool payloads raise mean trace size to 120 KB, the same policy writes roughly 52 GB per day, and thirty days of retention approaches 1.6 TB before replication. Raising success sampling from $2\%$ to $10\%$ improves rare-slice visibility but multiplies the success portion fivefold. Tail-based sampling can target slow or expensive traces, yet the decision buffer must hold spans until the outcome is known, trading storage savings for memory and ingestion complexity.
+
+### Blind spots and privacy hazards
+
+Head-based sampling decides before knowing whether a request will fail, so the most interesting traces are discarded at the same rate as routine ones. Broken context propagation through queues, cron jobs, and subagents fragments one user journey into unrelated traces. Over-redaction can remove the exact entity needed to reproduce a bug, while under-redaction turns the observability platform into a concentrated store of secrets, health details, or proprietary documents. Token counts reported by providers may exclude cached tokens, reasoning tokens, or tool-result tokens depending on API version, making cost attribution drift. Feedback joined by session rather than trace can blame the wrong answer in multi-turn conversations. Dashboards averaging across prompt versions, tenants, and languages can hide a severe regression in one segment behind stable global means.
+
+### Rules for capture and retention
+
+- If errors and negative feedback are under $1\%$ of traffic, then retain them at $100\%$ and sample successes, applying inverse-probability weights to aggregate estimates.
+- If projected trace storage exceeds the approved daily budget, then reduce content capture or success sampling before reducing error retention.
+- If a span attribute has unbounded distinct values, then keep it as trace metadata and never promote it to a metric label.
+- If prompt or tool content contains regulated data, then redact at capture, restrict access by role, and set retention by data class rather than one global window.
+- If p95 latency regresses while mean span durations stay flat, then inspect queueing and critical-path spans before blaming model generation.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions repository](https://github.com/open-telemetry/semantic-conventions-genai)
+- [W3C Trace Context Recommendation](https://www.w3.org/TR/trace-context/)
+
 ## Cheat sheet
 
 - Trace = span tree per request: model, tools, retrieval, guardrails, with tokens/cost/latency.

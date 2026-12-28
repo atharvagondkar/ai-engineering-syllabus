@@ -72,6 +72,26 @@ Organisationally, autonomy choices are risk decisions that should involve produc
 **Q4: Bounding an agent?** Step/cost budgets, tool allowlists, approval gates, stop conditions, trajectory evals.
 **Q5: Hybrid pattern?** Workflow skeleton with agent sub-tasks for genuinely variable segments.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The autonomy decision is a reliability-and-cost calculation before it is a capability judgement. If a task decomposes into $n$ steps with independent success probabilities $p_i$ and no recovery, end-to-end success is
+
+$$P = \prod_i p_i,$$
+ at uniform $p$ this is $p^n$, so the step count an agent chooses for itself is itself a risk variable — a model that plans twelve steps at $p=0.95$ succeeds about $54\%$ of the time, while a workflow forced through eight steps at $p=0.98$ succeeds about $85\%$. Verification changes the algebra: if a checker catches a fraction $d$ of step errors and a retry then succeeds with probability $p$, the effective per-step success becomes $p_{\text{eff}} = p + (1-p)d\,p$, and $P = p_{\text{eff}}^n$. Deterministic validators (schema checks, arithmetic, database constraints) have $d$ near $1$ for the error classes they cover, which is why workflows with hard checks beat agents with model self-critique, whose $d$ is correlated with the original error — the same misunderstanding that produced the mistake often approves it.
+
+Cost must be divided by success, not quoted per attempt: $\text{cost per success} = E[\text{cost per run}]/P$. An agent run costing four times a workflow run but succeeding half as often is eight times as expensive per completed task, before counting human cleanup of its failures. Latency has the same structure with a tail: agent step counts are random variables, so p95 latency is set by the long right tail of trajectories, and any SLA must be evaluated on that distribution rather than the mean. Independence is the fragile assumption throughout: a misunderstood instruction or a poisoned document fails every downstream step together, so measured end-to-end success on a task suite, not multiplied step estimates, is the number to trust — the product formula is for design intuition and for seeing which lever (fewer steps, higher $p$, better $d$) buys the most.
+
+**Second worked example (hypothetical).** A claims-intake task: the workflow version runs 8 steps at $p=0.98$ with deterministic validation, $P \approx 0.85$, cost $\$0.40$ per run, hence about $\$0.47$ per success. The agent version averages 12 steps at $p=0.95$, $P \approx 0.54$, cost $\$1.60$ per run, hence about $\$2.96$ per success — over six times worse. Sensitivity: add a verifier with $d=0.8$ and one retry to the agent, giving $p_{\text{eff}} = 0.95 + 0.05 \times 0.8 \times 0.95 \approx 0.988$ and $P \approx 0.988^{12} \approx 0.86$, matching the workflow — but the verifier and retries raise run cost to, say, $\$2.30$, so cost per success is still about $\$2.67$. The agent only wins if its flexibility converts tasks the workflow cannot attempt at all; on tasks both can attempt, autonomy is a tax. Conversely, if $20\%$ of incoming cases fall outside the workflow's enumerated paths and fail there with certainty, workflow $P$ caps at $0.8 \times 0.85 = 0.68$ overall, and a hybrid — workflow for the enumerated $80\%$, agent with human review for the rest — dominates either pure design.
+
+Edge cases: irreversible actions invert the calculus, because a single wrong step cannot be retried away; autonomy over payments, deletions, or external messages needs approval gates regardless of measured $P$. Tasks with cheap, fast, objective verification (code with tests, queries with result checks) tolerate far more autonomy than tasks whose correctness is judgement, since $d$ is high and retries are safe. Long-horizon tasks suffer context drift that lowers $p$ as steps accumulate, violating the uniform-$p$ assumption in the pessimistic direction. And evaluation itself is an edge case: agents optimised against a fixed task suite learn its paths, so hold out fresh tasks to measure genuine path-finding.
+
+Decision rules: default to a workflow; promote a sub-task to an agent loop only with measured evidence that enumerated paths fail on a material share of real inputs, that errors there are reversible or gated, and that cost per success — not per run — stays within budget at p95 latency. Bound every loop with step, cost, and wall-clock caps enforced in code. Revisit the boundary when models change, but move it only on task-suite measurements, and record the autonomy rationale with the error-cost analysis so the next team inherits the reasoning, not just the architecture.
+
+### Sources
+
+- Anthropic, "Building Effective Agents" — https://www.anthropic.com/research/building-effective-agents
+- Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — https://arxiv.org/abs/2210.03629
+
 ## Cheat sheet
 - Least autonomy that works; workflow first, agent on evidence.
 - Reliability multiplies: per-step quality and checks dominate.

@@ -61,6 +61,26 @@ Instrument workflows to emit per-task cost records: tokens by call, model, cache
 
 Present cost models with the decision they inform: the volume at which fine-tuning breaks even, the review rate at which human oversight dominates, the cache hit rate needed to justify its complexity. Sensitivity tables over two or three drivers communicate more than a precise-looking single figure. Also separate costs you control from pass-through costs, and track realised savings after optimisation work against the model's prediction; a model never validated against outcomes drifts into fiction. When pricing a product, add margin for the tail: heavy users and pathological tasks concentrate cost, so per-user caps or fair-use limits protect unit economics.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Cost per task is an expectation over a workflow, and its variance matters as much as its mean. If a task makes a random number of model calls — agent loops, retries, escalations — total cost is a sum of random terms, and heavy-tailed call counts produce heavy-tailed costs. Formally, with per-attempt cost $c$ and success probability $s$ per attempt, retries until success give expected attempts $1/s$ and expected model cost $c/s$; at $s = 0.8$ that is a 25% uplift, at $s = 0.5$ it doubles. Dividing by overall task success rate to get cost per successful task applies the same logic once more. Teams that budget on the median task systematically underfund the tail that actually generates the invoice.
+
+$$E[C_{\text{task}}] = \sum_i E[\text{tokens}_i] \cdot p_i + \frac{c_{\text{attempt}}}{s} \cdot \mathbb{1}_{\text{retry}} + r \cdot C_{\text{review}}, \qquad C_{\text{1k success}} = \frac{1000 \cdot E[C_{\text{task}}]}{S}$$
+
+Fixed costs enter through amortisation: a fine-tuning run or evaluation programme costing $F$ spread over $V$ tasks adds $F/V$ per task, which is why unit economics at pilot volume look nothing like unit economics at scale, and why make-versus-buy comparisons must state volume. Human review, with rate $r$ and cost $C_{\text{review}}$ typically orders of magnitude above token cost, is usually the dominant term and the dominant lever.
+
+Hypothetical worked example: a support-ticket drafting workflow uses two model calls averaging 2,200 input and 500 output tokens in total. At hypothetical prices of \$2 per million input and \$8 per million output tokens, model cost is $2200 \times 2\times10^{-6} + 500 \times 8\times10^{-6} = \$0.0044 + \$0.004 = \$0.0084$ per task. Retrieval adds \$0.001, retries at 10% add about \$0.0009, and human review on 8% of tasks at \$1.50 per review adds \$0.12. Total is roughly \$0.130 per task; at 94% success, cost per 1k successful tasks is $1000 \times 0.130/0.94 \approx \$138$. Sensitivity: halving model prices saves \$0.0042 per task, about 3% of total. Cutting review rate from 8% to 4% through better confidence routing saves \$0.06 per task, about 46%. Doubling output length adds \$0.004, again minor. If success rate falls to 85%, cost per 1k successes rises to about \$153 even with identical spend — quality regressions are cost regressions. The sensitivity ranking, not the point estimate, is the deliverable.
+
+Edge cases: free-tier abuse and looping integrations concentrating cost in a few accounts, so per-customer caps matter. Cache hit rates assumed from vendor examples rather than measured. Price cuts or deprecations invalidating last quarter's model. Self-hosting comparisons omitting engineering, on-call and idle-capacity costs, or double-counting them against APIs. Currency and regional pricing differences in global rollouts.
+
+Decision rules: (1) Report cost per 1k successful tasks with p50 and p95 task cost, never token price alone. (2) Rank drivers by sensitivity; fund optimisation of the top driver first, which is often review or escalation rate. (3) State volume, success definition and price date on every model; re-run on model, prompt or routing changes. (4) Set per-feature and per-customer budget alerts at roughly 120% of modelled spend. (5) Reconcile against invoices monthly and investigate variance above 5% before trusting the model for pricing.
+
+Attribution turns the cost model into a management tool. Tagging per-task cost records by feature, customer segment, model version and prompt version lets teams see whether a spend increase came from volume, token growth, escalation rate or price changes — four causes with four different owners. Without attribution, every invoice surprise becomes an argument; with it, the conversation starts from a waterfall chart. The same tags power chargeback or showback for internal platform teams, which changes incentives: product teams that see their per-task cost weekly make different prompt-length decisions than teams that never see a number.
+
+### Sources
+- [OpenAI API pricing](https://openai.com/api/pricing/)
+- [Anthropic pricing documentation](https://docs.anthropic.com/en/docs/about-claude/pricing)
+
 ## Cheat sheet
 - Cost per 1k successful tasks = all-in task cost ÷ success rate × 1000.
 - Include retries, tools, retrieval, human review, rework.

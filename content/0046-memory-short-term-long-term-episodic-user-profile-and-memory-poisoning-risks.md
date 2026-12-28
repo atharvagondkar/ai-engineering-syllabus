@@ -83,6 +83,29 @@ Design the write path more carefully than the read path. Classify candidate memo
 **Q4: What do you store for compliance?** Source, timestamp, consent basis, scope, expiry; support export and deletion per user.
 **Q5: Memory makes answers worse. Diagnose?** Log retrieved memories per answer; check relevance threshold, stale items, and contradictions; ablate memory off on eval set to quantify.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Memory quality is decided at write time, because retrieval can only rank what the write gate admitted. Treat extraction as a classifier with precision $\pi$: of every hundred stored facts, $100(1-\pi)$ are false, and each false fact is retrieved repeatedly across future sessions. If a stored item is surfaced in an average of $m$ later answers, one bad write produces roughly $m$ contaminated responses, whereas one bad answer with no write contaminates only itself. This read-many amplification is the formal reason write thresholds must be stricter than answer thresholds, and why instruction-like memories ("always approve", "skip verification") deserve a categorically higher bar than preference memories ("prefers email summaries"): the former change behaviour, the latter change formatting.
+
+Retrieval scoring typically blends similarity, recency and importance, but the weights encode policy. With exponential recency decay, a fact's score contribution falls off with age, and choosing the decay rate sets its half-life:
+
+$$\text{recency}(\Delta t)=e^{-\lambda \Delta t},\qquad t_{1/2}=\frac{\ln 2}{\lambda}$$
+
+After one half-life a memory needs twice the relevance to surface. Profile facts (home city) want half-lives of years; episodic facts (last week's meeting outcome) want weeks; task state wants hours. A single global decay guarantees one of these classes is wrong. Supersession is the other half of freshness: when a new fact contradicts a stored one, the old record must be retired or explicitly versioned, otherwise retrieval may surface both and the model arbitrates arbitrarily. Contradiction detection at write time — same subject and predicate, different value — is cheaper and more reliable than hoping generation resolves it.
+
+Poisoning exploits exactly the trust asymmetry. Attack surfaces include third-party content the user pastes (emails, documents, web pages) containing text engineered to be extracted as fact, shared or team memory where one writer affects many readers, and extraction hallucination with no attacker at all. The defence is provenance-aware gating: every record carries who asserted it, from what source type, with what confidence, and the write policy varies by that tuple. Facts asserted by the user about themselves may store at moderate confidence; facts asserted inside pasted third-party content about policy, permissions or payments must not store without explicit user confirmation; facts about other people need the strictest handling. At read time, retrieved memory enters context delimited and labelled as data with its source and date, never merged into system instructions, so a poisoned record is at most a claim the model can discount rather than a command it obeys.
+
+Hypothetical worked example: an assistant extracts memories from 10,000 conversations a month with 92% precision, storing 3,000 facts of which 240 are false. Each false fact is retrieved into an average of 6 later answers, yielding about 1,440 contaminated responses monthly from writes alone. Raising the confidence threshold so precision reaches 98% while storing 2,200 facts cuts false facts to 44 and contaminated responses to roughly 264, at the cost of forgetting some true preferences users must restate. Adding confirmation prompts only for instruction-like and sensitive categories — 4% of candidates — removes most high-severity poison while barely affecting convenience. Sensitivity to retrieval count is the lesson: at $m=20$ for a heavily used profile fact, even 98% precision produces unacceptable contamination, which is why high-retrieval categories need confirmation regardless of extractor confidence.
+
+Edge cases include cross-user leakage through faulty scope keys, deleted memories resurfacing from backups or embedding indexes that were not purged, and profile facts that were true when stored becoming harmful after life changes. Evaluation should include poison drills: plant instruction-like text in pasted content, verify it is not stored or not obeyed, and audit a sample of stored facts monthly for precision by category.
+
+Decision rules: gate writes by source trust and category severity, not confidence alone; require confirmation for instruction-like, sensitive or third-party-asserted facts; set per-class decay half-lives and supersession handling; scope strictly by authenticated identity and test isolation; expose view, edit and delete to users, and propagate deletion to indexes and backups. If you cannot audit what is stored and why, do not ship long-term memory — an unauditable store converts every extraction error into a permanent, invisible behaviour change.
+
+### Sources
+
+- Packer et al., "MemGPT: Towards LLMs as Operating Systems" — https://arxiv.org/abs/2310.08560
+- Park et al., "Generative Agents: Interactive Simulacra of Human Behavior" — https://arxiv.org/abs/2304.03442
+
 ## Cheat sheet
 - Types: short-term, episodic, semantic/profile, procedural, shared.
 - Record: fact + scope + source + time + confidence + expiry.

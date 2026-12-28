@@ -57,6 +57,37 @@ Checkpointing state that contains non-serialisable objects or secrets. Version s
 ## Implementation notes
 Choose checkpoint storage with transactional guarantees and point-in-time recovery; the checkpoint store is now part of your system of record. Keep checkpoints small by storing large artefacts by reference in object storage, since serialising megabytes of tool output after every step adds latency to every transition. Define retention: completed runs might keep checkpoints for 30 days for debugging, while regulated actions keep audit records far longer. Resume must re-validate the world, not just restore state — an approval granted yesterday for a price that changed overnight should be re-confirmed, and a tool result cached before a long pause may be stale. Handle concurrent resume attempts with a lease or lock per run id, so two workers cannot both continue the same run after a failover. Surface harness health as metrics: checkpoint write latency, resume count, idempotency-key hit rate, and runs stuck awaiting approval beyond their timeout. A spike in idempotency hits is not noise; it signals retries somewhere upstream that deserve investigation before they become duplicate side effects in a system that lacks protection.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: checkpoint interval and effectively-once execution
+
+Checkpointing trades a small steady cost for bounded rework after a crash. If a checkpoint costs $C$ seconds, crashes arrive with mean time between failures $M$, and checkpoints are taken every $\tau$ seconds, overhead per unit time is roughly $C/\tau$ for writing plus $\tau/(2M)$ for expected lost work (on average half an interval). Minimising the sum gives the classic Young/Daly approximation
+
+$$\tau^{*}\approx\sqrt{2CM},\qquad \text{overhead}^{*}\approx\sqrt{\frac{2C}{M}}$$
+
+For agents, steps are natural checkpoint points because state changes discretely and side effects cluster at tool calls, so $\tau$ is usually one step regardless of the formula — but the derivation shows why checkpointing every token is wasteful and every hour is reckless. Idempotency then converts at-least-once retries into effectively-once outcomes, provided the key is recorded atomically with the side effect or the downstream system deduplicates on the key itself.
+
+### Second worked example (hypothetical)
+
+Hypothetical: checkpoint write cost $C=0.2$ s, worker mean time between failures $M=1{,}800$ s (30 minutes, counting deploys). Then $\tau^{*}=\sqrt{2\times0.2\times1800}=\sqrt{720}\approx27$ s, so checkpointing at step boundaries every few seconds is comfortably inside the efficient region. Sensitivity: if state grows and $C$ rises to 2 s, $\tau^{*}=\sqrt{7200}\approx85$ s, arguing for storing large artefacts by reference to keep $C$ small. Storage: state of 250 KB checkpointed at each of 40 steps is 10 MB per run if all versions are kept; 10,000 runs retained for 30 days is 100 GB, versus keeping only the latest checkpoint plus one per approval gate, roughly 0.5 MB per run or 5 GB total.
+
+### Edge cases and failure modes
+
+Idempotency keys that expire before the maximum pause do: a payment key retained 24 hours cannot protect an approval resumed after 48 hours, so key lifetime must exceed worst-case resume delay. Two workers resuming the same run after failover create split-brain execution unless a lease with fencing tokens ensures a single writer. Schema migration mid-run can make old checkpoints unreadable; version state and fail loudly rather than guessing. Audit logs with hashed payloads prove what happened only if the hash chain or append-only store prevents silent edits. A crash between downstream commit and key recording is the fundamental window; only downstream deduplication or reconciliation queries close it. Clocks skewing across workers corrupt audit ordering unless sequence numbers are authoritative.
+
+### Decision rules
+
+Checkpoint after every state transition that precedes a side effect, and keep checkpoint writes under about 5% of step latency by referencing large artefacts externally. Derive idempotency keys from run, step and tool — never from arguments alone — and retain them longer than the maximum approval pause plus retry window. Enforce single-writer leases per run with fencing on resume. Retain full checkpoints for a bounded debugging window (for example 30 days) and audit records per regulatory need, with payloads hashed by default. Test recovery by killing workers at random steps in staging at least per release, asserting zero duplicate side effects.
+
+### Audit design and resume revalidation
+
+An audit log should answer four questions without exposing raw payloads: who or what acted, on which run and step, with what inputs (by hash and reference), and what decision or outcome followed. Hash-chaining entries — each record including the hash of its predecessor — makes silent deletion or reordering detectable, which matters when the log is evidence in a customer dispute or regulatory review. Separate audit retention from checkpoint retention: checkpoints are operational and expire in weeks, audit records may need years, and conflating them either destroys evidence or retains sensitive state far too long. Resume is not mere state restoration; it is re-entry into a changed world. Revalidate approvals against current prices and permissions, refresh or discard stale tool results, and re-check that the user still wants the action if the pause was long. Surface harness health as first-class metrics — checkpoint write latency, resume counts, idempotency-key hit rate, runs stuck past approval timeout — because a rising key-hit rate signals upstream retries that will eventually find an unprotected side effect.
+
+### Sources
+
+- [Stripe idempotent requests](https://docs.stripe.com/api/idempotent_requests)
+- [Temporal documentation](https://docs.temporal.io/)
+
 ## Cheat sheet
 - Checkpoint every transition; resume from state, not from model memory.
 - Idempotency key = run + step + tool; store atomically with the side effect.

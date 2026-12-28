@@ -79,6 +79,39 @@ Hypothetical: support-answer quality eval, 2,000 cases per release — human lab
 
 **Q6. Judge scores rose but user satisfaction fell. Diagnosis?** Suspect the proxy, not the users: check length and formatting drift in outputs, re-audit a human-labelled sample against current judge scores, and inspect whether recent prompt changes optimised surface features the rubric rewards. Recalibrate or tighten criteria toward correctness evidence before trusting the trend again.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### A judge is a biased measurement instrument
+
+Pairwise judging can be modelled with a latent quality difference. If answer A exceeds answer B by $\Delta$ on the rubric's hidden scale, a Bradley–Terry style model gives the probability that the judge prefers A as a logistic function of that gap. Position, length, formatting, and family resemblance enter as additive nuisance terms. The observed preference therefore reflects quality plus bias, and experimental design exists to separate those components.
+
+$$
+P(A \succ B)=\sigma\left(\Delta + b_{\mathrm{position}} + b_{\mathrm{length}}\Delta L + b_{\mathrm{style}}\right), \qquad \sigma(z)=\frac{1}{1+e^{-z}}
+$$
+
+Swapping positions flips the sign of $b_{\mathrm{position}}$ while leaving $\Delta$ unchanged, so averaging swapped judgements cancels first-order position bias. It does not cancel length bias, because the longer answer remains longer in both orders. Pointwise scores have a different pathology: the judge's internal scale can drift with prompt wording, examples, or model version, making a 4 today incomparable with a 4 last quarter. Rationale-before-verdict can improve consistency by forcing evidence extraction first, yet it can also rationalise an early impression and then defend it. Ensembles reduce idiosyncratic variance only when judges make partly independent errors; three prompts sent to the same model may share the same blind spots and merely produce confident repetition.
+
+### A second, quantified scenario
+
+Suppose a pairwise judge compares a new summariser against the incumbent on 1,200 document pairs and prefers the new system 660 times, a $55\%$ win rate. The binomial standard error near one half is $\sqrt{0.55 \times 0.45/1200}\approx0.0144$, so an approximate 95% interval runs from $52.2\%$ to $57.8\%$, excluding a coin flip. Position swapping, however, reverses the verdict on $18\%$ of pairs, signalling many near-ties or a strong order effect. Sensitivity to sample size is immediate: with only 300 pairs and the same $55\%$ rate, the standard error doubles to about $2.9$ points and the interval reaches roughly $49.3\%$ to $60.7\%$, which cannot support a launch claim. Length provides another check. If winning answers average 210 words against 165 for losers, and human auditors rate the systems equal on correctness, the judge may be purchasing verbosity. A length-matched subset or a rubric penalty for unsupported elaboration should shrink the apparent advantage if bias explains it.
+
+### Where judge scores mislead
+
+Judges struggle with subtle numerical errors, negation, and whether a citation actually entails a claim, especially when the answer sounds authoritative. Reference-based judging can penalise a correct answer that uses a different valid method or includes extra relevant detail absent from the reference. Safety rubrics face refusal asymmetry: a judge may reward cautious non-answers on benign prompts unless over-refusal is scored explicitly. Multilingual quality can be judged through English-centric style preferences. Self-preference is not only about identical model names; distilled students and models trained on similar preference data may share phrasing the judge finds congenial. Calibration sets also age. A judge validated on short support replies may behave differently on long research reports, tool traces, or code diffs, even with the same rubric text.
+
+### Rules for trusting or rejecting judge output
+
+- If judge–human $\kappa$ is below $0.60$ for a criterion, then use that criterion for triage only and keep release decisions on human or deterministic evidence.
+- If position swapping flips more than $15\%$ of pairwise verdicts, then treat close comparisons as ties and increase sample size or improve rubric anchors.
+- If score correlates with answer length at $|r|>0.30$ after controlling for human-rated quality, then add padding penalties and revalidate before comparing systems.
+- If the judge and candidate share a model family, then require a cross-family judge or blinded human audit for any claimed improvement under five points.
+- If deterministic checks can verify a property exactly, then remove that property from judge scoring so style cannot compensate for factual failure.
+
+### Sources
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)
+- [G-Eval: NLG Evaluation Using GPT-4 with Better Human Alignment](https://arxiv.org/abs/2303.16634)
+
 ## Cheat sheet
 
 - Calibrate against human labels: kappa ≥0.6 per criterion before trusting scores.

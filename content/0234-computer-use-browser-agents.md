@@ -77,6 +77,26 @@ Hypothetical: nightly agent downloads invoices from a supplier portal with no AP
 
 **Q5. When do you require human approval?** Irreversible or money-moving actions beyond pre-authorised limits, first run on a new site/flow, and whenever verification fails twice. Approval UI shows the exact action, target, and screenshot.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Computer-use reliability compounds brutally because perception, grounding and state verification must all succeed at every step. If step $i$ succeeds with probability $p_i$ and failures were independent, task success would be
+
+$$P(\text{task}) = \prod_{i=1}^{n} p_i \approx p^n$$
+
+for a uniform per-step rate $p$. Recovery changes the exponent's meaning: a verify-and-retry mechanism converts some failures into extra steps, so effective success becomes the probability that failures are detected and corrected before an irreversible action occurs. The design goal is therefore not merely raising $p$ through better grounding, but ensuring the failures that remain are visible, reversible and cheap. Screenshot-only agents struggle precisely where visibility is poor: tiny icons, hover states, canvas interfaces, drag operations and modal dialogs that appear after a delay.
+
+Observation choice trades tokens against semantics. DOM or accessibility trees expose labels, roles and element identity, making actions addressable and verifiable, yet they omit visual layout and can be enormous on dense pages. Screenshots capture what a human sees, including charts and spatial grouping, at high token cost and with coordinate-guessing risk. Hybrid harnesses crop screenshots around candidate elements, overlay numbered markers, or confirm a proposed click by checking the resulting page state rather than trusting coordinates. Policy enforcement must sit outside the model: domain allowlists, credential injection, download quarantine and approval for payments or deletions are harness code, because page content is adversarial data.
+
+Consider a hypothetical insurance-portal agent completing 26 steps, each succeeding with probability $0.965$ before recovery. Unrecovered success is $0.965^{26} \approx 39.6\%$, far below demo impressions formed from a few lucky runs. Sensitivity check: raising per-step success to $0.985$ through accessibility-tree targeting lifts task success to about $67.5\%$. Adding verification that detects and repairs 70% of step failures at the original rate gives an effective per-step success near $1 - 0.035(0.3) = 0.9895$, yielding roughly $76\%$ over 26 steps, better than the grounding improvement alone. The arithmetic favours investing in post-action assertions, undo paths and checkpoint screens before chasing marginal vision gains.
+
+Edge cases include sessions expiring mid-flow, CAPTCHAs that must escalate rather than be circumvented, locale-dependent date pickers, and tables whose pagination changes ordering after each action. A download may succeed while containing an error page with a plausible filename, so file type, size and content checks belong in the loop. Lookalike domains and injected instructions in listings test whether policy truly binds. Two-factor prompts, consent banners and cookie walls consume steps and can loop forever without no-progress detection based on screenshot or DOM hashes.
+
+Route work by risk and structure. If an API or structured export exists, then prefer it over GUI automation whenever coverage is equivalent. If a step is irreversible, such as paying, deleting or submitting a legally binding form, then require human approval showing the exact target and payload. If the same page state repeats twice without progress, then stop, capture evidence and escalate instead of clicking variations. If per-step success on a representative suite implies end-to-end success below 80% after recovery, then narrow the task, add checkpoints or keep a human in the loop. If credentials are needed, then inject them from a vault into the browser layer, pin the domain, and never place secrets in model context or logs.
+
+### Sources
+- Xie et al., OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments: https://arxiv.org/abs/2404.07972
+- Zhou et al., WebArena: A Realistic Web Environment for Building Autonomous Agents: https://arxiv.org/abs/2307.13854
+
 ## Cheat sheet
 
 - Per-step p compounds: 0.97^30 ≈ 40%. Verify each step, checkpoint, recover.

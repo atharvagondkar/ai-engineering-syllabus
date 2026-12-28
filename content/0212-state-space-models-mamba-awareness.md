@@ -70,6 +70,41 @@ Serving economics deserve a concrete check before adopting SSMs. Transformer inf
 4. **When would you choose an SSM/hybrid?** Very long streaming sequences, cost-sensitive long-context processing, audio/time-series/genomics — after task-level evaluation.
 5. **Why do transformers still dominate?** Quality on general language tasks, ecosystem, tooling, and serving optimisations (FlashAttention, KV-cache management) narrowing the efficiency gap.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### From continuous dynamics to a selective scan
+
+Start with a latent state $h(t)$ driven by input $u(t)$: $h'(t) = Ah(t) + Bu(t)$ and $y(t) = Ch(t)$. Sampling every $\Delta$ seconds and assuming the input is held constant between samples gives the discrete recurrence $h_t = \bar{A}h_{t-1} + \bar{B}u_t$, where $\bar{A} = \exp(\Delta A)$ and $\bar{B}$ is the corresponding integral of the input term. Unrolling the recurrence shows that the output is a convolution with kernel terms $C\bar{A}^{j}\bar{B}$, which is why early SSMs could train in parallel as convolutions yet generate recurrently, one state update per token. The decay of memory is visible directly in $\bar{A}$: an eigenvalue $\lambda$ of $A$ contributes a factor $\exp(\Delta\lambda)$ per step, so modes with strongly negative real parts forget quickly, while modes near zero persist. Mamba's selectivity makes $\Delta$, $B$, and $C$ functions of the current token. A large $\Delta_t$ for a salient token both writes it strongly into the state and decays prior content faster; a small $\Delta_t$ mostly preserves what is already stored. Selectivity therefore turns a fixed linear filter into a content-addressed gate, at the cost of losing the pure convolution form and requiring a hardware-aware scan that keeps states in fast on-chip memory.
+
+The state size sets an information budget. With state dimension $N$ per channel and $d$ channels, one layer carries $dN$ numbers. That budget must compress everything the layer will ever need to recall, which is fundamentally different from a KV cache that grows by one entry per token:
+
+$$
+\text{SSM state bytes} = L \cdot d \cdot N \cdot b, \qquad \text{KV bytes} = 2 \cdot L \cdot n_{kv} \cdot d_{head} \cdot T \cdot b
+$$
+
+Here $L$ is layers, $T$ is context length, and $b$ is bytes per element. Only the second expression contains $T$.
+
+### Numbers for a long-document service
+
+Consider a hypothetical 32-layer model with $d = 4096$ and $N = 16$, storing state in 2 bytes. Its recurrent state is $32 \times 4096 \times 16 \times 2 \approx 4.2$ MB per sequence, independent of whether the document is ten thousand or one million tokens. A comparable transformer with 8 KV heads of dimension 128 stores $2 \times 32 \times 8 \times 128 \times 2 = 131$ KB per token, so a 128k-token session needs roughly 16.8 GB of KV cache — about four thousand times the SSM state. Sensitivity: shrinking $N$ from 16 to 8 halves state to 2.1 MB, a saving that rarely matters, while potentially halving the layer's recall budget, which often does. The binding variable is therefore not state bytes but state expressiveness; engineers who optimise the former while ignoring the latter save megabytes and lose answers. Conversely, doubling context from 128k to 256k doubles transformer KV memory but leaves SSM memory flat, so the crossover advantage grows exactly where long-document products live.
+
+### Failure modes worth probing
+
+Exact copying is the canonical weakness: asked to reproduce a random identifier seen 50,000 tokens earlier, a pure SSM must have allocated state capacity to it in advance, without knowing it would be queried. Associative recall with many key–value pairs saturates similarly, because superposition in a fixed state creates interference that grows with the number of stored pairs. Length extrapolation can also mislead: a model trained at 8k tokens may process 200k tokens without crashing, since recurrence has no positional table to overflow, yet its learned decay rates were tuned for shorter horizons and quality can drift. Finally, chunked prefill and state checkpointing introduce subtle bugs — resuming from a saved state with mismatched dtype or layer ordering produces fluent nonsense rather than an error.
+
+### Decision rules
+
+- If the workload requires verbatim recall of arbitrary earlier spans, then add retrieval or attention layers; do not rely on state compression alone.
+- If median context exceeds roughly 32k tokens and concurrency is memory-limited, then benchmark an SSM or hybrid, since KV savings compound with sessions.
+- If contexts are mostly under 8k tokens, then prefer the transformer ecosystem unless measured throughput says otherwise; asymptotic wins are small there.
+- If a hybrid is chosen, then count its attention layers' KV cache explicitly before claiming constant-memory serving.
+- If quality drops more than a few points when evaluation length doubles beyond training length, then treat long-context claims as unproven for your data.
+
+### Sources
+
+- Gu and Dao, Mamba: Linear-Time Sequence Modeling with Selective State Spaces: https://arxiv.org/abs/2312.00752
+- Dao and Gu, Transformers are SSMs (Mamba-2): https://arxiv.org/abs/2405.21060
+
 ## Cheat sheet
 
 - SSM: recurrent learned state; linear time, constant memory per token.

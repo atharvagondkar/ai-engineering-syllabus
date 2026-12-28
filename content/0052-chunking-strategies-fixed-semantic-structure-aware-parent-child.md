@@ -74,6 +74,40 @@ One more consideration is citation granularity: chunks define the smallest citab
 **Q4: Tables in PDFs?** Parse structure, keep header with rows, consider markdown/HTML representation; never fixed-split through a table blindly.
 **Q5: Semantic chunking worth it?** When documents lack structure and topic shifts are sharp; otherwise structure-aware is cheaper and predictable.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### The dilution–fragmentation trade-off, made quantitative
+
+Chunking is an optimisation over two opposing error terms. Model a chunk of length $L$ tokens containing one relevant passage of length $r$ surrounded by unrelated material. Under mean-pooling intuition, the chunk embedding is roughly a weighted average, so the relevant signal's share scales like $r/L$ and cosine similarity to a matching query falls as $L$ grows — dilution. Cutting $L$ down reverses the problem: once $L < r$, no single chunk contains the complete answer, conditions detach from conclusions, and retrieval must luckily surface several fragments — fragmentation. If we write expected answer quality crudely as the product of retrieval probability and completeness probability, both functions of $L$, the optimum sits where the marginal dilution loss equals the marginal fragmentation gain:
+
+$$Q(L) \approx P_{\text{retrieve}}(L)\times P_{\text{complete}}(L), \qquad \frac{d}{dL}\log Q = \frac{P'_{\text{retrieve}}}{P_{\text{retrieve}}} + \frac{P'_{\text{complete}}}{P_{\text{complete}}} = 0$$
+
+Parent–child indexing is best understood as refusing this trade-off: children optimise $P_{\text{retrieve}}$ at small $L$, parents optimise $P_{\text{complete}}$ at large $L$, and the join between them is a stored pointer rather than a compromise length. Overlap plays a related role. With window $L$ and overlap fraction $f$, the index grows by a factor $1/(1-f)$, so 20% overlap costs 25% more chunks; in exchange, any answer span shorter than $fL$ is guaranteed to appear whole in at least one chunk regardless of where boundaries fall.
+
+Semantic chunking replaces fixed geometry with a similarity threshold: embed consecutive sentences $s_i, s_{i+1}$, cut where $\cos(s_i,s_{i+1})$ falls below a percentile of the document's own distribution. Using a per-document percentile rather than an absolute threshold matters because embedding anisotropy shifts absolute cosines between genres; a legal contract and a chat transcript have different baselines, and a fixed 0.5 cut would shred one and never cut the other.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, take 300 labelled questions over operations manuals and sweep chunk length with structure-aware splitting. At 128 tokens, recall@5 is 0.88 but answer accuracy only 0.71, because steps are retrieved without their preconditions. At 256 tokens, recall@5 is 0.90 and accuracy 0.79. At 512, recall slips to 0.86 while accuracy peaks at 0.81. At 1,024, recall falls to 0.78 and accuracy to 0.76 as dilution dominates. Parent–child with 192-token children returning 900-token parents reaches recall@5 of 0.91 and accuracy 0.85, at roughly 1.6× the index size and about 2.2× the context tokens per query. The sensitivity point is that recall and accuracy peak at different lengths, so a team tuning on recall alone would ship 256-token chunks and leave four accuracy points unclaimed; the context-token cost of parents, meanwhile, is the real budget to negotiate, not index size.
+
+### Edge cases and failure analysis
+
+Tables break every text-first strategy: a row chunked away from its header ("Q3 | 4.2 | 3.9") is numerically meaningless, and column-wise reading order from PDF extraction can interleave cells from adjacent columns into fluent nonsense. Code has the opposite geometry — a function is a natural unit, but its meaning depends on imports and callers outside the chunk, so signature-plus-docstring prefixes matter more than size. Dialogue and tickets invert the usual assumption: the question and answer must stay together even though a topic boundary detector wants to split between speakers. Lists with a shared stem ("The following are excluded:") orphan their items when split. Very short documents should not be chunked at all, yet pipelines that always split will fragment a 200-token memo into pieces weaker than the whole. At the other extreme, boilerplate repeated on every page — headers, disclaimers, navigation — creates hundreds of near-identical chunks that dominate similarity search for generic queries unless stripped before splitting.
+
+### Decision rules
+
+- Start structure-aware with a cap near 512 tokens; only add semantic chunking where documents genuinely lack headings and an eval shows it winning.
+- Size overlap from the longest must-not-split span, $f \geq r_{\max}/L$, and cap it near 20% to bound index growth and duplicate hits.
+- Adopt parent–child when accuracy peaks at a larger length than recall, or when answers need conditions and exceptions attached.
+- Give tables, code and tickets their own chunkers keyed by document type; a single global splitter is a known compromise, not a default to defend.
+- Prefix every chunk with title and section path before embedding, and store character offsets so citations can highlight exact spans.
+- Re-run the length sweep whenever the embedding model or document mix changes; yesterday's optimum is not transferable evidence.
+
+### Sources
+
+- Chen et al., "Dense X Retrieval: What Retrieval Granularity Should We Use?" — https://arxiv.org/abs/2312.06648
+- Anthropic, "Introducing Contextual Retrieval" — https://www.anthropic.com/news/contextual-retrieval
+
 ## Cheat sheet
 - Retrieval unit 128–512 tokens; return larger parent for context.
 - Structure-aware first; fixed-size as fallback; overlap 10–20%.

@@ -64,6 +64,37 @@ Approval fatigue turning humans into a rubber stamp — measure approval latency
 ## Implementation notes
 Put policy in a dedicated service or library that every execution path must call, with unit tests at boundary values — exactly at threshold, one cent above, cumulative cap reached mid-batch. Log policy decisions with the rule that fired, so audits can explain why an action was allowed, not merely that it happened. Make limits configuration, not code, so risk teams can tighten them during an incident without a deploy, and protect that configuration with its own change control. Design the human queue for quality: batch low-risk approvals, highlight anomalies (new beneficiary, amount far from history, unusual hour), and require approvers to type or confirm key fields for the largest actions. Track guardrail metrics — block rate, approval rate, time-to-approve, overrides — and review them like financial controls, because they are. Finally, rehearse the bad day: a tabletop exercise where the agent has made a wrong payment, walking through kill switch, provider recall, customer communication, and evidence preservation, will reveal gaps no design document will.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: bounding worst case, not expected case
+
+Guardrail design starts from the maximum extractable loss under full model manipulation, which is the minimum over all binding caps: per-action limit times maximum action count, velocity cap, daily cap, and per-beneficiary cap. Formally, if actions $a_i$ each move value $v_i$ in a window $W$,
+
+$$L_{\max}=\min\Bigl(\sum_{i\in W} v_i\ \text{subject to per-action, velocity, daily and beneficiary caps}\Bigr)$$
+
+and any cap family left unbounded becomes the attack path — per-action thresholds alone invite salami-slicing. Approval is a probabilistic filter: with false-approve probability $q$ per fraudulent request, expected loss per attempt is $q\times v$, and dual approval multiplies probabilities only if approvers are genuinely independent; shared context, shared fatigue or one approver anchoring on the other's click destroys independence and the multiplication with it.
+
+### Second worked example (hypothetical)
+
+Hypothetical: auto-pay threshold \$1,000, daily cap \$25,000. An attacker redirecting \$4,800 can split it into five payments of \$960, each under the per-action threshold; with only per-action and daily caps, up to 25 payments of \$960 (\$24,000) could leave in a day. Adding a per-beneficiary daily cap of \$2,000 for non-allowlisted payees bounds that path at \$2,000 regardless of splitting. Sensitivity on approvals: if a single approver falsely approves 2% of fraudulent \$4,800 requests, expected loss is \$96 per attempt, or \$9,600 over 100 attempts. Two independent approvers at 2% each give $0.02^2=0.0004$, expected loss \$1.92 per attempt; but if correlation raises joint false approval to 1%, expected loss jumps to \$48 per attempt — independence, not headcount, is the control.
+
+### Edge cases and failure modes
+
+Amount fields in minor units invite hundredfold errors when one system sends cents and another expects dollars; the approval screen must render currency and units explicitly. Refunds routed to a different account than the original payment convert a compensatable action into a theft channel. Time-of-check versus time-of-use: invoice details edited between approval and execution must invalidate the approval via payload hash. Caps resetting at midnight in one timezone while attackers operate in another creates double-cap windows. Multiple agent instances or tenants each under their own cap can aggregate beyond the intended organisational limit. Cooling-off periods fail if beneficiary details can be edited after verification without restarting the clock.
+
+### Decision rules
+
+Set auto-approval thresholds from the invoice distribution — for example below the median legitimate payment — and always pair them with per-beneficiary and daily aggregate caps. Require out-of-band verification plus cooling-off (24 hours or more) and a lower first-payment limit for any new beneficiary. Bind approvals to a hash of the exact payload; any change re-triggers approval. Monitor approval quality: median time-to-approve under a few seconds or rejection rates near zero mean the control is decorative and thresholds or staffing must change. Keep a tested kill switch that revokes agent credentials within minutes, and rehearse payment recall with the provider before go-live.
+
+### Policy as code and approval-queue design
+
+Guardrail policy belongs in a dedicated, unit-tested service that every execution path must call, with boundary tests at exactly the threshold, one cent above, cumulative cap reached mid-batch, and beneficiary changed after approval. Limits should be configuration that risk owners can tighten during an incident without a deploy, protected by its own change control and audit trail, because the moment you most need to lower a cap is the moment a deploy pipeline is least welcome. The approval queue is a security interface, not an inbox: sort by risk, highlight what is anomalous (new beneficiary, amount far from history, unusual hour, recently changed bank details), and require approvers to confirm key fields for the largest actions rather than clicking a generic approve. Batch low-risk items to protect attention for high-risk ones. Track block rate, override rate and time-to-approve as financial-control metrics reviewed on a cadence, and run tabletop exercises — a wrong payment has left, now what — covering kill switch, provider recall, customer communication and evidence preservation before a real incident tests the plan.
+
+### Sources
+
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [Stripe idempotent requests](https://docs.stripe.com/api/idempotent_requests)
+
 ## Cheat sheet
 - Bound worst-case loss assuming full model manipulation.
 - Classify by reversibility × magnitude; map classes to controls in code.

@@ -92,6 +92,26 @@ Document who may change envelope limits and require dual approval for widening f
 **Q4: Budget dimensions?** Steps, tokens, money, time — per task and per period, with anomaly alerts.
 **Q5: Escalation design?** Staffed path, context-rich handoff, SLA, clean resumption.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An autonomy envelope is a set of constraints that must hold jointly, and its mathematics is about composition. A per-action limit ("orders under \$500 auto-approve") bounds single losses but not aggregate ones: an agent issuing 200 orders of \$499 spends \$99,800 while violating nothing. Real envelopes therefore layer at least four caps — per-action, per-period aggregate, per-counterparty, and rate — because each blocks a different abuse or accident shape. Formally the envelope is an intersection of half-spaces over the agent's action stream, and safety analysis asks whether the worst case inside that intersection is acceptable, not whether the typical case is. If worst-case daily spend under your caps exceeds what the business can absorb in a bad day, the envelope is wrong regardless of model quality. In symbols, for actions $a_1,\dots,a_n$ with amounts $x_i$:
+
+$$\max_i x_i\le C_{\text{action}},\qquad \sum_{i\in\text{day}} x_i\le C_{\text{day}},\qquad \sum_{i\in\text{counterparty}} x_i\le C_{\text{cp}}.$$
+
+All three must hold simultaneously; satisfying any two says nothing about the third.
+
+**Second worked example (hypothetical).** A support agent may issue goodwill credits up to \$25 each, \$2,000 per day aggregate, at most 3 per customer per month. A prompt-injection campaign across 400 compromised accounts each extracts the \$25 maximum: the daily cap binds at \$2,000, so loss is bounded and, crucially, the cap being hit is itself a detection signal by mid-morning. Now remove the per-customer cap and keep the others: a single account can be credited repeatedly until the daily budget is gone, converting a distributed nuisance into targeted extraction and starving legitimate customers. Sensitivity analysis on caps should always ask which constraint binds first under attack, under honest-but-buggy looping, and under a legitimate demand spike — three different regimes that want different responses (freeze, circuit-break, and temporary raise with approval, respectively).
+
+Escalation thresholds deserve the same rigour as approval gates: escalate when expected loss $eL$ exceeds the cost of human involvement, but also escalate on *novelty* — new counterparty, unusual amount distribution, first time a tool combination is used — because your error estimate $e$ is only calibrated on familiar territory. Budgets should be enforced outside the model, in the tool layer, since a model that can talk its way past a budget check in its own context window has no budget. Permissions follow least privilege per task, not per agent identity: the research phase needs read access, the execution phase needs a narrow write scope, and holding both simultaneously widens the blast radius of any single compromised step. Time-box credentials so a leaked token expires before it is useful.
+
+Edge cases: structuring, where a large action is split into sub-threshold pieces — by the agent optimising for speed, or by an attacker who has read your thresholds; detect it by aggregating over rolling windows per beneficiary, not just per action. Threshold probing, where repeated near-limit actions map the envelope; alert on clustering just below caps. Envelope drift, where temporary raises during an incident never revert; give every raise an expiry. And the approval-threshold cliff: items at \$499 and \$501 get wildly different scrutiny though their risk is identical, so add random audit sampling below the line to keep the sub-threshold region honest.
+
+Decision rules: write the envelope as enforceable policy in code, versioned and reviewed like code; simulate worst cases against it before launch; make hitting any cap loud, not silent; review envelope utilisation weekly and expand autonomy only on measured error rates, in small increments, with the ability to contract instantly. Autonomy is earned per action class, never granted to the agent as a personality trait.
+
+### Sources
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Cheat sheet
 - Envelope: scope, budgets, thresholds, rate limits, escalation.
 - Enforce in code; audit boundary events.

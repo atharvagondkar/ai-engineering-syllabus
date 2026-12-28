@@ -74,6 +74,27 @@ Workflow integration decides whether generation is a feature or a toy. Productio
 4. **What safety/provenance controls do you add?** Input and output filtering, likeness/consent policy, watermarking/C2PA, licence review, audit logs of prompts and outputs.
 5. **When self-host vs API?** Self-host for privacy, volume economics or custom LoRAs; API for fastest quality and managed safety.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Diffusion generation is learned reverse-time denoising. Training corrupts a clean latent $z_0$ with Gaussian noise across timesteps, $z_t = \sqrt{\bar{\alpha}_t}\, z_0 + \sqrt{1-\bar{\alpha}_t}\, \epsilon$, and the network learns to predict the noise $\epsilon$ (or an equivalent velocity) given $z_t$, the timestep and the text conditioning. Sampling iterates that prediction from pure noise toward a coherent image. Classifier-free guidance extrapolates between unconditional and conditional predictions, $\hat{\epsilon} = \epsilon_{\text{uncond}} + w\,(\epsilon_{\text{cond}} - \epsilon_{\text{uncond}})$; raising $w$ strengthens prompt adherence but eventually oversaturates colour, flattens texture and reduces diversity, which is why guidance has a sweet range rather than a maximum. Step count trades compute against integration error in the reverse process: distilled models compress the trajectory into a handful of steps by training a student to jump directly, accepting some loss of fine detail and prompt fidelity. Inpainting adds a spatial condition — known pixels are re-imposed at each step while the masked region is generated — so boundary coherence, not global quality, is usually the limiting factor.
+
+$$
+z_t = \sqrt{\bar{\alpha}_t}\, z_0 + \sqrt{1-\bar{\alpha}_t}\, \epsilon, \qquad \hat{\epsilon} = \epsilon_{\text{uncond}} + w\,(\epsilon_{\text{cond}} - \epsilon_{\text{uncond}})
+$$
+
+Imagine a hypothetical furniture retailer generating room scenes around product cutouts, needing 4,000 accepted images for a catalogue refresh. At 30 steps and guidance $w = 6$, each generation costs \$0.045 and $76\%$ pass automated checks plus human spot review, so cost per accepted image is $0.045/0.76 \approx \$0.059$, or about \$237 for the batch including retries. Switching to an 8-step distilled model at \$0.014 per generation drops the pass rate to $61\%$ — more warped legs, more text artefacts on packaging — giving $0.014/0.61 \approx \$0.023$ per accepted image, still cheaper despite the quality drop. Sensitivity check: if the pass-rate gap widens on hero images where a human must inspect every output at \$0.30 per inspection, inspection cost dominates and the higher-yield model wins, because each rejection burns a full review cycle. The right model therefore differs by placement: distilled for long-tail catalogue variants, full-step for homepage assets, decided by cost per accepted image inclusive of review labour.
+
+The traps are mostly about what generation cannot promise. Identity — the same model, mascot or product variant across a campaign — drifts unless reference conditioning or a fine-tune constrains it, and even then hands, jewellery and logos mutate. Text rendering improves yearly yet still fails on long words, small type and invented brand names; anything legally or commercially load-bearing should be composited programmatically over the generated scene. Reference images carry rights: a competitor's photo or a celebrity likeness used as conditioning contaminates the output's legal standing. Watermarks and content credentials help provenance but survive cropping and re-encoding imperfectly, so they complement rather than replace asset records. Safety filtering must inspect outputs, not only prompts, because benign prompts can still yield disallowed imagery and encoded prompts can evade text filters.
+
+Apply placement-based rules. If an image will carry readable text, prices or legal claims, then generate the scene without text and composite the words deterministically. If a protected region such as a product must remain unchanged, then verify pixel difference inside the mask and reject above a near-zero tolerance. If pass rate for a prompt template falls below about $60\%$ across a batch, then fix the template, references or mask before buying more generations. If a real person's likeness could be recognised in output, then require documented consent on file or do not ship. If cost per accepted image, including review, exceeds the stock or photography alternative for that placement, then stop generating for that placement and revisit when models or prices change.
+
+Batch planning should also reserve generation slots for seasonal peaks, because queueing delay during a campaign launch often costs more than the per-image price differences teams spend weeks negotiating with vendors.
+
+### Sources
+
+- [Ho, Jain and Abbeel, Denoising Diffusion Probabilistic Models](https://arxiv.org/abs/2006.11239)
+- [Rombach et al., High-Resolution Image Synthesis with Latent Diffusion Models](https://arxiv.org/abs/2112.10752)
+
 ## Cheat sheet
 
 - Diffusion: iterative denoising in latent space; steps and guidance trade quality, adherence, cost.

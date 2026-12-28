@@ -94,6 +94,25 @@ Hypothetical: a team ships a prompt change improving answer conciseness. The PR 
 
 **Q5. What runs where?** Smoke suite per PR, full suite nightly/pre-release, human eval on release candidates, online monitoring after deploy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A CI gate is a hypothesis test run under time pressure, and its design follows from the paired structure of the data. The same $n$ cases run against baseline and candidate, so the estimand is the mean per-case difference $\bar d$ with standard error $s_d/\sqrt{n}$, where $s_d$ is the standard deviation of paired differences. Pairing is the whole game: cases that are hard for both versions cancel, so $s_d$ is far smaller than the variance of either score alone, and a suite that detects a 2-point regression paired might need four times the cases unpaired. For binary pass/fail the paired test reduces to McNemar's: only discordant cases count, with $b$ cases flipping pass-to-fail and $c$ flipping fail-to-pass, giving $\chi^2=(b-c)^2/(b+c)$. Sample size for a target detectable delta $\delta$ at 80% power is approximately
+
+$$n \approx \frac{(1.96+0.84)^2\, s_d^2}{\delta^2} = \frac{7.84\, s_d^2}{\delta^2}.$$
+
+With $s_d^2=0.12$ (typical when about 12% of cases flip either way), detecting $\delta=0.03$ needs $n\approx 1{,}045$ cases; detecting 5 points needs about 376. A 150-case PR suite therefore resolves only deltas near 8 points — it is a smoke alarm for catastrophes and gate-case violations, not evidence that quality is unchanged, and gates should be labelled accordingly.
+
+**Hypothetical sensitivity analysis.** A candidate flips 18 cases from pass to fail and 6 from fail to pass on a 400-case suite: net $-3$ points, McNemar $\chi^2=(12)^2/24=6.0$, $p\approx0.014$ — a real regression, block. The same net $-3$ points arising from 30 flips down and 18 up gives $\chi^2=144/48=3.0$, $p\approx0.083$ — churn without clear direction, suggesting instability rather than uniform harm; the right response is investigating which slices churn, not a reflexive block or pass. Now consider flakiness: if each of 200 gate cases has an independent 0.5% false-failure probability per run from judge or sampling noise, the probability at least one false-fails is $1-0.995^{200}\approx 63\%$. Zero-tolerance gates over hundreds of stochastic cases are mathematically guaranteed to flake; deterministic checks (schema, PII patterns, forbidden strings) can be zero-tolerance, while judge-scored cases need either repeated runs with majority verdicts or a small allowed-failure budget with mandatory human review of each failure.
+
+Edge cases are mostly about suite rot. Cases whose expected answer encodes last year's policy punish correct updates; every case needs provenance and a review date, and policy changes must trigger case updates in the same pull request. Overfitting to the suite is real once prompts are tuned against it for months — hold out a rotating fresh slice that developers cannot see case-by-case. Judge-scored gates inherit judge drift: pin the judge, and re-baseline the suite when it changes, or a provider update blocks every merge on a phantom regression. Slice guardrails multiply comparisons: testing 20 slices at $\alpha=0.05$ yields a false alarm in most runs, so slice thresholds need wider bands or false-discovery control, with severity deciding which slices get tight gates.
+
+Decision rules: characterise run-to-run variance by executing the unchanged system at least five times before setting any threshold, and set the blocking delta no tighter than about twice the observed noise standard deviation; tier by power — PR suite blocks on gate cases and large deltas, nightly suite adjudicates small deltas with full $n$; quarantine flaky cases with an owner and expiry under two weeks, never silently; require every production incident to add a case within days, and review bypass logs monthly, treating a bypass rate above roughly 5% of merges as a gate-design failure rather than an engineering-discipline failure.
+
+### Sources
+
+- GitHub Docs, *GitHub Actions documentation* — https://docs.github.com/en/actions
+- DORA, *DevOps Research and Assessment* — https://dora.dev/
+
 ## Cheat sheet
 
 - Every incident becomes a regression case; memory automated.

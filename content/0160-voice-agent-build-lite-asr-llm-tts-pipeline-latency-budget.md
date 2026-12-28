@@ -56,6 +56,37 @@ Endpointing cutting users off mid-sentence, or waiting so long the conversation 
 ## Implementation notes
 Choose transport early — telephony (SIP/PSTN via a provider) brings phone-number reach and per-minute costs; WebRTC suits in-app voice with better audio quality. Handle jitter, packet loss, and codec transcoding as first-class concerns; a brilliant model behind garbled audio still fails. Build a test harness with recorded and synthetic speech covering accents, background noise, interruptions, and silence, and run it on every prompt or model change. Log per-stage latency percentiles and full transcripts with consent, and review failed calls weekly — voice failure modes are audible in ways metrics flatten. Design escalation to humans with context transfer: the human should receive the transcript and collected details, not make the caller start over. Finally, mind the economics: per-minute costs stack across ASR, LLM, TTS, and telephony, so model choice and response brevity are margin decisions, not just quality ones. Short, confirmable utterances usually beat eloquent paragraphs nobody can skim.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: latency addition and field-accuracy compounding
+
+Time-to-first-audio is a sum of stage delays, $L=L_{\text{endpoint}}+L_{\text{ASR}}+L_{\text{TTFT}}+L_{\text{sentence}}+L_{\text{TTS}}+L_{\text{transport}}$, but its percentiles are not sums of stage percentiles; the p95 of the total must be measured per call, with stage p95s used only to find the dominant contributor. Endpointing is a detection trade-off: a longer silence threshold reduces premature cut-offs but adds its full value to every turn, so it is the one stage whose cost is paid with probability one. Accuracy compounds across critical fields: if each digit of a spoken number is recognised correctly with probability $1-w$, an entire $k$-digit string is correct with probability
+
+$$P(\text{field correct})=(1-w)^k,\qquad L=\sum_{\text{stages}} L_i$$
+
+which is why a respectable word-error rate still produces frequent wrong account numbers, and why confirmation, not a marginally better ASR model, is the structural fix.
+
+### Second worked example (hypothetical)
+
+Hypothetical budget: endpointing 300 ms, ASR finalisation 150 ms, LLM time-to-first-token 400 ms, first-sentence buffering 100 ms, TTS first chunk 200 ms, transport 80 ms — total $300+150+400+100+200+80=1{,}230$ ms to first audio. Sensitivity: shortening endpointing to 150 ms saves 150 ms on every turn but risks cutting off hesitant speakers; switching to a faster model with 200 ms TTFT saves 200 ms; doing both reaches 880 ms. On accuracy, with per-digit error $w=2\%$, a 10-digit number is fully correct with probability $0.98^{10}\approx81.7\%$, so about 18% of numbers contain an error. A read-back confirmation catching 90% of those errors leaves residual error near $18.3\%\times0.1\approx1.8\%$. If $w$ rises to 5% in noise, full correctness falls to $0.95^{10}\approx59.9\%$ and residual error after confirmation is about 4.0%.
+
+### Edge cases and failure modes
+
+Echo of the agent's own TTS into the microphone triggers false barge-in, making the agent interrupt itself; echo cancellation and playback-aware voice activity detection are mandatory on speakerphone. Overlapping speech and background talkers produce transcripts that mix two speakers into one confident sentence. Silence, coughs and hold music can be hallucinated into words by ASR systems biased toward producing text. Language switching mid-call breaks single-language ASR and TTS settings. Packet loss and jitter stretch effective latency beyond any stage budget unless the jitter buffer is counted. Saying "booked" before the tool confirms creates hallucinated commitments the caller reasonably relies on. Numbers spoken as words ("oh" versus zero) need normalisation before tool calls.
+
+### Decision rules
+
+Target time-to-first-audio p50 under about 800 ms and p95 under about 1,200 ms, instrumented per stage per call. Tune endpointing by intent: shorter for yes/no answers, longer for open-ended descriptions, and validate with real recordings including accents and noise. Confirm any field whose compounding error matters — account numbers, dates, amounts — by read-back or spelling, especially when ASR confidence is low. Emit filler within roughly 500 ms when a tool call will exceed about 1.5 seconds, and never claim completion before tool confirmation. Gate releases on task completion, barge-in handling and per-stage latency percentiles from a recorded-speech test harness, not typed transcripts.
+
+### Transport, economics and escalation design
+
+Transport choice shapes everything downstream. Telephony brings phone-number reach and per-minute carrier costs but narrowband audio that hurts ASR on names and numbers; WebRTC gives wideband audio and in-app control but only reaches users inside your product. Budget jitter explicitly: a jitter buffer absorbing network variation adds fixed delay, so the latency budget measured in a lab understates field latency on poor connections. Economics stack per minute across telephony, ASR, LLM tokens and TTS characters, which makes response brevity a margin decision — a verbose agent that speaks for forty seconds costs more and tests caller patience, while short confirmable utterances usually complete tasks faster. Escalation to a human must transfer context: transcript, collected fields with confidence flags, tool results and the reason for escalation, so the caller never repeats themselves. Design the failure taxonomy before launch — ASR error, endpointing error, tool failure, caller abandonment, successful-but-unconfirmed — and review sampled failed calls weekly, because voice failures are audible in ways aggregate metrics flatten.
+
+### Sources
+
+- [Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)](https://arxiv.org/abs/2212.04356)
+- [OpenAI Realtime API guide](https://platform.openai.com/docs/guides/realtime)
+
 ## Cheat sheet
 - Optimise time-to-first-audio; stream ASR, LLM, and TTS sentence by sentence.
 - Budget: endpointing + ASR + LLM TTFT + TTS first chunk + transport ≈ ≤1 s.

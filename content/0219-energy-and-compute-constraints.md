@@ -78,6 +78,37 @@ Grid realities also shape product geography. Data-centre power is allocated year
 4. **What is PUE?** Power usage effectiveness: total facility power divided by IT power; lower is better, modern AI facilities target ~1.1–1.3.
 5. **How do constraints affect product decisions?** Model choice, regional deployment, rate limits, batch vs real-time design, and pricing all reflect power/compute scarcity.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### From FLOPs to watts: the chain of conversions
+
+Training compute for a transformer is approximated by $C \approx 6ND$ FLOPs, where $N$ is parameters and $D$ is training tokens; the factor 6 covers forward and backward passes. Turning FLOPs into energy requires hardware efficiency: if accelerators sustain $F$ FLOPs per second at power draw $P$ watts with utilisation $u$, then energy is $E = C \cdot P / (F \cdot u)$, further multiplied by facility overhead through PUE. Each term is a lever with a different owner — model architecture sets $C$, silicon sets $F/P$, scheduling sets $u$, and facility design sets PUE. Inference obeys different physics. Autoregressive decoding at small batch is memory-bandwidth-bound: each generated token streams the active weights once, so tokens per second per sequence is capped near bandwidth divided by bytes of active weights. Batching amortises that stream across sequences, shifting the bottleneck toward arithmetic and improving energy per token, at the price of latency. Prefill, by contrast, processes many prompt tokens in parallel and is compute-bound, which is why long prompts and long generations stress different resources and should be metered separately. Carbon adds a final multiplier, grid intensity in grams per kWh, which varies by region and hour by an order of magnitude; identical computation can therefore carry very different emissions.
+
+$$
+\text{emissions} = \underbrace{\frac{C \cdot P}{F \cdot u}}_{\text{IT energy}} \times \text{PUE} \times \text{grid intensity}
+$$
+
+### A serving calculation with a sensitivity check
+
+Take a hypothetical assistant answering 40 million requests monthly, averaging 350 output tokens each — 14 billion output tokens. Suppose the serving stack delivers a million output tokens per 0.55 kWh at current batching, so monthly inference energy is about $14{,}000 \times 0.55 = 7.7$ MWh of IT energy, or roughly 9.2 MWh at PUE 1.2. At a grid intensity of 420 g/kWh, emissions are about 3.9 tonnes monthly. Sensitivity: if average output length grows to 600 tokens because a new reasoning mode is enabled by default, tokens rise to 24 billion and energy scales to about 15.8 MWh facility-wide, a 71% increase with no change in user count — product defaults are energy policy. Conversely, routing 60% of requests to a model with one-fifth the energy per token cuts total energy by roughly 48%, dwarfing what a plausible PUE improvement from 1.2 to 1.1 would save (about 8%). The ranking of levers matters: model choice and output length first, batching second, facility overhead third.
+
+### Edge cases and accounting traps
+
+Utilisation illusions are common: a cluster provisioned for peak load idles at night, so energy per token computed at peak efficiency understates the monthly figure severalfold. Embodied carbon — manufacturing accelerators and buildings — is excluded from operational accounting yet material for short-lived hardware. Renewable certificates purchased annually do not mean a given hour's computation ran on clean power; hourly matching is the stricter standard. Water for cooling can bind harder than electricity in arid regions. Rebound completes the picture: cheaper tokens invite longer contexts, more agents, and always-on features, so total energy can rise while efficiency per token improves — a governance choice, not a surprise.
+
+### Decision rules
+
+- If output tokens per request grow by more than roughly 25% after a feature launch, then re-forecast energy and cost before celebrating engagement gains.
+- If a smaller model passes quality gates on at least about 60% of traffic, then routing beats facility-level optimisation as the first efficiency lever.
+- If batch jobs tolerate delay, then schedule them into low-carbon hours or regions and verify with hourly grid data, not annual certificates.
+- If utilisation averages below roughly 40%, then consolidate capacity or use batch APIs before buying more efficient hardware.
+- If enterprise customers ask for emissions, then report methodology — PUE, grid intensity source, and whether embodied carbon is included — alongside the number.
+
+### Sources
+
+- Patterson et al., Carbon Emissions and Large Neural Network Training: https://arxiv.org/abs/2104.10350
+- Hoffmann et al., Training Compute-Optimal Large Language Models: https://arxiv.org/abs/2203.15556
+
 ## Cheat sheet
 
 - Power, cooling, accelerators and memory bandwidth are hard constraints.

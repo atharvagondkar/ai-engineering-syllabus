@@ -79,6 +79,25 @@ Hypothetical: investigative assistant over 50k news and filing documents. Baseli
 
 **Q5. How do you evaluate these layers?** Golden sets sliced by question class (factoid/multi-hop/global), accuracy and citation correctness per slice, cost/latency per class; each layer must win its slice.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-hop retrieval fails multiplicatively, which is why single-pass systems look competent on factoids and collapse on chained questions. If each hop's evidence is retrieved with probability $r$ and hops are roughly independent, an $h$-hop question succeeds with probability near $r^h$ — at $r = 0.85$, three hops give about 0.61, four hops 0.52 — before generation errors. Worse, single-pass retrieval must guess all hop queries from the original question, but later hops depend on entities only revealed by earlier evidence, so their effective $r$ is far lower. An agentic loop repairs this by conditioning each search on what has been found, restoring per-hop recall toward the factoid level, at the price of multiple model calls. GraphRAG attacks a different term: for global questions the relevant evidence is not a few chunks but the corpus's structure, so community summaries precompute syntheses that no top-$k$ of chunks contains. Its cost model is dominated by extraction — an LLM pass over every chunk — plus refresh, while global query cost scales with the number of community summaries mapped over:
+
+$$C_{global} \approx N_{communities} \times (\text{summary tokens} + \text{map output})$$
+
+which is why community count and summary length are budget decisions, not implementation details.
+
+Consider a hypothetical regulatory-intelligence assistant over 120,000 documents. Traffic analysis shows 70% factoid, 20% multi-hop, 10% thematic. Single-pass hybrid costs about \$0.02 and 3 seconds per query, scoring 90% factoid, 55% multi-hop, 45% thematic. Routing multi-hop to an agentic loop averaging 5 searches raises that slice to 78% at \$0.11 and 19 seconds; routing thematic to graph global search raises it to 74% at \$0.16 per query, plus a graph build costing a hypothetical \$6,500 in extraction and weekly refreshes at \$900. Blended accuracy becomes $0.7 \times 90 + 0.2 \times 78 + 0.1 \times 74 = 86.0\%$, versus $0.7 \times 90 + 0.2 \times 55 + 0.1 \times 45 = 78.5\%$ single-pass, while blended cost is $0.7 \times 0.02 + 0.2 \times 0.11 + 0.1 \times 0.16 = \$0.052$ per query — 2.6 times the baseline for 7.5 points. Sensitivity check: if thematic traffic is actually 2% rather than 10%, graph amortisation collapses — at 20,000 queries a month, 400 thematic queries must carry \$900 weekly refresh, over \$9 per thematic query in refresh alone — and the right answer becomes agentic retrieval with broader decomposition for thematic questions, or no graph at all. Volume per question class, measured from logs, decides whether precomputed structure pays.
+
+Edge cases punish both layers. Decomposition can invent sub-questions whose answers are then diligently cited, laundering a wrong premise into a sourced conclusion; intermediate findings need verification before later hops build on them. Sufficiency checks judged by the same model that wants to stop can declare victory on thin evidence, so require citations per sub-question and count uncovered claims mechanically where possible. Graph extraction hallucinates entities and merges distinct ones sharing a name, after which traversal confidently connects unrelated documents. Community summaries freeze a moment in time; in a fast-moving corpus they answer last month's themes with this month's confidence. Global search applied to factoid questions returns fluent generalities where a chunk lookup was exact. Citation drift appears when map-reduce synthesis merges claims and the final answer's citations point to summaries rather than source text.
+
+Decision rules: if multi-hop questions are under roughly 5% of traffic, then improve single-pass retrieval and skip the agent loop. If per-hop recall measured on a multi-hop golden set is below about 0.8, then fix the base retriever before adding iterations, because $r^h$ punishes weak hops. If thematic volume cannot amortise extraction plus refresh within a stated cost per query, then do not build the graph. If the agentic loop exceeds its step or cost budget without sufficiency, then return a partial answer naming the missing evidence instead of searching indefinitely. If corpus churn is high, then prefer agentic retrieval over precomputed graph structure unless refresh is automated and audited. If a router sends traffic to expensive paths, then evaluate the router itself per class, because misrouting factoids to global search burns money and accuracy simultaneously.
+
+### Sources
+
+- From Local to Global: A Graph RAG Approach to Query-Focused Summarization: https://arxiv.org/abs/2404.16130
+- Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection: https://arxiv.org/abs/2310.11511
+
 ## Cheat sheet
 
 - Single-pass hybrid = baseline; agentic loop for multi-hop; graph for global/relational.

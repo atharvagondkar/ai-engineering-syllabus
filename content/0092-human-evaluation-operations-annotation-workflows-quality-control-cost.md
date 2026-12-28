@@ -93,6 +93,25 @@ Hypothetical: labelling 3,000 support answers for correctness and completeness. 
 
 **Q5. What metrics run the operation?** Inter-rater agreement, gold-seed accuracy, time per case, adjudication rate, cost per trusted label, and turnaround versus decision deadlines.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The statistical core of annotation operations is estimating a latent true label from fallible raters. In the Dawid–Skene model each annotator $k$ has a confusion matrix $\theta^{(k)}_{j\ell}=P(\text{label }\ell\mid \text{true }j)$, class priors are $\rho_j$, and labels are conditionally independent given truth. The posterior over an item's true class is then
+
+$$P(Y_i=j\mid \text{labels})\propto \rho_j\prod_k \theta^{(k)}_{j,\,\ell_{ik}},$$
+
+and EM alternates between soft-assigning items with this posterior and re-estimating each $\theta^{(k)}$ from expected counts. This buys two things majority vote cannot: annotators are weighted by demonstrated per-class reliability (a rater who never flags violations contributes little evidence about violations), and every label carries a posterior uncertainty that can route borderline items to adjudication instead of pretending consensus. The conditional-independence assumption is the price: if all annotators share the same misleading guideline, EM converges confidently to the shared error, which is why gold seeds with known labels must anchor the system externally.
+
+Redundancy has sharply diminishing returns that should drive overlap design. If annotators are independently 80% accurate, majority-vote error with three raters is $3(0.2)^2(0.8)+(0.2)^3=0.104$; with five raters it falls to about $0.058$; with seven, about $0.033$. Each doubling of labelling cost buys a smaller absolute gain, and none of it fixes correlated error. **Hypothetical sensitivity analysis:** a queue of 10,000 items at 60 seconds each and a fully loaded \$20/hour costs \$0.33 per label. Single-labelling everything costs \$3,333 at 80% accuracy. Triple-labelling everything costs \$10,000 for roughly 90% consensus accuracy. The smarter design — single-label all, triple-label a random 15% overlap plus all model-flagged uncertain items, adjudicate disagreements — might cost about \$4,600 while estimating agreement continuously and concentrating spend where posterior entropy is highest. If annotator accuracy drops to 65% because guidelines are vague, triple-labelling only reaches about 72% consensus; spending the same money on guideline revision and retraining to reach 85% single-rater accuracy dominates any redundancy scheme. Measure first, then buy redundancy only against independent noise.
+
+Failure modes are operational before they are statistical. Gold seeds that are easier than production items certify annotators who then fail on hard cases, so seeds must match the production difficulty mix and rotate before they are memorised or shared. Speed floors matter: an annotator averaging 8 seconds on items whose median is 55 seconds is pattern-matching, and per-annotator time distributions detect this earlier than accuracy does. Label-distribution skew — one rater using "cannot tell" at triple the team rate — usually signals a guideline interpretation split, not laziness. Pre-labelling with a model anchors humans toward the suggestion, inflating apparent agreement while importing model bias into the "human" ground truth; if pre-labels are used, hide them from a control subsample to measure the anchoring effect. Fatigue and drift mean Monday's calibration decays by Friday; rolling seeds and weekly agreement-by-annotator reviews are controls, not bureaucracy.
+
+Decision rules: pilot 200–300 items before scaling and do not scale until $\kappa$ or Krippendorff's $\alpha$ reaches roughly 0.65–0.70 for the primary criterion, or the criterion is split until it does; pause and retrain annotators below about 85% gold-seed accuracy or beyond two standard deviations on speed; adjudicate items whose Dawid–Skene posterior maximum is below 0.8 rather than forcing a label; reserve expert hours for guideline authorship, seed creation, and adjudication, where one expert hour improves thousands of labels; and track cost per *trusted* label — total spend divided by labels surviving QA — as the unit economics, since raw cost per label rewards exactly the rushing that destroys trust.
+
+### Sources
+
+- Dawid & Skene, *Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm* — https://doi.org/10.2307/2346806
+- Cohen, *A Coefficient of Agreement for Nominal Scales* — https://doi.org/10.1177/001316446002000104
+
 ## Cheat sheet
 
 - Atomic, verifiable questions with context and anchored examples.

@@ -77,6 +77,41 @@ Hypothetical: a data-analysis agent repeatedly fails on a company's warehouse sc
 4. **What are the security risks?** Poisoned skills/memory as persistent injection; cross-tenant leakage; unaudited self-modification. Treat skills as code.
 5. **How do you measure improvement?** Task-success rate, cost and latency on held-out suites over time, attributed to skill versions.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Improvement as a statistical claim, not a vibe
+
+Treat a skill library as a hypothesis: version $v+1$ should raise task success probability from $p_v$ to $p_{v+1}$ on tasks drawn from the real workload distribution. The evaluation suite estimates these probabilities, and the estimate carries binomial noise. With $n$ independent tasks, the standard error of an observed success rate near $p = 0.8$ is $\sqrt{p(1-p)/n}$, which at $n = 100$ is 4 percentage points. A proposed skill edit that lifts the suite score from 80% to 84% is therefore within roughly one standard error of no change; shipping it on that evidence alone is coin-flipping with extra steps. Paired evaluation helps: running both versions on identical tasks and counting only discordant outcomes (McNemar-style) removes task-difficulty variance, so the same 4-point gain can become meaningful if it comes from many flips in one direction and few in the other. Mechanism matters as much as statistics. A skill helps through three channels: it reduces search (the agent stops rediscovering known procedures), it encodes constraints the base model would violate (naming conventions, approval rules), and it supplies verification steps that catch errors before they compound. Each channel has a cost in context tokens, and long skills dilute attention, so net benefit is an empirical curve, not a monotonic good.
+
+A useful accounting identity keeps the loop honest:
+
+$$
+\text{net gain} = (\Delta p \cdot V) - (C_{tokens} + C_{review} + C_{regression\ risk})
+$$
+
+where $V$ is the value of one additional successful task. Edits that raise $p$ slightly while doubling context cost can easily be net negative.
+
+### Worked numbers: when is a proposed edit worth merging?
+
+Suppose a hypothetical support agent runs 2,000 tasks monthly, each success worth about \$6 in avoided human handling. A reflection-generated skill revision scores 83.5% versus 80.0% for the incumbent on a paired 200-task suite, with 14 tasks flipping to success and 7 flipping to failure. The point estimate implies $0.035 \times 2000 \times \$6 = \$420$ monthly gain. But the discordant split 14-to-7 is not statistically decisive, and the new skill adds 900 context tokens per run, costing perhaps \$55 monthly, plus an hour of review. Sensitivity: if the true gain is only 1 point rather than 3.5, monthly value falls to \$120, still above token cost but thin against review effort and regression risk; if the true gain is zero or negative — plausible given the noise — the edit is pure cost. The rational move is neither blind merge nor rejection, but a larger paired run or a shadow deployment on 10% of traffic with success tracked per version.
+
+### Failure modes specific to self-editing systems
+
+Reflection has a bias toward plausible stories: an agent may attribute failure to a missing rule when the real cause was a flaky tool, then encode a rule that harms future runs. Skills can also conflict, with two packages giving contradictory instructions and behaviour depending on load order. Memory entries retrieved by similarity may import another tenant's specifics or stale facts that outrank current documentation. Automated optimisation against a fixed suite gradually teaches to the test, especially when the optimiser can see failure details. And provenance decay — edits whose originating trajectory was deleted — makes later debugging archaeology rather than engineering.
+
+### Decision rules
+
+- If a proposed edit's paired-suite gain is under about 2 standard errors, then gather more evidence or shadow-deploy instead of merging outright.
+- If a skill exceeds roughly 2,000 tokens, then split it or move detail into referenced files loaded on demand; measure whether trimming changes success.
+- If two skills can trigger on the same task, then define precedence explicitly and add a conflict test to the suite.
+- If an edit originates from a single failure, then require corroborating failures or human confirmation before it becomes a standing rule.
+- If success rises but cost per successful task also rises for two consecutive versions, then freeze additions and prune the library before adding more.
+
+### Sources
+
+- Wang et al., Voyager: An Open-Ended Embodied Agent with Large Language Models: https://arxiv.org/abs/2305.16291
+- Shinn et al., Reflexion: Language Agents with Verbal Reinforcement Learning: https://arxiv.org/abs/2303.11366
+
 ## Cheat sheet
 
 - Skills = packaged, versioned task knowledge loaded on demand.

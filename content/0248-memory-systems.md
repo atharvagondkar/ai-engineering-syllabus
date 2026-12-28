@@ -80,6 +80,25 @@ Hypothetical: a B2B copilot, 40k users across 900 tenants. Design: Postgres hold
 
 **Q5. How do you eval a memory system?** Seeded-fact recall, stale-fact rate, cross-user leakage tests, deletion verification, and task-level A/B with memory on vs off.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Size a memory system from its read path outward, because reads sit inside every turn while writes can be asynchronous. Three quantities dominate: records per user, embedding size per episode, and the injection token cap. Storage is simply
+
+$$\text{bytes} \approx U \times (F \times b_f + E \times d \times b_d)$$
+
+for $U$ users, $F$ facts of average size $b_f$, and $E$ episodes with $d$-dimensional embeddings at $b_d$ bytes per dimension. Latency is dominated by the vector search and any cross-service hops, which is why co-locating facts and episode embeddings in one database — relational rows plus a vector index — removes a network round trip and, more importantly, lets one transaction enforce scoping, supersession, and deletion atomically. A separate graph store earns its operational cost only when queries genuinely traverse relationships; otherwise joins over well-modelled fact tables answer the same questions with one system to back up, secure, and delete from.
+
+Take a hypothetical health-coaching product with 250,000 users. Each user accumulates about 60 semantic facts averaging 220 bytes and 400 episodes embedded at 1,024 dimensions in fp16, so episodes cost $400 \times 1024 \times 2 \approx 0.82$ MB per user and facts about 13 KB — embeddings outweigh facts sixtyfold. Total episode storage is roughly $250{,}000 \times 0.82 \text{ MB} \approx 205$ GB before index overhead; with an HNSW index adding perhaps 40%, plan near 290 GB. Sensitivity check: switch embeddings to int8 quantisation and storage halves to about 145 GB with, typically, a small recall cost that reranking can absorb; switch instead to 384-dimension embeddings and storage falls to roughly 110 GB, but only if evals show the smaller model holds recall on coaching vocabulary. Meanwhile the read budget stays fixed: facts by key lookup plus top-5 episodes, injected under 1,200 tokens, p95 added latency under 80 ms. The numbers say the expensive decisions are embedding dimensionality and retention, not fact storage — so cap episode retention by decay policy before reaching for bigger infrastructure.
+
+Failure modes are operational as much as algorithmic. Extraction running synchronously on the turn path doubles latency and couples user-visible failures to a background concern. Consolidation jobs that merge duplicates without provenance can fuse two different people's facts when entity resolution guesses wrong, an error that is hard to detect and worse to explain. Vector indexes with weak metadata filtering return another tenant's episode under load if scoping is applied as post-filtering on an undersized candidate pool. Backups restore deleted memories unless deletion tombstones are replayed after restore — a compliance incident hiding in a routine operation. Managed memory products shift these burdens but add data-residency and lock-in questions: exporting facts is easy, exporting a tuned extraction and consolidation pipeline is not. Agent-managed memory, where the model itself issues memory operations, can delete or corrupt its own state without guardrails and audit logs.
+
+Thresholds for choosing and governing: if relationship-traversal queries are under roughly 5% of memory reads, then stay with relational plus vector and skip the graph store. If p95 read latency exceeds about 100 ms, then co-locate stores, shrink candidate pools, or cache hot facts before adding hardware. If episode storage growth outpaces user growth, then tighten retention and quantise embeddings before scaling the cluster. If a vendor cannot demonstrate tenant isolation tests and verified deletion, then do not put user memory there regardless of extraction quality. If memory-on versus memory-off evals show under a few points of task improvement, then cut injection budget and fix extraction rather than storing more. If users cannot inspect, edit, and delete their memories through a product surface, then the system is not ready to launch.
+
+### Sources
+
+- MemGPT: Towards LLMs as Operating Systems: https://arxiv.org/abs/2310.08560
+- Zep: A Temporal Knowledge Graph Architecture for Agent Memory: https://arxiv.org/abs/2501.13956
+
 ## Cheat sheet
 
 - Hybrid store: relational facts + vector episodes + git procedures; graph when relationships dominate.

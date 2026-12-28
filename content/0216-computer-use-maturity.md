@@ -78,6 +78,39 @@ Hypothetical: an operations team automates updating addresses in a legacy CRM wi
 4. **Pixels vs accessibility tree?** Structured UI data grounds actions far more reliably; use pixels as fallback or complement.
 5. **How do you evaluate maturity for a workflow?** Pilot on real tasks measuring success rate by step count, cost/time per completion, failure classes and human-rescue rate.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Reliability arithmetic and the value of verification
+
+Model a GUI task as $n$ steps, each succeeding with probability $p$ independently. End-to-end success is $p^n$, which punishes length brutally: the derivative with respect to $p$ is $np^{n-1}$, so at $n = 40$, improving per-step reliability from 0.97 to 0.98 lifts task success from about 29.6% to 44.6% — a single point of per-step quality is worth fifteen points of outcome. Independence is optimistic, because failures correlate: an unrecognised dialog or a layout change poisons every subsequent step. Verification changes the exponent's base. If after each action the agent checks the screen against an expected postcondition and retries once on mismatch, a step fails only if both attempts fail, giving effective per-step success $1 - (1-p)^2$ when attempts are independent. At $p = 0.97$ that is 0.9991, and a 40-step task succeeds about 96.5% of the time in the idealised model. Real retries are not independent — the same grounding error often repeats — so the practical lever is diverse recovery: re-ground with the accessibility tree after a pixel-based miss, scroll to reveal the element, or escalate with a screenshot. Checkpointing converts multiplicative decay into additive segments: splitting a 40-step task into four verified 10-step stages, each restartable, means failure costs one stage rather than the whole run.
+
+Cost follows a similar sum. Each step consumes a screenshot (often 1,000–2,000 image tokens), reasoning tokens, and latency of a model call:
+
+$$
+C_{task} = n \cdot (C_{screenshot} + C_{reasoning}) + C_{recovery} \cdot E[\text{failures}]
+$$
+
+### A second scenario: invoice entry in a legacy portal
+
+Suppose a hypothetical finance team must enter 3,000 supplier invoices monthly into a portal with no API, each entry taking 18 GUI steps. A pilot measures per-step reliability of 0.985, implying unaided success of $0.985^{18} \approx 76.2\%$. With postcondition checks and one diverse retry, effective per-step success rises to about 0.997, giving roughly 94.7% completion, with the remaining 5.3% routed to humans carrying screenshots of where the agent stopped. Sensitivity: if a portal redesign drops per-step reliability to 0.96, unaided success collapses to $0.96^{18} \approx 48.0\%$, and even with retries completion falls near 87% while recovery traffic doubles — a monitoring alert on per-step reliability, not just task success, gives days of warning. At \$0.35 of model cost per attempt and 3,000 invoices, monthly spend is about \$1,050 plus human handling of roughly 160 exceptions, versus roughly 300 human hours fully manual; the case holds only while exception handling stays staffed and reconciliation catches silent mis-entries.
+
+### Failure modes beyond misclicks
+
+Silent wrongness is worse than visible failure: the agent submits a form with a transposed digit, every screen looks plausible, and only downstream reconciliation detects it. Session expiry mid-task, multi-factor prompts, and CAPTCHAs create hard stops that must escalate rather than invite credential workarounds. Page content can inject instructions — a banner telling the agent to email data elsewhere — so screen text is untrusted input. Coordinate grounding degrades with display scaling, browser zoom, and animation timing; clicks issued before rendering settles land on stale layouts. Finally, terms of service and anti-bot defences may prohibit automated access to third-party sites, making legality a design constraint, not an afterthought.
+
+### Decision rules
+
+- If $p^n$ at measured per-step reliability is below roughly 85%, then add verification, checkpointing, or decomposition before scaling volume.
+- If a step is irreversible (submit, pay, delete), then require a read-back check of the exact values and, above a value threshold, human approval.
+- If structured access (API, DOM, accessibility tree) exists for part of the flow, then use it for that part and reserve vision for the remainder.
+- If exception rate exceeds staffing capacity for two consecutive weeks, then pause expansion; an unreviewed queue converts automation into liability.
+- If the target site prohibits automation or presents CAPTCHAs, then stop and seek an authorised channel rather than engineering around defences.
+
+### Sources
+
+- Xie et al., OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks: https://arxiv.org/abs/2404.07972
+- Zhou et al., WebArena: A Realistic Web Environment for Building Autonomous Agents: https://arxiv.org/abs/2307.13854
+
 ## Cheat sheet
 
 - Computer use = screenshot-ground-act loop; fallback where no API exists.

@@ -84,6 +84,25 @@ Hypothetical: an ops agent with tools `run_query`, `get_data`, and `fetch_record
 
 **Q5. How many tools is too many?** When selection accuracy measurably degrades — often beyond ~15–25 overlapping tools in one context. Scope tool sets per task/role, or route to specialist agents with subsets.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Why does interface design move agent performance so much? Model each step as a product of conditional probabilities: the agent must pick the right tool, fill its arguments correctly, and interpret the result correctly, and it must do this at every step of a multi-step task. If per-step success is $q$ and a task needs $n$ steps, end-to-end success scales like
+
+$$P(\text{task}) \approx q^{n}$$
+
+which is brutally sensitive to $q$. ACI design attacks each factor separately. Discriminative names and when-to-use descriptions raise selection probability. Enums, patterns, and bounded integers shrink the argument space so that whole classes of invalid fills become unrepresentable rather than merely discouraged. Compact, truncation-flagged results raise interpretation probability by keeping the decisive fields inside the attention budget instead of burying them in a dump. Error messages that name the corrective action convert a failed step from a dead end into a retry with higher conditional success. None of this changes the model's reasoning ability; it changes the number of coin flips the model must win.
+
+Take a hypothetical warehouse agent resolving stock discrepancies in about 7 tool steps. With overlapping tools and free-text parameters, suppose per-step success is 0.86: task success is $0.86^7 \approx 0.35$, so roughly two of three tasks need human rescue. Redesign the interface — merged duplicates, enum locations, capped result sets with counts — and per-step success rises to 0.95, giving $0.95^7 \approx 0.70$. Now the sensitivity check: hold the redesigned interface fixed but let task length grow to 14 steps, as happens when a second warehouse is added to the workflow. Success falls to $0.95^{14} \approx 0.49$, wiping out most of the redesign gain. The implication is that interface quality and task decomposition are substitutes: when workflows lengthen, either raise $q$ further, insert verification checkpoints that reset the exponent by catching errors mid-task, or split the job so a human or a second agent confirms state at the seam. A checkpoint that detects 80% of accumulated errors effectively restarts the product, which is often cheaper than another round of description tuning.
+
+Edge cases hide in the seams between tools. Two tools can each be well designed yet jointly ambiguous — `get_customer` and `get_account` where customers and accounts overlap — and only a confusion matrix on golden prompts reveals which pairs collide. Forgiving input parsing can silently misinterpret: accepting both `03/04/2026` conventions means some dates land a month off with no error raised. Pagination defaults create a subtler failure: if the first page returns 20 of 1,240 rows and the truncation flag is present but the description never mentions it, models routinely conclude the 20 are exhaustive. Idempotency keys only help if the model actually supplies stable ones; a fresh random key per retry defeats deduplication, so derive keys from task and arguments server-side where possible. Finally, descriptions rot: when backend behaviour changes and the description does not, the model follows the description, and the resulting errors look like model failures in logs.
+
+Use thresholds to decide where to spend effort. If selection accuracy on golden prompts is below about 90%, then fix names, overlap, and tool count before touching the model or prompt. If argument errors dominate the failure breakdown, then tighten schemas with enums and patterns; if interpretation errors dominate, then shrink and structure results instead. If a task needs more than roughly 10 dependent steps, then add checkpoints or decompose, because $q^n$ decay will dominate any single-tool improvement. If a tool is destructive or spends money, then require dry-run or confirmation plus server-derived idempotency regardless of measured accuracy. If a new tool's description cannot state when to use it instead of its nearest sibling in one sentence, then merge it or do not ship it.
+
+### Sources
+
+- SWE-agent: Agent-Computer Interfaces Enable Automated Software Engineering: https://arxiv.org/abs/2405.15793
+- OpenAI function calling guide: https://platform.openai.com/docs/guides/function-calling
+
 ## Cheat sheet
 
 - ACI: interface design where the user is a model. Names discriminate, descriptions say when.

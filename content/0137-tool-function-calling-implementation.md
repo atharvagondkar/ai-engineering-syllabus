@@ -74,6 +74,24 @@ Hypothetical: a support assistant has tools `get_order`, `get_shipment`, and `is
 **Q4: Parallel versus sequential calls?** Parallel for independent reads; sequential when later arguments depend on earlier results or actions mutate state.
 **Q5: How do you test tool-using systems?** Mock tools with recorded responses, scenario tests asserting call sequences, and adversarial tests for injection and permission boundaries.
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Mechanism: reliability multiplies across the loop.** A tool-using workflow succeeds only if every step succeeds: the model selects the right tool, generates valid arguments, the tool executes, and the result is interpreted correctly. If step $i$ succeeds with probability $q_i$, end-to-end success over $n$ steps is:
+
+$$P(\text{success}) = \prod_{i=1}^{n} q_i$$
+
+This product is the central design constraint of tool calling. Individually impressive steps compound into mediocre workflows, and the only levers are fewer steps, higher per-step reliability, verification steps that catch and repair errors, or human checkpoints that reset the product. Latency composes differently: sequential calls add, so total time is the sum of model turns and tool executions, while independent parallel calls cost roughly the maximum of the branch times plus one model turn. Token cost also compounds, because tool definitions are resent on every model turn and tool results accumulate in context; a verbose tool result is paid for again on every subsequent turn unless it is summarised or truncated. The application, not the model, owns the loop invariants: step budget, per-tool timeout, argument validation against business rules, authorisation scoped to the user, and idempotency for mutating calls.
+
+**Second worked example (hypothetical).** A five-step workflow — look up account, check eligibility, fetch pricing, create quote, send summary — has per-step model-selection accuracy of 98% and tool execution success of 97%, so $q = 0.98 \times 0.97 = 0.9506$ per step. End-to-end success is $0.9506^5 \approx 0.776$: roughly one workflow in four fails somewhere despite each step looking reliable in isolation. Sensitivity: shortening to three steps raises success to $0.9506^3 \approx 0.859$. Improving selection to 99% and execution to 99.5% gives $q = 0.985$ and $0.985^5 \approx 0.927$ over five steps — better, but still a 7% failure rate that needs a designed recovery path, not an apology string. Token sensitivity: twelve tool definitions averaging 250 tokens add 3,000 input tokens to every model turn; over six turns that is 18,000 tokens of tool-schema overhead per workflow before any user content, which prompt caching or exposing only task-relevant tools can cut sharply.
+
+**Edge cases and failure modes.** Tool results are untrusted input: a web page, ticket, or document returned by a tool can contain instructions aimed at the model, so results must be treated as data, never as commands. A timeout on a mutating tool is ambiguous — the refund may or may not have executed — and blind retry double-pays; idempotency keys and status checks resolve the ambiguity. The model can hallucinate identifiers that pass schema validation but refer to nothing, or to another customer's record if authorisation is checked against the argument rather than the session. Parallel calls that secretly depend on each other, or that mutate shared state, race. Huge tool results — a full table dump — blow the context window and bury the relevant field. Error messages that leak stack traces or internal hostnames teach the model nothing useful and expose internals in logs.
+
+**Decision rules.** Budget steps explicitly, typically 5–10 model turns, and design the exhausted-budget behaviour before launch. Gate mutating tools by blast radius: read-only tools run freely, reversible writes run with logging, irreversible or money-moving actions above a stated threshold require human confirmation. Validate arguments server-side against the authenticated user's permissions, never trusting model-supplied identifiers. Return structured, corrective errors the model can act on, cap retries per tool at two, and truncate or summarise tool results to the fields the next step needs. Expose the smallest tool set that covers the task — selection accuracy falls as similar tools multiply — and evaluate end-to-end task success, not per-call accuracy, since the product rule is what users experience.
+
+### Sources
+- [OpenAI function calling guide](https://platform.openai.com/docs/guides/function-calling)
+- [Model Context Protocol](https://modelcontextprotocol.io/)
+
 ## Cheat sheet
 - Model proposes, application validates and executes.
 - Tool descriptions and schemas are prompts; write them carefully.

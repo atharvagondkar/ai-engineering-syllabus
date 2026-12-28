@@ -64,6 +64,37 @@ Looping without progress because tool errors are returned as vague text the mode
 ## Implementation notes
 Build the smallest useful version first: one model node, two or three tools, a step cap, and a checkpointer backed by SQLite or Postgres rather than in-memory storage, because in-memory checkpoints vanish exactly when you need them. Define state with a typed schema and explicit reducers from day one; ad-hoc dictionaries accumulate keys nobody dares delete. Stream intermediate events to the user interface — "checking order status", "waiting for approval" — since a silent agent that thinks for ninety seconds reads as broken even when it is working. Test the graph with a fake model that returns scripted tool calls: this verifies routing, caps, interrupts, and resume logic deterministically, without paying for inference or tolerating nondeterminism in unit tests. Reserve live-model tests for a small evaluation set run on prompt or model changes. Also decide early what happens on approval timeout: auto-reject after, say, 24 hours with a notification is safer than hanging forever, and the pending action should expire rather than execute stale. Finally, version the graph definition itself; a checkpoint created by graph v3 resumed under v4 needs a migration path or a clean failure with the run marked for manual review.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: state transition and quadratic context growth
+
+Formally the agent is a stochastic transition system $s_{t+1}=f(s_t,a_t,o_t)$, where $s_t$ is checkpointed state, $a_t$ the model-chosen action and $o_t$ the tool observation; code, not the model, evaluates the stopping predicate on $s_t$. The hidden cost driver is context growth: if each step appends roughly $g$ tokens of tool output and reasoning, input tokens at step $t$ are about $c_0+g(t-1)$, so total input over $T$ steps is
+
+$$\sum_{t=1}^{T}\bigl(c_0+g(t-1)\bigr)=Tc_0+\frac{gT(T-1)}{2}$$
+
+which is quadratic in $T$. This is why step caps are cost caps: doubling allowed steps roughly quadruples the growth term. Summarising or truncating state converts growth back toward linear by bounding $c_0+g(t-1)$ at a ceiling, at the price of losing exact detail, which is why references to stored artefacts beat raw dumps in state.
+
+### Second worked example (hypothetical)
+
+Hypothetical: initial context $c_0=2{,}000$ tokens, growth $g=800$ tokens per step, $T=12$ steps, input price \$3 per million tokens, output 300 tokens per step at \$15 per million. Total input is $12\times2{,}000+800\times66=24{,}000+52{,}800=76{,}800$ tokens, costing about \$0.230; output is 3,600 tokens costing \$0.054; total roughly \$0.284 per run. Sensitivity: extending the cap to $T=20$ steps gives input $40{,}000+800\times190=192{,}000$ tokens (\$0.576) plus \$0.090 output — 2.3 times the cost for 1.67 times the steps. Capping effective context at 4,000 tokens via summarisation after step 3 instead bounds input near $2{,}000+2{,}800+3{,}600+9\times4{,}000=44{,}400$ tokens, about \$0.133, if summary quality holds.
+
+### Edge cases and failure modes
+
+An approval interrupt resumed after a long pause may execute against changed world state — the order was already refunded manually — so resume must revalidate preconditions. Reducers that overwrite rather than append silently erase parallel tool results. Loop detectors hashing raw arguments miss semantically identical calls with reordered keys or whitespace differences; normalise before hashing. Long-term memory retrieved into state can contradict the current instruction, and recency must win by rule, not by prompt hope. A verifier that checks only the model's own summary certifies fiction; it must query the system of record. Checkpointing state containing live objects or secrets breaks resume or leaks credentials into storage.
+
+### Decision rules
+
+Set the step cap from data: measure steps-to-success on an evaluation set and cap near its p95 plus a small margin, rather than picking a round number. Enforce simultaneous caps on steps, tokens, dollars and wall-clock, each checked in code on every transition. Gate actions whose irreversibility-times-amount score crosses a threshold, and expire pending approvals (for example 24 hours) instead of executing stale ones. Trigger summarisation when context exceeds about 60% of the model window or when growth makes the next step cost more than twice the first. Require a scripted fake-model test proving caps, interrupts and resume before any live-model evaluation.
+
+### Memory tiers and approval payload design
+
+Keep the three memory tiers physically separate. Working state is exact, schema-typed and discarded or archived with the run. Episodic memory stores summaries of past runs keyed by user and task type, useful for "last time this failed at the payment step" but dangerous if treated as current fact. Long-term semantic memory holds durable preferences and facts, each with source, timestamp and an expiry or review date; retrieval should return provenance alongside content so the model and auditors can see why a fact was believed. Approval payloads deserve the same rigour as tool schemas: show the exact action, arguments, affected records, amount and a diff against current state, rendered by code from the pending action object. Allow the approver to edit arguments, but treat an edit as a new pending action that re-runs validation and policy checks, since an edited refund amount may cross a higher approval threshold. Record who approved, when, and which payload hash they saw; without the hash, later disputes about what was approved are unresolvable.
+
+### Sources
+
+- [LangGraph documentation](https://langchain-ai.github.io/langgraph/)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+
 ## Cheat sheet
 - Model proposes, code disposes: execution, limits, and permissions live outside the prompt.
 - State schema + reducers + checkpointer (`thread_id`) = resumable runs.

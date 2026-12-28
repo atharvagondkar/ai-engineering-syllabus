@@ -93,6 +93,35 @@ Hypothetical: two raters label 300 support answers pass/fail. They agree on 255 
 
 **Q5. How much double-labelling do you need?** Enough for stable estimates per important category — commonly 10–20% overlap with a few hundred cases minimum, refreshed continuously for drift.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Kappa, alpha, and the prevalence paradox derived
+
+Cohen's kappa corrects observed agreement $p_o$ by the agreement expected if raters labelled independently at their own marginal rates, $p_e=\sum_k a_k b_k$ over categories $k$, giving $\kappa=(p_o-p_e)/(1-p_e)$. The prevalence paradox follows directly: as one category dominates, both marginals concentrate, $p_e$ approaches $p_o$, and kappa collapses even when raters nearly always agree. Krippendorff's alpha generalises the same logic to any number of raters, missing data, and ordinal or interval scales by comparing observed disagreement $D_o$ with disagreement expected from the pooled distribution $D_e$: $\alpha=1-D_o/D_e$, where the distance function encodes the scale — nominal counts any mismatch equally, ordinal penalises a 1-versus-5 split more than 4-versus-5. Weighted kappa does similar work for two raters on ordered scales. None of these coefficients measures correctness: two raters can agree perfectly on a shared misunderstanding, so agreement certifies the rubric's reproducibility, while accuracy against adjudicated gold cases must be checked separately.
+
+Uncertainty is routinely under-reported. Kappa's sampling error at a few hundred double-labelled cases is large enough that the difference between 0.62 and 0.71 may be noise; bootstrap intervals over cases, clustered where cases share templates, should accompany any threshold decision.
+
+$$
+\kappa=\frac{p_o-p_e}{1-p_e},\qquad p_e=\sum_k a_k b_k,\qquad \alpha=1-\frac{D_o}{D_e}
+$$
+
+### Second worked example (hypothetical sensitivity analysis)
+
+Hypothetical: raters label 400 answers for a rare safety violation present in about 3% of cases. They agree on 392 (98% raw): both flag 8, both clear 384, and each flags 4 the other clears. Marginals give $p_e\approx0.03\cdot0.03+0.97\cdot0.97\approx0.9418$, so $\kappa\approx(0.98-0.9418)/(1-0.9418)\approx0.66$. Now hold raw agreement at 98% but make the category balanced, with marginals near 50/50: $p_e\approx0.5$ and $\kappa\approx0.96$. Same raters, same raw agreement, wildly different kappa — the statistic is reporting prevalence as much as consistency. Sensitivity to a handful of cases is severe in the rare regime: converting two disagreements into agreements lifts $p_o$ to 0.99 and kappa to about 0.83, so a launch gate written as "kappa above 0.8" can flip on two borderline calls. The remedy is to report raw agreement, per-category agreement (here, positive agreement is $16/(16+8)\approx67\%$, the operationally important number), prevalence, and an interval — and to oversample the rare category in the reliability study so its agreement is estimable at all.
+
+### Edge cases and failure analysis
+
+Adjudication can manufacture agreement: if the senior reviewer resolves disputes and those resolved labels are then used to compute agreement, the statistic measures the adjudicator, not the raters; compute agreement on independent pre-adjudication labels. Rater drift over a long labelling campaign means early and late labels encode different rubrics; insert seeded gold cases throughout and track per-rater accuracy over time. Agreement computed on easy representative cases does not transfer to edge strata, where disagreement concentrates; stratify the double-labelled sample and report agreement where decisions are hardest. LLM judges complicate the picture: judge–human kappa is capped by human–human kappa, and a judge tuned to match one rater's idiosyncrasies can exceed the human ceiling spuriously. For ordinal rubrics, collapsing a 1–5 scale to pass/fail before computing agreement hides systematic one-point biases that matter for trend detection; keep the scale in the statistic via weighted kappa or ordinal alpha.
+
+### Decision rules and thresholds
+
+Double-label a stratified sample sized for the interval width the decision needs — a few hundred cases minimum, more when categories are rare — with raters blind to each other, to model identity, and to feedback signals. Report raw agreement, kappa or alpha with bootstrap intervals, prevalence, and per-category agreement together; never gate on kappa alone in skewed data. Treat $\kappa$ below about 0.6 on a decision-critical category as a rubric defect to fix before trusting model scores, and investigate confusion-matrix structure rather than exhorting raters to agree more. Recalibrate with anchored examples after any rubric change and re-baseline, since scores across rubric versions are not comparable. Set judge-acceptance thresholds relative to measured human agreement, not absolute ideals.
+
+### Sources
+
+- Cohen, [A coefficient of agreement for nominal scales](https://doi.org/10.1177/001316446002000104) — the original kappa formulation.
+- Hayes and Krippendorff, [Answering the call for a standard reliability measure for coding data](https://www.asc.upenn.edu/sites/default/files/2021-03/Answering%20the%20Call%20for%20a%20Standard%20Reliability%20Measure%20for%20Coding%20Data.pdf) — alpha across raters, scales and missing data.
+
 ## Cheat sheet
 
 - κ = (p_o − p_e)/(1 − p_e); report with raw agreement and confusion matrix.

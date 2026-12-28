@@ -88,6 +88,40 @@ Break-glass access deserves explicit design: investigators or support staff may 
 **Q4: Are embeddings sensitive?** Yes, they derive from content and can leak; classify, encrypt, and ACL them like source text.
 **Q5: Cache design with permissions?** Key caches by entitlement scope or avoid cross-user caching of retrieved content entirely.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Pre-filtering versus post-filtering, and the recall arithmetic
+
+Let a user be authorised for a fraction $p$ of the corpus, and suppose retrieval returns the top $k$ chunks by relevance before permissions are applied. Post-filtering keeps only authorised hits, so the expected surviving count is $kp$ when authorisation is uncorrelated with relevance — and far worse when it is correlated, as when the most relevant documents are precisely the restricted ones. To reliably obtain $k$ authorised results by post-filtering, the candidate pool must grow like $k/p$; at $p=0.02$, typical for a narrowly-scoped employee in a bank-wide corpus, that means retrieving 250 candidates to fill 5 slots, with variance making some queries return almost nothing:
+
+$$E[\text{surviving}] = kp, \qquad N_{\text{needed}} \approx \frac{k}{p}$$
+
+Pre-filtering inverts this: the ACL predicate is pushed into the index so traversal only visits authorised chunks, and top-$k$ means top-$k$ among what the user may see. The engineering difficulty is that approximate nearest-neighbour graphs are built over all vectors; filtering during graph traversal can strand the search in a region where authorised nodes are sparse, degrading recall in ways that depend on how permissions cluster. Engines answer this differently — filtered HNSW with over-fetching, per-tenant indexes, or partition-by-classification — and the right choice depends on the distribution of $p$ across users, not on a benchmark with uniform permissions. The security argument is stronger than the recall argument, though: post-filtering still places unauthorised text inside the retrieval service's response path, and any bug, log line, cache entry or timing side-channel downstream can leak it, whereas pre-filtered content never leaves the index.
+
+Formally, authorisation is a predicate over chunk attributes and user attributes, $\text{allow}(u,c) = (\text{groups}(u)\cap\text{acl}(c)\neq\emptyset)\land(\text{class}(c)\leq\text{clearance}(u))\land(\text{region}(c)\in\text{regions}(u))$, and every clause must be evaluated with data as fresh as the revocation SLA demands.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, simulate 10,000 queries across user cohorts with authorised fractions from 0.5 down to 0.005. Post-filtering top-50 keeps a median of 25 chunks for broad-access users but only 1–2 for the narrowest cohort, and answer accuracy for that cohort falls 18 points despite identical underlying relevance, purely from candidate starvation. Pre-filtered search restores accuracy to within a point across cohorts, but p95 latency rises from 60 ms to 140 ms for narrow cohorts because filtered graph traversal explores more nodes per accepted hit; partitioning the index by classification tier recovers most of that latency at the cost of duplicating broadly-visible chunks across partitions, growing index size by roughly 35%. Revocation sensitivity is starker: if group-membership changes propagate hourly rather than within a minute, a departed deal-team member retains searchable access for up to 60 minutes, and no ranking quality compensates for that window in an audit.
+
+### Edge cases and failure analysis
+
+Nested groups are the classic correctness trap: a user in group A, which is nested in group B, must inherit B's documents, and flattening must handle cycles and depth limits without silently truncating. Shared documents with per-section permissions break chunk-level inheritance — the chunking boundary and the permission boundary disagree, so the safe rule is that a chunk inherits the most restrictive ACL of any section it overlaps. Caches leak across users when keys omit entitlement scope: a cached answer or retrieved set generated for a privileged user served to an unprivileged one is a breach with no model involvement. Embeddings themselves leak weakly — nearest-neighbour structure can reveal that a restricted document exists and roughly what it concerns — so similarity scores and counts must be computed only over authorised sets, including in "no results" responses. Service accounts are another hole: ingestion or evaluation jobs running with god-mode credentials whose outputs, logs or eval sets then circulate beyond the original ACL.
+
+### Decision rules
+
+- Enforce permissions inside retrieval as a pre-filter on both lexical and vector paths; treat any post-filtering as a defect, not a design.
+- Store stable group IDs and classification attributes on every chunk at ingestion, and include ACL changes in the content hash so permission-only updates re-index.
+- Set and measure a revocation-latency SLA — minutes, not hours — covering identity changes, ACL edits and cache invalidation.
+- Key every cache, including semantic and answer caches, by entitlement scope, or do not cache across users at all.
+- Test with adversarial accounts: narrow-access users, revoked users, conflict-walled users, and verify zero restricted chunks in context, citations, counts and logs.
+- Log who retrieved which chunk IDs for audit, and review break-glass usage as a standing agenda item.
+
+### Sources
+
+- OpenSearch documentation, "Document-level security" — https://docs.opensearch.org/latest/security/access-control/document-level-security/
+- NIST, "Role Based Access Control" project — https://csrc.nist.gov/projects/role-based-access-control
+
 ## Cheat sheet
 - Enforce ACLs in retrieval, before context; output filtering is backstop only.
 - Chunk metadata: ACL, classification, region; sync revocations fast.

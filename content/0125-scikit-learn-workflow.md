@@ -74,6 +74,30 @@ Hypothetical: predicting loan default from 80,000 applications with 12 numeric a
 **Q4: Your model must output probabilities for thresholding. Check what?** Calibration — reliability curves, Brier score — and recalibrate with `CalibratedClassifierCV` if probabilities are systematically off.
 **Q5: How do you make a custom transformer pipeline-safe?** Implement `fit`/`transform` via `BaseEstimator` and `TransformerMixin`, learn state only in `fit`, and make it cloneable for cross-validation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: why the pipeline is a leakage proof
+Leakage from preprocessing is quantifiable. A scaler fitted on all $n$ rows uses the full-sample mean $\bar{x}$, which contains each test row's own contribution $x_i/n$; the transformed test value is therefore partly a function of itself, and any statistic fitted this way — imputation medians, target encodings, feature selection scores — carries test information into training. The bias is small for a scaler when $n$ is large, but large for target encoding or selection, where the fitted quantity is directly correlated with the label. A `Pipeline` inside cross-validation removes the channel mechanically: for each fold, every transformer's `fit` sees only the training part, so the validation part is transformed by statistics it did not influence. Formally, honest evaluation requires the whole fitted object $F$ to satisfy:
+
+$$F = \text{fit}(D_{\text{train}}), \qquad \text{score} = \text{metric}(F(D_{\text{val}}), y_{\text{val}}), \qquad D_{\text{val}} \cap D_{\text{train}} = \emptyset$$
+
+with the empty-intersection condition applying to every fitted statistic, not just the final estimator. Cross-validation scores across folds are correlated because training sets overlap, so the naïve standard error of the fold mean understates true uncertainty.
+
+### Second worked example (hypothetical)
+Hypothetical: five-fold cross-validation of a churn pipeline yields ROC-AUC scores 0.80, 0.81, 0.82, 0.79, 0.83. The mean is $4.05/5 = 0.81$. Deviations from the mean are $-0.01, 0, 0.01, -0.02, 0.02$, whose squares sum to $0.001$; the sample variance is $0.001/4 = 0.00025$, so the fold standard deviation is about $0.0158$. The naïve standard error of the mean is $0.0158/\sqrt{5} \approx 0.0071$, suggesting a 95% interval near $\pm 0.014$. Sensitivity: because folds share roughly 60% of their training rows pairwise, the effective independent sample is smaller and the honest interval is wider, closer to $\pm 0.02$ or more; a competing model scoring 0.818 is therefore not demonstrably better than 0.81. Repeating cross-validation with different seeds and comparing paired fold differences, rather than two independent means, is the correct sensitivity check before claiming an improvement.
+
+### Edge cases and failure modes
+Custom transformers that learn state in `transform`, or cache global statistics, break fold isolation while looking pipeline-shaped. `ColumnTransformer` with remainder passthrough can silently leak identifier or timestamp columns into the model. One-hot encoding fitted per fold produces different column sets across folds unless unknown handling and feature-name alignment are enforced. Resampling for imbalance applied before the pipeline, rather than as a pipeline step, duplicates minority rows across folds. Persisted pipelines couple code and library versions: unpickling under a different scikit-learn version can warn, misbehave, or execute arbitrary code if the file is untrusted. Sparse and dense outputs switching between fit and predict paths cause serving-only failures.
+
+### Decision rules
+Treat any fitted statistic computed outside a pipeline as leakage until proven otherwise. Compare models on paired fold differences and require the mean difference to exceed about two paired standard errors before switching. Set `handle_unknown="ignore"` and assert output feature names at serving time; a name mismatch should fail loudly, not score silently. Pin scikit-learn, NumPy, and Python versions with the artefact and test loading in a clean environment. Start from a dummy baseline and a regularised linear model; added complexity must beat both by more than fold noise to ship.
+
+Reproducibility inside the workflow is mostly bookkeeping discipline. Set and record random seeds for splitters, estimators, and search procedures, recognising that some parallelism still introduces nondeterminism that seeds alone cannot remove. Keep the exact column list, dtypes, and category vocabularies with the artefact, because a pipeline that accepts a dataframe will happily score a silently reordered or retyped one if names are dropped along the way. Prefer `cross_validate` with multiple scorers over repeated single-metric calls, so ranking, calibration, and timing come from identical folds and remain comparable. When a pipeline grows, inspect its structure programmatically rather than from memory; the fitted object, not the notebook that built it, is the source of truth for what production actually runs.
+
+### Sources
+- [scikit-learn: Pipelines and composite estimators](https://scikit-learn.org/stable/modules/compose.html)
+- [scikit-learn: Cross-validation](https://scikit-learn.org/stable/modules/cross_validation.html)
+
 ## Cheat sheet
 - One pipeline object: impute → encode/scale → model; fit, evaluate, save, serve it whole.
 - Preprocessing inside cross-validation folds, always.

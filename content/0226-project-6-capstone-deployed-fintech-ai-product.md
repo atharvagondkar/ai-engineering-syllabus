@@ -79,6 +79,24 @@ Delivery planning is part of the capstone evidence. A credible roadmap sequences
 4. **Tell me about a failure in production/pilot.** Detection via monitoring/evals, root cause, fix, regression test, rollback if needed.
 5. **What would you build next?** Prioritised by user value and risk, with the evaluation that would justify it.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Treat a fintech capstone as a constrained optimisation, not a demo with compliance sprinkled on afterwards. Let $r$ be the fraction of incoming cases fully resolved without staff, $h$ the fully loaded human cost per case, $c$ the model-plus-infrastructure cost per attempted case, $e$ the escalation-handling cost for unresolved cases, and $L$ the expected loss per attempted case from errors, complaints, remediation and regulatory exposure. Expected net value per case relative to an all-human baseline is then
+
+$$\Delta = r h - c - (1-r)e - L, \qquad L = \sum_i p_i \ell_i$$
+
+where $p_i$ is the probability of failure type $i$ and $\ell_i$ its average loss. The derivation matters because $r$ is the number teams advertise, whereas $\Delta$ is the number that decides whether deployment survives contact with finance and risk committees. Raising automation by loosening an approval gate increases $r$ and $p_i$ simultaneously; differentiating informally, the gate should move only while the marginal human saving $h\,dr$ exceeds the marginal expected loss $dL$ plus extra escalation cost. That single inequality explains why read-only status explanations can automate aggressively while refunds, limit changes and account closures cannot: their $\ell_i$ values differ by orders of magnitude even when model accuracy looks similar. Architecture follows from classifying every tool by reversibility and loss ceiling before choosing prompts, models or vendors.
+
+Consider a hypothetical KYC document-checking assistant, distinct from any dispute workflow. It receives 12,000 applications monthly; manual review costs $\$6.50$ each, inference and storage cost $\$0.35$ per attempt, unresolved cases cost an extra $\$1.10$ in rework, and the assistant clears 55% outright. Expected loss is set at $\$0.18$ per attempt from false accepts requiring later remediation. Then $\Delta = 0.55(6.50)-0.35-0.45(1.10)-0.18 = \$2.55$ per application, roughly $\$30,600$ monthly before fixed platform costs. Sensitivity check: if clearance falls to 40% because document quality deteriorates, $\Delta$ becomes $2.60-0.35-0.66-0.18=\$1.41$, still positive but 45% lower. If instead false-accept loss rises tenfold to $\$1.80$ per attempt while clearance stays at 55%, $\Delta$ shrinks to $\$0.93$. The lesson is asymmetric: modest resolution gains rarely compensate for a tail-risk term nobody measured during the pilot.
+
+Several edge cases routinely invalidate otherwise tidy capstone arithmetic. Simulated traffic under-represents fraudsters who adapt once a control is visible, so $p_i$ estimated pre-launch is a lower bound rather than a forecast. Consent and retention rules may forbid keeping the very transcripts needed to debug a complaint, forcing redacted traces and short-lived raw logs. A third-party model update can shift refusal behaviour overnight, breaking calibrated thresholds. Currency, language and document-format minorities often carry the worst error rates while contributing little to headline averages, which creates fairness and regulatory exposure hidden inside a healthy $r$. Finally, human reviewers rubber-stamp when queues surge, so an approval gate that looks independent in design may be correlated with model error in practice.
+
+Use explicit gates before widening scope. If a tool can move money, change credentials or alter a credit decision, then require deterministic authorisation, per-transaction limits and human approval regardless of offline accuracy. If expected loss $L$ cannot be bounded with incident data or a capped pilot, then restrict the system to advice, drafting or read-only retrieval. If $\Delta$ turns negative when $r$ is reduced by 15 percentage points in a stress case, then renegotiate scope or unit cost before building more features. If any protected or vulnerable segment shows an error rate above twice the overall rate, then pause expansion for that segment even when aggregate metrics pass. If rollback cannot restore the previous model, prompt and policy bundle within one release cycle, then the capstone is not yet production-grade, however polished its interface appears.
+
+### Sources
+- NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework
+- OWASP, Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
 ## Cheat sheet
 
 - Narrow, deep, deployed: one fintech workflow at production quality.

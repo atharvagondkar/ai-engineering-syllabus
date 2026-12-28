@@ -78,6 +78,27 @@ Hypothetical: accounts-payable processes 50,000 invoices/month. OCR + LLM extrac
 4. **Long documents that exceed context?** Page/section chunking with overlap, per-chunk extraction, deterministic merge and reconciliation across pages.
 5. **When would you switch to a VLM?** When layout semantics dominate (forms, stamps, checkboxes) or OCR quality on phone photos is the bottleneck; often hybrid with cross-checks.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Routing thresholds are an optimisation problem disguised as a quality knob. For each document, the pipeline estimates an error probability $e$ for critical fields; auto-accepting costs $e \times C_{\text{error}}$ in expectation, while human review costs $C_{\text{review}}$ plus a much smaller residual error. Review is worthwhile exactly when $e > C_{\text{review}} / C_{\text{error}}$, so the threshold is set by economics, not by a round confidence number. Calibration is what makes $e$ meaningful: among documents scored near $0.9$ confidence, roughly $90\%$ should actually be correct, verified on labelled data per field and per document type. OCR confidence, validator outcomes and two-model agreement are features feeding that estimate; none of them is the estimate itself. A second structural point: errors are correlated within documents. A skewed scan degrades every field at once, so per-field routing that ignores document-level quality underestimates joint failure — a document quality score should modulate all field thresholds together.
+
+$$
+\text{review if } e \cdot C_{\text{error}} > C_{\text{review}}, \qquad e^{*} = \frac{C_{\text{review}}}{C_{\text{error}}}
+$$
+
+Take a hypothetical freight-forwarder processing 30,000 bills of lading a month, where a wrong weight or consignee code costs an average of \$140 in rework and penalties, and a review takes 50 seconds at a loaded cost of \$0.85. The break-even error probability is $0.85/140 \approx 0.6\%$: any document whose estimated critical-field error risk exceeds about six in a thousand earns a review. If the calibrated scorer flags $22\%$ of documents above that line, review labour is $6{,}600 \times 50$ seconds $\approx 92$ hours monthly, and residual errors concentrate in the auto-accepted pool at under $0.6\%$ each. Sensitivity check: if a new customer segment doubles error cost to \$280 through stricter penalties, the threshold halves to $0.3\%$, review volume might rise to $31\%$, and staffing planned on the old threshold misses by roughly 40 hours a month. Conversely, if review tooling cuts handling to 25 seconds, $C_{\text{review}}$ halves and the same quality target is reachable with a smaller queue — UI investment and threshold policy are substitutes, and the equation shows the exchange rate.
+
+Edge cases punish pipelines that assume tidy inputs. Fax-era scans invert contrast; carbon copies fade the second page; tables spanning page breaks orphan their headers. LLM extraction can silently normalise what should be preserved — expanding abbreviations, converting units, "fixing" an unusual but correct name — so schemas should demand verbatim values with normalisation as a separate, logged step. Duplicate submissions create double-payment risk that field accuracy never reveals; deduplication on document fingerprints belongs in the pipeline. Reviewer behaviour is part of the system too: if the queue is mostly false alarms, reviewers learn to approve quickly, and measured review effectiveness decays even as routing metrics look stable. Periodic seeded errors in the queue measure this vigilance directly.
+
+Encode the policy explicitly. If estimated critical-field error exceeds $C_{\text{review}} / C_{\text{error}}$ for that document class, then route to review; recompute the threshold whenever error costs or review times change materially. If arithmetic validators fail, then review regardless of confidence scores, because a failed identity is evidence the estimate is wrong. If a vendor or template slice shows accuracy more than three points below the global mean, then tighten its thresholds and investigate layout drift before blaming the model. If reviewer overturn rate falls below a few percent for weeks, then audit for rubber-stamping with seeded errors rather than celebrating quality. If corrections are not flowing back into labelled eval sets monthly, then freeze threshold changes, because tuning without fresh ground truth is guessing.
+
+One more operational habit pays for itself: version the extraction schema alongside the prompt and validator set, so a field-definition change triggers re-labelling of the eval sample instead of quietly redefining what accuracy meant last quarter.
+
+### Sources
+
+- [Li et al., TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models](https://arxiv.org/abs/2109.10282)
+- [Tesseract OCR documentation](https://tesseract-ocr.github.io/)
+
 ## Cheat sheet
 
 - Stages: classify → OCR with layout/confidence → LLM to schema → validators → routing → review.

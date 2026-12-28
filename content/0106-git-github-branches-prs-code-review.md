@@ -94,6 +94,26 @@ Hypothetical: an assistant's answer quality drops after a Friday deploy. Because
 
 **Q5. A secret was committed. Response?** Rotate/revoke immediately — history rewriting does not un-expose it — then purge, add scanning/hooks, and audit usage.
 
+
+## Deep dive — derivations, edge cases and decision rules
+
+Git's model is a directed acyclic graph of immutable commit objects, each naming its tree and its parents, with branches as movable references to commits. That single design decision derives most daily behaviour. A merge finds the merge base — the best common ancestor of two branch tips — and performs a three-way merge: for each file, compare base against each side; changes on only one side apply cleanly, changes on both sides in overlapping regions conflict, and identical changes on both sides converge. Rebase instead replays your commits onto a new base, creating new commit objects with new hashes, which is why rebasing a shared branch forces everyone else into divergence: their copies of the old commits and your rewritten ones are different objects describing similar changes. Revert is the safe inverse on shared history precisely because it adds a new commit rather than rewriting existing ones. Bisect exploits the graph plus a monotone predicate: if a regression was introduced once in a range of $n$ commits and the test reliably separates good from bad, binary search identifies the culprit in $\lceil \log_2 n \rceil$ checks, provided the predicate is actually monotone — flaky tests or two independent regressions break the assumption and produce confident nonsense.
+
+Code review has its own arithmetic. Defect detection by a reviewer falls as diff size grows, because attention per line is the scarce resource; splitting one large change into stacked small PRs keeps each unit reviewable but adds integration risk if the stack's intermediate states are not each tested. The practical optimum is the smallest PR that is independently correct and revertible, which is a property of the change decomposition, not a line-count fetish.
+
+$$\text{bisect checks} = \lceil \log_2 n \rceil, \qquad \text{conflict} \iff \text{both sides changed overlapping regions vs.\ base}$$
+
+Hypothetical worked example: an eval smoke suite starts failing and the regression window contains 1,024 commits merged over three weeks. Linear inspection at even ten minutes per commit is a working week; bisect needs $\lceil \log_2 1024 \rceil = 10$ suite runs, and if each run takes four minutes the culprit is isolated inside an hour, mostly unattended. Sensitivity: if the smoke suite is flaky with a 10% false-fail rate, a single bad verdict early in the search discards the half containing the true culprit, and the search converges on an innocent commit — the fix is rerunning borderline verdicts or using a deterministic subset of cases for bisection, trading a few extra runs for a trustworthy predicate. A second sensitivity: if prompts live outside the repo, the bisect range silently excludes the actual change, and the search "succeeds" by blaming the nearest code commit, which is why behavioural artefacts must be versioned for the mathematics to apply to the real system.
+
+Edge cases: cherry-picking a commit that later arrives via merge creates duplicate-change conflicts that confuse both humans and tools; prefer merging the branch or reverting cleanly. Large binary files and datasets bloat every clone forever because history is immutable — Git LFS stores pointers in the repo and objects elsewhere, but an LFS object deleted at the remote breaks old checkouts, so retention is part of the decision. Shallow clones cannot bisect beyond their depth and may lack the merge base for clean merges. Force-pushing your own PR branch after review invalidates comment anchors and can hide changes reviewers already approved; pushing fixup commits and squashing at merge preserves the review trail. Secrets committed and then removed remain in every existing clone and in the reflog; rotation is the only real remedy, history rewriting is merely tidiness.
+
+Decision rules: branch from current main, keep branches alive for days not weeks, and merge small PRs behind feature flags rather than accumulating a long-lived feature branch; require CI — tests, lint, and an eval smoke suite for prompt or model-config changes — as a merge gate, with branch protection enforcing it rather than convention; write PR descriptions stating what changed, why, how it was verified, and the rollback note, because that text becomes the incident record later; use revert on shared branches, rebase only on private ones, and never force-push a branch others have based work on; route sensitive paths (prompts, eval data, auth code) through CODEOWNERS so review by the accountable team is structural, not remembered.
+
+### Sources
+
+- Git documentation, "git-bisect" — https://git-scm.com/docs/git-bisect
+- GitHub Docs, "About pull requests" — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests
+
 ## Cheat sheet
 
 - Commits = snapshots with what+why; branches = pointers; PRs = reviewed merge proposals.

@@ -82,6 +82,26 @@ Hypothetical: a data-cleaning agent tasked with deduplicating 10,000 customer re
 
 **Q5. How do you prioritise which failure mode to fix first?** Instrument traces, cluster failures by mode, multiply frequency by cost/harm, fix the biggest cluster, re-measure. Error analysis beats intuition here.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Failure analysis becomes quantitative once recovery is priced. Let a run contain $n$ consequential steps, each failing with probability $f$, and let a detector catch a fraction $d$ of failures before they propagate. The probability of at least one undetected consequential failure is approximately
+
+$$P_{\text{escape}} = 1 - (1 - f(1-d))^n$$
+
+assuming independence, which is optimistic when a single wrong assumption corrupts many steps. Two levers follow. Reducing $f$ through better tools and context helps linearly inside the exponent, while raising $d$ through validators, dry runs and independent checks attacks the residual that actually harms users. Teams often invert this priority, polishing generation while leaving detection to the agent's own summary. Self-report is the weakest detector available because the same misconception that caused the error usually certifies the result.
+
+Taxonomy determines which detector to build. Looping needs state-hash cycle detection. Tool misuse needs schema validation and error-aware retry rules. Compounding needs invariant checkpoints that re-derive expectations from source data. False green needs world-state verification independent of transcript claims. Runaway cost needs hard budgets enforced by the harness, not requested in a prompt. Goal drift needs outcome sampling against the original intent, since proxy metrics can improve while usefulness decays. Context rot needs pinned constraints and compaction that preserves decisions, not just recent tokens.
+
+Suppose a hypothetical migration agent performs 40 consequential record transformations, each with a 2.5% failure probability, and existing checks catch 55% of failures. Undetected-failure probability per step is $0.025 \times 0.45 = 0.01125$, so $P_{\text{escape}} = 1 - 0.98875^{40} \approx 36.4\%$ per run. Sensitivity check: halving step failures to 1.25% through better tooling reduces escape risk to about 20.2%. Raising detection from 55% to 85% at the original failure rate reduces it to roughly 14.0%, because the residual per step falls to 0.375%. Combining both gives about 7.3%. Detection investment dominates in this regime, and batching with undo logs further converts escapes from catastrophes into recoverable incidents.
+
+Correlated failures break the tidy formula in instructive ways. A misread column header poisons every downstream merge, so steps are not independent trials. A flaky dependency makes retries amplify load. An evaluator sharing the generator's assumptions approves systematic errors. Silent truncation drops the one record that would falsify a conclusion. Human reviewers, presented with confident summaries and time pressure, become part of the failure chain rather than a safeguard. Incident review should therefore record not only what failed, but which detector was expected to catch it and why that detector was blind.
+
+Encode containment rules before the next incident. If an action is irreversible, then require a dry-run plan, invariant validation and an undo or compensation path, or else human approval. If the same tool fails twice with identical arguments, then forbid a third identical attempt and force replanning or escalation. If claimed completion lacks a verification artefact, such as test output, record counts or a fetched receipt, then treat the run as incomplete. If spend reaches 70% of budget with under half the sub-goals verified, then stop exploring and synthesise partial results with gaps stated. If sampled human review finds outcome quality diverging from proxy metrics by more than ten points, then freeze optimisation against the proxy until the metric is repaired.
+
+### Sources
+- Shinn et al., Reflexion: Language Agents with Verbal Reinforcement Learning: https://arxiv.org/abs/2303.11366
+- OWASP, Top 10 for Large Language Model Applications: https://owasp.org/www-project-top-10-for-large-language-model-applications/
+
 ## Cheat sheet
 
 - p^n compounding: 0.95^20 ≈ 36% without recovery. Verify and retry inside the loop.

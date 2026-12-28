@@ -76,6 +76,27 @@ Hypothetical: an AI travel planner embedded in a booking site. Shared state hold
 
 **Q5. How do you handle a dropped connection mid-run?** Reconnect with thread/run ids, request messages and state snapshots, apply subsequent deltas; the run's identity survives the transport.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Shared state synchronisation is where AG-UI earns or loses its keep, so it is worth deriving the cost of the two sync primitives. A `STATE_SNAPSHOT` ships the whole state object: simple, self-healing, and $O(|S|)$ bytes every time. A `STATE_DELTA` ships JSON Patch operations, each naming a path and a new value, so its cost is proportional to what changed rather than to total state size. The catch is that deltas are only meaningful against the exact base state they were computed from; apply a patch to a diverged copy and you get silent corruption or a failed operation. Hence the protocol's pairing: snapshots establish a known base at run start and after reconnects, deltas keep that base current cheaply during the run, and any gap in the event sequence forces a fresh snapshot instead of guesswork. Text and tool-call events follow the same start/delta/end discipline, letting the frontend render partial output while knowing precisely which parts are still provisional.
+
+For $m$ updates to state $S$ with patches $\Delta_i$, the two strategies cost
+
+$$C_{snapshot} = m|S|, \qquad C_{delta} = |S| + \sum_{i=1}^{m} |\Delta_i|$$
+
+so deltas win whenever average patch size stays well below full state size.
+
+Put numbers on a hypothetical collaborative trip-planning app whose shared state — itinerary, traveller preferences, price watches — serialises to 180 KB. An agent run emits about 40 state updates. Snapshot-per-update would move $40 \times 180 = 7{,}200$ KB per run; deltas averaging 0.9 KB move 36 KB plus one initial snapshot, roughly 216 KB total, a 33-fold reduction. At 50,000 runs a day that is the difference between about 360 GB and about 11 GB of egress. Now vary one input: let the state grow to 900 KB because the team starts embedding full hotel descriptions and review text in shared state. Snapshot cost balloons to 36 MB per run, while delta cost barely moves if edits stay small — but the initial snapshot and every reconnect resync now cost 900 KB, so a flaky mobile client reconnecting six times per run pays 5.4 MB before any delta arrives. The sensitivity lesson cuts both ways: deltas protect you from update frequency, snapshots expose you to state size, and the real fix for the second is keeping bulky, rarely edited content out of shared state entirely, referenced by identifier instead.
+
+Failure modes are mostly about ordering and authority. If the user edits state in the UI while a run is mid-flight, the agent's next delta may be computed against a stale base; version counters or run-scoped write ownership prevent the agent silently overwriting the human. Tool-call argument deltas can contain secrets or internal identifiers, and because events make rendering easy, teams leak them into the DOM — filter at emission, not at display. Interrupts that fire too often train approval fatigue, while interrupts that show summarised rather than exact amounts create consent that is not informed. A dropped SSE connection mid-tool-call leaves the UI unsure whether the tool executed; thread and run identifiers plus a messages snapshot on reconnect resolve this only if the backend persists run state rather than treating the stream as the state. Custom events are a quiet trap too: once the frontend depends on an undocumented custom event, you have rebuilt the ad-hoc protocol AG-UI was meant to replace.
+
+Practical thresholds: if shared state exceeds roughly 50 KB or updates arrive more than a few times per run, then deltas are mandatory and snapshot-only sync is a cost bug. If state contains anything the user can edit concurrently, then add explicit versioning and reject or rebase stale deltas rather than applying them blindly. If an action is irreversible or spends above a small threshold, then interrupt with exact figures; if it is reversible and cheap, then execute and offer undo instead of asking. If reconnects are common in your traffic, then budget resync cost explicitly and keep state lean enough that a snapshot is never painful. If a frontend tool can navigate, submit forms, or read sensitive page content, then gate it with the same authorisation review you would give a server-side tool.
+
+### Sources
+
+- AG-UI protocol documentation: https://docs.ag-ui.com/introduction
+- JSON Patch, RFC 6902: https://www.rfc-editor.org/rfc/rfc6902
+
 ## Cheat sheet
 
 - Typed event stream: lifecycle, text deltas, tool calls, state snapshot/delta, custom.

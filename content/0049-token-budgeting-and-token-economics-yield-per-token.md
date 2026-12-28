@@ -85,6 +85,27 @@ A useful discipline is a token budget table per feature, reviewed like a financi
 **Q4: How does caching change design?** Put stable content first to maximise prefix cache hits; keep variable user content at the end.
 **Q5: Cost cut versus quality risk?** Compare against cost per successful task including human fallback; token savings that raise failures are false economy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Yield per token is a marginal concept, and the optimisation it implies is a knapsack with diminishing returns. Let quality $Q(t_1,\dots,t_k)$ depend on tokens allocated to each context block. At an interior optimum, the marginal quality per token is equal across blocks and equal to the shadow price of the budget:
+
+$$\frac{\partial Q}{\partial t_1}=\frac{\partial Q}{\partial t_2}=\dots=\lambda$$
+
+If retrieved chunks return 0.9 points per thousand tokens at the margin while history returns 0.1, moving a thousand tokens from history to chunks gains quality at constant cost. Teams rarely estimate these derivatives, but ablation approximates them: shrink or remove one block, measure $\Delta Q$ on a fixed eval set, divide by tokens saved. Two measurement warnings matter. First, blocks interact — removing history hurts more when retrieval is weak — so ablate at the operating point you actually run. Second, quality deltas of a few tenths of a point need large eval sets to distinguish from noise; report yield with uncertainty, and treat statistically indistinguishable blocks as candidates for cutting on cost alone.
+
+Money and latency price tokens differently. Input tokens are processed in parallel during prefill, so their latency cost is modest and sublinear in practice; output tokens are generated sequentially, each requiring a full decode step, so output length dominates both price — output is typically billed several times input — and user-perceived latency. A verbose reasoning trace or a JSON schema with long field names taxes the expensive side. Prompt caching inverts part of the input economics: a long stable prefix billed at cache-read rates can be cheaper than a short prefix re-sent uncached, but only if the prefix is byte-identical and reused within the cache lifetime, and cache writes may cost more than ordinary input. Break-even for caching a prefix of $n$ tokens reused $m$ times, with write multiplier $w$ and read multiplier $r$ relative to input price, is roughly $w + m r < m + 1$; at $w=1.25$ and $r=0.1$, a single reuse already wins, while at low reuse or short TTLs the write premium is wasted.
+
+Hypothetical sensitivity analysis: a support assistant spends 9,000 input and 700 output tokens per request. Ablation yields per thousand tokens: system prompt, essential and uncuttable; retrieved chunks 1–3, +6.0 points; chunks 4–10, +0.09 points; raw history, +0.15 points; a 500-token history summary, +0.14 points at a quarter of the size. Cutting chunks 4–10 and summarising history saves about 5,900 input tokens for 0.7 points. Separately, constraining answers to a tighter schema cuts output from 700 to 420 tokens with no quality change, saving more money than the input cuts because of the output price multiplier, and reducing p95 latency from 5.8s to 3.4s. If traffic is spiky with long idle gaps, cache hit rates fall and the long system prompt should shrink; if traffic is steady, caching makes the same prompt nearly free. The right budget is a function of traffic shape, not just content.
+
+Edge cases include tokeniser surprises — code, URLs, non-English text and numbers tokenise inefficiently, so character-based estimates mislead — and tool schemas that dwarf the visible prompt. Per-user or per-tenant budgets prevent one heavy workload from consuming shared rate limits. Cost regressions often arrive disguised as quality improvements when a prompt edit lengthens outputs; gate releases on cost per successful task, not cost per request, since a cheaper request that fails and retries is not cheaper.
+
+Decision rules: measure marginal yield by ablation at the operating point and fund blocks in descending yield until marginal yield crosses your cost threshold; price output tokens separately and attack verbosity before input length; cache only stable, frequently reused prefixes and verify hit rates in production logs; set hard per-request and per-tenant token ceilings with graceful degradation. Recompute yields after model changes, because a stronger model often needs fewer exemplars and less retrieved context to reach the same quality, quietly shifting the optimum.
+
+### Sources
+
+- Anthropic, "Prompt caching" documentation — https://platform.claude.com/docs/en/build-with-claude/prompt-caching
+- Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" — https://arxiv.org/abs/2309.06180
+
 ## Cheat sheet
 - Yield/1k tokens = quality delta ÷ tokens; measure by ablation.
 - Diminishing returns: optimal context is below window size.

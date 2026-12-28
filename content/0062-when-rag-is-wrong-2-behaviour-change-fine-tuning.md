@@ -87,6 +87,27 @@ Distillation is a related option: use a large model's outputs, filtered and veri
 **Q4: Fine-tuning risks?** Stale baked facts, forgetting, memorised personal data, no citations.
 **Q5: How do you prove it helped?** Held-out eval versus best prompt baseline, sliced, plus forgetting probes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Fine-tuning moves behaviour by gradient descent on examples; retrieval moves knowledge by conditioning. The formal object in supervised fine-tuning is the masked cross-entropy over target tokens only,
+
+$$\mathcal{L}_{\text{SFT}} = -\sum_{t \in \text{target}} \log \pi_\theta(y_t \mid x, y_{<t}),$$
+
+which is why label consistency matters more than volume: every contradictory label pair pushes probability mass in opposite directions at the same decision boundary, and the model resolves the conflict by splitting mass, which surfaces as exactly the boundary wobble you were trying to remove. LoRA constrains the weight update for a matrix $W \in \mathbb{R}^{d \times k}$ to a low-rank product $\Delta W = \frac{\alpha}{r}BA$ with $B \in \mathbb{R}^{d \times r}$, $A \in \mathbb{R}^{r \times k}$, so trainable parameters fall from $dk$ to $r(d+k)$ while the frozen $W$ preserves general capability. Preference tuning instead optimises a margin between chosen and rejected completions; DPO's loss, $-\log \sigma\left(\beta \log \frac{\pi_\theta(y_w|x)}{\pi_{\text{ref}}(y_w|x)} - \beta \log \frac{\pi_\theta(y_l|x)}{\pi_{\text{ref}}(y_l|x)}\right)$, shows the reference model acting as an anchor that prices deviation from the base policy — raise $\beta$ and behaviour moves less per example.
+
+The economic derivation is equally important. Prompting pays a recurring tax: exemplars and definitions of $E$ tokens on every request. Fine-tuning pays once — data curation plus training — and then serves with a short prompt. Break-even request volume is $N^* = \text{fixed cost} / (E \cdot p)$ for input price $p$, after which the fine-tune is cheaper even before accuracy differences are counted. But the fixed cost recurs at every base-model upgrade, so the honest denominator uses volume per model generation, not lifetime volume.
+
+**Second worked example (hypothetical).** A routing classifier uses a 3,000-token exemplar prompt at $\$3$ per million input tokens, i.e. $\$0.009$ of exemplar tax per request. Curation and LoRA training cost $\$4{,}500$ all-in. Break-even is $4{,}500/0.009 = 500{,}000$ requests — about 17 days at 30,000 requests a day, but never if volume is 2,000 a day and the base model is upgraded quarterly. Parameter sensitivity: for a $4096 \times 4096$ attention matrix, full training updates $16.7$M weights; LoRA at $r=16$ trains $16 \times 8192 = 131{,}072$, under $0.8\%$, and doubling to $r=32$ doubles adapter size while typically buying little once the task is narrow — rank is a capacity knob for behavioural complexity, not a quality dial to maximise. Label-noise sensitivity cuts the other way: if adjudicators themselves agree only $92\%$ of the time, a model scoring $95\%$ against held-out labels from the same pool is probably fitting adjudicator quirks, and the ceiling worth chasing is agreement with a gold panel, not with noisy labels.
+
+Edge cases: near-duplicate leakage between train and test inflates held-out scores, so split by customer, ticket thread, or time rather than by row. Class imbalance teaches the prior of the training set; if production mix shifts, a classifier tuned to yesterday's prevalence misroutes systematically, so monitor predicted-label distribution against expected prevalence. Catastrophic forgetting is measurable — track perplexity or accuracy on a small general probe set before and after — and is worst with full fine-tuning at high learning rates on narrow data. Behaviour trained on one language or register may not transfer; slice evals by language and channel. Finally, a fine-tune can learn to emit the right label with fabricated rationale text, which matters if explanations are shown to users or auditors.
+
+Decision rules: fine-tune when a failure taxonomy on at least a few hundred graded errors shows behaviour, format, or boundary errors dominating missing-fact errors; when the behaviour is stable for quarters, not weeks; when you can assemble adjudicated examples covering the slices that matter; and when volume clears the break-even or latency demands a smaller model. Stay with prompting when the best prompt is within a couple of points of target, when definitions change monthly, or when citations are required. Ship only if the fine-tune beats the best prompt baseline on a sealed, slice-reported eval and passes forgetting probes; otherwise you have bought an artefact to maintain in exchange for nothing.
+
+### Sources
+
+- Hu et al., "LoRA: Low-Rank Adaptation of Large Language Models" — https://arxiv.org/abs/2106.09685
+- Rafailov et al., "Direct Preference Optimization: Your Language Model is Secretly a Reward Model" — https://arxiv.org/abs/2305.18290
+
 ## Cheat sheet
 - Behaviour → fine-tune; facts → retrieve; combine deliberately.
 - Label quality dominates dataset size.

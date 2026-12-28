@@ -89,6 +89,40 @@ Share taxonomy results beyond engineering. Product and content teams often contr
 **Q4: How many failures to label?** 100–300 gives stable class shares for prioritisation; automate pre-labels, human-adjudicate.
 **Q5: Stale versus unauthorised — why separate?** Different owners and fixes: freshness/versioning versus ACL enforcement; unauthorised is a security incident.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Decomposing accuracy so the dominant failure class is visible
+
+Overall answer accuracy mixes pipeline stages multiplicatively, which is why it misleads as a debugging signal. Condition on evidence state instead. Let $R$ be the event that gold evidence reaches the context, and write accuracy as
+
+$$P(\text{correct}) = P(R)\,P(\text{correct}\mid R) + P(\neg R)\,P(\text{correct}\mid \neg R),$$
+
+where the second term is mostly luck or parametric memory and should be near zero in a grounded system — if it is not, the model is answering from memory and citations are decoration. The two factors point at different owners: $P(R)$ is retrieval-plus-corpus, $P(\text{correct}\mid R)$ is generation. A system at 0.70 overall with $P(R)=0.78$ and $P(\text{correct}\mid R)=0.90$ gains at most 8 points from perfect generation but 20 from perfect retrieval; the reverse profile reverses the priority, and no amount of prompt tuning substitutes for knowing which profile you have. Subdividing $P(\neg R)$ further — evidence absent from corpus, present but not retrieved, retrieved but ranked below the context cut, filtered out by permissions or metadata — turns one number into a work queue, each item with a different fix and cost. Stale and unauthorised content form a parallel axis rather than a stage: evidence can be retrieved and used correctly yet be wrong to use, because it was superseded or the user should never have seen it, so the taxonomy needs a validity check orthogonal to the retrieval/generation split.
+
+Labelling discipline determines whether any of this is trustworthy. Failure classification needs a written rubric, double-labelling of a sample to measure inter-rater agreement, and sampling that includes successes and abstentions, not only complaints — complaint-driven samples over-represent angry, articulate users and under-represent silent wrong answers, which are usually the majority of harm.
+
+### Sensitivity analysis (hypothetical)
+
+Hypothetically, label 300 failed answers from a support assistant. Corpus gaps account for 18%, retrieval misses 34% (split into chunking dilution 14%, ranking below cut 11%, query misunderstanding 9%), generation failures 31% (unsupported claims 17%, reasoning over correct evidence 8%, format or instruction slips 6%), stale content 11%, and permission anomalies 6% — the last being small in count and first in severity. Fixing chunking dilution with parent–child retrieval converts perhaps half its slice, lifting overall accuracy by about 5 points; the same engineering effort spent on generation prompting addresses a slice where measured headroom is smaller. After the retrieval fix, re-labelling shows generation now dominant — classes shift as you fix them, so the taxonomy is a loop, not a one-time audit. Sensitivity to sample size matters: with 300 labels, a class measured at 10% carries a standard error near 1.7 points, enough to rank large classes but not to distinguish adjacent small ones, which argues for labelling more failures before funding an expensive fix for a minor class.
+
+### Edge cases and failure analysis
+
+Some failures are compound — evidence partially retrieved and the model bridging the gap with invention — and forcing a single label hides the interaction; allowing a primary and contributing label preserves it. Correct-but-ungrounded answers poison metrics if counted as successes, because they will not generalise when the corpus changes. Abstentions split into correct refusals on unanswerable questions and cowardly refusals where evidence existed; only the second is a failure, and conflating them pushes thresholds toward over-answering. Distribution shift invalidates old taxonomies: a new document type, language or user cohort brings failure classes the rubric has no box for, so an "other" category that grows is itself a signal. Judge-based auto-labelling scales the process but imports the judge's blind spots, particularly for generation failures by the same model family. Security failures must never be averaged into quality percentages — one unauthorised disclosure outweighs a thousand mediocre answers, and it belongs in an incident process, not a Pareto chart.
+
+### Decision rules
+
+- Label a few hundred failures with a written rubric before funding fixes; rank classes by share multiplied by severity, with permission failures escalated separately.
+- Report $P(R)$ and $P(\text{correct}\mid R)$ alongside overall accuracy in every evaluation, so stage ownership is never ambiguous.
+- Fix the largest class first, then re-label; expect the ranking to change and budget for the loop.
+- Include successes, abstentions and unanswerable questions in samples, and track correct-but-ungrounded as its own category.
+- Double-label a subset to measure rater agreement, and calibrate any automated judge against those human labels.
+- Treat a growing "other" class or a new content type as a trigger to revise the taxonomy itself.
+
+### Sources
+
+- Saad-Falcon et al., "ARES: An Automated Evaluation Framework for Retrieval-Augmented Generation Systems" — https://arxiv.org/abs/2311.09476
+- Chen et al., "Benchmarking Large Language Models in Retrieval-Augmented Generation" (RGB) — https://arxiv.org/abs/2309.01431
+
 ## Cheat sheet
 - Classes: corpus, retrieval, generation, stale, unauthorised, query.
 - Diagnose with assembled context; fix largest class first.

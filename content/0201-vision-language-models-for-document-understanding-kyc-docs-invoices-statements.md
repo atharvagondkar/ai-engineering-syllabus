@@ -74,6 +74,25 @@ Hypothetical: onboarding verifies a passport photo plus a utility bill. The VLM 
 4. **How do you handle a 40-page statement?** Page-level extraction, then deterministic reconciliation (opening + credits − debits = closing), flagging pages that break the chain.
 5. **Privacy controls for KYC images?** Minimise retention, encrypt, access-log, approved processors only, redact logs, delete raw images after verification per policy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A VLM reads a document by slicing it into image patches, embedding each patch, and letting the language model attend over the resulting visual tokens alongside the prompt. Resolution therefore becomes an information budget: a page rendered so that small print spans only a few pixels per character has literally discarded the signal before reasoning begins, and no prompt can recover it. Token count grows roughly with image area divided by patch area, so doubling linear resolution quadruples visual tokens, cost and latency — the central trade behind preprocessing choices like cropping to the document, tiling dense pages, or extracting regions of interest first. Field accuracy then composes multiplicatively across a form: if a submission needs $k$ critical fields each extracted correctly with probability $p_i$, straight-through success is $\prod_i p_i$, which is why a demo that looks flawless field-by-field still routes a noticeable share of real submissions to review. Validators change the composition by converting silent errors into detected ones; a checksum that catches $90\%$ of misread ID numbers turns most extraction failures into review tasks rather than wrong records, trading labour for correctness at a rate you can price.
+
+$$
+P(\text{clean submission}) = \prod_{i=1}^{k} p_i, \qquad N_{\text{visual tokens}} \approx \frac{H \times W}{P^2}
+$$
+
+Suppose a hypothetical insurer extracts 9 critical fields from claim forms, each at $98.5\%$ accuracy on clean scans. Clean-submission probability is $0.985^9 \approx 87.3\%$, so about one submission in eight needs attention even with per-field numbers that sound excellent. Now add validators — arithmetic on amounts, date logic, ID checksums — that detect $80\%$ of the field errors and route those submissions to reviewers who fix them. Undetected bad submissions fall from $12.7\%$ to roughly $2.5\%$, while review volume sits near $10\%$. Sensitivity check: if phone-photo submissions drop per-field accuracy to $96\%$, clean probability falls to $0.96^9 \approx 69.3\%$ and review volume roughly triples, swamping a queue staffed for the scan-based estimate. Capacity planning must therefore use the accuracy of the worst significant input channel, and image-quality gating at upload — blur and glare detection with a retake prompt — often buys more straight-through rate than a model upgrade.
+
+The failure catalogue is specific. Mirrored selfies of ID cards flip text and defeat reading order. Stamps and signatures occlude exactly the fields they authenticate. Handwritten corrections overwrite printed values, and the model must decide which layer is authoritative — usually the handwriting, which it may ignore. Multi-column statements invite row-slippage, pairing a date with the neighbouring amount while every individual number is transcribed correctly. Documents in scripts the vision encoder saw rarely degrade gracefully into plausible transliteration, the most dangerous error shape because it looks clean. Adversarial uploads embed instructions in faint text, exploiting the fact that the extractor is also an instruction-follower; extraction prompts must frame document content as data, and extracted payment details need independent confirmation before money moves.
+
+Route by rules tied to field criticality. If a checksum-bearing field fails validation, then the submission goes to human review with the field's bounding box highlighted; never auto-correct a digit to make a checksum pass. If two independent extractions disagree on an amount or ID number, then review, even when each run reported high confidence. If image-quality scoring predicts per-field accuracy below the channel threshold, then ask for a retake before extraction rather than paying for review afterwards. If a document type is new or its layout fingerprint is unseen, then sample it for human labelling before trusting straight-through processing. If extracted values will trigger payment or account changes, then require agreement with an independent source — bank details on file, a second document — before acting.
+
+### Sources
+
+- [Kim et al., OCR-free Document Understanding Transformer (Donut)](https://arxiv.org/abs/2111.15664)
+- [Huang et al., LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking](https://arxiv.org/abs/2204.08387)
+
 ## Cheat sheet
 
 - VLMs read layout + text together; prompt for strict JSON schema, allow nulls.

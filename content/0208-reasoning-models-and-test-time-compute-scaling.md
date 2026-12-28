@@ -76,6 +76,25 @@ Hypothetical: a code-review assistant evaluates patches. A standard model at low
 4. **How are reasoning models trained?** SFT on reasoning traces plus RL on outcome (and sometimes process) rewards, teaching decomposition, backtracking and self-checking.
 5. **Risks of exposing raw reasoning traces?** Sensitive data, misleading confidence, and users treating scratch work as explanation; show summaries and final justification instead.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Test-time scaling has two distinct geometries. Sequential scaling lengthens one chain of thought, letting the model decompose, backtrack and verify; parallel scaling samples $k$ independent attempts and selects among them. If a single attempt succeeds with probability $p$ and attempts were independent, majority or verifier selection over $k$ attempts would push success toward $1-(1-p)^k$ in the idealised any-correct limit — but attempts from one model share systematic misconceptions, so errors correlate and real gains flatten far earlier. Empirically, accuracy often grows roughly linearly in $\log(\text{compute})$ over a useful range, meaning each doubling of thinking tokens buys a similar increment until saturation. The economic optimum sits where marginal accuracy gain per dollar equals the value of correctness: maximise $V \cdot A(c) - c$ over compute spend $c$, with $V$ the value of a correct answer. That single equation explains routing — trivial queries have low $V$ or already-maximal $A$, so optimal $c$ is near zero, while a contract clause or a production incident justifies minutes of deliberation. Verifiers shift the curve itself: a reliable checker converts parallel sampling from voting among guesses into search with a trustworthy objective.
+
+$$
+A(c) \approx a + b \log c, \qquad c^{*} = \arg\max_c \; V \cdot A(c) - c, \qquad P(\text{any of } k) \le 1-(1-p)^k
+$$
+
+Consider a hypothetical data-migration planner that drafts SQL transformations. At low effort the model produces a correct, safe migration $58\%$ of the time for \$0.02 and 4 seconds. Medium effort raises success to $74\%$ at \$0.11; sampling five medium attempts and keeping one that passes automated checks — schema diff, row-count reconciliation, dry-run on a snapshot — reaches $88\%$ at \$0.55 plus checking infrastructure. If a failed migration costs \$400 in engineer time and downtime risk, expected failure cost falls from $0.42 \times 400 = \$168$ at low effort to $0.12 \times 400 = \$48$ with the ensemble, dwarfing the inference spend. Sensitivity check: for a throwaway analytics query where failure costs \$3 of rework, the same ensemble saves only $0.30 \times 3 = \$0.90$ in expectation against \$0.53 extra compute and added latency — still positive but marginal, and negative once human waiting time is priced. Identical model, opposite routing decision, driven entirely by $V$.
+
+The failure modes are behavioural. Long chains can rationalise an early mistake with increasing confidence, a sunk-cost effect in token form. Self-consistency voting fails when the modal answer is systematically wrong, as with trick questions designed around a common misconception. Verifiers inherit the blind spots of whatever generated their training signal, and optimising against a weak verifier teaches the sampler to produce verifier-pleasing wrong answers. Reasoning traces may contain the user's sensitive data verbatim, turning logs into a compliance surface. Latency distribution matters too: effort settings control average thinking, but tail latency on hard inputs can breach interactive timeouts, so budgets need hard caps with graceful degradation to a partial answer.
+
+Route by value and verifiability. If a deterministic checker exists — tests, reconciliation, schema validation — then prefer parallel sampling plus checking over one very long chain. If the value of correctness is under roughly fifty times the ensemble cost, then stay at low or medium effort. If predicted difficulty is low and a fast model already exceeds the accuracy target on evals, then do not spend reasoning tokens at all. If p95 latency at the chosen effort breaches the interaction budget, then move the task to an asynchronous flow with progress updates rather than silently truncating thought. If accuracy gains from doubling effort fall below about two points on your own eval set, then stop scaling that task class and invest in retrieval, tools or fine-tuning instead.
+
+### Sources
+
+- [Snell et al., Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314)
+- [Wang et al., Self-Consistency Improves Chain of Thought Reasoning in Language Models](https://arxiv.org/abs/2203.11171)
+
 ## Cheat sheet
 
 - Reasoning models think in extended chains; test-time compute buys accuracy with diminishing returns.

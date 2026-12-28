@@ -74,6 +74,24 @@ Hypothetical: a classification prompt is edited to add two examples for a confus
 **Q4: How do you prevent template injection?** Strict placeholder rendering, delimiters around untrusted content, and instructions that data sections are not commands.
 **Q5: Prompt works on model A, fails on model B. Process?** Treat prompt+model as a coupled release unit; re-evaluate and re-tune per model, log both versions per request.
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Mechanism: prompt changes are experiments, and experiments need power.** A prompt edit that moves accuracy from $p_1$ to $p_2$ on an evaluation set of $n$ cases carries sampling noise. For two independent proportions, the standard error of the difference is approximately:
+
+$$SE_{\Delta} \approx \sqrt{\frac{p_1(1-p_1)}{n} + \frac{p_2(1-p_2)}{n}}$$
+
+Versioning infrastructure — templates in code, immutable version identifiers, per-request logging of prompt and model version — exists to make this measurement possible and attributable. Without it, a quality shift cannot be assigned to the prompt edit, the model update, or traffic mix, and rollback is guesswork. Templating contributes the other half: rendering is a function from typed variables to text, and it should fail loudly on missing variables rather than emitting a prompt with a blank where the customer's data belonged. The rendered prompt is also a cost object: every template token, including few-shot examples, is billed on every request unless cached, so template length is a recurring expense that versioning makes visible when a "small" example addition lands.
+
+**Second worked example (hypothetical).** A classification prompt is revised and evaluated on 400 labelled cases: accuracy rises from 82% to 85%, an apparent 3-point gain. The standard error of that difference is $\sqrt{0.82 \times 0.18/400 + 0.85 \times 0.15/400} = \sqrt{0.000369 + 0.000319} \approx 0.026$, or 2.6 points, so the 95% interval on the gain is roughly $3 \pm 5.1$ points — consistent with anything from a 2-point regression to an 8-point improvement. The eval cannot support the release decision. Sensitivity: at 1,600 cases the standard error halves to about 1.3 points and the interval tightens to $3 \pm 2.6$, barely excluding zero. To resolve a difference to within $\pm 1.5$ points at these accuracy levels requires roughly 4,400 cases. Pairing the same cases across versions and analysing only discordant outcomes is more efficient than independent samples, but the order of magnitude stands: small eval sets detect only large effects. Cost sensitivity: adding 300 tokens of few-shot examples to a template serving 2 million requests monthly adds 600 million input tokens; at an invented $2 per million, that is $1,200 monthly for an improvement the eval may be too small to confirm.
+
+**Edge cases and failure modes.** User content containing template syntax — braces, placeholder names — breaks naive string formatting or, with a full template engine evaluating user-controlled templates, becomes server-side template injection; user data must only ever be a variable value, never template source. Whitespace and delimiter changes that look cosmetic alter tokenisation and can shift behaviour. Few-shot example order biases predictions toward later or majority labels. A prompt tuned on one model version regresses on the next, so prompt and model form a coupled release unit. Secrets, internal instructions, or other customers' examples embedded in templates leak through extraction prompts. Locale and date formats rendered ambiguously — 03/04/2026 — produce confident wrong answers that no versioning catches without targeted eval cases.
+
+**Decision rules.** Treat every prompt change as a release: version identifier, diff review, evaluation against the current version on a fixed set, then canary traffic with per-slice monitoring before full rollout. Size the eval set from the smallest effect worth shipping; if you cannot detect 2 points, do not claim 2-point wins. Gate on sliced metrics — worst category, language, or customer segment — not only the headline average, with a stated tolerance such as no slice regressing more than 2 points. Log prompt version, model version, and template variables' hashes on every request so incidents can be cohort-filtered. Keep templates in version control by default; adopt a prompt registry only when non-engineers genuinely need to edit, and then with the same review and promotion discipline. Roll back by version pointer, never by editing the live template in place.
+
+### Sources
+- [LangSmith prompt engineering concepts](https://docs.langchain.com/langsmith/prompt-engineering-concepts)
+- [Jinja documentation](https://jinja.palletsprojects.com/en/stable/)
+
 ## Cheat sheet
 - Prompts are code: template, version, review, evaluate, canary, rollback.
 - Delimit instructions from untrusted data; fail on missing variables.

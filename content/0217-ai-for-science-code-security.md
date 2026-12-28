@@ -76,6 +76,39 @@ Talent and workflow implications follow. Experts shift from producing first draf
 4. **Dual-use controls for security-capable models?** Capability evals, access tiers, abuse monitoring, logging, and refusal policies for clearly malicious use.
 5. **What limits AI-for-science impact?** Experimental validation throughput, data quality/reproducibility, and integration with lab workflows.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why verification converts generation into search
+
+A generator that is right with probability $q$ on a single attempt looks weak when $q = 0.2$. Add a verifier that reliably recognises correct candidates, sample $N$ independent candidates, and keep any that pass: success becomes $1 - (1-q)^N$. At $q = 0.2$ and $N = 20$, that is about 98.8%. This is the mathematical engine behind agentic coding loops, molecule screening, and vulnerability hunting. The catch is verifier quality. If the verifier has false-positive rate $f$, then among passing candidates the share that are truly correct follows Bayes' rule:
+
+$$
+P(\text{correct} \mid \text{pass}) = \frac{q(1 - f_n)}{q(1 - f_n) + (1-q)f}
+$$
+
+where $f_n$ is the false-negative rate. With $q = 0.2$, $f_n = 0.05$, and $f = 0.10$, precision among passes is $0.19 / (0.19 + 0.08) \approx 70\%$ — good enough to prioritise human review, not good enough to auto-merge or auto-publish. Tightening the verifier (more tests, stricter simulation thresholds, requiring a working proof-of-concept) trades recall for precision, and the right operating point depends on the cost of a false acceptance in each domain: a wrong code patch caught in review is cheap, a wrong safety claim in a paper is not, and a missed exploitable vulnerability is expensive in the opposite direction. Search also needs diversity: twenty samples from the same mode are not twenty independent draws, so temperature, prompting variation, or different tools must decorrelate candidates for the $1 - (1-q)^N$ arithmetic to hold.
+
+### A materials-screening scenario, with sensitivity
+
+Imagine a hypothetical team generating candidate battery electrolytes. The model proposes 5,000 structures; a fast simulation filter passes 8% (400 candidates); a slower, higher-fidelity simulation passes 25% of those (100); laboratory synthesis and testing can handle 20 per month, prioritised by predicted stability. If historical hit rate among lab-tested candidates is 15%, expect about 3 validated hits monthly. Sensitivity: if the first filter's false-positive rate doubles because the generator drifts into a chemical family the simulator models poorly, the 400 passing candidates contain proportionally more junk, the second stage still passes 100, but lab hit rate may fall to 7–8%, halving validated output while every upstream metric looks unchanged. The lesson is to track precision at the final, expensive stage and feed those labels back to recalibrate earlier filters; throughput at cheap stages is a vanity metric when the bottleneck stage is being fed noise.
+
+### Edge cases across the three domains
+
+In science, simulation-verified does not mean true: force fields and density-functional approximations have systematic errors that generators learn to exploit, producing candidates that ace the simulator and fail in the lab. In code, test suites encode yesterday's behaviour; a patch can pass every test while breaking an untested invariant, and generated tests written by the same model tend to assert whatever the code already does. In security, proof-of-concept success in staging may depend on configuration differences from production, while absence of a PoC proves little about a subtle logic flaw. Benchmark contamination inflates all three: public code tasks, known vulnerabilities, and published structures may sit inside training data. Dual-use risk concentrates where verification is strongest — an agent that can reliably find and prove vulnerabilities is valuable to defenders and attackers alike, so access control and logging are part of the system design, not policy decoration.
+
+### Decision rules
+
+- If verifier precision at your operating point is below the cost tolerance for false acceptance, then add a stronger verification stage before granting autonomy.
+- If candidate samples are highly correlated, then invest in diversity (different prompts, tools, temperatures) before increasing sample count.
+- If the expensive final stage's hit rate falls while upstream pass rates hold steady, then suspect filter drift and recalibrate with final-stage labels.
+- If a result will be claimed publicly, then require independent replication or human expert sign-off regardless of verifier score.
+- If the capability is dual-use, then gate access by role, log usage, and evaluate misuse potential before widening deployment.
+
+### Sources
+
+- Jumper et al., Highly accurate protein structure prediction with AlphaFold2: https://doi.org/10.1038/s41586-021-03819-2
+- Jimenez et al., SWE-bench: Can Language Models Resolve Real-World GitHub Issues?: https://arxiv.org/abs/2310.06770
+
 ## Cheat sheet
 
 - Generate-and-verify loops are the engine: experiments, tests, PoCs.

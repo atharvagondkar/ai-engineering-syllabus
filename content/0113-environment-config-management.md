@@ -94,6 +94,26 @@ Hypothetical: an AI service hardcodes its model name and a fallback endpoint in 
 
 **Q5. Model name as config — any special care?** Yes: behaviour-defining, so changes get eval gates, canary rollout, audit logging, and instant revert like a deploy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Configuration resolution is a precedence function, and most config incidents are precedence surprises. A typical order, from strongest to weakest, is explicit constructor arguments, process environment variables, a local dotenv file, secret files, and code defaults. When the same name appears in two layers, the stronger layer silently wins, so debugging requires printing the source of each effective value with secrets redacted, not merely the value. Typing adds a second derivation: an environment variable is always a string at the operating-system boundary, and a settings model parses that string into a float, boolean, URL, or list. Boolean parsing is a notorious trap, because the string "false" is truthy in naive Python checks; a typed parser removes that class of bug by defining the accepted spellings once.
+
+Feature flags multiply the state space combinatorially. With $n$ independent boolean flags there are $2^n$ possible behaviour combinations, and no test suite covers all of them once $n$ reaches double figures. The practical consequence is that flags must be short-lived, mutually aware where they interact, and removed after rollout, otherwise the system being tested in staging is one arbitrary point in a large space rather than the configuration customers run. Behaviour-defining values such as model name, prompt version, retrieval index, and temperature belong to the same risk class as flags: changing one changes outputs without changing code, so the change needs an owner, a reason, an evaluation result, and a revert path.
+
+$$
+\mathrm{combinations}=2^{n}, \qquad \mathrm{effective}(k)=\mathrm{value\ from\ highest\text{-}precedence\ source\ defining}\ k
+$$
+
+Hypothetical worked example: a service has $14$ live flags, hence $16{,}384$ combinations, but only the all-off legacy path and the all-on target path are tested. A new retriever flag interacts with an old reranker flag so that enabling the retriever alone doubles latency, while enabling both is fine. A staged rollout that flips flags one at a time walks through the bad intermediate state in production. The fix is not more exhaustive testing, which is impossible at that size, but reducing live flags to, say, $5$ by deleting completed rollouts, declaring the retriever and reranker as one coupled change, and canarying the exact production combination. Sensitivity is stark: each additional permanent flag doubles the untested space, while each deleted flag halves it.
+
+Edge cases include secrets leaking through exception traces that dump settings, config values baked into container images at build time, and local dotenv files accidentally copied into deployment artefacts. Time-based values are another trap: a timeout of $30$ means seconds in one module and milliseconds in another unless the unit is in the name. Empty string versus unset matters too; an empty API key should fail validation rather than fall through to a default. Rotating a secret requires overlap, where old and new credentials are both accepted briefly, or every instance must restart in lockstep. Clock-dependent flags, such as a model switch scheduled by date, need a timezone and a test at the boundary.
+
+Decision rules: one typed settings object, constructed once and injected, with required secrets having no defaults and numeric fields carrying range constraints. Commit an example file listing every variable with dummy values, keep real local files out of version control, and fail startup when required values are missing or malformed. Classify each setting as secret, behaviour-defining, or operational, and apply the strictest handling that fits. Give every flag an owner and an expiry date at creation, review flags older than one release cycle, and log effective non-secret config at startup so an incident responder can answer what the process believed. If a value must change faster than a deploy and affects answers, gate it like a deploy; if it never changes, consider whether it is code rather than config.
+
+### Sources
+- The Twelve-Factor App, Config: https://12factor.net/config
+- Pydantic Settings documentation: https://pydantic.dev/docs/validation/2.9/concepts/pydantic_settings/
+
 ## Cheat sheet
 
 - Code identical across environments; config supplies the differences.

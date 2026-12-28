@@ -91,6 +91,24 @@ Hypothetical: a sales-ops background agent watches CRM accounts for risk signals
 
 **Q5. How do you evaluate it?** Alert precision and action rate, task completion, cost per run, duplicate-action rate, and user mute/opt-out rate as the ultimate trust signal.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A proactive agent's core decision — interrupt or stay silent — is a classification problem governed by base rates, and base rates are brutal. Suppose a genuinely urgent event occurs on 0.5% of account-days, and the agent's detector has 90% sensitivity and 95% specificity. By Bayes' rule, the probability an alert is real is
+
+$$P(\text{real}\mid\text{alert})=\frac{0.9\times0.005}{0.9\times0.005+0.05\times0.995}\approx\frac{0.0045}{0.0543}\approx8.3\%.$$
+
+Eleven of twelve interruptions are false, and users will mute the agent within weeks regardless of how good the demo felt. Raising specificity to 99.5% lifts precision to about 47% — still half false. This is why proactive systems live or die on precision engineering: combining independent signals, requiring persistence across two checks, and reserving interruption for the tier where precision is demonstrably high, while everything else goes to a digest the user reads on their own schedule.
+
+**Second worked example (hypothetical).** An agent watches 2,000 accounts nightly for churn risk; true churn events run at 10 per week. Version one alerts on any single signal: 140 alerts weekly, of which 8 are real — 6% precision, and owners stop opening them. Version two requires two independent signals (usage drop plus champion departure, say) or one signal persisting three days: 14 alerts weekly, 7 real, 50% precision, while recall falls from 80% to 70%. Expected value decides: if catching a churn event early saves \$3,000 in expectation and each alert costs 20 minutes of owner time valued at \$25, version one nets $8\times3000-140\times25=\$20{,}500$ on paper but zero in practice once ignored; version two nets $7\times3000-14\times25=\$20{,}650$ and stays trusted. Sensitivity: if alert cost is really 45 minutes including context-switching, version one's net falls by a further \$2,300 while version two barely moves — interruption cost estimation is where these business cases are won and lost.
+
+The mandate is the contract that makes proactivity legitimate: scope (what it may read), actions (what it may do without asking), budget, quiet hours, expiry, and a kill switch. Triggers need deduplication and idempotency because events arrive at-least-once: the same threshold crossing observed by two runs must not send two messages or place two orders. State must carry timestamps, since acting on a stale snapshot — reordering stock already replenished, alerting on a resolved incident — is the signature background-agent embarrassment; re-verify current state immediately before any irreversible action. Cost control is structural, not hopeful: per-run and per-day caps enforced outside the model, step limits, and circuit breakers that trip on repeated failure or spend velocity, because nobody is watching at 3 a.m. when a loop decides to re-read the entire CRM.
+
+Edge cases: alert storms during incidents, when every account trips simultaneously and the agent must aggregate rather than amplify; feedback loops, where the agent's own actions (a discount email) trigger its own sensors; mandate creep as users casually widen scope in chat without revisiting budget or approval gates; and silent death, where a broken trigger means weeks of no alerts that look exactly like calm — heartbeat reporting ("checked 2,000 accounts, nothing to report") distinguishes the two. Decision rules: optimise precision at the interruption tier and recall in the digest; measure action rate per alert and mute rate as the ultimate trust metrics; expire mandates and re-confirm them; log every read, decision, action, and cost so trust can be audited retrospectively; and make pause and kill one click, tested, and actually effective within one run cycle.
+
+### Sources
+- [Anthropic, How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
+- [Temporal documentation (durable execution)](https://docs.temporal.io/)
+
 ## Cheat sheet
 
 - Triggers: schedule, event, threshold, chain; always with durable state + idempotency.

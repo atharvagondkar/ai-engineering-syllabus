@@ -92,6 +92,24 @@ Archiving state with the final answer also supports later audits of why an agent
 **Q4: State versus memory?** Task state is operational and temporary; long-term memory is governed facts with consent and deletion.
 **Q5: Test resumability?** Kill mid-task in staging, verify recovery, no duplicate side effects, correct continuation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Checkpointing is an optimisation problem with a classical answer. Let a long agent run make progress at unit rate, let writing a checkpoint cost $c$ seconds of overhead, and let failures (deploys, OOM kills, provider timeouts) arrive as a Poisson process with rate $\lambda$ per second. If you checkpoint every $\tau$ seconds, overhead per unit time is $c/\tau$, and expected lost work per failure is $\tau/2$ (on average you are halfway through an interval), so expected rework per unit time is $\lambda\tau/2$. Minimising total waste $W(\tau)=c/\tau+\lambda\tau/2$ gives
+
+$$\tau^{*}=\sqrt{\frac{2c}{\lambda}}.$$
+
+If a checkpoint write takes 2 seconds and failures occur once per hour ($\lambda=1/3600$), then $\tau^{*}=\sqrt{14400}=120$ seconds. Checkpoint every step and you spend more time serialising than working; checkpoint hourly and each deploy destroys half an hour of tool calls you may have paid for. The formula also tells you what to optimise: cheaper, incremental checkpoints (diffs rather than full state) shrink $c$ and licence much finer granularity.
+
+**Second worked example (hypothetical).** A research agent runs 40 minutes, checkpointing full state of 8 MB every 30 seconds: 80 writes, 640 MB written, trivial. But its state includes a growing transcript, so by minute 40 each checkpoint is 60 MB and serialisation blocks the loop for 6 seconds; effective overhead is 20% and rising quadratically. Switching to append-only event log plus periodic snapshot — events are small deltas, snapshot every 10 minutes — cuts write volume by roughly an order of magnitude and makes resume a replay problem instead of a blob-load problem. Sensitivity runs the other way for side effects: if each step sends an email or charges a card, the cost of rework is not time but duplicate actions, so $\lambda\tau/2$ understates loss and you must checkpoint *before* the side effect with an idempotency key recorded, then mark completion after.
+
+Memory design separates three stores that are often conflated. Working state is the current task's structured scratchpad and must be checkpointed exactly. Episodic memory is the record of past runs, useful for audit and few-shot retrieval, and can be lossy. Semantic memory is distilled facts about the user or domain, where the danger is not loss but false persistence: a wrong "fact" written once is retrieved confidently forever. Retrieval over memory is a ranking problem, not a lookup; scoring by embedding similarity alone resurrects stale, superseded facts, so combine similarity with recency and explicit supersession links, and store provenance and confidence with every memory item.
+
+Edge cases: resuming with a newer model or prompt version than the checkpoint was created under, so the agent disowns its own plan; checkpoint schemas that evolve without migration, bricking in-flight runs on deploy; two workers resuming the same thread concurrently after a lease expires, double-executing tool calls; and poisoned checkpoints, where a corrupted or adversarially influenced state is faithfully restored. Decision rules: make every tool call idempotent or record intent before execution; version your state schema and test resume across deploys; hold a fencing token or lease per run so only one resumer wins; expire and summarise memory rather than accumulating it unboundedly; and rehearse recovery — kill the process mid-run in staging weekly, because an untested resume path is a hypothesis, not a feature.
+
+### Sources
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [Temporal documentation (durable execution)](https://docs.temporal.io/)
+
 ## Cheat sheet
 - Explicit structured state outside context; project into context per turn.
 - Checkpoint at step boundaries and before writes.

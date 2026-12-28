@@ -78,6 +78,35 @@ Hypothetical: a RAG assistant's p95 latency is 7.8 seconds and mean cost $0.041 
 **Q4: Parallelism opportunities in RAG?** Hybrid retrieval branches, independent tool calls, and validation overlapping generation where safe.
 **Q5: Budgets and alerts design?** Per-stage latency and cost budgets per feature, alerting on percentile or mean breaches after releases.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Mechanism: critical path, queueing and retry multipliers
+
+End-to-end latency is the length of the critical path through the stage graph, not the sum of every span: parallel retrieval branches contribute their maximum, serial stages their sum. Percentiles do not add either — the p95 of a sum is generally below the sum of stage p95s because stages rarely peak together, so stage p95s are for ranking suspects, while the request-level p95 must be measured directly. Queueing explains why a stage degrades suddenly: with utilisation $\rho=\lambda/\mu$ for arrival rate $\lambda$ and service rate $\mu$, mean waiting time in a simple $M/M/1$ model scales as $\rho/(1-\rho)$, so moving from $\rho=0.8$ to $\rho=0.95$ multiplies the queueing factor from 4 to 19. Retries multiply cost geometrically: with per-attempt failure probability $q$ and unlimited retries, expected attempts are $1/(1-q)$, and expected stage cost is
+
+$$E[C]=\frac{c_{\text{attempt}}}{1-q},\qquad L_{\text{crit}}=\max_{\text{paths }p}\sum_{i\in p} L_i$$
+
+### Second worked example (hypothetical)
+
+Hypothetical prices: generation input \$3 per million tokens, output \$15 per million, reranking \$0.0002 per candidate. A query with 6,000 context tokens and 400 output tokens costs $6{,}000\times3/10^6+400\times15/10^6=\$0.018+\$0.006=\$0.024$; reranking 40 candidates adds \$0.008 and query rewriting \$0.003, totalling about \$0.035 before retrieval infrastructure. Trimming context to 3,600 tokens saves $2{,}400\times3/10^6=\$0.0072$ (about 21% of the total); halving rerank candidates saves \$0.004. Sensitivity: if output length doubles to 800 tokens, generation rises by \$0.006 and erases most of the context saving, so output caps matter as much as context trimming. A retry rate $q=0.1$ on generation inflates its expected cost by a factor $1/0.9\approx1.11$.
+
+### Edge cases and failure modes
+
+Cached stages report near-zero latency and distort comparisons unless cache hits are sliced separately. Provider-side queueing appears inside the generation span and is misattributed to your prompt. Streaming makes time-to-first-token look excellent while total completion, which drives cost, stays poor; track both. Batch embedding during ingestion can starve online query embedding if they share a quota. Per-stage cost using list prices drifts from invoices when discounts, cached-token pricing or regional prices apply. Optimising mean cost while p95 latency breaches an SLO trades a visible budget for invisible churn. Tokenisers differ across models, so token counts are not comparable across a model swap without re-baselining.
+
+### Decision rules
+
+Profile at p50 and p95 per stage, sliced by query type, and only optimise a stage contributing at least 15% of cost or critical-path latency. Set per-stage budgets (for example reranking at most 25 candidates, context at most 4,000 tokens) with alerts on breach after each release. Cap retries so expected attempts stay below 1.15, and require an evaluation gate showing no quality drop beyond a pre-set margin before accepting a cheaper configuration. Reconcile profiled spend against the provider invoice monthly; investigate divergence above 5%. Keep stage utilisation below roughly $\rho=0.8$ at peak to stay off the queueing cliff.
+
+### Attribution pitfalls in shared infrastructure
+
+Stage accounting gets murky where resources are shared. A vector index serving many tenants has a fixed hourly cost; allocating it per query by query count understates the cost of tenants running expensive filtered searches, while allocating by scanned vectors is fairer but harder to meter. Pick an allocation key, document it, and keep it stable, because changing allocation mid-quarter manufactures apparent savings. The same applies to offline costs: re-embedding a corpus after a model change is a capital expense amortised over the queries served before the next re-embedding, and excluding it makes frequent model swaps look free. Latency attribution has a parallel trap with connection pools and rate limiters: time spent waiting for a provider token bucket is neither retrieval nor generation, yet it lands inside whichever span requested the token. Emit explicit queue-wait spans for pooled resources so capacity problems are not mistaken for model slowness. When a stage's p95 rises while its p50 is flat, suspect queueing or a slow dependency tail rather than code that got uniformly slower.
+
+### Sources
+
+- [OpenTelemetry metrics concepts](https://opentelemetry.io/docs/concepts/signals/metrics/)
+- [OpenAI API pricing](https://platform.openai.com/docs/pricing)
+
 ## Cheat sheet
 - Profile every stage in milliseconds and money, at p50/p95.
 - Generation usually dominates; reranking and rewriting hide in plain sight.

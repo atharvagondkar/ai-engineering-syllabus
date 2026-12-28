@@ -63,6 +63,26 @@ Define a device-tier matrix from your actual user base and set minimum specs hon
 
 Accessibility and language coverage deserve explicit testing on-device: small models often degrade first on minority languages, dialects, and atypical speech or text, and local deployment removes the option of quietly routing those users to a bigger model unless hybrid escalation is designed in. Measure quality per language and demographic slice on the quantised device build. Similarly, safety behaviour — refusals, self-harm handling, medical caution — must be evaluated on the small model itself, not inherited by assumption from its teacher. A private, offline assistant that fails safety cases is worse than no assistant, because nobody can observe or patch it quickly.
 
+## Deep dive — derivations, edge cases and decision rules
+
+On-device feasibility is three inequalities. Memory: weights plus KV cache plus runtime must fit a safe RAM budget that leaves room for the OS and the rest of the app, since mobile operating systems kill processes that exceed per-app limits. Speed: decode streams all weights per token, so tokens/s is bounded by memory bandwidth divided by weight bytes; prefill, being compute-bound, is bounded by accelerator FLOPs and usually feels fast by comparison. Energy: sustained inference draws watts from a battery of perhaps 15 Wh, so minutes of continuous generation are a visible percentage of charge, and thermal throttling cuts bandwidth and clocks after sustained load. A model that demos well for thirty seconds may be unusable at minute five.
+
+$$W + KV + R \le RAM_{\text{safe}}, \qquad \text{tok/s} \le \frac{BW}{W}, \qquad E_{\text{task}} \approx P_{\text{sustained}} \times \frac{\text{output tokens}}{\text{tok/s}}$$
+
+Quantisation relaxes the first two inequalities simultaneously: INT4 quarters weight bytes versus FP16, roughly quadrupling the bandwidth-bound token rate and shrinking download size, at some quality cost. KV cache grows with context length and can rival weights for small models at long context, so context caps are a memory feature, not just a quality choice. Neural accelerators help prefill and matrix work but do not repeal the bandwidth bound on decode.
+
+Hypothetical worked example: a 4B model at INT4 with group overhead occupies about 2.3 GB. On a phone with effective memory bandwidth of 50 GB/s, the decode ceiling is $50/2.3 \approx 22$ tokens/s before overhead; realistically 15 tokens/s. A 200-token summary then takes about 13 s of decode — acceptable with progress UI, poor for chat. Sensitivity: a 1.5B INT4 model at about 0.9 GB raises the ceiling to $50/0.9 \approx 56$ tokens/s, realistically 35, finishing the same summary in under 6 s, if its quality passes evals. On a budget device with 25 GB/s bandwidth, the 4B model falls to roughly 7 tokens/s and the summary takes about 29 s, likely failing the product bar. Energy: at 4 W sustained, the 13 s task uses $4 \times 13 = 52$ J, about 0.014 Wh, or roughly 0.1% of a 15 Wh battery per task — negligible occasionally, material at a hundred tasks a day. Device tier, not average hardware, decides viability.
+
+Edge cases: thermal throttling after repeated runs, invisible in single-run benchmarks. Download size suppressing install conversion on low-storage devices. Numerical differences between desktop evaluation builds and device quantised builds. Minority-language and safety behaviour degrading on the small model with no server-side observability to catch it. Model files being extracted or tampered with, and licence terms restricting weight redistribution. OS background limits killing long inference when the app is backgrounded.
+
+Decision rules: (1) Ship on-device only if weights plus KV plus runtime fit within about 50% of the minimum supported device's RAM. (2) Require measured decode of at least 10 tokens/s on the lowest device tier for interactive use; below that, restrict to short classification-style outputs or escalate to cloud. (3) Cap download size against conversion data; prefer on-demand download with consent above roughly 500 MB. (4) Evaluate quality, safety and language slices on the actual quantised device build, per device tier. (5) Design hybrid escalation with explicit consent and signalling for anything leaving the device, and stage model updates with rollback like app releases.
+
+Hybrid escalation needs a contract, not just a fallback call. Specify which data may leave the device, how the user is told, what happens offline when escalation is impossible, and how answers from the two models are presented so users are not confused by quality shifts mid-conversation. Confidence signals from small models are weak, so escalation triggers often work better on task features — document length, language, requested action — than on self-reported certainty. Logging escalation rates in aggregate, privacy-preservingly, tells you whether the on-device model is actually carrying its intended share of traffic.
+
+### Sources
+- [ExecuTorch documentation](https://pytorch.org/executorch/stable/)
+- [llama.cpp repository](https://github.com/ggml-org/llama.cpp)
+
 ## Cheat sheet
 - Small quantised models; fit = weights + KV + runtime within RAM.
 - Token rate bounded by memory bandwidth; design for short bursts.

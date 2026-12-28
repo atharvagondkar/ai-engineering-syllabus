@@ -93,6 +93,27 @@ Observability hooks — tracing spans per iteration with token and latency attri
 **Q4: Context management across iterations?** Pin goal/constraints, summarise old observations, project tool outputs.
 **Q5: Termination criteria?** Independent goal verification plus budgets, not model declaration alone.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Formally the loop is a policy acting under partial observability: at iteration $t$ the harness holds state $s_t$, assembles context $c_t = f(\text{goal}, s_t, \text{history})$, the model samples an action $a_t \sim \pi(\cdot \mid c_t)$, the environment returns observation $o_t$, and $s_{t+1} = u(s_t, a_t, o_t)$. Everything the model knows about the world arrives through $c_t$, so context assembly *is* state estimation: drop a constraint from $c_t$ and, from the policy's perspective, the constraint ceases to exist. This is why goal drift is usually a harness bug — summarisation that compresses away the original objective or a budget restatement that stops being included — rather than a model failure.
+
+The cost derivation is quadratic if history is appended naively. With base context $B$ tokens and each observation adding $o$ tokens retained verbatim, iteration $t$ sends $B + t \cdot o$ input tokens, so total input over $n$ iterations is
+
+$$\sum_{t=0}^{n-1} (B + t o) = nB + o\frac{n(n-1)}{2}.$$
+
+The quadratic term dominates quickly, and it also degrades quality: stale observations compete for attention with the current decision. Projection (keeping only fields the next step needs), summarisation of old turns, and capping retained history convert the quadratic into a linear $n \cdot B'$ with bounded $B'$, at the price of possibly discarding a detail that later matters — which is why raw observations belong in durable storage the agent can re-fetch by ID, while context carries digests plus pointers. Termination is a detection problem with two error types: stopping early (false completion) wastes the run, stopping late burns budget and risks side effects; an independent goal check — tests passing, a record existing, a file matching a schema — drives false completion far lower than trusting the model's declaration, because declaration and error are correlated.
+
+**Second worked example (hypothetical).** An agent with $B=3{,}000$ tokens runs $n=15$ iterations, each tool returning $o=1{,}500$ tokens kept verbatim. Total input is $15 \times 3{,}000 + 1{,}500 \times 105 = 202{,}500$ tokens, and the final call alone carries $24{,}000$ tokens of mostly stale history. With projection and summarisation capping context at $8{,}000$ tokens, total input falls to at most $120{,}000$ tokens and the final call sees a curated state. Sensitivity: at $n=30$ the naive design reaches $742{,}500$ cumulative input tokens versus $240{,}000$ capped — the gap grows quadratically, so a loop that is affordable in a five-step demo becomes the dominant cost at production trajectory lengths. If instead observations average $o=300$ tokens because tools return projected results, naive total at $n=15$ is only $76{,}500$ tokens: tool return design is a loop-cost lever as powerful as summarisation, and cheaper to reason about.
+
+Edge cases: repeated identical calls signal a policy stuck at a fixed point; hash (tool, arguments) pairs and break after two repeats with an informative error rather than a third execution. Oscillating between two states defeats identical-call detection, so also track state hashes over a sliding window. Observations are untrusted text — a web page or ticket body inside $o_t$ can contain instructions, and the harness should delimit tool output as data, never merge it into the instruction channel. Resumption after a crash must reconcile side effects: if the process died after executing a write but before recording it, replaying the loop can duplicate the write, so actions need idempotency keys recorded *before* execution. Cancellation must propagate to in-flight tools, not just stop the next iteration. Finally, parallel tool calls within one iteration break the sequential state update; only batch calls whose observations are independent, and merge results deterministically.
+
+Decision rules: set three budgets — steps, tokens or cost, wall-clock — enforced by the harness, with the model informed of remaining budget so it can pace. Trigger compaction at a fixed fraction of the context window (60–70% is a workable starting rule) rather than on overflow errors. Require an independent termination check wherever the goal is machine-verifiable, and a no-progress detector plus human escalation path where it is not. Log every $(c_t \text{ summary}, a_t, o_t, \text{cost})$ tuple; without trajectories, loop tuning is anecdote. Evaluate changes on success rate, steps-to-success, and cost per success together, since a loop change that raises success by spending triple the tokens is a trade-off, not an improvement.
+
+### Sources
+
+- Yao et al., "ReAct: Synergizing Reasoning and Acting in Language Models" — https://arxiv.org/abs/2210.03629
+- Shinn et al., "Reflexion: Language Agents with Verbal Reinforcement Learning" — https://arxiv.org/abs/2303.11366
+
 ## Cheat sheet
 - Loop: perceive → plan → act → observe, under budgets.
 - Reliability lives in harness: state, errors, termination.

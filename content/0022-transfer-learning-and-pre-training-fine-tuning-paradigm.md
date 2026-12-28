@@ -80,6 +80,28 @@ Fine-tuning on tiny/noisy data and destroying base capability; evaluating on dat
 **Q4. Negative transfer example?** Source domain mismatch; check frozen-feature baseline vs from-scratch before committing.
 **Q5. Distillation role?** Large teacher labels data / generates rationales; small student fine-tuned for cheap serving.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Transfer learning works because pretraining shapes the geometry of the representation space before any task label arrives. Formally, pretraining minimises a self-supervised loss $\mathcal{L}_{\mathrm{pre}}(\theta)$ over unlabelled data; fine-tuning then optimises $\mathcal{L}_{\mathrm{task}}(\theta+\Delta)$ starting from $\theta^\ast$ rather than from random initialisation. The benefit is best understood as a prior: features such as syntax, entity types, and visual textures are already linearly separable or nearly so, so the downstream optimisation mainly reweights and recombines them. This is why a linear probe on frozen features is a meaningful diagnostic — if a probe already performs well, the task needs little representational change and full fine-tuning mostly risks destroying useful structure, a phenomenon called catastrophic forgetting when $\Delta$ is large or the learning rate is too high for the data volume.
+
+LoRA makes the low-rank hypothesis algebraic. Instead of updating a weight matrix $W\in\mathbb{R}^{d\times k}$ directly, it learns
+
+$$
+W' = W + \Delta W = W + BA,\qquad B\in\mathbb{R}^{d\times r},\ A\in\mathbb{R}^{r\times k},\ r\ll\min(d,k),
+$$
+
+so trainable parameters fall from $dk$ to $r(d+k)$. For $d=k=4096$ and $r=16$, that is $131{,}072$ parameters instead of $16.8$ million per matrix, a 128-fold reduction, and adapters for many tasks can share one frozen base model in memory. The scaling factor $\alpha/r$ multiplies $BA$, which matters when comparing ranks: doubling $r$ while holding $\alpha$ fixed halves the effective step scale. Chinchilla-style scaling supplies the pretraining counterpart, $L(N,D)$ decreasing as a power law in parameters $N$ and tokens $D$, with compute-optimal allocation near $D\approx 20N$ tokens; training a smaller model far beyond that point is wasteful for loss alone but often rational once inference cost over billions of requests is priced in.
+
+**Second worked example (hypothetical).** A fintech has 4,000 labelled dispute narratives and needs a classifier. Prompting a hosted frontier model yields 87% accuracy at \$0.004 per call; at 300,000 calls/month that is \$1,200/month. LoRA fine-tuning a 7B open model on the 4,000 examples might reach 90% because labels encode house policy the frontier model cannot guess, and self-hosted inference at 250 requests/second/GPU needs a fraction of one GPU, say \$250/month amortised. Sensitivity to label quality dominates: if 10% of labels are wrong, fine-tuned accuracy may drop to 84%, below prompting, because the adapter faithfully learns annotator error; cleaning 400 labels then beats doubling data to 8,000 noisy ones. Conversely, if volume were 3,000 calls/month, prompting costs \$12 and fine-tuning engineering time is never recovered. The crossover is therefore a volume-and-label-quality calculation, not a modelling preference.
+
+Failure modes cluster at the distribution boundary. Negative transfer occurs when pretraining domain and target diverge sharply — a model pretrained on web text fine-tuned on terse log lines or OCR-garbled forms may underperform a smaller model trained from scratch on in-domain data. Fine-tuning on a narrow slice (only escalated complaints) biases the decision threshold for the general population. Adapters trained sequentially on related tasks can interfere when merged naively, because $B_1A_1+B_2A_2$ assumes task updates commute, which they need not. Prompting fails differently: capability is present but elicitation is brittle, so small wording changes swing outputs, and there is no weight change to audit when behaviour regresses after a provider model update.
+
+Decision rules: start with prompting to establish a baseline within hours; move to LoRA or full fine-tuning when you have at least hundreds to thousands of trustworthy labels, a stable task definition, and either volume, latency, privacy, or unit-cost pressure. Prefer LoRA when serving many variants or when GPU memory for optimiser states is binding; prefer full fine-tuning when the domain shift is deep (new language, new modality tokens) and data are plentiful. Always hold out a test set drawn from the deployment distribution, report the prompting baseline beside the fine-tuned result, and re-check forgetting on a small general-capability set before shipping.
+
+### Sources
+- Hu et al., *LoRA: Low-Rank Adaptation of Large Language Models* — https://arxiv.org/abs/2106.09685
+- Hoffmann et al., *Training Compute-Optimal Large Language Models* (Chinchilla) — https://arxiv.org/abs/2203.15556
+
 ## Cheat sheet
 - Pretrain self-supervised broadly; adapt via prompt → LoRA → full fine-tune spectrum.
 - LoRA ΔW=BA, r small: ~0.1–1% trainable params, swappable adapters.

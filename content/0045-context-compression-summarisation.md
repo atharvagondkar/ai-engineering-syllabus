@@ -83,6 +83,29 @@ Keep three layers: verbatim recent turns, a structured running summary, and retr
 **Q4: When does compression hurt quality?** When the task needs exact wording (legal clauses, code) or when ratio is pushed past the probe-accuracy cliff.
 **Q5: Who summarises — same model or smaller?** A smaller, cheaper model often suffices with a strict template, but validate probe accuracy; errors here poison every later turn.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Compression is a rate–distortion problem: choose a representation of $r$ tokens minimising expected downstream loss $D(r)$, where distortion is measured not by textual similarity but by whether future questions remain answerable. This framing explains why generic summaries disappoint. A summary optimised for readability spreads its budget evenly; a summary optimised for a known query distribution spends tokens where future questions will probe — decisions, numbers, constraints, unresolved items — and drops narrative connective tissue. When the future query distribution is unknown, structured state (entities, facts with values, decisions, open questions) dominates prose, because it preserves the high-entropy items that cannot be reconstructed, while prose preserves low-entropy flow that can.
+
+Loss compounds under recursive summarisation. If each summarisation pass preserves a given fact with probability $1-\epsilon$, after $k$ passes survival is $(1-\epsilon)^k$. At $\epsilon=0.05$, five passes leave only about 77% of original facts; at $\epsilon=0.10$, about 59%. Worse, errors are not only deletions: a paraphrased number or softened constraint becomes the new source text, and later passes faithfully preserve the corruption. The architectural fix is to summarise from originals or maintain an incrementally updated structured state with pointers back to source messages, so each fact is extracted once and never re-paraphrased. Extractive selection avoids invention entirely by keeping verbatim spans, at the price of choppier text and retained redundancy.
+
+Break-even arithmetic should govern whether compression pays at all. If summarising costs $C_s$ once and saves $s$ tokens on each of $m$ subsequent turns at input price $p$, compression is worthwhile when
+
+$$m\cdot s\cdot p > C_s + m\cdot \Delta Q_{\text{loss}}\cdot V$$
+
+where $V$ is the value of a correct answer. The second term is routinely ignored: a summary that saves money but drops a constraint the assistant later violates can be net-negative at any token price. Prompt caching also shifts the calculation, since uncompressed stable history may be billed at cache-read rates, shrinking $s\cdot p$ and pushing break-even further out.
+
+Hypothetical sensitivity analysis: a coding assistant compresses a 40,000-token session. At a 4:1 ratio (10,000 tokens) probe accuracy on 200 questions generated from the original is 96%; at 10:1 (4,000 tokens) it is 91%; at 25:1 (1,600 tokens) it falls to 78%, with misses concentrated in exact file paths, error strings and a rejected approach the summary omits — causing the assistant to retry it. Keeping the last 6,000 tokens verbatim plus a 3,000-token structured summary of the rest achieves 95% probe accuracy at 9,000 tokens, beating the pure 4:1 summary on both axes. The operating point is chosen from the probe curve's knee, not from a round ratio, and the probe set is regenerated whenever the summarisation prompt changes.
+
+Edge cases: negation and modality ("not yet approved", "may ship Friday") are early casualties of paraphrase; numbers, dates, IDs and quoted error text should be copied verbatim into typed fields. Summaries of multi-party conversations misattribute statements unless speaker tags are required fields. Compression triggered mid-task can drop the very tool output the next step needs, so trigger at task boundaries or preserve recent tool results verbatim. A summary that resolves an ambiguity the original left open creates false certainty downstream; instruct the summariser to record uncertainty explicitly.
+
+Decision rules: compress by budget threshold, not turn count; keep a verbatim recent tail sized to the task's pronoun-and-correction horizon; require structured fields for values that must survive exactly; never recursively summarise summaries when originals or state pointers exist. Set the ratio from probe-accuracy curves per workload, and re-probe after model or prompt changes. If probe accuracy at your target ratio falls below the accuracy your product promises, the correct move is a bigger budget or retrieval over originals, not a more aggressive summariser.
+
+### Sources
+
+- Jiang et al., "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models" — https://arxiv.org/abs/2310.05736
+- Sarthi et al., "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval" — https://arxiv.org/abs/2401.18059
+
 ## Cheat sheet
 - Compress by budget trigger; keep recent turns verbatim.
 - Structured summary: facts, decisions, constraints, open items, verbatim numbers.

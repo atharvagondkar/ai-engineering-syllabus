@@ -81,6 +81,28 @@ Train–serve skew from duplicated feature logic in SQL (training) and applicati
 **Q4. Streaming velocity features — pitfalls?** Late/out-of-order events, state size, exactly-once semantics, cold start after deploy, window boundary definitions.
 **Q5. Feature store down at inference?** Degraded model variant, cached last values with staleness flags, or rules fallback — decided in advance, tested in game days.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Point-in-time correctness is the whole game
+A feature store exists to enforce one invariant: the feature vector used in training for an event at time $t$ must equal what the serving system could have computed at time $t$. Formally, for feature $x$ with event time $t_e$ and ingestion time $t_i$, a point-in-time join selects the latest record satisfying $t_e\le t$ and, in strict systems, $t_i\le t$ as well, because a value that arrived late was not knowable at decision time. Violating this creates leakage that no model architecture can fix: training sees the future, offline metrics inflate, and production performance collapses to whatever the genuinely available signal supports. The offline/online split follows from access patterns, not fashion. Training needs wide historical scans joined against labels, served well by columnar storage; inference needs single-key reads in single-digit milliseconds, served by a key-value store holding only the latest value per entity. Materialisation is the scheduled or streaming job that keeps the online store current, and its freshness lag is a first-class metric: a feature that is correct but six hours stale is a different feature from the one validated offline.
+
+Batch versus real-time inference is a latency-versus-cost derivation. If a decision must be made while a user waits, the budget is typically $50$–$300$ ms end to end, forcing online scoring. If scores are consumed hours later, batch scoring over $N$ records costs roughly $N$ times per-record compute but with far better hardware utilisation, no always-on fleet, and trivial retries. The hybrid that dominates in practice precomputes slow features in batch, stores them online, and computes only request-context features at serving time.
+
+$$x_{\text{train}}(t)=\text{latest value with } t_e\le t \text{ and } t_i\le t = x_{\text{serve}}(t).$$
+
+### Second worked example (hypothetical): freshness sensitivity
+Hypothetically, a payments model uses "transactions in the last hour" for an account. If materialisation runs every $15$ minutes and the online value is therefore on average $7.5$ minutes stale, a burst of $20$ fraudulent transactions in $10$ minutes is invisible to the feature until the next refresh, precisely when it matters most. Moving that one feature to a streaming aggregation with $5$-second lag costs, say, a small always-on streaming job, while leaving $200$ slow features on the $15$-minute batch. Sensitivity analysis of this kind — which features lose value per minute of staleness — should drive architecture, not a blanket real-time mandate. The same arithmetic sizes the online store: $50$ million entities $\times$ $200$ features $\times$ $8$ bytes is $80$ GB before overhead and replication, which forces feature selection or tiered storage rather than naive materialisation of everything.
+
+### Edge cases and failure analysis
+Training–serving skew has three recurring sources: different code paths computing the same feature, different default handling for missing values, and timezone or window-boundary mismatches in aggregations. The robust cure is one feature definition compiled to both environments, plus logged serving features compared against offline recomputation on sampled requests. Late-arriving and corrected events break naive append-only pipelines; without event-time semantics and idempotent upserts, restated records double-count. Schema drift — a renamed field, a currency unit change from rupees to paise — silently shifts distributions, so contract tests on producers matter as much as model monitoring. Cold entities with no history need explicit missingness indicators rather than zeros, because zero is a legitimate value for most count features and conflating the two teaches the model nonsense.
+
+### Decision rules
+Choose batch inference when the consumer tolerates the refresh interval and no request-time context changes the score; choose online when the decision is synchronous or context-dependent; precompute-and-lookup when entities are enumerable in advance but reads are synchronous. Adopt a feature store when at least two models share features or point-in-time joins are being hand-rolled repeatedly — below that, a well-tested pipeline library is cheaper. Set a freshness SLO per feature based on value-decay, alert on materialisation lag, and treat any offline metric computed without point-in-time joins as unusable for launch decisions.
+
+### Sources
+- Feast feature store documentation: https://docs.feast.dev/
+- Google, Rules of Machine Learning: https://developers.google.com/machine-learning/guides/rules-of-ml
+
 ## Cheat sheet
 - One feature definition, offline (point-in-time) + online (low-latency) materialisation.
 - As-of join: availability_time ≤ prediction_time, always.

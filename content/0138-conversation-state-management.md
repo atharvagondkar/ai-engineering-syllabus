@@ -76,6 +76,24 @@ Hypothetical: a travel-planning assistant runs conversations averaging 40 turns.
 **Q4: Two messages arrive simultaneously. State handling?** Serialise per conversation or use versioned state updates with conflict detection; never let turns fork silently.
 **Q5: How do you evaluate state management?** Multi-turn task scenarios measuring completion, contradiction rate, and cost per conversation as history grows.
 
+## Deep dive — derivations, edge cases and decision rules
+
+**Mechanism: full-history replay costs quadratically.** Because the model is stateless, sending the whole conversation each turn means turn $t$ carries every previous exchange. If each exchange adds $a$ tokens and the fixed system prompt is $s$ tokens, prompt size at turn $t$ is $s + a(t-1)$, and cumulative input tokens over $T$ turns are:
+
+$$\sum_{t=1}^{T} \big(s + a(t-1)\big) = Ts + a\frac{T(T-1)}{2}$$
+
+The quadratic term is the argument for state management in one line: conversation length, not turn count alone, drives cost and latency, and the most expensive turns are the last ones, where the user is most invested. Summarisation converts the quadratic into roughly linear growth by capping history at a summary plus a verbatim window, but introduces a new failure process: each rewrite of the summary can drop or distort a fact. If a given fact survives each summarisation with probability $r$, after $k$ rewrites it survives with probability $r^k$ — summarisation is lossy compression applied repeatedly to its own output. Structured state avoids both failure modes for facts the workflow depends on: slots, constraints, and decisions stored as data are neither re-billed as prose every turn nor subject to summariser drift, and code can validate them.
+
+**Second worked example (hypothetical).** A coaching assistant runs 60-turn conversations; each exchange adds 300 tokens and the system prompt is 800. Full replay costs $60 \times 800 + 300 \times \frac{60 \times 59}{2} = 48{,}000 + 531{,}000 = 579{,}000$ input tokens per conversation, with the final prompt at $800 + 300 \times 59 = 18{,}500$ tokens. A capped design — system 800, rolling summary 600, last 10 exchanges verbatim at 3,000 — never exceeds 4,400 tokens per turn, so cumulative cost is at most $60 \times 4{,}400 = 264{,}000$ tokens, a saving of at least 54%. Sensitivity: if exchanges average 600 tokens instead, full replay rises to $48{,}000 + 600 \times 1{,}770 = 1{,}110{,}000$ tokens, while keeping only the last 5 exchanges verbatim holds the same 4,400 cap and the same 264,000 ceiling — the capped design's cost is insensitive to verbosity, the replay design's is not. Summary fidelity: at $r = 0.98$ per rewrite, a constraint mentioned in turn 2 survives 10 rewrites with probability $0.98^{10} \approx 0.82$, so roughly one conversation in five loses it unless it is pinned in structured state.
+
+**Edge cases and failure modes.** Summaries silently drop negations and constraints — "no peanuts" becomes "discussed food preferences" — which is why constraints belong in structured state. Contradictory user statements need recency and explicit correction handling, not two facts coexisting in memory. Long-term memory written without user consent, or never expired, creates privacy and staleness liabilities; a remembered preference from last year can be wrong today. Concurrent messages from two devices fork the history unless turns are serialised or state is versioned. Tool results stored verbatim bloat state and can re-inject stale or malicious content every turn. Deletion requests must reach summaries and embeddings, not only raw messages.
+
+**Decision rules.** Budget prompt tokens explicitly per turn — for example system, summary, structured state, retrieved memory, and recent history each with a cap — and alert when any component grows past its allocation. Keep the last 6–10 exchanges verbatim, summarise older turns, and pin decisions, constraints, and identifiers in structured state that code owns. Trigger summarisation by token count, not turn count. Store long-term facts only with a write policy: durable, user-visible, timestamped, and deletable, with expiry for anything time-sensitive. Evaluate state handling on multi-turn scenarios measuring task completion and contradiction rate at turn 40, not only turn 3, because the quadratic cost and summary drift both appear late.
+
+### Sources
+- [OpenAI conversation state guide](https://developers.openai.com/docs/guides/conversation-state?api-mode=chat)
+- [LangGraph documentation](https://langchain-ai.github.io/langgraph/)
+
 ## Cheat sheet
 - The model is stateless; your application is the memory.
 - Recent verbatim + summary + structured state + retrieved facts.

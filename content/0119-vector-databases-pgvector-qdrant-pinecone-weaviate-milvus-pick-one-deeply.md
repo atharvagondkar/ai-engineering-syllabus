@@ -77,6 +77,26 @@ Hypothetical: a product-help corpus has 800,000 chunks at 1,536 dimensions. Floa
 **Q4: Recall dropped after adding a date filter. Why?** Selective pre-filtering disconnects graph traversal, or post-filtering discards most candidates; use payload indexes, larger `ef_search`, or partitioned indexes.
 **Q5: How do you back up and restore?** Snapshot the index plus source chunks and metadata; rehearse restore, because an untested backup of a derived index still needs the embedding pipeline to rebuild.
 
+## Deep dive — derivations, edge cases and decision rules
+
+HNSW search is greedy routing on a layered proximity graph. Upper layers contain a sparse subset of nodes with long-range edges, so a query descends quickly toward the right region; the bottom layer contains every node and refines the result. The expected number of hops grows roughly logarithmically with corpus size when the graph is well formed, which is the source of the speed advantage over exact scan. Two parameters shape the graph at build time: $M$, the number of edges kept per node, and $ef_{construction}$, the candidate pool width while inserting. At query time $ef_{search}$ sets how many candidates are tracked during traversal; raising it explores more of the graph, monotonically improving recall in expectation while costing latency. Memory is dominated by vectors plus edges, approximately $N(db + M\cdot e)$ bytes for dimension $d$, $b$ bytes per component, and $e$ bytes per stored edge, with implementation overhead on top.
+
+Filtered search breaks the routing assumption. If a filter admits a fraction $\sigma$ of points, pre-filtering during traversal can strand the search in a region where eligible nodes are poorly connected, while post-filtering an unfiltered top-$k$ returns about $\sigma k$ eligible results on average. To obtain $k$ eligible results by post-filtering alone, one must fetch roughly $k/\sigma$ candidates, which explodes as selectivity tightens. Engines answer with payload indexes, filter-aware traversal, or partitioning by tenant, and their behaviour under your selectivity is the property to benchmark.
+
+$$
+\mathrm{memory}\approx N\,(d\,b + M\,e), \qquad \mathrm{candidates\ for\ post\text{-}filter}\approx \frac{k}{\sigma}
+$$
+
+Hypothetical sensitivity analysis: a corpus has $2$ million vectors at $768$ dimensions in float32, about $6.1$ GB of raw vectors. With $M=16$ and $4$ bytes per edge identifier plus overhead, graph storage adds on the order of a few hundred megabytes, while doubling $M$ to $32$ roughly doubles that graph term and lengthens build time. Suppose recall@10 at $ef_{search}=40$ is $0.93$ with p95 latency $9$ ms, at $80$ it is $0.97$ at $14$ ms, and at $160$ it is $0.985$ at $24$ ms. If the product needs recall@10 of at least $0.95$ inside a $20$ ms retrieval budget, $ef_{search}=80$ is the operating point and further graph tuning is waste. Now add a tenant filter with $\sigma=0.001$: post-filtering would need about $10{,}000$ candidates for $k=10$, so the design must switch to per-tenant partitions or filter-aware search regardless of unfiltered benchmark numbers.
+
+Edge cases include index builds that exhaust memory because construction needs workspace beyond the final graph size, heavy update churn degrading graph quality until a reindex is required, and deletes that are tombstoned rather than removed, leaving memory and compliance questions. Dimension or model mismatches on insert corrupt comparability silently if schema validation is lax. Replication lag can make a freshly written document unfindable, or a deleted one still retrievable, for seconds that matter in a test or an audit. Backup restore that recovers vectors but not metadata, or the reverse, yields an index that answers without provenance.
+
+Decision rules: benchmark with production-like filters, tenancy, and update rates, reporting recall against exact search and p95 latency together. Start with pgvector when PostgreSQL is already operated and scale is in the low millions; adopt a dedicated engine when filtered recall, sharding, or throughput measurements demand it, not when a leaderboard suggests it. Size memory from the formula above with headroom for build workspace, rehearse restore, test cross-tenant isolation adversarially, and verify delete propagation end to end. Version the index by embedding model and plan reindexing as a routine operation, because model upgrades and churn make it inevitable.
+
+### Sources
+- pgvector project: https://github.com/pgvector/pgvector
+- Malkov and Yashunin, Efficient and robust approximate nearest neighbor search using HNSW graphs (arXiv:1603.09320): https://arxiv.org/abs/1603.09320
+
 ## Cheat sheet
 - ANN trades a little recall for large speed gains; measure recall@k vs exact search.
 - HNSW knobs: `M`, `ef_construction` at build; `ef_search` at query time.
