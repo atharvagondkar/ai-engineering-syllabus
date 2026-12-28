@@ -4,6 +4,9 @@
 <title>CI/CD and GitOps for AI systems · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ci-cd-and-gitops-for-ai-systems">CI/CD and GitOps for AI systems</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>CI/CD and GitOps for AI systems</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,812 words · ~9 min read</div><article><h1 id="ci-cd-and-gitops-for-ai-systems">CI/CD and GitOps for AI systems</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>CI/CD for AI systems extends ordinary continuous integration/delivery with model- and prompt-specific gates: the pipeline builds code, runs unit tests, then evaluates prompts, models, and agent behaviour against golden datasets before promoting an artefact through environments. GitOps is the deployment half: the desired state of the running system (container images, config, prompt/model versions) lives in Git, and an agent such as Argo CD or Flux continuously reconciles the cluster to match. Native options include GitHub Actions, AWS CodePipeline/CodeBuild, Google Cloud Build, and Azure DevOps.</p>
@@ -495,7 +498,30 @@ artefact identity: image_digest + prompt_version + model_id + eval_report_id
 rollback: git revert of the environment commit; Argo CD reconciles within minutes</code></pre>
 <p>Eval economics shape design: full suites cost real model spend and minutes of wall time, so tier them — fast subset per PR, full suite per merge, nightly deep runs with fresh production-sampled cases. Non-determinism demands tolerance bands and repeated runs for borderline scores rather than single-run pass/fail. Secrets and model credentials come from the cloud secret manager via OIDC federation from the CI system, never stored as long-lived keys in the repo. Environment promotion keeps data separation: staging uses synthetic or redacted data, production eval sampling follows privacy rules.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">CI/CD and GitOps for AI systems</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Pipeline identity: image digest + prompt version + model id +</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">eval report, promoted together</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Gates: no significant regression overall or per critical slice</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Tier evals: PR smoke (~100 cases), merge full suite, nightly</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">deep runs</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. GitOps (Argo CD/Flux): Git is desired state</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | CI/CD and GitOps for AI systems                                    |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +545,7 @@ rollback: git revert of the environment commit; Argo CD reconciles within minute
                                   v
 +--------------------------------------------------------------------+
 | 4. GitOps (Argo CD/Flux): Git is desired state                     |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent team's pipeline runs a 120-case smoke eval on each PR (6 minutes, hypothetical $4 in model calls) and a 1,500-case full suite on merge (35 minutes, $55). A prompt change improves average task success from 88.1% to 89.0% but regresses the billing-refund slice from 94% to 89% — the slice gate (no critical slice may drop more than 2 points) blocks promotion despite the average gain. The author fixes the refund instructions, re-runs, and the change promotes to staging, then canary at 5% production traffic with online eval sampling. GitOps records image digest, prompt v47, and model version in the production environment commit; when a later incident traces to prompt v48, rollback is a single revert, reconciled in 3 minutes, with the eval report for v47 already on file. In this hypothetical quarter, the pipeline blocks 11 regressions that code review alone would have shipped.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +571,27 @@ rollback: git revert of the environment commit; Argo CD reconciles within minute
 <p><strong>Q3. Why GitOps for AI systems specifically?</strong> The full behaviour identity — image, prompt, model, config — is one auditable, revertible commit per environment; drift between Git and cluster is detected automatically.</p>
 <p><strong>Q4. Evals are slow and costly. How do you tier them?</strong> Fast subset per PR, full suite on merge, nightly deep/adversarial runs; cache where valid, parallelise, and budget eval spend as a line item.</p>
 <p><strong>Q5. How do you handle non-deterministic eval scores?</strong> Paired per-case comparison against the incumbent, confidence intervals on the delta, tolerance margins, and re-runs for borderline results.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="canary-detection-power-derived">Canary detection power, derived</h3>
+<p>A canary is a statistical test, and its power is computable before deployment. To detect a change \(\delta\) in success rate near baseline \(a\) with conventional error rates, required samples per arm scale as \(n\approx 16\,a(1-a)/\delta^2\) (roughly, for 80% power at 5% significance, two-sided). At \(a=0.90\), detecting \(\delta=0.02\) needs about \(16\cdot0.09/0.0004=3{,}600\) sessions per arm; detecting \(\delta=0.005\) needs about 57,600 — sixteen times more for a four-times-smaller effect. Canary percentage and duration follow from traffic: at \(\lambda\) sessions/day and canary fraction \(f\), time to a decision is \(n/(f\lambda)\) days, which often argues for larger \(f\) with automatic rollback over a timid 1% canary that cannot distinguish signal from noise.</p>
+<div class="math-display">\[n\approx\frac{16\,a(1-a)}{\delta^2},\qquad T_{decide}=\frac{n}{f\lambda},\qquad \text{SE}=\sqrt{\frac{a(1-a)}{n}}\]</div>
+<p>Eval suites obey the same maths offline: a 120-case smoke suite at \(a=0.9\) has SE \(\approx2.7\) points, so it catches gross breakage only; slice gates need per-slice \(n\), because a critical slice with 30 cases has SE near 5.5 points and will false-alarm or false-pass constantly. Sequential monitoring (always-valid p-values / SPRT) lets you peek continuously without inflating false positives, unlike repeated fixed-horizon tests.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a support agent serves \(\lambda=40{,}000\) sessions/day at \(a=0.92\) task success. The team wants to catch a \(\delta=0.01\) regression: \(n\approx16\cdot0.0736/0.0001\approx11{,}800\) sessions per arm. At \(f=5\%\) canary (2,000 sessions/day) that is about 6 days to decide — too slow for weekly prompt iteration — while \(f=25\%\) decides in about 1.2 days but exposes more users if the change is bad. Sensitivity: relaxing the detectable effect to \(\delta=0.02\) quarters \(n\) to about 2,950 and the 5% canary decides in ~1.5 days; pairing the canary with offline evals on 2,000 golden cases (SE \(\approx0.6\) points) catches most regressions before any user exposure, reserving the canary for distribution shift the golden set cannot see. If traffic were 400 sessions/day, no canary fraction detects 1-point regressions quickly, and the honest design is bigger offline evals plus shadow deployment.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>GitOps reconciles declared state, but prompts, model versions, tool schemas, retrieval indexes and feature flags are all state: if any lives outside git (portal edits, console tweaks, index rebuilds), rollback by revert is incomplete. Non-determinism breaks naive diffing — the same prompt and model can pass evals by luck, so fix seeds/temperature where possible and report confidence intervals, not point scores. Eval leakage (golden cases drifting into prompts or fine-tuning data) inflates offline scores while production stagnates; rotate held-out cases. Data migrations and index rebuilds are not revertible by git revert, so sequence them expand-contract style with backward-compatible readers. Finally, online eval judges drift too: judge-model upgrades change scores without any agent change, so version the judge and recalibrate on human-labelled samples.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(T_{decide}\) at your canary fraction exceeds the release cadence, then raise \(f\), accept a larger \(\delta\), or move detection offline — do not run an underpowered canary and call it safety.</li>
+<li>If a critical slice has under ~200 eval cases, then treat its gate as advisory until the slice grows; SE above ~2 points makes hard gates noise.</li>
+<li>If a change touches prompt, model, tools or index, then it ships through the same pipeline and versioning as code, with all four recorded in the deployment commit.</li>
+<li>If rollback cannot restore data/index state, then require a forward-fix plan and backward-compatible migration before promotion.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://argo-cd.readthedocs.io/en/stable/">Argo CD — Documentation</a></li>
+<li><a href="https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment">GitHub Docs — Using environments for deployment</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Pipeline identity: image digest + prompt version + model id + eval report, promoted together.</li>
@@ -562,7 +609,7 @@ rollback: git revert of the environment commit; Argo CD reconciles within minute
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0429-iac-compared-terraform-pulumi-cdk-bicep-arm.html'>&larr; IaC compared: Terraform, Pulumi, CDK, Bicep/ARM</a><a class='next' href='0431-blue-green-canary-and-shadow-releases-for-ai.html'>Blue/green, canary and shadow releases for AI &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#canary-detection-power-derived'>Canary detection power, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

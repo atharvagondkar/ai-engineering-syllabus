@@ -4,6 +4,9 @@
 <title>Functions compared: Lambda vs Cloud Functions vs Azure Functions · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="functions-compared-lambda-vs-cloud-functions-vs-azure-functions">Functions compared: Lambda vs Cloud Functions vs Azure Functions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Functions compared: Lambda vs Cloud Functions vs Azure Functions</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,652 words · ~8 min read</div><article><h1 id="functions-compared-lambda-vs-cloud-functions-vs-azure-functions">Functions compared: Lambda vs Cloud Functions vs Azure Functions</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Function platforms — AWS Lambda, Google Cloud Functions (2nd gen, on Cloud Run infrastructure), Azure Functions — run event-driven code snippets triggered by HTTP, queues, storage events, schedules and streams, billed per invocation and duration. In AI systems they implement tools, glue between services, document-processing steps and event reactions around the model, rather than hosting the model itself.</p>
@@ -492,7 +495,24 @@ tool_latency = cold_start? + handler_time + downstream_time  (must fit agent too
 idempotency: key = hash(business_operation_id); store result, return on duplicate delivery</code></pre>
 <p>Event delivery is at-least-once for queues/streams: idempotency keys, deduplication stores and DLQs (dead-letter queues) with alarms are mandatory design elements. Durable orchestration (Step Functions, Workflows, Durable Functions) coordinates multi-step/long-running flows beyond single-function timeouts, with state, retries and human-approval waits.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Functions compared: Lambda vs Cloud Functions vs Azure Functions</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Functions = event glue and agent tools, not model hosting</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. At-least-once delivery: idempotency + DLQ always</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Timeout/payload/cold-start limits shape tool design</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. One function, one least-privilege identity per tool</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Functions compared: Lambda vs Cloud Functions vs Azure Functions   |
 +--------------------------------------------------------------------+
                                   |
@@ -514,7 +534,7 @@ idempotency: key = hash(business_operation_id); store result, return on duplicat
                                   v
 +--------------------------------------------------------------------+
 | 4. One function, one least-privilege identity per tool             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical MCP tool backed by Lambda: <code>create_ticket</code> tool invoked by agent. API gateway/tool gateway authenticates agent token, function validates arguments against schema, checks idempotency table for operation ID (duplicate agent retry returns original ticket instead of creating second), calls ITSM API with vaulted credential via IAM-scoped secret access, writes audit record, returns ticket ID. Async failures go to DLQ with alarm; p95 latency 600 ms warm, cold start adds ~400 ms on idle — provisioned concurrency for business-hours profile. Payloads are small JSON; document conversion tool instead receives S3 event, processes file in function with ephemeral storage, writes result to bucket, emits completion event. Each tool gets its own function and least-privilege role.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,27 @@ idempotency: key = hash(business_operation_id); store result, return on duplicat
 <p><strong>Q3. Handle at-least-once delivery?</strong> Model answer: idempotency keys on business operation, deduplication store, DLQ with alarms, safe retry semantics.</p>
 <p><strong>Q4. Long-running workflow?</strong> Model answer: durable orchestration (Step Functions/Workflows/Durable Functions) with state, retries, human approval; functions as steps.</p>
 <p><strong>Q5. Cold-start strategy?</strong> Model answer: provisioned concurrency/min instances on SLO paths, slim packages, runtime choice, measure cold p95 contribution.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="cold-start-budget-derived">Cold-start budget, derived</h3>
+<p>Treat a tool call as a latency budget, not a hope. If the agent framework allows \(T_{tool}\) per tool and the downstream API needs \(T_{down}\) at p95, the function platform may spend at most the remainder on queueing, init and handler code. Concurrency follows Little's law: with arrival rate \(\lambda\) requests/second and mean duration \(W\) seconds, mean in-flight executions are \(L=\lambda W\), and provisioned/minimum instances must cover a high percentile of \(L\), not its mean, because arrivals are Poisson-like and bursty.</p>
+<div class="math-display">\[T_{init}^{max}=T_{tool}-T_{down}^{p95}-T_{handler}^{p95}-T_{margin},\qquad N_{warm}\approx \lambda W+z\sqrt{\lambda W}\]</div>
+<p>The square-root term is the burst allowance: at \(\lambda W=100\), fluctuations of order \(\sqrt{100}=10\) are routine, so provisioning exactly 100 warm slots still cold-starts regularly. Cost splits the same way: on-demand billing pays only for executed GB-seconds, while provisioned concurrency (Lambda), minimum instances (Cloud Functions/Cloud Run) or a Premium/always-ready plan (Azure) converts latency insurance into a fixed hourly charge, worthwhile only when cold starts actually breach the budget.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a <code>lookup_order</code> tool sees \(\lambda=30\) req/s at peak, mean duration \(W=0.25\) s, so \(L=7.5\) concurrent executions; provisioning \(N_{warm}=14\) covers roughly mean plus two square-root units. Warm p95 is 220 ms, cold init adds 700 ms, and the agent tool timeout is 1,500 ms with downstream p95 of 600 ms, leaving \(T_{init}^{max}\approx500\) ms after margin — a cold start alone can therefore breach the budget even though averages look fine. Sensitivity: if a downstream slowdown doubles \(W\) to 0.5 s, \(L\) doubles to 15 and the same 14 warm slots saturate, so cold starts and throttling appear together precisely during the incident; if traffic instead falls to 3 req/s overnight, 14 always-warm slots are mostly idle spend and a schedule-based floor of 2 is cheaper with acceptable first-call latency.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Scale-out is not instantaneous on any cloud: a step from 0 to 500 concurrent invocations hits account/region concurrency quotas and per-function scaling rates, producing throttles that agents retry into a self-inflicted storm unless retries use jittered backoff and a concurrency cap per tool. VPC-attached functions can add networking setup to init on some configurations, and large container images or heavy ML imports inflate init far beyond the platform floor — measure init separately from handler time in logs. Synchronous payload limits (single-digit MB) silently break tools that return whole documents; return a signed object-store URL plus a summary instead. Finally, a function that times out after committing a side effect but before responding is indistinguishable from one that never ran, which is why the idempotency record must be written before, or atomically with, the side effect.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(T_{init}^{p95} &gt; T_{init}^{max}\) on a user-facing tool, then buy warm capacity (provisioned concurrency/min instances) sized by \(N_{warm}\) above; if the tool is async or batch, then accept cold starts and spend nothing.</li>
+<li>If mean duration exceeds roughly 5 minutes, payloads exceed a few MB, or the step needs a GPU/local model, then move it to containers/VMs and keep the function as a thin trigger.</li>
+<li>If one tool's blast radius differs (payments vs read-only lookup), then split functions and IAM roles per tool even when a shared function would be cheaper.</li>
+<li>If throttles appear while downstream latency is rising, then cap function concurrency to protect the downstream rather than raising quotas blindly.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html">AWS Lambda — Understanding Lambda function scaling and concurrency</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale">Microsoft Learn — Azure Functions scale and hosting</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Functions = event glue and agent tools, not model hosting.</li>
@@ -563,7 +604,7 @@ idempotency: key = hash(business_operation_id); store result, return on duplicat
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0417-serverless-containers-compared-ecs-fargate-vs-cloud-run-vs-azure-container-apps.html'>&larr; Serverless containers compared: ECS/Fargate vs Cloud Run vs Azure Container Apps</a><a class='next' href='0419-vms-and-gpu-instances-across-clouds.html'>VMs and GPU instances across clouds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#cold-start-budget-derived'>Cold-start budget, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

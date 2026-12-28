@@ -4,6 +4,9 @@
 <title>Cloud observability compared + OpenTelemetry · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cloud-observability-compared-opentelemetry">Cloud observability compared + OpenTelemetry</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud observability compared + OpenTelemetry</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,895 words · ~9 min read</div><article><h1 id="cloud-observability-compared-opentelemetry">Cloud observability compared + OpenTelemetry</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cloud observability is the practice of collecting logs, metrics, and traces from running systems to answer "what is happening and why" — AWS CloudWatch with X-Ray, Google Cloud Monitoring/Trace/Logging, and Azure Monitor with Application Insights. OpenTelemetry (OTel) is the vendor-neutral instrumentation standard: APIs, SDKs, and the OTLP protocol for emitting telemetry that any backend can ingest, including GenAI semantic conventions for LLM and agent spans. For AI systems, observability extends beyond infrastructure to prompts, model calls, tool executions, token usage, and quality signals.</p>
@@ -498,7 +501,30 @@ telemetry cost ~ spans/day x avg_span_bytes x retention_days x price_per_GB
                + metrics cardinality (unique label combinations)</code></pre>
 <p>Cloud-native backends integrate with IAM, alerting, and the rest of the estate (CloudWatch alarms, Azure Monitor alerts, Google alerting policies) and keep data in-region for residency. Their weakness for AI workloads is prompt/trace UX and quality analytics, where specialised tools lead. A common architecture is OTel everywhere, cloud backend for infra metrics/alerts/SLOs, and an LLM observability tool for trace inspection and evaluation — accepting dual-export cost. Cardinality discipline is essential: user id or prompt hash as a metric label explodes cost; keep high-cardinality data in traces/logs, aggregates in metrics.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Cloud observability compared + OpenTelemetry</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. OTel + OTLP + collector = instrument once, route anywhere</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Backends: CloudWatch/X-Ray, Cloud Monitoring/Trace, Azure</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Monitor/App Insights</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Trace spans: model (tokens/cost), retrieval (docs/scores), tool</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(status/latency), all version-tagged</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Sample errors at 100%, successes fractionally</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Cloud observability compared + OpenTelemetry                       |
 +--------------------------------------------------------------------+
                                   |
@@ -522,7 +548,7 @@ telemetry cost ~ spans/day x avg_span_bytes x retention_days x price_per_GB
                                   v
 +--------------------------------------------------------------------+
 | 4. Sample errors at 100%, successes fractionally                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent platform emits 2 million traces/day averaging 14 spans and 18 KB per trace after redaction — about 36 GB/day of trace data. At a hypothetical $0.50/GB ingested plus retention, naive full capture costs roughly $18/day in ingestion but several times that with 90-day retention and query scanning; the team applies head sampling at 20% for successful traces, 100% for errors/escalations, and strips full prompt text to hashes plus a separately access-controlled sample. Volume falls to about 9 GB/day with debugging power retained where it matters. Dashboards track cost per completed task by model version; an alert fires when judge-scored quality on sampled traces drops 3 points week-over-week or tool error rate exceeds 2%. In this hypothetical, the first major save is diagnosing a latency regression to one MCP tool's p95 tripling after a deploy — visible in span timings within minutes, invisible in aggregate CPU graphs.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +574,19 @@ telemetry cost ~ spans/day x avg_span_bytes x retention_days x price_per_GB
 <p><strong>Q3. How do you control observability cost?</strong> Sampling biased to errors, redaction/truncation at collector, cardinality discipline, retention tiers, and cost dashboards for telemetry itself.</p>
 <p><strong>Q4. Cloud-native backend or Langfuse/LangSmith/Phoenix?</strong> Cloud-native for infra SLOs, IAM, residency; specialised for prompt/trace UX and evals; OTel dual-export is the common compromise.</p>
 <p><strong>Q5. Which alerts page a human for an AI system?</strong> Quality-score drop, safety-filter spike, tool error rate, cost-per-task anomaly, latency SLO burn — with runbooks attached.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Observability design is a sampling problem under a cardinality budget. Suppose a defect affects a fraction \(q\) of traces and you retain \(n\) sampled traces from the affected window; the probability of capturing at least one defective trace is \(P=1-(1-q)^n\), so detecting a 0.1% defect with 95% probability needs</p>
+<div class="math-display">\[n \geq \frac{\ln(0.05)}{\ln(1-0.001)} \approx 2{,}995 \text{ retained traces},\]</div>
+<p>regardless of how many millions were emitted. Tail-based sampling changes the effective \(q\): retaining all error and slow traces concentrates the sample where defects live, which is why a 5% tail-sampled stream can out-detect a 50% head-sampled one for rare failures, while head sampling remains unbiased for rate estimation. Cost scales with retained bytes, \(C = V \cdot s \cdot b \cdot (c_{\text{ingest}} + c_{\text{store}} \cdot T)\) for volume \(V\), sample rate \(s\), bytes per trace \(b\) and retention \(T\), but query cost and index cardinality scale with distinct label combinations: tagging spans with user id or prompt hash creates unbounded series that can cost more than the trace payload itself. Keep high-cardinality identifiers in trace attributes, and only bounded dimensions — model version, tool name, tenant tier, outcome class — on metrics.</p>
+<p>Second hypothetical: a coding agent emits 5 million traces daily at 22 KB each, about 110 GB unfiltered. Head sampling at 10% retains 11 GB, yet a regression affecting 0.05% of sessions in one repository language yields an expected 25 defective traces before sampling and only 2.5 after, giving roughly a 92% chance of seeing at least one but almost no ability to estimate its rate or compare versions. Switching to tail sampling that keeps every trace with a tool error, a judge score below threshold, or latency above the p99, plus a 2% uniform baseline, retains a similar volume while capturing nearly all defective traces. Sensitivity: if average trace size doubles because full prompts are attached, retained volume doubles with no detection gain, whereas redacting prompts to hashes plus a separately governed sample cuts bytes per trace by an assumed 60% and funds a higher baseline rate.</p>
+<p>Edge cases are mostly silent. Clock skew across services makes span waterfalls show negative durations and misattributes latency to the model. Sampling decisions made independently per service fragment traces, so the gateway's decision must propagate in trace context. GenAI semantic conventions evolve, and emitting a renamed attribute without pinning the convention version breaks dashboards exactly during an incident. Judge scores attached asynchronously may land after the trace is sampled out, orphaning the quality signal. PII redaction applied after export to a vendor backend is not redaction at all from a compliance standpoint; it must happen in the collector pipeline before egress. Finally, cost-per-task metrics mislead when retries are untagged, because a failing tool loop inflates tokens while looking like model spend.</p>
+<p>Decision rules: if a defect class matters at rate \(q\), then set retained volume from the detection formula, not from a percentage habit. If an attribute's distinct values can exceed roughly ten thousand, keep it off metric labels. If error or escalation traces are not retained at 100%, treat quality dashboards as estimates and label them as such. If judge coverage falls below the pre-set fraction of sampled traces, block quality-based alerting conclusions until coverage recovers. If telemetry spend exceeds a fixed share, say 3–5%, of inference spend, cut payload size and retention before cutting error-trace capture.</p>
+<p>Trace exemplars linking metrics back to example traces close the loop between aggregate alerts and debuggable evidence, and they should be sampled deliberately from the tail rather than whichever trace happened to be retained. Retention tiering follows the same logic: hot storage for days, cheaper object storage for weeks, and only aggregated metrics beyond that, because the marginal debugging value of a raw span decays far faster than its storage bill. For agent systems specifically, token counts, tool-call counts and judge verdicts belong on the root span so that cost and quality can be sliced without reconstructing the tree. A useful discipline is to define three questions every dashboard must answer — is quality holding, what does a successful task cost, and which segment changed — and delete panels that answer none of them.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/">OpenTelemetry documentation</a></li>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/">OpenTelemetry semantic conventions</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>OTel + OTLP + collector = instrument once, route anywhere; GenAI conventions standardise LLM spans.</li>
@@ -566,7 +605,7 @@ telemetry cost ~ spans/day x avg_span_bytes x retention_days x price_per_GB
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0431-blue-green-canary-and-shadow-releases-for-ai.html'>&larr; Blue/green, canary and shadow releases for AI</a><a class='next' href='0433-cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation.html'>Cloud FinOps for AI: tags, budgets, GPU cost optimisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

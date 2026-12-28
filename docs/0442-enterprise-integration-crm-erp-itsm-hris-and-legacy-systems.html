@@ -4,6 +4,9 @@
 <title>Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="enterprise-integration-crm-erp-itsm-hris-and-legacy-systems">Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,709 words · ~9 min read</div><article><h1 id="enterprise-integration-crm-erp-itsm-hris-and-legacy-systems">Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Enterprise integration connects an AI agent to the systems where work and data live: CRM (Salesforce-class), ERP (SAP-class), ITSM (ServiceNow-class), HRIS (Workday-class), plus legacy and homegrown systems. Integration patterns are APIs (REST/SOAP), webhooks/events, message queues, batch ETL/file exchange, and — as a last resort — UI automation. For agents, the design centre is tool contracts: typed, permissioned, idempotent operations with approval gates on write-back, because the agent acts inside systems of record where errors have financial and legal consequences.</p>
@@ -497,7 +500,30 @@ integration choice: API &gt; webhook/event &gt; queue &gt; ETL/file &gt; UI auto
   (in descending order of reliability and auditability)</code></pre>
 <p>Legacy constraints shape reality: SOAP services with WSDLs, batch windows, mainframe extracts, systems without sandboxes (test in production with synthetic records and tight scopes), and vendor rate limits that force caching and request coalescing. Data residency and network paths (private connectivity, allowlisted IPs) are designed with the customer's security team early, because they gate timelines.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Systems: CRM/ERP/ITSM/HRIS + legacy</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Tools are narrow contracts: schema, trimmed output, auth</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">checks, idempotency, audit</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Identity: delegated user or scoped per-agent service account</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Write-back by risk tier: draft-approve, approve-execute, capped</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">autonomous</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems       |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +547,7 @@ integration choice: API &gt; webhook/event &gt; queue &gt; ETL/file &gt; UI auto
 +--------------------------------------------------------------------+
 | 4. Write-back by risk tier: draft-approve, approve-execute, capped |
 | autonomous                                                         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent reads Salesforce accounts and ServiceNow tickets to prepare customer-health briefs, with write-back limited to draft case notes. Integration design: OAuth with a scoped integration user for Salesforce reads (account, opportunities, cases), ServiceNow REST reads for incidents, both through an MCP tool server enforcing field-level trimming and per-user authorisation checks mirroring source ACLs. Rate limits (Salesforce API quota shared with other integrations) are managed with caching of account summaries for 15 minutes and request coalescing. Write-back: agent creates draft notes in a staging object; the account manager approves in the CRM, which commits the note — the agent identity cannot write to customer-visible fields directly. Audit logs record every read of sensitive fields and every draft. In this hypothetical, brief preparation drops from 40 to 8 minutes, and the security review passes because identity, scope, and approval design were settled before build, not retrofitted.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +574,19 @@ integration choice: API &gt; webhook/event &gt; queue &gt; ETL/file &gt; UI auto
 <p><strong>Q3. Whose identity should the agent use?</strong> Delegated user identity where ACLs must apply, otherwise a scoped per-agent service identity; never a shared admin integration user.</p>
 <p><strong>Q4. How do you handle rate limits?</strong> Caching, request coalescing, token-bucket throttling, queues for batch writes, and quota negotiation with system owners.</p>
 <p><strong>Q5. How do you make write-back safe?</strong> Risk-tiered patterns: draft-and-approve, approve-to-execute, autonomous only within policy caps on reversible actions, all audited with before/after values.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Enterprise integration fails on arithmetic before it fails on technology: API quotas, retry amplification and fan-out per task. If an agent makes \(k\) calls per task across systems, tasks arrive at rate \(\lambda\), and each call fails transiently with probability \(f\) and is retried until success, expected call volume is</p>
+<div class="math-display">\[\text{calls/sec} = \frac{\lambda k}{1-f},\]</div>
+<p>so a modest 5% failure rate adds about 5.3% load, but a struggling downstream at 40% failure nearly doubles it — retries aimed at a rate-limited system manufacture the overload they suffer from. Quotas are usually shared across every integration in the org, so the agent's budget is the quota minus the month-end peak of everything else, not the headline number. Latency compounds similarly: \(k\) sequential calls at p95 latency \(\ell\) give a task latency near \(k\ell\) in the tail, because the chance that at least one call is slow grows with \(k\); parallelising independent reads and caching slowly changing reference data are latency architecture, not optimisation garnish. Write paths need idempotency keys and reconciliation, because exactly-once delivery across CRM, ERP and ITSM boundaries does not exist; the achievable guarantee is at-least-once plus deduplication.</p>
+<p>Second hypothetical: a purchase-order agent reads ERP vendor and budget data, checks ITSM change windows and writes draft orders, averaging 14 API calls per task across 3,000 tasks daily — about 42,000 calls, trivial in aggregate. But 70% of tasks arrive in a two-hour morning window, peaking near 4 calls per second against a shared ERP quota of 10 per second already 60% consumed by finance reporting. Caching vendor and budget reference data for 15 minutes removes 6 of the 14 calls, and coalescing duplicate reads within a task removes 2 more, cutting peak agent load to roughly 1.7 calls per second. Sensitivity: if ERP failure rates rise to 25% during a patch weekend and retries are unbounded, agent call volume inflates by a third precisely when quota headroom vanishes, so retry budgets must be capped per task.</p>
+<p>Edge cases are organisational. Sandbox instances drift from production customisations, so fields that exist in testing vanish or change meaning live. Service accounts accumulate privileges until the agent effectively holds admin rights nobody approved. HRIS and ERP data carry the strictest access rules yet are often requested first, inverting a sensible integration order. Legacy systems without APIs force screen-scraping or file drops whose failure mode is silent staleness. Time zones, fiscal calendars and currency rounding differ across systems, and agents confidently reconcile numbers that were never comparable. Change freezes and vendor upgrade cycles can revoke integration behaviour with a release note nobody routed to the AI team.</p>
+<p>Decision rules: if peak agent call rate exceeds about 30% of the shared quota headroom, cache, coalesce or schedule before launch. If a write cannot be made idempotent, route it through a staging object with human approval. If the integration user holds permissions broader than the agent's task requires, block launch until scoped. If a source system has no change feed, state the staleness bound in the agent's answers and design around it. If sandbox and production schemas have not been diffed within the quarter, treat integration tests as provisional.</p>
+<p>Integration architecture should assume vendor change: versioned tool contracts, contract tests against recorded responses and feature flags per integration let one system be disabled without taking the agent down. Data minimisation applies at the tool layer — return the fields the task needs, not the whole record — reducing both latency and the blast radius of a prompt-injection or logging mistake. Audit trails must join agent actions to source-system records, so that a disputed write can be reconstructed across both logs. Where middleware or an integration platform already exists, building on it inherits its connectors, monitoring and vendor relationships; bypassing it for speed usually re-creates it badly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://developer.salesforce.com/docs/apis">Salesforce — API documentation</a></li>
+<li><a href="https://developer.servicenow.com/">ServiceNow — developer documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Systems: CRM/ERP/ITSM/HRIS + legacy; patterns ranked API &gt; events &gt; queues &gt; ETL &gt; UI automation.</li>
@@ -558,7 +597,7 @@ integration choice: API &gt; webhook/event &gt; queue &gt; ETL/file &gt; UI auto
 <li>Validate field semantics with system owners; customisations lie.</li>
 </ul></article><nav class='pager'><a href='0441-eval-gates-before-demo-and-launch-fde.html'>&larr; Eval gates before demo and launch (FDE)</a><a class='next' href='0443-messy-data-pipelines-in-customer-environments.html'>Messy-data pipelines in customer environments &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

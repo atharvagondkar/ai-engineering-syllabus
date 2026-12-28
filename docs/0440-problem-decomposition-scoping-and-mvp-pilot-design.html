@@ -4,6 +4,9 @@
 <title>Problem decomposition, scoping and MVP/pilot design · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="problem-decomposition-scoping-and-mvp-pilot-design">Problem decomposition, scoping and MVP/pilot design</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Problem decomposition, scoping and MVP/pilot design</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,701 words · ~9 min read</div><article><h1 id="problem-decomposition-scoping-and-mvp-pilot-design">Problem decomposition, scoping and MVP/pilot design</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Problem decomposition, scoping, and MVP/pilot design convert an ambiguous customer ask ("use AI in claims") into a bounded pilot: a specific workflow slice, explicit non-goals, a statement of work (SOW), success metrics with baselines, evaluation gates, and go/no-go criteria for expansion. Decomposition breaks the problem into sub-tasks classified by AI fit, integration needs, and risk; scoping chooses the smallest slice that proves measurable value; pilot design defines how proof will be judged before building starts.</p>
@@ -497,7 +500,33 @@
 expected value test: P(success) x annualised impact &gt; pilot cost + opportunity cost</code></pre>
 <p>Success metrics need baselines measured before or during early pilot from system data, not recalled estimates. Eval gates (golden-set thresholds) and business metrics (cycle time, cost per case) are both required: quality without impact is a science project; impact claims without quality measurement are marketing. Change control is agreed upfront: new requests enter a backlog with costed trade-offs against timeline or scope, decided by named owners.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Problem decomposition, scoping and MVP/pilot design</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Decompose by workflow step; score pain x AI fit x error cost</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Pilot = bounded experiment: one cohort, one slice, 4-10 weeks,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">written non-goals</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Metrics: primary impact with measured baseline, eval quality</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">gates, adoption, guardrails</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Pre-agree go/no-go thresholds, decision date, and expansion</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">trigger</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Problem decomposition, scoping and MVP/pilot design                |
 +--------------------------------------------------------------------+
                                   |
@@ -522,7 +551,7 @@ expected value test: P(success) x annualised impact &gt; pilot cost + opportunit
 +--------------------------------------------------------------------+
 | 4. Pre-agree go/no-go thresholds, decision date, and expansion     |
 | trigger                                                            |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a bank asks for "AI for loan operations". Decomposition finds four sub-tasks: document collection/chasing, data extraction from financial statements, credit memo drafting, and covenant monitoring. Extraction scores highest on pain x fit: analysts spend a measured 6.5 hours per file re-keying statements, outputs are verifiable against source documents, and errors are caught in existing review. Pilot scope: extraction for one loan segment, 15 analysts, 8 weeks. Non-goals: no credit decisions, no auto-write to the core banking system (draft output for analyst confirmation). Success: extraction time per file down 50%, field accuracy at least 97% on a 300-file golden set, analyst adoption at least 70% weekly, no increase in downstream correction rate. Go/no-go at week 8 against those numbers; expansion trigger is a second segment plus memo drafting. In this hypothetical the pilot hits 54% time reduction and 97.8% accuracy, making expansion a data-backed decision rather than a persuasion exercise.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +577,19 @@ expected value test: P(success) x annualised impact &gt; pilot cost + opportunit
 <p><strong>Q3. How do you set success thresholds?</strong> From baseline data and business value: the improvement that justifies expansion cost, plus quality floors from eval design; agreed with sponsor and users before build.</p>
 <p><strong>Q4. Sponsor wants a bigger pilot. Response?</strong> Offer options with costed trade-offs: broader scope means longer timeline or weaker measurement; recommend narrow proof first with a pre-agreed expansion path.</p>
 <p><strong>Q5. Pilot misses thresholds. What now?</strong> Honour the go/no-go: diagnose whether failure is model quality, data, workflow fit, or adoption; pivot scope or stop, with evidence documented either way.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A pilot is an experiment whose success metric needs statistical power, and underpowered pilots are the commonest reason good deployments die in committee. For a paired before/after measure with difference standard deviation \(\sigma_d\) and a minimum effect worth detecting \(\delta\), the required pairs are</p>
+<div class="math-display">\[n \approx \frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,\sigma_d^2}{\delta^2}.\]</div>
+<p>If handling time has \(\sigma_d=18\) minutes and the pilot must prove a 5-minute saving at 80% power, \(n\approx7.84 \times 324/25 \approx 102\) paired tasks — trivially available in most operations. But if the metric is a rare outcome, such as error rate falling from 3% to 2%, the same formula on proportions demands roughly 3,800 tasks per arm, and a four-week pilot with 600 tasks cannot prove it whatever the demo shows. Decomposition should therefore prefer sub-tasks whose value metric is frequent, measurable within the pilot window and attributable to the agent rather than to seasonal volume shifts. Scoring candidate sub-tasks by pain times fit is useful only if fit includes measurability and error reversibility, not just model capability.</p>
+<p>Second hypothetical: an HR team wants AI across onboarding. Decomposition finds document chasing, policy question answering, equipment provisioning and manager-task nudging. Document chasing wins: 1,200 hires quarterly, coordinators spend a measured 55 minutes per hire chasing forms, and completion time is already timestamped. The pilot covers two regions for six weeks with success defined as median chase time down 40% and form-error rate no worse than baseline. With \(\sigma_d\) of 30 minutes and \(\delta\) of 22 minutes, only about 15 paired hires are needed for the time metric, so the binding constraint becomes the error-rate guardrail, monitored on all pilot hires rather than powered formally. Sensitivity: if hire volume halves in a hiring freeze, the pilot window stretches or regions merge; pre-agreeing that contingency prevents a silent underpowered readout.</p>
+<p>Edge cases cluster around scope. A pilot scoped to the easiest segment proves nothing about the segment that carries cost. Non-goals left implicit — no auto-write to the HRIS, no candidate-facing messages — get violated by enthusiastic users and create the incident that kills the programme. Success criteria renegotiated after results arrive convert the pilot into advocacy. Baseline measurement skipped to save a week makes every later claim contestable. Pilots also fail by succeeding in a sandbox: integrations mocked, data curated and approvers hand-picked, so production launch re-opens every question the pilot was meant to close.</p>
+<p>Decision rules: if the primary metric cannot reach 80% power within the pilot window at realistic volume, change the metric to a frequent proxy or extend scope before building. If a sub-task's errors are irreversible or customer-visible without review, exclude it from the first pilot regardless of pain score. If baseline data does not exist, spend the first pilot week instrumenting rather than modelling. If success thresholds are not signed by the sponsor before launch, treat the pilot as a demo and price expectations accordingly. If pilot conditions differ from production in data, integrations or approvers, list each difference as an explicit launch risk with an owner.</p>
+<p>Decomposition quality shows in the interfaces between sub-tasks: each pilot slice should have a verifiable input, a checkable output and a named human who remains accountable, so that success and failure are attributable. Sequencing matters as much as selection — a first pilot that builds reusable integration and eval assets makes the second pilot cheaper, which belongs in the scoring. Time-boxing with a pre-agreed decision date prevents pilots from drifting into unowned production systems. The exit criteria deserve the same care as entry criteria: what happens to users, data and integrations if the pilot stops, and who communicates that. A pilot that cannot be stopped cleanly was never really a pilot.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://openai.com/index/forward-deployed-engineering-means/">OpenAI — what FDE means at OpenAI</a></li>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic — building effective agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Decompose by workflow step; score pain x AI fit x error cost.</li>
@@ -558,7 +600,7 @@ expected value test: P(success) x annualised impact &gt; pilot cost + opportunit
 <li>Human approval wherever error cost is high, regardless of model confidence.</li>
 </ul></article><nav class='pager'><a href='0439-discovery-and-workflow-mapping-with-customers.html'>&larr; Discovery and workflow mapping with customers</a><a class='next' href='0441-eval-gates-before-demo-and-launch-fde.html'>Eval gates before demo and launch (FDE) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

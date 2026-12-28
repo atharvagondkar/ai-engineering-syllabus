@@ -4,6 +4,9 @@
 <title>Multi-cloud, hybrid and portability vs lock-in · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-cloud-hybrid-and-portability-vs-lock-in">Multi-cloud, hybrid and portability vs lock-in</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-cloud, hybrid and portability vs lock-in</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,807 words · ~9 min read</div><article><h1 id="multi-cloud-hybrid-and-portability-vs-lock-in">Multi-cloud, hybrid and portability vs lock-in</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-cloud architecture runs workloads across two or more cloud providers; hybrid combines cloud with on-premises or edge. Portability is the degree to which a system can move between environments without major rework, and lock-in is the cost — technical, contractual, and operational — of leaving. For AI systems the portable layers are typically containers/Kubernetes, OpenTelemetry, MCP/A2A protocols, and open model weights; the locking layers are managed agent platforms, proprietary data services, IAM models, and model catalogues. The engineering task is choosing lock-in deliberately, layer by layer, with exit costs estimated.</p>
@@ -496,7 +499,33 @@ anti-pattern: abstraction layer over every cloud API -&gt; you maintain a privat
 egress math: TB_to_move x price_per_GB can exceed a year of compute savings</code></pre>
 <p>Legitimate multi-cloud drivers: customer-mandated deployment in their cloud (common for FDE-style enterprise AI), residency/sovereignty coverage, GPU capacity availability, acquisition inheritance, and negotiating leverage. Hybrid drivers: data gravity on-prem, latency at edge, regulatory isolation. In each case the architecture usually partitions by tenant/region/workload rather than splitting one workload's hot path across clouds, because cross-cloud latency, egress, and consistency costs punish chatty designs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multi-cloud, hybrid and portability vs lock-in</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Portable: containers/K8s, OTel, MCP/A2A, open formats</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">(Parquet/Iceberg), prompts/evals in Git</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Locking: managed agent platforms, proprietary data services,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">IAM, model catalogues/behaviour</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Exit cost = engineering + egress + dual-run + revalidation +</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">compliance</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Partition multi-cloud by tenant/region/workload</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multi-cloud, hybrid and portability vs lock-in                     |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +550,7 @@ egress math: TB_to_move x price_per_GB can exceed a year of compute savings</cod
                                   v
 +--------------------------------------------------------------------+
 | 4. Partition multi-cloud by tenant/region/workload                 |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent vendor audits portability layer by layer. Agent code runs in containers with MCP tools: portable, 2 weeks to redeploy elsewhere. Prompts/evals in Git: portable, but model behaviour revalidation needs a 3-week eval programme per new model. Data: documents in object storage (portable formats), state in DynamoDB (key design portable to Cosmos/Firestore with rework), analytics in BigQuery (SQL dialect and pricing model differ). Identity: IAM roles and policies — full rewrite per cloud. Managed agent runtime and memory: proprietary, replacement is a build project. Egress: 180 TB of documents at a hypothetical $0.05/GB is about $9,000 — trivial beside engineering. Total credible exit estimate: 4–6 months for a small team. Decision: stay single-cloud for the core product, invest in the portable layers (containers, OTel, MCP, open formats), and support customer-cloud deployment as a packaged variant — the audit converts lock-in anxiety into a priced, monitored risk.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +576,19 @@ egress math: TB_to_move x price_per_GB can exceed a year of compute savings</cod
 <p><strong>Q3. How do you estimate lock-in?</strong> Per layer: engineering, egress, dual-run, model revalidation, compliance rework — summed into an exit timeline leadership can weigh.</p>
 <p><strong>Q4. What breaks when moving an agent between clouds?</strong> Identity model, managed runtime/memory, data-service semantics, model behaviour; agent code and tools port if built on containers and MCP.</p>
 <p><strong>Q5. How does hybrid change the design?</strong> Partition by data gravity and latency; keep hot paths local, sync asynchronously, and design for disconnected operation at the edge.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Portability is an insurance purchase and should be priced as one. Let \(P\) be the annual premium of staying portable — abstraction layers, foregone managed services, duplicated testing — \(M\) the migration cost if you must leave, and \(q\) the annual probability of a forced or strongly motivated exit. Portability pays when</p>
+<div class="math-display">\[P &lt; q \cdot \Delta M + V_{\text{leverage}},\]</div>
+<p>where \(\Delta M\) is how much portability reduces migration cost and \(V_{\text{leverage}}\) is the negotiating value of a credible exit threat at renewal. Most teams overestimate \(q\) for infrastructure and underestimate it for models: a model deprecation, pricing change or quality regression can force revalidation within a quarter, whereas a full cloud exit is rare. That asymmetry argues for deep portability at the model and data layers — prompts and evals in version control, documents in open formats, embeddings regenerable — and pragmatic lock-in where managed services buy reliability, such as identity, queues and observability. Egress fees enter \(\Delta M\) linearly with data volume, but engineering revalidation, especially re-running eval suites against a new model and re-proving compliance evidence, usually dominates the bill.</p>
+<p>Second hypothetical: a vendor spends an estimated USD 180,000 a year maintaining cloud-agnostic deployment — abstraction work, dual-cloud CI, lowest-common-denominator storage choices. A forced exit without portability would cost USD 2.4 million in migration and revalidation; with it, USD 900,000, so \(\Delta M\) is USD 1.5 million. Break-even requires \(q\) above 12% a year before counting leverage, far above the team's honest estimate of 3%. Re-scoping portability to the model layer only — provider-agnostic gateway, portable evals, regenerable indexes — costs USD 40,000 a year and captures most of the realistic exit, which is a model swap rather than a cloud swap. Sensitivity: if a regulator signals data-residency rules that could force regional exit within two years, \(q\) jumps and the full premium becomes rational; the decision hinges on that probability, not on engineering taste.</p>
+<p>Edge cases erode paper portability. Kubernetes manifests port cleanly while IAM policies, networking and managed database semantics do not, so the portable layer is the shallow one. A second cloud kept as a warm standby but never load-tested is a diagram, not an exit. Hybrid deployments split the difference and inherit both failure modes: latency to on-prem systems, identity federation complexity and data gravity pulling compute toward wherever the documents already live. Open-weight models reduce provider lock-in but introduce hardware lock-in through CUDA-specific optimisation. Contractual portability matters as much as technical: termination assistance, data-export formats and price-protection clauses are cheaper than any abstraction layer.</p>
+<p>Decision rules: if \(q \cdot \Delta M\) is below the annual portability premium for two consecutive reviews, cut abstraction scope to the model and data layers. If a managed service saves more engineering time than its exit cost amortised over the contract term, adopt it and document the exit path. If the standby environment has not served production-like load within the quarter, do not claim it in customer or regulator conversations. If data volume makes egress exceed one month of cloud spend, negotiate export terms before signing growth commitments. If a single provider's model is load-bearing, maintain a evaluated fallback model even if it is never served.</p>
+<p>Negotiating leverage deserves quantification before renewal, not after: a documented, tested exit path changes discount conversations even if it is never used, and its value can be estimated as the expected concession multiplied by renewal probability. Data gravity usually decides the argument in practice, because moving compute is easy compared with moving petabytes and the compliance evidence attached to them. Hybrid patterns earn their complexity when latency, residency or existing on-prem investment genuinely binds; adopted as a hedge without a binding constraint, they pay multi-cloud costs for single-cloud benefits. The honest artefact is a one-page exit memo per major dependency, refreshed annually, stating migration cost, duration and the trigger that would start it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://kubernetes.io/docs/concepts/overview/">Kubernetes — concepts overview</a></li>
+<li><a href="https://developer.hashicorp.com/terraform/intro">HashiCorp — Terraform introduction</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Portable: containers/K8s, OTel, MCP/A2A, open formats (Parquet/Iceberg), prompts/evals in Git.</li>
@@ -564,7 +606,7 @@ egress math: TB_to_move x price_per_GB can exceed a year of compute savings</cod
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0435-compliance-evidence-soc-2-hipaa-gdpr-india-dpdp.html'>&larr; Compliance evidence: SOC 2, HIPAA, GDPR, India DPDP</a><a class='next' href='0437-deploying-vllm-self-hosted-models-on-each-cloud.html'>Deploying vLLM/self-hosted models on each cloud &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Scope/timeline negotiation and saying no · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="scope-timeline-negotiation-and-saying-no">Scope/timeline negotiation and saying no</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Scope/timeline negotiation and saying no</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,653 words · ~8 min read</div><article><h1 id="scope-timeline-negotiation-and-saying-no">Scope/timeline negotiation and saying no</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Scope and timeline negotiation is the FDE skill of handling requests that exceed the agreed pilot or deployment scope — new workflows, integrations, user groups, or accelerated dates — through explicit trade-off conversations and change control. Saying no is part of it, but the professional form is rarely a flat refusal: it is options with costs, sequencing proposals, and protection of quality gates under deadline pressure, documented so all parties share the same understanding.</p>
@@ -496,7 +499,30 @@
 negotiation principle: trade scope, timeline, or resources -- never quality gates</code></pre>
 <p>Timeline pressure tactics include phased launches (cohort by cohort), scope slicing by workflow variant, and parallel-tracking dependencies. What does not work: compressing evaluation, skipping security review, or launching to all users to hit a date. Document decisions in a change log shared with sponsors; verbal agreements evaporate. Escalate through steering committee when requesters bypass agreed process, framing it as protecting their success criteria.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Scope/timeline negotiation and saying no</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Anchor on SOW: scope, non-goals, metrics, go/no-go date</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Cost changes fully: build, data, security, eval labelling,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">training, timeline</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Options frame: extend, swap, phase 2, decline - with</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">recommendation</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Trade scope/timeline/resources</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Scope/timeline negotiation and saying no                           |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +546,7 @@ negotiation principle: trade scope, timeline, or resources -- never quality gate
                                   v
 +--------------------------------------------------------------------+
 | 4. Trade scope/timeline/resources                                  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: mid-pilot, a sponsor asks to add two more document types and a second department before the go/no-go date, citing executive enthusiasm. The FDE costs it: new document types need data access approval (2 weeks), golden-set labelling by customer experts (1 week), and eval rework; second department doubles training and support load. Options presented: (A) add both, go/no-go moves 4 weeks; (B) add document types only, drop the planned reporting feature, date holds; (C) keep pilot as agreed, phase-2 backlog with expansion decision at go/no-go. Recommendation is C, because pilot measurement cleanliness determines the expansion business case. Sponsor chooses B for one document type. Decision logged with revised scope. In this hypothetical, the negotiation strengthened trust: the sponsor saw costs and chose, rather than discovering slippage later.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +572,19 @@ negotiation principle: trade scope, timeline, or resources -- never quality gate
 <p><strong>Q3. How do you say no without damaging trust?</strong> Explain the trade-off against their success criteria, offer options and a phase-2 path, and let the decision owner choose with full costs visible.</p>
 <p><strong>Q4. What belongs in change control?</strong> Request, rationale, full impact costing, options, recommendation, decision owner/date, and a shared log.</p>
 <p><strong>Q5. Executive pressure to launch before gates pass?</strong> Present risk quantified, phased-launch alternatives, and consequences; escalate through steering with options, hold non-negotiables.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Scope negotiation is capacity arithmetic with a political wrapper. A team with velocity \(v\) points per week and \(w\) weeks remaining has capacity \(C=vw\); any addition of \(\Delta S\) points, plus its integration and evaluation overhead, either consumes buffer, displaces existing scope, or moves the date by roughly \(\Delta S/v\) weeks. The triangle of scope, date and quality is not a metaphor: fixing two corners determines the third, and pretending otherwise merely chooses quality as the silent variable, which for AI systems means thinner evals and a launch that discovers its failure modes in front of users. Coordination overhead makes additions superlinear, because each new document type, department or integration multiplies the test matrix; a useful correction is to price an addition at its build cost times \(1.2\) to \(1.5\) when it touches shared evaluation or training surfaces.</p>
+<div class="math-display">\[\Delta T \approx \frac{\Delta S \times (1+\text{overhead})}{v}, \qquad \text{utilisation}=\frac{\text{committed scope}}{vw}\]</div>
+<p>Utilisation above about \(85\%\) leaves no absorption capacity for incidents, access delays or the customer's own review cycles, so plans at \(100\%\) utilisation are not ambitious but fragile.</p>
+<p><strong>Second hypothetical.</strong> Imagine, hypothetically, a hospital pilot adding discharge-summary drafting for two departments, with six weeks to a go/no-go review, velocity of ten points a week, and fifty-two points already committed, a utilisation near \(87\%\). Mid-pilot, the sponsor asks to add a third department and a second language. The build is estimated at fourteen points, but the second language needs its own labelled eval set and clinician review, adding six points of overhead, so the true addition is twenty points, or two weeks at current velocity. Sensitivity check: if velocity drops \(20\%\) because clinician reviewers are pulled into winter pressures, capacity falls to forty-eight points and even the original scope no longer fits, making the addition a three-week slip. The costed options write themselves: accept the addition and move go/no-go by two weeks, drop the planned analytics dashboard worth twelve points and add only the department, or defer both to phase two with the decision criteria agreed now.</p>
+<p>Edge cases test whether the arithmetic survives contact with organisations. Regulatory or safety scope is not negotiable in the same currency; a required audit log cannot be traded for a dashboard. The person asking may lack authority to move the date, so agreement in the room dissolves later unless the actual decision-maker signs the trade. Sunk cost distorts judgement when a half-built feature argues for its own completion despite weak pilot signal. Enthusiasm from a successful demo generates requests that feel small because the demo hid the evaluation, training and support load behind each addition. Conversely, a flat refusal without costed options teaches sponsors to route around the FDE.</p>
+<p>Use rules that make trades explicit. If utilisation already exceeds \(85\%\), then any addition must displace at least \(1.2\) times its own size in existing scope or move the date in writing. If the date is externally fixed, by a board meeting or regulatory deadline, then scope is the only variable and the cut list should be agreed before it is needed. If an addition touches evaluation, training or support, then price the overhead multiplier rather than the build alone. If the requester cannot authorise the corresponding date or scope change, then escalate the decision to whoever can, with the options costed. If quality gates would be the thing compressed, then say so plainly and quantify the launch risk, because that is the trade actually being proposed.</p>
+<p>Log every agreed trade in a decision record the sponsor has seen, including what was dropped, what date moved and what risk was accepted. Memory of corridor conversations diverges within weeks, and the record is what prevents the dropped feature from reappearing as an assumed commitment at the next steering group. It also protects the sponsor, who can show their own leadership that the change was a priced choice rather than vendor slippage discovered after the fact.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="&lt;https://openai.com/careers/forward-deployed-engineer-(fde">OpenAI — Forward Deployed Engineer role</a>-seattle-seattle/&gt;)</li>
+<li><a href="https://www.palantir.com/docs/foundry/architecture-center">Palantir — Architecture Center</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Anchor on SOW: scope, non-goals, metrics, go/no-go date.</li>
@@ -556,7 +595,7 @@ negotiation principle: trade scope, timeline, or resources -- never quality gate
 <li>Phase-2 backlog preserves enthusiasm while protecting the pilot.</li>
 </ul></article><nav class='pager'><a href='0448-executive-communication-demos-and-status-reporting.html'>&larr; Executive communication, demos and status reporting</a><a class='next' href='0450-handover-runbooks-and-reusable-assets.html'>Handover, runbooks and reusable assets &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

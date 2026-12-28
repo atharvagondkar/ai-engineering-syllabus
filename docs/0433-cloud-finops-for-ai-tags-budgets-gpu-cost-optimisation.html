@@ -4,6 +4,9 @@
 <title>Cloud FinOps for AI: tags, budgets, GPU cost optimisation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation">Cloud FinOps for AI: tags, budgets, GPU cost optimisation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Cloud FinOps for AI: tags, budgets, GPU cost optimisation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,870 words · ~9 min read</div><article><h1 id="cloud-finops-for-ai-tags-budgets-gpu-cost-optimisation">Cloud FinOps for AI: tags, budgets, GPU cost optimisation</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cloud FinOps for AI is the discipline of attributing, forecasting, and optimising AI spend — model API tokens, GPU capacity, vector/search services, data pipelines, and observability — down to the feature, tenant, or agent that caused it. Core mechanisms are tagging/labelling and account/project structure for cost allocation, budgets and anomaly alerts, commitment and spot strategies for GPU capacity, and unit economics such as cost per completed task or per 1M tokens. AWS Cost Explorer/Budgets, Google Cloud Billing budgets and committed-use discounts, and Azure Cost Management provide the native tooling.</p>
@@ -494,7 +497,27 @@ commitment rule: commit to the p20-p30 baseline of steady demand, burst above it
 idle hunt:       resources with utilisation &lt; 10% for 14 days -&gt; stop, shrink, or justify</code></pre>
 <p>Showback/chargeback closes the loop: teams see their unit costs weekly, with the same dashboards engineering uses for latency and quality, so a quality improvement that triples cost per task is an explicit product decision. Guardrails in the product itself — per-tenant token budgets, agent step caps, max output tokens — are FinOps controls enforced at runtime, not after the invoice.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Cloud FinOps for AI: tags, budgets, GPU cost optimisation</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Attribute by tags + usage records</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Levers: model routing, context trimming, prefix caching, batch</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">APIs, commitments, spot, idle removal</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Commit to baseline percentiles, never to peak</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Budgets with forecast alerts</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Cloud FinOps for AI: tags, budgets, GPU cost optimisation          |
 +--------------------------------------------------------------------+
                                   |
@@ -517,9 +540,9 @@ idle hunt:       resources with utilisation &lt; 10% for 14 days -&gt; stop, shr
                                   v
 +--------------------------------------------------------------------+
 | 4. Budgets with forecast alerts                                    |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: an AI support product spends $86,000/month. Attribution by feature shows chat resolution $52k, document summarisation $21k, internal search $13k. Unit economics: 410,000 resolved chats → $0.127 per resolution in model+infra cost. Analysis finds 62% of chat tokens go to a frontier model, but evals show a mid-tier model matches quality on 70% of intents; routing those intents cuts chat model spend by a hypothetical 41% with no measured quality change in canary. Summarisation moves to batch API overnight for non-urgent jobs, saving 50% on that slice. A forgotten GPU dev cluster idling at 4% utilisation costs $6,800/month and is scheduled off nights/weekends. Committed-use discount on the steady search/GPU baseline saves a further 28% on that portion. Total identified saving is about $31k/month (36%) while cost per resolution falls to roughly $0.08 — reported alongside quality and escalation metrics so savings are not bought with silent degradation.</p>
+<p>Hypothetical: an AI support product spends $86,000/month. Attribution by feature shows chat resolution $52k, document summarisation \(21k, internal search\)13k. Unit economics: 410,000 resolved chats → $0.127 per resolution in model+infra cost. Analysis finds 62% of chat tokens go to a frontier model, but evals show a mid-tier model matches quality on 70% of intents; routing those intents cuts chat model spend by a hypothetical 41% with no measured quality change in canary. Summarisation moves to batch API overnight for non-urgent jobs, saving 50% on that slice. A forgotten GPU dev cluster idling at 4% utilisation costs $6,800/month and is scheduled off nights/weekends. Committed-use discount on the steady search/GPU baseline saves a further 28% on that portion. Total identified saving is about $31k/month (36%) while cost per resolution falls to roughly $0.08 — reported alongside quality and escalation metrics so savings are not bought with silent degradation.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Lever</th><th>Typical saving</th><th>Risk/effort</th><th>Applies to</th></tr></thead><tbody>
 <tr><td>Model routing/cascade</td><td>30–70% of token spend</td><td>Eval work to prove quality parity</td><td>API model usage</td></tr>
@@ -544,6 +567,19 @@ idle hunt:       resources with utilisation &lt; 10% for 14 days -&gt; stop, shr
 <p><strong>Q3. How much capacity do you commit to?</strong> The steady baseline (p20–p30 of demand) via commitments/provisioned throughput; burst above it on-demand or spot.</p>
 <p><strong>Q4. How do you prevent a runaway-cost incident?</strong> Runtime budgets per tenant/agent, step and token caps, forecast budget alerts, anomaly detection, and kill switches.</p>
 <p><strong>Q5. How do you prove savings did not hurt quality?</strong> Canary the change with quality/escalation guardrails and report cost per successful outcome before and after.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The central FinOps quantity for self-hosted inference is cost per token as a function of utilisation. A GPU node costing \(c\) per hour that sustains \(r\) tokens per second at the latency SLO, but is busy only a fraction \(u\) of the time, delivers \(3600\,r\,u\) useful tokens hourly, so</p>
+<div class="math-display">\[\text{cost per 1k tokens} = \frac{1000\,c}{3600\,r\,u}, \qquad u^{*} = \frac{c}{3600\,r\,p_{\text{api}}},\]</div>
+<p>where \(u^{*}\) is the break-even utilisation against an API price \(p_{\text{api}}\) per token. Take \(c=\text{USD }3.60\) per GPU-hour, \(r=2{,}500\) tokens per second and an API alternative at USD 2.00 per million tokens: break-even utilisation is \(3.60/(3600 \times 2500 \times 2\times10^{-6}) = 0.20\). Below 20% average utilisation the API is cheaper before counting engineering time; at 35% utilisation self-hosting costs about USD 1.14 per million tokens, and at 70% about USD 0.57. The \(1/u\) shape means the first utilisation points matter most: moving from 10% to 20% halves unit cost, while 60% to 70% gains only about 14%. Tagging discipline enters the same equation through attribution error: untagged shared clusters get allocated by guesswork, and a feature that looks profitable at allocated cost may be the one driving peak capacity, which is what actually sets \(u\).</p>
+<p>Second hypothetical: an insurer runs document extraction on four reserved GPUs at USD 2.40 per GPU-hour effective after commitment discounts, sustaining 1,800 tokens per second each. Weekday business-hours load averages 55% utilisation, but nights and weekends idle at 4%, dragging the weekly average to roughly 24% and unit cost to about USD 1.54 per million tokens. Shifting deferrable extraction to a nightly batch queue and releasing two GPUs outside business hours lifts average utilisation to 48% and cuts unit cost near USD 0.77, with no model change. Sensitivity: if throughput at the latency SLO is really 1,200 rather than 1,800 tokens per second — common when document pages are long and prefill-heavy — break-even utilisation rises by half and the batching win shrinks to roughly USD 1.16 per million, still worthwhile but no longer a headline saving.</p>
+<p>Edge cases hide in billing mechanics. Committed-use discounts reward steady baselines but punish a workload that migrates models quarterly, stranding commitments on the wrong instance family. Spot capacity is cheap until preemption during a month-end peak forces on-demand fallback at the worst moment. Token counts are not comparable across tokenisers, so a cheaper per-token model with a verbose tokeniser can cost more per task. Cached-input pricing makes prompt architecture a FinOps lever: a stable system prompt placed first earns cache discounts, while per-request timestamps injected at the top destroy prefix reuse. Egress and cross-region replication for multi-region serving quietly add a per-token tax that unit-cost dashboards often omit.</p>
+<p>Decision rules: if sustained utilisation over a rolling 28 days sits below \(u^{*}\) plus a safety margin for operations labour, prefer API or serverless endpoints. If peak-to-average ratio exceeds about 3, split the fleet into a committed baseline near the 40th percentile of demand and elastic capacity for peaks. If a feature cannot be tagged at request level, cap its budget by allocation and review monthly rather than pretending precision. If batch-eligible work exceeds 30% of tokens, route it to batch pricing or off-peak queues before negotiating discounts. If cost per successful task rises while cost per token falls, investigate retries and quality, not prices.</p>
+<p>Forecasting deserves the same rigour as attribution: unit cost multiplied by projected successful tasks, with sensitivity bands for token growth per task, beats extrapolating last month's bill. Agent loops make tokens per task a random variable with a long tail, so budgets should be set on cost per successful task at the p90 of loop length, not the mean, or a small share of runaway tasks will consume the headroom. Anomaly detection on daily spend by feature catches the forgotten cluster and the retry storm within a day; without it, both are discovered at invoice time, weeks after the money left. Chargeback need not be perfect to be effective — showback that ranks features by unit-cost trend changes behaviour even when shared-cost allocation remains approximate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.finops.org/framework/">FinOps Foundation — framework</a></li>
+<li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html">AWS Cost Management documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Attribute by tags + usage records; unit metric = cost per completed task/outcome.</li>
@@ -561,7 +597,7 @@ idle hunt:       resources with utilisation &lt; 10% for 14 days -&gt; stop, shr
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0432-cloud-observability-compared-opentelemetry.html'>&larr; Cloud observability compared + OpenTelemetry</a><a class='next' href='0434-backup-dr-and-multi-region-ai-architectures.html'>Backup, DR and multi-region AI architectures &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

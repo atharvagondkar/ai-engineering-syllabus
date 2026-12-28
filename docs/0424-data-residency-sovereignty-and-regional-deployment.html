@@ -4,6 +4,9 @@
 <title>Data residency, sovereignty and regional deployment · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-residency-sovereignty-and-regional-deployment">Data residency, sovereignty and regional deployment</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data residency, sovereignty and regional deployment</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,924 words · ~10 min read</div><article><h1 id="data-residency-sovereignty-and-regional-deployment">Data residency, sovereignty and regional deployment</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data residency is the requirement that data be stored and processed within specified geographic boundaries; sovereignty extends it to which jurisdiction's laws and authorities can compel access. Regional deployment is the architecture that satisfies both: pinning storage, compute, model inference, logs, and backups to approved regions, with cross-region flows explicitly designed rather than accidental. Drivers include the EU GDPR and Schrems-era transfer rules, India's DPDP Act 2023, sector rules in banking and health, and customer contracts — each with different scope, so "keep data in-region" is the start of the analysis, not the answer.</p>
@@ -488,15 +491,65 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Start with a data-flow inventory: primary stores, replicas, backups, caches, queues, search indexes, vector stores, model endpoints, logs/traces, analytics exports, and support access paths. For each, record region, encryption, key location, and who can access it from where. Cloud controls then enforce the design: organisation policies that deny resource creation outside approved regions (AWS SCPs and region deny, Google organisation policy resource locations, Azure Policy allowed locations), VPC endpoints keeping traffic off the public internet, and CMEK keys held in-region so even ciphertext movement is useless without key access.</p>
 <p>Model routing is the AI-specific wrinkle. Managed model catalogues differ by region; a frontier model may only be served from US/EU regions, forcing a choice between a smaller in-region model, a dedicated deployment, self-hosting open weights in-region, or a documented transfer mechanism. Embeddings and prompts are personal data when they relate to identifiable people, so sending them to a foreign endpoint is a transfer even if documents stay home.</p>
-<pre><code>residency check per data flow:
+<figure class="diagram"><svg viewBox="0 0 860 498" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">residency check per data flow:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">store_region in approved_set? process_region in approved_set?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">backup_region, log_region, key_region, support_access_jurisdictions?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">failover_region in approved_set? # DR must not break the promise</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="50" rx="10"/>
+<text class="dg-text" x="208" y="371" text-anchor="middle">transfer lawful basis: adequacy | SCCs + transfer</text>
+<text class="dg-text" x="208" y="388" text-anchor="middle">assessment | derogation | none</text>
+<line class="dg-arrow" x1="406" y1="375" x2="454" y2="375" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="355" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="380" text-anchor="middle">redesign</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">latency cost: added RTT to in-region endpoint vs nearest global endpoint (measure, don't guess)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>residency check per data flow:
   store_region in approved_set?  process_region in approved_set?
   backup_region, log_region, key_region, support_access_jurisdictions?
   failover_region in approved_set?   # DR must not break the promise
 transfer lawful basis: adequacy | SCCs + transfer assessment | derogation | none -&gt; redesign
-latency cost: added RTT to in-region endpoint vs nearest global endpoint (measure, don't guess)</code></pre>
+latency cost: added RTT to in-region endpoint vs nearest global endpoint (measure, don't guess)</code></pre></details></figure>
 <p>Sovereign cloud offerings (AWS European Sovereign Cloud, Google sovereign controls, Azure sovereign/EU Data Boundary commitments) add operator-access restrictions and local staffing, relevant when the threat model includes foreign-government compulsion rather than only data location. India's DPDP Act generally permits transfers except to notified restricted countries, but sector regulators and customer contracts often impose stricter localisation; GDPR permits transfers under adequacy or safeguards such as SCCs with transfer impact assessments. The engineering artefact is a region-pinned architecture plus evidence: policy-as-code, audit logs of access, and a sub-processor list matching reality.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Data residency, sovereignty and regional deployment</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Inventory all flows: stores, replicas, backups, indexes,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">endpoints, logs, support access</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Enforce with org policies: AWS SCP region deny, Google resource</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">locations, Azure allowed locations</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Prompts and embeddings are data transfers when sent to foreign</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">endpoints</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Model availability is regional</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Data residency, sovereignty and regional deployment                |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +574,7 @@ latency cost: added RTT to in-region endpoint vs nearest global endpoint (measur
                                   v
 +--------------------------------------------------------------------+
 | 4. Model availability is regional                                  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support copilot serves Indian and EU customers. Design: two independent regional stacks — Mumbai (ap-south-1 / asia-south1 / Central India) for India, Frankfurt/Ireland for the EU — each with its own object store, vector index, queues, KMS keys, and log retention; no cross-region replication of customer content. A global control plane holds only tenant-to-region routing metadata, no prompts or documents. Model choice: the preferred frontier model is unavailable in Mumbai in this hypothetical, so Indian traffic uses a dedicated in-region deployment of a smaller model for drafting plus human review, while EU traffic uses the frontier model in-region; quality metrics are tracked per region so the gap is explicit, not hidden. Failover stays within the boundary: Mumbai fails to Hyderabad (also India), Frankfurt to Ireland. Added latency versus a single global endpoint is a hypothetical 40–90 ms RTT for some users, accepted and measured against the SLO. Evidence pack: region-deny policies, key locations, access logs showing operator jurisdiction, and DPDP/GDPR processing records per stack.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +600,27 @@ latency cost: added RTT to in-region endpoint vs nearest global endpoint (measur
 <p><strong>Q3. The best model is not in your region. Options?</strong> Smaller in-region model, dedicated/self-hosted deployment, feature split by sensitivity, or a lawful transfer mechanism with documented assessment — each with quality and risk stated.</p>
 <p><strong>Q4. How do you prove residency to an auditor?</strong> Region-deny policies, resource inventory by region, key locations, access logs with operator jurisdiction, sub-processor list, and data-flow diagram matching the deployed system.</p>
 <p><strong>Q5. What is sovereignty beyond residency?</strong> Protection from foreign legal compulsion: operator access controls, local personnel, customer-held keys, and sovereign cloud constructs — location alone does not settle it.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="latency-and-egress-cost-of-regional-pinning-derived">Latency and egress cost of regional pinning, derived</h3>
+<p>Residency converts a global system into \(k\) regional stacks, and the costs are quantifiable. Latency to a region is bounded below by propagation: light in fibre covers roughly 200 km/ms, so a user \(d\) km from the pinned region pays at least \(2d/200\) ms of round-trip propagation before queueing, TLS and model time. Capacity also fragments: splitting traffic \(\lambda\) across regions forfeits statistical multiplexing, since each stack must provision for its own peak \(\lambda_i^{peak}\) rather than the pooled peak, and peaks rarely align. Cross-region data movement, where lawful at all, is billed as egress per GB and, more importantly, creates a second copy that must satisfy the stricter of the two regimes.</p>
+<div class="math-display">\[T_{RTT}\ge \frac{2d}{200\ \text{km/ms}}+T_{queue}+T_{model},\qquad C_{pinned}=\sum_{i=1}^{k} C(\lambda_i^{peak}) \ge C\!\left(\sum_i \lambda_i^{peak}\right)\]</div>
+<p>The inequality is the sovereignty tax in one line: duplicated fixed costs (indexes, minimum fleets, on-call, eval sets per region) plus lost pooling. Model availability compounds it — if the preferred model is absent in-region, quality delta \(\Delta Q\) must be measured per region, because a single global quality number hides the jurisdiction where users get the weaker system.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a health-adjacent copilot must keep data in-country for three markets, each peaking at 40 req/s but at different local hours. A pooled global stack would peak near 70 req/s; three pinned stacks provision for \(3\times40=120\) req/s of peak, about 70% more peak capacity, plus three vector indexes and three KMS hierarchies. A user 3,000 km from their pinned region pays at least 30 ms propagation RTT versus 8 ms to a nearer foreign region — acceptable inside a 2 s budget, but the same pinning for a voice agent with a 300 ms turn budget could consume a tenth of it before the model speaks. Sensitivity: if one market grows to 80% of traffic, fragmentation cost shrinks toward the fixed duplication only; if instead a regulator extends residency to derived data (embeddings, eval logs, support tickets), previously exempt flows become violations, so the data inventory — not the serving path — is where designs usually fail audit.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>The leaks are peripheral: observability pipelines shipping traces (with prompts) to a global vendor, crash dumps, feature-flag/analytics SDKs, model-provider abuse-monitoring retention, and support engineers in another jurisdiction opening a ticket containing customer text. Embeddings are personal data when they can be linked back to a person or document; treating them as anonymous because they are floats is a recurring audit finding. Failover is the sharpest trap: an automated cross-region failover that is correct engineering elsewhere is a residency breach here, so failover targets must be pre-approved in-boundary regions and tested. Sovereignty goes beyond location — operator access under foreign legal compulsion, key custody (customer-held/external keys), and local personnel requirements can each be decisive even when bytes never move.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a flow carries prompts, documents, embeddings or logs with user content, then treat it as in-scope for residency until a documented assessment says otherwise.</li>
+<li>If in-region model quality trails the global model by more than your agreed \(\Delta Q\) threshold on regional evals, then escalate (dedicated deployment, feature split, human review) rather than silently shipping the gap.</li>
+<li>If failover would cross the boundary, then disable automatic failover for that stack and accept downtime over breach, unless the contract explicitly prices the opposite.</li>
+<li>If fixed duplication cost exceeds roughly 25% of serving cost, then re-examine which components truly need pinning versus which can be global with metadata only.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html">AWS Organizations — Service control policies</a></li>
+<li><a href="https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations">Google Cloud — Organization policy: resource locations</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Inventory all flows: stores, replicas, backups, indexes, endpoints, logs, support access.</li>
@@ -564,7 +638,7 @@ latency cost: added RTT to in-region endpoint vs nearest global endpoint (measur
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0423-secrets-kms-and-encryption-across-clouds.html'>&larr; Secrets, KMS and encryption across clouds</a><a class='next' href='0425-amazon-bedrock-agentcore-deep-dive.html'>Amazon Bedrock + AgentCore deep-dive &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#latency-and-egress-cost-of-regional-pinning-derived'>Latency and egress cost of regional pinning, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

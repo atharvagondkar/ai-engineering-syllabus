@@ -4,6 +4,9 @@
 <title>Messy-data pipelines in customer environments · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="messy-data-pipelines-in-customer-environments">Messy-data pipelines in customer environments</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Messy-data pipelines in customer environments</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,772 words · ~9 min read</div><article><h1 id="messy-data-pipelines-in-customer-environments">Messy-data pipelines in customer environments</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Messy-data pipelines in customer environments are the ingestion and preparation systems that turn a customer's real documents and records — scanned PDFs, inconsistent spreadsheets, duplicate CRM entries, PII-laden emails, schema-drifting exports — into data an AI system can safely use. Core elements are access negotiation, profiling, parsing/OCR, deduplication, PII detection and handling, quality gates with quarantine, incremental sync, and lineage. The premise: you do not control the source data, its quality, or its change cadence, so the pipeline must be defensive by design.</p>
@@ -497,7 +500,27 @@ dedup: content_hash exact match first; fuzzy (shingle/MinHash) for near-dupes;
 sync: watermark per source; deletes propagate as tombstones within SLA</code></pre>
 <p>Design for data you do not control means contracts where possible (schema, cadence, change notice), schema-drift detection where not, and graceful degradation: if a source breaks, serve stale-but-labelled data or exclude the source with an alert, rather than failing the whole assistant. PII handling follows the customer's regulatory posture: minimise, redact before indexing where the use case allows, encrypt, restrict index access by source ACL, and include pipeline stores in deletion workflows.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Messy-data pipelines in customer environments</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Stages: inventory -&gt; profile -&gt; extract/OCR -&gt; normalise/dedup</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">-&gt; PII handling -&gt; quality gates/quarantine -&gt;...</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Gate rule: no ACL or low confidence means quarantine, not index</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Dedup by content hash, then fuzzy near-dupe detection</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Deletes propagate as tombstones within an SLA</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Messy-data pipelines in customer environments                      |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +543,7 @@ sync: watermark per source; deletes propagate as tombstones within SLA</code></p
                                   v
 +--------------------------------------------------------------------+
 | 4. Deletes propagate as tombstones within an SLA                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a pilot ingests 1.4 million documents from SharePoint, a file share, and email archives. Profiling finds 18% exact duplicates, 11% scanned PDFs needing OCR, 6% of files with no clear owner/ACL, and PII (national ids, account numbers) in 9% of sampled documents. Pipeline design: hash dedup removes duplicates keeping canonical copies; OCR with confidence gating sends sub-0.85-confidence pages to quarantine for review; ACL-less documents are excluded from the index until owners assign permissions — a decision the sponsor initially resists until shown that indexing them would expose HR files to all staff. PII detection redacts account numbers before indexing while preserving searchable context. Incremental sync runs hourly with tombstone propagation inside 4 hours. After six weeks, quarantine rate falls from 14% to 5% as owners fix sources, and retrieval eval recall improves 9 points from dedup and ACL-correct indexing alone, before any model change.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +570,20 @@ sync: watermark per source; deletes propagate as tombstones within SLA</code></p
 <p><strong>Q3. How do you handle PII in the corpus?</strong> Detect, minimise/redact before indexing where possible, encrypt, enforce source ACLs at retrieval, and include pipeline stores in deletion workflows.</p>
 <p><strong>Q4. How do you keep the index fresh and correct?</strong> Incremental sync with watermarks/CDC, tombstones for deletes within SLA, reprocessing on parser upgrades, freshness-lag monitoring.</p>
 <p><strong>Q5. How do you prove data quality is improving?</strong> Per-source metrics: parse success, duplicate rate, quarantine rate, ACL coverage, freshness lag — trended and reviewed with data owners.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Data defects tax evaluation twice: they degrade the system and corrupt the measurement of the system. If a fraction \(d\) of golden-set labels or source documents are defective — wrong, stale, duplicated or mispermissioned — and the agent answers defective items essentially at chance level \(g\), observed accuracy is</p>
+<div class="math-display">\[A_{\text{obs}} = (1-d)\,A_{\text{true}} + d\,g, \qquad A_{\text{true}} = \frac{A_{\text{obs}} - d\,g}{1-d}.\]</div>
+<p>With \(d=0.12\) and \(g=0.25\), an observed 80% implies true accuracy near 87.5%, while a perfect agent would still score only 91% — teams that ignore the defect rate chase the last points by overfitting to broken labels. Duplicates distort differently: near-duplicate documents inflate retrieval confidence, crowd distinct sources out of the top-\(k\) and make citation counts look like corroboration when they are one document wearing several filenames. Staleness acts as label noise with a direction, systematically favouring superseded policy, which is worse than random noise because the agent learns the wrong answer confidently.</p>
+<p>Second hypothetical: a maintenance-knowledge pilot ingests 260,000 manuals, work orders and scanned bulletins. Profiling finds 14% near-duplicates, 9% superseded revisions still marked current, and OCR character error near 4% on scanned pages. Before cleaning, retrieval eval shows 74% answer accuracy; after deduplication, revision filtering and OCR confidence gating, the same model scores 86%, with no model change at all. Sensitivity: if the defect fraction is really 18% rather than the sampled 12% — plausible if one plant's archive was under-sampled — the corrected true accuracy of the cleaned system rises further, but so does the risk that an unprofiled segment carries permission defects, which accuracy maths does not capture at all.</p>
+<p>Edge cases are where customer data bites. ACLs that exist in the source system but do not survive export turn a search index into a confidentiality incident. Personal data embedded in free-text fields evades column-level classification. Encodings, date formats and units vary by site and decade, so a torque value in newton-metres and one in foot-pounds merge into plausible nonsense. Deleted records reappear from backups or downstream extracts. Join keys are reused after system migrations, silently attaching histories to the wrong assets. Sampling for profiling misses rare but critical strata — the one folder of safety bulletins among a million routine documents.</p>
+<p>Decision rules: if measured defect rate \(d\) makes the eval ceiling \((1-d)+dg\) fall below the launch target, clean data before tuning the model. If any document lacks a resolvable ACL, exclude it from indexing until ownership is assigned, whatever the sponsor's timeline. If duplicate share exceeds about 10%, deduplicate before measuring retrieval quality, or the metric is uninterpretable. If OCR confidence falls below the agreed threshold, quarantine pages for review rather than indexing guesses. If profiling samples are not stratified by source, site and age, treat defect estimates as lower bounds and re-profile before launch decisions.</p>
+<p>Pipeline observability should report defect rates as first-class metrics per source — duplicate share, quarantine rate, ACL failures, OCR confidence distribution — trended over time, because a silent change in an upstream export is otherwise discovered through answer quality weeks later. Lineage from indexed chunk back to source document, revision and extraction settings makes every answer auditable and every cleaning rule reversible. Incremental ingestion needs tombstone handling so deletions and supersessions propagate at the same speed as additions. Human review queues for quarantined material need sampling and feedback into rules, or they become a growing landfill that quietly caps coverage. Cleaning is therefore an operating process with owners and budgets, not a one-off pre-launch project.</p>
+<p>Coverage reporting completes the picture: the share of the corpus actually indexed, by source and age, should be stated beside every quality claim, because an agent that answers brilliantly over 60% of the archive and silently misses the rest has a coverage defect, not a quality success.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.getdbt.com/docs/introduction">dbt — documentation introduction</a></li>
+<li><a href="https://airflow.apache.org/docs/apache-airflow/stable/index.html">Apache Airflow documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stages: inventory → profile → extract/OCR → normalise/dedup → PII handling → quality gates/quarantine → incremental sync → lineage.</li>
@@ -557,7 +594,7 @@ sync: watermark per source; deletes propagate as tombstones within SLA</code></p
 <li>Design for uncontrolled data: drift detection, graceful degradation, contracts where possible.</li>
 </ul></article><nav class='pager'><a href='0442-enterprise-integration-crm-erp-itsm-hris-and-legacy-systems.html'>&larr; Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems</a><a class='next' href='0444-building-inside-the-customer-environment.html'>Building inside the customer environment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

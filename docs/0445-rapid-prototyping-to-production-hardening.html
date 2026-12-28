@@ -4,6 +4,9 @@
 <title>Rapid prototyping to production hardening · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rapid-prototyping-to-production-hardening">Rapid prototyping to production hardening</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Rapid prototyping to production hardening</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,640 words · ~8 min read</div><article><h1 id="rapid-prototyping-to-production-hardening">Rapid prototyping to production hardening</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Rapid prototyping to production hardening is the FDE discipline of building fast to learn — days, with real customer data and users — then systematically hardening the surviving prototype into a production system: authentication and authorisation, evaluation gates, observability, error handling, load behaviour, security controls, and supportability. Equally important is knowing what to throw away: prototype shortcuts that must be rewritten rather than patched, and prototype features users did not value.</p>
@@ -498,7 +501,27 @@
 throw-away test: if fixing a shortcut costs &gt;60% of rewrite, rewrite it cleanly</code></pre>
 <p>Timeboxing protects both phases: prototype has a decision date (proceed, pivot, stop); hardening has a launch gate (checklist complete or risks explicitly accepted by named owners). Stakeholder communication keeps the distinction visible — demo applause is not launch approval, and the hardening timeline is quoted before the prototype creates unrealistic expectations.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Rapid prototyping to production hardening</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Prototype learns value/feasibility</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Log every shortcut as hardening debt with an owner</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Harden by risk: auth/ACLs, eval gates, observability,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">reliability, data, load/cost, support</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Timebox both phases; launch gate decides, not demo applause</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Rapid prototyping to production hardening                          |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +544,7 @@ throw-away test: if fixing a shortcut costs &gt;60% of rewrite, rewrite it clean
                                   v
 +--------------------------------------------------------------------+
 | 4. Timebox both phases; launch gate decides, not demo applause     |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an FDE prototypes a procurement-contract assistant in 6 days: uploaded contracts, extraction of key clauses, Q&amp;A with citations, tested by 8 procurement managers on real agreements. Signal is strong: clause lookup time falls from ~25 minutes to ~4, and users ask for portfolio-wide search. Hardening over the next 5 weeks: SSO with group-based ACLs so contracts are visible only to owning teams, golden set of 350 contracts with lawyer-labelled clauses gating CI at 95% extraction accuracy, traces and cost dashboards, queue-based ingestion with DLQ for parse failures, PII/redaction rules for personal data in contracts, load test at 3x month-end peak, and a kill switch plus rollback runbook. Two prototype components are discarded: the single-tenant data model and a hard-coded prompt chain, rewritten rather than patched. Launch to 120 users passes the gate review; the prototype's 6 days bought the evidence that justified 5 weeks of hardening.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -549,6 +572,19 @@ throw-away test: if fixing a shortcut costs &gt;60% of rewrite, rewrite it clean
 <p><strong>Q3. When do you throw prototype code away?</strong> When fixing shortcuts approaches rewrite cost, or the architecture cannot meet auth/scale/eval requirements; keep learnings, prompts, and eval sets.</p>
 <p><strong>Q4. How do you prevent demo-to-launch expectation gaps?</strong> Name phases and dates upfront: prototype decision date, hardening duration, launch gate criteria.</p>
 <p><strong>Q5. What do you measure in the prototype phase?</strong> User behaviour on real cases, task time/quality delta, eval signal, and willingness to change workflow — not applause.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Hardening is best priced as retiring prototype debt before traffic multiplies its interest. A shortcut that saves \(s\) days now but adds failure probability \(p\) per request at volume \(V\) requests per day, with handling cost \(c\) minutes per failure, costs \(pVc\) minutes daily once live; the shortcut is rational only while that daily cost stays below the value of the days saved. This is why the same hard-coded prompt that is sensible for eight pilot users becomes indefensible at eight thousand: \(V\) changed, not the code. Eval gates obey a parallel derivation. For observed accuracy \(\hat{p}\) on \(n\) labelled cases, the standard error is \(\sqrt{\hat{p}(1-\hat{p})/n}\), so a gate is a claim about a lower confidence bound, not about the point estimate.</p>
+<div class="math-display">\[\mathrm{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad \text{ship if } \hat{p}-1.96\,\mathrm{SE} \geq \text{gate}\]</div>
+<p>At \(\hat{p}=0.95\) and \(n=350\), \(\mathrm{SE}\approx1.2\%\), giving a lower bound near \(92.7\%\); a 95% gate is therefore not actually proven by that sample, however reassuring the headline number feels in a review meeting.</p>
+<p><strong>Second hypothetical.</strong> Imagine, hypothetically, a logistics firm prototyping an invoice-exception assistant in four days for six accounts-payable clerks, then hardening it for 600 invoices a day across three depots. The prototype auto-approves matches above a confidence threshold; at pilot volume, a 2% false-approval rate means a handful of manual corrections weekly. At production volume the same 2% is twelve wrongly approved invoices daily, each needing reversal and audit explanation at roughly twenty minutes, or four staff-hours a day. Sensitivity check: if volume were only 60 invoices a day, the daily cost falls to twenty-four minutes and a lighter control (sampling audit rather than pre-approval queue) is proportionate; if the false-approval rate halves to 1% through better extraction, the queue can shrink but not disappear. The hardening decision flips on volume and error rate jointly, which is precisely what the formula forces you to state.</p>
+<p>Edge cases cluster where prototypes lie. Demo data is usually clean, recent and English; production brings scanned, skewed, multi-language documents and the long tail of suppliers who format invoices as photographs. Prototype identity is often one shared login, so the first real access-control test happens after launch unless group ACLs are built during hardening. Prompt injection arrives through the documents themselves, not through users, so untrusted-content handling belongs in the hardening list even when the pilot saw none. Cost behaves nonlinearly too: retry storms against a rate-limited model endpoint can turn a month-end peak into a fivefold token bill.</p>
+<p>Apply threshold rules rather than vibes. If weekly users exceed roughly twenty-five, or the system writes to a system of record, then SSO, ACLs, audit logging and a kill switch are launch blockers, not backlog items. If the eval lower confidence bound sits below the gate, then expand the labelled set or lower the claim; do not argue from the point estimate. If a prototype component cannot be made multi-tenant, observable or testable within about a third of its rewrite cost, then rewrite it during hardening while traffic is still small. If load testing has not reached at least twice the expected peak, then cap rollout cohorts until it has. If there is no rehearsed rollback, then the launch date moves, because an unrehearsed rollback is a second incident waiting inside the first.</p>
+<p>Sequencing matters as much as the checklist. Harden in the order users encounter risk: identity and data boundaries first, because a leak cannot be unshipped; then evaluation gates and observability, because without them every later change is blind; then scale, cost controls and polish. Teams that reverse this order, polishing latency while ACLs remain prototype-grade, optimise the metric that is easiest to demo while leaving the failure that ends the deployment untouched.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective context engineering for AI agents</a></li>
+<li><a href="&lt;https://openai.com/careers/forward-deployed-engineer-(fde">OpenAI — Forward Deployed Engineer role</a>-seattle-seattle/&gt;)</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prototype learns value/feasibility; production earns reliance at scale.</li>
@@ -559,7 +595,7 @@ throw-away test: if fixing a shortcut costs &gt;60% of rewrite, rewrite it clean
 <li>Quote hardening timeline before the prototype sets expectations.</li>
 </ul></article><nav class='pager'><a href='0444-building-inside-the-customer-environment.html'>&larr; Building inside the customer environment</a><a class='next' href='0446-deployment-ci-cd-and-incident-response-on-customer-systems.html'>Deployment, CI/CD and incident response on customer systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

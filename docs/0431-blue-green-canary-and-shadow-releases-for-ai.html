@@ -4,6 +4,9 @@
 <title>Blue/green, canary and shadow releases for AI · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="blue-green-canary-and-shadow-releases-for-ai">Blue/green, canary and shadow releases for AI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Blue/green, canary and shadow releases for AI</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,871 words · ~9 min read</div><article><h1 id="blue-green-canary-and-shadow-releases-for-ai">Blue/green, canary and shadow releases for AI</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Blue/green, canary, and shadow releases are progressive-delivery strategies for changing a live AI system — model version, prompt, retrieval index, or agent logic — without betting all traffic on an unproven change. Blue/green runs two full environments and switches traffic atomically. Canary routes a small percentage (typically 1–10%) of real traffic to the new version and expands on evidence. Shadow (dark launch) mirrors live requests to the new version without serving its responses, comparing outputs offline. Feature flags decouple release from deployment, enabling per-tenant or per-cohort control and instant kill switches.</p>
@@ -487,17 +490,66 @@
 <p>Offline evals tell you a change should be better; production traffic tells you whether it actually is, on real users, real data drift, and real tool behaviour. Progressive delivery buys that information at bounded risk: 5% of users experiencing a regression for 30 minutes is an incident you learn from; 100% is an outage you apologise for. For AI changes the risk is subtler than crashes — quality, cost, and latency degrade silently — so the rollout machinery must watch quality signals, not only error rates.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Traffic splitting happens at the gateway/load balancer or in application routing keyed by user/tenant hash, so a given user consistently sees one version (important for conversation coherence and experiment validity). Each version emits metrics tagged by model/prompt/index version: task success proxies (acceptance, edit rate, escalation), LLM-judge scores on sampled responses, latency percentiles, token cost per task, tool error rates, and safety filter hits. Automated rollback triggers when guardrail metrics breach thresholds with statistical confidence, not on single-sample noise.</p>
-<pre><code>canary decision after n tasks per arm:
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">canary decision after n tasks per arm:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">delta = success_new - success_old</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">SE = sqrt(p(1-p) x (1/n_new + 1/n_old))</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">promote if delta &gt; -margin and latency/cost within SLO</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">rollback if delta &lt; -margin with |delta| &gt; 2 x SE, or safety breach at any n</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">sample size: detecting a 2-point drop from 90% needs roughly 3,500 tasks per arm</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="542" text-anchor="middle">(two-proportion test, 80% power)</text>
+<line class="dg-arrow" x1="406" y1="538" x2="454" y2="538" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="518" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="542" text-anchor="middle">size canary % and duration from traffic</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">shadow cost = mirrored requests x model cost # you pay for both versions' inference</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>canary decision after n tasks per arm:
   delta = success_new - success_old
   SE    = sqrt(p(1-p) x (1/n_new + 1/n_old))
   promote if delta &gt; -margin and latency/cost within SLO
   rollback if delta &lt; -margin with |delta| &gt; 2 x SE, or safety breach at any n
 sample size: detecting a 2-point drop from 90% needs roughly 3,500 tasks per arm
              (two-proportion test, 80% power) -&gt; size canary % and duration from traffic
-shadow cost = mirrored requests x model cost   # you pay for both versions' inference</code></pre>
+shadow cost = mirrored requests x model cost   # you pay for both versions' inference</code></pre></details></figure>
 <p>Shadow mode suits high-risk changes (new model family, retrieval overhaul) where even 1% user exposure is too much, but it cannot measure user behaviour changes and doubles inference cost during the trial; side-effecting tool calls must be suppressed or sandboxed in shadow. Blue/green suits infrastructure-level swaps needing instant cutover/rollback, at double environment cost. Canary suits most prompt/model changes. Index changes need care: a new embedding model requires a parallel index, so blue/green at the index level with alias switching is the natural pattern.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Blue/green, canary and shadow releases for AI</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Blue/green = atomic switch, 2x env</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Sticky assignment by user/tenant hash</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Pre-register margin + guardrails (quality, latency, cost,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">safety)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Sample size: ~3,500/arm to detect 2-point drop from 90% success</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Blue/green, canary and shadow releases for AI                      |
 +--------------------------------------------------------------------+
                                   |
@@ -520,7 +572,7 @@ shadow cost = mirrored requests x model cost   # you pay for both versions' infe
                                   v
 +--------------------------------------------------------------------+
 | 4. Sample size: ~3,500/arm to detect 2-point drop from 90% success |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a prompt change for a support agent canaries at 5% of 40,000 tasks/day, giving 2,000 canary tasks daily. Baseline task success (resolved without escalation) is 88%; the team pre-registers a non-inferiority margin of 1.5 points and guardrails of p95 latency under 6 s and cost per task within 10% of baseline. After day one, canary success is 89.1% versus 88.0% control; standard error of the difference is about 0.75 points, so the improvement is suggestive, not conclusive, but non-inferiority is comfortably met and guardrails hold. Traffic steps 5% → 25% → 50% → 100% over four days, each step re-checking metrics. In a second hypothetical change the following month, judge-scored groundedness drops 4 points within 3 hours at 5%; automated rollback fires before human review, exposing roughly 250 tasks instead of 40,000. The pre-registered thresholds, not in-the-moment judgement, made both calls.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +598,19 @@ shadow cost = mirrored requests x model cost   # you pay for both versions' infe
 <p><strong>Q3. How long must a canary run?</strong> Until per-arm sample size can detect the smallest regression you care about; compute from baseline rate, margin, and traffic — hours at high volume, days at low.</p>
 <p><strong>Q4. What triggers automated rollback for AI changes?</strong> Quality guardrail breach with statistical confidence, safety-filter spike, latency/cost SLO breach — not error rate alone.</p>
 <p><strong>Q5. How do feature flags complement canaries?</strong> Flags control who gets what (tenant, cohort, kill switch) independently of deployment; canaries control traffic proportion for measurement.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A canary is an experiment whose budget is exposure, so size it from the smallest regression worth stopping, not from a round percentage. For a binary success metric with baseline \(p_0\), degraded rate \(p_1=p_0-\delta\), two-sided level \(\alpha\) and power \(1-\beta\), the normal approximation gives per-arm tasks</p>
+<div class="math-display">\[n \approx \frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,[p_0(1-p_0)+p_1(1-p_1)]}{\delta^2}.\]</div>
+<p>The \(\delta^{-2}\) term is the governing fact: halving the detectable drop quadruples the sample. With \(p_0=0.92\), \(\delta=0.02\), \(\alpha=0.05\) and 80% power, \(n\approx7.84(0.0736+0.0900)/0.0004\approx3{,}207\) tasks per arm. Sticky assignment by tenant introduces clustering: if each tenant contributes \(m\) correlated tasks with intra-cluster correlation \(\rho\), multiply by the design effect \(1+(m-1)\rho\); at \(m=20\) and \(\rho=0.05\) the requirement nearly doubles to about 6,250, which is why tenant-level canaries on enterprise accounts are far slower than request counts suggest. Sequential peeking compounds this: checking a fixed-horizon test hourly inflates false rollbacks, so either pre-commit decision times or use an alpha-spending boundary that spends little error probability early.</p>
+<p>Second hypothetical: a payments-dispute agent handles 12,000 tasks daily and the team wants to catch a fall from 92% to 90% resolution. A 2% canary yields only 240 tasks a day, needing roughly 13 days per arm-equivalent, while 10% yields 1,200 a day and reaches the threshold in under three days — but exposes five times as many customers to a genuinely bad build. Shadow traffic resolves the tension only partly: mirroring 25% gives 3,000 paired comparisons daily with zero user exposure, yet paired agreement measures output divergence, not resolution, because the shadow answer never meets the customer. Sensitivity is brutal: tightening \(\delta\) to one point raises \(n\) to roughly 12,800 per arm, so a one-point guarantee at 2% traffic is a seven-week promise nobody should make; widening to three points cuts \(n\) to about 1,430 and a six-day 2% canary.</p>
+<p>Edge cases break naive gates. A new model may improve average success while harming one language, plan tier or tool path, so segment guardrails need their own minimum counts before promotion. Judge-scored quality drifts when the judge model itself is upgraded mid-canary, confounding the comparison. Blue/green cutover can strand in-flight multi-turn conversations on drained instances unless sessions are pinned or state is externalised. Shadow replicas that call real tools can double-charge customers or duplicate tickets unless side effects are stubbed at the tool layer, not merely hidden in the UI. Retrieval-index swaps add a further trap: old and new embeddings are incomparable, so a mixed fleet answering from two indexes produces incoherent citations within one conversation.</p>
+<p>Decision rules follow. If daily volume cannot deliver the computed \(n\) within the release window, then shadow first and canary only for behavioural metrics, stating the undetectable \(\delta\) explicitly. If any safety or policy-violation rate exceeds its pre-registered absolute ceiling, roll back immediately regardless of \(n\), because rare-harm gates are ceilings, not significance tests. If the confidence interval for \(\delta\) lies entirely above the non-inferiority margin and latency and cost guardrails hold for two consecutive decision windows, promote one step; if it straddles the margin, hold traffic share rather than expanding on hope. If a segment exceeds 5% of traffic and its interval excludes zero on the harmful side, block promotion even when the aggregate passes.</p>
+<p>A subtler statistical trap is regression to the mean in step-up decisions: a canary promoted because its first window looked unusually good will usually look worse at the next share without anything changing, so step criteria should be evaluated on cumulative data rather than the latest slice alone. Cost asymmetry also deserves explicit treatment. Shadow evaluation of a larger candidate model might cost more per mirrored request than production itself; sampling shadow traffic at the rate needed for the paired comparison, rather than mirroring everything, can cut that bill by an order of magnitude while preserving the decision quality. Conversely, blue/green doubles fixed environment cost but buys rollback measured in seconds, which is worth paying for stateful migrations where canary cohorts would write incompatible data. Choosing among the three is therefore an optimisation over detection speed, exposure and fixed cost, not a maturity ranking.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://cloud.google.com/deploy/docs/deployment-strategies/canary">Google Cloud Deploy — canary deployment strategy</a></li>
+<li><a href="https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html">AWS CodeDeploy — deployment configurations</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Blue/green = atomic switch, 2x env; canary = % of real traffic; shadow = mirrored, unserved, 2x inference.</li>
@@ -563,7 +628,7 @@ shadow cost = mirrored requests x model cost   # you pay for both versions' infe
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0430-ci-cd-and-gitops-for-ai-systems.html'>&larr; CI/CD and GitOps for AI systems</a><a class='next' href='0432-cloud-observability-compared-opentelemetry.html'>Cloud observability compared + OpenTelemetry &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

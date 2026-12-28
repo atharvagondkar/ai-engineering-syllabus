@@ -4,6 +4,9 @@
 <title>Object/data services mapped across clouds · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="object-data-services-mapped-across-clouds">Object/data services mapped across clouds</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Object/data services mapped across clouds</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,820 words · ~9 min read</div><article><h1 id="object-data-services-mapped-across-clouds">Object/data services mapped across clouds</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Object/data services are the managed storage and database layer of a cloud: object stores for unstructured files (Amazon S3, Google Cloud Storage, Azure Blob Storage), relational databases (RDS/Aurora, Cloud SQL/AlloyDB, Azure SQL), key-value/document stores (DynamoDB, Firestore/Bigtable, Cosmos DB), and analytical warehouses (Redshift, BigQuery, Azure Synapse/Fabric). Mapping them across clouds means matching each AI workload — documents for RAG, agent state, usage analytics — to the service whose consistency model, query shape, and scaling behaviour fit, rather than translating product names one-to-one.</p>
@@ -494,7 +497,27 @@ warehouse scan cost   = bytes_scanned_per_query x price_per_TB   # partition/clu
 egress cost           = GB_leaving_cloud x price_per_GB          # often the silent line item</code></pre>
 <p>Access patterns decide. Point lookups by partition key suit DynamoDB/Cosmos; ad-hoc SQL with joins suits relational; full scans and aggregations suit BigQuery/Redshift; large immutable artefacts suit object storage with pre-signed URLs so application servers never proxy bytes. Consistency needs stating explicitly: agent state usually wants conditional writes (compare-and-swap on a version) to avoid two workers overwriting a checkpoint, while usage analytics happily tolerates minutes of staleness.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Object/data services mapped across clouds</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Filing cabinet = S3/GCS/Blob</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Embedding bytes = chunks x dims x bytes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Warehouse cost scales with bytes scanned: partition and cluster</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">aggressively</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Agent state needs conditional writes + TTL</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Object/data services mapped across clouds                          |
 +--------------------------------------------------------------------+
                                   |
@@ -517,7 +540,7 @@ egress cost           = GB_leaving_cloud x price_per_GB          # often the sil
                                   v
 +--------------------------------------------------------------------+
 | 4. Agent state needs conditional writes + TTL                      |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a RAG assistant over 2 million documents averaging 200 KB is 400 GB in S3/GCS/Blob — trivially cheap, with lifecycle rules moving superseded versions to infrequent-access tiers. Chunking yields 18 million chunks; embeddings at 1,536 dimensions in FP32 are about 110 GB, or 55 GB in FP16, stored in the vector index rather than the object store. Agent state: 50,000 sessions/day, each writing 30 checkpoints of 4 KB, is 1.5 million writes/day — a DynamoDB/Firestore/Cosmos workload costing a few dollars daily on-demand, with TTLs expiring sessions after 30 days. Usage analytics: 5 million events/day at 1 KB is 5 GB/day into BigQuery/Redshift; a dashboard query scanning one day's partition reads ~5 GB, while an unpartitioned scan of a year reads ~1.8 TB and costs hundreds of times more. The mapping exercise is exactly this: same design, three vocabularies, with partition keys and lifecycle rules re-derived per cloud.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +566,27 @@ egress cost           = GB_leaving_cloud x price_per_GB          # often the sil
 <p><strong>Q3. How do you cut BigQuery costs?</strong> Partition by date, cluster by tenant, select only needed columns, materialise repeated aggregates, and set maximum-bytes-billed guardrails per query.</p>
 <p><strong>Q4. What breaks when moving S3 to GCS?</strong> Event notification semantics, IAM model, consistency history, signed-URL details, and egress during migration; the API surface looks similar but identity and lifecycle rules need rework.</p>
 <p><strong>Q5. How do you design for data you may need to delete per user?</strong> Tenant/user keys on every record, crypto-shredding or per-user key deletion for blobs, and deletion propagation jobs into warehouses and vector indexes — designed in, not bolted on.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="storage-and-egress-cost-derived">Storage and egress cost, derived</h3>
+<p>Object, key-value, relational and warehouse tiers price different things: bytes stored, requests, scanned bytes, and bytes leaving the cloud. The egress term is the one teams forget. If each answer ships \(r\) bytes to users or another cloud at price \(p_e\) per GB, monthly egress is \(30 \cdot Q \cdot r \cdot p_e\) for \(Q\) answers/day, which can exceed storage of the entire corpus. Warehouse cost is scanned bytes, so partitioning and clustering change cost by the selectivity factor: a query touching one day of a year of data should scan \(\approx 1/365\) of the table if partition pruning works.</p>
+<div class="math-display">\[C_{month}=S\,p_s + N_{req}\,p_{req} + B_{scan}\,p_{scan} + B_{egress}\,p_e,\qquad B_{scan}\approx B_{table}\times \text{selectivity}\]</div>
+<p>Key-value session stores invert the profile: storage is trivial, writes dominate, and a hot partition key (one celebrity tenant, one global counter) caps throughput regardless of total provisioned capacity, because per-partition limits apply before table limits. Lifecycle tiering obeys a break-even: moving bytes to a colder class saves \((p_{hot}-p_{cold})S\) per month but adds retrieval fees and minimum-duration charges, so it pays only if access probability per month stays below the ratio of saving to retrieval cost.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a media-grounded assistant stores 8 TB of source PDFs and returns 2 million answers/month, each embedding a 3 MB page image fetched cross-cloud to the model endpoint. Egress is \(2\times10^6 \times 3\text{ MB}=6\) TB/month; at a hypothetical $0.09/GB that is about $540/month, versus roughly $184/month to store 8 TB at $0.023/GB — moving bytes costs triple keeping them. Co-locating the endpoint with the bucket, or sending a 200 KB downscaled image, cuts egress to about $36/month. Sensitivity: if answers grow tenfold while corpus size is fixed, egress dominates everything and architecture (region placement, caching, response size) matters more than storage class; if instead the corpus grows to 800 TB with flat traffic, lifecycle tiering of cold originals becomes the lever and egress is noise.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Small-object overheads punish naive chunking: millions of 4 KB objects incur per-request and per-object metadata costs and slow listing/replication, so pack chunks into larger files with an index. Eventual consistency windows (now narrow on major object stores, wider on some replicas) cause read-after-write surprises in ingestion pipelines that list-then-process. Cross-region replication silently doubles storage and adds transfer charges, and versioning without lifecycle expiry retains every superseded embedding forever. Warehouse "cheap storage" hides scan cost from unpartitioned dashboard queries and from <code>SELECT *</code> in agent-generated SQL; enforce partition filters and byte caps per query. Finally, deleting the object does not delete derived copies — indexes, caches and backups need their own expiry to honour erasure requests.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If monthly egress exceeds storage cost, then co-locate compute with data or shrink responses before optimising storage class.</li>
+<li>If a query pattern scans more than ~10× the bytes it returns, then partition/cluster or pre-aggregate; if selectivity is already high, leave it alone.</li>
+<li>If access probability per object-month is below ~1% and retrieval latency of hours is acceptable, then archive tiering pays; if audits need instant recall, use infrequent-access instead.</li>
+<li>If one partition key would take over ~10% of writes, then shard the key (tenant + bucket suffix) before launch, not after throttling.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html">AWS — Understanding and managing Amazon S3 storage classes</a></li>
+<li><a href="https://cloud.google.com/storage/docs/storage-classes">Google Cloud — Cloud Storage storage classes</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Filing cabinet = S3/GCS/Blob; notebook = DynamoDB/Firestore/Cosmos; ledger = Aurora/AlloyDB/Azure SQL; warehouse = Redshift/BigQuery/Fabric.</li>
@@ -560,7 +604,7 @@ egress cost           = GB_leaving_cloud x price_per_GB          # often the sil
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0419-vms-and-gpu-instances-across-clouds.html'>&larr; VMs and GPU instances across clouds</a><a class='next' href='0421-managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search.html'>Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#storage-and-egress-cost-derived'>Storage and egress cost, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="messaging-events-compared-sqs-sns-eventbridge-vs-pub-sub-vs-service-bus-event-grid">Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,832 words · ~9 min read</div><article><h1 id="messaging-events-compared-sqs-sns-eventbridge-vs-pub-sub-vs-service-bus-event-grid">Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Messaging and event services decouple producers from consumers through queues (point-to-point, one consumer processes each message) and pub/sub topics (fan-out, every subscriber gets a copy). The cloud mappings are AWS SQS (queue), SNS (fan-out) and EventBridge (event routing); Google Cloud Pub/Sub (both patterns) with Eventarc; and Azure Service Bus (enterprise queues/topics) with Event Grid (event routing). For AI systems they carry asynchronous agent jobs, document-ingestion tasks, webhook deliveries, and completion notifications — anywhere work outlives an HTTP request.</p>
@@ -494,7 +497,39 @@ idempotency: store processed message_id / job_id; on redelivery, return prior re
 retry policy: exponential backoff with jitter; max receives -&gt; DLQ; DLQ depth alarm &gt; 0</code></pre>
 <p>Idempotent consumers carry the correctness weight: every job carries a client-generated idempotency key, side effects (tool calls, emails, charges) check-and-record that key transactionally, and redelivery becomes harmless. Poison messages — malformed payloads that always crash the worker — must land in the DLQ quickly rather than blocking the queue, and DLQ replay needs a runbook, not just an alarm. Payload limits matter for AI: SQS caps messages at 256 KB, so documents and images travel by reference (object-store URI) with the message carrying pointers and metadata. Long agent runs also need heartbeat/visibility extension or a state machine outside the queue, because a 20-minute job cannot hide inside a 5-minute visibility window without renewal.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 824" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Service Bus/Event Grid</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. SQS/SNS/EventBridge (AWS), Pub/Sub/Eventarc (Google), Service</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Bus/Event Grid (Azure)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">2. Delivery is at-least-once; exactly-once is simulated with</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">idempotency keys</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">3. Visibility timeout must exceed p99 processing time or be</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">heartbeat-extended</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">4. DLQ + alarm + throttled replay is part of the design, not an</text>
+<line class="dg-arrow" x1="430" y1="730" x2="430" y2="764" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="770" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="794" text-anchor="middle">afterthought</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs       |
 | Service Bus/Event Grid                                             |
 +--------------------------------------------------------------------+
@@ -521,7 +556,7 @@ retry policy: exponential backoff with jitter; max receives -&gt; DLQ; DLQ depth
 +--------------------------------------------------------------------+
 | 4. DLQ + alarm + throttled replay is part of the design, not an    |
 | afterthought                                                       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an async agent pipeline receives 300 jobs/minute at peak; each run averages 90 seconds of worker time. Required concurrency is 300/60 x 90 = 450 workers at 100% utilisation, so provision autoscaling to about 560 at 80% target. Jobs are submitted with idempotency keys; the API writes the job row and enqueues in one flow, returning a job id for polling/webhook completion. Visibility timeout is 180 seconds with heartbeat extension for long runs. A downstream tool outage causes failures: retries back off 30 s, 2 min, 8 min; after 5 receives messages go to the DLQ. In this hypothetical incident 1,200 jobs dead-letter over 40 minutes; once the tool recovers, operators replay the DLQ at a throttled 50/minute to avoid a thundering herd, and idempotency keys ensure the 3% that had actually completed before failing do not double-send customer emails.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +583,28 @@ retry policy: exponential backoff with jitter; max receives -&gt; DLQ; DLQ depth
 <p><strong>Q3. Queue or pub/sub for job completion events?</strong> Pub/sub fan-out: billing, notifications, and analytics each subscribe independently; a queue would force consumers to compete for the same message.</p>
 <p><strong>Q4. A poison message keeps crashing workers. Response?</strong> Max-receive count routes it to the DLQ; alarm, inspect payload, fix producer validation, replay or discard with an audit note.</p>
 <p><strong>Q5. How do you size worker autoscaling?</strong> Workers = arrival rate x processing time / target utilisation (Little's law), scale on queue depth and oldest-message age, cap concurrency to protect downstream quotas.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="queue-throughput-and-backlog-derived">Queue throughput and backlog, derived</h3>
+<p>Little's law governs every queue in this comparison: mean messages in system \(L=\lambda W\), where \(\lambda\) is arrival rate and \(W\) mean time in system (wait plus processing). Stability needs service capacity \(\mu_{total}=c\mu\) (workers \(c\), each rate \(\mu\)) to exceed \(\lambda\); utilisation \(\rho=\lambda/(c\mu)\) then controls waiting nonlinearly — in an M/M/1 approximation mean wait scales as \(\rho/(1-\rho)\), so going from \(\rho=0.8\) to \(0.95\) multiplies wait roughly fivefold, which is why autoscaling targets sit near 70–80% rather than 95%.</p>
+<div class="math-display">\[L=\lambda W,\qquad \rho=\frac{\lambda}{c\mu}&lt;1,\qquad T_{drain}=\frac{B}{c\mu-\lambda}\]</div>
+<p>The drain equation sizes incident recovery: a backlog \(B\) clears only at the surplus rate \(c\mu-\lambda\), so a fleet provisioned exactly for steady state never catches up after an outage. Visibility/ack deadlines must exceed p99 processing time plus heartbeat slack; too short and messages redeliver while still being processed (duplicate side effects), too long and a crashed worker's job waits idle. Ordering guarantees cost parallelism: FIFO/ordering-key throughput is capped per key or message group, so the number of distinct keys must exceed required concurrency.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: document-ingestion jobs arrive at \(\lambda=12\)/s, each takes 20 s of worker time, so \(L=240\) concurrent jobs; at \(\rho=0.75\) the fleet is \(c=320\) workers. A 30-minute downstream outage with workers paused accumulates \(B=12\times1800=21{,}600\) jobs. After recovery, surplus capacity is \(320/20-12=4\) jobs/s, so \(T_{drain}=5400\) s = 90 minutes — three times the outage. Sensitivity: doubling the fleet for one hour raises surplus to 20 jobs/s and drains in 18 minutes, usually cheaper than breaching a freshness SLA; conversely if job time doubles to 40 s (larger documents), required concurrency doubles to 640 at the same \(\rho\), and a fleet sized on the old mean silently saturates with wait times exploding per the \(\rho/(1-\rho)\) curve.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Poison messages — payloads that crash every consumer — loop until max-receive/DLQ policy parks them; without a DLQ they also block ordered groups behind them. Retry storms arise when consumers retry synchronously inside the handler and the queue redelivers on top, multiplying load on a struggling downstream; use queue-native backoff and cap in-flight concurrency per dependency. Exactly-once claims deserve scrutiny: Pub/Sub exactly-once delivery and SQS FIFO deduplication cover delivery within windows, not your side effects, so idempotent consumers remain mandatory. Event routers (EventBridge/Event Grid) add schema/versioning failure modes: a producer's new field or renamed event type silently stops matching rules, so contract tests and a catch-all archive rule are cheap insurance. Message-size limits force claim-check patterns (payload in object storage, pointer in message) for document-sized events.</p>
+<p>Batching trades latency for throughput in the same framework: receiving \(b\) messages per poll amortises request cost and raises per-worker utilisation, but a batch that fails midway must not ack the unprocessed remainder, so partial-batch responses or per-message ack discipline are required wherever the platform supports them.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(\rho\) would exceed ~0.8 at peak, then add workers or shed load; latency, not throughput, is what breaks first.</li>
+<li>If \(T_{drain}\) after a plausible outage exceeds the freshness SLA, then pre-authorise burst capacity or accept and document the breach.</li>
+<li>If ordering is required only per entity, then key by entity and ensure distinct keys \(\gg\) worker count; if global order is truly required, accept single-threaded throughput.</li>
+<li>If processing p99 exceeds the visibility/ack deadline, then heartbeat-extend or split the job; never just raise retries.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html">AWS — Amazon SQS visibility timeout</a></li>
+<li><a href="https://docs.cloud.google.com/pubsub/docs/publisher">Google Cloud — Publish messages to Pub/Sub topics (ordering and delivery)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>SQS/SNS/EventBridge (AWS), Pub/Sub/Eventarc (Google), Service Bus/Event Grid (Azure).</li>
@@ -565,7 +622,7 @@ retry policy: exponential backoff with jitter; max receives -&gt; DLQ; DLQ depth
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0421-managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search.html'>&larr; Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</a><a class='next' href='0423-secrets-kms-and-encryption-across-clouds.html'>Secrets, KMS and encryption across clouds &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#queue-throughput-and-backlog-derived'>Queue throughput and backlog, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

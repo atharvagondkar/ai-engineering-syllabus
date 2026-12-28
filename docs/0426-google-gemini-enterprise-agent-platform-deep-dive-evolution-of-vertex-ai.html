@@ -4,6 +4,9 @@
 <title>Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai">Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,891 words · ~9 min read</div><article><h1 id="google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai">Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Google Gemini Enterprise Agent Platform is Google Cloud's agent-building and agent-running platform, the evolution of Vertex AI: it unifies model access (Gemini models and Model Garden third-party/open models), agent development (Agent Studio low-code and the Agent Development Kit, ADK, code-first), Agent Runtime for deploying long-running stateful agents, Memory Bank for persistent agent memory, an agent/MCP registry for discovering tools and agents, and governance/observability (tracing, evaluation, policy). Where Vertex AI was framed around ML models and endpoints, the renamed platform is framed around agents as the deployable unit.</p>
@@ -496,7 +499,27 @@ govern:  traces, evals, policy, IAM (service account per agent)
 cost  =  model tokens + runtime consumption + memory/search operations</code></pre>
 <p>Key design choices: ADK versus Studio (code review and CI favour ADK for production), memory scope and consent, tool registry governance (who may publish an MCP server other agents can call), and evaluation design — trajectory-level scoring, not just final-answer checks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Google Gemini Enterprise Agent Platform deep-dive (evolution of</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Vertex AI)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Evolution of Vertex AI; agent is the deployable unit</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Build: ADK (code-first) or Agent Studio (low-code)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Memory Bank = long-term per-user facts</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Registry catalogues agents and MCP servers</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Google Gemini Enterprise Agent Platform deep-dive (evolution of    |
 | Vertex AI)                                                         |
 +--------------------------------------------------------------------+
@@ -519,7 +542,7 @@ cost  =  model tokens + runtime consumption + memory/search operations</code></p
                                   v
 +--------------------------------------------------------------------+
 | 4. Registry catalogues agents and MCP servers                      |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a bank builds a relationship-manager copilot with ADK. The root agent delegates to sub-agents for portfolio lookup (BigQuery-backed tool), document Q&amp;A (grounded search over product PDFs with ACLs), and meeting-note drafting. Deployed to Agent Runtime, sessions persist across a manager's day; Memory Bank retains client preferences ("prefers Hindi summaries", "quarterly review in March") with explicit consent and a deletion path. Tools are registered in the MCP registry with owners and scopes; the portfolio tool requires the manager's delegated identity so row-level security in BigQuery still applies. Evaluation: a 250-case golden set runs in CI on every ADK change; online evaluation samples 10% of sessions for groundedness. In this hypothetical, prep time per client meeting drops from 45 to 15 minutes, and the two production incidents in the first quarter are both tool-permission misconfigurations caught by trace review — illustrating that governance, not model quality, was the binding constraint.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +569,27 @@ cost  =  model tokens + runtime consumption + memory/search operations</code></p
 <p><strong>Q3. How does Memory Bank differ from session state?</strong> Session state is short-term conversation context; Memory Bank persists extracted long-term facts per user across sessions, with consent and deletion controls.</p>
 <p><strong>Q4. How do you secure tool access?</strong> Per-agent service accounts, delegated user identity where data ACLs matter, registry approval for published MCP servers, and trace-level audit of every tool call.</p>
 <p><strong>Q5. How do you evaluate agents on this platform?</strong> Golden datasets in CI, trajectory and groundedness scoring, online sampled evaluation, and promotion thresholds — measured per agent version.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="context-sessions-and-memory-economics-derived">Context, sessions and memory economics, derived</h3>
+<p>Gemini Enterprise Agent Platform (the evolution of Vertex AI) separates three state tiers with different cost curves: the model's context window (paid per token, per call), Sessions (the ordered event record of one conversation), and Memory Bank (extracted long-term facts retrieved across sessions). Resending a session of length \(L\) tokens on every turn repeats the quadratic trap: over \(m\) turns input cost grows as \(\approx s m^2/2\) for per-turn growth \(s\). Retrieving \(k\) memories of average length \(\ell\) instead costs a near-constant \(k\ell\) tokens per turn, so memory pays for itself once \(s m/2 &gt; k\ell\), typically within a handful of turns for chatty agents.</p>
+<div class="math-display">\[C_{turn}\approx p_{in}\big(S_{sys}+k\ell+L_{recent}\big)+p_{out}y,\qquad \text{memory wins when } k\ell+L_{recent} &lt; \frac{s m}{2}\]</div>
+<p>Retrieval quality bounds the benefit: if Memory Bank recall of relevant facts is \(r\) and precision is \(q\), the agent sees \(k q\) useful facts and \((1-r)\) of what it needed is missing, so increasing \(k\) trades token cost and distraction (low \(q\) facts) against coverage. Delegated identity changes the security equation rather than the cost one: tools executing as the user inherit row-level security, so authorisation is enforced by the data layer instead of by prompt discipline.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a field-service copilot runs 8,000 sessions/day, \(m=18\) turns each, \(s=900\) tokens of growth per turn. Full-history resend averages about \(900\times18/2=8{,}100\) history tokens per call late in the session; retrieving \(k=8\) memories at \(\ell=60\) tokens plus a 1,500-token recent window costs about 1,980 tokens — roughly a \(4\times\) input saving on long sessions, before counting latency. Sensitivity: if sessions are mostly \(m=3\) turns, memory extraction and retrieval overhead never pays back and plain session context is simpler and cheaper; if memory precision drops to \(q=0.5\), half the retrieved facts are noise, and in this hypothetical groundedness falls despite lower cost — so tune \(k\) and extraction prompts on evals, not on token spend alone. Multi-regional Memory Bank paired with regional runtimes also reintroduces residency questions for the stored facts.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Renames are a real migration hazard: Vertex AI / Agent Engine names map onto Agent Runtime, Sessions and Memory Bank, while API resources and IAM permissions may retain older identifiers — pin SDK versions and test IAM after upgrades, since broad roles have had session/memory permissions removed in favour of specific roles. Memory extraction is a model call with its own failure modes: it can store hallucinated preferences, sensitive facts without consent, or stale facts that later override correct user statements; provide inspection, TTL and deletion, and scope memories per user and agent. Sub-agent delegation multiplies tool-permission surface — the root agent's identity and each tool's required scopes must be audited as a graph, not per agent. Grounded search over enterprise corpora inherits ACL sync lag from source systems, so revocation testing matters as much here as in any RAG stack.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If median \(m\) is under ~5 turns, then skip long-term memory; if sessions are long or recurring per user, then Memory Bank with measured \(r\) and \(q\) earns its cost.</li>
+<li>If a tool touches user-scoped data, then require delegated user identity so data-layer ACLs apply; service identity only for genuinely shared resources.</li>
+<li>If memory precision \(q\) on evals falls below ~0.8, then reduce \(k\), tighten extraction, or require confirmation before storing — do not compensate with a bigger context window.</li>
+<li>If upgrading SDKs across the Vertex AI → Gemini Enterprise rename, then re-run IAM and session/memory integration tests before rollout, not after.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/agents">Google Cloud — Gemini Enterprise Agent Platform, agents overview</a></li>
+<li><a href="https://cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk">Google Cloud — Use Memory Bank with ADK</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Evolution of Vertex AI; agent is the deployable unit.</li>
@@ -562,7 +606,7 @@ cost  =  model tokens + runtime consumption + memory/search operations</code></p
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0425-amazon-bedrock-agentcore-deep-dive.html'>&larr; Amazon Bedrock + AgentCore deep-dive</a><a class='next' href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#context-sessions-and-memory-economics-derived'>Context, sessions and memory economics, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

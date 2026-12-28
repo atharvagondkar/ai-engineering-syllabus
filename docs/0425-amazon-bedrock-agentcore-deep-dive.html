@@ -4,6 +4,9 @@
 <title>Amazon Bedrock + AgentCore deep-dive · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="amazon-bedrock-agentcore-deep-dive">Amazon Bedrock + AgentCore deep-dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Amazon Bedrock + AgentCore deep-dive</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,946 words · ~10 min read</div><article><h1 id="amazon-bedrock-agentcore-deep-dive">Amazon Bedrock + AgentCore deep-dive</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Amazon Bedrock is AWS's managed model service: a catalogue of foundation models (Anthropic Claude, Amazon Nova, Meta Llama, Mistral and others) behind one API, with provisioned throughput, guardrails, knowledge bases, and fine-tuning options. Amazon Bedrock AgentCore is the companion agent platform: managed infrastructure for running agents in production, comprising Harness (a managed agent loop you define and invoke), Runtime (serverless execution for your own agent code), Memory (short- and long-term agent memory), Gateway (turning APIs and Lambda functions into MCP tools), Identity (agent authentication to downstream services), Policy (Cedar-based guardrails on tool use), Observability, Evaluations, and built-in Browser and Code Interpreter tools. Bedrock answers "which model, called how"; AgentCore answers "where does my agent loop run, with what memory, tools, identity, and controls".</p>
@@ -496,7 +499,27 @@
 cost = model tokens + Runtime consumption + Gateway/tool calls + Memory storage/ops</code></pre>
 <p>Design decisions that matter: session granularity (per user, per task), memory retention and consent, which tools need Policy gates versus free use, and evaluation thresholds that block promotion of a new agent version.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Amazon Bedrock + AgentCore deep-dive</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Bedrock = models; AgentCore = agent runtime (Runtime, Memory,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Gateway, Identity, Policy, Observability,...</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Gateway: APIs/Lambda -&gt; MCP tools with semantic selection</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Identity separates agent credentials from user credentials</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Memory: short-term session context + long-term extracted facts</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Amazon Bedrock + AgentCore deep-dive                               |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +542,7 @@ cost = model tokens + Runtime consumption + Gateway/tool calls + Memory storage/
                                   v
 +--------------------------------------------------------------------+
 | 4. Memory: short-term session context + long-term extracted facts  |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a returns-processing agent for a retailer. The agent runs on AgentCore Runtime; Gateway exposes order lookup (REST API), refund issuance (Lambda), and carrier label creation as MCP tools. Policy rules in Cedar allow refunds up to a hypothetical $200 autonomously, require human approval above that, and forbid refunding an order whose owner differs from the authenticated user. Memory stores each customer's preferred refund method across sessions. Identity gives the agent its own credentials to the order system, scoped read-only except the refund endpoint. Evaluations run on 5% of live sessions plus a 300-case golden set in CI; a prompt change that drops task success from 91% to 87% on the golden set blocks deployment. In this hypothetical, median resolution time falls from 9 minutes (human queue) to 70 seconds, with 18% of cases escalated by policy or low confidence — the escalation path, not the happy path, is what makes the system deployable.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +569,27 @@ cost = model tokens + Runtime consumption + Gateway/tool calls + Memory storage/
 <p><strong>Q3. How does Gateway help tool use at scale?</strong> It converts APIs/Lambda into MCP tools and offers semantic tool selection, so the agent retrieves relevant tools instead of carrying every schema in context.</p>
 <p><strong>Q4. How do you evaluate an AgentCore agent before launch?</strong> Golden dataset offline in CI with task-success and tool-correctness scores, shadow/online evaluation on sampled traffic, and promotion gates tied to thresholds.</p>
 <p><strong>Q5. What are the lock-in and exit considerations?</strong> Agent code and MCP tools are portable; Memory contents, Cedar policies, and Identity wiring are AWS-specific. Keep prompts, evals, and tool contracts in your repo as the portable assets.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="session-cost-and-tool-call-budget-derived">Session cost and tool-call budget, derived</h3>
+<p>On AgentCore, the unit of isolation is the session (Runtime microVM), and the unit of cost is active session time plus model tokens plus tool invocations. A session making \(m\) model calls with input/output tokens \((x_i,y_i)\) and \(t\) tool calls costs the sum of token charges, runtime duration (including idle waiting on tools or humans, depending on billing of active versus idle time), memory operations and gateway requests. The design lever is context growth: if each turn appends \(s\) tokens of history and the full history is resent, input tokens over \(m\) turns grow quadratically, \(\sum_{i=1}^{m} i s \approx s m^2/2\), so summarisation or Memory-based recall that caps resent context at \(S_{cap}\) converts quadratic cost into linear.</p>
+<div class="math-display">\[C_{session}=\sum_{i=1}^{m}(p_{in}x_i+p_{out}y_i)+p_{rt}T_{active}+t\,p_{gw},\qquad x_i\approx \min(i s,\,S_{cap})\]</div>
+<p>Policy evaluation (Cedar via Policy) and evaluations add a second budget: sampling fraction \(f\) of sessions for online evaluation costs \(f\) times judge-model spend, and its detection power for a regression of size \(\delta\) in success rate scales with \(\sqrt{fN}\) sessions — halving \(f\) does not halve protection, it multiplies the standard error by \(\sqrt{2}\).</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a procurement agent runs 20,000 sessions/day, averaging \(m=14\) model calls, 6k input and 400 output tokens per call uncapped. Input volume is \(20{,}000\times14\times6{,}000=1.68\)B tokens/day; capping resent context with Memory summaries at an effective 3k input tokens halves that to 0.84B, dwarfing runtime and gateway charges at any plausible token price. Sensitivity: if sessions lengthen to \(m=30\) (multi-day approvals), uncapped quadratic growth makes input tokens per session roughly \(4.6\times\) the \(m=14\) case while capped growth is only \(2.1\times\) — context discipline matters more as agents get more autonomous. If instead tool latency dominates and sessions idle-wait on enterprise APIs, runtime duration and timeout configuration become the cost and reliability lever, and asynchronous invocation with callbacks beats holding sessions open.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Identity is the sharp edge: the Runtime execution role is reachable by code in the session, so an over-broad role turns prompt injection into AWS API access; scope it to the minimum and let Identity's token vault broker third-party OAuth so refresh tokens never enter context. Gateway targets aggregate many tools behind one endpoint — a single gateway role shared across sensitive and benign targets caps nothing, so split gateways by sensitivity and put Cedar policy in front of consequential tools. Memory extraction can persist facts the user never consented to retain, and long-term records may not expire by default; set retention, namespace by actor, and provide deletion. Session isolation cuts both ways: state kept only in the microVM dies with it, so anything needed after resume belongs in Memory or your own store. Finally, Harness (managed loop) versus Runtime (bring your own code) is a control trade-off — verify current component names, regions and limits in the docs before committing, as this surface changes quickly.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(m\) routinely exceeds ~10 turns, then cap resent context via summarisation/Memory and measure token cost per resolved session, not per call.</li>
+<li>If a tool can move money, delete data or message customers, then gate it with policy (Cedar) plus human approval above a stated threshold; prompt instructions alone are not a control.</li>
+<li>If evaluation sampling \(fN\) gives a standard error larger than the regression you must catch, then raise \(f\) or run a fixed golden set in CI before deploy.</li>
+<li>If the agent needs custom orchestration, protocols or dependencies, then choose Runtime; if a managed loop with declared tools suffices, then Harness reduces code you operate.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html">AWS — Amazon Bedrock AgentCore overview</a></li>
+<li><a href="https://docs.aws.amazon.com/bedrock-agentcore/">AWS — Amazon Bedrock AgentCore documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bedrock = models; AgentCore = agent runtime (Runtime, Memory, Gateway, Identity, Policy, Observability, Evaluations, Browser, Code Interpreter).</li>
@@ -562,7 +606,7 @@ cost = model tokens + Runtime consumption + Gateway/tool calls + Memory storage/
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0424-data-residency-sovereignty-and-regional-deployment.html'>&larr; Data residency, sovereignty and regional deployment</a><a class='next' href='0426-google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai.html'>Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#session-cost-and-tool-call-budget-derived'>Session cost and tool-call budget, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

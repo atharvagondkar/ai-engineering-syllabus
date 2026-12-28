@@ -4,6 +4,9 @@
 <title>Field learnings into product/model roadmap · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="field-learnings-into-product-model-roadmap">Field learnings into product/model roadmap</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Field learnings into product/model roadmap</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,655 words · ~8 min read</div><article><h1 id="field-learnings-into-product-model-roadmap">Field learnings into product/model roadmap</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Field learnings into product/model roadmap is the feedback system by which FDE deployment experience changes what the vendor builds: repeated customer patterns become platform features, integration connectors, eval suites, or model improvements, while one-off needs stay configuration or are declined. It includes structured field-feedback memos, pattern tracking across accounts, bespoke-versus-platform decision criteria, and direct collaboration with product and research teams on capabilities and failure modes observed in production.</p>
@@ -500,7 +503,33 @@ bespoke vs platform test:
                roadmap-conflicting, or unsafe</code></pre>
 <p>Cadence matters: weekly FDE-product sync for pattern triage, monthly roadmap input with quantified leverage, and closed-loop communication back to FDEs and customers when learnings ship. FDEs also validate product changes in the field: beta features deployed with friendly customers, eval results reported back. Incentives must reward contribution — asset reuse and roadmap impact counted in FDE reviews — or delivery pressure crowds feedback out.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Field learnings into product/model roadmap</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Memo format: pattern, accounts affected, workaround cost,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">evidence, proposal, leverage</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Registry: third occurrence of a workaround triggers platform</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">discussion</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Platform if pattern repeats and cost recurs</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Model feedback = labelled failure cases and evals, not</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">adjectives</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Field learnings into product/model roadmap                         |
 +--------------------------------------------------------------------+
                                   |
@@ -525,7 +554,7 @@ bespoke vs platform test:
 +--------------------------------------------------------------------+
 | 4. Model feedback = labelled failure cases and evals, not          |
 | adjectives                                                         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: across three insurance deployments, FDEs each build a workaround for scanned-document extraction failures: confidence gating plus human-review queue routing. The third FDE files a field memo quantifying it: workaround costs about 2.5 weeks per deployment, affects all document-heavy segments, and failure examples show systematic errors on low-quality scans. Product decision: build extraction-confidence routing as a platform feature with a review-queue integration; research receives 400 labelled failure cases, improving the extraction model's scan robustness in the next release. Deployment time for the next four insurance customers drops by roughly two weeks each, and the workaround code is retired. In this hypothetical, the memo's quantified leverage — accounts affected, recurring cost, attached eval cases — is what moved it from anecdote to roadmap.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -551,6 +580,19 @@ bespoke vs platform test:
 <p><strong>Q3. What does research need from the field?</strong> Reproducible failure examples with expected behaviour, eval cases, severity and frequency — not general quality complaints.</p>
 <p><strong>Q4. How do you keep feedback flowing under delivery pressure?</strong> Lightweight memo format, registry automation, incentives counting reuse/roadmap impact, closed-loop reporting.</p>
 <p><strong>Q5. Example of a field learning that changed the product?</strong> Structure: pattern across accounts, workaround cost, evidence, proposal, shipped change, measured leverage.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A field learning becomes a roadmap item when its leverage exceeds its build cost, and leverage can be estimated rather than asserted. Multiply the number of accounts affected \(A\) by the recurring cost per account \(C\), in engineer-weeks per deployment or per quarter, by a confidence factor reflecting how well-evidenced the pattern is, then divide by the platform build cost \(B\). Scores above one mean the platform investment pays for itself in avoided field work alone, before counting customer value. Frequency evidence also updates beliefs: if a workaround appears in three of the last four comparable deployments, a simple Bayesian intuition says the next deployment probably needs it too, whereas one appearance in ten deployments is an anecdote until corroborated. Attaching labelled failure cases converts the memo from opinion into training and evaluation data, which is often where the compounding value sits.</p>
+<div class="math-display">\[\text{Leverage}=\frac{A \times C \times \text{confidence}}{B}\]</div>
+<p>The confidence factor deserves honesty: direct observation across independent customers deserves \(0.8\) or more, while a single customer's idiosyncratic process, however loudly reported, deserves \(0.3\) until a second account confirms it.</p>
+<p><strong>Second hypothetical.</strong> Imagine, hypothetically, FDEs at five retail deployments each building a workaround for returns-reason classification, because the model confuses damaged-in-transit with customer-changed-mind and the distinction drives carrier chargebacks. Each workaround costs about \(1.5\) engineer-weeks to build and tune per deployment, and eight further retail accounts are in the pipeline. With confidence \(0.8\) from five independent sightings, expected avoided work is \(8\times1.5\times0.8=9.6\) engineer-weeks. Sensitivity check: if the platform fix costs six engineer-weeks, leverage is \(9.6/6=1.6\) and the roadmap case is strong; if only two pipeline accounts materialise, avoided work falls to \(2.4\) weeks and the same fix is a poor investment unless the labelled cases also improve the base model for other sectors. The memo should therefore state pipeline assumptions explicitly, because the decision flips on them.</p>
+<p>Edge cases corrupt field signals in familiar ways. The loudest customer is rarely the most representative, and enterprise accounts with the most FDE attention generate the most memos, biasing the roadmap toward their segment. Survivorship bias hides the deployments that churned quietly, whose learnings never get filed. Confidential customer data cannot travel into a general memo, so failure examples must be sanitised or synthesised without losing the pattern that matters. Workarounds sometimes encode a customer's broken upstream process, and productising them enshrines that brokenness for everyone. Model improvements can also obsolete a requested feature between memo and release, making periodic revalidation worthwhile.</p>
+<p>Use thresholds to route learnings. If the same workaround appears at three or more independent accounts, then file a quantified memo with leverage arithmetic and attached eval cases, whether or not anyone asked. If leverage exceeds roughly \(1.5\), then argue for roadmap placement in the next planning cycle; between \(0.7\) and \(1.5\), package it as a reusable asset instead. If a single account's need is deep but unrepresentative, then build it as a priced bespoke extension rather than bending the platform. If the learning concerns model behaviour, then deliver labelled failure cases to the research or model team, not just prose. If a memo's pipeline assumptions change materially, then update the leverage score rather than letting a stale number keep winning arguments.</p>
+<p>Close the loop with the FDEs who filed the learning. Telling the field what was built, what was rejected and why keeps memos coming; silence teaches engineers that field reporting is a tax with no return, and the next workaround stays local and invisible. A short note linking the shipped feature to the originating deployments, with the leverage arithmetic that justified it, also calibrates future memos toward evidence rather than volume.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.palantir.com/docs/foundry/architecture-center/platforms">Palantir — Integrated platforms: AIP, Foundry, and Apollo</a></li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective context engineering for AI agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Memo format: pattern, accounts affected, workaround cost, evidence, proposal, leverage.</li>
@@ -562,7 +604,7 @@ bespoke vs platform test:
 </ul>
 <p>A final discipline is credit and visibility: when a field learning ships, name the deployments and customers (with permission) that surfaced it, in release notes and internal reviews. That recognition is not vanity; it is the incentive engine that keeps busy FDEs filing memos, and it gives sponsors evidence that their deployment improves the platform they bought into, strengthening renewal conversations.</p></article><nav class='pager'><a href='0450-handover-runbooks-and-reusable-assets.html'>&larr; Handover, runbooks and reusable assets</a><a class='next' href='0452-multi-engagement-prioritisation-and-embedded-travel-work.html'>Multi-engagement prioritisation and embedded/travel work &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

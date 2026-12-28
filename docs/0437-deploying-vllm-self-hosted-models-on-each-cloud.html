@@ -4,6 +4,9 @@
 <title>Deploying vLLM/self-hosted models on each cloud · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="deploying-vllm-self-hosted-models-on-each-cloud">Deploying vLLM/self-hosted models on each cloud</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Deploying vLLM/self-hosted models on each cloud</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,883 words · ~9 min read</div><article><h1 id="deploying-vllm-self-hosted-models-on-each-cloud">Deploying vLLM/self-hosted models on each cloud</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Deploying vLLM on cloud means self-hosting open-weight LLMs with the vLLM inference engine on GPU node pools — typically Kubernetes on EKS (AWS), GKE (Google), or AKS (Azure) — instead of calling a managed model API. vLLM provides PagedAttention KV-cache management, continuous batching, and an OpenAI-compatible server; the cloud provides GPU instances, container orchestration, model storage, ingress, and autoscaling. The decision is an economics-and-control trade: per-token cost and data control versus operating GPU capacity, upgrades, and reliability yourself.</p>
@@ -495,7 +498,30 @@ autoscale signal: waiting_queue_depth and TTFT p95, not GPU utilisation alone
 cold start = image pull + weight download (GB / bandwidth) + engine warmup</code></pre>
 <p>Cloud specifics: AWS offers Capacity Blocks/reservations and EKS with Karpenter for GPU provisioning; GKE has strong GPU/TPU integration and DWS (Dynamic Workload Scheduler) for batch capacity; AKS integrates Azure GPU SKUs and confidential computing options. Spot/preemptible GPUs cut cost for batch inference with checkpoint-free stateless replicas. Observability must include vLLM metrics (running/waiting requests, KV-cache usage, TTFT/TPOT histograms) exported to Prometheus/OTel, plus the same quality evals as any model change — self-hosting makes model version your responsibility.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Deploying vLLM/self-hosted models on each cloud</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. vLLM: PagedAttention, continuous batching, OpenAI-compatible</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">API</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Cost/1M tokens = GPU-hour cost / (tokens-per-sec x 3600) x 1e6,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">divided by utilisation</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Autoscale on queue depth/TTFT, not CPU</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Node pools: EKS/GKE/AKS GPU pools with taints</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Deploying vLLM/self-hosted models on each cloud                    |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +545,7 @@ cold start = image pull + weight download (GB / bandwidth) + engine warmup</code
                                   v
 +--------------------------------------------------------------------+
 | 4. Node pools: EKS/GKE/AKS GPU pools with taints                   |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a workload sustains 9,000 output tokens/second average, 16,000 peak, on a 32B open model in FP8. One H100 replica with vLLM sustains a hypothetical 2,600 output tokens/second at the latency SLO, so average needs 4 replicas, peak 7. H100 nodes cost a hypothetical $3.90/GPU-hour on-demand. Running 7 replicas around the clock costs 7 x 24 x $3.90 ≈ $655/day for 778M output tokens/day, about $0.84 per 1M output tokens at average utilisation — but autoscaling 4→7 with traffic cuts cost to roughly $520/day, about $0.67/1M. A managed API for a comparable model at a hypothetical $2.40/1M output tokens would cost about $1,867/day. Self-hosting saves roughly $1,300/day in this hypothetical, against which stand platform engineering time, on-call, and upgrade work. Sensitivity: if average volume fell to 2,000 tokens/second, utilisation collapses and the API wins; the decision flips on sustained throughput, not peak.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +572,19 @@ cold start = image pull + weight download (GB / bandwidth) + engine warmup</code
 <p><strong>Q3. EKS, GKE, or AKS for GPU serving?</strong> Follow estate and GPU availability; mechanics are similar — node pools, device plugins, taints — while capacity mechanisms (Capacity Blocks, DWS, reservations) differ.</p>
 <p><strong>Q4. How do you size replicas?</strong> Per-replica tokens/second at latency SLO from load tests with your token mix, replicas = peak demand / per-replica throughput, plus headroom for node loss.</p>
 <p><strong>Q5. What breaks first in production?</strong> KV-cache memory under long contexts, cold-start lag during spikes, and quality drift after engine/model upgrades without eval gates.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Sizing vLLM replicas is Little's law plus a memory budget. Concurrency \(L\), arrival rate \(\lambda\) and response time \(W\) obey \(L=\lambda W\); if requests arrive at 40 per second and each generation takes 6 seconds at the latency SLO, about 240 sequences are concurrently resident, and their KV cache must fit beside the weights. Per-token KV memory for a transformer is approximately</p>
+<div class="math-display">\[M_{\text{KV/token}} = 2 \times n_{\text{layers}} \times n_{\text{kv-heads}} \times d_{\text{head}} \times \text{bytes},\]</div>
+<p>so a hypothetical 40-layer model with 8 KV heads, head dimension 128 and FP8 cache uses about 82 KB per token; 240 sequences averaging 3,000 cached tokens need roughly 59 GB of KV space, which may exceed what remains on an 80 GB card after weights and activations. That is why long-context workloads become memory-bound before they become compute-bound, and why prefix caching, chunked prefill and quantised KV change replica counts more than raw FLOPS marketing. Throughput per replica must be measured at your token mix: prefill-heavy document workloads and decode-heavy chat workloads stress different resources, and a benchmark with 128-token prompts says little about either.</p>
+<p>Second hypothetical: a 14B coding-assistant model in FP8 serves 25 requests per second peak with 4.5-second generations, implying about 113 concurrent sequences. One replica sustains a measured 1,900 output tokens per second at the SLO against peak demand of 5,200, so three replicas cover peak and two cover the 3,100-token average. On hypothetical USD 1.90 GPU-hours, running three replicas around the clock costs about USD 137 daily; autoscaling between two and three with queue-depth triggers averages USD 112. Sensitivity: if average context grows from 6k to 16k tokens as repositories are indexed more deeply, KV pressure cuts per-replica throughput to an assumed 1,250 tokens per second, peak needs five replicas, and the self-hosting advantage over a managed API narrows by roughly 60% — context growth, not request growth, is the cost driver to forecast.</p>
+<p>Edge cases differ by cloud in operationally important ways. GPU capacity is regional and quota-gated, so an autoscaling policy that works in one region may pend indefinitely in another during a capacity crunch; reservations and multi-zone node pools are the mitigation, not hope. Cold starts include image pull, weight download and CUDA graph capture, stretching to minutes unless weights are pre-pulled or snapshotted. Spot or preemptible GPUs suit batch embedding jobs but cause latency cliffs for interactive serving when reclaimed mid-generation. Engine upgrades change numerics and occasionally quality, so vLLM version bumps deserve the same eval gate as model swaps. Tensor parallelism across nodes adds network sensitivity that single-node replicas avoid.</p>
+<p>Decision rules: if KV memory at target concurrency exceeds 70% of device memory after weights, reduce max context, quantise cache or add replicas before tuning batch sizes. If autoscaling signals use CPU rather than queue depth or time-to-first-token, replace them; GPU serving saturates silently on CPU metrics. If cold start exceeds the latency SLO budget, keep a warm minimum replica count and pre-pull weights. If a region cannot guarantee GPU capacity for peak plus one node failure, split across zones or clouds. If an engine or model upgrade has not passed the eval gate, canary it on one replica before fleet rollout.</p>
+<p>Quantisation choices belong in the same sizing conversation: FP8 weights roughly halve memory versus BF16 and often raise throughput, but quality deltas are workload-specific and must pass the eval gate, especially for code and multilingual traffic. Speculative decoding can cut latency for predictable outputs while adding a draft model's memory footprint, trading the resource that long-context workloads are shortest on. Across clouds, the practical differences are GPU generations available per region, interconnect for tensor parallelism, and how quickly quota increases are granted; the vLLM configuration itself ports almost unchanged. Benchmarking on the target cloud with production-like prompts, rather than trusting published tokens-per-second, is what separates a sizing estimate from a capacity plan.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.vllm.ai/en/latest/getting_started/quickstart.html">vLLM documentation — quickstart</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html">vLLM documentation — OpenAI-compatible server</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>vLLM: PagedAttention, continuous batching, OpenAI-compatible API; you operate GPUs and reliability.</li>
@@ -565,7 +604,7 @@ cold start = image pull + weight download (GB / bandwidth) + engine warmup</code
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0436-multi-cloud-hybrid-and-portability-vs-lock-in.html'>&larr; Multi-cloud, hybrid and portability vs lock-in</a><a class='next' href='0438-fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consult.html'>FDE role and operating model vs SWE, solutions architect, customer success, consulting &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

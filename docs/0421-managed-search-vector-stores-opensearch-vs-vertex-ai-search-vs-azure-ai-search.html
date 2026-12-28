@@ -4,6 +4,9 @@
 <title>Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search">Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,877 words · ~9 min read</div><article><h1 id="managed-search-vector-stores-opensearch-vs-vertex-ai-search-vs-azure-ai-search">Managed search/vector stores: OpenSearch vs Vertex AI Search vs Azure AI Search</h1>
 <blockquote>L18. Cloud deployment I: AWS vs Google Cloud vs Azure foundations (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Managed search/vector stores are hosted services that index text and embeddings and answer hybrid queries — keyword (BM25), vector similarity, and filtered by metadata/access-control lists — without operating the underlying cluster. The main offerings are Amazon OpenSearch Service (and OpenSearch Serverless), Google Vertex AI Search / Gemini Enterprise Agent Platform search, and Azure AI Search. They sit between a raw vector database (pgvector, Qdrant, Milvus, Pinecone) and a full enterprise-search product with connectors, chunking, and grounded-answer generation built in.</p>
@@ -495,7 +498,30 @@ query cost          = search units provisioned x hours, or per-query pricing whe
 <p>OpenSearch exposes the most knobs: k-NN indexes (HNSW/IVF), BM25 tuning, custom analysers, and document-level security, at the cost of capacity planning in OCUs or nodes. Vertex AI Search leans productised: managed ingestion from Google sources and websites, built-in chunking/embeddings, and grounded generation, with less ranking control. Azure AI Search offers hybrid search with semantic ranker, skillsets for enrichment (OCR, entity extraction), and integrated vectorisation, scaling in search units and replicas/partitions. All three support ACL trimming, but the model differs: index-time ACL fields you maintain, versus connector-synced permissions from sources like SharePoint or Drive.</p>
 <p>Freshness is a pipeline, not a feature: change-data-capture or connector polling, re-chunking and re-embedding edited documents, tombstoning deletes, and re-indexing without downtime via aliases/blue-green indexes. Evaluate with a golden query set measuring recall@k and answer groundedness per index version before promoting it.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Managed search/vector stores: OpenSearch vs Vertex AI Search vs</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Azure AI Search</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Hybrid = BM25 + vector, fused by RRF: score = sum 1/(60 + rank)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Pre-filter ACLs during candidate generation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. HNSW memory vectors x (dims x bytes + graph overhead)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. OpenSearch = control, Vertex AI Search = productised, Azure AI</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">Search = Microsoft estate + enrichment</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Managed search/vector stores: OpenSearch vs Vertex AI Search vs    |
 | Azure AI Search                                                    |
 +--------------------------------------------------------------------+
@@ -519,7 +545,7 @@ query cost          = search units provisioned x hours, or per-query pricing whe
 +--------------------------------------------------------------------+
 | 4. OpenSearch = control, Vertex AI Search = productised, Azure AI  |
 | Search = Microsoft estate + enrichment                             |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal assistant indexes 800,000 documents into 6 million chunks, each with a 1,024-dimension embedding. Raw vectors are 6M x 1024 x 4 ≈ 24.6 GB in FP32, roughly double with HNSW graph overhead, so the index needs several search units/replicas for both memory and query throughput. Queries run 120/second at peak with ACL filters per employee group. In a hypothetical bake-off, pure vector recall@10 is 0.78, BM25 alone 0.71, hybrid with RRF 0.86, and hybrid plus cross-encoder rerank of top 100 reaches 0.90 but adds 180 ms p95. The team ships hybrid without rerank for interactive chat (latency budget 800 ms end-to-end) and enables rerank for a slower research mode. Freshness SLA is 15 minutes from document edit; connector polling every 5 minutes plus incremental indexing meets it, verified by synthetic canary documents.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +572,27 @@ query cost          = search units provisioned x hours, or per-query pricing whe
 <p><strong>Q3. Why hybrid instead of pure vector?</strong> Exact terms — part numbers, names, error codes — are where embeddings blur and BM25 excels; fusion lifts recall@k measurably on enterprise corpora.</p>
 <p><strong>Q4. How do you keep the index fresh?</strong> Incremental ingestion with change feeds, tombstones for deletes, alias-swapped reindexes for schema/embedding changes, and a monitored freshness-lag metric with alerts.</p>
 <p><strong>Q5. What do you measure before launch?</strong> Recall@k and MRR on golden queries, groundedness/faithfulness of answers, ACL leakage tests, p95 latency, freshness lag, and cost per 1,000 queries.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="index-memory-and-recall-derived">Index memory and recall, derived</h3>
+<p>A vector index trades memory for recall and latency. Raw vectors cost \(N d b\) bytes for \(N\) chunks of dimension \(d\) at \(b\) bytes; an HNSW graph adds roughly \(N \cdot M \cdot 8\)–\(16\) bytes of neighbour links for degree \(M\), plus the stored fields and inverted index for BM25. Scalar quantisation to int8 cuts vector bytes by \(4\times\) versus FP32 with small recall loss; binary quantisation cuts \(32\times\) but needs rescoring with full vectors to recover ranking quality. Recall itself is a curve in the search effort parameter (\(ef\) in HNSW): doubling \(ef\) typically buys a few points of recall@k at near-linear latency cost, so tune \(ef\) against a labelled set rather than copying defaults.</p>
+<div class="math-display">\[M_{index}\approx N d b + N M c_{link} + M_{text},\qquad \text{recall@}k=\frac{|\text{retrieved}_k \cap \text{relevant}|}{|\text{relevant}|}\]</div>
+<p>Hybrid fusion by reciprocal rank, \(\text{RRF}(x)=\sum_i 1/(k_0+\text{rank}_i(x))\) with \(k_0\approx60\), avoids calibrating BM25 and cosine scores onto one scale. Filtered search is the hidden term: with ACL selectivity \(s\) (fraction of chunks a user may see), post-filtering a top-\(k\) list returns only \(k s\) usable hits on average, so either pre-filter inside the graph traversal or over-fetch by \(1/s\).</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a legal assistant indexes 40 million chunks at \(d=768\). FP32 vectors alone are \(40\times10^6\cdot768\cdot4\approx123\) GB; int8 quantisation brings that to about 31 GB, and with \(M=16\) graph links plus text fields the index fits roughly 60–70 GB, i.e. a small cluster rather than a large one. ACL selectivity for a typical matter team is \(s=0.02\), so post-filtering top-100 yields about 2 permitted chunks — useless; the design must filter during traversal or partition indexes by matter. Sensitivity: halving chunk size doubles \(N\) and index memory while improving precision per chunk but hurting context completeness; raising \(d\) to 3072 quadruples vector memory for, in this hypothetical, +0.01 recall — quantisation plus reranking is the better spend until recall@10 on the golden set, not dimension count, says otherwise.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Embedding-model upgrades invalidate the whole index: old and new vectors live in different spaces, so plan dual-index migration with alias cutover and budget a full re-embed. Deletions and ACL changes propagate slowly through connectors; a revoked document that remains retrievable is a security incident, so test revocation latency explicitly. Near-duplicate chunks crowd the top-\(k\) with one document's paragraphs; deduplicate or cap per-document hits. Managed services differ in what is tunable — shard count, \(ef\), quantisation, filter semantics — and in whether vectors can be exported, which determines exit cost. Finally, freshness SLAs fail at the connector, not the index: polling intervals, change-feed limits and backfill throttling set the real lag.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(s &lt; 0.1\) for typical users, then require in-traversal filtering or per-tenant indexes; post-filtering will starve recall.</li>
+<li>If index memory exceeds one node's RAM at FP32, then quantise to int8 with rescoring before adding nodes; measure recall@k delta on labelled queries.</li>
+<li>If hybrid RRF does not beat the better single retriever by at least ~0.03 recall@10 on your golden set, then simplify to that retriever and spend latency on reranking.</li>
+<li>If re-embedding the corpus would take longer than your change window, then keep raw text plus chunk metadata exportable so migration is a batch job, not a rescue.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://learn.microsoft.com/en-au/azure/search/vector-search-overview">Microsoft Learn — Vector search overview (Azure AI Search)</a></li>
+<li><a href="https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html">AWS — k-NN search in Amazon OpenSearch Service</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Hybrid = BM25 + vector, fused by RRF: score = sum 1/(60 + rank); rerank top 50–200 if latency allows.</li>
@@ -563,7 +610,7 @@ query cost          = search units provisioned x hours, or per-query pricing whe
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0420-object-data-services-mapped-across-clouds.html'>&larr; Object/data services mapped across clouds</a><a class='next' href='0422-messaging-events-compared-sqs-sns-eventbridge-vs-pub-sub-vs-service-bus-event-gr.html'>Messaging/events compared: SQS/SNS/EventBridge vs Pub/Sub vs Service Bus/Event Grid &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#index-memory-and-recall-derived'>Index memory and recall, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

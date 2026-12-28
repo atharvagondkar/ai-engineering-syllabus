@@ -4,6 +4,9 @@
 <title>Model catalogues and deployment types compared · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-catalogues-and-deployment-types-compared">Model catalogues and deployment types compared</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model catalogues and deployment types compared</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,723 words · ~9 min read</div><article><h1 id="model-catalogues-and-deployment-types-compared">Model catalogues and deployment types compared</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A model catalogue is a cloud platform's menu of foundation models — first-party, partner, and open-weight — each offered through one or more deployment types. The main types are serverless/on-demand (shared capacity, pay per token, rate-limited), provisioned throughput (reserved capacity units guaranteeing throughput at a fixed hourly cost), and dedicated/managed deployment (your own endpoint instances, sometimes your own fine-tuned weights). Bedrock, Gemini Enterprise Agent Platform/Model Garden, and Microsoft Foundry all implement this pattern with different names, quotas, and regional availability.</p>
@@ -494,7 +497,33 @@ provisioned_cost/day= units x unit_hourly_price x 24   (paid whether used or not
 break_even_utilisation = on_demand_cost_at_full_use / provisioned_cost</code></pre>
 <p>Version pinning matters: catalogues add model versions and retire old ones on published schedules; pinning a dated version protects behaviour but starts a migration clock, while floating aliases absorb silent changes. Regional availability is uneven — the newest model may exist in two regions — interacting with residency and latency. Fine-tuning and dedicated deployment add data-residency and isolation benefits but also capacity management: you own scaling, idle cost, and upgrade cadence. Quota increases are requests with lead times, not API calls; capacity planning includes filing them before launch marketing does.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Model catalogues and deployment types compared</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Types: on-demand per token, provisioned units per hour,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">dedicated instances, batch discounts</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Limits: RPM and TPM per model/region/account</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Break-even utilisation = on-demand cost at full use /</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">provisioned cost</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Pin model versions; treat upgrades as migrations with eval</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">gates</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Model catalogues and deployment types compared                     |
 +--------------------------------------------------------------------+
                                   |
@@ -519,9 +548,9 @@ break_even_utilisation = on_demand_cost_at_full_use / provisioned_cost</code></p
 +--------------------------------------------------------------------+
 | 4. Pin model versions; treat upgrades as migrations with eval      |
 | gates                                                              |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a support assistant peaks at 600 requests/minute, averaging 2,000 input and 400 output tokens. Peak demand is 600 x 2,400 = 1.44M tokens/minute, but output-heavy capacity math matters: 240k output TPM is the binding constraint. Daily volume is 220M input and 44M output tokens. At hypothetical on-demand prices of $3 per 1M input and $15 per 1M output, daily cost is $660 + $660 = $1,320. Provisioned capacity covering peak costs a hypothetical $55/hour = $1,320/day — identical at peak-shaped pricing, but traffic is peaky: average utilisation of provisioned capacity would be 35%, so on-demand wins until volume triples or latency SLOs tighten. The team provisions for the steady 40% baseline during business hours where the platform allows scheduled scaling, bursts on-demand, and sets TPM alerts at 70% of quota. Sensitivity: if output length doubles (longer answers), on-demand cost rises 50% and the provisioned break-even arrives sooner — token mix, not request count, drives the decision.</p>
+<p>Hypothetical: a support assistant peaks at 600 requests/minute, averaging 2,000 input and 400 output tokens. Peak demand is 600 x 2,400 = 1.44M tokens/minute, but output-heavy capacity math matters: 240k output TPM is the binding constraint. Daily volume is 220M input and 44M output tokens. At hypothetical on-demand prices of $3 per 1M input and $15 per 1M output, daily cost is \(660 +\)660 = $1,320. Provisioned capacity covering peak costs a hypothetical $55/hour = $1,320/day — identical at peak-shaped pricing, but traffic is peaky: average utilisation of provisioned capacity would be 35%, so on-demand wins until volume triples or latency SLOs tighten. The team provisions for the steady 40% baseline during business hours where the platform allows scheduled scaling, bursts on-demand, and sets TPM alerts at 70% of quota. Sensitivity: if output length doubles (longer answers), on-demand cost rises 50% and the provisioned break-even arrives sooner — token mix, not request count, drives the decision.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Deployment type</th><th>Pricing shape</th><th>Guarantees</th><th>Best for</th><th>Watch out</th></tr></thead><tbody>
 <tr><td>Serverless/on-demand</td><td>Per token</td><td>Rate limits (RPM/TPM), best-effort latency</td><td>Spiky, low/medium volume, experiments</td><td>Throttling at peak, quota lead time</td></tr>
@@ -544,6 +573,28 @@ break_even_utilisation = on_demand_cost_at_full_use / provisioned_cost</code></p
 <p><strong>Q3. Why pin model versions?</strong> Reproducible behaviour and eval validity; upgrades become deliberate migrations with regression testing instead of surprises.</p>
 <p><strong>Q4. When is a dedicated deployment worth it?</strong> Fine-tuned/open weights, isolation or residency requirements, or sustained throughput where instance economics beat per-token pricing.</p>
 <p><strong>Q5. How do you handle throttling gracefully?</strong> Client-side token-bucket limiting, exponential backoff with jitter, request queuing with deadlines, model fallback tiers, and quota alerts before the ceiling.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="break-even-between-on-demand-and-provisioned-derived">Break-even between on-demand and provisioned, derived</h3>
+<p>Catalogue choice is a constrained optimisation: minimise cost per successful task subject to quality, latency and residency constraints, where deployment type (on-demand/shared, provisioned throughput/PTU, dedicated/batch) sets the pricing shape. On-demand cost per day is token-linear, \(C_{od}=p_{in}X+p_{out}Y\) for daily input/output tokens \(X,Y\). Provisioned capacity costs a fixed \(F\) per day for a throughput ceiling; it wins when utilisation \(u\) of that ceiling satisfies \(u &gt; F/C_{od}^{peak\text{-}sized}\), i.e. when traffic is steady enough that you are not paying for idle peak. Batch deployments discount token price (often around half) in exchange for hours-level latency, which suits evals, backfills and document pipelines but not interactive agents.</p>
+<div class="math-display">\[C_{od}=p_{in}X+p_{out}Y,\qquad u^*=\frac{F}{C_{od}\ \text{at provisioned ceiling}},\qquad \text{choose provisioned iff } u&gt;u^*\]</div>
+<p>Quality enters through retries: a cheaper model with task success \(a_1\) versus \(a_2&gt;a_1\) costs \(C/a\) per success once failed attempts, escalations and human review are priced, so sticker price per token is the wrong objective. Prompt caching similarly rewrites \(p_{in}\) for the cached prefix fraction, favouring architectures with long stable system prompts and retrieved context placed after the cache breakpoint.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a coding assistant consumes \(X=900\)M input and \(Y=120\)M output tokens/day. At hypothetical on-demand prices of $2/M input and $10/M output, $C_{od}=$1{,}800+$1{,}200=$3{,}000$/day. Provisioned capacity covering peak costs a hypothetical $F=$2{,}400$/day but average utilisation would be 55%, so effective cost per used token is worse than on-demand until volume grows about $1.7\times$ or traffic flattens. Sensitivity: if prompt caching hits 70% of input at a 90% discount, on-demand input cost falls to about $666/day and the provisioned break-even recedes further; if output share doubles (agentic loops writing more code), \(C_{od}\) rises to $4,200/day and provisioned wins immediately. Routing 60% of easy requests to a small model at one-tenth price, with escalation on low confidence, beats both pure options in this hypothetical — provided the router's accuracy is measured, since misrouting silently taxes quality.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Quota is the practical ceiling: on-demand TPM/RPM limits throttle bursts, and provisioned capacity in one region does not help another. Model version drift — silent updates, deprecations, context or tool-calling behaviour changes — breaks prompts tuned to a snapshot; pin versions where offered and re-run evals on every catalogue change. Deployment types differ in data handling (retention, abuse monitoring, residency), so the cheapest deployment may be non-compliant for regulated traffic. Fine-tuned/custom models add training and hosting minimums that only pay at sustained volume. Finally, catalogue breadth tempts per-team model sprawl; without a shared eval harness, quality comparisons across models are anecdotes.</p>
+<p>Context-window size also prices indirectly: a model accepting 200k tokens invites stuffing retrieved text into every call, whereas a smaller window forces retrieval discipline; compare total tokens per resolved task across catalogue options, not headline window size, before treating a larger window as an upgrade.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If sustained utilisation \(u\) of provisioned ceiling would exceed \(u^*\) (often ~0.6–0.75), then provision the baseline and burst on-demand; otherwise stay on-demand.</li>
+<li>If work tolerates hours of latency, then route it to batch pricing before negotiating anything else.</li>
+<li>If a cheaper model's cost per successful task \(C/a\), including escalation, is not lower on your eval set, then do not route to it regardless of token price.</li>
+<li>If cached-prefix fraction can exceed ~50% of input tokens, then restructure prompts for caching before buying capacity.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html">AWS — Provisioned throughput for Amazon Bedrock</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/deployment-types">Microsoft Learn — Azure OpenAI deployment types</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Types: on-demand per token, provisioned units per hour, dedicated instances, batch discounts.</li>
@@ -561,7 +612,7 @@ break_even_utilisation = on_demand_cost_at_full_use / provisioned_cost</code></p
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0427-microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry.html'>&larr; Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</a><a class='next' href='0429-iac-compared-terraform-pulumi-cdk-bicep-arm.html'>IaC compared: Terraform, Pulumi, CDK, Bicep/ARM &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#break-even-between-on-demand-and-provisioned-derived'>Break-even between on-demand and provisioned, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

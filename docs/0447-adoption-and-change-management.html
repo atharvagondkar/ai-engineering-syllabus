@@ -4,6 +4,9 @@
 <title>Adoption and change management · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="adoption-and-change-management">Adoption and change management</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Adoption and change management</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,675 words · ~8 min read</div><article><h1 id="adoption-and-change-management">Adoption and change management</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Adoption and change management is the work of getting eligible users to actually use a deployed AI system in their real workflow, repeatedly, instead of reverting to prior habits or shadow processes. Mechanisms include champion users, role-based training, workflow redesign (removing old steps, not just adding a tool), in-product guidance, feedback loops, and adoption measurement: weekly active users over eligible users, task completion through the system, and impact metrics per cohort. For FDEs, adoption is where pilot value is realised or quietly lost.</p>
@@ -496,7 +499,27 @@ intervention ladder: fix workflow friction -&gt; champion support -&gt; training
                      -&gt; manager reinforcement -&gt; retire old path (last, with notice)</code></pre>
 <p>Manager alignment matters: if team leads still ask for the old spreadsheet, the spreadsheet wins. Agree with managers which reports and rituals move to the new system, and report adoption and impact in their existing operating reviews. Handling resistance means diagnosing before persuading: shadow processes usually encode a real requirement the system misses.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Adoption and change management</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Adoption = weekly active/eligible</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Embed in the workflow; remove steps, do not add a portal</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">3. Champions: respected practitioners, co-design, teach peers</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">4. Training: role-based, real cases, failure modes and escalation</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">included</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Adoption and change management                                     |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +542,7 @@ intervention ladder: fix workflow friction -&gt; champion support -&gt; training
 +--------------------------------------------------------------------+
 | 4. Training: role-based, real cases, failure modes and escalation  |
 | included                                                           |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a contract-review assistant launches to 200 legal-operations staff; week-two adoption is 31% despite strong eval scores. Diagnosis via funnel segmentation and user interviews finds three causes: the tool lives in a separate portal (extra login and copy-paste), reviewers cannot see citations inline so verification takes as long as manual review, and two team leads still require the old checklist spreadsheet. Fixes: embed the assistant in the document system with inline citations, one-click accept/edit, champions run 30-minute case clinics per team, and leads agree the spreadsheet retires once penetration passes 70% for two consecutive weeks. Adoption reaches 74% by week eight, median review time falls 38%, and the spreadsheet retires on schedule. In this hypothetical, no model improvement was needed; workflow integration and manager alignment were the adoption levers.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +569,19 @@ intervention ladder: fix workflow friction -&gt; champion support -&gt; training
 <p><strong>Q3. How do you measure adoption properly?</strong> Weekly active/eligible, workflow penetration of eligible tasks, impact per cohort — not logins or licences.</p>
 <p><strong>Q4. When do you mandate use?</strong> After friction is fixed and value proven, with notice and old-path retirement; mandates before that breed shadow processes.</p>
 <p><strong>Q5. What makes champions effective?</strong> Practitioner credibility, early involvement in design, time allocated to teach, and a direct feedback channel that visibly ships fixes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Adoption is a funnel, and funnels multiply rather than add. If eligible users must become aware, then activated, then weekly users, then habitual users, overall penetration is the product of the stage conversion rates, so four respectable-looking stages at \(80\%\) each yield only \(0.8^4\approx41\%\) habitual adoption. Value inherits the same multiplication: realised benefit equals eligible population times penetration times task frequency times saving per task times a quality factor for how often the output is accepted without rework. This derivation explains why a model improvement that lifts quality from \(90\%\) to \(93\%\) often matters less than removing one login step that lifts activation from \(50\%\) to \(75\%\): compare the proportional change in each factor, not the effort each team prefers to spend.</p>
+<div class="math-display">\[\text{Penetration}=\prod_i r_i, \qquad \text{Value}=N \times \text{penetration} \times f \times s \times q\]</div>
+<p>Time-to-value adds a second lens: cumulative benefit only turns positive after adoption ramps past the point where weekly savings cover licence, support and change-management costs, so slow ramps destroy business cases even when the eventual steady state looks attractive.</p>
+<p><strong>Second hypothetical.</strong> Imagine, hypothetically, a contact centre with \(800\) agents offered an after-call summarisation assistant saving three minutes per summary, with each agent handling \(25\) calls a day. If awareness reaches \(90\%\), activation \(60\%\), weekly use among activated \(70\%\) and habitual use \(80\%\), penetration is \(0.9\times0.6\times0.7\times0.8\approx30\%\), or about \(242\) agents. Daily saving is \(242\times25\times3\) minutes, roughly \(303\) agent-hours before applying a quality factor; at \(q=0.85\) for edits and corrections, about \(257\) hours. Sensitivity check: raising activation to \(85\%\) by embedding the tool in the telephony desktop lifts penetration to about \(43\%\) and daily saving to roughly \(364\) hours, a gain no plausible summarisation-quality improvement could match. If instead frequency were only eight calls a day, total value falls by two-thirds and the same programme cost needs a much longer payback, which should change how much change management you buy.</p>
+<p>Edge cases distort the funnel in predictable ways. Mandated usage inflates activation while hiding resentment, and users comply by opening the tool and pasting its output nowhere. Champions leave, get promoted, or burn out, and adoption built on one enthusiast collapses quietly. Seasonal workforces mean the cohort you trained in March is not the cohort working in November. Incentive conflicts matter: if agents are measured on handle time but not on summary quality, the assistant that improves quality while adding ten seconds of review will be routed around. Shadow spreadsheets persist because they encode an approval step nobody documented, and retiring them by fiat breaks that hidden control.</p>
+<p>Decision rules should target the weakest funnel stage. If activation is below \(40\%\) of aware users, then fix access, workflow placement and first-run experience before touching the model. If weekly use among activated users is below \(50\%\), then the tool is not fitting the rhythm of the job; interview non-returners and examine where the workflow breaks. If habitual use is high but measured saving is low, then audit quality factor \(q\) and rework, because users may be redoing the output. If one team adopts at twice the rate of another with the same tool, then study its manager and workflow before scaling training. If penetration has not reached the level the business case assumed within two quarters, then re-forecast honestly rather than extending the ramp indefinitely.</p>
+<p>Measure adoption by cohort and by week since each user was enabled, not only in aggregate, because aggregate curves hide whether new joiners adopt faster than the original cohort did. If later cohorts activate at higher rates, the workflow and training fixes are working; if they activate at the same low rate, the programme is relying on accumulated enthusiasm rather than a repeatable path. Cohort curves also separate genuine habit formation from one-off campaign spikes that decay within a fortnight.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://job-boards.greenhouse.io/anthropic/jobs/5302966008">Anthropic — Forward Deployed Engineer role</a></li>
+<li><a href="&lt;https://openai.com/careers/forward-deployed-engineer-(fde">OpenAI — Forward Deployed Engineer role</a>-seattle-seattle/&gt;)</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Adoption = weekly active/eligible; penetration = tasks via system/eligible tasks.</li>
@@ -556,7 +592,7 @@ intervention ladder: fix workflow friction -&gt; champion support -&gt; training
 <li>Diagnose resistance as information before treating it as opposition.</li>
 </ul></article><nav class='pager'><a href='0446-deployment-ci-cd-and-incident-response-on-customer-systems.html'>&larr; Deployment, CI/CD and incident response on customer systems</a><a class='next' href='0448-executive-communication-demos-and-status-reporting.html'>Executive communication, demos and status reporting &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

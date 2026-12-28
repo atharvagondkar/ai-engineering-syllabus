@@ -4,6 +4,9 @@
 <title>FDE interview prep: take-home build and production AI deep dive · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fde-interview-prep-take-home-build-and-production-ai-deep-dive">FDE interview prep: take-home build and production AI deep dive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>FDE interview prep: take-home build and production AI deep dive</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,618 words · ~8 min read</div><article><h1 id="fde-interview-prep-take-home-build-and-production-ai-deep-dive">FDE interview prep: take-home build and production AI deep dive</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>FDE interview prep for take-home builds and production AI deep dives covers two technical components: a take-home exercise building a working agent or RAG system with evaluations and documentation, and a deep-dive discussion of a production AI system you built — architecture, failure modes, cost/latency, security, and what you would change. Assessors look for working software, eval discipline, production thinking, and honest reflection, weighted above algorithmic cleverness.</p>
@@ -500,7 +503,30 @@ deep-dive preparation per past system:
   hardest trade-off, what you would redo</code></pre>
 <p>Deep-dive answers should quantify: requests/day, tokens and cost per task, p95 latency, eval scores before/after key changes, incident examples with detection and fix. Expect follow-ups on scaling 10x, cost reduction, security threats (prompt injection, data leakage), and model migration. Honest limitations and lessons score higher than flawless narratives.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">FDE interview prep: take-home build and production AI deep dive</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Take-home: narrow complete system + eval report + README with</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">trade-offs/limitations</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Golden set 30-100 cases incl</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Production touches: validation, errors, logging, guardrails,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">cost per task</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">4. Demo includes a failure/escalation path</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | FDE interview prep: take-home build and production AI deep dive    |
 +--------------------------------------------------------------------+
                                   |
@@ -524,7 +550,7 @@ deep-dive preparation per past system:
                                   v
 +--------------------------------------------------------------------+
 | 4. Demo includes a failure/escalation path                         |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical take-home: "Build an agent that answers questions over these 200 support documents, with citations." Strong submission: ingestion pipeline with chunking rationale, hybrid retrieval, citation-enforced answers with refusal on out-of-scope questions, golden set of 60 questions (including 10 unanswerable) showing answer accuracy 87%, citation correctness 95%, refusal precision 90%, failure analysis grouping errors into retrieval misses versus reasoning slips, cost estimate per 1,000 queries, and README limitations (no ACLs, English only, index rebuild manual). Demo shows two successes, one refusal, one failure with diagnosis. In the deep dive, the candidate discusses a past production agent: 30k tasks/day, $0.11 cost per task, p95 latency 5.8 s, eval gate design, a prompt-injection incident and the policy-layer fix, and the caching decision they would revisit. Numbers and artefacts make both halves credible.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -551,6 +577,19 @@ deep-dive preparation per past system:
 <p><strong>Q3. Deep dive: hardest production failure you owned?</strong> Detection, impact, root cause, mitigation, eval case added, systemic fix.</p>
 <p><strong>Q4. How would this scale 10x, and what breaks first?</strong> Bottleneck analysis across model throughput, retrieval, queues, cost; specific mitigations per layer.</p>
 <p><strong>Q5. Security threats to your system and defences?</strong> Prompt injection, data leakage, tool authorisation, PII handling; layered controls outside the model.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Take-home and production deep-dive rounds reward the same quantity: demonstrated judgement per hour of effort. Score yourself against a plausible rubric, correctness and evaluation, system design, failure analysis, cost and latency awareness, and communication, then allocate preparation time to the weakest weighted component rather than the most enjoyable. Evaluation claims need sample-size arithmetic. Accuracy \(\hat{p}\) on \(n\) cases has standard error \(\sqrt{\hat{p}(1-\hat{p})/n}\), so \(87\%\) on sixty questions carries a standard error near \(4.3\%\) and a confidence interval roughly eight points wide either way; presenting that honestly, with failure categories, signals more seniority than a bare \(87\%\). Cost per task derives from token counts: input and output tokens times their prices, plus retrieval and tool calls, divided by successful tasks rather than attempted ones, because failures that retry are part of the real unit cost.</p>
+<div class="math-display">\[\text{Cost per success}=\frac{\text{total spend including retries}}{\text{successful tasks}}, \qquad \mathrm{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\]</div>
+<p>Latency deserves the same treatment: report percentiles and where time goes, retrieval, model generation, tool calls, rather than a single average that hides the tail users actually feel.</p>
+<p><strong>Second hypothetical.</strong> Suppose, hypothetically, a take-home asks for an agent that drafts meeting actions from transcripts and files them into a task tracker. A strong submission processes forty sample transcripts, reports action-item recall of \(82\%\) and precision of \(88\%\) against human labels, and shows that most misses are implicit actions with no named owner. Cost works out at about \(9{,}000\) input and \(600\) output tokens per meeting, a few cents per meeting at typical API prices, with p95 latency of eleven seconds dominated by the model call. Sensitivity check: expanding the labelled set from forty to two hundred transcripts narrows the recall interval from roughly \(\pm12\) points to \(\pm5\), which may matter more to the rubric than adding a calendar integration. If the tracker write is irreversible, the design adds a confirmation step, and explaining that choice through error cost beats demonstrating autonomous filing.</p>
+<p>Edge cases separate production experience from tutorial experience. Overfitting prompts to the provided documents, then claiming general accuracy, collapses under one follow-up question. Retrieval that ignores access control leaks documents across users, a flaw interviewers probe deliberately. Refusal behaviour is usually untested, so out-of-scope questions get confident fabrications. Demo scripts that show only successes leave the failure analysis, often the highest-weighted rubric item, to improvisation. In the deep dive, candidates who cannot recall their own system's cost, latency percentiles or worst incident sound like passengers on their own project, while candidates who invent precise numbers they never measured risk a credibility collapse when probed.</p>
+<p>Apply allocation rules. If the take-home is time-boxed, then reserve at least a quarter of the time for evaluation, failure analysis and the README, because those sections carry disproportionate rubric weight. If your labelled set is under about fifty cases, then present intervals and categories rather than point claims. If the system takes irreversible actions, then build confirmation or undo before adding features. If you cannot state your past system's scale, unit cost, latency tail and worst failure from memory, then reconstruct them before the interview rather than hoping they are not asked. If a design choice has no named alternative you rejected, then prepare one, because the follow-up question is always why not the simpler thing.</p>
+<p>Keep a one-page production fact sheet for every system you might discuss: scale, latency percentiles, unit cost, eval design, worst incident, and the decision you would reverse. Reviewing it before the loop prevents the vague hand-waving that deep dives are designed to expose. Where numbers were never measured, write that down too and be ready to explain what you would instrument now, which converts a gap into evidence of growth.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://openai.com/interview-guide/">OpenAI — Interview guide</a></li>
+<li><a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">Anthropic — Effective context engineering for AI agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Take-home: narrow complete system + eval report + README with trade-offs/limitations.</li>
@@ -562,7 +601,7 @@ deep-dive preparation per past system:
 </ul>
 <p>One more preparation habit pays off in both components: rehearse explaining your system to a non-technical stakeholder in two minutes and to a principal engineer in ten, using the same facts at different depths. FDE interviews deliberately switch audiences mid-conversation, and candidates who can only operate at one altitude look risky for customer-facing work.</p></article><nav class='pager'><a href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>&larr; FDE interview prep: motivation and customer case decomposition</a><a class='next' href='0455-fde-interview-prep-behavioural-ownership-and-ambiguity.html'>FDE interview prep: behavioural ownership and ambiguity &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

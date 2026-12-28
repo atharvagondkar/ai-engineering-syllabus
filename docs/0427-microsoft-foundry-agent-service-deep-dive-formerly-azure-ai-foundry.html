@@ -4,6 +4,9 @@
 <title>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry">Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,852 words · ~9 min read</div><article><h1 id="microsoft-foundry-agent-service-deep-dive-formerly-azure-ai-foundry">Microsoft Foundry + Agent Service deep-dive (formerly Azure AI Foundry)</h1>
 <blockquote>L19. Cloud deployment II: AI platforms, IaC, CI/CD, FinOps &amp; vLLM on cloud (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Microsoft Foundry (formerly Azure AI Foundry, earlier Azure AI Studio) is Microsoft's platform for building, evaluating, and deploying AI applications and agents on Azure. Its Agent Service runs three agent types: prompt agents (declarative instructions, model, and tools, hosted entirely by the platform), voice-based prompt agents (real-time voice, orchestration managed by Foundry), and hosted agents (your containerised agent code running in Foundry-managed infrastructure). Each agent can carry a dedicated Microsoft Entra ID identity, connect to MCP servers and A2A endpoints as tools, and emit traces and evaluations through Foundry's observability. Copilot Studio is the low-code sibling for business-built agents, increasingly sharing the same governance.</p>
@@ -496,7 +499,33 @@
 cost = model deployment tokens/PTU + hosted-agent compute + tool/search calls</code></pre>
 <p>Design decisions: prompt versus hosted (speed and governance versus framework control), identity model per tool (agent identity versus delegated user), network isolation level, and evaluation thresholds for promotion between environments.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 656" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Microsoft Foundry + Agent Service deep-dive (formerly Azure AI</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Foundry)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. Foundry = formerly Azure AI Foundry/Studio</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Dedicated Entra ID per agent: least privilege, conditional</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">access, audit</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Tools via MCP and A2A; search over Azure AI Search with ACL</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">sync</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Tracing to Azure Monitor; evaluations in CI and online</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Microsoft Foundry + Agent Service deep-dive (formerly Azure AI     |
 | Foundry)                                                           |
 +--------------------------------------------------------------------+
@@ -521,7 +550,7 @@ cost = model deployment tokens/PTU + hosted-agent compute + tool/search calls</c
                                   v
 +--------------------------------------------------------------------+
 | 4. Tracing to Azure Monitor; evaluations in CI and online          |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an insurer deploys a claims-intake agent in Foundry. A prompt agent handles document Q&amp;A over Azure AI Search with SharePoint ACLs synced, while a hosted agent (custom code) orchestrates the multi-step intake: extracting fields, calling the claims system via an MCP server, and drafting the claim summary. Each agent has its own Entra identity; the hosted agent's identity can create draft claims but not approve payments, enforced by the claims API checking the agent principal. Human adjusters approve submissions above a hypothetical $5,000. Evaluations run nightly on 400 golden claims; groundedness below 0.92 or field-extraction accuracy below 97% blocks release. In this hypothetical rollout, intake handling time drops 38%, and the first audit finding is not model error but an over-privileged connector identity — fixed by splitting identities per agent, exactly the control the platform is built around.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -548,6 +577,27 @@ cost = model deployment tokens/PTU + hosted-agent compute + tool/search calls</c
 <p><strong>Q3. How do MCP and A2A fit Foundry?</strong> MCP servers supply tools; A2A endpoints let Foundry agents delegate to external agents (and vice versa), both under platform identity and tracing.</p>
 <p><strong>Q4. How do you govern quality in production?</strong> Golden-set evaluations in CI, online sampled scoring for groundedness/safety, trace review, and promotion gates tied to thresholds.</p>
 <p><strong>Q5. What migration risks come with the Foundry rename?</strong> Project/API/SDK changes between classic and new Foundry; inventory agents, pin versions, re-test identity and networking, and migrate with evaluation comparisons.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="choosing-prompt-vs-hosted-agents-derived">Choosing prompt vs hosted agents, derived</h3>
+<p>Foundry Agent Service spans prompt agents (declarative: instructions, model, tools; Foundry runs the loop), voice-based prompt agents, and hosted agents (your container, Foundry-managed endpoint, scaling and Entra identity). The economic difference is where orchestration tokens and compute sit. A prompt agent pays model tokens for every reasoning step the platform loop takes, including tool-selection turns; a hosted agent can replace some model calls with deterministic code, so if a workflow has \(m\) steps of which a fraction \(\phi\) are mechanical (validation, lookup, formatting), hosted orchestration can cut model calls toward \((1-\phi)m\) at the price of operating a container. Latency composes similarly: each platform-mediated tool round trip adds network and queueing terms that in-process code avoids.</p>
+<div class="math-display">\[C_{prompt}\approx m\,(p_{in}x+p_{out}y),\qquad C_{hosted}\approx (1-\phi)m\,(p_{in}x+p_{out}y)+p_{compute}T_{session}\]</div>
+<p>Evaluation gating has its own arithmetic: with \(n\) golden cases and true accuracy \(a\), the standard error is \(\sqrt{a(1-a)/n}\), so a 400-case suite at \(a=0.95\) resolves differences of only about \(\pm2\) points at 95% confidence — thresholds tighter than that are noise dressed as rigour.</p>
+<h3 id="second-hypothetical-distinct-from-the-worked-example">Second hypothetical (distinct from the worked example)</h3>
+<p>Hypothetical: a mortgage-document agent handles 30,000 cases/month. As a prompt agent it averages \(m=11\) model calls per case at 5k input/300 output tokens. Rebuilding as a hosted agent moves document classification, field validation and checklist logic into code (\(\phi\approx0.45\)), cutting model calls to about 6 per case and input tokens by roughly 45%, while adding container compute that is small next to token spend. Sensitivity: if case volume were 500/month instead, the token saving would not repay the engineering and operations of hosted code, and the prompt agent wins; if the workflow needs a custom protocol, proprietary library or strict in-process data handling, hosted is forced regardless of cost. Voice changes the calculus again: turn latency budgets near 300 ms make extra platform round trips visible, favouring the voice-based prompt agent's managed real-time path over hand-rolled streaming.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Identity sprawl is the recurring audit finding: each hosted agent gets a dedicated Entra identity, but connector/tool identities are often shared and over-privileged, so the effective permission is the union — inventory identities per agent and per tool separately. Prompt-agent definitions are versioned resources; treating portal edits as production changes without CI/CD versioning destroys reproducibility, so manage definitions through SDK/REST/azd in source control. Knowledge sources (Azure AI Search, SharePoint) inherit ACL sync delays, and an agent answering from a document the user just lost access to is a confidentiality bug, not a relevance bug. Regional model/tool availability varies, and quotas (TPM/RPM per deployment) throttle agents in bursts that look like model failures. Session state persistence in hosted agents helps multi-turn flows but creates retention obligations for whatever the sandbox stored.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If \(\phi\) (mechanical-step fraction) is high and volume is large, then hosted agents repay their operational cost; if the workflow is mostly reasoning over tools, then start prompt-based.</li>
+<li>If evaluation thresholds are tighter than \(\approx2\sqrt{a(1-a)/n}\), then enlarge the golden set before gating releases on them.</li>
+<li>If a tool identity can write to a system of record, then split it per agent and scope it to draft/create rather than approve/pay.</li>
+<li>If latency budget per turn is under ~500 ms (voice), then prefer managed real-time paths and measure tool round trips explicitly.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/overview">Microsoft Learn — What is Microsoft Foundry Agent Service?</a></li>
+<li><a href="https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents">Microsoft Learn — Hosted agents in Foundry Agent Service</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Foundry = formerly Azure AI Foundry/Studio; Agent Service runs prompt, voice-based prompt and hosted agents.</li>
@@ -564,7 +614,7 @@ cost = model deployment tokens/PTU + hosted-agent compute + tool/search calls</c
 </ul>
 <p><em>Checked 2026-12-26 against the primary source(s) above; vendor/protocol names, defaults and deprecations change — re-verify before relying on them in a design or interview answer.</em></p></article><nav class='pager'><a href='0426-google-gemini-enterprise-agent-platform-deep-dive-evolution-of-vertex-ai.html'>&larr; Google Gemini Enterprise Agent Platform deep-dive (evolution of Vertex AI)</a><a class='next' href='0428-model-catalogues-and-deployment-types-compared.html'>Model catalogues and deployment types compared &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#choosing-prompt-vs-hosted-agents-derived'>Choosing prompt vs hosted agents, derived</a><a class='toc-3' href='#second-hypothetical-distinct-from-the-worked-example'>Second hypothetical (distinct from the worked example)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#primary-sources-fact-check'>Primary sources &amp; fact-check</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

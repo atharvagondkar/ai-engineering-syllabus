@@ -4,6 +4,9 @@
 <title>Discovery and workflow mapping with customers · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="discovery-and-workflow-mapping-with-customers">Discovery and workflow mapping with customers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Discovery and workflow mapping with customers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,670 words · ~8 min read</div><article><h1 id="discovery-and-workflow-mapping-with-customers">Discovery and workflow mapping with customers</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Discovery and workflow mapping is the FDE's structured investigation of how work actually happens inside a customer: stakeholder interviews, shadowing users, tracing documents and data through systems, and quantifying where time, cost, and errors concentrate. The output is a workflow map — steps, actors, systems, inputs/outputs, decision points, exception paths, and volumes — plus a ranked list of measurable pains that an AI system could plausibly relieve. It precedes scoping: you cannot scope a pilot for a workflow you have only seen in a sales deck.</p>
@@ -487,15 +490,61 @@
 <p>Organisations describe their processes as designed; users execute them as survived. The designed process says claims are triaged in the case system; the survived process involves a shared spreadsheet, two email threads, and one person who knows which codes actually matter. AI built on the designed process automates a fiction. Discovery finds the real workflow, including shadow tools and exception handling, because that is where the time goes and where adoption will be won or lost.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Run discovery in layers. Sponsor layer: business outcome, budget, constraints, success definition, decision rights. Manager layer: team metrics, quality standards, staffing, exception rates. User layer: shadowing and think-aloud sessions on real cases, capturing tools touched, waits, rework, and judgement calls. Data/systems layer: where inputs live, access paths, data quality, integration options, security constraints. Quantify each step: volume, handling time, wait time, error/rework rate, and cost — a simple time-and-volume table usually reveals that two steps consume most of the pain.</p>
-<pre><code>workflow step record:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">workflow step record:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">actor | system(s) | input</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">output | volume/day | touch time | wait time</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">error/rework % | decision rules (explicit vs tacit) | exception paths</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">pain score ~ volume x touch_time x (1 + rework_rate) x strategic_weight</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">AI fit test per step: input availability, output verifiability, error tolerance,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">latency need, integration path, data permission</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>workflow step record:
   actor | system(s) | input -&gt; output | volume/day | touch time | wait time
   error/rework % | decision rules (explicit vs tacit) | exception paths
 pain score ~ volume x touch_time x (1 + rework_rate) x strategic_weight
 AI fit test per step: input availability, output verifiability, error tolerance,
-  latency need, integration path, data permission</code></pre>
+  latency need, integration path, data permission</code></pre></details></figure>
 <p>Interview technique matters: ask for the last specific case, not generalities ("walk me through yesterday's hardest ticket"); ask what happens when it goes wrong; ask what they check before trusting an output. Triangulate: sponsor claims versus user behaviour versus system data (ticket timestamps, queue depths). End discovery with a playback session: present the workflow map and pain ranking to users and sponsors together, and let them correct it — corrections at this stage are cheap and build ownership.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Discovery and workflow mapping with customers</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Layers: sponsor, manager, user (shadowing), data/systems</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">2. Record per step: actor, systems, volume, touch/wait time,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">rework, decision rules, exceptions</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Pain score ~ volume x touch time x (1 + rework)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Ask about the last real case and the failure path, not</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">generalities</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Discovery and workflow mapping with customers                      |
 +--------------------------------------------------------------------+
                                   |
@@ -519,7 +568,7 @@ AI fit test per step: input availability, output verifiability, error tolerance,
 +--------------------------------------------------------------------+
 | 4. Ask about the last real case and the failure path, not          |
 | generalities                                                       |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: discovery for a support-operations deployment. Sponsors believe agents spend most time drafting replies. Shadowing 12 agents over two days shows drafting is 18% of handling time; 34% is searching five systems for account context, 22% is waiting for approvals on refunds, and 15% is re-keying data between the CRM and billing tool. Ticket data confirms: median first-response time is 3.1 hours, of which queue wait is 2.2. The pain ranking flips the pilot scope from reply drafting to context assembly plus approval summarisation, with success measured as median handling time and first-response time on the pilot queue. In this hypothetical, building the originally requested drafting assistant would have optimised the smallest slice and missed the measurable win — the standard return on two days of shadowing.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +594,19 @@ AI fit test per step: input availability, output verifiability, error tolerance,
 <p><strong>Q3. Users and sponsors disagree on the problem. What then?</strong> Present evidence (shadowing notes, data) in playback, quantify both candidate pains, and let the pilot scope test the larger measurable one with agreed metrics.</p>
 <p><strong>Q4. What do you ask in user interviews?</strong> Last specific case walkthroughs, exception handling, trust checks before using output, shadow tools, and what they would never delegate.</p>
 <p><strong>Q5. What artefacts end discovery?</strong> Workflow map, quantified pain ranking, data/systems inventory with access paths, constraints log, and pilot scope candidates with success metrics.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Discovery is measurement under a small-sample budget, and its precision can be computed before anyone shadows a user. Estimating the share of time spent on an activity within margin \(e\) at 95% confidence needs roughly</p>
+<div class="math-display">\[n \approx \frac{1.96^2\,p(1-p)}{e^2}\]</div>
+<p>independent observations; for \(p\) near 0.3 and \(e=0.05\), that is about 323 timed observations, far more than two days of shadowing usually yields — which is why qualitative shadowing must be triangulated with system logs that already count queue waits, touches and rework. Agreement between two observers coding the same workflow should be checked with Cohen's kappa, \(\kappa=(p_o-p_e)/(1-p_e)\); below about 0.6 the activity taxonomy itself is ambiguous and time shares built on it are fiction. The economic filter is equally explicit: an activity is worth automating only if volume times minutes times error cost exceeds build and change-management cost, and the binding constraint is often approval latency rather than task time, which no model accelerates.</p>
+<p>Second hypothetical: discovery at a procurement team whose leaders believe buyers spend most time drafting purchase orders. Logging 410 timed observations across three weeks, corroborated by ERP timestamps, shows drafting at 14% of cycle time, while chasing supplier confirmations takes 31%, resolving invoice mismatches 24%, and waiting on budget approvals 19% of elapsed time. The pilot therefore targets confirmation chasing and mismatch explanation, with success measured as purchase-order cycle time rather than drafting speed. Sensitivity: if the observation sample had covered only month-end week, mismatch share would read near 38% and the team would over-build for a seasonal peak; stratifying observations across the calendar cycle protects the estimate. If kappa between the two observers coding mismatch subtypes is only 0.45, the taxonomy is merged before any sizing claim is made.</p>
+<p>Edge cases are social as much as statistical. Users perform differently while shadowed, and senior operators' shortcuts may be policy violations the agent must not learn. Sponsors describe the official process; the real process lives in spreadsheets and chat threads that discovery must surface without shaming their owners. Pain expressed loudest in interviews is often low-volume, while high-volume drudgery is normalised and unreported. Data access promised in kickoff may take weeks of security review, so discovery should sequence work that needs no production data first. Finally, a workflow map without exception paths is a demo script: the 15% of cases that break the happy path usually carry most of the cost and risk.</p>
+<p>Decision rules: if timed observations number under about 100, report shares as ranges and lean on system logs before committing scope. If observer kappa is below 0.6, fix the taxonomy and re-code rather than averaging disagreements. If waiting time exceeds hands-on time, target the approval or handoff design before automating the task itself. If an activity's volume-times-minutes product cannot repay build cost within two quarters, deprioritise it however painful interviews say it is. If exception cases exceed roughly a fifth of volume, map them as first-class paths in the pilot design.</p>
+<p>Interview technique affects measurement quality: asking operators to walk through the last concrete case, rather than describing the process in general, surfaces exceptions and workarounds that abstract questions miss. Artefact collection — screenshots, spreadsheets, ticket exports — anchors the workflow map in evidence that sponsors cannot reinterpret later. Discovery should also inventory decision rights: who may approve, override or stop the process, because an agent design that ignores those rights will be routed around. A short written playback to operators, correcting the map before sponsors see it, both improves accuracy and builds the trust the pilot will later spend. The deliverable is not a diagram but a ranked, costed list of intervention points with the evidence behind each.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://openai.com/business/forward-deployed-engineering/">OpenAI — forward deployed engineering for enterprise AI</a></li>
+<li><a href="https://www.anthropic.com/engineering/building-effective-agents">Anthropic — building effective agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Layers: sponsor, manager, user (shadowing), data/systems; triangulate claims against data.</li>
@@ -555,7 +617,7 @@ AI fit test per step: input availability, output verifiability, error tolerance,
 <li>Discovery output feeds pilot scope, eval design, and success metrics.</li>
 </ul></article><nav class='pager'><a href='0438-fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consult.html'>&larr; FDE role and operating model vs SWE, solutions architect, customer success, consulting</a><a class='next' href='0440-problem-decomposition-scoping-and-mvp-pilot-design.html'>Problem decomposition, scoping and MVP/pilot design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

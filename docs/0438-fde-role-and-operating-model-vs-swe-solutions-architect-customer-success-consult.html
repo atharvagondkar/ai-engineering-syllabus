@@ -4,6 +4,9 @@
 <title>FDE role and operating model vs SWE, solutions architect, customer success, consulting · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consulting">FDE role and operating model vs SWE, solutions architect, customer success, consulting</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>FDE role and operating model vs SWE, solutions architect, customer success, consulting</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,853 words · ~9 min read</div><article><h1 id="fde-role-and-operating-model-vs-swe-solutions-architect-customer-success-consulting">FDE role and operating model vs SWE, solutions architect, customer success, consulting</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A Forward Deployed Engineer (FDE) is an engineer embedded with a customer to take frontier AI models into production inside that customer's workflows: owning discovery, problem decomposition, system design, build, evaluation, deployment, and adoption. The role originated at Palantir and is now used by frontier AI labs and AI product companies whose models need deep integration to deliver value. Success is measured by production adoption and workflow impact — hours saved, cycle time cut, revenue or risk moved — not by demos delivered or features shipped into a roadmap.</p>
@@ -498,7 +501,36 @@ success metric stack: adoption (weekly active users / eligible users),
   commercial (expansion, renewal) -- in that causal order</code></pre>
 <p>Staffing models vary: one FDE per strategic customer, pods pairing FDE with product/ML engineers, or a central FDE team rotating across accounts. Travel and on-site embedding are common in postings (often up to roughly half the time), because trust and workflow access are built in person. The role's tension is deliberate: customer-specific urgency versus product generality. Good FDE organisations make that tension explicit with criteria for bespoke work and a path for field learnings to change the roadmap.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">FDE role and operating model vs SWE, solutions architect, customer</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">success, consulting</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">1. FDE = embedded engineer owning discovery -&gt; build -&gt; eval -&gt;</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">deploy -&gt; adoption</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">2. Three loops: customer, product feedback, commercial value</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Pilot needs measurable criteria, eval gates, non-goals, go/no-</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">go before build</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Metrics stack: adoption, cycle time/cost per case,</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">quality/escalation, expansion</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | FDE role and operating model vs SWE, solutions architect, customer |
 | success, consulting                                                |
 +--------------------------------------------------------------------+
@@ -524,7 +556,7 @@ success metric stack: adoption (weekly active users / eligible users),
 +--------------------------------------------------------------------+
 | 4. Metrics stack: adoption, cycle time/cost per case,              |
 | quality/escalation, expansion                                      |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an FDE embeds with a logistics firm whose dispatchers manually re-plan routes after disruptions, taking about 50 minutes per incident across 120 incidents weekly. Discovery shows the pain is not route optimisation maths but gathering constraints scattered across email, a TMS, and spreadsheets. The pilot scopes one disruption type, with success defined as median re-plan time under 15 minutes and dispatcher acceptance above 70% within 8 weeks. The FDE builds an agent that assembles constraints, proposes re-plans with explanations, and writes back to the TMS only after dispatcher approval; evaluation uses 200 historical incidents as a golden set. Launch reaches 85% weekly adoption among eligible dispatchers and 13-minute median re-plan time. The field learning — constraint assembly, not optimisation, is the bottleneck — becomes a product feature for the next three customers. Measured this way, the engagement is a product investment with a customer attached, not consulting hours.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -551,6 +583,19 @@ success metric stack: adoption (weekly active users / eligible users),
 <p><strong>Q3. When do you refuse bespoke customer work?</strong> When it serves one customer, blocks platform leverage, or breaks eval/security standards; offer configuration, roadmap path, or a priced exception with explicit trade-offs.</p>
 <p><strong>Q4. How do field learnings reach the product roadmap?</strong> Structured feedback memos, repeated-pattern tracking across accounts, reference implementations, and direct collaboration with product/research on evals and features.</p>
 <p><strong>Q5. What makes the role hard?</strong> Ambiguity, stakeholder politics, messy data and legacy systems, deadline pressure against quality gates, and context switching across engagements.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The FDE operating model can be priced as leverage: value created per embedded week, discounted by how much of the work generalises. For an engagement handling volume \(V\) tasks weekly, saving \(t\) minutes each at adoption rate \(a\) and loaded labour cost \(c\) per minute, gross weekly value is \(V \cdot t \cdot a \cdot c\). Against it stand FDE cost and the opportunity cost of bespoke work that never becomes product. If a fraction \(r\) of what is built is reusable for the next customer, the effective cost of the bespoke remainder is what the model must justify:</p>
+<div class="math-display">\[\text{net leverage} = \frac{V \cdot t \cdot a \cdot c}{\text{FDE weekly cost} + (1-r)\cdot\text{build cost amortised}}.\]</div>
+<p>Healthy engagements show leverage well above one within a quarter and rising \(r\) across engagements in the same vertical; a flat \(r\) near zero signals a consultancy wearing FDE clothing, while \(r\) near one with no customer-specific discovery signals a product team that should stop embedding. The role differs from adjacent functions in accountability: a solutions architect designs and hands over, customer success owns adoption of what exists, consulting sells hours against a statement of work, and a core SWE optimises for all customers at once. The FDE owns a measured outcome in one customer's production environment and feeds the generalisable residue back to product.</p>
+<p>Second hypothetical: an FDE pair embeds with a regional insurer processing 9,000 first-notice-of-loss calls weekly. The agent drafts claim summaries and retrieves policy clauses, saving a measured 11 minutes per call at 65% adjuster adoption; at a loaded USD 0.90 per minute, gross value is about USD 58,000 weekly against roughly USD 14,000 in FDE and inference costs. Of the build, the clause-retrieval and summarisation components generalise to other insurers, while the integration with a 20-year-old claims system does not, putting \(r\) near 0.6. Sensitivity: if adoption stalls at 30% because adjusters distrust clause citations, weekly value falls to about USD 27,000 and leverage halves, which is why citation quality, not model choice, becomes the FDE's critical path.</p>
+<p>Edge cases define the role's failure modes. An FDE who becomes the customer's unpaid platform team never exits and blocks the next engagement. Success metrics chosen by the sponsor alone may reward deflection that harms end customers. Knowledge concentrated in one embedded engineer creates bus-factor risk on both sides; pairing with customer engineers and writing decision records is structural, not bureaucratic. The feedback loop to product fails when field learnings arrive as anecdotes rather than eval cases and reproducible failures. Commercial pressure to declare victory at demo time, before adoption data exists, converts the model into pre-sales theatre.</p>
+<p>Decision rules: if measured weekly value has not exceeded fully loaded engagement cost by week eight, re-scope or exit rather than extending on narrative. If reusable fraction \(r\) stays below about 0.3 across three engagements in a vertical, escalate to product leadership — the gap is a missing platform capability. If adoption is below 40% while accuracy gates pass, treat it as a workflow and trust problem, not a model problem. If the customer cannot name an owner who will run the system after exit, delay launch until they can. If an FDE has been embedded beyond two quarters without a handover plan, rotate or convert the role explicitly.</p>
+<p>Staffing shape follows from the leverage maths: a small senior-heavy team outperforms a larger junior one in discovery-heavy work, because the scarce skill is deciding what to build inside an unfamiliar operation. Pairing each FDE with a customer engineer from week one converts handover from an event into a gradient, and the customer's engineer becomes the continuity the FDE cannot be. Internal product feedback should be scheduled like a deliverable — a written field report with eval cases and quantified gaps — or it evaporates into roadmap anecdotes. Compensation and promotion criteria must reward customer outcomes and reusable artefacts together; rewarding only billable presence manufactures the consultancy failure mode.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://openai.com/index/forward-deployed-engineering-means/">OpenAI — what FDE means at OpenAI</a></li>
+<li><a href="https://openai.com/business/forward-deployed-engineering/">OpenAI — forward deployed engineering for enterprise AI</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>FDE = embedded engineer owning discovery → build → eval → deploy → adoption; success is workflow impact.</li>
@@ -561,7 +606,7 @@ success metric stack: adoption (weekly active users / eligible users),
 <li>Handover and reusable assets are part of the job, not an afterthought.</li>
 </ul></article><nav class='pager'><a href='0437-deploying-vllm-self-hosted-models-on-each-cloud.html'>&larr; Deploying vLLM/self-hosted models on each cloud</a><a class='next' href='0439-discovery-and-workflow-mapping-with-customers.html'>Discovery and workflow mapping with customers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

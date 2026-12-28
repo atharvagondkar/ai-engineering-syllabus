@@ -4,6 +4,9 @@
 <title>Multi-engagement prioritisation and embedded/travel work · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-engagement-prioritisation-and-embedded-travel-work">Multi-engagement prioritisation and embedded/travel work</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multi-engagement prioritisation and embedded/travel work</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,603 words · ~8 min read</div><article><h1 id="multi-engagement-prioritisation-and-embedded-travel-work">Multi-engagement prioritisation and embedded/travel work</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multi-engagement prioritisation is how an FDE allocates finite time across several customer deployments at different stages, plus embedded/travel work, without dropping quality gates or burning out. It combines portfolio management (stage, risk, value per engagement), weekly planning against milestones, context-switching discipline, and sustainable pace practices. Postings commonly involve substantial travel — often up to roughly half the time — because embedding with customers is core to the role.</p>
@@ -498,7 +501,27 @@ sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
   no-heroics rule: escalate overload before quality gates slip</code></pre>
 <p>Escalation is part of the system: when portfolio load exceeds capacity, options are sequencing engagements, adding FDE/pod support, renegotiating milestones, or declining new scope — raised early with evidence from the portfolio board, not after a missed launch. Documentation habits (decision logs, status notes per engagement) reduce switch cost and make cover possible during leave or illness.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Multi-engagement prioritisation and embedded/travel work</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Portfolio board: stage, next milestone/date, top risk, value,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">hours needed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Score by deadline pressure x value x neglect risk</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">3. Batch by half-days; context switches cost 30-60 minutes each</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">4. Cluster travel around workshops/launches</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Multi-engagement prioritisation and embedded/travel work           |
 +--------------------------------------------------------------------+
                                   |
@@ -521,7 +544,7 @@ sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
                                   v
 +--------------------------------------------------------------------+
 | 4. Cluster travel around workshops/launches                        |
-+--------------------------------------------------------------------+</code></pre>
++--------------------------------------------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an FDE carries three engagements — a bank pilot at week 6 with go/no-go in 2 weeks, a retailer launching to 500 users next week, and a logistics discovery starting. Weekly planning scores the retailer launch highest (fixed date, user-facing risk), bank pilot second (decision deadline, expansion value), discovery third (flexible). Allocation: retailer gets launch-day presence on-site plus two build/fix blocks; bank gets eval-gate preparation and sponsor update; discovery gets one workshop day and interview scheduling, with its deeper work sequenced after launch. Buffer absorbs a retailer integration incident without touching bank milestones. Sponsor communication sets expectations: logistics sponsor knows discovery deepens the following week and why. In this hypothetical, all three milestones hold because prioritisation was explicit and communicated, not because the FDE worked heroic hours.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -547,6 +570,19 @@ sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
 <p><strong>Q3. Two customers have same-week launches. Response?</strong> Escalate early with portfolio evidence: sequence, add pod support, or renegotiate one milestone with options; never silently split attention.</p>
 <p><strong>Q4. How do you reduce context-switching cost?</strong> Half/full-day batching, per-engagement notes and decision logs, consistent tooling and templates.</p>
 <p><strong>Q5. Signs you are overloaded, and what then?</strong> Milestone slippage, gate shortcuts, sponsor surprises; escalate with options before quality drops.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi-engagement prioritisation needs a score that can be argued with, because the alternative is whoever shouted last. A practical weighted score combines deadline rigidity, user-facing risk, strategic value and blocking dependencies, each rated one to five, with weights reflecting what the organisation actually punishes when missed. Effective capacity then disciplines the ranking: context switching between engagements costs ramp-up time each switch, so a week split across four customers in daily fragments delivers materially less than the same hours in two deep blocks. If each switch costs \(c\) hours of re-immersion and the week contains \(k\) switches, usable capacity is the nominal hours minus \(kc\), minus travel, minus a buffer for the incidents that embedded work guarantees.</p>
+<div class="math-display">\[\text{Score}=0.35D+0.30R+0.20V+0.15B, \qquad H_{\mathrm{eff}}=H-kc-T_{\mathrm{travel}}-H_{\mathrm{buffer}}\]</div>
+<p>With \(H=40\) hours, six switches at \(45\) minutes each, five hours of travel and a \(15\%\) buffer, effective build capacity is roughly \(40-4.5-5-6=24.5\) hours, a number that shocks sponsors until they see their own meeting load inside it.</p>
+<p><strong>Second hypothetical.</strong> Suppose, hypothetically, an FDE carries four engagements: a pharmaceutical validation deadline in nine days, a retail launch already live, a bank discovery phase, and a manufacturer asking for an urgent demo. Scoring deadline, risk, value and blocking from one to five gives the validation \(0.35(5)+0.30(4)+0.20(4)+0.15(3)=4.2\), the retail launch \(3.85\), the demo \(2.9\) and discovery \(2.35\). The week therefore protects validation and launch, gives the demo a bounded half-day using existing assets, and moves discovery interviews to the following week with the sponsor told why. Sensitivity check: if strategic value were weighted at \(0.4\) and deadline at \(0.2\), the bank discovery, with high expansion value, climbs above the demo, showing that the weights encode a genuine organisational choice rather than a fact. Publishing the weights to your manager before the crunch makes that choice explicit instead of relitigating it per request.</p>
+<p>Edge cases are human and logistical. Travel fatigue degrades judgement precisely on the launch days that need it most, and back-to-back red-eyes are a reliability risk, not a badge. Confidentiality walls between customers mean notes, code and even anecdotes cannot cross engagements, which raises switching costs beyond the calendar arithmetic. Time zones can make a reasonable portfolio impossible if two customers' critical windows overlap daily. A quiet engagement is not necessarily a healthy one; discovery phases starved for three consecutive weeks lose sponsor momentum and restart from cold. Heroics that rescue one week by borrowing buffer create a debt that the next incident collects with interest.</p>
+<p>Apply rules before the week fills. If an engagement's score leads the next by less than about \(10\%\), then protect the one with the immovable external deadline and say so to both sponsors. If planned utilisation of effective capacity exceeds \(90\%\), then shed or defer something explicitly, because incidents will make the decision otherwise. If switches exceed roughly six in a week, then consolidate days per customer even at the cost of slower replies elsewhere. If travel exceeds about a third of working hours for three consecutive weeks, then renegotiate cadence or staffing before quality slips. If an engagement receives no meaningful progress for two weeks, then either re-score it honestly upward or formally pause it with the sponsor, rather than letting it decay in silence.</p>
+<p>Review the portfolio weekly with your manager using the same scores, and record where actual hours went against the plan. Persistent gaps between scored priority and spent time reveal either hidden demands, such as a sponsor who escalates daily, or your own avoidance of an unglamorous engagement. Either diagnosis is useful, and both are invisible if prioritisation lives only in your head and is reconstructed afterwards to match whatever happened.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://job-boards.greenhouse.io/anthropic/jobs/5302966008">Anthropic — Forward Deployed Engineer role</a></li>
+<li><a href="&lt;https://openai.com/careers/forward-deployed-engineer-(fde">OpenAI — Forward Deployed Engineer role</a>-seattle-seattle/&gt;)</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Portfolio board: stage, next milestone/date, top risk, value, hours needed.</li>
@@ -557,7 +593,7 @@ sustainable pace: cap concurrent active pilots (often 2-3), travel clusters,
 <li>Decision logs per engagement enable cover and reduce switch cost.</li>
 </ul></article><nav class='pager'><a href='0451-field-learnings-into-product-model-roadmap.html'>&larr; Field learnings into product/model roadmap</a><a class='next' href='0453-fde-interview-prep-motivation-and-customer-case-decomposition.html'>FDE interview prep: motivation and customer case decomposition &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

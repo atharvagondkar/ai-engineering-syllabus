@@ -4,6 +4,9 @@
 <title>Eval gates before demo and launch (FDE) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="eval-gates-before-demo-and-launch-fde">Eval gates before demo and launch (FDE)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval gates before demo and launch (FDE)</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,506 words · ~8 min read</div><article><h1 id="eval-gates-before-demo-and-launch-fde">Eval gates before demo and launch (FDE)</h1>
 <blockquote>L20. Forward Deployed Engineering (FDE) syllabus (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Eval gates before demo and launch are pre-agreed quality thresholds an FDE system must pass on customer-representative data before it is shown to executives or released to users. The gate package includes a golden dataset built from real customer cases, acceptance thresholds per metric and slice, demo honesty rules (no cherry-picked examples), and a launch-readiness checklist covering security, support, rollback, and monitoring. The gate is a contract: passing it earns launch; failing it triggers fix, rescope, or delay — decided by evidence, not calendar pressure.</p>
@@ -498,7 +501,36 @@
                     training done, escalation path staffed</code></pre>
 <p>Demo honesty is a designed practice: show the system on unseen customer cases live, include a known failure and its mitigation, and report gate metrics alongside. Launch readiness extends beyond quality: access control verified, audit logging on, data retention configured, incident contacts named, and a rollback/kill switch tested. Gates re-run on every model/prompt change after launch, with the golden set refreshed from production samples so it does not fossilise.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------------------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 740" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Eval gates before demo and launch (FDE)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">1. Golden set: stratified real cases + adversarial, expert-</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">labelled, agreement checked</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">2. Gates: numeric thresholds overall and per critical slice, fixed</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">before running</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">3. Demo honesty: random/unseen cases, failures shown with</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">mitigations</text>
+<line class="dg-arrow" x1="430" y1="562" x2="430" y2="596" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="602" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="626" text-anchor="middle">4. Launch checklist: security, logging, monitoring, rollback,</text>
+<line class="dg-arrow" x1="430" y1="646" x2="430" y2="680" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="686" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="710" text-anchor="middle">escalation, training</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------------------------------------------+
 | Eval gates before demo and launch (FDE)                            |
 +--------------------------------------------------------------------+
                                   |
@@ -526,7 +558,7 @@
 | escalation, training                                               |
 +--------------------------------------------------------------------+
                                   |
-  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre>
+  feedback: measure -&gt; fix -&gt; re-run (back to step 1) ----+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an FDE prepares a contract-review agent for launch at a law firm. The golden set holds 520 historical contracts with partner-labelled risk flags, including 90 adversarial cases (scanned exhibits, contradictory clauses, non-English annexes). Gate thresholds: flag recall at least 92% (missing a risk is costlier than over-flagging), precision at least 80%, grounded citations on 100% of flags, zero fabricated clauses. First run: recall 94%, precision 76%, citations 98.5% — gate fails on precision and citations. The team adds a verification pass and citation enforcement; second run passes at 93.5% recall, 83% precision, 100% citations. The executive demo uses five contracts drawn at random from the set, one of which the agent partially misses; showing the miss and the escalation design is what convinces the partners. Launch proceeds with weekly eval sampling from production and a refresh of the golden set each quarter.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -553,6 +585,19 @@
 <p><strong>Q3. Sponsor pressures you to demo before gates pass. Response?</strong> Demo with honest framing: show current metrics, random cases including failures, and the plan to close gaps; never present ungated results as launch-ready.</p>
 <p><strong>Q4. Recall or precision for risk flagging?</strong> Recall-weighted when misses cost more, with precision floor to avoid alert fatigue; thresholds set with the customer from error costs.</p>
 <p><strong>Q5. What is on the launch-readiness checklist beyond quality?</strong> Security/access verification, audit logging, monitoring and alerts, rollback/kill switch, escalation staffing, training, support rota.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An eval gate is a decision rule applied to a noisy estimate, so its threshold must account for sampling error in the golden set. An observed pass rate \(\hat{p}\) on \(n\) cases carries standard error \(\sqrt{\hat{p}(1-\hat{p})/n}\); gating at exactly the target means a system truly at target passes only half the time, while a system two points below target can still pass on a lucky set. The defensible gate uses the lower confidence bound:</p>
+<div class="math-display">\[\text{pass if } \hat{p} - z_{1-\alpha}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}} \geq p_{\text{target}},\]</div>
+<p>or equivalently sizes \(n\) so the interval is narrower than the margin that matters. At \(\hat{p}=0.93\) and \(n=500\), the standard error is about 1.14 points, so a 92% target with a 95% lower bound near 91.1% should not pass — the set is too small to certify the claim. Repeated trials matter for agents: if a task succeeds with probability \(s\) per attempt, pass-all-\(k\) reliability is \(s^k\), so a demo-friendly 90% single-attempt agent is a 59% agent across five independent customer interactions, which is the number operations actually feels.</p>
+<p>Second hypothetical: a refund-resolution agent must show at least 95% policy-correct decisions before launch. On a 400-case golden set it scores 96.0%, but the 95% lower bound is about 94.1%, below target, so the gate correctly holds. Expanding the set to 1,200 cases at the same score tightens the bound to roughly 94.9%, still short; either quality must genuinely improve or the target must be renegotiated with the risk owner. Sensitivity: if 8% of golden labels are themselves wrong — plausible where policy changed mid-year — measured accuracy caps near 92% for a perfect agent, and the team would chase a gate that label noise makes unreachable; auditing label quality is therefore part of gate design, not an afterthought.</p>
+<p>Edge cases undermine gates quietly. Golden sets leak into prompts and few-shot examples, inflating scores without improving behaviour. Judge models share failure modes with the agent they grade, especially same-family judges rating their own style. Demo sets cherry-picked by the sponsor teach the team to optimise theatre. Distribution shift between historical cases and launch traffic — new product lines, seasonal intents — makes a passed gate stale within weeks. Safety slices are small by construction, so a zero-failure result on 40 adversarial cases bounds the failure rate only below roughly 7% at 95% confidence, a fact that must be stated rather than rounded to safe.</p>
+<p>Decision rules: if the lower confidence bound, not the point estimate, misses the target, the gate fails or the set grows. If any zero-tolerance class — fabricated citations, policy violations, PII leakage — appears even once, block launch regardless of aggregate score. If label audit disagreement exceeds about 5%, fix labels before tuning the agent. If judge and human scores diverge by more than a pre-set margin on a calibration sample, suspend judge-based gating. If launch traffic mix differs materially from the golden set, re-weight scores by segment or collect fresh cases before expanding rollout.</p>
+<p>Gate design should separate capability evals, which probe what the system might do next and may legitimately score below target, from regression evals, which protect behaviour already promised and must stay green. Mixing the two produces either timid launches or ignored red dashboards. Fresh production failures should enter the golden set continuously, with deduplication so that one loud incident does not swamp the distribution. Human review of a sample of judge verdicts, reported as an agreement rate alongside the gate result, keeps the measurement instrument itself under measurement. The demo then becomes a draw from the same distribution the gate certified, rather than a separate performance.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents">Anthropic — demystifying evals for AI agents</a></li>
+<li><a href="https://platform.openai.com/docs/guides/evals">OpenAI — evaluation documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Golden set: stratified real cases + adversarial, expert-labelled, agreement checked.</li>
@@ -563,7 +608,7 @@
 <li>Gate failure triggers fix/rescope/delay by evidence, not deadline negotiation.</li>
 </ul></article><nav class='pager'><a href='0440-problem-decomposition-scoping-and-mvp-pilot-design.html'>&larr; Problem decomposition, scoping and MVP/pilot design</a><a class='next' href='0442-enterprise-integration-crm-erp-itsm-hris-and-legacy-systems.html'>Enterprise integration: CRM/ERP/ITSM/HRIS and legacy systems &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
