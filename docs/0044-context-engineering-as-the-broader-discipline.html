@@ -4,6 +4,9 @@
 <title>Context engineering as the broader discipline · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="context-engineering-as-the-broader-discipline">Context engineering as the broader discipline</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Context engineering as the broader discipline</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,639 words · ~8 min read</div><article><h1 id="context-engineering-as-the-broader-discipline">Context engineering as the broader discipline</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Context engineering is the discipline of assembling everything a model sees at inference time — system instructions, retrieved documents, conversation history, tool results, memory, and user input — within a token budget, so the model has the right information, in the right form and order, at the right moment. Prompt engineering designs the instruction; context engineering designs the whole information environment.</p>
@@ -492,7 +495,24 @@ allocate by expected value: rank chunks by relevance x authority x freshness / t
 yield per token = quality gain attributable to a context block / its token count</code></pre>
 <p>Measure context quality directly: evidence recall (was the needed fact present?), distraction rate (irrelevant chunks present), and answer accuracy conditioned on evidence presence. If accuracy is high when evidence is present but low overall, fix retrieval/assembly, not the prompt wording.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">System + tools + memory</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Retrieved evidence</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">History, compressed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Token budget allocation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Model context window</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | System + tools + memory |
 +-------------------------+
              |
@@ -514,7 +534,7 @@ yield per token = quality gain attributable to a context block / its token count
              v
 +-------------------------+
 | Model context window    |
-+-------------------------+</code></pre>
++-------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a policy assistant stuffs the top 20 retrieved chunks (16,000 tokens) into every request. Accuracy 74%, cost high, latency 6s. Analysis shows the gold chunk is present in 88% of cases but often ranked 12th–20th, amid near-duplicate older policy versions. Redesign: deduplicate by document version, keep top 5 chunks (4,000 tokens), add effective-date tags, restate the question after evidence. Accuracy rises to 83%, latency halves, token cost drops ~70%. Less context, better chosen, beat more context.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,19 @@ yield per token = quality gain attributable to a context block / its token count
 <p><strong>Q3: How do you debug a wrong answer?</strong> Inspect the assembled context: was evidence present, current, authorised, and prominent? Classify as retrieval, assembly, or generation failure.</p>
 <p><strong>Q4: How do you allocate the budget?</strong> By measured yield per token per block on an eval set; reserve output first, then fund blocks by marginal quality gain.</p>
 <p><strong>Q5: Where does memory fit?</strong> Memory is one context source, retrieved selectively with provenance and expiry, not an ever-growing transcript.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Context engineering is constrained optimisation under an attention budget. With \(n\) tokens in the window, self-attention forms \(O(n^2)\) pairwise relationships, and each additional token competes for a finite pool of attention mass. A block of context therefore has two costs: its token price, and the dilution it imposes on every other block. Formally, choose blocks \(i\) with token counts \(t_i\) and expected quality contributions \(q_i\) to maximise \(\sum_i q_i\) subject to \(\sum_i t_i \le B\), where \(B\) is the usable budget after reserving output space. Because \(q_i\) is not additive — duplicate chunks contribute almost nothing jointly, and a contradictory stale chunk contributes negatively — the practical algorithm is greedy by marginal value density, re-estimated after each admission:</p>
+<div class="math-display">\[\text{admit next block maximising }\frac{\Delta Q(\text{block}\mid\text{already admitted})}{t_{\text{block}}}\]</div>
+<p>The conditioning is the discipline. Relevance scores from a retriever estimate standalone value, not marginal value given what is already in the pack, which is why near-duplicate top-ranked chunks waste budget: the second copy's \(\Delta Q\) is near zero while its dilution cost is full price. Deduplication, version filtering and diversity-aware selection are approximations to this marginal calculation. Authority and freshness enter as multipliers on \(q_i\); a slightly less relevant clause from the current executed contract outranks a highly relevant clause from a superseded draft, because the draft's expected contribution, once the risk of citing it is priced in, is negative.</p>
+<p>Diagnosis should decompose failure before redesigning assembly. Measure evidence recall \(R\) (the needed fact was present), and accuracy conditional on presence \(A\mid R\). Overall accuracy is bounded by roughly \(R\cdot(A\mid R)\) plus lucky guesses. If \(R=0.70\) and \(A\mid R=0.95\), retrieval is the bottleneck and prompt edits are theatre. If \(R=0.97\) and \(A\mid R=0.75\), the fact is present but buried, contradicted or badly positioned, and ordering, tagging and compression are the levers. Teams that skip this decomposition routinely spend weeks polishing instructions for a problem located in the briefing pack.</p>
+<p>Hypothetical worked example: a 32,000-token usable budget is initially split as 2,000 system, 18,000 retrieved chunks, 10,000 raw history and 2,000 tool output. Ablation on 500 cases shows chunks beyond the top six add 0.3 points for 9,000 tokens, while summarising history to 2,500 tokens loses 0.2 points, and adding a 400-token structured state block (open commitments, resolved facts) gains 2.1 points. Reallocating to 9,000 tokens of chunks, 2,500 of summary, 400 of state and leaving the rest unspent lifts accuracy from 78% to 84% at lower cost. The unspent budget is not waste; it is reduced dilution. Sensitivity check: doubling retrieved chunks again in the new design drops accuracy back to 82.5%, confirming the optimum is interior, not at the window limit.</p>
+<p>Edge cases arise from state that context assembly forgets: tool schemas silently consuming thousands of tokens, timestamps that make cached prefixes miss, user profile facts injected without provenance so the model cannot weigh them, and retrieved text containing imperative language that competes with system instructions. Just-in-time loading trades latency for freshness and budget, but introduces a new failure mode — the model must decide to fetch, and may not. Hybrid designs preload the small set of always-needed facts and expose the long tail through tools, with the fetch decision itself evaluated.</p>
+<p>Decision rules: budget explicitly per block type and alert when a block overruns; rank candidate context by marginal value density, not raw similarity; tag every block with source, date and authority so conflicts are resolvable by the model; place the highest-value evidence near the start and end and restate the task last. Re-run the \(R\) versus \(A\mid R\) decomposition after any assembly change, and treat "the window is bigger now" as a reason to re-measure the optimum, not to abandon budgeting.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, "Effective context engineering for AI agents" — https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</li>
+<li>Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Budget: window − output reserve − margin; allocate by yield per token.</li>
@@ -554,7 +587,7 @@ yield per token = quality gain attributable to a context block / its token count
 <li>Untrusted content gets delimiters and lower authority, always.</li>
 </ul></article><nav class='pager'><a href='0043-prompt-versioning-and-regression-testing.html'>&larr; Prompt versioning and regression testing</a><a class='next' href='0045-context-compression-summarisation.html'>Context compression/summarisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Diffusion models for image generation at concept level · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="diffusion-models-for-image-generation-at-concept-level">Diffusion models for image generation at concept level</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Diffusion models for image generation at concept level</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,540 words · ~8 min read</div><article><h1 id="diffusion-models-for-image-generation-at-concept-level">Diffusion models for image generation at concept level</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Diffusion models generate images by learning to reverse a gradual noising process. Training adds Gaussian noise to images over many steps until pure noise; a neural network learns to predict the noise (or denoised image) at each step, conditioned on text or other guidance. Generation starts from random noise and iteratively denoises into a coherent image. Latent diffusion (Stable Diffusion family) performs this in a compressed latent space for efficiency.</p>
@@ -493,7 +496,24 @@
 <p>Cost arithmetic: 30 steps × U-Net forward on GPU ≈ 2–6 s per 1024² image typical; batching and step reduction trade quality for throughput. Video diffusion extends denoising across frames with temporal attention — orders of magnitude more compute, consistency challenges.</p>
 <p>Safety/provenance: training-data copyright disputes, memorisation of training images, deepfake misuse; mitigations include prompt/output filters, watermarking/provenance standards (C2PA), and licence-aware training sets. Product teams must plan content policy alongside generation quality.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Text prompt + noise</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Iterative denoising steps</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Conditioned on prompt</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Decoded image</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Safety + quality check</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Text prompt + noise       |
 +---------------------------+
               |
@@ -515,7 +535,7 @@
               v
 +---------------------------+
 | Safety + quality check    |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: marketing asset generation, 10,000 images/month. Base latent diffusion, 30 steps, guidance 7.5: ~4 s/image GPU, cost dominated by GPU seconds. Prompt-adherence review: 78% usable without edit; failures concentrated in text-in-image (logos, signage) and hands. Workflow redesign: generate backgrounds/scenes with diffusion, composite real product photos and typeset text programmatically — usable rate 94%, brand compliance controlled. LoRA adapter trained on brand style (200 approved images) improves consistency; seed pinning + prompt templates make outputs reproducible for approval workflows. Human review remains for customer-facing assets; internal concepting runs unreviewed.</p>
 <p>Editing workflows extend generation: inpainting regenerates masked regions while preserving the rest, outpainting extends canvas, image-to-image with low strength restyles while preserving composition. These controls, plus seed reproducibility and prompt templates, turn a stochastic generator into a production tool with approval workflows. Consistency techniques — reference images, identity adapters, character sheets — remain active limitations; campaign-level consistency usually needs compositing and human art direction rather than prompt hope. Resolution strategy matters: generate at native model resolution, upscale with dedicated models, and inspect at final display size, since artefacts invisible in thumbnails dominate billboards.</p>
@@ -537,6 +557,19 @@
 <p><strong>Q3. Why latent space?</strong> VAE compression makes denoising compute tractable at high resolution.</p>
 <p><strong>Q4. Fewer sampling steps trade-off?</strong> Speed vs detail/artefacts; advanced samplers/distillation narrow the gap.</p>
 <p><strong>Q5. Productise safely?</strong> Filters, provenance/watermarking, human review tiers, licence checks, usable-rate evaluation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Diffusion training is tractable because the forward noising process has a closed form. With variance schedule \(\beta_t\) and \(\alpha_t=1-\beta_t\), \(\bar\alpha_t=\prod_{s=1}^{t}\alpha_s\), repeated Gaussian composition gives \(q(x_t\mid x_0)=\mathcal{N}(\sqrt{\bar\alpha_t}\,x_0,(1-\bar\alpha_t)I)\), so any noise level can be sampled in one step during training. The reverse step is also Gaussian when \(\beta_t\) is small, and its mean can be reparameterised through the noise prediction \(\epsilon_\theta(x_t,t,c)\):</p>
+<div class="math-display">\[\mu_\theta(x_t,t)=\frac{1}{\sqrt{\alpha_t}}\left(x_t-\frac{\beta_t}{\sqrt{1-\bar\alpha_t}}\epsilon_\theta(x_t,t,c)\right).\]</div>
+<p>Minimising \(\mathbb{E}\|\epsilon-\epsilon_\theta(x_t,t,c)\|^2\) is thus not a heuristic proxy; it is a reweighted variational bound on log-likelihood, with the weighting emphasising perceptually important noise levels. Score-based views say the same thing differently: \(\epsilon_\theta\) estimates the score \(\nabla_{x_t}\log p(x_t)\) up to scale, and sampling follows that gradient field from noise toward data density. Classifier-free guidance extrapolates between unconditional and conditional predictions, \(\hat\epsilon=\epsilon_\theta(x_t,t,\varnothing)+w\,[\epsilon_\theta(x_t,t,c)-\epsilon_\theta(x_t,t,\varnothing)]\), where guidance weight \(w\) trades prompt fidelity against diversity and artefact risk; very large \(w\) oversaturates colour and collapses variation.</p>
+<p>Latent diffusion moves the process into an autoencoder's compressed space, typically downsampling spatial dimensions by a factor of 8, so a \(512\times512\) image becomes a \(64\times64\) latent — 64 times fewer spatial positions for attention. Sampler choice then governs cost: ancestral DDPM sampling may need hundreds of steps, DDIM and later ODE solvers reach comparable quality in 20--50 steps, and distilled models in a handful, each step being a full network evaluation. Negative prompts, ControlNet-style conditioning, and inpainting masks all enter as extra conditioning \(c\), which is why diffusion became a general image-editing substrate rather than only a text-to-image generator.</p>
+<p><strong>Second worked example (hypothetical).</strong> A marketing team generates 20,000 product-background images monthly. At 30 sampler steps and 0.9 seconds per image on one GPU, generation takes 5 GPU-hours; raising steps to 60 for marginally cleaner edges doubles that to 10 hours, while a distilled 8-step model at 0.25 seconds needs about 1.4 hours. Human review is the real bottleneck: if reviewers reject 18% for distorted logos, warped hands, or illegible text, effective cost per accepted image is generation plus review of the rejects. Sensitivity: tightening the prompt template and adding a logo-safe blank region cuts rejection to 9% in this scenario, which saves more than any sampler optimisation. Guidance weight shows a similar knee — moving \(w\) from 5 to 7.5 improves prompt adherence in review scores, but \(w=12\) increases saturation complaints without improving acceptance.</p>
+<p>Edge cases are structural, not incidental. Diffusion models struggle with exact text rendering, counting, spatial relations ("the cup left of the book"), and consistent identity across images, because none of these are enforced by the denoising objective. Memorisation can reproduce near-copies of training images, raising copyright and privacy exposure, and prompt-based generation of people raises consent, likeness, and deepfake concerns that provenance standards such as content credentials try to address. Inpainting can silently alter evidence-bearing regions of a document image, so generative editing must never touch records whose integrity matters. Distribution bias shows up as stereotyped depictions when prompts are underspecified.</p>
+<p>Decision rules: use diffusion for creative, illustrative, and background imagery where variation is acceptable and a human approves output; avoid it where exact text, logos, measurements, or identity fidelity are contractual requirements, preferring templates, rendering, or photography. Fix sampler steps and guidance by acceptance-rate experiments on your prompts, not by aesthetic demos, and track cost per accepted asset. Log prompts, seeds, and model versions for reproducibility, apply provenance marking where available, and keep a rights review for any output resembling real people or protected works.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Ho, Jain &amp; Abbeel, <em>Denoising Diffusion Probabilistic Models</em> — https://arxiv.org/abs/2006.11239</li>
+<li>Rombach et al., <em>High-Resolution Image Synthesis with Latent Diffusion Models</em> — https://arxiv.org/abs/2112.10752</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Forward: add noise; learn ε_θ(x_t,t,c); sample by iterative denoising.</li>
@@ -546,7 +579,7 @@
 <li>Provenance, licence, deepfake policy are product requirements.</li>
 </ul></article><nav class='pager'><a href='0025-speech-asr-tts-speaker-diarisation-wake-word.html'>&larr; Speech (ASR, TTS, speaker diarisation, wake word)</a><a class='next' href='0027-recommender-systems-collaborative-content-based-ranking-cold-start.html'>Recommender systems (collaborative/content-based, ranking, cold start) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

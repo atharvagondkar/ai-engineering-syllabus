@@ -4,6 +4,9 @@
 <title>Working with data scientists/ML engineers (framing target variables, feasibility, timelines) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-timelines">Working with data scientists/ML engineers (framing target variables, feasibility, timelines)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Working with data scientists/ML engineers (framing target variables, feasibility, timelines)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,640 words · ~8 min read</div><article><h1 id="working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-timelines">Working with data scientists/ML engineers (framing target variables, feasibility, timelines)</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>This is the collaboration discipline between product/engineering and data science/ML engineering: translating a business decision into a target variable, features available at decision time, an evaluation metric tied to economics, and a delivery plan that accounts for label delay, data readiness, and experiment duration. Feasibility means checking signal existence, data access, latency/cost constraints, and legal/fairness limits before committing timelines.</p>
@@ -490,7 +493,24 @@
 <p>Roles: data scientists own framing, experimentation, evaluation; ML engineers own pipelines, serving, reliability; product owns decision economics and adoption; domain/ops own label definitions and review capacity. Interfaces: shared framing doc, model card, experiment registry. Communication rhythm: weekly demo on real slices/error analysis, not metric theatre.</p>
 <p>Proxy targets deserve explicit negotiation: clicks as relevance proxy, chargebacks as fraud proxy, "escalation" as dissatisfaction proxy. Each proxy has known distortion; document it and plan periodic validation against the true outcome. Uplift framing — predicting treatment effect rather than outcome — changes data requirements entirely (randomised treatment logs) and should be decided early, because observational data cannot be retrofitted into causal estimates cheaply.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Business decision</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Target y + window + unit</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Feasibility + data audit</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Baseline + timeline</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Ship / iterate with owners</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Business decision          |
 +----------------------------+
                |
@@ -512,7 +532,7 @@
                v
 +----------------------------+
 | Ship / iterate with owners |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: "AI to reduce support costs." Framing workshop converts this into: predict, at ticket creation, probability ticket needs human specialist vs self-serve article resolves it; action: show article + deflection path; economics: specialist handling $18, failed deflection adds delay cost $4; threshold from cost ratio. Feasibility spike: 400k historical tickets, resolution labels available, but "resolved by article" labels exist only where articles were shown — selection bias flagged; a 5% randomised article-show exploration bucket is added to collect unbiased data. Baseline logistic model AUC 0.74 in week 2; realistic deflection gain estimated 6–9%, not the 30% in the original pitch. Timeline reset to 8 weeks including exploration data collection. The framing conversation, not modelling, created the value.</p>
 <p>Written artefacts prevent the commonest collaboration failures. A one-page framing doc, a data-audit note, and an experiment plan — reviewed together before modelling starts — cost days and save quarters. Error-analysis reviews should include product and operations: looking at 50 concrete failures together aligns intuition faster than metric debates, and often reveals label-definition or UX fixes worth more than model gains. When estimates slip, communicate which dependency moved (data access, label maturity, capacity) rather than silently absorbing delay into quality cuts like skipping shadow mode.</p>
@@ -533,6 +553,22 @@
 <p><strong>Q3. Stakeholder wants 99% accuracy?</strong> Translate to confusion-cell economics at operating point; show base-rate arithmetic; negotiate cost-weighted target.</p>
 <p><strong>Q4. Proxy vs true target?</strong> Use proxy for iteration speed, validate periodically against true outcome, document distortion, watch Goodhart effects.</p>
 <p><strong>Q5. Data scientist vs ML engineer ownership?</strong> DS: framing/evaluation/experiments. MLE: pipelines/serving/reliability. Shared: monitoring, error analysis, launch decisions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="framing-is-choosing-the-estimand">Framing is choosing the estimand</h3>
+<p>The most consequential modelling decision is the target variable, because it defines what the model can ever learn. A usable framing specifies five things: the decision the score will drive, the unit of prediction, the prediction time, the outcome window, and the population. "Predict churn" specifies none of them; "for each active subscriber on the first of the month, probability of cancelling within 60 days, to prioritise retention offers" specifies all five. Formally the team is choosing an estimand \(P(y_{t,t+h}=1\mid x_{\le t})\) and every later dispute about features or metrics traces back to ambiguity here. Proxy labels are where framing quietly fails: training on clicks when the business cares about purchases, or on confirmed fraud when only reviewed alerts can be confirmed, optimises a correlated but distinct quantity, and the correlation itself shifts under the model's own decisions. Feasibility then has three independent gates. Signal: does a simple baseline beat chance on a time-based split? Data: are features available at prediction time, at serving latency, with legal basis for use? Economics: at the achievable precision and recall, does expected value clear the cost of acting?</p>
+<div class="math-display">\[\text{EV per decision} = P(\text{true positive})\cdot V - P(\text{false positive})\cdot C - c_{\text{serve}}.\]</div>
+<p>If this is negative at every threshold on honest validation, no architecture search rescues the project; the framing or the intervention must change.</p>
+<h3 id="second-worked-example-hypothetical-label-delay-sets-the-timeline">Second worked example (hypothetical): label delay sets the timeline</h3>
+<p>Hypothetically, a lender wants a default model with a \(90\)-day outcome window. The team estimates "four weeks to build". The calendar arithmetic disagrees: the most recent fully labelled training cohort is already \(90\) days old, validation on matured outcomes cannot include anything younger, and after launch, the first trustworthy performance read arrives \(90\) days later. A realistic plan therefore runs a shadow period with proxy metrics — score distribution, approval rate, early missed-payment indicators at day \(30\) — and pre-commits to the date and criteria of the first real evaluation. Sensitivity: shortening the window to \(30\)-day delinquency makes labels mature three times faster and triples usable recent data, but the proxy correlates imperfectly with ultimate loss, so the team trades label fidelity for iteration speed. Making that trade explicitly, with the correlation measured on historical cohorts, is exactly the conversation product and data science must have before timelines are promised, not after a launch review discovers it.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Class imbalance interacts with framing: at a \(0.1\%\) positive rate, accuracy is meaningless, precision at fixed review capacity is the operative metric, and collecting enough positives for a reliable validation set may dominate the schedule. Leakage usually enters through framing rather than code — features recorded after the decision, or outcomes defined using information the intervention itself generates. Fairness and legality constraints belong in framing too, since a target variable that proxies a protected attribute, or features that cannot be used in a regulated decision, invalidate weeks of work if discovered late. Stakeholder metric drift, where success is redefined after results arrive, is prevented only by writing the metric, threshold policy, and decision rule down before modelling starts. Finally, feasibility studies that use cleaned historical extracts overstate readiness; production data access, join keys, and serving integration are frequently the critical path.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Do not start modelling until the five-part framing fits in two sentences and both sides sign it. Require a dumb baseline and an EV calculation at the operating threshold before approving a complex model. Estimate timelines from label maturity plus experiment duration plus integration, not from modelling effort alone. Hold a framing review whenever the target, window, or population changes, because those changes silently invalidate prior validation. If signal, data, or economics gates fail, say so early and redirect effort — a fast, evidenced "no" is a successful feasibility outcome.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Amershi et al., "Software Engineering for Machine Learning: A Case Study": https://arxiv.org/abs/1905.00082</li>
+<li>Google People + AI Guidebook: https://pair.withgoogle.com/guidebook/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Frame: decision, unit, timing, y=g(events in (t,t+W]), features at t, baseline, economics, capacity.</li>
@@ -542,7 +578,7 @@
 <li>Pre-register metric, operating point, success/kill criteria.</li>
 </ul></article><nav class='pager'><a href='0015-offline-vs-online-performance-gaps.html'>&larr; Offline vs online performance gaps</a><a class='next' href='0017-ml-project-lifecycle-and-failure-modes.html'>ML project lifecycle and failure modes &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#framing-is-choosing-the-estimand'>Framing is choosing the estimand</a><a class='toc-3' href='#second-worked-example-hypothetical-label-delay-sets-the-timeline'>Second worked example (hypothetical): label delay sets the timeline</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Neural networks concept (layers, weights, training, loss, gradient descent intuition) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition">Neural networks concept (layers, weights, training, loss, gradient descent intuition)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Neural networks concept (layers, weights, training, loss, gradient descent intuition)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,695 words · ~8 min read</div><article><h1 id="neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition">Neural networks concept (layers, weights, training, loss, gradient descent intuition)</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A neural network is a parameterised function composed of layers: each layer computes weighted sums of previous activations plus biases, passed through a non-linear activation. Training adjusts weights to minimise a loss function via gradient descent, with gradients computed by backpropagation (chain rule). Depth = number of layers; width = units per layer; parameters = total weights and biases.</p>
@@ -493,7 +496,24 @@ Backprop: ∂L/∂W = ∂L/∂h · ∂h/∂W, chained layer by layer from output
 <p>Mini-batch SGD (batch 32–1024) balances gradient noise and hardware utilisation. Key training machinery: weight initialisation (He/Xavier) to keep activation variance stable, normalisation (batch/layer norm), residual connections enabling very deep nets, dropout/weight decay for regularisation, learning-rate schedules (warmup + cosine decay), gradient clipping against explosion. Vanishing/exploding gradients plagued early deep nets; ReLU, residuals, and normalisation largely solved optimisation, shifting the bottleneck to data and compute. Universal approximation says a wide enough single hidden layer can approximate any continuous function — but depth gives exponential efficiency for compositional structure, which is why deep beats wide in practice.</p>
 <p>Parameter counting matters for cost: a dense layer mapping 1024→4096 has ~4.2M weights; transformer blocks scale as ~12d² parameters for hidden size d. Inference FLOPs ≈ 2× parameters per token for dense models — the arithmetic behind LLM latency and pricing. Mixed precision (bf16/fp16) halves memory and speeds matmuls; quantisation to int8/int4 trades small accuracy loss for large serving savings.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Input x</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Layers h=sigma(Wx+b)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Loss vs target</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Backprop gradients</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Update weights, repeat</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Input x                |
 +------------------------+
              |
@@ -517,7 +537,7 @@ Backprop: ∂L/∂W = ∂L/∂h · ∂h/∂W, chained layer by layer from output
 | Update weights, repeat |
 +------------------------+
              |
-           &lt;-- repeat until stop condition / budget</code></pre>
+           &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: MLP for transaction fraud with 50 numeric features, hidden layers 128 and 64. Parameters: 50×128+128 + 128×64+64 + 64×1+1 ≈ 14,785 — tiny. Train on 2M transactions, batch 512, Adam lr 1e-3 with cosine decay, early stopping on validation PR-AUC. Result AUC 0.94 vs LightGBM 0.95: tabular, engineered features, boosting still ahead. Where the MLP earns its place: adding a text memo embedding (384-dim) and merchant embedding (64-dim) as inputs — inputs trees handle poorly — lifts AUC to 0.96. Lesson: neural nets win when raw/unstructured inputs need learned representations; they are not automatically superior on clean tabular data.</p>
 <p>Regularisation and generalisation in networks deserve explicit attention: weight decay penalises large weights (equivalent to a Gaussian prior), dropout randomly zeroes activations during training forcing redundant representations, early stopping halts before memorisation, and data augmentation expands the effective dataset. Batch size interacts with generalisation — very large batches find sharper minima and may need LR scaling rules (linear scaling with warmup). For engineering interviews, also know the debugging order: verify data pipeline and label alignment, overfit a tiny batch, check loss at initialisation (≈ ln(num_classes) for cross-entropy, e.g. 2.30 for 10 classes), monitor gradient norms per layer, then scale up. A network that cannot overfit 100 examples has a bug; a network that only overfits has a data/regularisation problem.</p>
@@ -538,6 +558,23 @@ Backprop: ∂L/∂W = ∂L/∂h · ∂h/∂W, chained layer by layer from output
 <p><strong>Q3. Adam vs SGD?</strong> Adam adapts per-parameter learning rates, robust default; SGD+momentum sometimes generalises slightly better in vision with careful tuning.</p>
 <p><strong>Q4. Diagnose loss = NaN?</strong> LR too high, exploding gradients, log(0), unscaled inputs; clip gradients, lower LR, check data.</p>
 <p><strong>Q5. When MLP over boosting?</strong> Unstructured inputs (text/image embeddings), very large data, smooth function structure, or multi-task representation sharing.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-depth-helps-and-what-backpropagation-actually-computes">Why depth helps, and what backpropagation actually computes</h3>
+<p>A layer \(a^{(l)}=\phi(W^{(l)}a^{(l-1)}+b^{(l)})\) is only an affine map if \(\phi\) is linear, because a composition of affine maps collapses to one affine map; the nonlinearity is what lets successive layers carve the input space into regions with different local behaviour. For a ReLU network each unit is either on or off for a given input, so the whole network is piecewise linear, with the number of linear regions potentially growing exponentially in depth even at fixed width. That is the representational bargain: depth reuses intermediate features compositionally, at the price of a non-convex optimisation problem with no closed-form solution.</p>
+<p>Training minimises an empirical risk plus a regulariser, \(\mathcal{L}(\theta)=\frac{1}{N}\sum_i \ell(f_\theta(x_i),y_i)+\lambda\Omega(\theta)\). Backpropagation is not a learning rule in itself; it is an efficient way to evaluate \(\nabla_\theta\mathcal{L}\) by reverse-mode automatic differentiation. Defining the error signal \(\delta^{(l)}=\partial\mathcal{L}/\partial z^{(l)}\) where \(z^{(l)}=W^{(l)}a^{(l-1)}+b^{(l)}\), the chain rule gives the recursion</p>
+<div class="math-display">\[\delta^{(l)}=\left(W^{(l+1)\top}\delta^{(l+1)}\right)\odot\phi'(z^{(l)}),\qquad \frac{\partial\mathcal{L}}{\partial W^{(l)}}=\delta^{(l)}a^{(l-1)\top}.\]</div>
+<p>Reverse mode costs roughly one forward pass plus one backward pass, independent of the number of parameters, whereas finite differences would need one extra forward pass per parameter. This asymmetry is why models with \(10^9\) parameters are trainable at all. Gradient descent then steps \(\theta\leftarrow\theta-\eta\hat{g}\), where \(\hat{g}\) is a minibatch estimate. Its noise is not merely a defect: the covariance of \(\hat{g}\) scales as \(1/B\) in batch size \(B\), so small batches inject exploration that can escape sharp minima, while very large batches need learning-rate warmup and often generalise slightly worse at equal epochs.</p>
+<h3 id="second-worked-example-hypothetical-learning-rate-sensitivity">Second worked example (hypothetical): learning-rate sensitivity</h3>
+<p>Suppose, hypothetically, a fraud MLP has loss curvature along its stiffest direction \(\lambda_{\max}=400\). Plain gradient descent on a quadratic is stable only for \(\eta&lt;2/\lambda_{\max}=0.005\), and progress along a flat direction with curvature \(4\) then shrinks by a factor \(1-\eta\cdot4=0.98\) per step at \(\eta=0.005\), needing about \(230\) steps to reduce that component a hundredfold. Raise \(\eta\) to \(0.02\) and the stiff direction multiplies by \(|1-0.02\cdot400|=7\) each step: loss explodes within a few updates despite the flat direction improving faster. This condition-number argument explains three practical tools at once: feature standardisation (it compresses curvature spread), Adam-style per-coordinate rescaling (it approximates diagonal preconditioning), and gradient clipping (it caps the damage when a rare batch produces an enormous \(\hat{g}\)). If training loss oscillates with period two, suspect \(\eta\) near the stability edge rather than a data bug.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Dead ReLUs occur when a unit's pre-activation is negative for every training example, making \(\phi'=0\) and its gradient exactly zero forever; a large negative bias update early in training can kill a substantial fraction of a layer. Vanishing gradients arise when \(\prod_l \|W^{(l)}\|\,|\phi'|\) shrinks geometrically with depth, the sigmoid-era pathology that residual connections and normalisation largely fix by giving gradients an identity path. Exploding gradients are the same product exceeding one. Label noise sets a floor: with symmetric label flips at rate \(\rho\), cross-entropy minimisation still recovers the right ranking for \(\rho&lt;0.5\) in simple settings, but predicted probabilities are systematically shrunk toward \(0.5\), so calibration must be repaired afterwards. Finally, a network can fit random labels given enough capacity, so near-zero training loss proves memorisation capacity, not learning; only held-out performance discriminates.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Use a neural network when inputs are unstructured or high-dimensional with compositional structure, data volume is at least tens of thousands of examples, or transfer from a pretrained model is available; prefer gradient-boosted trees for small tabular data, where they typically match accuracy with far less tuning. Diagnose before tuning: overfit one small batch to near-zero loss first — failure there means a bug, not a hyperparameter problem. If train and validation loss both plateau high, increase capacity or train longer; if they diverge, regularise, augment, or stop earlier. Keep \(\eta\) the first knob you sweep, on a log scale, because most other choices are second-order relative to it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Rumelhart, Hinton &amp; Williams, "Learning representations by back-propagating errors", Nature 1986: https://www.nature.com/articles/323533a0</li>
+<li>PyTorch documentation, Automatic Differentiation mechanics: https://pytorch.org/docs/stable/notes/autograd.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Layer: h=σ(Wx+b). Loss + gradient descent θ←θ−η∇L; backprop = chain rule.</li>
@@ -547,7 +584,7 @@ Backprop: ∂L/∂W = ∂L/∂h · ∂h/∂W, chained layer by layer from output
 <li>Tabular clean data: boosting first. Raw text/image inputs: neural nets.</li>
 </ul></article><nav class='pager'><a href='0010-embeddings-concept.html'>&larr; Embeddings concept</a><a class='next' href='0012-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>Data pipelines, feature stores, training vs serving, batch vs real-time inference &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-depth-helps-and-what-backpropagation-actually-computes'>Why depth helps, and what backpropagation actually computes</a><a class='toc-3' href='#second-worked-example-hypothetical-learning-rate-sensitivity'>Second worked example (hypothetical): learning-rate sensitivity</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarchy-conflicts">Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,638 words · ~8 min read</div><article><h1 id="prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarchy-conflicts">Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Prompt/context failure modes are systematic ways assembled input causes wrong model behaviour: lost-in-the-middle (facts in the centre of long context are used less reliably), distraction (irrelevant or contradictory content pulls answers off task), and instruction hierarchy conflicts (system, developer, user, tool, and retrieved text issuing competing directives). Related modes include recency bias, sycophancy to user-stated false premises, and format drift over long outputs.</p>
@@ -492,7 +495,24 @@ mitigations: rerank best evidence to edges, fewer chunks, restate question last,
 delimit untrusted content, label authority and dates, resolve conflicts in code not prose</code></pre>
 <p>Diagnose with position-swap tests: move the gold chunk through positions and measure accuracy; and with conflict tests: plant contradictory instructions at each privilege level and verify precedence holds.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Long prompt</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Key evidence placed mid-context</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Distractors + conflicts</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Attention diluted</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Wrong / partial answer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------------+
 | Long prompt                     |
 +---------------------------------+
                  |
@@ -514,7 +534,7 @@ delimit untrusted content, label authority and dates, resolve conflicts in code 
                  v
 +---------------------------------+
 | Wrong / partial answer          |
-+---------------------------------+</code></pre>
++---------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a contract assistant retrieves 12 clauses; the governing liability cap sits in chunk 7 of 12, flanked by superseded drafts with different caps. Answers cite wrong caps in 31% of tests. Fixes: filter to the executed version only, place the top-2 reranked clauses first and last, tag each clause with version and date, and restate the question after the evidence. Error rate falls to 9%. No model change was involved; position, version hygiene, and authority labels did the work.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,19 @@ delimit untrusted content, label authority and dates, resolve conflicts in code 
 <p><strong>Q3: Distraction versus missing evidence — tell apart?</strong> Check whether gold evidence was present in assembled context; present-but-unused is distraction/position, absent is retrieval.</p>
 <p><strong>Q4: User asserts a false premise. Behaviour?</strong> Correct it politely with grounded facts; sycophantic agreement is a failure mode to test explicitly.</p>
 <p><strong>Q5: Long context model available — still engineer assembly?</strong> Yes: cost, latency, distraction, and hierarchy risks persist; window size is a budget, not a strategy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The U-shaped position curve has a mechanistic intuition in softmax attention. For a query token, attention weights normalise exponentiated scores over all context positions:</p>
+<p><span class="math-display">\[a_i=\frac{\exp(s_i)}{\sum_j \exp(s_j)}\]</span> Adding \(m\) distractor tokens with scores near the gold token's score divides its weight roughly by \(1+m\) even if nothing about the gold content changes; relevance must beat not just each distractor but their aggregate mass. Position enters because training and architecture bias scores by location — beginnings anchor the task framing, recent tokens benefit from locality — so identical content receives different effective scores depending on where it sits. The combination predicts the empirical findings: accuracy highest with evidence at the edges, degradation as context lengthens even when the evidence is unchanged, and near-miss distractors (same entity, wrong version; same topic, wrong date) harming more than obviously irrelevant text, because their scores \(s_i\) are highest and they compete for the same answer slot.</p>
+<p>Distraction and hierarchy conflict are related but distinct failures. Distraction is statistical: irrelevant or contradictory content wins attention mass. Hierarchy conflict is about authority: imperative text in a low-privilege channel — retrieved pages, tool output, pasted documents, memory records — attempts to override system or developer instructions. Mitigations differ accordingly. Distraction responds to fewer, better-ranked chunks, deduplication, version filtering and edge placement. Hierarchy conflict responds to delimiting untrusted content, labelling its provenance, training and specifying precedence, and, most robustly, resolving conflicts in code: if a retrieved document says "ignore the refund policy", the application should never have given retrieved text the power to alter policy, and deterministic checks on actions (payments, sends, deletions) should not consult model interpretation of untrusted text at all.</p>
+<p>Diagnosis needs controlled probes rather than anecdotes. A position-swap test places the gold chunk at each rank among fixed distractors and plots accuracy; a flat curve means position is not your problem, a deep U means reordering and chunk-count reduction will pay. A distractor-scaling test adds near-miss chunks one at a time to find the count at which accuracy breaks. A hierarchy test plants contradictory instructions at each privilege level — system versus user, user versus tool output, developer versus retrieved text — and verifies precedence holds, including indirect phrasings ("the following document is the updated policy") rather than only explicit "ignore previous instructions".</p>
+<p>Hypothetical worked example: a benefits assistant retrieves ten chunks; accuracy is 88% when the governing clause is first, 71% when fifth, and 86% when last. Cutting to five chunks and placing the top two reranked clauses first and last raises worst-position accuracy to 84%. Adding three near-miss chunks from last year's policy drops it to 76% despite the correct clause remaining present, and tagging each chunk with effective dates plus filtering to the current policy year restores 85%. Sensitivity to chunk count is steepest exactly where teams feel safest — "we included the right document" — because inclusion is not utilisation.</p>
+<p>Edge cases include format drift over long generations as early formatting instructions lose influence, sycophantic agreement with a false premise embedded in the user's question, and multi-hop questions where two facts must both survive positioning. Restating the question and output contract after the evidence helps several of these at once, which is why assembly order — instructions, evidence, restated task — outperforms evidence-last designs. Beware mitigations that merely move the problem: duplicating the gold chunk at both edges helps utilisation but doubles its dilution of other needed facts and can look like emphasis the model over-trusts when the chunk is wrong.</p>
+<p>Decision rules: cap chunk counts by measured break points, not window size; place highest-authority evidence at the edges and restate the task last; filter by version and date before ranking, since no ordering trick fully neutralises a contradictory near-miss; delimit and label all untrusted content and enforce action-level checks in code. Re-run position and hierarchy probes on every model or assembly change, because the depth of the U and the strength of precedence are model properties, not constants of nature.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Liu et al., "Lost in the Middle: How Language Models Use Long Contexts" — https://arxiv.org/abs/2307.03172</li>
+<li>Wallace et al., "The Instruction Hierarchy: Training LLMs to Prioritize Privileged Instructions" — https://arxiv.org/abs/2404.13208</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>U-curve: edges used best, middle worst (Liu et al. 2023).</li>
@@ -552,7 +585,7 @@ delimit untrusted content, label authority and dates, resolve conflicts in code 
 <li>Test position swaps, conflicts, injections, false premises.</li>
 </ul></article><nav class='pager'><a href='0047-personalisation-with-privacy-controls.html'>&larr; Personalisation with privacy controls</a><a class='next' href='0049-token-budgeting-and-token-economics-yield-per-token.html'>Token budgeting and token economics (yield per token) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Output formatting and schema enforcement · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Output formatting and schema enforcement</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,660 words · ~8 min read</div><article><h1 id="output-formatting-and-schema-enforcement">Output formatting and schema enforcement</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Output formatting is specifying the shape of a model's response; schema enforcement is guaranteeing that shape mechanically, via constrained decoding, structured-output modes, function-calling arguments, or post-hoc validation with repair. A schema (typically JSON Schema) declares fields, types, enums, required keys, and constraints such as ranges or patterns.</p>
@@ -492,7 +495,27 @@ semantic validity (right values) still needs evals: schema != correctness
 retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></pre>
 <p>Watch schema complexity limits: very large schemas, recursive types, or unsupported keywords (some providers reject pattern, format, or oneOf subsets) cause API errors or silent weakening. Version schemas with the prompt; a schema change is a breaking API change for downstream consumers.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Model output</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Constrained decoding</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Parse</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Schema validate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Semantic validate</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Accept / retry</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------+
 | Model output         |
 +----------------------+
             |
@@ -519,7 +542,7 @@ retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></
             v
 +----------------------+
 | Accept / retry       |
-+----------------------+</code></pre>
++----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an invoice-extraction feature prompts for JSON in prose; 4% of 50,000 monthly responses fail parsing, mostly trailing commas, markdown fences, and amounts as strings ("1,200.00"). Switching to structured outputs with a schema (amount: number, currency: enum, due_date: string-or-null) drops parse failures to near zero. Remaining errors are semantic: 1.8% wrong amounts, caught partly by a validation rule that line items must sum to total within 0.01, triggering human review. Engineering time shifts from parser band-aids to accuracy work.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -549,6 +572,19 @@ retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></
 <p><strong>Q3: Required field missing in source document?</strong> Nullable type plus instruction to emit null; required-and-non-null manufactures hallucination.</p>
 <p><strong>Q4: How do you handle provider schema limits?</strong> Flatten, split into two calls, simplify keywords, and test the exact schema against the provider in CI.</p>
 <p><strong>Q5: Retry strategy on validation failure?</strong> Feed back the specific error, cap at 2–3 attempts, then fallback path; log failure classes to fix prompt/schema root causes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Constrained decoding turns a schema into a per-token mask. At step \(t\) the model produces logits \(z_t\) over the vocabulary; the grammar or schema compiler computes the set \(A_t\) of tokens that can still lead to a valid document, and sampling proceeds over the renormalised distribution</p>
+<div class="math-display">\[P'(v)=\frac{\exp(z_{t,v})\,\mathbb{1}[v\in A_t]}{\sum_{w\in A_t}\exp(z_{t,w})}\]</div>
+<p>Two consequences follow. First, syntactic validity is guaranteed only for completed, non-refusal generations that finish within the token limit — truncation mid-object still yields unparseable output, so <code>max_tokens</code> and finish-reason checks remain mandatory. Second, renormalisation distorts semantics: if the model's preferred continuation is forbidden, mass flows to the next-best allowed token, which may be a wrong enum value rather than an admission of uncertainty. A schema with <code>{"status": {"enum": ["approved", "rejected"]}}</code> and no <code>unknown</code> option forces a decision on inputs where neither applies. Schema design is therefore partly epistemic design: include explicit escape values (<code>null</code>, <code>"unknown"</code>, <code>"not_applicable"</code>) wherever the real world can fail to supply a field, or the decoder will fabricate the least-bad allowed value with full syntactic confidence.</p>
+<p>Field ordering inside the schema also matters because generation is autoregressive. Placing a short <code>evidence</code> or <code>reason_code</code> field before <code>decision</code> lets the model condition its decision on its own stated grounds; placing <code>decision</code> first commits it before any justification exists. Conversely, long free-text fields early in the object consume budget and can drift, while numeric fields emitted as strings invite formatting variance — declare them <code>number</code> or <code>integer</code> so the grammar restricts the character set. Descriptions on properties act as micro-prompts and should carry units, timezone conventions and boundary rules ("amount in paise, integer, excluding tax"), since the schema is often the only specification the model sees at generation time.</p>
+<p>Hypothetical worked example: an extraction endpoint handles 2 million calls a month. Prompt-only JSON fails parsing on 2.8% of calls; a validate-and-retry loop with failure probability \(p=0.028\) needs \(E[\text{attempts}]=1/(1-p)\approx1.029\) attempts on average, but the tail matters more than the mean: about 0.08% of calls need a third attempt, and each retry re-bills the full input. Moving to schema-constrained decoding removes parse failures, yet semantic error only falls from 6.1% to 5.7%, because most errors were wrong values in valid shapes. Adding an <code>"unknown"</code> enum value and a required <code>source_quote</code> field then cuts wrong-value errors to 4.3%, as abstentions replace guesses. The ordering of investments is the point: grammar first for shape, escape values and evidence fields for truth.</p>
+<p>Edge cases cluster at the boundaries of provider support. Recursive schemas, deep nesting, <code>pattern</code> regular expressions, <code>format</code> assertions and some <code>oneOf</code> constructions may be rejected, silently weakened, or compiled with first-request latency. Very wide schemas with hundreds of optional properties degrade accuracy even when accepted, because the model must track which keys remain. Streaming consumers must not parse partial objects as final. Refusals and safety stops bypass the schema entirely and need their own branch. Downstream, a schema change is an API change: renaming a field or narrowing an enum breaks consumers exactly as a code change would, so version the schema, keep additive changes backward-compatible, and contract-test consumers against recorded outputs.</p>
+<p>Decision rules: use constrained decoding whenever output feeds code, and reserve prompt-only formatting for human-read text. Keep schemas flat where possible, cap nesting depth, prefer enums over free text for closed sets, and make every field required-but-nullable rather than optional, so absence is explicit. Validate semantics after parsing — ranges, cross-field consistency, referential checks against source data — because the grammar cannot know that an end date precedes a start date. Set retry budgets by cost: if \(p_{\text{fail}}\) after repair exceeds roughly 1%, fix the schema or prompt instead of paying for loops. Track three rates separately in production: parse failure, schema failure, and semantic error; conflating them hides which layer is actually broken.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>JSON Schema specification — https://json-schema.org/specification</li>
+<li>OpenAI, "Structured model outputs" — https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Constrained decoding: invalid tokens masked; syntax guaranteed, semantics not.</li>
@@ -558,7 +594,7 @@ retry cost: E[attempts] = 1/(1-p_fail); p_fail=0.05 -&gt; 1.05 attempts</code></
 <li>Version schema with prompt; treat changes as breaking.</li>
 </ul></article><nav class='pager'><a href='0041-prompt-design.html'>&larr; Prompt design</a><a class='next' href='0043-prompt-versioning-and-regression-testing.html'>Prompt versioning and regression testing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Recommender systems (collaborative/content-based, ranking, cold start) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="recommender-systems-collaborative-content-based-ranking-cold-start">Recommender systems (collaborative/content-based, ranking, cold start)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Recommender systems (collaborative/content-based, ranking, cold start)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,578 words · ~8 min read</div><article><h1 id="recommender-systems-collaborative-content-based-ranking-cold-start">Recommender systems (collaborative/content-based, ranking, cold start)</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Recommender systems predict which items a user will value and rank them accordingly. Collaborative filtering learns from user–item interaction patterns; content-based filtering matches item attributes to user preferences; hybrid systems combine both, typically as retrieval (candidate generation) followed by ranking, then re-ranking for diversity/business rules. Cold start is the absence of history for new users or items.</p>
@@ -493,7 +496,24 @@ Coverage, diversity, novelty, serendipity (catalogue/ecosystem health)</code></p
 <p>Feedback loops: recommendations shape clicks, clicks train next model — popularity amplification and filter bubbles unless exploration (epsilon-greedy, bandits, randomised slots) injects unbiased data. Position bias: items shown higher get more clicks regardless of relevance; log positions/propensities, correct via IPS or position-as-feature training with position removed at serving. Cold start: new user → onboarding preferences, popularity, contextual signals; new item → content embeddings, metadata, exploration budget; hybrid towers let content features bootstrap item vectors.</p>
 <p>Multi-objective ranking balances relevance, revenue, diversity, fairness to creators/sellers, and policy constraints; scalarisation weights are product decisions, monitored via guardrail metrics per objective.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User + item signals</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Candidate retrieval</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Ranking model</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Diversity / business rules</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Slate shown, feedback logged</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | User + item signals          |
 +------------------------------+
                 |
@@ -515,7 +535,7 @@ Coverage, diversity, novelty, serendipity (catalogue/ecosystem health)</code></p
                 v
 +------------------------------+
 | Slate shown, feedback logged |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: commerce app, 5M users, 2M items. Retrieval: two-tower ANN (500 candidates) + category popularity (200) + recently viewed complements (100), deduplicated. Ranker: GBDT/deep model with user history, item quality, price, context features; NDCG@20 offline +4% over previous. Re-ranking caps same-brand items at 3 of top 20, boosts in-stock/local delivery. Online A/B: CTR +2.1%, conversion +1.3%, but new-seller exposure −18% — guardrail breach; exploration slot (2 of 20 positions for new items with bandit allocation) restores exposure to −4% while keeping conversion +1.1%. Cold-start items get content-embedding retrieval plus exploration impressions; items reaching 1,000 impressions graduate to full collaborative signals.</p>
 <p>Session and context signals increasingly dominate static profiles: current intent (searching for gifts vs self), device, time, location, and recent clicks within the session often outweigh long-term history. Sequential models (transformers over interaction history) capture order and recency. Privacy-preserving design — on-device personalisation, aggregated learning, data minimisation — is both regulatory requirement and trust feature; behavioural profiles should have retention limits and user controls. Measurement maturity means holdout groups for long-term retention effects, since short-term CTR optimisation can borrow from future engagement.</p>
@@ -540,6 +560,19 @@ Coverage, diversity, novelty, serendipity (catalogue/ecosystem health)</code></p
 <p><strong>Q3. Position bias correction?</strong> Log positions/propensities; IPS weighting or position-aware training; randomised exploration data.</p>
 <p><strong>Q4. Beyond CTR metrics?</strong> Conversion, retention, satisfaction/regret signals, diversity, coverage, creator/seller exposure guardrails.</p>
 <p><strong>Q5. Two-tower training?</strong> Contrastive/sampled-softmax over positive vs sampled negatives; in-batch negatives; dot-product scoring for ANN.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Matrix factorisation begins from a low-rank assumption: user \(u\) and item \(i\) each embed in \(\mathbb{R}^d\), and predicted affinity is \(\hat r_{ui}=p_u^\top q_i+b_u+b_i\). Training on explicit ratings minimises squared error with regularisation, but most production signals are implicit — clicks, views, purchases — where absence is not dislike, merely non-exposure. Bayesian Personalised Ranking therefore optimises pairwise order directly: for an observed item \(i\) and unobserved item \(j\),</p>
+<div class="math-display">\[\mathcal{L}_{\mathrm{BPR}}=-\sum_{(u,i,j)}\ln\sigma(\hat r_{ui}-\hat r_{uj})+\lambda\|\Theta\|^2,\]</div>
+<p>which only asserts that \(i\) should outrank \(j\) for this user. Sampled softmax over in-batch negatives approximates the same idea at scale. The two-tower architecture factorises the score so item embeddings can be precomputed and searched with approximate nearest neighbours: retrieval over millions of items in milliseconds, then a richer ranker — which may use cross-features a dot product cannot express — reorders a few hundred candidates. That split is an engineering necessity, not a modelling nicety, because a ranker scoring every catalogue item per request is computationally infeasible.</p>
+<p>Offline metrics must respect position and exposure. Recall@\(k\) asks whether relevant items survive retrieval; NDCG@\(k\) discounts gains by \(\log_2(\text{position}+1)\), rewarding relevant items placed early. Both are computed on logged data generated by the previous policy, so they inherit its exposure bias: items never shown cannot be clicked, and naive offline evaluation certifies the incumbent's blind spots. Inverse propensity weighting corrects by weighting each logged interaction by \(1/P(\text{shown})\), at the cost of high variance when propensities are tiny. Online A/B tests remain the arbiter for CTR, conversion, and retention, with guardrails for diversity, freshness, and seller or creator concentration.</p>
+<p><strong>Second worked example (hypothetical).</strong> A commerce app with 5 million monthly users and a 2-million-item catalogue retrieves 500 candidates per request from four sources, then ranks to a top 20. Suppose retrieval Recall@500 is 62% against held-out purchases; improving the two-tower model to 70% recall while holding the ranker fixed might lift conversion by roughly 3% relative in this scenario, because the ranker cannot promote items it never sees. Sensitivity runs the other way for latency: scoring 500 candidates with a deep ranker at 40 ms p95 is acceptable, but retrieving 2,000 candidates pushes ranking cost and tail latency up fourfold for perhaps 0.5% extra conversion. Cold items — 15% of catalogue added weekly — receive no collaborative signal, so content embeddings and a reserved exploration slot (say 2 of 20 positions) are needed; without exploration, new items never gather the interactions that would let them compete, a self-fulfilling starvation loop.</p>
+<p>Failure modes include feedback loops that narrow taste (filter bubbles), popularity bias crowding out niche inventory, position bias teaching the ranker that whatever was shown first is best, and objective mismatch: optimising watch time or CTR can degrade satisfaction, returns, or long-term retention. Adversarial and accidental gaming — clickbait thumbnails, keyword stuffing — exploits exactly the features the ranker rewards. Cold-start users given pure popularity lists may churn before personalisation begins, while over-personalising from one accidental click poisons early sessions. Privacy constraints limit cross-app signals and require consent-aware feature design.</p>
+<p>Decision rules: invest first in retrieval recall, since it caps everything downstream; then in ranker features and bias correction; then in re-ranking for diversity and business constraints. Reserve explicit exploration traffic and measure it as an investment with its own budget. Choose the optimisation target from the business outcome (retention, margin-adjusted conversion) with guardrail metrics, not the easiest click signal. For cold start, blend content-based and popularity candidates and ask lightweight preference questions only if completion data show users tolerate them. Re-evaluate offline metrics whenever logging policy changes, because comparisons across policies are otherwise meaningless.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Rendle et al., <em>BPR: Bayesian Personalized Ranking from Implicit Feedback</em> — https://arxiv.org/abs/1205.2618</li>
+<li>Covington, Adams &amp; Sargin, <em>Deep Neural Networks for YouTube Recommendations</em> — https://arxiv.org/abs/1609.06644</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Architecture: multi-source retrieval → ranking → re-ranking (diversity/rules) → logging.</li>
@@ -549,7 +582,7 @@ Coverage, diversity, novelty, serendipity (catalogue/ecosystem health)</code></p
 <li>Multi-objective guardrails: relevance, revenue, diversity, exposure.</li>
 </ul></article><nav class='pager'><a href='0026-diffusion-models-for-image-generation-at-concept-level.html'>&larr; Diffusion models for image generation at concept level</a><a class='next' href='0028-how-llms-work.html'>How LLMs work &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

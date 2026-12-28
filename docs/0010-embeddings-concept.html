@@ -4,6 +4,9 @@
 <title>Embeddings concept · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="embeddings-concept">Embeddings concept</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Embeddings concept</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,543 words · ~8 min read</div><article><h1 id="embeddings-concept">Embeddings concept</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An embedding is a dense vector representation of an entity — word, sentence, document, user, item, transaction — in a continuous space (typically 128–3072 dimensions) where geometric proximity encodes semantic or behavioural similarity. Embeddings are learned so that items used in similar contexts, or relevant to similar queries, land near each other.</p>
@@ -492,7 +495,24 @@
 <pre><code>L = −log exp(sim(q,d+)/τ) / Σ_i exp(sim(q,d_i)/τ)</code></pre>
 <p>Modern text embeddings come from transformer encoders (mean/CLS pooling, then projection), trained on retrieval/classification pairs. Key engineering parameters: dimensionality (storage = N×d×bytes; 10M docs × 768 dims × 4 B ≈ 30 GB before indexing), normalisation (unit vectors make dot = cosine), quantisation (int8/binary) and ANN indexes (HNSW, IVF) trading recall for latency/memory. Embedding model version defines the space: vectors from different models/versions are incomparable, so re-embedding the corpus is required on model change.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Text / item</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Embedding model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Vector (fixed dims)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Similarity search</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Nearest neighbours</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------+
 | Text / item         |
 +---------------------+
            |
@@ -514,7 +534,7 @@
            v
 +---------------------+
 | Nearest neighbours  |
-+---------------------+</code></pre>
++---------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support-article retrieval, 200,000 articles, queries embedded with a 768-dim model. Exact search per query = 200k×768 multiply-adds ≈ 154M FLOPs — feasible but wasteful at 500 QPS; HNSW index answers in ~5 ms with recall@10 ≈ 0.97 vs exact. Storage float32: 200k×768×4 ≈ 614 MB; int8 quantisation cuts to ~154 MB with small recall loss. Offline evaluation on 2,000 labelled query–article pairs: Recall@5 improves 0.71 (BM25 keyword) → 0.84 (embeddings) → 0.88 (hybrid BM25+embedding, reciprocal-rank fusion). The hybrid wins because embeddings miss exact identifiers (error codes, SKUs) that keyword search nails — a recurring production pattern.</p>
 <p>Embedding quality evaluation needs task-shaped benchmarks, not vibes: labelled query–document pairs for retrieval (Recall@k, NDCG@k, MRR), duplicate pairs for dedup (precision at threshold), or downstream classifier lift when embeddings are features. Public benchmarks (MTEB-style) rank models broadly but your corpus vocabulary — product codes, legal phrasing, Hinglish support tickets — can reorder rankings, so a small in-domain eval set is high-leverage. Normalisation and pooling details matter: mean pooling over token vectors with attention mask, instruction prefixes for query vs document ("query:" / "passage:") in asymmetric models, and maximum sequence length truncation that silently drops document tails. For long documents, chunk-then-embed with overlap and store chunk vectors with parent pointers; retrieve chunks, return parents. Also plan index freshness: incremental upserts, deletion handling for removed/permission-revoked documents, and rebuild cadence — stale embeddings of deleted content are both a quality and a compliance problem.</p>
@@ -535,6 +555,17 @@
 <p><strong>Q3. Why hybrid search?</strong> Embeddings handle paraphrase/semantics; BM25 handles exact terms, codes, rare names. Fusion (RRF) beats either alone in most enterprise corpora.</p>
 <p><strong>Q4. Cold-start entity embeddings?</strong> Fall back to content features/popularity prior; train content tower so new items embed from attributes.</p>
 <p><strong>Q5. Re-embedding cost on model upgrade?</strong> Full corpus re-embed + index rebuild + evaluation; budget it, dual-index during migration, never mix spaces.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Contrastive embedding training is density-ratio estimation in disguise. InfoNCE with one positive \(d^+\) and \(K-1\) negatives drawn from a noise distribution is minimised when \(\exp(\text{sim}(q,d)/\tau)\) is proportional to \(p(d\mid q)/p(d)\), so the learned similarity approximates a log density ratio, and the loss lower-bounds mutual information: \(I(q;d)\ge\log K-\mathcal{L}_{\text{InfoNCE}}\). Two consequences follow. First, batch size caps the bound (\(\log K\)), so larger negative pools genuinely change what can be learned, not just optimisation noise. Second, temperature \(\tau\) controls concentration: small \(\tau\) sharpens penalties on hard negatives and can destabilise training; large \(\tau\) makes all pairs nearly equivalent and underfits distinctions. Word2vec's negative sampling has the same structure — each word–context pair becomes a logistic problem \(\log\sigma(v_w^\top v_c)+\sum_{neg}\log\sigma(-v_w^\top v_{neg})\) — and its optimum factorises a shifted pointwise mutual information matrix, \(v_w^\top v_c\approx\text{PMI}(w,c)-\log k\), explaining why analogy arithmetic partially works: linear offsets approximate log-ratio structure. Geometry matters at serving time: for unit-normalised vectors, \(\lVert a-b\rVert^2=2-2\cos(a,b)\), so Euclidean and cosine rankings coincide; without normalisation, dot product conflates direction with magnitude, and magnitude often encodes frequency or confidence rather than relevance. Anisotropy — embeddings occupying a narrow cone so random pairs have cosine near 0.7 rather than 0 — compresses usable dynamic range and makes absolute similarity thresholds meaningless across models:</p>
+<div class="math-display">\[\mathcal{L}_{\text{InfoNCE}}=-\log\frac{\exp(\text{sim}(q,d^+)/\tau)}{\sum_{i=1}^{K}\exp(\text{sim}(q,d_i)/\tau)},\qquad I(q;d)\ge\log K-\mathcal{L}_{\text{InfoNCE}}\]</div>
+<p>Hypothetical sensitivity analysis: a retrieval system holds 5 million documents. Hypothetically, 768-dimensional float32 vectors need \(5\times10^6\times768\times4\approx15.4\) GB before index overhead; 384 dimensions halve that to 7.7 GB, int8 quantisation quarters the 768-dim footprint to about 3.8 GB, and binary quantisation reaches roughly 0.48 GB with a rescoring stage. If in-domain Recall@10 measures 0.88 at 768 dims, 0.86 at 384, and 0.85 with int8 at 768, the sensitivity question is whether 2–3 points of recall justify 2–4× memory and latency at query volume; often a two-stage design (binary or int8 retrieval of 200 candidates, float rescoring of top 50) recovers most recall at a fraction of cost. Chunk size is equally sensitive: 200-token chunks retrieve precisely but fragment context, 1,000-token chunks dilute the relevant passage in the pooled vector; measure Recall@k across chunk sizes on labelled queries rather than copying a default.</p>
+<p>Edge cases: negation and word order ("refund not issued" versus "refund issued") sit close in embedding space because most tokens match. Exact identifiers — error codes, SKUs, account numbers — are poorly represented, which is why hybrid lexical-plus-dense retrieval persists. Hubness in high dimensions makes some vectors nearest neighbours to very many queries, polluting results; normalisation and mutual-proximity corrections mitigate it. Multilingual and code-switched text (Hinglish tickets) can cluster by language rather than meaning unless the encoder was trained for it. Embedding drift after a model upgrade invalidates every stored vector and every tuned similarity threshold simultaneously; there is no partial migration. Finally, similarity is not entailment: a retrieved passage can be topically near yet contradict the query's premise.</p>
+<p>Decision rules: (1) Choose dimensionality and quantisation from measured Recall@k versus memory/latency on in-domain labelled queries, not leaderboard rank. (2) Normalise vectors and use cosine unless magnitude is a deliberate, validated signal. (3) Default to hybrid BM25-plus-dense with reciprocal-rank fusion where exact terms matter. (4) Version embedding model, chunking, and index together; re-embed the full corpus on any change and re-tune thresholds. (5) Set similarity cutoffs from score distributions on labelled pairs for your corpus, never from another system's 0.8 rule of thumb.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Mikolov et al., "Efficient Estimation of Word Representations in Vector Space": https://arxiv.org/abs/1301.3781</li>
+<li>Reimers and Gurevych, "Sentence-BERT: Sentence Embeddings using Siamese BERT-Networks": https://arxiv.org/abs/1908.10084</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Embedding = dense vector; proximity ≈ similarity. cos(a,b)=a·b/(||a|| ||b||).</li>
@@ -544,7 +575,7 @@
 <li>Similarity ≠ relevance; negation and exact IDs are classic misses.</li>
 </ul></article><nav class='pager'><a href='0009-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>&larr; Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth</a><a class='next' href='0011-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>Neural networks concept (layers, weights, training, loss, gradient descent intuition) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

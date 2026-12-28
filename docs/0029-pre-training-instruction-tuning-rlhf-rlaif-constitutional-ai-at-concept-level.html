@@ -4,6 +4,9 @@
 <title>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level">Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,571 words · ~8 min read</div><article><h1 id="pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level">Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Pre-training teaches a base model language/world patterns via next-token prediction on massive corpora. Instruction tuning (supervised fine-tuning, SFT) trains on (instruction, desired response) pairs so the model follows requests. RLHF (reinforcement learning from human feedback) optimises against a reward model learned from human preference rankings. RLAIF substitutes AI-generated preference feedback. Constitutional AI uses a written set of principles to generate critiques/revisions and preference data, reducing reliance on human labels for harmlessness.</p>
@@ -491,7 +494,24 @@
 <p>β prevents reward hacking/degeneration. DPO (direct preference optimisation) skips explicit reward model/RL, optimising policy directly on preference pairs with a classification-style loss — simpler, widely adopted. RLAIF: a strong model judges pairs against criteria, scaling feedback beyond human annotation capacity, with bias inheritance risks. Constitutional AI: model critiques/revises its own outputs against principles (e.g., honesty, non-harm), generating SFT and preference data for harmlessness. Red-teaming, safety fine-tuning, and refusal training layer on top.</p>
 <p>Alignment tax: safety tuning can reduce raw capability/helpfulness (over-refusal); evaluation balances helpfulness, honesty, harmlessness benchmarks plus product evals. Preference data quality — annotator guidelines, diversity, disagreement handling — caps alignment quality; reward models overfit to length/style if unchecked (verbosity bias).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Pretrain next-token</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Instruction tuning SFT</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Preference data RLHF/RLAIF</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Aligned model</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Eval + red-team</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Pretrain next-token        |
 +----------------------------+
                |
@@ -513,7 +533,7 @@
                v
 +----------------------------+
 | Eval + red-team            |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: adapting an open base model into a support assistant. Base model completes prompts erratically. SFT on 40k curated (question, answer-with-citation, escalation-when-unsure) examples: format compliance 62%→96%, grounded accuracy +14 points on eval set. Preference stage: 12k ranked pairs favouring concise, cited, appropriately escalating answers over verbose uncited ones; DPO training: human win-rate vs SFT model 58%, over-refusal monitored (legitimate queries refused 1.8%→2.3%, acceptable), answer length −22%. Constitutional-style self-critique pass added for policy-sensitive topics. Total adaptation data (~52k examples) is rounding error vs pre-training tokens, yet determines product behaviour — the leverage point to explain in interviews.</p>
 <p>For product teams adapting models, the practical ladder is: prompt engineering with evals first, retrieval for knowledge, SFT for format/behaviour consistency, preference optimisation when ranked-pair data exists and style/judgement gaps persist. Each rung adds data, cost, and maintenance obligations; skipping rungs without evidence wastes resources, while refusing to climb when evals plateau wastes capability. Safety evaluation — refusal behaviour, jailbreak resistance, bias slices — must rerun after every adaptation stage, since fine-tuning can erode prior alignment.</p>
@@ -539,6 +559,19 @@
 <p><strong>Q3. DPO vs PPO?</strong> DPO: direct loss on preference pairs, no reward model/RL loop; simpler/stable, still pair-quality bound.</p>
 <p><strong>Q4. RLAIF/constitutional value?</strong> Scales feedback beyond human labelling; principles make harmlessness criteria explicit/auditable.</p>
 <p><strong>Q5. Sycophancy/verbosity biases?</strong> Preference data artefacts; mitigate with annotator guidelines, length-controlled evaluation, diverse judges.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The alignment pipeline is a sequence of distribution-shaping steps with sharply decreasing data and increasing leverage. Pretraining fits \(P_\theta(x_t\mid x_{&lt;t})\) on trillions of tokens. SFT then fits the same loss only on response tokens of curated demonstrations, teaching format and task stance. Preference optimisation starts from comparisons: given prompt \(x\) and responses \(y_w\succ y_l\), the Bradley--Terry model posits a latent reward \(r(x,y)\) with</p>
+<div class="math-display">\[P(y_w\succ y_l\mid x)=\sigma\bigl(r(x,y_w)-r(x,y_l)\bigr),\]</div>
+<p>and the reward model is trained by maximum likelihood on human rankings. RLHF then optimises the policy against that reward with a KL leash to the SFT reference, \(\max_\pi \mathbb{E}[r(x,y)]-\beta\,\mathrm{KL}(\pi\|\pi_{\mathrm{ref}})\). The KL term is doing real work: without it, the policy exploits reward-model blind spots — verbosity, sycophancy, formatting tricks — a Goodhart failure called reward hacking, where measured reward rises while human judgement falls. Direct Preference Optimisation derives a closed form showing the optimal policy itself encodes the reward, \(\hat r(x,y)=\beta\log\frac{\pi(y\mid x)}{\pi_{\mathrm{ref}}(y\mid x)}\), letting preference pairs train the policy directly without a separate reward model or RL loop, though it inherits the same data-quality limits.</p>
+<p>RLAIF replaces human rankers with a model judging against a rubric, and constitutional AI makes the rubric an explicit list of principles: the model critiques and revises its own outputs, generating preference data for harmlessness without humans labelling harmful content at scale. Both scale feedback cheaply but import the judge model's biases; agreement with human preferences must be measured, not assumed, especially across languages and cultures where the judge is weakest.</p>
+<p><strong>Second worked example (hypothetical).</strong> A team aligning a support model collects 20,000 preference pairs at $0.60 per pair fully loaded — $12,000 — and finds inter-rater agreement of 78% on helpfulness but only 61% on tone. Training a reward model on all pairs yields a policy that becomes longer and more apologetic, because length correlates with winning in the data; held-out human win rate improves 4 points while average response length grows 35% and cost per answer rises. Sensitivity: filtering pairs where raters disagreed, and adding a length penalty to reward, recovers most of the win-rate gain at 8% length growth in this scenario. Doubling pairs to 40,000 without fixing the rubric buys less than rewriting the rubric with concrete examples of concise-but-complete answers. The lesson generalises: preference data quality and rubric specificity dominate raw pair count once a basic threshold is passed.</p>
+<p>Failure modes include sycophancy (agreeing with the user's false premise because raters reward agreeableness), refusal overreach (declining benign requests near a sensitive topic), and alignment tax (capability loss on coding or reasoning after heavy preference tuning). Reward models generalise poorly out of distribution, so RL against them on novel prompts can degrade behaviour precisely where evaluation is thinnest. SFT data containing subtle errors teaches confident wrongness in house style. Constitutional principles can conflict — honesty versus kindness, obedience versus harmlessness — and the resolution ordering is a policy decision that should be explicit and versioned, not emergent from training noise.</p>
+<p>Decision rules: invest in SFT quality first, since preference optimisation cannot easily teach capabilities absent from demonstrations. Write the preference rubric as observable criteria with examples, measure inter-rater agreement per criterion, and audit winning responses for length and style confounds. Keep the KL budget or DPO \(\beta\) under experimental control with held-out human evaluation, not reward score alone. Version principles, rubrics, and datasets together so behaviour changes are attributable. For most product teams, buying an aligned model and shaping behaviour with system prompts, retrieval, and evals beats running RLHF; reserve custom preference tuning for measured, persistent behaviour gaps that prompting cannot close.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Ouyang et al., <em>Training language models to follow instructions with human feedback</em> (InstructGPT) — https://arxiv.org/abs/2203.02155</li>
+<li>Bai et al., <em>Constitutional AI: Harmlessness from AI Feedback</em> — https://arxiv.org/abs/2212.08073</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Pre-train capability → SFT format → preference optimisation judgement.</li>
@@ -548,7 +581,7 @@
 <li>Watch reward hacking, over-refusal, verbosity/sycophancy biases.</li>
 </ul></article><nav class='pager'><a href='0028-how-llms-work.html'>&larr; How LLMs work</a><a class='next' href='0030-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

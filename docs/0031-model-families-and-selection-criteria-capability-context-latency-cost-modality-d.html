@@ -4,6 +4,9 @@
 <title>Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-families-and-selection-criteria-capability-context-latency-cost-modality-data-residency-licence">Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,604 words · ~8 min read</div><article><h1 id="model-families-and-selection-criteria-capability-context-latency-cost-modality-data-residency-licence">Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Model selection is choosing among foundation-model families (frontier closed APIs, open-weight models, small/specialised models, embedding/reranker/guardrail models) against criteria: task capability on your evals, context length, latency (time-to-first-token, tokens/second), cost per request at volume, modality support, data residency/privacy terms, licence, reliability/SLA, and operational fit.</p>
@@ -493,7 +496,24 @@ Latency ≈ TTFT + output_tokens / decode_rate</code></pre>
 <p>Capability evaluation: task-specific golden set (200–1000 cases) with rubric/exact scoring, slice analysis (language, difficulty, edge cases), safety/refusal checks. Public benchmarks are screening signals only — contamination and distribution mismatch are routine. Context needs: measure actual prompt+output token distributions (p50/p95/p99), not headline window size; long-context quality degrades before the limit. Modality: text, image, audio, document understanding quality varies sharply by family. Data residency: where prompts are processed/stored, training-use opt-outs, retention, regional endpoints (e.g., EU/India regions), VPC/private deployment options. Licence: open-weight licences range permissive (Apache-2.0/MIT) to custom terms restricting scale/use; closed API terms govern output ownership, competing-model training restrictions, rate limits. Reliability: uptime SLA, rate-limit headroom at peak, version pinning/deprecation policy, fallback model routing.</p>
 <p>Portfolio pattern: router sends easy/high-volume traffic to small/cheap models, hard cases to frontier; embedding + reranker + generator + guardrail models each selected separately. Re-evaluate quarterly: prices/capabilities shift fast; abstraction layer over providers reduces switching cost but must not hide model-specific behaviour differences (prompts need re-validation per model).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Task requirements</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Candidate model families</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Eval: quality/cost/latency</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Licence + residency check</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Select + fallback</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Task requirements          |
 +----------------------------+
                |
@@ -515,9 +535,9 @@ Latency ≈ TTFT + output_tokens / decode_rate</code></pre>
                v
 +----------------------------+
 | Select + fallback          |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: document Q&amp;A, 2M requests/month, avg 3,000 input / 400 output tokens. Frontier model at hypothetical $3/$15 per 1M in/out tokens: cost/request = (3000×3+400×15)/1e6 = $0.015 → $30k/month, eval accuracy 89%, p95 latency 6 s. Mid-tier model $0.30/$1.20: $0.00138/request → $2.8k/month, accuracy 84%, p95 2.5 s. Small fine-tuned open model self-hosted: infra $4k/month fixed, accuracy 82% on narrow domain, data never leaves VPC. Routed design: mid-tier default, frontier for low-confidence/complex (12% traffic): blended accuracy 87.5%, cost ~$6.1k/month. Residency requirement (financial documents, India region processing) eliminates one candidate regardless of score. Decision documented with eval set, economics, and re-evaluation date.</p>
+<p>Hypothetical: document Q&amp;A, 2M requests/month, avg 3,000 input / 400 output tokens. Frontier model at hypothetical \(3/\)15 per 1M in/out tokens: cost/request = (3000×3+400×15)/1e6 = \(0.015 →\)30k/month, eval accuracy 89%, p95 latency 6 s. Mid-tier model \(0.30/\)1.20: \(0.00138/request →\)2.8k/month, accuracy 84%, p95 2.5 s. Small fine-tuned open model self-hosted: infra $4k/month fixed, accuracy 82% on narrow domain, data never leaves VPC. Routed design: mid-tier default, frontier for low-confidence/complex (12% traffic): blended accuracy 87.5%, cost ~$6.1k/month. Residency requirement (financial documents, India region processing) eliminates one candidate regardless of score. Decision documented with eval set, economics, and re-evaluation date.</p>
 <p>Selection governance should produce a short decision record: candidates considered, eval set version, scores by slice, economics at forecast volume, constraint checks, chosen model plus fallback, and re-evaluation trigger (date, volume, or price change). This prevents re-litigating choices from memory and makes migration a planned event. Rate-limit and quota headroom at peak traffic, support escalation paths, and incident history belong in scoring for customer-facing workloads. Where two models tie on quality, prefer the one with better versioning discipline, regional availability, and contractual clarity — operational maturity is a capability.</p>
 <p>Include human-review cost in comparisons: a cheaper model needing twice the review rate may cost more end-to-end.</p>
 <p>Revisit selection when workload mix shifts; yesterday's optimal model rarely stays optimal.</p>
@@ -540,6 +560,18 @@ Latency ≈ TTFT + output_tokens / decode_rate</code></pre>
 <p><strong>Q3. Residency/licence checks?</strong> Processing region, retention/training-use terms, output ownership, open-weight licence restrictions, audit rights.</p>
 <p><strong>Q4. Router portfolio rationale?</strong> Match spend to difficulty; blended accuracy/cost beats single-model extremes on mixed traffic.</p>
 <p><strong>Q5. Migration readiness?</strong> Provider abstraction, pinned versions, portable eval set, prompt re-validation per model, fallback routing tested.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Treat selection as constrained optimisation, not a leaderboard sort. For candidate \(m\), measure task success \(q_m\), p95 latency \(L_m\), and fully loaded cost per request \(c_m\) on the same frozen workload; residency, licence, modality and retention are usually non-compensatory gates, meaning a model that fails one is infeasible however cheap it is. Among feasible models, \(m\) Pareto-dominates \(n\) when it is at least as good on quality, latency and cost and strictly better on one. Only the Pareto frontier deserves debate. A scalar objective makes the remaining trade explicit:</p>
+<div class="math-display">\[\min_m \; c_m + \lambda_f(1-q_m) + \lambda_L \max(0, L_m-L_{\text{SLO}}) \quad \text{subject to gates}_m = \text{pass}\]</div>
+<p>Here \(\lambda_f\) is the expected cost of one failure — human review, refund, churn, rework — and \(\lambda_L\) prices SLO breach. Teams that omit \(\lambda_f\) systematically over-buy cheap tokens; teams that omit latency penalties discover that a reasoning tier which wins offline loses the interactive product. Estimate \(c_m\) from token distributions, not averages alone: cost uses mean input and output tokens, but latency and rate-limit exposure are driven by p95/p99 output length, image counts, retry rate and cache-hit rate. Tokenisers also differ, so the identical document can bill materially different input counts across families; count tokens with each vendor's own tokeniser before comparing price sheets.</p>
+<p><strong>Second worked example (hypothetical).</strong> A claims-triage service sends 2M requests/month, averaging 1,800 input and 350 output tokens. Frontier model X costs $2.50/$10 per million input/output tokens, so $c_X=(1800\cdot2.5+350\cdot10)/10^6=$0.0080$, or $16,000/month. Small model Y at $0.40/$1.60 costs $0.00128/request, or $2,560/month. On the golden set X succeeds on 91% and Y on 87%. If each failure needs $0.30 of human handling, failures add $180{,}000\cdot0.30=$54{,}000$ for X and $260{,}000\cdot0.30=$78{,}000$ for Y, giving totals of $70,000 versus $80,560: the frontier model wins despite costing 6.25 times more per token. Sensitivity flips the answer when failure is cheap: at $0.05 per failure, totals are $25,000 versus $15,560 and Y wins clearly. The crossover is $\lambda_f^* = 13{,}440/80{,}000 = $0.168$ per failure. Latency separates them further: with time-to-first-token 0.45 s and 55 tokens/s, X needs $0.45+350/55\approx6.8$ s typically and about 16.8 s at a 900-token p95, while Y at 0.18 s and 140 tokens/s needs 2.7 s and 6.6 s. If the product SLO is p95 under 8 s, X is infeasible for interactive traffic regardless of the cost calculation, but may still be right for the asynchronous queue.</p>
+<p>Edge cases hide in the tails and in contract terms. A model with a 1M-token window but poor recall beyond 60k tokens fails the real context requirement; test effective context, not advertised context. Multimodal quality is slice-specific: chart reading, handwriting and low-resource languages can rank families differently from English text. Cached-input discounts only help if prefixes genuinely repeat and cache lifetime matches traffic; batch discounts only help deferrable work. Version pinning matters because an unpinned alias can change behaviour, refusal rates and output length overnight, invalidating both evals and unit economics. Data-residency gates must cover logs, abuse-monitoring retention, subprocessors and support access, not merely the inference region. Finally, rate limits are a capability: a cheaper model capped below peak requests-per-minute forces queueing or a second vendor, whose integration cost belongs in \(c_m\).</p>
+<p>Decision rules: (1) apply legal, residency, modality and licence gates before any scoring; (2) discard Pareto-dominated candidates; (3) compute \(\lambda_f^*\) between the top two and ask whether the true failure cost is clearly above or below it — if it is near the crossover, prefer routing (small model first, escalate low-confidence or high-value cases) over a single-model bet; (4) require p95 latency headroom of at least 20–30% under SLO at forecast peak, not at average load; (5) re-run the bake-off on model-version change, price change, or a shift of more than roughly 10% in token mix, because each can move the crossover. Record the weights and thresholds used, so a later reversal is an auditable decision rather than a preference.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, Claude models overview: https://platform.claude.com/docs/en/models/overview</li>
+<li>Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Select on your evals + unit economics + residency/licence, not leaderboards.</li>
@@ -549,7 +581,7 @@ Latency ≈ TTFT + output_tokens / decode_rate</code></pre>
 <li>Constraints (residency, licence, SLA) eliminate candidates before scoring.</li>
 </ul></article><nav class='pager'><a href='0030-reasoning-models-and-test-time-compute-thinking-budgets-when-reasoning-helps-hur.html'>&larr; Reasoning models and test-time compute (thinking budgets, when reasoning helps/hurts cost/latency)</a><a class='next' href='0032-closed-vs-open-weight-models.html'>Closed vs open-weight models &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

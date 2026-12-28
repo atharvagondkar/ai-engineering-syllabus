@@ -4,6 +4,9 @@
 <title>Structured outputs and JSON mode · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="structured-outputs-and-json-mode">Structured outputs and JSON mode</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Structured outputs and JSON mode</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,673 words · ~8 min read</div><article><h1 id="structured-outputs-and-json-mode">Structured outputs and JSON mode</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Structured outputs constrain LLM generation to a specified schema (typically JSON Schema): fields, types, enums, required keys. JSON mode is intended to return syntactically valid JSON and schema-constrained decoding to enforce schema conformance; exact guarantees are provider- and mode-dependent, so verify current provider docs and still validate client-side. This turns free-text generation into a typed interface other software can consume safely.</p>
@@ -491,7 +494,24 @@
 <p>Retry strategy: feed validation error back for correction, cap attempts (2–3), fall back to human/default. Measure: schema-valid rate, field accuracy, retry rate, latency/cost overhead. Constrained decoding can slightly affect quality (forcing format tokens) and provider implementations differ in supported schema features (pattern, format, recursion limits) — test exact schemas per provider/model.</p>
 <p>Streaming structured output: partial JSON parsing for progressive UI; ensure consumers handle incomplete objects. Security: schema constrains shape, not content safety; string fields can still carry injection payloads for downstream systems — sanitise/parameterise as usual. Confidence fields can be included in schema to route low-confidence extractions to review, provided calibration is checked rather than assumed.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Prompt + JSON Schema</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Constrained generation</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Parse JSON</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Schema + semantic validate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Accept / repair / retry</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Prompt + JSON Schema       |
 +----------------------------+
                |
@@ -513,7 +533,7 @@
                v
 +----------------------------+
 | Accept / repair / retry    |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: invoice extraction API, fields vendor (string), invoice_date (date), total (number), currency (enum), line_items (array). Prompt-only baseline: valid JSON 94%, schema-valid 89%, field accuracy 92% — 11% requests need repair/retry, p95 latency inflated. Schema-constrained decoding: schema-valid 100%, field accuracy 92.5%, retries only for semantic validation failures (total ≠ sum line items within tolerance: 3% flagged for review). Unknown handling: nullable tax_id with explicit null instead of hallucinated values; null rate monitored as data-quality signal. Schema versioned v3; adding optional field backward-compatible, renaming field requires consumer migration plan.</p>
 <p>Schema design quality determines extraction quality: field descriptions act as instructions, examples in schema/prompt anchor formats, and ordering fields logically (identifiers before amounts, evidence before conclusion) can improve accuracy by letting the model reason in a useful sequence. For classification-style fields, enum plus rationale field ordering matters — rationale before label often improves judgement, label before rationale improves parse simplicity; evaluate both. Cost/latency overhead of constrained decoding is usually modest but provider-dependent; measure tokens/second and time-to-first-token with production schemas, especially large enums or deeply nested arrays. Fallback design when provider structured-output service errors: degrade to prompt-only with strict validation and human review, never to unvalidated free text feeding downstream systems.</p>
@@ -540,6 +560,18 @@
 <p><strong>Q3. Still validate after constrained decoding?</strong> Yes: semantic checks, ranges, cross-field consistency, business rules.</p>
 <p><strong>Q4. Avoid forced fabrication?</strong> Nullable fields, unknown enum, confidence/escalation paths.</p>
 <p><strong>Q5. Schema evolution?</strong> Version, additive optional fields, consumer contract tests, migration windows.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Constrained decoding works by intersecting the model's distribution with a grammar. A JSON Schema is compiled into a finite-state machine or pushdown automaton whose state \(s\) tracks what has been emitted — inside a string, expecting a comma, choosing an enum value. At each step the set of admissible next tokens \(A(s)\) is computed, and sampling uses the renormalised distribution</p>
+<div class="math-display">\[p'(x \mid s) = \frac{p(x)\, \mathbb{1}[x \in A(s)]}{\sum_{x' \in A(s)} p(x')}\]</div>
+<p>equivalently masking inadmissible logits to \(-\infty\). Two consequences follow. First, syntactic validity becomes a property of the decoder, not a hope about the model, provided generation completes and the schema features used are actually supported by the provider's compiler. Second, renormalisation distorts the model's preferences: if the model wanted to emit a token the grammar forbids — say, an explanation before the JSON, or a value outside an enum — probability mass is redistributed among allowed tokens, which can push it toward a plausible-looking but wrong allowed value. This is why schema design is semantic design: an enum without an <code>unknown</code> or <code>other</code> option forces fabrication on out-of-taxonomy inputs, and a required numeric field forces a number even when the document contains none. JSON mode is the weaker cousin: it constrains output to syntactically valid JSON but not to your schema, so fields can still be missing, renamed or mistyped.</p>
+<p><strong>Second worked example (hypothetical).</strong> An invoice extractor has 12 fields. Prompt-only generation yields parseable, schema-valid output 92% of the time; with independent retries the expected number of attempts is \(1/0.92 \approx 1.09\), and capping at 3 attempts leaves \(0.08^3 \approx 0.05\%\) hard failures — but failures are rarely independent, because the same ambiguous invoice tends to break the same way, so real residual failure is higher and retries mostly add latency. Schema-constrained decoding makes validity near 100% (refusals and truncation aside), shifting the problem to field accuracy. If each field is independently correct with probability 0.98, the whole record is correct with probability \(0.98^{12} \approx 78.5\%\); raising per-field accuracy to 0.995 lifts record accuracy to \(0.995^{12} \approx 94.2\%\). Sensitivity to field count is the lesson: a 30-field schema at 0.98 per field yields only \(0.98^{30} \approx 54.5\%\) fully correct records, so wide schemas need per-field validation, confidence flags, or decomposition into smaller extractions. Cross-field rules — line items summing to the total, end date after start date — cannot be expressed in most schema subsets and belong in a semantic validation layer that can trigger targeted re-extraction of just the offending fields.</p>
+<p>Edge cases cluster at the boundaries of the guarantee. Output-token limits truncate mid-object, producing invalid JSON despite constrained decoding; budget output length for the largest valid instance, including long string fields. Refusals and safety interruptions return non-schema payloads by design and need their own branch. Provider schema subsets differ: pattern, format, recursion, numeric bounds and <code>additionalProperties</code> support vary, and an unsupported keyword may be silently ignored rather than rejected, so test the exact schema against the exact model. Numbers are treacherous — identifiers with leading zeros must be strings, money needs minor units or decimal handling rather than binary floats, and dates need format validation beyond string type. Streaming consumers must tolerate partial JSON and must not act on a field until its value is closed. Finally, extracted text is untrusted: a field faithfully copied from a malicious document can carry injection payloads into downstream prompts or SQL if consumers treat it as trusted.</p>
+<p>Decision rules: (1) use schema-constrained decoding whenever software, not a human, consumes the output, and JSON mode only as a fallback; (2) design schemas flat, with enums plus explicit <code>unknown</code>/null options, field descriptions that state units and formats, and versioned changes treated as API changes; (3) always validate client-side in three layers — parse, schema, semantics — and cap repair retries at 2–3 with error feedback; (4) measure schema-valid rate, per-field accuracy and whole-record accuracy separately, because they fail for different reasons; (5) if whole-record accuracy targets exceed what per-field rates allow, split the schema or add verification passes rather than prompting harder. The guarantee buys you a typed interface; correctness still has to be engineered.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, Structured model outputs: https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</li>
+<li>JSON Schema project, specification: https://json-schema.org/specification</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prompt-only &lt; JSON mode &lt; schema-constrained decoding guarantees.</li>
@@ -549,7 +581,7 @@
 <li>Version schemas like APIs.</li>
 </ul></article><nav class='pager'><a href='0035-long-context-models-and-context-rot.html'>&larr; Long-context models and context rot</a><a class='next' href='0037-function-tool-calling.html'>Function/tool calling &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

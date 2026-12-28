@@ -4,6 +4,9 @@
 <title>Tokenisation (BPE), word embeddings to contextual embeddings · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tokenisation-bpe-word-embeddings-to-contextual-embeddings">Tokenisation (BPE), word embeddings to contextual embeddings</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Tokenisation (BPE), word embeddings to contextual embeddings</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,636 words · ~8 min read</div><article><h1 id="tokenisation-bpe-word-embeddings-to-contextual-embeddings">Tokenisation (BPE), word embeddings to contextual embeddings</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tokenisation splits text into units (tokens) a model consumes: characters, subwords, or words. Byte-pair encoding (BPE) learns merges of frequent adjacent symbol pairs, yielding a vocabulary (often 32k–256k tokens) where common words are single tokens and rare words decompose into subwords. Word embeddings map tokens to vectors; contextual embeddings make that vector depend on surrounding text via transformer layers.</p>
@@ -490,7 +493,27 @@
 <p>Static embeddings (word2vec, GloVe): one vector per word type, trained by context prediction/co-occurrence; polysemy collapsed ("bank" river/finance one vector). Contextual embeddings (ELMo → BERT → modern encoders/decoders): token vector = f(token, full context) through transformer layers; "bank" differs by sentence. This shift — representation as function of context — is the core of modern NLP. Pooling token vectors (mean, CLS) gives sentence embeddings for retrieval/classification.</p>
 <p>Engineering consequences: context window measured in tokens, pricing per token, latency roughly linear in tokens processed. Tokenizer choice affects multilingual fairness: hypothetical same sentence might be 20 tokens in English, 45 in Hindi, 60 in Tamil with an English-centric tokenizer — 2–3× cost and shorter effective context for those users.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Raw text</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">BPE tokeniser</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Token IDs</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Embedding lookup</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Contextual layers</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">Token representations</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | Raw text              |
 +-----------------------+
             |
@@ -517,7 +540,7 @@
             v
 +-----------------------+
 | Token representations |
-+-----------------------+</code></pre>
++-----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support chatbot with 8k context. System prompt 600 tokens, retrieved docs 4×700=2,800, history capped 2,000, user message ~80, output budget 500: total ~5,980 — fits. But pasted logs/JSON tokenise at ~2 chars/token vs English ~4, so a 4,000-character log dump costs ~2,000 tokens, not 1,000, evicting history. Mitigations: truncate/summarise logs before prompting, count tokens with the actual tokenizer (tiktoken-style) not character heuristics, reserve output budget explicitly. A second example: fine-tuning on product SKUs like "AX-90210-B" — BPE splits into fragments; consistent formatting in training data lets the model learn the pattern, while random spacing variants destroy it.</p>
 <p>Practical tokenizer hygiene: never hand-roll token counting; use the model's official tokenizer library and pin its version alongside model version. Normalisation (Unicode NFC, whitespace handling) must match training exactly — invisible character differences change tokenisation and can shift behaviour. For fine-tuning, check that domain terms, codes, and formatted numbers tokenise consistently; consider adding special tokens for frequent domain entities only with enough training examples to learn their embeddings, since a newly added token starts random. Prompt engineering is partly token engineering: delimiters, capitalisation, and spacing variants that look identical to humans can tokenise differently and change outputs, which is why prompt regression tests should run on exact strings.</p>
@@ -539,6 +562,22 @@
 <p><strong>Q3. Static vs contextual embeddings?</strong> Static: one vector per type. Contextual: vector function of sentence; resolves polysemy, powers modern NLP.</p>
 <p><strong>Q4. Vocab size trade-off?</strong> Larger vocab: shorter sequences, more embedding parameters, rarer tokens undertrained.</p>
 <p><strong>Q5. Token budget management in production?</strong> Count with real tokenizer, reserve output, truncate/summarise lowest-value context first, monitor tokens/request by language/segment.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="bpe-as-compression-embeddings-as-geometry">BPE as compression, embeddings as geometry</h3>
+<p>Byte-pair encoding is greedy compression applied to a corpus: start from bytes or characters, repeatedly merge the most frequent adjacent pair, and record the merge order as the tokeniser. After \(M\) merges the vocabulary holds the base symbols plus \(M\) merged units, and encoding new text applies merges in learned order. The objective being approximated is a trade-off between vocabulary size and sequence length: larger vocabularies shorten sequences, reducing attention cost quadratically, but grow the embedding matrix \(V\times d\) and leave rare tokens undertrained. Byte-level BPE guarantees no unknown tokens, since any string decomposes to bytes, at the price of long sequences for scripts or formats poorly represented in training — code, numbers, and many non-English languages pay a "token tax" of more tokens per unit of meaning, which directly raises cost and latency and can degrade quality. Numbers are a notorious case: inconsistent digit grouping makes arithmetic harder, which is why some tokenisers force one token per digit.</p>
+<p>Static word embeddings assign each type one vector, trained so distributionally similar words are close; the classic objective makes \(v_w^\top v_c\) approximate shifted pointwise mutual information, \(\log\frac{P(w,c)}{P(w)P(c)}-\log k\). Contextual embeddings replace the lookup table with a function: the same token receives different vectors depending on its neighbours, resolving polysemy — "bank" beside "river" versus "loan" — that a single vector must average away.</p>
+<div class="math-display">\[v_w^{\top}v_c \approx \log\frac{P(w,c)}{P(w)P(c)}-\log k,\qquad \text{storage}_{\text{emb}}=V\cdot d.\]</div>
+<h3 id="second-worked-example-hypothetical-vocabulary-size-sensitivity">Second worked example (hypothetical): vocabulary-size sensitivity</h3>
+<p>Hypothetically, a support-chat model serves English and Hindi. With a \(32\)k vocabulary trained mostly on English, an average Hindi message tokenises into \(140\) tokens versus \(55\) for its English equivalent. At a \(4{,}096\)-token context, Hindi conversations therefore hold roughly \(2.5\times\) fewer turns, and per-message inference cost scales similarly. Expanding the vocabulary to \(128\)k with balanced training data might cut Hindi to \(80\) tokens but adds \((128\text{k}-32\text{k})\times4{,}096\approx393\) million embedding parameters — about \(0.8\) GB in bf16 — and those new embeddings need enough training occurrences to be useful. Sensitivity analysis of this kind, tokens-per-message by language and domain measured on real traffic, should precede any tokeniser choice; headline vocabulary size alone predicts almost nothing about cost or quality for a specific workload. The same measurement exposes pathological inputs, such as base64 blobs or long identifiers exploding into hundreds of tokens.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Tokenisation creates brittle boundaries: a misspelling, extra space, or capitalisation change can split a familiar word into unfamiliar pieces and shift model behaviour discontinuously, which matters for classification thresholds and prompt stability. Prompt injection and filtering evasion exploit the gap between human-visible text and token sequences, using homoglyphs or unusual spacing that filters miss but models read. Truncation at context limits cuts token streams mid-word or mid-document, silently discarding the tail that may contain the actual question. Embedding anisotropy — vectors occupying a narrow cone so all cosine similarities are high — makes naive similarity thresholds misleading without calibration. And because the tokeniser is baked into pretrained weights, changing it after pretraining is effectively changing the model; tokeniser decisions are among the least reversible in the stack.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Measure fertility, tokens per word or per message, on your own traffic by language and format before selecting a model or vocabulary. Prefer byte-level tokenisers when arbitrary user text, code, or mixed scripts are expected, since unknown-token failures are worse than longer sequences. Budget context and cost using worst-decile token counts, not averages. Never compare embedding similarities across models or tokeniser versions, and re-embed corpora when either changes. For numeric-heavy tasks, verify how numbers tokenise and test arithmetic explicitly rather than assuming competence.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Sennrich, Haddow &amp; Birch, "Neural Machine Translation of Rare Words with Subword Units": https://arxiv.org/abs/1508.07909</li>
+<li>Devlin et al., "BERT: Pre-training of Deep Bidirectional Transformers": https://arxiv.org/abs/1810.04805</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>BPE: iterative frequent-pair merges; byte-level variant has no UNK.</li>
@@ -548,7 +587,7 @@
 <li>Budget tokens with the actual tokenizer; reserve output space explicitly.</li>
 </ul></article><nav class='pager'><a href='0017-ml-project-lifecycle-and-failure-modes.html'>&larr; ML project lifecycle and failure modes</a><a class='next' href='0019-rnn-lstm-to-transformers-why-attention-won.html'>RNN/LSTM to Transformers (why attention won) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#bpe-as-compression-embeddings-as-geometry'>BPE as compression, embeddings as geometry</a><a class='toc-3' href='#second-worked-example-hypothetical-vocabulary-size-sensitivity'>Second worked example (hypothetical): vocabulary-size sensitivity</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

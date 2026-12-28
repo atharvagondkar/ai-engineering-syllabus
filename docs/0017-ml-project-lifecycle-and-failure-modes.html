@@ -4,6 +4,9 @@
 <title>ML project lifecycle and failure modes · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ml-project-lifecycle-and-failure-modes">ML project lifecycle and failure modes</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>ML project lifecycle and failure modes</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,623 words · ~8 min read</div><article><h1 id="ml-project-lifecycle-and-failure-modes">ML project lifecycle and failure modes</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The ML lifecycle runs: problem framing → data collection/labelling → feature engineering → model development → offline evaluation → shadow/canary deployment → monitoring → retraining/iteration → retirement. Unlike deterministic software, behaviour depends on data distributions that shift, so the lifecycle is a loop with feedback, not a line with a launch at the end.</p>
@@ -490,7 +493,24 @@
 <p>Failure-mode taxonomy by stage: framing (target ≠ decision, proxy distortion); data (leakage, label noise/delay, selection bias, access delays); modelling (overfitting, metric mismatch, no baseline); deployment (training–serving skew, latency, fallback absence); operation (drift, feedback loops, alert fatigue, unowned features); organisation (no adoption by ops, incentives misaligned, success declared on offline metric). Cost of failure rises by stage: framing errors discovered in production waste the entire build.</p>
 <p>Quantitative planning: label delay L, experiment duration E, and retraining cadence R define iteration speed; if L=90 days, quarterly learning cycles are physics, not laziness. Monitoring sample sizes: detecting precision drop 50%→45% needs roughly 1,500 reviewed alerts per period for reasonable power.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Frame problem</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Data + baseline</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Model + offline eval</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Deploy + monitor</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Learn, retrain or retire</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Frame problem            |
 +--------------------------+
               |
@@ -514,7 +534,7 @@
 | Learn, retrain or retire |
 +--------------------------+
               |
-            &lt;-- repeat until stop condition / budget</code></pre>
+            &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: credit-line increase model. Framing: predict default within 12 months if limit raised; economics from interest margin vs expected loss. Data audit finds labels mature 12 months — full evaluation impossible before launch; team uses 6-month early-default proxy plus vintage curves, states uncertainty. Baseline rules captured; LightGBM challenger offline AUC 0.79 vs rules-equivalent 0.71 (time-split). Shadow 2 weeks: score distribution matches offline, swap-set shows +9% approvals at same predicted bad rate. Canary 5% accounts, guardrails on utilisation and early delinquency (30-day) as leading indicators. Monitoring dashboard: feature PSI, approval rate, early-delinquency by vintage, realised loss as labels mature. Retraining quarterly with challenger gating. Total framing-to-canary: 10 weeks, of which modelling was 2 — a realistic ratio to communicate.</p>
 <p>Maturity models help sequence investment: level 0 notebook experiments; level 1 reproducible training pipeline; level 2 automated deployment with shadow/canary; level 3 monitored retraining with drift triggers; level 4 continuous experimentation with exploration traffic. Most organisations need level 2–3 for core models, not level 4 everywhere. Platform teams should build paved roads — feature store, model registry, experiment tooling — only against proven repeated needs from real models, otherwise platform becomes the project. Lifecycle costing must include human operations: analyst review queues, annotation, on-call for pipelines, and periodic fairness/compliance audits. A model saving $1M/year in losses but requiring $800k/year in review operations is a different decision than its offline metrics suggest.</p>
@@ -536,6 +556,22 @@
 <p><strong>Q3. Plan iteration speed?</strong> Bounded by label delay + experiment duration; use proxies/leading indicators with stated limits.</p>
 <p><strong>Q4. Model card contents?</strong> Purpose, data window/label definition, features, metrics overall+segments, limitations, monitoring/retraining policy, owner.</p>
 <p><strong>Q5. Retire a model when?</strong> Value re-validation fails, drift unfixable, data source deprecated, or simpler rules match performance at lower risk.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-the-lifecycle-is-a-loop-with-compounding-failure-modes">Why the lifecycle is a loop with compounding failure modes</h3>
+<p>Deterministic software fails when code paths are wrong; ML systems additionally fail when the world moves, so every stage of the lifecycle carries a data-dependent failure mode that testing alone cannot close. The economics compound: a defect introduced at framing or labelling is amplified by every downstream stage, because features, model, and evaluation all optimise the wrong quantity consistently and therefore look internally coherent. This is the entanglement problem — changing anything changes everything — applied to process. A useful way to reason about lifecycle risk is expected loss per stage, probability of the failure multiplied by cost of late detection. Label definition errors are cheap to fix in week one and catastrophic after launch, when retraining data, dashboards, and stakeholder expectations have crystallised around them. Hence the lifecycle's real design principle: front-load validation of the things that are expensive to reverse — target definition, data contracts, evaluation design, serving integration — and keep reversible things, like model architecture, deliberately late and cheap to swap.</p>
+<p>Reproducibility is the connective tissue. A model artefact is only meaningful alongside the data snapshot, feature definitions, code version, and hyperparameters that produced it; without that bundle, incidents cannot be replayed and improvements cannot be attributed. Versioning data and configuration with the same discipline as code is unglamorous and is precisely where production ML programmes succeed or stall.</p>
+<div class="math-display">\[\text{Expected stage loss}=P(\text{failure at stage})\times \text{cost of detecting it late}.\]</div>
+<h3 id="second-worked-example-hypothetical-where-the-schedule-actually-goes">Second worked example (hypothetical): where the schedule actually goes</h3>
+<p>Hypothetically, a team plans a recommendations model in eight weeks: two for modelling, the rest vaguely for "productionising". A lifecycle-based estimate instead allocates one week to framing and metric design, two to data access and point-in-time feature construction, one to a baseline plus honest time-based evaluation, two to serving integration and latency work, one to shadow deployment and logging verification, and one to canary analysis — with model iteration happening inside, not instead of, that structure. Sensitivity: if data access slips by three weeks, which it commonly does when a new source needs approvals, the launch slips by three weeks regardless of modelling speed, because every later stage depends on real data. Conversely, halving modelling time saves almost nothing. The managerial implication is to staff and de-risk the pipeline, evaluation, and serving stages first, and to treat a notebook metric as roughly the halfway point of the work, not the finish line.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Pipeline jungles accumulate when each model grows bespoke data preparation that nobody can safely modify; glue code then dominates the codebase and every change risks silent breakage. Correction cascades, where a second model patches the first model's errors, create coupled systems that cannot be improved independently. Undeclared consumers — downstream teams quietly depending on a score — turn routine model updates into breaking changes for systems the owners never knew existed. Retirement is the most neglected stage: models whose product surface died continue consuming compute and, worse, continue being retrained on increasingly meaningless data. Feedback loops close the circle, as the model's decisions shape future training data and can entrench early mistakes into apparently validated behaviour.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Gate each stage explicitly: framing signed off, data contracts tested, baseline beaten on a time-based split, shadow metrics sane, canary guardrails green, monitoring and rollback rehearsed before full launch. Budget at least as much time for data, evaluation, and serving as for modelling. Assign an owner for the model's whole life, including retraining cadence and retirement criteria, at project approval rather than after launch. Score production readiness with a rubric covering data, model, infrastructure, and monitoring, and let the weakest area set the launch decision, because that is where the incident will come from.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Breck et al., "The ML Test Score", Google Research: https://research.google/pubs/the-ml-test-score-a-rubric-for-ml-production-readiness-and-technical-debt-reduction/</li>
+<li>TensorFlow Extended (TFX) guide: https://www.tensorflow.org/tfx/guide</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Lifecycle is a loop: frame → data → model → shadow/canary → monitor → retrain → retire.</li>
@@ -545,7 +581,7 @@
 <li>Periodically re-validate value; zombie models accumulate risk.</li>
 </ul></article><nav class='pager'><a href='0016-working-with-data-scientists-ml-engineers-framing-target-variables-feasibility-t.html'>&larr; Working with data scientists/ML engineers (framing target variables, feasibility, timelines)</a><a class='next' href='0018-tokenisation-bpe-word-embeddings-to-contextual-embeddings.html'>Tokenisation (BPE), word embeddings to contextual embeddings &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-the-lifecycle-is-a-loop-with-compounding-failure-modes'>Why the lifecycle is a loop with compounding failure modes</a><a class='toc-3' href='#second-worked-example-hypothetical-where-the-schedule-actually-goes'>Second worked example (hypothetical): where the schedule actually goes</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

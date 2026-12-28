@@ -4,6 +4,9 @@
 <title>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment">NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,552 words · ~8 min read</div><article><h1 id="nlp-tasks-classification-ner-extraction-summarisation-translation-sentiment">NLP tasks (classification, NER, extraction, summarisation, translation, sentiment)</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Core NLP tasks: classification assigns labels to text (topic, intent, sentiment); named-entity recognition (NER) tags spans (person, organisation, amount, date); extraction pulls structured fields from unstructured text; summarisation condenses documents (extractive selects sentences, abstractive generates new text); translation maps between languages; sentiment analysis estimates polarity/emotion, often aspect-based.</p>
@@ -491,7 +494,24 @@
 Extraction quality = field accuracy × schema-valid rate × coverage (non-null where present)</code></pre>
 <p>Annotation guidelines define boundary cases (is "next Friday" a DATE? include currency symbol in MONEY span?) — guideline quality caps model quality. Active learning and LLM pre-labelling accelerate annotation; inter-rater κ reported per task.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Text input</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Classify / sentiment]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[NER spans]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Extract fields]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Summarise / translate]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | Text input            |
 +-----------------------+
             |
@@ -499,7 +519,7 @@ Extraction quality = field accuracy × schema-valid rate × coverage (non-null w
 +- [Classify / sentiment]
 +- [NER spans]
 +- [Extract fields]
-`- [Summarise / translate]</code></pre>
+`- [Summarise / translate]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: invoice processing extraction — vendor, invoice number, date, total, tax ID from PDFs (OCR text). Fine-tuned encoder token-classifier: field F1 0.93, 15 ms/doc. LLM schema extraction: field F1 0.95 on varied layouts, 1.8 s/doc, higher cost, occasional format drift fixed by schema validation + retry. Hybrid: encoder for standard layouts (80% volume), LLM fallback when encoder confidence low or layout unseen; human review queue for totals above threshold or field disagreement. Straight-through processing rises 55%→86%, review effort focuses on genuinely ambiguous documents. Metrics reported per field: total-amount accuracy 99.1% matters more than vendor-name exact match.</p>
 <p>Annotation economics shape feasibility: classification labels are cheap (seconds each), NER spans slower (minutes per document), summarisation references expensive and subjective. Budget annotation by task, use LLM pre-labelling with human correction where quality allows, and measure agreement before scaling. For sentiment and classification, label taxonomy design — mutually exclusive, exhaustive, decision-relevant categories — prevents the commonest ceiling on quality.</p>
@@ -524,6 +544,19 @@ Extraction quality = field accuracy × schema-valid rate × coverage (non-null w
 <p><strong>Q3. NER boundary disputes?</strong> Tighten guidelines with examples, measure κ, consider relaxed scoring if downstream tolerates partial spans.</p>
 <p><strong>Q4. Aspect-based sentiment why?</strong> Overall polarity hides mixed reviews: "camera great, battery poor" needs per-aspect triples for product action.</p>
 <p><strong>Q5. Translation quality beyond BLEU?</strong> COMET, terminology accuracy, human MQM-style error annotation for high-stakes content.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Each NLP task is a different structured prediction problem, and its metric must match that structure or optimisation will quietly target the wrong thing. Classification optimises cross-entropy over a closed label set; with imbalance, accuracy is dominated by the majority class, so macro-F1, the unweighted mean of per-class \(F_1=2PR/(P+R)\), is the honest summary. NER is sequence labelling: with BIO tags, a span is correct only if boundary and type both match, so a prediction that finds "State Bank" inside "State Bank of India" as an organisation scores as both a false positive and a false negative under strict span scoring. A conditional random field layer models tag transitions explicitly,</p>
+<div class="math-display">\[P(y\mid x)=\frac{\exp\left(\sum_t s_t(y_t)+\sum_t T_{y_{t-1},y_t}\right)}{\sum_{y'}\exp\left(\sum_t s_t(y'_t)+\sum_t T_{y'_{t-1},y'_t}\right)},\]</div>
+<p>which forbids illegal sequences such as I-PER following B-ORG and typically buys a few points of span F1 over independent per-token softmax. Summarisation and translation are generation tasks where reference-based metrics (ROUGE recall of n-grams, BLEU precision with brevity penalty) measure surface overlap, not factuality; a summary can score well while swapping two numbers, because n-gram overlap barely notices.</p>
+<p>Extraction sits between labelling and generation, and its evaluation must be field-level: exact-match rate per field, plus a separate rate for records where every required field is correct, since downstream systems usually need the whole record. Sentiment adds compositionality — negation scope ("not remotely impressed"), aspect binding ("battery great, screen awful"), and sarcasm — so document-level polarity is often the wrong unit; aspect-based triples (entity, aspect, polarity) are the evaluable object.</p>
+<p><strong>Second worked example (hypothetical).</strong> An invoice-extraction pipeline processes 50,000 documents monthly with 12 required fields each. Field accuracy of 98% sounds strong, yet if errors were independent the fully-correct record rate would be \(0.98^{12}\approx 78.5\%\), leaving about 10,750 records needing review. Raising the five hardest fields (totals, tax IDs, dates) from 95% to 99% while leaving seven fields at 99.5% lifts record perfection to roughly \(0.99^5\times0.995^7\approx 91.8\%\), cutting review volume by more than half. Sensitivity check: errors are not independent — a skewed scan corrupts many fields at once — so measured record-level accuracy will usually beat the independence estimate, and triage should route by document-level confidence (scan quality, layout familiarity) rather than field confidence alone. Pricing review at $1.50 per record, the improvement is worth about $10,000 monthly, which justifies layout-aware models and validation rules (totals must equal line-item sums) before any larger language model.</p>
+<p>Edge cases are where these tasks earn their keep. NER systems trained on news text fail on all-caps bank narrations, code-mixed Hindi--English chat, and names that are also common words. Summarisers omit caveats and negation, turning "trial did not meet its endpoint" into a positive-sounding digest. Translation systems mistranslate regulated terminology and numbers formatted with Indian digit grouping. Sentiment models trained on reviews misread terse support tickets where politeness markers mask anger. In each case the mitigation is task-specific: domain glossaries and constrained decoding for translation, numeric-consistency checks for summarisation, span-level error audits by entity type for NER.</p>
+<p>Decision rules: use fine-tuned encoders for high-volume closed-label classification and NER where latency and determinism matter; use decoder LLMs with schema validation for extraction across many document layouts, summarisation, and translation with glossary constraints. Set acceptance thresholds per field or entity type according to downstream cost — a wrong account number is not equivalent to a wrong middle name. Require human review when record-level confidence falls below the threshold at which expected error cost exceeds review cost, and sample-audit auto-accepted output continuously, because silent drift in input layout is the normal failure mode, not a dramatic model collapse.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Hugging Face Transformers documentation, token classification task guide — https://huggingface.co/docs/transformers/tasks/token_classification</li>
+<li>Lin, <em>ROUGE: A Package for Automatic Evaluation of Summaries</em> — https://aclanthology.org/W04-1013/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Output shape drives model + metric: label, span, fields, condensed text, translation.</li>
@@ -533,7 +566,7 @@ Extraction quality = field accuracy × schema-valid rate × coverage (non-null w
 <li>Report metrics per field/segment/language, not only aggregate.</li>
 </ul></article><nav class='pager'><a href='0022-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>&larr; Transfer learning and pre-training/fine-tuning paradigm</a><a class='next' href='0024-computer-vision-tasks-classification-detection-ocr-document-ai-face-liveness-for.html'>Computer vision tasks (classification, detection, OCR/document AI, face/liveness for KYC — with bias/privacy caveats) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

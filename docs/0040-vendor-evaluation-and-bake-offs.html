@@ -4,6 +4,9 @@
 <title>Vendor evaluation and bake-offs · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vendor-evaluation-and-bake-offs">Vendor evaluation and bake-offs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Vendor evaluation and bake-offs</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,764 words · ~9 min read</div><article><h1 id="vendor-evaluation-and-bake-offs">Vendor evaluation and bake-offs</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Vendor evaluation is the structured comparison of model or platform providers against your workload, constraints, and risk appetite; a bake-off is the head-to-head empirical phase where shortlisted vendors run the same tasks, prompts, and scoring under controlled conditions. It covers quality, latency, cost, reliability, security, data handling, support, and commercial terms — not just model accuracy.</p>
@@ -492,7 +495,24 @@ effective cost per success = total spend / (requests x task success rate)
 score = sum(w_i * normalised_metric_i), with must-pass gates applied before weighting</code></pre>
 <p>Normalise metrics to 0–1 against pre-set anchors, fix weights before seeing results, and record who set them. Include exit criteria: export of prompts, logs, fine-tunes, and embeddings; price-change notice; deprecation policy for model versions, since a silent version swap can regress quality overnight.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Vendor candidates</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Same eval set + prompts</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Quality/cost/latency bake-off</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Terms + exit review</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Pick + fallback vendor</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Vendor candidates             |
 +-------------------------------+
                 |
@@ -514,7 +534,7 @@ score = sum(w_i * normalised_metric_i), with must-pass gates applied before weig
                 v
 +-------------------------------+
 | Pick + fallback vendor        |
-+-------------------------------+</code></pre>
++-------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: Vendor A charges $3 per million input tokens, B charges $5. On 40M input tokens/month that is $120 versus $200. But A succeeds on 78% of tasks, B on 86%, and each failure triggers a human review costing $0.40. At 200,000 requests/month, failures are 44,000 versus 28,000, costing $17,600 versus $11,200. Effective monthly cost: A ≈ $17,720, B ≈ $11,400. The pricier token wins because failure handling dominates token spend — a common result in support and operations workloads.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,19 @@ score = sum(w_i * normalised_metric_i), with must-pass gates applied before weig
 <p><strong>Q3: How do you compare cost fairly?</strong> Cost per successful task including retries, fallbacks, human review, and platform fees over a year, at forecast volume with growth.</p>
 <p><strong>Q4: What latency numbers do you demand?</strong> p50/p95/p99 time-to-first-token and full response at stated concurrency, measured in your region during load test, with SLA credits.</p>
 <p><strong>Q5: How do you de-risk lock-in?</strong> Abstraction layer over vendor APIs, portable prompts/evals, export rights, version deprecation notice of 90+ days, and an annual re-bake-off clause.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A bake-off is a measurement exercise wrapped in a procurement decision, and both halves can be gamed — including by your own team. The scorecard half is a weighted sum over normalised metrics, \(S = \sum_i w_i x_i\), applied only after must-pass gates (data handling, region, retention, security review) eliminate infeasible vendors.</p>
+<div class="math-display">\[S = \sum_i w_i x_i \quad (\text{applied only to gate-passing vendors})\]</div>
+<p>Two disciplines keep it honest. First, normalisation anchors must be set before results arrive: mapping quality 80–95% to 0–1 versus 0–100% changes effective weights dramatically, because a metric with a narrow observed range gets amplified or muted by the anchor choice. Second, sensitivity analysis must accompany the ranking: compute how far weights would have to move to reverse the decision, and if that distance is smaller than the disagreement among stakeholders, the bake-off has not actually decided anything — gather more evidence or negotiate.</p>
+<p>The measurement half needs the same rigour: identical private benchmark, prompts adapted only where vendor format genuinely requires it, blind scoring, load testing above expected peak, and failure injection, because vendors differ most in p99 latency under load, rate-limit behaviour, malformed-output rates and error semantics, none of which a demo reveals. Queueing makes load tests non-negotiable: waiting time scales roughly like \(1/(1-\rho)\) in utilisation \(\rho\), so a vendor comfortable at 70% of its rate limit (multiplier about 3.3) can be unusable at 90% (multiplier 10).</p>
+<p><strong>Second worked example (hypothetical).</strong> Vendors A and B pass all gates. Weights fixed in advance: quality 0.45, cost 0.25, latency 0.15, risk/terms 0.15. Normalised scores: A = (0.90, 0.60, 0.70, 0.80), B = (0.84, 0.85, 0.85, 0.70). Totals are \(S_A = 0.405+0.150+0.105+0.120 = 0.780\) and \(S_B = 0.378+0.2125+0.1275+0.105 = 0.823\), so B leads by 0.043 despite lower quality. Sensitivity: transferring weight \(d\) from cost to quality changes the gap by \(d\cdot[(-0.06) - (0.25)] = -0.31d\), so the ranking reverses at \(d \approx 0.139\), i.e. if quality weight rises from 0.45 to about 0.59 at cost's expense. That is a plausible stakeholder disagreement, so the honest conclusion is "B wins unless quality is worth roughly 0.59 weight", and the decision meeting should argue about that number, not about whose demo felt smarter. Total cost of ownership must also price failure and exit: token spend plus integration engineering, evaluation and operations, human handling of failures, and a migration reserve covering prompt re-tuning, embedding regeneration (embeddings are not portable across vendors), fine-tune loss and re-validation. A vendor 20% cheaper per token but requiring a proprietary fine-tuning format carries an exit cost that belongs in year-one arithmetic, amortised over the contract term.</p>
+<p>Edge cases arrive after signature. Silent model-version swaps behind an alias can regress quality overnight; contract for version pinning, deprecation notice periods and change logs, and monitor production quality with a canary eval so swaps are detected by you rather than by users. Rate limits, regional capacity and support response times are negotiated quantities that degrade exactly during your peak incident; test them and write remedies into the agreement. Subprocessor and retention-policy changes can invalidate your original compliance gate, so require notice and re-approval rights. Bake-off contamination is real: vendors given your benchmark items will, legitimately or not, optimise toward them, so hold back a sealed split for final verification and rotate items between evaluation rounds. Cherry-picked references and roadmap promises are not evidence; weight what you measured under load. Finally, single-vendor dependence converts their outage into your outage — a tested fallback, even to a weaker model, has quantifiable value in avoided downtime.</p>
+<p>Decision rules: (1) gates before weights, weights and anchors before results, and publish the reversal thresholds with the ranking; (2) run finalists on the same sealed benchmark, blind-scored, at 1.5–2 times expected peak with failure injection, and compare effective cost per successful task rather than price per token; (3) contract for version pinning, deprecation and price-change notice, data-use and subprocessor terms, and export of prompts, logs and evaluation data; (4) keep a warm fallback vendor or open-weight deployment and rehearse switching; (5) re-run a lightweight bake-off on contract renewal, major version change, or quality drift beyond your error budget. The goal is not picking a winner once, but keeping the decision reversible and evidence-based.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST, AI Risk Management Framework: https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Gates first (compliance, data, region), weighted score second.</li>
@@ -553,7 +586,7 @@ score = sum(w_i * normalised_metric_i), with must-pass gates applied before weig
 <li>Contract: retention, training use, version pinning, deprecation notice, exit export.</li>
 </ul></article><nav class='pager'><a href='0039-model-cards-benchmarks-and-why-public-benchmarks-mislead-contamination-saturatio.html'>&larr; Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark</a><a class='next' href='0041-prompt-design.html'>Prompt design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

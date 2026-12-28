@@ -4,6 +4,9 @@
 <title>Search fundamentals · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="search-fundamentals">Search fundamentals</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Search fundamentals</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,629 words · ~8 min read</div><article><h1 id="search-fundamentals">Search fundamentals</h1>
 <blockquote>B5. Search, RAG and knowledge systems [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Search fundamentals are the principles of finding relevant items in a corpus: indexing, tokenisation, inverted indexes, ranking functions such as BM25, vector similarity search, hybrid retrieval, and evaluation with precision, recall, and ranking metrics. In LLM systems, search is usually the retrieval layer feeding context assembly, so its quality caps answer quality.</p>
@@ -492,7 +495,24 @@ typical k1=1.2-2.0, b=0.75
 IDF(t) = ln(1 + (N - df(t) + 0.5)/(df(t) + 0.5))</code></pre>
 <p>Vector search embeds queries and documents into a shared space and retrieves nearest neighbours by cosine similarity, accelerated by approximate indexes (HNSW, IVF) trading recall for speed. Hybrid search fuses lexical and vector rankings, commonly with Reciprocal Rank Fusion: score = sum 1/(60 + rank). Filters (metadata, permissions, date) constrain the candidate set before or during ranking. Evaluation uses recall@k (is the gold item in top k), precision@k, MRR, and nDCG for graded relevance.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Documents</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Analyse + index (inverted/vector)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Query parse</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Retrieve + rank</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Results with snippets</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Documents                         |
 +-----------------------------------+
                   |
@@ -514,7 +534,7 @@ IDF(t) = ln(1 + (N - df(t) + 0.5)/(df(t) + 0.5))</code></pre>
                   v
 +-----------------------------------+
 | Results with snippets             |
-+-----------------------------------+</code></pre>
++-----------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: searching support docs for error code "ERR-4021 payment timeout". Pure vector search returns semantically similar timeout articles but misses the exact code document in top 10, because embeddings blur rare tokens. BM25 ranks the exact-code document first. Hybrid fusion keeps it first while vector results add the paraphrased "payments timing out" guide at rank 2. Recall@5 rises from 0.71 (vector only) to 0.89 (hybrid) on a 300-query labelled set. Exact identifiers are the classic case where lexical search remains unbeaten.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,20 @@ IDF(t) = ln(1 + (N - df(t) + 0.5)/(df(t) + 0.5))</code></pre>
 <p><strong>Q3: Recall@k or precision@k for RAG?</strong> Recall@k at the k you feed the model, since missing evidence cannot be cited; precision matters via distraction.</p>
 <p><strong>Q4: HNSW trade-off?</strong> Approximate nearest neighbours: graph index giving large speedups for small recall loss, tuned by efSearch and M parameters.</p>
 <p><strong>Q5: Search quality suddenly drops. Checks?</strong> Index freshness, embedding version mismatch, chunking change, filter bugs, and query mix shift, in that order.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>BM25's behaviour follows from two saturating mechanisms. The term-frequency factor \(f(k_1+1)/(f+k_1(1-b+b\cdot|D|/\text{avgdl}))\) rises steeply for the first occurrences and flattens toward \(k_1+1\), so the tenth mention of a term adds far less than the second — a deliberate defence against keyword stuffing and long documents winning by repetition. The parameter \(k_1\) controls how quickly saturation bites; \(b\) controls length normalisation, with \(b=0\) ignoring document length and \(b=1\) fully penalising long documents. Inverse document frequency supplies the other half: terms appearing in most documents carry little discriminating information, so their weight approaches zero, while rare terms — error codes, product names, identifiers — dominate scoring. This is precisely why lexical search excels on exact identifiers: rarity is rewarded by construction, whereas embedding models compress rare tokens toward their context and blur them.</p>
+<p>Vector search makes the opposite trade. Cosine similarity over learned embeddings retrieves paraphrases with no shared vocabulary, but scores are not calibrated probabilities and nearest neighbours in high dimensions concentrate, so small score gaps are weak evidence. Approximate nearest-neighbour indexes such as HNSW trade recall for speed: the graph search may miss true neighbours, and recall@k of the index itself must be measured separately from relevance of what it returns. Filters complicate both paradigms. Pre-filtering by metadata or permissions shrinks the candidate set before ranking and is correct for access control, but with approximate indexes it can strand the search in a sparse region of the graph; post-filtering preserves index recall yet may return fewer than \(k\) permitted results. Permission filtering is non-negotiable either way — ranking must never surface documents the requester cannot see, even as titles or snippets.</p>
+<p>Hybrid fusion with Reciprocal Rank Fusion,</p>
+<div class="math-display">\[\text{score}(d)=\sum_{\text{rankers}}\frac{1}{60+\text{rank}(d)}\]</div>
+<p>works because ranks are comparable when raw scores are not: BM25 scores are unbounded and corpus-dependent, cosine scores sit in a narrow band, and normalising either is fragile. The constant 60 dampens the difference between top ranks so that appearing moderately in both lists can beat topping one list alone, which encodes a preference for agreement between lexical and semantic evidence. Weighted variants tune that preference when one ranker is clearly stronger for a query class — identifier-heavy queries toward BM25, natural-language questions toward vectors — and query classification can route rather than fuse when the classes are separable.</p>
+<p>Hypothetical worked example: on 300 labelled support queries, BM25 alone reaches recall@5 of 0.78, vectors alone 0.74, and RRF fusion 0.89. Sensitivity analysis shows raising \(k_1\) from 1.2 to 2.0 helps long runbooks slightly (+0.01) but hurts short FAQ entries where repetition is noise; lowering \(b\) from 0.75 to 0.4 helps the runbooks more (+0.02) because their length is content, not padding. The identifier subset tells the sharper story: vector recall@5 is 0.41 on error-code queries versus 0.93 for BM25, while on paraphrased symptom descriptions the order reverses, 0.86 versus 0.63. A single global configuration leaves both subsets on the table; per-field boosts (title and code fields weighted above body) plus fusion capture most of both.</p>
+<p>Edge cases include tokenisation of identifiers — splitting "ERR-4021" into pieces destroys exact matching unless a keyword field preserves it whole — stemming that conflates distinct technical terms, stopword removal deleting meaningful words in names, and stale indexes serving deleted or superseded documents. Evaluation must separate index recall, ranking quality and end-task success: recall@k for candidate generation, nDCG or MRR for ordering, and answer accuracy for the full system, because each layer can fail while the others look healthy.</p>
+<p>Decision rules: default to hybrid retrieval for mixed corpora, keep exact-match fields for identifiers, tune \(k_1\) and \(b\) per corpus rather than accepting defaults, and measure ANN index recall independently before blaming the embedding model. Enforce permissions inside retrieval, monitor zero-result and low-score query rates as corpus-gap signals, and refresh evaluation sets from real query logs so tuning tracks the queries users actually ask.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Karpukhin et al., "Dense Passage Retrieval for Open-Domain Question Answering" — https://arxiv.org/abs/2004.04906</li>
+<li>Malkov and Yashunin, "Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs" — https://arxiv.org/abs/1603.09320</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Inverted index: term → postings; BM25 = TF saturation × IDF × length norm.</li>
@@ -552,7 +586,7 @@ IDF(t) = ln(1 + (N - df(t) + 0.5)/(df(t) + 0.5))</code></pre>
 <li>Measure recall@k and nDCG on labelled queries, by query type.</li>
 </ul></article><nav class='pager'><a href='0049-token-budgeting-and-token-economics-yield-per-token.html'>&larr; Token budgeting and token economics (yield per token)</a><a class='next' href='0051-embeddings-deep-dive-dimensions-similarity-metrics-matryoshka-awareness.html'>Embeddings deep-dive (dimensions, similarity metrics, Matryoshka awareness) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

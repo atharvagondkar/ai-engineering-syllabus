@@ -4,6 +4,9 @@
 <title>Drift (data/concept), monitoring, retraining · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="drift-data-concept-monitoring-retraining">Drift (data/concept), monitoring, retraining</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Drift (data/concept), monitoring, retraining</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,032 words · ~5 min read</div><article><h1 id="drift-data-concept-monitoring-retraining">Drift (data/concept), monitoring, retraining</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data (covariate) drift: input distribution P(x) changes. Concept drift: the relationship P(y|x) changes — same inputs, different outcomes. Label/prior drift: P(y) changes. Monitoring detects these via input statistics, score distributions, and realised performance as labels mature. Retraining refreshes the model on recent data, on a schedule or triggered by drift/performance thresholds.</p>
@@ -492,7 +495,24 @@ KS statistic: max |F1(x) − F2(x)| for numeric features
 Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code></pre>
 <p>Monitor layers: (1) data quality — freshness, null rates, schema; (2) feature drift — PSI/KS per feature vs training reference; (3) score drift — score distribution, alert/approval rates; (4) performance — precision/recall/AUC/calibration on matured labels, by segment; (5) business outcomes — loss rates, conversion. Concept drift detection (ADWIN, Page–Hinkley) watches error streams. Retraining strategies: scheduled (weekly/monthly), triggered (PSI or performance breach), continual/online learning for fast domains. Champion–challenger validation gates every retrain; a retrained model is a new model, not an automatic promotion. Beware feedback loops: model decisions shape future training data (blocked fraud never labelled), so naive retraining amplifies blind spots; exploration data and analyst labels counteract.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Live inputs + scores</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Drift monitors PSI/KS</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Alert + diagnose cause</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Retrain / rollback</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Re-baseline reference</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Live inputs + scores   |
 +------------------------+
              |
@@ -516,7 +536,7 @@ Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code><
 | Re-baseline reference  |
 +------------------------+
              |
-           &lt;-- repeat until stop condition / budget</code></pre>
+           &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: fraud model, monthly retraining. Week 3 after launch: approval rate stable, but feature PSI for "device age" jumps to 0.31 and score distribution shifts down. Investigation: a mobile app release changed device-ID reset behaviour — data drift from instrumentation, not attackers. Retraining immediately would learn the artefact; instead the feature is fixed upstream, backfilled, and model held. Two months later, realised recall on matured labels falls 71%→63% with stable feature PSI: concept drift — a new fraud ring mimics good behaviour. Response: analyst-confirmed labels fast-tracked, retrain with recent-window weighting, challenger beats champion on last-14-days holdout (PR-AUC 0.58 vs 0.51), promoted with canary. Same symptom family, opposite correct responses — diagnosis is the skill.</p>
 <p>Retraining data-window choice is a bias–variance trade-off in time: long windows give volume but mix stale regimes; short windows track current concept but starve rare classes. Exponential time-decay weighting is a middle path. Validation for retrained models must use the most recent matured period as holdout, not random folds spanning the training window, otherwise the challenger comparison flatters whichever model memorised older regimes. Champion–challenger in shadow, then canary, applies to every retrain — including "routine" scheduled ones, because routine retrains are exactly where silent pipeline changes slip through. Document each retrain: data window, label maturity, feature versions, holdout metrics, promotion decision. When drift is caused by the model's own decisions (feedback), retraining cadence alone cannot fix it; exploration data and counterfactual evaluation are required.</p>
@@ -537,6 +557,22 @@ Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code><
 <p><strong>Q3. Labels delayed 60 days — monitor performance how?</strong> Proxy metrics (alert rates, analyst confirmations, early signals), input/score drift as leading indicators, matured-label performance as lagging truth.</p>
 <p><strong>Q4. PSI interpretation?</strong> Rule of thumb &lt;0.1 stable, 0.1–0.25 moderate, &gt;0.25 large; always inspect which bins moved and whether pipeline or population caused it.</p>
 <p><strong>Q5. Online learning risks?</strong> Poisoning, feedback loops, instability; needs guardrails, validation, rollback — most teams use frequent batch retraining instead.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="decomposing-drift-so-the-remedy-matches-the-cause">Decomposing drift so the remedy matches the cause</h3>
+<p>Write the joint distribution as \(P(x,y)=P(y\mid x)P(x)\). Covariate drift changes \(P(x)\) while \(P(y\mid x)\) holds; concept drift changes \(P(y\mid x)\) itself; label drift changes \(P(y)\), which by Bayes' rule must move at least one of the other two. The distinction is operational, not academic. Under pure covariate drift, importance weighting can correct training: weight each example by \(w(x)=P_{\text{new}}(x)/P_{\text{old}}(x)\), and the weighted old sample estimates risk under the new input distribution. Under concept drift no reweighting of old data helps, because the labels themselves encode an obsolete relationship; only fresh labelled data, or a shorter training window, repairs it. Detection statistics quantify distributional distance: population stability index \(\text{PSI}=\sum_b (a_b-e_b)\ln(a_b/e_b)\) over bins, the Kolmogorov–Smirnov supremum gap between CDFs, or a classifier two-sample test whose AUC above \(0.5\) signals separability. None of these measures harm directly; harm is drift multiplied by the model's sensitivity in the region that moved, which is why score-distribution and calibration monitoring complement feature-level tests.</p>
+<p>Label delay shapes everything. If outcomes mature after \(60\) days, performance monitoring is blind for two months, so proxy signals — input drift, score drift, approval-rate shifts, early delinquency indicators — carry the monitoring load, with matured-label metrics as confirmation rather than first alarm.</p>
+<div class="math-display">\[P_t(x,y)=P_t(y\mid x)\,P_t(x),\qquad \text{PSI}=\sum_b (a_b-e_b)\ln\frac{a_b}{e_b}.\]</div>
+<h3 id="second-worked-example-hypothetical-psi-sensitivity">Second worked example (hypothetical): PSI sensitivity</h3>
+<p>Hypothetically, a credit model's top feature is utilisation, binned into deciles from training. In production one bin expected at \(e=0.10\) now holds \(a=0.16\); its PSI contribution is \((0.16-0.10)\ln(0.16/0.10)=0.06\times0.47\approx0.028\). If three adjacent bins shift similarly, total PSI approaches \(0.09\), conventionally "moderate". Now the sensitivity question: if the model's score barely depends on utilisation above the median because a cap feature dominates, realised AUC may move by \(0.001\); if utilisation is the dominant split, the same PSI can coincide with calibration error doubling in the affected segment. The lesson is to pair every drift statistic with a segment-level performance or calibration check before triggering retraining, and to calibrate PSI thresholds on your own history of harmless seasonal movement — salary-day and festival seasonality in Indian payments data routinely produces PSI excursions that revert within a week.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Drift detectors false-alarm on their own plumbing: a logging change, a new app version sending a field in different units, or a marketing campaign that legitimately changes mix. Retraining on such artefacts bakes the bug into the model. Feedback loops are subtler: a model that declines applicants generates no outcomes for them, so retraining data confirms its own decisions and drift in the declined region is unobservable without randomised approvals or reject inference. Abrupt drift after a policy or product change needs immediate intervention, while gradual drift suits scheduled retraining; confusing the two either wastes compute or leaves a broken model live. Adversarial drift — fraud rings probing and adapting — is concept drift with an opponent, and retraining cadence becomes part of the security posture.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Monitor in layers: data quality and schema first, feature and score drift second, calibration and performance on matured labels third. Retrain on a schedule as a floor, with drift-triggered retraining only when drift coincides with calibration or segment degradation, otherwise you chase noise. Prefer expanding-window training under stability, sliding windows under genuine concept drift, and always validate a retrained model on the most recent time slice, never a random split that leaks the new regime into training. Keep the previous model deployable for instant rollback when a retrain itself turns out to be the incident.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Gama et al., "A survey on concept drift adaptation", ACM Computing Surveys 2014: https://doi.org/10.1145/2523813</li>
+<li>TensorFlow Data Validation guide: https://www.tensorflow.org/tfx/guide/tfdv</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>P(x) drift vs P(y|x) drift vs P(y) drift: different signatures, different fixes.</li>
@@ -546,7 +582,7 @@ Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code><
 <li>Feedback loops contaminate retraining data; keep exploration/analyst labels flowing.</li>
 </ul></article><nav class='pager'><a href='0012-data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference.html'>&larr; Data pipelines, feature stores, training vs serving, batch vs real-time inference</a><a class='next' href='0014-champion-challenger.html'>Champion–challenger &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#decomposing-drift-so-the-remedy-matches-the-cause'>Decomposing drift so the remedy matches the cause</a><a class='toc-3' href='#second-worked-example-hypothetical-psi-sensitivity'>Second worked example (hypothetical): PSI sensitivity</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

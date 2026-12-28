@@ -4,6 +4,9 @@
 <title>How LLMs work · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="how-llms-work">How LLMs work</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>How LLMs work</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,569 words · ~8 min read</div><article><h1 id="how-llms-work">How LLMs work</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A large language model is a transformer neural network trained to predict the next token given previous tokens, over massive text corpora, then adapted with instruction tuning and preference optimisation. At inference it generates text token by token, sampling from a probability distribution over the vocabulary at each step, conditioned on the prompt/context window.</p>
@@ -492,7 +495,24 @@ Generation: sample x_t ~ softmax(logits_t / temperature), filtered by top-k / to
 <p>Sampling variance means identical prompts yield different outputs at T&gt;0; even T=0 can vary slightly across hardware/batching. Reproducibility requires pinned model version, temperature, seed where supported, and logged prompts/outputs.</p>
 <p>Token economics: input tokens processed in parallel (prefill), output tokens sequential (decode) — output typically priced several times input, latency dominated by output length. Prompt caching discounts repeated prefixes.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Prompt tokens</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Transformer layers</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Next-token distribution</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Sample one token</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Append, repeat until stop</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Prompt tokens             |
 +---------------------------+
               |
@@ -516,7 +536,7 @@ Generation: sample x_t ~ softmax(logits_t / temperature), filtered by top-k / to
 | Append, repeat until stop |
 +---------------------------+
               |
-            &lt;-- repeat until stop condition / budget</code></pre>
+            &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: customer-support assistant. Prompt: system instructions 400 tokens + retrieved policy docs 1,500 + conversation history 800 + question 60 ≈ 2,760 input tokens; answer 220 output tokens at ~60 tokens/s ≈ 3.7 s generation. Temperature 0.2 for factual consistency. Failure observed: model cites a refund-policy clause that does not exist — hallucinated citation in fluent format. Fixes: retrieval-grounded answers with citation-to-chunk requirements, "answer only from provided docs, else escalate" instruction, post-generation citation verification against retrieved chunk IDs, escalation path. Accuracy on eval set (300 labelled questions): grounded-correct 71% → 88%; unanswerable questions correctly escalated 54% → 81%. The model did not change; the system around it did.</p>
 <p>System design around LLMs follows from these mechanics: stream tokens to cut perceived latency, cache repeated prompt prefixes, cap output length, validate structured outputs, log prompts/completions/versions for debugging and eval mining, and set timeouts/retries with cost ceilings. Capability evaluation belongs on task-specific eval sets with graded rubrics, refreshed as models and prompts change, because public benchmarks saturate, contaminate, and misrepresent product distributions. The model is a component; reliability is a system property.</p>
@@ -544,6 +564,19 @@ Generation: sample x_t ~ softmax(logits_t / temperature), filtered by top-k / to
 <p><strong>Q3. Knowledge cutoff mitigation?</strong> Retrieval, tools, date-stamped prompts; fine-tuning is poor for fresh facts.</p>
 <p><strong>Q4. Why output tokens cost more?</strong> Sequential decode vs parallel prefill; latency and pricing follow.</p>
 <p><strong>Q5. Determinism for production?</strong> Low/zero temperature, pinned version, structured outputs, logged prompts; still validate outputs.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An LLM is a conditional distribution over token sequences, nothing more and nothing less: \(P(x_{1:T})=\prod_t P(x_t\mid x_{&lt;t};\theta)\), trained by minimising cross-entropy \(-\sum_t\log P_\theta(x_t\mid x_{&lt;t})\) over corpus tokens. Every capability claim must be translated back into that statement. Factual recall is the distribution placing mass on tokens that happened to follow similar contexts in training; reasoning is the distribution continuing a prompt in the style of worked solutions; instruction following is post-training reshaping the distribution toward assistant-like continuations. Decoding then samples or maximises from this distribution — temperature divides logits before softmax, \(P(x)\propto\exp(z_x/\tau)\), so \(\tau\to0\) approaches greedy decoding while large \(\tau\) flattens toward uniform. The sampling distribution at each step is</p>
+<div class="math-display">\[P_\tau(x_t=v\mid x_{&lt;t})=\frac{\exp(z_v/\tau)}{\sum_{u}\exp(z_u/\tau)},\]</div>
+<p>where \(z\) are the model's logits over the vocabulary. Top-\(p\) (nucleus) sampling truncates to the smallest set with cumulative probability at least \(p\) and renormalises, adapting the candidate pool to the model's confidence at each step.</p>
+<p>Perplexity, \(\exp(\text{mean cross-entropy})\), measures average surprise but not usefulness: a model can lower perplexity by modelling formatting while remaining wrong on facts. The context window is a hard computational budget, not memory in the human sense — everything outside it is invisible, everything inside competes for attention, and material in the middle of a long context is empirically retrieved less reliably than material at the edges. Knowledge is similarly bounded: weights freeze at training cutoff, and the model has no internal flag distinguishing memorised fact from plausible confabulation, which is why hallucination is fluent, confident, and structurally expected rather than a bug awaiting a patch. Calibration of verbalised confidence is poor unless specifically trained and measured.</p>
+<p><strong>Second worked example (hypothetical).</strong> A support assistant answers from a 120-page policy manual. Stuffing the whole manual (about 60,000 tokens) into every request at a hypothetical $3 per million input tokens costs $0.18 per query before output; at 50,000 queries monthly that is $9,000, plus latency from prefill. Retrieval of the five relevant sections (about 2,500 tokens) costs roughly $0.0075 per query, about $375 monthly, and usually answers better because attention is not diluted across irrelevant clauses. Sensitivity: if the manual were 8 pages and queries 500 monthly, stuffing costs about $6 monthly and avoids retrieval engineering entirely — the right choice flips with scale. Temperature shows a parallel trade-off: at \(\tau=0\) answers are near-deterministic and auditable, appropriate for policy citation; at \(\tau=0.8\) phrasing varies and occasional invented clause numbers appear in this scenario, raising review burden without improving correctness.</p>
+<p>Edge cases follow from tokenisation and distribution shift. Numbers, rare names, and code identifiers split into subword pieces, so arithmetic and exact string copying are brittle unless tools or structured decoding help. Prompts in low-resource languages, heavy code-switching, or adversarial formats sit far from training distribution and degrade unpredictably. Prompt injection exploits the fact that instructions and data share one token stream: retrieved text can contain imperatives the model may obey over the developer's intent. Long multi-turn conversations accumulate contradictions and stale assumptions; summarising history trades fidelity for space. Repeated sampling of the same question yields varying answers, which breaks naive regression tests unless temperature and seed handling are pinned.</p>
+<p>Decision rules: treat the LLM as a probabilistic text component inside a deterministic system — validate outputs against schemas, ground factual claims in retrieved sources with citations, and route arithmetic, lookups, and state changes to tools. Choose temperature by task: near zero for extraction, classification, and anything audited; moderate for drafting where variety has value. Size context by measured answer quality per token rupee, not by maximum window. Evaluate on your distribution with task-level metrics, and design fallbacks — abstention, clarification, human handoff — for the irreducible error rate rather than assuming the next model version removes it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Vaswani et al., <em>Attention Is All You Need</em> — https://arxiv.org/abs/1706.03762</li>
+<li>Brown et al., <em>Language Models are Few-Shot Learners</em> (GPT-3) — https://arxiv.org/abs/2005.14165</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Next-token prediction at scale + instruction/preference tuning = LLM.</li>
@@ -553,7 +586,7 @@ Generation: sample x_t ~ softmax(logits_t / temperature), filtered by top-k / to
 <li>Prefill parallel, decode sequential: output length drives latency/cost.</li>
 </ul></article><nav class='pager'><a href='0027-recommender-systems-collaborative-content-based-ranking-cold-start.html'>&larr; Recommender systems (collaborative/content-based, ranking, cold start)</a><a class='next' href='0029-pre-training-instruction-tuning-rlhf-rlaif-constitutional-ai-at-concept-level.html'>Pre-training, instruction tuning, RLHF/RLAIF, constitutional AI at concept level &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

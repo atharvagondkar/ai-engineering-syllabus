@@ -4,6 +4,9 @@
 <title>Token budgeting and token economics (yield per token) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="token-budgeting-and-token-economics-yield-per-token">Token budgeting and token economics (yield per token)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Token budgeting and token economics (yield per token)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,682 words · ~8 min read</div><article><h1 id="token-budgeting-and-token-economics-yield-per-token">Token budgeting and token economics (yield per token)</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Token budgeting allocates a finite context and cost budget across system instructions, retrieved evidence, history, tool outputs, and generated response. Token economics evaluates value per token — yield per token: the quality or revenue gained from each block of tokens relative to its cost in money, latency, and distraction risk. It turns context assembly from intuition into an optimisation problem.</p>
@@ -492,7 +495,24 @@ cost_per_request = in_tokens*P_in + out_tokens*P_out (+ cache adjustments)
 optimise: fund blocks in descending yield until budget or diminishing returns</code></pre>
 <p>Diminishing returns are the norm: the first retrieved chunk may add 20 points of accuracy, the tenth adds 0.2. The optimal context is where marginal yield crosses your cost threshold, rarely at the window limit. Apply the same logic to output: verbose reasoning and formatting consume the priciest tokens and user patience.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Context blocks</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Measure yield per 1k tokens</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Fund highest yield first</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Cut low-yield blocks</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Within token budget</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Context blocks              |
 +-----------------------------+
                |
@@ -514,7 +534,7 @@ optimise: fund blocks in descending yield until budget or diminishing returns</c
                v
 +-----------------------------+
 | Within token budget         |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support assistant uses 9,000 input tokens per request. Ablation shows: system prompt 800 tokens (essential), retrieved chunks 6,000 tokens (top-3 chunks give +18 points, chunks 4–10 give +0.6), history 2,200 tokens (summary of 500 performs identically). Cutting to top-3 chunks plus history summary yields 3,100 input tokens, accuracy within 0.4 points, cost per request down roughly 60%, p95 latency from 5.8s to 3.1s. The removed tokens had near-zero or negative yield once distraction is counted.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,19 @@ optimise: fund blocks in descending yield until budget or diminishing returns</c
 <p><strong>Q3: Output tokens cost more — implications?</strong> Constrain verbosity, structure outputs, budget reasoning, and stream so perceived latency drops even if total tokens do not.</p>
 <p><strong>Q4: How does caching change design?</strong> Put stable content first to maximise prefix cache hits; keep variable user content at the end.</p>
 <p><strong>Q5: Cost cut versus quality risk?</strong> Compare against cost per successful task including human fallback; token savings that raise failures are false economy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Yield per token is a marginal concept, and the optimisation it implies is a knapsack with diminishing returns. Let quality \(Q(t_1,\dots,t_k)\) depend on tokens allocated to each context block. At an interior optimum, the marginal quality per token is equal across blocks and equal to the shadow price of the budget:</p>
+<div class="math-display">\[\frac{\partial Q}{\partial t_1}=\frac{\partial Q}{\partial t_2}=\dots=\lambda\]</div>
+<p>If retrieved chunks return 0.9 points per thousand tokens at the margin while history returns 0.1, moving a thousand tokens from history to chunks gains quality at constant cost. Teams rarely estimate these derivatives, but ablation approximates them: shrink or remove one block, measure \(\Delta Q\) on a fixed eval set, divide by tokens saved. Two measurement warnings matter. First, blocks interact — removing history hurts more when retrieval is weak — so ablate at the operating point you actually run. Second, quality deltas of a few tenths of a point need large eval sets to distinguish from noise; report yield with uncertainty, and treat statistically indistinguishable blocks as candidates for cutting on cost alone.</p>
+<p>Money and latency price tokens differently. Input tokens are processed in parallel during prefill, so their latency cost is modest and sublinear in practice; output tokens are generated sequentially, each requiring a full decode step, so output length dominates both price — output is typically billed several times input — and user-perceived latency. A verbose reasoning trace or a JSON schema with long field names taxes the expensive side. Prompt caching inverts part of the input economics: a long stable prefix billed at cache-read rates can be cheaper than a short prefix re-sent uncached, but only if the prefix is byte-identical and reused within the cache lifetime, and cache writes may cost more than ordinary input. Break-even for caching a prefix of \(n\) tokens reused \(m\) times, with write multiplier \(w\) and read multiplier \(r\) relative to input price, is roughly \(w + m r &lt; m + 1\); at \(w=1.25\) and \(r=0.1\), a single reuse already wins, while at low reuse or short TTLs the write premium is wasted.</p>
+<p>Hypothetical sensitivity analysis: a support assistant spends 9,000 input and 700 output tokens per request. Ablation yields per thousand tokens: system prompt, essential and uncuttable; retrieved chunks 1–3, +6.0 points; chunks 4–10, +0.09 points; raw history, +0.15 points; a 500-token history summary, +0.14 points at a quarter of the size. Cutting chunks 4–10 and summarising history saves about 5,900 input tokens for 0.7 points. Separately, constraining answers to a tighter schema cuts output from 700 to 420 tokens with no quality change, saving more money than the input cuts because of the output price multiplier, and reducing p95 latency from 5.8s to 3.4s. If traffic is spiky with long idle gaps, cache hit rates fall and the long system prompt should shrink; if traffic is steady, caching makes the same prompt nearly free. The right budget is a function of traffic shape, not just content.</p>
+<p>Edge cases include tokeniser surprises — code, URLs, non-English text and numbers tokenise inefficiently, so character-based estimates mislead — and tool schemas that dwarf the visible prompt. Per-user or per-tenant budgets prevent one heavy workload from consuming shared rate limits. Cost regressions often arrive disguised as quality improvements when a prompt edit lengthens outputs; gate releases on cost per successful task, not cost per request, since a cheaper request that fails and retries is not cheaper.</p>
+<p>Decision rules: measure marginal yield by ablation at the operating point and fund blocks in descending yield until marginal yield crosses your cost threshold; price output tokens separately and attack verbosity before input length; cache only stable, frequently reused prefixes and verify hit rates in production logs; set hard per-request and per-tenant token ceilings with graceful degradation. Recompute yields after model changes, because a stronger model often needs fewer exemplars and less retrieved context to reach the same quality, quietly shifting the optimum.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, "Prompt caching" documentation — https://platform.claude.com/docs/en/build-with-claude/prompt-caching</li>
+<li>Kwon et al., "Efficient Memory Management for Large Language Model Serving with PagedAttention" — https://arxiv.org/abs/2309.06180</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Yield/1k tokens = quality delta ÷ tokens; measure by ablation.</li>
@@ -553,7 +586,7 @@ optimise: fund blocks in descending yield until budget or diminishing returns</c
 <li>Headline metric: cost per successful task, not cost per token.</li>
 </ul></article><nav class='pager'><a href='0048-prompt-context-failure-modes-lost-in-the-middle-distraction-instruction-hierarch.html'>&larr; Prompt/context failure modes (lost-in-the-middle, distraction, instruction hierarchy conflicts)</a><a class='next' href='0050-search-fundamentals.html'>Search fundamentals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

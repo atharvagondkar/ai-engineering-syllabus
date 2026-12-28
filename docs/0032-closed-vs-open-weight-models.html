@@ -4,6 +4,9 @@
 <title>Closed vs open-weight models · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="closed-vs-open-weight-models">Closed vs open-weight models</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Closed vs open-weight models</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,652 words · ~8 min read</div><article><h1 id="closed-vs-open-weight-models">Closed vs open-weight models</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Closed models are accessed via API; weights, training data, and architecture details are proprietary. Open-weight models publish downloadable weights under some licence (not necessarily open-source: training code/data may remain closed). The choice trades capability ceiling and operational simplicity against control, customisation, data residency, and cost structure.</p>
@@ -491,16 +494,30 @@
 <p>Utilisation is decisive: GPUs idle at night waste fixed cost; batching/quantisation (int8/int4, AWQ/GPTQ) raise throughput per GPU. Serving stack: vLLM/TensorRT-LLM-style continuous batching, KV-cache management, tensor parallelism for large models. Fine-tuning freedom: full FT/LoRA on open weights vs provider-limited fine-tuning APIs for closed. Reproducibility: open weights pin exactly; closed APIs may update/deprecate versions. Safety: closed providers ship alignment, filters, abuse monitoring; open deployments own guardrails and misuse prevention, and weights can be fine-tuned to remove refusals — a governance consideration for release and internal use. Licence spectrum: Apache-2.0/MIT permissive; custom licences with user-count/commercial restrictions; research-only terms. "Open" claims require licence reading.</p>
 <p>Capability gap dynamics: frontier closed models typically lead open weights by months on hardest reasoning/multimodal tasks, while open models often suffice for bounded production tasks, especially fine-tuned. Evaluation on your tasks, not leaderboard gaps, decides.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Model sourcing</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Closed API: vendor hosts]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Open-weight: you host]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">`- [Hybrid: route by task]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Model sourcing           |
 +--------------------------+
               |
               v
 +- [Closed API: vendor hosts]
 +- [Open-weight: you host]
-`- [Hybrid: route by task]</code></pre>
+`- [Hybrid: route by task]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: internal document processing, 5M requests/month, sensitive data, avg 2,000 in / 300 out tokens. Closed mid-tier API at hypothetical $0.50/$1.50 per 1M: cost/request=(2000×0.5+300×1.5)/1e6=$0.00145 → $7,250/month, plus residency review for external processing. Open 32B-class model self-hosted: 4×H100-class GPUs ≈ $14k/month cloud, utilisation 55% at peak-shaped traffic, fine-tuned accuracy matches API on narrow task, data stays in VPC. At 5M requests API is cheaper; at 15M requests self-host wins and residency simplifies. Decision: API now with abstraction layer, self-host pilot in parallel, revisit at volume trigger. Break-even arithmetic, not ideology, drives the roadmap.</p>
+<p>Hypothetical: internal document processing, 5M requests/month, sensitive data, avg 2,000 in / 300 out tokens. Closed mid-tier API at hypothetical \(0.50/\)1.50 per 1M: cost/request=(2000×0.5+300×1.5)/1e6=\(0.00145 →\)7,250/month, plus residency review for external processing. Open 32B-class model self-hosted: 4×H100-class GPUs ≈ $14k/month cloud, utilisation 55% at peak-shaped traffic, fine-tuned accuracy matches API on narrow task, data stays in VPC. At 5M requests API is cheaper; at 15M requests self-host wins and residency simplifies. Decision: API now with abstraction layer, self-host pilot in parallel, revisit at volume trigger. Break-even arithmetic, not ideology, drives the roadmap.</p>
 <p>Security posture differs by route: closed APIs concentrate risk in data-sharing terms, provider breach impact, and prompt-log retention; self-hosting concentrates risk in your own serving stack — unpatched dependencies, model-file supply chain, GPU infrastructure access. Threat-model both honestly. Portability work — abstraction layers, portable eval sets, prompt templates separated from model-specific quirks — buys negotiating leverage and migration options whichever route starts. Many teams deliberately run a small open model in production alongside closed APIs to keep self-hosting competence warm before they need it at scale.</p>
 <p>Benchmark open candidates after quantisation and with production serving stack; paper scores at bf16 single-stream mislead capacity planning.</p>
 <p>Contract terms for closed models should cover version deprecation notice, data retention, sub-processors, and exit assistance; for open models, archive weights, tokenizer, and licence text with the deployment so future audits can reconstruct exactly what ran.</p>
@@ -526,6 +543,18 @@
 <p><strong>Q3. When closed clearly wins?</strong> Frontier capability, spiky/low volume, small team, fastest time-to-market.</p>
 <p><strong>Q4. Licence diligence?</strong> Commercial use, scale thresholds, redistribution, output restrictions; "open-weight" ≠ Apache-2.0.</p>
 <p><strong>Q5. Hybrid portfolio?</strong> Open for volume/private, closed for hard cases, router + shared eval set governing both.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The economics reduce to fixed versus variable cost, but only after utilisation is made explicit. Let a self-hosted deployment cost \(F\) per month all-in — GPUs, storage, networking, serving platform, on-call and patching time — with marginal cost \(v\) per request for power and wear, while an API charges \(p\) per request at your token mix. Break-even volume is</p>
+<div class="math-display">\[Q^* = \frac{F}{p-v}, \qquad \text{self-host wins only if sustained } Q &gt; Q^* \text{ at acceptable latency.}\]</div>
+<p>The qualifier matters: \(F\) buys a fixed throughput ceiling. If peak demand exceeds that ceiling you must either over-provision (raising \(F\)) or queue (raising latency), whereas an API converts peaks into variable spend subject to rate limits. Effective cost per request for self-hosting is \(F/Q+v\), which explodes as utilisation falls; a cluster sized for the weekday peak and idle at night may run at 25% average utilisation, quadrupling the fixed cost attributed to each request. Quantisation and continuous batching shift the ceiling: moving weights from bf16 to int4 roughly quarters weight memory, letting a larger model fit or more replicas share a GPU, but the quality cost of quantisation is slice-dependent and must be measured on reasoning, code and low-resource-language subsets, not just average perplexity.</p>
+<p><strong>Second worked example (hypothetical).</strong> A support workload can use a closed API at an effective $0.006/request, or self-host an open-weight model on a cluster costing $18,000/month in GPUs plus $6,000/month of platform and on-call time, so $F=$24{,}000$, with $v=$0.001\(. Break-even is\)24{,}000/(0.006-0.001)=4.8$M requests/month. At 3M requests the API costs $18,000 against $27,000 self-hosted; at 8M the API costs $48,000 against $32,000, so self-hosting saves $16,000/month. Sensitivity to utilisation is brutal, however: if the cluster's latency-safe capacity is 10M requests/month, 8M implies 80% average utilisation, leaving little headroom for bursts — queueing delay grows roughly like \(1/(1-\rho)\) in utilisation \(\rho\), so moving from \(\rho=0.7\) to \(\rho=0.9\) triples waiting time. A safer 60% ceiling caps useful volume at 6M requests, where self-hosting costs $30,000 versus $36,000 for the API — still ahead, but by $6,000, not $16,000. Memory arithmetic bounds the design before economics begin: a 70B-parameter model needs about 140 GB for bf16 weights alone, about 70 GB at int8 and 35 GB at int4, before KV cache, activations and fragmentation; fitting on one 80 GB GPU therefore forces quantisation or tensor parallelism across GPUs, each with its own latency and failure profile.</p>
+<p>Failure modes differ by side. Closed APIs expose you to silent version changes, deprecation timelines, regional outages, rate-limit cuts and terms that may restrict using outputs to train competing models; your prompts and data leave your boundary under the provider's retention policy. Open weights expose you to your own serving bugs, unpatched inference-stack vulnerabilities, licence traps — some "open" licences impose monthly-active-user thresholds, attribution, acceptable-use clauses or field-of-use limits — and the safety burden: alignment behaviour you fine-tune away is yours to defend, and anyone with the weights can remove refusals, which matters for internal misuse controls. Reproducibility cuts the other way: pinned open weights plus a pinned serving stack reproduce behaviour exactly, valuable for regulated audit, while an API alias may not. Capability gaps are also time-varying; last year's conclusion that open models lag on tool use or long-context reasoning expires quickly, so the comparison has a shelf life.</p>
+<p>Decision rules: (1) if data cannot leave your boundary, or you need weight-level fine-tuning or exact reproducibility, self-host or use a private deployment and treat cost as secondary; (2) choose the API when volume is uncertain, spiky, or below roughly \(1.5\,Q^*\), because the option value of zero fixed cost outweighs unit savings; (3) self-host when sustained volume exceeds \(Q^*\) at no more than about 60–70% latency-safe utilisation and you can staff serving and security patching; (4) read the actual licence for scale thresholds and output-use restrictions before architecture work, not after; (5) hybrid routing — open model for high-volume bounded tasks, closed frontier for the hard tail — is the default when neither side dominates. Revisit quarterly, since API price cuts move \(Q^*\) as surely as your own growth does.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Meta, Llama 3.3 Community License Agreement: https://dev.meta.ai/llama/llama3_3/license</li>
+<li>Apache Software Foundation, Apache License 2.0: https://www.apache.org/licenses/LICENSE-2.0</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Closed: capability + simplicity, per-token cost, provider terms. Open: control + customisation, fixed infra + ops.</li>
@@ -535,7 +564,7 @@
 <li>Mix by workload; evaluate on your tasks.</li>
 </ul></article><nav class='pager'><a href='0031-model-families-and-selection-criteria-capability-context-latency-cost-modality-d.html'>&larr; Model families and selection criteria (capability, context, latency, cost, modality, data residency, licence)</a><a class='next' href='0033-small-language-models-and-specialised-decision-models.html'>Small language models and specialised/decision models &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

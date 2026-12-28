@@ -4,6 +4,9 @@
 <title>Guardrail/classifier models · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="guardrail-classifier-models">Guardrail/classifier models</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Guardrail/classifier models</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,610 words · ~8 min read</div><article><h1 id="guardrail-classifier-models">Guardrail/classifier models</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Guardrail/classifier models are specialised models that screen inputs, outputs, or actions for policy violations and quality risks: toxicity/hate, harassment, sexual content, self-harm, violence, PII leakage, prompt injection/jailbreak attempts, off-topic requests, hallucination/groundedness, and domain-specific compliance. They sit before (input guardrails), after (output guardrails), or around (action/tool guardrails) the main model.</p>
@@ -492,7 +495,21 @@ Metrics: per-category precision/recall, false-positive rate on benign traffic, l
 <p>Input guardrails catch injection, abuse, out-of-scope; output guardrails catch policy-violating generations, PII regurgitation, ungrounded claims; action guardrails validate tool calls against policy. Defence in depth: system prompt + input classifier + output classifier + human review queues + monitoring/logging for policy tuning. Threshold governance: false positives (over-blocking legitimate users, dialect/cultural bias in toxicity classifiers) vs false negatives (harm, compliance breach) — measured per category and demographic/language slice. Guardrail latency budget: encoder classifiers 5–30 ms; LLM judges hundreds of ms — apply selectively by risk tier.</p>
 <p>Evaluation: curated policy test sets, red-team adversarial sets, benign-traffic false-positive measurement, multilingual/code-mixed slices. Policy taxonomy design precedes modelling: categories, severity levels, action mapping, appeal/human-review paths. Streaming outputs complicate output guardrails: buffer-and-check adds latency, incremental checking risks partial harmful content reaching users; choose by risk tier and disclose behaviour in UX.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Input / output</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Guardrail classifiers</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Policy thresholds</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Allow / redact / block / escalate</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Input / output                    |
 +-----------------------------------+
                   |
@@ -511,7 +528,7 @@ Metrics: per-category precision/recall, false-positive rate on benign traffic, l
 | Allow / redact / block / escalate |
 +-----------------------------------+
                   |
-                `-- fail / no: block, escalate, or roll back</code></pre>
+                `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: customer-facing assistant, 1M requests/day. Input encoder guardrail (12 categories, 18 ms p95): blocks injection/abuse, routes self-harm signals to safe-completion + resources flow. Output guardrail: PII detector (regex + NER) redacts account numbers model should not echo; groundedness classifier flags answers unsupported by retrieved docs for regeneration/escalation. Results: policy-violating outputs 0.42% → 0.05% on sampled human review; false-positive block rate on benign traffic 0.6% initially, concentrated in Hinglish slang misread as abuse — threshold + training-data fix reduces to 0.15%. Added latency p95 +35 ms total, cost ~4% of generation spend. Weekly review of blocked/escalated samples tunes categories and thresholds; every threshold change versioned with eval evidence.</p>
 <p>Policy operations are continuous: new abuse patterns, languages, and product surfaces require taxonomy updates, fresh labelling, and red-team refreshes; a guardrail frozen at launch decays as attackers adapt. Appeal and feedback channels for blocked users generate labelled false positives and preserve trust. Guardrail decisions should be explainable internally — category, score, threshold version, model version logged per decision — for audit and incident reconstruction, with sensitive content access-controlled. Cost governance applies too: tiered screening (rules → encoder → LLM judge → human) reserves expensive judgement for ambiguous/high-risk traffic, keeping total safety spend proportional to risk.</p>
@@ -538,6 +555,18 @@ Metrics: per-category precision/recall, false-positive rate on benign traffic, l
 <p><strong>Q3. Encoder vs LLM judge?</strong> Encoder for volume/latency/calibration; LLM judge for nuance/selective escalation; rules for exact patterns.</p>
 <p><strong>Q4. Bias in toxicity classifiers?</strong> Dialect/identity-term false positives; slice evaluation, representative training data, appeal paths.</p>
 <p><strong>Q5. Evaluate guardrails?</strong> Policy test sets, red-team bypass rate, benign FPR, latency added, human-review sampling of decisions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A guardrail classifier is a decision under asymmetric costs and low base rates, and both facts drive threshold choice. For a category with prevalence \(\pi\), sensitivity \(Se\) and specificity \(Sp\), the probability that a flagged item is truly violating is, by Bayes' rule,</p>
+<div class="math-display">\[\text{PPV} = \frac{Se\,\pi}{Se\,\pi + (1-Sp)(1-\pi)}\]</div>
+<p>At the low prevalences typical of production abuse, even excellent classifiers produce mostly false alarms, which is why a single global threshold and a single "accuracy" number are meaningless. Thresholds should instead be set per category from costs: if a calibrated score \(p\) estimates violation probability, blocking is justified when the expected cost of allowing exceeds the expected cost of blocking, \(p\,C_{FN} &gt; (1-p)\,C_{FP}\), i.e. when \(p &gt; C_{FP}/(C_{FP}+C_{FN})\). Categories with catastrophic false negatives (child safety, imminent harm) get thresholds near zero and mandatory human review; categories where false positives destroy the product (blocking legitimate medical, legal or journalistic content) get high thresholds and safe-completion paths. Between block and allow sits a review band whose width is set by human-review capacity: the band must generate a queue the team can actually clear, or it becomes a silent allow.</p>
+<p><strong>Second worked example (hypothetical).</strong> A harassment classifier has sensitivity 95% and specificity 98%. On general traffic where true violations are 0.1% of messages, \(\text{PPV} = (0.95\cdot0.001)/(0.95\cdot0.001 + 0.02\cdot0.999) \approx 4.5\%\): of every 100,000 messages, about 95 true violations are caught but roughly 1,998 benign messages are flagged, so auto-blocking would punish twenty innocent users per genuine case. The same classifier on a reported-content queue with 5% prevalence gives \(\text{PPV} = (0.95\cdot0.05)/(0.95\cdot0.05+0.02\cdot0.95) \approx 71.4\%\), where aggressive action is defensible. Sensitivity analysis on costs: if a missed violation costs $500 in harm and handling while a false block costs $2 in support and churn, the calibrated threshold is \(2/502 \approx 0.4\%\), effectively "flag almost anything for review"; if false blocks cost $50 because the users are paying professionals, the threshold rises to \(50/550 \approx 9.1\%\). The classifier did not change — the decision did. This is also why precision–recall curves, not ROC curves, are the honest summary at low prevalence: ROC can look superb while precision is unusable.</p>
+<p>Edge cases test whether the guardrail understands context or merely vocabulary. Reclaimed slurs, quoted speech, counterspeech, clinical discussion and dialect features are classic false-positive sources, and toxicity classifiers are known to score some dialects and identity mentions as more toxic; measure false-positive rate per language and demographic slice, not just overall. Adversaries adapt: leetspeak, homoglyphs, code-switching, splitting a request across turns, and encoding payloads in images or documents all probe the seams between input, output and action guardrails. Multi-turn harm accumulates below per-message thresholds, so conversation-level scoring must complement message-level scoring. PII detection splits into pattern-exact types (card numbers, emails) where regex and checksum validation beat ML, and contextual types (a rare diagnosis plus a small town) where only judgement works. The guardrail itself is an attack surface: text crafted to make the classifier output "safe" is prompt injection against the judge, especially for LLM-as-judge designs, which also add latency and nondeterminism. Finally, guardrails that block without explanation or appeal path create regulatory and trust exposure of their own.</p>
+<p>Decision rules: (1) set per-category thresholds from explicit false-positive and false-negative costs, with a human-review band sized to real queue capacity; (2) report precision, recall and false-positive rate per category, language and slice at production prevalence — never accuracy alone; (3) layer cheap deterministic checks (patterns, allowlists) under encoder classifiers, reserving LLM judges for ambiguous, high-stakes cases within a latency budget; (4) red-team with coded language, multi-turn escalation and judge-targeted injection before launch and after every threshold change; (5) log scores, thresholds and decisions so policy tuning is replayable, and monitor score distributions for drift. A guardrail is a policy instrument with measurable error rates, not a safety guarantee.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Inan et al., Llama Guard: https://arxiv.org/abs/2312.06674</li>
+<li>Gehman et al., RealToxicityPrompts: https://arxiv.org/abs/2009.11462</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Guardrails screen input, output, and actions; generator ≠ boundary enforcer.</li>
@@ -547,7 +576,7 @@ Metrics: per-category precision/recall, false-positive rate on benign traffic, l
 <li>Over-blocking is a product harm; measure it like under-blocking.</li>
 </ul></article><nav class='pager'><a href='0037-function-tool-calling.html'>&larr; Function/tool calling</a><a class='next' href='0039-model-cards-benchmarks-and-why-public-benchmarks-mislead-contamination-saturatio.html'>Model cards, benchmarks (and why public benchmarks mislead — contamination, saturation, task mismatch) and building your own task benchmark &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Data pipelines, feature stores, training vs serving, batch vs real-time inference · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference">Data pipelines, feature stores, training vs serving, batch vs real-time inference</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Data pipelines, feature stores, training vs serving, batch vs real-time inference</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,668 words · ~8 min read</div><article><h1 id="data-pipelines-feature-stores-training-vs-serving-batch-vs-real-time-inference">Data pipelines, feature stores, training vs serving, batch vs real-time inference</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data pipelines move and transform raw events/records into training datasets and serving features. A feature store is the system that defines features once and serves them consistently: offline store (warehouse/lake, point-in-time historical values for training) and online store (low-latency key-value, latest values for inference). Batch inference scores records on a schedule; real-time (online) inference scores per request within a latency budget.</p>
@@ -491,7 +494,24 @@
 <p>Freshness/latency budgets decompose: event → stream processing (seconds) → online store write → read at inference (single-digit ms). Batch scoring suits daily churn scores, credit-line reviews, recommendation precomputation; real-time suits fraud authorisation (50–100 ms total), search ranking, dynamic pricing. Streaming features (rolling 10-minute velocity) need stream processors maintaining windowed state; request-time features (amount, device) arrive with the call; precomputed features (30-day aggregates) come from the online store. Idempotency, exactly-once vs at-least-once delivery, late/out-of-order events, and backfill correctness are the distributed-systems core. Data contracts between producers and ML consumers prevent silent schema breaks.</p>
 <p>Cost arithmetic guides architecture: scoring 10M users nightly in batch on spot compute is cheap and simple; the same as real-time calls needs always-on serving fleet sized for peak QPS. Conversely, batch scores stale within hours for fast-moving risk. Hybrid: batch base score + real-time adjustment features is a common fraud pattern.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sources</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Pipeline + quality checks</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Feature store (offline+online)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Training / inference</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Batch or real-time score</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | Sources                        |
 +--------------------------------+
                  |
@@ -513,7 +533,7 @@
                  v
 +--------------------------------+
 | Batch or real-time score       |
-+--------------------------------+</code></pre>
++--------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: payments fraud, 3,000 TPS peak, authorisation budget 100 ms, model budget 25 ms. Features: request-time (amount, merchant, device — in payload), streaming velocity (count/sum last 10 min/1 h per card — Flink state, updated per transaction), online-store aggregates (30-day spend profile, account age — batch materialised hourly), model LightGBM 2 ms. p99 feature fetch 6 ms, total model path p99 14 ms. Training set built with as-of joins from offline store; a pre-launch skew check compares offline vs online feature distributions on replayed traffic — catches a timezone bug in "transactions today" that would have shifted scores at midnight. Fallback: if feature store times out, serve model variant trained without store features rather than failing authorisations.</p>
 <p>Governance and cost complete the picture. Feature stores need access control (PII features restricted by purpose), retention policies, and lineage from source table to model version so audits can reconstruct any historical decision. Pipeline SLAs should be explicit: freshness target, completeness checks, and alert routing to an owning team — a silently stale feature is worse than a missing one because scores look plausible. Cost drivers include streaming compute for windowed features, online-store memory for high-cardinality entities, and backfill recomputation when definitions change. A pragmatic maturity path: start with batch features and scheduled scoring, add online store when real-time decisions demand it, add streaming features only where velocity signals justify their operational weight. Overbuilding streaming infrastructure for daily decisions is a common and expensive anti-pattern.</p>
@@ -539,6 +559,22 @@
 <p><strong>Q3. Detect training–serving skew?</strong> Replay production requests through offline pipeline, compare feature values/distributions; monitor online feature stats vs training stats.</p>
 <p><strong>Q4. Streaming velocity features — pitfalls?</strong> Late/out-of-order events, state size, exactly-once semantics, cold start after deploy, window boundary definitions.</p>
 <p><strong>Q5. Feature store down at inference?</strong> Degraded model variant, cached last values with staleness flags, or rules fallback — decided in advance, tested in game days.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="point-in-time-correctness-is-the-whole-game">Point-in-time correctness is the whole game</h3>
+<p>A feature store exists to enforce one invariant: the feature vector used in training for an event at time \(t\) must equal what the serving system could have computed at time \(t\). Formally, for feature \(x\) with event time \(t_e\) and ingestion time \(t_i\), a point-in-time join selects the latest record satisfying \(t_e\le t\) and, in strict systems, \(t_i\le t\) as well, because a value that arrived late was not knowable at decision time. Violating this creates leakage that no model architecture can fix: training sees the future, offline metrics inflate, and production performance collapses to whatever the genuinely available signal supports. The offline/online split follows from access patterns, not fashion. Training needs wide historical scans joined against labels, served well by columnar storage; inference needs single-key reads in single-digit milliseconds, served by a key-value store holding only the latest value per entity. Materialisation is the scheduled or streaming job that keeps the online store current, and its freshness lag is a first-class metric: a feature that is correct but six hours stale is a different feature from the one validated offline.</p>
+<p>Batch versus real-time inference is a latency-versus-cost derivation. If a decision must be made while a user waits, the budget is typically \(50\)–\(300\) ms end to end, forcing online scoring. If scores are consumed hours later, batch scoring over \(N\) records costs roughly \(N\) times per-record compute but with far better hardware utilisation, no always-on fleet, and trivial retries. The hybrid that dominates in practice precomputes slow features in batch, stores them online, and computes only request-context features at serving time.</p>
+<div class="math-display">\[x_{\text{train}}(t)=\text{latest value with } t_e\le t \text{ and } t_i\le t = x_{\text{serve}}(t).\]</div>
+<h3 id="second-worked-example-hypothetical-freshness-sensitivity">Second worked example (hypothetical): freshness sensitivity</h3>
+<p>Hypothetically, a payments model uses "transactions in the last hour" for an account. If materialisation runs every \(15\) minutes and the online value is therefore on average \(7.5\) minutes stale, a burst of \(20\) fraudulent transactions in \(10\) minutes is invisible to the feature until the next refresh, precisely when it matters most. Moving that one feature to a streaming aggregation with \(5\)-second lag costs, say, a small always-on streaming job, while leaving \(200\) slow features on the \(15\)-minute batch. Sensitivity analysis of this kind — which features lose value per minute of staleness — should drive architecture, not a blanket real-time mandate. The same arithmetic sizes the online store: \(50\) million entities \(\times\) \(200\) features \(\times\) \(8\) bytes is \(80\) GB before overhead and replication, which forces feature selection or tiered storage rather than naive materialisation of everything.</p>
+<h3 id="edge-cases-and-failure-analysis">Edge cases and failure analysis</h3>
+<p>Training–serving skew has three recurring sources: different code paths computing the same feature, different default handling for missing values, and timezone or window-boundary mismatches in aggregations. The robust cure is one feature definition compiled to both environments, plus logged serving features compared against offline recomputation on sampled requests. Late-arriving and corrected events break naive append-only pipelines; without event-time semantics and idempotent upserts, restated records double-count. Schema drift — a renamed field, a currency unit change from rupees to paise — silently shifts distributions, so contract tests on producers matter as much as model monitoring. Cold entities with no history need explicit missingness indicators rather than zeros, because zero is a legitimate value for most count features and conflating the two teaches the model nonsense.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Choose batch inference when the consumer tolerates the refresh interval and no request-time context changes the score; choose online when the decision is synchronous or context-dependent; precompute-and-lookup when entities are enumerable in advance but reads are synchronous. Adopt a feature store when at least two models share features or point-in-time joins are being hand-rolled repeatedly — below that, a well-tested pipeline library is cheaper. Set a freshness SLO per feature based on value-decay, alert on materialisation lag, and treat any offline metric computed without point-in-time joins as unusable for launch decisions.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Feast feature store documentation: https://docs.feast.dev/</li>
+<li>Google, Rules of Machine Learning: https://developers.google.com/machine-learning/guides/rules-of-ml</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One feature definition, offline (point-in-time) + online (low-latency) materialisation.</li>
@@ -548,7 +584,7 @@
 <li>Design the degraded fallback before launch, not during the incident.</li>
 </ul></article><nav class='pager'><a href='0011-neural-networks-concept-layers-weights-training-loss-gradient-descent-intuition.html'>&larr; Neural networks concept (layers, weights, training, loss, gradient descent intuition)</a><a class='next' href='0013-drift-data-concept-monitoring-retraining.html'>Drift (data/concept), monitoring, retraining &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#point-in-time-correctness-is-the-whole-game'>Point-in-time correctness is the whole game</a><a class='toc-3' href='#second-worked-example-hypothetical-freshness-sensitivity'>Second worked example (hypothetical): freshness sensitivity</a><a class='toc-3' href='#edge-cases-and-failure-analysis'>Edge cases and failure analysis</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

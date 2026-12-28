@@ -4,6 +4,9 @@
 <title>Context compression/summarisation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="context-compression-summarisation">Context compression/summarisation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Context compression/summarisation</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,597 words · ~8 min read</div><article><h1 id="context-compression-summarisation">Context compression/summarisation</h1>
 <blockquote>B4. Prompt and context engineering [P0/L2, P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Context compression reduces the token size of material placed in a model's context window while preserving the information needed for the task. Summarisation is the generative form: a model rewrites history or documents into a shorter text. Other forms include extractive selection (keeping key sentences or chunks), structured state extraction (facts, decisions, open items), and token pruning. Compression trades fidelity for budget, latency, and cost.</p>
@@ -492,7 +495,24 @@ cost saved per later turn = tokens_removed x input_price; summarisation cost is 
 break-even turns = summarisation_cost / saving_per_turn</code></pre>
 <p>Evaluate compression with probe questions: generate questions answerable from the original, then test whether they remain answerable from the compressed version alone. Report probe accuracy at each ratio; that curve, not vibes, sets your operating point. Extractive methods preserve exact wording and suit legal or policy text; abstractive summaries suit conversational history; structured extraction suits task state.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Long history</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Extract facts + decisions</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Summarise older turns</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Keep verbatim recent turns</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Compact context</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Long history               |
 +----------------------------+
                |
@@ -514,7 +534,7 @@ break-even turns = summarisation_cost / saving_per_turn</code></pre>
                v
 +----------------------------+
 | Compact context            |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a 60-turn support chat reaches 18,000 tokens of history. Compressing turns 1–45 into a 1,200-token structured summary (issue, account facts, steps tried, promises made) while keeping the last 15 turns verbatim cuts history to about 5,700 tokens. At 30 further turns, input savings are roughly 12,300 × 30 ≈ 369,000 tokens. Probe testing on 100 questions from the original shows 94% still answerable; the misses are exact timestamps, which the summary template then adds as a required field.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,20 @@ break-even turns = summarisation_cost / saving_per_turn</code></pre>
 <p><strong>Q3: What must never be paraphrased?</strong> Amounts, dates, IDs, eligibility decisions, and commitments — carry them verbatim or as typed fields.</p>
 <p><strong>Q4: When does compression hurt quality?</strong> When the task needs exact wording (legal clauses, code) or when ratio is pushed past the probe-accuracy cliff.</p>
 <p><strong>Q5: Who summarises — same model or smaller?</strong> A smaller, cheaper model often suffices with a strict template, but validate probe accuracy; errors here poison every later turn.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Compression is a rate–distortion problem: choose a representation of \(r\) tokens minimising expected downstream loss \(D(r)\), where distortion is measured not by textual similarity but by whether future questions remain answerable. This framing explains why generic summaries disappoint. A summary optimised for readability spreads its budget evenly; a summary optimised for a known query distribution spends tokens where future questions will probe — decisions, numbers, constraints, unresolved items — and drops narrative connective tissue. When the future query distribution is unknown, structured state (entities, facts with values, decisions, open questions) dominates prose, because it preserves the high-entropy items that cannot be reconstructed, while prose preserves low-entropy flow that can.</p>
+<p>Loss compounds under recursive summarisation. If each summarisation pass preserves a given fact with probability \(1-\epsilon\), after \(k\) passes survival is \((1-\epsilon)^k\). At \(\epsilon=0.05\), five passes leave only about 77% of original facts; at \(\epsilon=0.10\), about 59%. Worse, errors are not only deletions: a paraphrased number or softened constraint becomes the new source text, and later passes faithfully preserve the corruption. The architectural fix is to summarise from originals or maintain an incrementally updated structured state with pointers back to source messages, so each fact is extracted once and never re-paraphrased. Extractive selection avoids invention entirely by keeping verbatim spans, at the price of choppier text and retained redundancy.</p>
+<p>Break-even arithmetic should govern whether compression pays at all. If summarising costs \(C_s\) once and saves \(s\) tokens on each of \(m\) subsequent turns at input price \(p\), compression is worthwhile when</p>
+<div class="math-display">\[m\cdot s\cdot p &gt; C_s + m\cdot \Delta Q_{\text{loss}}\cdot V\]</div>
+<p>where \(V\) is the value of a correct answer. The second term is routinely ignored: a summary that saves money but drops a constraint the assistant later violates can be net-negative at any token price. Prompt caching also shifts the calculation, since uncompressed stable history may be billed at cache-read rates, shrinking \(s\cdot p\) and pushing break-even further out.</p>
+<p>Hypothetical sensitivity analysis: a coding assistant compresses a 40,000-token session. At a 4:1 ratio (10,000 tokens) probe accuracy on 200 questions generated from the original is 96%; at 10:1 (4,000 tokens) it is 91%; at 25:1 (1,600 tokens) it falls to 78%, with misses concentrated in exact file paths, error strings and a rejected approach the summary omits — causing the assistant to retry it. Keeping the last 6,000 tokens verbatim plus a 3,000-token structured summary of the rest achieves 95% probe accuracy at 9,000 tokens, beating the pure 4:1 summary on both axes. The operating point is chosen from the probe curve's knee, not from a round ratio, and the probe set is regenerated whenever the summarisation prompt changes.</p>
+<p>Edge cases: negation and modality ("not yet approved", "may ship Friday") are early casualties of paraphrase; numbers, dates, IDs and quoted error text should be copied verbatim into typed fields. Summaries of multi-party conversations misattribute statements unless speaker tags are required fields. Compression triggered mid-task can drop the very tool output the next step needs, so trigger at task boundaries or preserve recent tool results verbatim. A summary that resolves an ambiguity the original left open creates false certainty downstream; instruct the summariser to record uncertainty explicitly.</p>
+<p>Decision rules: compress by budget threshold, not turn count; keep a verbatim recent tail sized to the task's pronoun-and-correction horizon; require structured fields for values that must survive exactly; never recursively summarise summaries when originals or state pointers exist. Set the ratio from probe-accuracy curves per workload, and re-probe after model or prompt changes. If probe accuracy at your target ratio falls below the accuracy your product promises, the correct move is a bigger budget or retrieval over originals, not a more aggressive summariser.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Jiang et al., "LLMLingua: Compressing Prompts for Accelerated Inference of Large Language Models" — https://arxiv.org/abs/2310.05736</li>
+<li>Sarthi et al., "RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval" — https://arxiv.org/abs/2401.18059</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Compress by budget trigger; keep recent turns verbatim.</li>
@@ -552,7 +586,7 @@ break-even turns = summarisation_cost / saving_per_turn</code></pre>
 <li>Break-even: one-off summary cost versus per-turn token savings.</li>
 </ul></article><nav class='pager'><a href='0044-context-engineering-as-the-broader-discipline.html'>&larr; Context engineering as the broader discipline</a><a class='next' href='0046-memory-short-term-long-term-episodic-user-profile-and-memory-poisoning-risks.html'>Memory (short-term, long-term, episodic, user profile) and memory poisoning risks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#practical-playbook'>Practical playbook</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

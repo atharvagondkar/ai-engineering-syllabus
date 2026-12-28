@@ -4,6 +4,9 @@
 <title>Encoder vs decoder vs encoder–decoder models · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="encoder-vs-decoder-vs-encoder-decoder-models">Encoder vs decoder vs encoder–decoder models</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Encoder vs decoder vs encoder–decoder models</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,639 words · ~8 min read</div><article><h1 id="encoder-vs-decoder-vs-encoder-decoder-models">Encoder vs decoder vs encoder–decoder models</h1>
 <blockquote>B2. Deep learning, NLP, vision, speech foundations [P1/L1–L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Encoder-only models (BERT family) read input bidirectionally and produce representations for classification, extraction, and embeddings. Decoder-only models (GPT family) generate tokens autoregressively with causal masking. Encoder–decoder models (T5, BART, Whisper-style) encode a source sequence and decode a target sequence conditioned on it via cross-attention.</p>
@@ -493,14 +496,28 @@ Enc–Dec: encoder bidirectional; decoder causal + cross-attention (Q from decod
 <p>Fine-tuning heads: encoder + classification head (CLS pooling), token-classification head (NER), span heads (extractive QA); decoder fine-tuning is just continued next-token training on formatted examples (instruction tuning). Embedding models are usually encoders (or decoder last-token pooling) trained contrastively.</p>
 <p>Context handling differs too: decoder-only models must fit source + target in one context window, so long-document summarisation competes with output budget; encoder–decoder separates source length (encoder) from target length (decoder), historically better for very long inputs. Modern long-context decoders narrowed this advantage, at quadratic prefill cost.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Transformer family</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Encoder: bidirectional]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Decoder: causal, generates]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">`- [Enc-Dec: cross-attention]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Transformer family         |
 +----------------------------+
                |
                v
 +- [Encoder: bidirectional]
 +- [Decoder: causal, generates]
-`- [Enc-Dec: cross-attention]</code></pre>
+`- [Enc-Dec: cross-attention]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: three product needs. (1) Classify 2M support tickets/day into 40 categories, latency 50 ms: fine-tuned encoder (110M params), one forward pass, ~8 ms on GPU batch, macro-F1 0.87, cost negligible vs LLM API. (2) Draft agent replies: decoder LLM, generation quality matters, 600 output tokens, seconds latency acceptable. (3) Translate help-centre articles EN→HI with terminology control: encoder–decoder translation model or large decoder LLM; evaluation on terminology accuracy and fluency decides; encoder–decoder often cheaper per article at volume. One organisation, three architectures — chosen by task shape and unit economics, not fashion.</p>
 <p>Serving profiles reinforce the split: encoders batch efficiently and run on modest GPUs or CPUs with quantisation, suiting embedded classification inside existing services; decoders need KV-cache management, continuous batching, and GPU fleets. Architecture selection therefore appears in infrastructure budgets, not only accuracy tables. Multimodal models blur lines — vision encoder feeding a decoder LLM is encoder–decoder in spirit — but the reading/writing distinction still clarifies where compute and latency accumulate.</p>
@@ -522,6 +539,19 @@ Enc–Dec: encoder bidirectional; decoder causal + cross-attention (Q from decod
 <p><strong>Q3. Cross-attention role?</strong> Decoder queries attend to encoder keys/values, conditioning generation on source representation.</p>
 <p><strong>Q4. Masked vs causal pretraining?</strong> Masked: bidirectional representation. Causal: generation. Objective determines downstream strengths.</p>
 <p><strong>Q5. Summarise 200-page document — architecture?</strong> Long-context decoder with chunking/retrieval, or encoder–decoder with hierarchical encoding; evaluate faithfulness, not just fluency.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The three families differ first in which conditional distribution they estimate, and only secondarily in layer wiring. An encoder models a representation \(h_i = f_\theta(x_1,\ldots,x_n)_i\) in which position \(i\) may attend to both sides, so a classification head estimates \(P(y\mid x_{1:n})\) directly. A decoder factorises a sequence as \(P(x_{1:n})=\prod_{t=1}^{n} P(x_t\mid x_{&lt;t})\), which is exactly the chain rule; causal masking is not an aesthetic choice but the mechanism that prevents the factorisation from leaking its own target. An encoder--decoder model estimates \(P(y_{1:m}\mid x_{1:n})=\prod_{t=1}^{m} P(y_t\mid y_{&lt;t},x_{1:n})\), where cross-attention supplies the conditioning on the complete source. That distinction explains a persistent empirical pattern: encoders are sample-efficient discriminators because every token representation is contextualised by the whole input, whereas decoders must spend parameters and context re-reading the source as a prefix before they can label it.</p>
+<p>Masked-language-model pretraining makes the encoder objective explicit. If \(\mathcal{M}\) is the randomly masked subset, typically about \(15\%\) of tokens in BERT-style training, the loss is</p>
+<div class="math-display">\[\mathcal{L}_{\mathrm{MLM}}=-\sum_{i\in\mathcal{M}}\log P_\theta(x_i\mid x_{\setminus\mathcal{M}}).\]</div>
+<p>Only masked positions contribute gradient, so one pass yields roughly \(0.15n\) supervised predictions rather than \(n\). Decoder pretraining supervises every position, but each prediction sees only a prefix. Neither is universally more efficient: MLM buys bidirectional context at the cost of sparse supervision and a train--serve mismatch (mask tokens never appear downstream), while causal training buys dense supervision and native generation at the cost of left-to-right blindness. Modern encoder variants narrow the gap with replaced-token detection or longer training, but they do not remove the representational asymmetry for span labelling.</p>
+<p><strong>Second worked example (hypothetical).</strong> Suppose a bank must classify 2 million support tickets per day into 40 intents, median length 90 tokens, and also draft replies for the \(8\%\) that need a response. A 110M-parameter encoder at batch 64 might classify at, say, 3,000 tickets/second/GPU, i.e. about 11 GPU-minutes for the daily volume, with p95 latency under 40 ms. Routing everything through a 7B decoder prompted to emit a label could plausibly manage 60 requests/second/GPU under continuous batching, i.e. roughly 9.3 GPU-hours, before reply drafting is counted. Sensitivity: if ticket length triples to 270 tokens, encoder cost grows roughly quadratically in attention but linearly in feed-forward layers, so throughput might fall to about 1,400/second; decoder prefill cost also rises, and label-only decoding still pays full prefill. The conclusion flips only if intents change weekly with no labelled data, because then prompting flexibility outweighs a 50-fold serving-cost penalty. For the reply subtask the encoder is not merely worse, it is inapplicable without bolting on a generator.</p>
+<p>Edge cases expose where the tidy taxonomy breaks. Prefix-LM decoders allow bidirectional attention over a prompt and causal attention over the continuation, blurring into encoder behaviour. Encoder--decoder speech models such as Whisper must handle source lengths far exceeding target lengths, so cross-attention cost \(O(nm)\) and alignment errors (skipped or repeated phrases) dominate failure analysis. Long-document classification defeats vanilla encoders capped near 512 tokens; truncating the tail can delete the decisive clause in a contract, so chunk-and-pool or long-context encoders are required, with pooling choices trading recall of rare clauses against noise. Decoder-only extraction can emit a label outside the allowed set or a syntactically invalid span offset, failures an encoder head cannot produce by construction because its output space is closed.</p>
+<p>Decision rules follow from output shape and volume. Choose an encoder when the output is a label, span, score, or embedding, labelled data exceed a few thousand examples, and throughput or latency is binding. Choose a decoder when output length is open-ended, instructions vary, or labelled data are scarce relative to task variety. Choose encoder--decoder when source and target are both sequences with a faithful-transformation requirement — translation, transcription, abstractive summarisation of a fixed document — and you can afford separate source encoding that is reused across beam hypotheses. Revisit the choice if a decoder's measured label accuracy exceeds the encoder's by enough to pay its serving multiplier, computed per million requests, not per benchmark point.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Devlin et al., <em>BERT: Pre-training of Deep Bidirectional Transformers for Language Understanding</em> — https://arxiv.org/abs/1810.04805</li>
+<li>Raffel et al., <em>Exploring the Limits of Transfer Learning with a Unified Text-to-Text Transformer</em> (T5) — https://arxiv.org/abs/1910.10683</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Encoder reads bidirectionally (classify/embed); decoder writes causally (generate); enc–dec transforms.</li>
@@ -531,7 +561,7 @@ Enc–Dec: encoder bidirectional; decoder causal + cross-attention (Q from decod
 <li>Taxonomy churn favours decoder prompting flexibility.</li>
 </ul></article><nav class='pager'><a href='0020-attention-and-self-attention-intuition.html'>&larr; Attention and self-attention intuition</a><a class='next' href='0022-transfer-learning-and-pre-training-fine-tuning-paradigm.html'>Transfer learning and pre-training/fine-tuning paradigm &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

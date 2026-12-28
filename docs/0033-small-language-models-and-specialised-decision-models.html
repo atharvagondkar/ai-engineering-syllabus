@@ -4,6 +4,9 @@
 <title>Small language models and specialised/decision models · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="small-language-models-and-specialised-decision-models">Small language models and specialised/decision models</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Small language models and specialised/decision models</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,616 words · ~8 min read</div><article><h1 id="small-language-models-and-specialised-decision-models">Small language models and specialised/decision models</h1>
 <blockquote>B3. LLM and foundation-model fluency [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Small language models (SLMs, roughly 0.5B–15B parameters) are compact LLMs optimised for speed, cost, and on-device/edge deployment, often distilled from larger teachers or trained on curated high-quality data. Specialised/decision models target narrow outputs: classifiers, rerankers, embedding models, guardrail models, and classical ML models (boosting) making bounded decisions with calibrated scores.</p>
@@ -492,7 +495,21 @@ Expected cost = C_small + P(escalate) × C_frontier</code></pre>
 <p>With escalation rate 10%, blended cost approaches small-model cost while accuracy approaches frontier on hard tail. Confidence calibration of the small model is therefore critical; uncalibrated confidence misroutes. Fine-tuned SLMs on narrow domains routinely match larger generalists in-domain while failing out-of-domain — scope enforcement (input classification, out-of-scope detection) is part of design.</p>
 <p>Evaluation: task accuracy, calibration, latency p95, cost/request, out-of-scope behaviour, robustness slices. Distillation data governance: teacher outputs may carry licence restrictions for training competing models — check terms.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Small / specialised model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Confident + in scope?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Answer | escalate to frontier</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Request                       |
 +-------------------------------+
                 |
@@ -511,9 +528,9 @@ Expected cost = C_small + P(escalate) × C_frontier</code></pre>
 | Answer | escalate to frontier |
 +-------------------------------+
                 |
-              `-- fail / no: block, escalate, or roll back</code></pre>
+              `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: intent classification + entity extraction for banking chat, 3M messages/month. Frontier LLM: accuracy 94%, $0.006/message → $18k/month, p95 1.8 s. Fine-tuned 3B SLM self-hosted: accuracy 93.2%, infra $1.2k/month, p95 180 ms. Cascade: SLM answers when calibrated confidence ≥0.9 (82% traffic, accuracy 96% on that slice), escalates rest to frontier: blended accuracy 94.1%, cost ≈ $1.2k + 0.18×$18k ≈ $4.4k/month, p95 latency dominated by escalated slice but median 180 ms. Out-of-scope detector routes investment-advice requests to human/compliant flow regardless of confidence. Specialisation plus cascade beats either extreme.</p>
+<p>Hypothetical: intent classification + entity extraction for banking chat, 3M messages/month. Frontier LLM: accuracy 94%, \(0.006/message →\)18k/month, p95 1.8 s. Fine-tuned 3B SLM self-hosted: accuracy 93.2%, infra $1.2k/month, p95 180 ms. Cascade: SLM answers when calibrated confidence ≥0.9 (82% traffic, accuracy 96% on that slice), escalates rest to frontier: blended accuracy 94.1%, cost ≈ $1.2k + 0.18×\(18k ≈\)4.4k/month, p95 latency dominated by escalated slice but median 180 ms. Out-of-scope detector routes investment-advice requests to human/compliant flow regardless of confidence. Specialisation plus cascade beats either extreme.</p>
 <p>Training-data curation is the SLM advantage: deduplicated, domain-focused, quality-filtered corpora plus teacher rationales can outperform raw scale for narrow tasks. Evaluation should include adversarial and out-of-distribution slices, because SLMs degrade more abruptly outside training distribution than frontier models. Lifecycle planning covers retraining cadence as taxonomy/products change, canary rollout to devices, and fallback to larger models when confidence or scope checks fail. Cost accounting includes data labelling and retraining operations, not only inference — still usually far below frontier-API spend at volume.</p>
 <p>On-device SLMs add privacy and offline capability, shifting design toward local-first with cloud escalation.</p>
 <p>Decision models also include rules-plus-model hybrids: hard constraints enforced deterministically, model scores ranking within allowed actions — a pattern that keeps specialised models safe in regulated workflows.</p>
@@ -538,6 +555,20 @@ Expected cost = C_small + P(escalate) × C_frontier</code></pre>
 <p><strong>Q3. Decision model vs LLM for risk scoring?</strong> Calibrated probabilities, latency, auditability favour specialised models; LLM for unstructured context.</p>
 <p><strong>Q4. Edge deployment constraints?</strong> Memory (quantisation), battery/thermal, model update path, offline behaviour, privacy gains.</p>
 <p><strong>Q5. Distillation governance?</strong> Teacher licence terms, data provenance, student evaluation independent of teacher.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Small models earn their place through two mechanisms: distillation and cascading. In distillation a student with parameters \(\theta\) is trained to match a teacher's softened distribution, not just its argmax. With temperature \(T\), the loss is</p>
+<div class="math-display">\[\mathcal{L} = \alpha \, \mathcal{L}_{\text{CE}}(y, p_\theta) + (1-\alpha) T^2 \, D_{\text{KL}}\!\left(p_{\text{teacher}}^{(T)} \,\|\, p_\theta^{(T)}\right)\]</div>
+<p>The \(T^2\) factor compensates for gradient shrinkage under softening. Soft targets carry "dark knowledge" — which wrong answers are plausible — so a 3B student can approach a much larger teacher inside a narrow distribution while remaining far weaker outside it. Specialised decision models go further: an encoder classifier or gradient-boosted model has an output space of a few labels or a score, so all capacity serves one decision boundary, and its probability can be calibrated with isotonic regression or Platt scaling on held-out data. Calibration is what makes cascading safe. If the small model answers when its calibrated confidence exceeds a threshold \(\tau\) and escalates otherwise, expected cost and accuracy are</p>
+<div class="math-display">\[C(\tau) = C_s + P(\text{esc}\mid\tau)\,C_f, \qquad A(\tau) = P(\text{keep})\,A_s(\tau) + P(\text{esc})\,A_f\]</div>
+<p>Raising \(\tau\) escalates more, buying accuracy at frontier prices; the right \(\tau\) sits where the marginal accuracy gained per escalated request equals its marginal cost, which is an empirical curve you plot from validation data, not a constant copied from a blog post.</p>
+<p><strong>Second worked example (hypothetical).</strong> Ticket routing runs 5M requests/month. A fine-tuned 3B model costs $0.0004/request; a frontier model costs $0.008. At threshold \(\tau=0.90\), the small model keeps 88% of traffic at 97% accuracy on that subset and escalates 12%, where the frontier model achieves 92%. Blended accuracy is \(0.88\cdot0.97+0.12\cdot0.92=0.964\), and blended cost is $0.0004+0.12\cdot0.008=$0.00136$/request, an 83% saving against frontier-only for perhaps one point of accuracy. Sensitivity: loosening to $\tau=0.75$ escalates only 5%, cutting cost to $0.0008, but kept-subset accuracy falls to 94%, so blended accuracy drops to \(0.95\cdot0.94+0.05\cdot0.92=0.939\). That trade — 2.5 points of accuracy for $0.00056/request, or $2,800/month at this volume — is good only if a misroute costs under about $0.022 in rework. The escalation slice also deserves scrutiny: escalated cases are the hardest, so frontier accuracy there (92%) is below its headline average, and using the headline number overstates cascade quality.</p>
+<p>Edge cases concentrate at the boundary of the small model's competence. Confidently wrong out-of-scope inputs — a new product line, a language the fine-tune never saw, adversarial text — bypass escalation precisely because confidence is miscalibrated off-distribution; an explicit out-of-scope detector or input-distribution monitor is part of the design, not an extra. Distillation inherits teacher biases and may inherit licence restrictions if teacher terms forbid training competing models on outputs. Quantising an SLM to int4 for on-device use can degrade rare-label recall while leaving headline accuracy intact, so evaluate per-class recall after quantisation. Decision models trained on historical outcomes encode historical policy: a risk model trained on past approvals cannot learn about applicants who were never approved, and its calibrated score is calibrated to a biased label. Latency claims need the same care: a 30 ms model behind a 200 ms feature-fetch is a 230 ms system.</p>
+<p>Decision rules: (1) prefer a specialised model when the output space is bounded, labelled data exists, and volume or latency makes frontier pricing painful; (2) set \(\tau\) from the validation cost–accuracy curve using your failure cost, and re-derive it when traffic mix shifts; (3) require calibration error (expected calibration error under roughly 0.03–0.05 on kept traffic) before trusting confidence-based routing; (4) always pair the cascade with out-of-scope detection and a sampled audit of kept traffic, since silent drift shows up there first; (5) escalate by expected loss, not confidence alone — a low-stakes request can accept 80% confidence, a payment decision cannot. If escalation exceeds about 40% at the accuracy you need, the small model is not carrying its weight; retrain, widen it, or simplify to frontier-only.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network: https://arxiv.org/abs/1503.02531</li>
+<li>Gunasekar et al., Textbooks Are All You Need: https://arxiv.org/abs/2306.11644</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Narrow task + volume → specialised/SLM first; frontier for hard tail via cascade.</li>
@@ -547,7 +578,7 @@ Expected cost = C_small + P(escalate) × C_frontier</code></pre>
 <li>Check teacher licence before distilling.</li>
 </ul></article><nav class='pager'><a href='0032-closed-vs-open-weight-models.html'>&larr; Closed vs open-weight models</a><a class='next' href='0034-mixture-of-experts-awareness.html'>Mixture-of-experts awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
