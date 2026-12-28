@@ -572,8 +572,8 @@ Backprop: ∂L/∂W = ∂L/∂h · ∂h/∂W, chained layer by layer from output
 <p>Use a neural network when inputs are unstructured or high-dimensional with compositional structure, data volume is at least tens of thousands of examples, or transfer from a pretrained model is available; prefer gradient-boosted trees for small tabular data, where they typically match accuracy with far less tuning. Diagnose before tuning: overfit one small batch to near-zero loss first — failure there means a bug, not a hyperparameter problem. If train and validation loss both plateau high, increase capacity or train longer; if they diverge, regularise, augment, or stop earlier. Keep \(\eta\) the first knob you sweep, on a log scale, because most other choices are second-order relative to it.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Rumelhart, Hinton &amp; Williams, "Learning representations by back-propagating errors", Nature 1986: https://www.nature.com/articles/323533a0</li>
-<li>PyTorch documentation, Automatic Differentiation mechanics: https://pytorch.org/docs/stable/notes/autograd.html</li>
+<li>Rumelhart, Hinton &amp; Williams, "Learning representations by back-propagating errors", Nature 1986: <a href="https://www.nature.com/articles/323533a0">https://www.nature.com/articles/323533a0</a></li>
+<li>PyTorch documentation, Automatic Differentiation mechanics: <a href="https://pytorch.org/docs/stable/notes/autograd.html">https://pytorch.org/docs/stable/notes/autograd.html</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

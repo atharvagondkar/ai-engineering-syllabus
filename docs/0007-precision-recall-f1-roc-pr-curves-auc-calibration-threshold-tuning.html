@@ -566,8 +566,8 @@ Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</c
 <p>Decision rules: (1) Set thresholds from costs via \(p^*=C_{FP}/(C_{FP}+C_{FN})\), then check capacity; if capacity binds, threshold at the capacity rank and report precision@\(k\). (2) For prevalence under ~1%, lead with PR-AUC and precision at operating recall; treat ROC-AUC as secondary. (3) Calibrate on a dedicated holdout whenever probabilities feed pricing, expected-loss, or \(p^*\) maths; require ECE under roughly 0.02 in the decision-relevant probability range. (4) Report confusion counts and prevalence with every curve. (5) Re-derive thresholds when prevalence or costs move materially; a fixed threshold on drifting scores is an unapproved policy change.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>scikit-learn, "Probability calibration": https://scikit-learn.org/stable/modules/calibration.html</li>
-<li>Saito and Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 2015: https://doi.org/10.1371/journal.pone.0118432</li>
+<li>scikit-learn, "Probability calibration": <a href="https://scikit-learn.org/stable/modules/calibration.html">https://scikit-learn.org/stable/modules/calibration.html</a></li>
+<li>Saito and Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 2015: <a href="https://doi.org/10.1371/journal.pone.0118432">https://doi.org/10.1371/journal.pone.0118432</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

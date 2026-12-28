@@ -570,8 +570,8 @@ MultiHead: concat(head_1..head_h) W_O,  each head d_k = d_model/h</code></pre>
 <p>Use attention when relationships between positions are content-dependent and long-range; prefer convolution or recurrence when locality or streaming dominates. Always scale by \(\sqrt{d_k}\), verify masks with a unit test that future-token changes cannot alter earlier outputs, and check attention entropy when debugging quality. For serving, budget KV-cache memory per request as \(2\times\text{layers}\times n\times d_{\text{model}}\) values before promising context length or batch size. Treat interpretability claims from attention maps as hypotheses requiring ablation evidence.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Vaswani et al., "Attention Is All You Need": https://arxiv.org/abs/1706.03762</li>
-<li>Bahdanau, Cho &amp; Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate": https://arxiv.org/abs/1409.0473</li>
+<li>Vaswani et al., "Attention Is All You Need": <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li>Bahdanau, Cho &amp; Bengio, "Neural Machine Translation by Jointly Learning to Align and Translate": <a href="https://arxiv.org/abs/1409.0473">https://arxiv.org/abs/1409.0473</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -549,8 +549,8 @@ XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalt
 <p>Decision rules: (1) Always train a regularised logistic baseline first; boosting must beat it on time-based validation by an economically meaningful margin. (2) Tune learning rate and tree count together with early stopping; search depth 3–8 and min-leaf over orders of magnitude, not fine grids. (3) Recalibrate boosted scores (Platt or isotonic) on a separate holdout before any expected-loss use. (4) Apply monotonic constraints only where domain logic is certain, and verify with partial-dependence plots. (5) Ship with golden-row regression tests pinning feature order, categorical mappings, and score outputs, so serving skew fails loudly.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Chen and Guestrin, "XGBoost: A Scalable Tree Boosting System": https://arxiv.org/abs/1603.02754</li>
-<li>Ke et al., "LightGBM: A Highly Efficient Gradient Boosting Decision Tree", NeurIPS 2017: https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf</li>
+<li>Chen and Guestrin, "XGBoost: A Scalable Tree Boosting System": <a href="https://arxiv.org/abs/1603.02754">https://arxiv.org/abs/1603.02754</a></li>
+<li>Ke et al., "LightGBM: A Highly Efficient Gradient Boosting Decision Tree", NeurIPS 2017: <a href="https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf">https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

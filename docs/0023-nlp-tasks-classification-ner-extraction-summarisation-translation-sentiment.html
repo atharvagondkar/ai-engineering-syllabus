@@ -554,8 +554,8 @@ Extraction quality = field accuracy × schema-valid rate × coverage (non-null w
 <p>Decision rules: use fine-tuned encoders for high-volume closed-label classification and NER where latency and determinism matter; use decoder LLMs with schema validation for extraction across many document layouts, summarisation, and translation with glossary constraints. Set acceptance thresholds per field or entity type according to downstream cost — a wrong account number is not equivalent to a wrong middle name. Require human review when record-level confidence falls below the threshold at which expected error cost exceeds review cost, and sample-audit auto-accepted output continuously, because silent drift in input layout is the normal failure mode, not a dramatic model collapse.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Hugging Face Transformers documentation, token classification task guide — https://huggingface.co/docs/transformers/tasks/token_classification</li>
-<li>Lin, <em>ROUGE: A Package for Automatic Evaluation of Summaries</em> — https://aclanthology.org/W04-1013/</li>
+<li>Hugging Face Transformers documentation, token classification task guide — <a href="https://huggingface.co/docs/transformers/tasks/token_classification">https://huggingface.co/docs/transformers/tasks/token_classification</a></li>
+<li>Lin, <em>ROUGE: A Package for Automatic Evaluation of Summaries</em> — <a href="https://aclanthology.org/W04-1013/">https://aclanthology.org/W04-1013/</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

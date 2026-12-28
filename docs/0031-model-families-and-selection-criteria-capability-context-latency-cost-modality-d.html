@@ -569,8 +569,8 @@ Latency ≈ TTFT + output_tokens / decode_rate</code></pre>
 <p>Decision rules: (1) apply legal, residency, modality and licence gates before any scoring; (2) discard Pareto-dominated candidates; (3) compute \(\lambda_f^*\) between the top two and ask whether the true failure cost is clearly above or below it — if it is near the crossover, prefer routing (small model first, escalate low-confidence or high-value cases) over a single-model bet; (4) require p95 latency headroom of at least 20–30% under SLO at forecast peak, not at average load; (5) re-run the bake-off on model-version change, price change, or a shift of more than roughly 10% in token mix, because each can move the crossover. Record the weights and thresholds used, so a later reversal is an auditable decision rather than a preference.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Anthropic, Claude models overview: https://platform.claude.com/docs/en/models/overview</li>
-<li>Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110</li>
+<li>Anthropic, Claude models overview: <a href="https://platform.claude.com/docs/en/models/overview">https://platform.claude.com/docs/en/models/overview</a></li>
+<li>Liang et al., Holistic Evaluation of Language Models: <a href="https://arxiv.org/abs/2211.09110">https://arxiv.org/abs/2211.09110</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

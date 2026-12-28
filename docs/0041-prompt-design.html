@@ -577,8 +577,8 @@ iterate: change one variable, run eval set, compare slice scores</code></pre>
 <p>Decision rules: start zero-shot with precise definitions; add exemplars only for observed boundary errors, choosing cases that change decisions rather than cases that look representative. Keep label counts near-balanced unless the true base rate is deliberately being encoded and measured. Freeze exemplar order in the versioned prompt and include a permutation test in evaluation. If two prompt variants differ by less than the eval set's noise — roughly \(\sqrt{p(1-p)/n}\), about 1.6 percentage points at \(p=0.85\), \(n=500\) — do not declare a winner; enlarge the set or pick the shorter, clearer prompt. Finally, every prompt change should name the failure slice it targets and the slice it might harm, because gains bought by a stronger prior usually tax the minority class.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" — https://arxiv.org/abs/2201.11903</li>
-<li>Zhao et al., "Calibrate Before Use: Improving Few-Shot Performance of Language Models" — https://arxiv.org/abs/2102.09690</li>
+<li>Wei et al., "Chain-of-Thought Prompting Elicits Reasoning in Large Language Models" — <a href="https://arxiv.org/abs/2201.11903">https://arxiv.org/abs/2201.11903</a></li>
+<li>Zhao et al., "Calibrate Before Use: Improving Few-Shot Performance of Language Models" — <a href="https://arxiv.org/abs/2102.09690">https://arxiv.org/abs/2102.09690</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

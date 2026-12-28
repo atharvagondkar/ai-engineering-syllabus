@@ -567,8 +567,8 @@ e.g. 80 layers, 8 kv-heads, 128 dim, 128k tokens, bf16: 2×80×8×128×131072×2
 <p>Decision rules: (1) define effective context empirically as the length at which your task accuracy drops more than about 3 points from its short-context value, and budget below that, whatever the advertised window; (2) default to retrieval plus reranking, reserving full-context stuffing for tasks needing global structure — whole-document summarisation, cross-referencing a single contract — and verify with multi-needle and reasoning tests at your real lengths; (3) allocate a token budget per section (instructions, evidence, history, tools, output reserve) with explicit truncation priority, and place critical instructions at both start and end; (4) summarise old conversation turns into structured facts rather than replaying raw transcripts; (5) monitor accuracy and cost as functions of prompt-length buckets in production, because rot first appears as a length-correlated quality dip. Bigger windows are a capability to spend deliberately, not a substitute for context engineering.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Liu et al., Lost in the Middle: https://arxiv.org/abs/2307.03172</li>
-<li>Su et al., RoFormer (rotary position embeddings): https://arxiv.org/abs/2104.09864</li>
+<li>Liu et al., Lost in the Middle: <a href="https://arxiv.org/abs/2307.03172">https://arxiv.org/abs/2307.03172</a></li>
+<li>Su et al., RoFormer (rotary position embeddings): <a href="https://arxiv.org/abs/2104.09864">https://arxiv.org/abs/2104.09864</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

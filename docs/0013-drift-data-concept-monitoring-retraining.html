@@ -570,8 +570,8 @@ Jensen–Shannon divergence, Wasserstein distance for richer comparisons</code><
 <p>Monitor in layers: data quality and schema first, feature and score drift second, calibration and performance on matured labels third. Retrain on a schedule as a floor, with drift-triggered retraining only when drift coincides with calibration or segment degradation, otherwise you chase noise. Prefer expanding-window training under stability, sliding windows under genuine concept drift, and always validate a retrained model on the most recent time slice, never a random split that leaks the new regime into training. Keep the previous model deployable for instant rollback when a retrain itself turns out to be the incident.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Gama et al., "A survey on concept drift adaptation", ACM Computing Surveys 2014: https://doi.org/10.1145/2523813</li>
-<li>TensorFlow Data Validation guide: https://www.tensorflow.org/tfx/guide/tfdv</li>
+<li>Gama et al., "A survey on concept drift adaptation", ACM Computing Surveys 2014: <a href="https://doi.org/10.1145/2523813">https://doi.org/10.1145/2523813</a></li>
+<li>TensorFlow Data Validation guide: <a href="https://www.tensorflow.org/tfx/guide/tfdv">https://www.tensorflow.org/tfx/guide/tfdv</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

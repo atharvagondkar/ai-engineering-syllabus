@@ -553,8 +553,8 @@ Attention: Attn(Q,K,V) = softmax(QKᵀ/√d_k) V    # all positions in parallel<
 <p>Default to Transformers when pretraining or large data is available, sequences are up to tens of thousands of tokens, and GPU serving is assumed. Consider recurrent, convolutional, or state-space models for streaming inputs with unbounded length, strict per-step latency, or tiny on-device budgets. Estimate attention memory \(O(n^2)\) and KV-cache size before committing to a context length, and treat claims of long context as a serving-cost commitment, not a free feature. When evaluating architecture papers, check sequence lengths and hardware; results rarely transfer across regimes unchanged.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Vaswani et al., "Attention Is All You Need": https://arxiv.org/abs/1706.03762</li>
-<li>Sutskever, Vinyals &amp; Le, "Sequence to Sequence Learning with Neural Networks": https://arxiv.org/abs/1409.3215</li>
+<li>Vaswani et al., "Attention Is All You Need": <a href="https://arxiv.org/abs/1706.03762">https://arxiv.org/abs/1706.03762</a></li>
+<li>Sutskever, Vinyals &amp; Le, "Sequence to Sequence Learning with Neural Networks": <a href="https://arxiv.org/abs/1409.3215">https://arxiv.org/abs/1409.3215</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

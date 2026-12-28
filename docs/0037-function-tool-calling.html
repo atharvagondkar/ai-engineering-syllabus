@@ -573,8 +573,8 @@ Guardrails: max_steps, per-tool allowlist, argument validation, authZ, audit log
 <p>Decision rules: (1) classify tools as read-only, reversible-write, or irreversible, and gate the last class behind explicit user confirmation above value thresholds you set; (2) derive a step budget from measured per-step success and the task success target, and enforce it in the host, not the prompt; (3) require idempotency keys and structured, recoverable error codes for every mutating tool; (4) return paginated, field-pruned observations sized for the model's next decision; (5) evaluate tool-selection accuracy, argument correctness, unnecessary-call rate and error-recovery rate on a frozen task set before changing models or tool descriptions — descriptions are prompts, and editing them is a behaviour change. The model decides; the host must remain the authority.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Patil et al., Gorilla (API calling evaluation): https://arxiv.org/abs/2305.15334</li>
-<li>Schick et al., Toolformer: https://arxiv.org/abs/2302.04761</li>
+<li>Patil et al., Gorilla (API calling evaluation): <a href="https://arxiv.org/abs/2305.15334">https://arxiv.org/abs/2305.15334</a></li>
+<li>Schick et al., Toolformer: <a href="https://arxiv.org/abs/2302.04761">https://arxiv.org/abs/2302.04761</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

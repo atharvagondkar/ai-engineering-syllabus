@@ -564,8 +564,8 @@ Metrics: per-category precision/recall, false-positive rate on benign traffic, l
 <p>Decision rules: (1) set per-category thresholds from explicit false-positive and false-negative costs, with a human-review band sized to real queue capacity; (2) report precision, recall and false-positive rate per category, language and slice at production prevalence — never accuracy alone; (3) layer cheap deterministic checks (patterns, allowlists) under encoder classifiers, reserving LLM judges for ambiguous, high-stakes cases within a latency budget; (4) red-team with coded language, multi-turn escalation and judge-targeted injection before launch and after every threshold change; (5) log scores, thresholds and decisions so policy tuning is replayable, and monitor score distributions for drift. A guardrail is a policy instrument with measurable error rates, not a safety guarantee.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Inan et al., Llama Guard: https://arxiv.org/abs/2312.06674</li>
-<li>Gehman et al., RealToxicityPrompts: https://arxiv.org/abs/2009.11462</li>
+<li>Inan et al., Llama Guard: <a href="https://arxiv.org/abs/2312.06674">https://arxiv.org/abs/2312.06674</a></li>
+<li>Gehman et al., RealToxicityPrompts: <a href="https://arxiv.org/abs/2009.11462">https://arxiv.org/abs/2009.11462</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

@@ -573,8 +573,8 @@ Active params/token ≈ attention + k × expert_size  (≪ total params)</code><
 <p>Decision rules: (1) compare MoE candidates on active parameters for compute, total parameters for memory, and measured tokens/second at your batch size — never on total parameters alone; (2) prefer MoE when you have memory-rich, high-throughput serving and want capacity beyond your dense compute budget; prefer dense when latency at small batch, single-GPU deployment, or simple fine-tuning dominates; (3) ask how overflow tokens are handled and test with homogeneous batches (all code, all one language) that stress one expert; (4) budget interconnect and KV cache alongside weights before committing to a GPU count; (5) re-evaluate quality after quantisation per domain slice, since aggregate scores hide expert-specific damage. For most application engineers MoE is a serving-economics fact to price correctly, not an architecture to train.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Fedus, Zoph and Shazeer, Switch Transformers: https://arxiv.org/abs/2101.03961</li>
-<li>Jiang et al., Mixtral of Experts: https://arxiv.org/abs/2401.04088</li>
+<li>Fedus, Zoph and Shazeer, Switch Transformers: <a href="https://arxiv.org/abs/2101.03961">https://arxiv.org/abs/2101.03961</a></li>
+<li>Jiang et al., Mixtral of Experts: <a href="https://arxiv.org/abs/2401.04088">https://arxiv.org/abs/2401.04088</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

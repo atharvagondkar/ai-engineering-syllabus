@@ -567,8 +567,8 @@ Full fine-tuning: update all weights; max adaptation, max cost/risk</code></pre>
 <p>Decision rules: start with prompting to establish a baseline within hours; move to LoRA or full fine-tuning when you have at least hundreds to thousands of trustworthy labels, a stable task definition, and either volume, latency, privacy, or unit-cost pressure. Prefer LoRA when serving many variants or when GPU memory for optimiser states is binding; prefer full fine-tuning when the domain shift is deep (new language, new modality tokens) and data are plentiful. Always hold out a test set drawn from the deployment distribution, report the prompting baseline beside the fine-tuned result, and re-check forgetting on a small general-capability set before shipping.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Hu et al., <em>LoRA: Low-Rank Adaptation of Large Language Models</em> — https://arxiv.org/abs/2106.09685</li>
-<li>Hoffmann et al., <em>Training Compute-Optimal Large Language Models</em> (Chinchilla) — https://arxiv.org/abs/2203.15556</li>
+<li>Hu et al., <em>LoRA: Low-Rank Adaptation of Large Language Models</em> — <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a></li>
+<li>Hoffmann et al., <em>Training Compute-Optimal Large Language Models</em> (Chinchilla) — <a href="https://arxiv.org/abs/2203.15556">https://arxiv.org/abs/2203.15556</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

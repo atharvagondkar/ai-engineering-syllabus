@@ -569,8 +569,8 @@
 <p>Decision rules: (1) use schema-constrained decoding whenever software, not a human, consumes the output, and JSON mode only as a fallback; (2) design schemas flat, with enums plus explicit <code>unknown</code>/null options, field descriptions that state units and formats, and versioned changes treated as API changes; (3) always validate client-side in three layers — parse, schema, semantics — and cap repair retries at 2–3 with error feedback; (4) measure schema-valid rate, per-field accuracy and whole-record accuracy separately, because they fail for different reasons; (5) if whole-record accuracy targets exceed what per-field rates allow, split the schema or add verification passes rather than prompting harder. The guarantee buys you a typed interface; correctness still has to be engineered.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI, Structured model outputs: https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</li>
-<li>JSON Schema project, specification: https://json-schema.org/specification</li>
+<li>OpenAI, Structured model outputs: <a href="https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat">https://developers.openai.com/api/docs/guides/structured-outputs?api-mode=chat</a></li>
+<li>JSON Schema project, specification: <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
