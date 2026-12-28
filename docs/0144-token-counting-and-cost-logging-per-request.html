@@ -4,6 +4,9 @@
 <title>Token counting and cost logging per request · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="token-counting-and-cost-logging-per-request">Token counting and cost logging per request</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Token counting and cost logging per request</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,628 words · ~8 min read</div><article><h1 id="token-counting-and-cost-logging-per-request">Token counting and cost logging per request</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Token counting measures how many tokens a request consumes — input, output, cached, and reasoning tokens where applicable — and cost logging records that usage with model, feature, user or tenant, and price version so spend can be attributed, budgeted, and optimised. It is the metering layer that turns an opaque monthly invoice into per-request, per-feature economics.</p>
@@ -490,7 +493,24 @@
 <pre><code>cost = input_tokens×p_in + cached_tokens×p_cached + output_tokens×p_out</code></pre>
 <p>with prices versioned by effective date, since providers change pricing and yesterday's logs must remain interpretable. Each log record carries timestamp, request ID, feature, model and prompt versions, token counts by type, latency, outcome, and tenant or user cohort — with prompt content itself logged separately under stricter retention, if at all. Aggregations feed dashboards, budget alerts, anomaly detection on spend rate, and unit economics such as cost per resolved ticket or per active user. Streaming responses need final usage capture, which some providers include only when requested.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Count input/cached/output tokens</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Apply versioned prices</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Log cost per request</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Reconcile with invoice</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------------+
 | Request                          |
 +----------------------------------+
                   |
@@ -512,7 +532,7 @@
                   v
 +----------------------------------+
 | Reconcile with invoice           |
-+----------------------------------+</code></pre>
++----------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support assistant's monthly bill jumps from $4,000 to $9,500. Per-request logs attribute the increase: a prompt update added 1,800 tokens of examples to every request (about $2,700 at current volume), a retry bug tripled calls for one integration ($1,900), and genuine traffic growth accounts for the rest. Fixes follow directly: examples move into a cached prefix, the retry bug is patched, and a per-feature budget alert is set at 120% of expected daily spend. Without attribution, the team would have debated model downgrades while the actual causes sat elsewhere.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,19 @@
 <p><strong>Q3: How do you catch a runaway loop?</strong> Spend-rate alerts per feature/key, budget caps at the gateway, and anomaly detection against expected daily patterns.</p>
 <p><strong>Q4: Cost per successful task versus cost per request?</strong> The former is the decision metric; cheap requests that fail and retry or escalate can cost more overall.</p>
 <p><strong>Q5: Reconciling logs with the invoice?</strong> Daily comparison of logged totals by model against provider billing; investigate divergence beyond a small tolerance.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Per-request cost is a sum over token classes because providers price cached input, fresh input, reasoning and visible output differently. Let \(n_f,n_c,n_r,n_o\) denote those counts and \(p_f,p_c,p_r,p_o\) their prices per token at the price-version effective time. Then:</p>
+<div class="math-display">\[C=n_fp_f+n_cp_c+n_rp_r+n_op_o,\qquad \text{cost per success}=\frac{\sum_i C_i}{\#\text{successful tasks}}\]</div>
+<p>The second ratio is the decision metric: a cheaper model that fails, retries or escalates can cost more per resolved task. Attribution needs stable dimensions—feature, tenant cohort, model, prompt version, route and outcome—while avoiding high-cardinality or sensitive fields in the metering table. Pre-flight tokenisation estimates \(n_f\) but cannot know \(n_o\); budgeting should therefore use a distribution or reserve \(n_{o,\max}p_o\) for hard caps and expected output for forecasts. Cached-token accounting is subtle: some providers report cached tokens as a subset of input tokens, others separately, so normalisation must prevent double counting. Reconciliation compares summed logs with invoice totals by model and day; persistent gaps indicate missing call sites, streaming usage not captured, or price-version errors.</p>
+<p><strong>Second worked example (hypothetical).</strong> A feature makes 200,000 requests/month with 3,000 fresh input, 2,000 cached input and 500 output tokens. Hypothetical prices per million are $3 fresh, $0.30 cached and $15 output. Cost per request is $0.003(3)+0.002(0.3)+0.0005(15)=0.009+0.0006+0.0075=$0.0171$, or $3,420/month. Sensitivity: if cache hit tokens fall from 2,000 to 500 and fresh input rises to 4,500, cost becomes $0.0135+0.00015+0.0075=$0.02115$, up 24%. If output doubles to 1,000 tokens, cost rises to $0.0246, up 44%, showing output control dominates. If a model half the price succeeds on 80% rather than 95% of tasks and failures escalate to the original, expected cost per task is \(0.5C+0.2C=0.7C\) before dividing by eventual success, so it may still win economically if latency and user experience tolerate escalation.</p>
+<p>Edge cases include tokenisers changing with model versions, multilingual text where character heuristics fail badly, images or audio billed by units other than text tokens, and batch discounts applied asynchronously. Reasoning tokens may be invisible yet billed as output. Aborted streams can incur partial output charges without a final usage object unless the client requests usage in stream options where supported. Free-tier credits, taxes and committed-use discounts make invoice reconciliation differ from list-price logs; store list cost and billed cost separately. Logging user IDs enables abuse investigation but creates privacy and retention obligations, so cohort or hashed identifiers often suffice.</p>
+<p>Decision rules: capture provider usage as source of truth and local counts as estimates, labelled as such. Tag every call site; treat untagged spend above 1% as a defect. Alert on spend velocity—for example, projected daily spend above 120% of the trailing seven-day same-weekday baseline—rather than month-end totals. Version prices with effective dates and never restate history silently. Reconcile daily and investigate divergence beyond about 1–2% after credits and taxes are explained. Report cost per successful task beside quality and latency for every model or prompt change; reject optimisations that cut request cost while raising escalation or human-review cost.</p>
+<p>Forecasting should separate volume, mix and unit price: traffic growth, a shift toward longer contexts or frontier models, and provider price changes have different owners and remedies. A simple decomposition of monthly change into those three effects prevents every increase being blamed on usage. Unit economics should follow the product's value event, such as a resolved ticket, generated report or active user, and include retries, embeddings, reranking, evaluation and human escalation where they are part of serving cost. Sampling can reduce log storage, but aggregates must remain exact; sample detailed traces while counting every request in counters. Retention should match finance and privacy needs, often keeping aggregated cost for years and request-level records for a shorter window. Dashboards need percentile cost per request as well as mean, because a small tail of huge-context users can dominate spend and may need product limits rather than engineering optimisation. When prices change, annotate dashboards and re-baseline alerts, or the first invoice after a discount expires will look like a runaway bug. Cost reviews work best when each feature owner sees quality, latency and cost together and can choose the trade-off explicitly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://github.com/openai/tiktoken">OpenAI tiktoken repository</a></li>
+<li><a href="https://arxiv.org/abs/1508.07909">Neural Machine Translation of Rare Words with Subword Units</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Meter input, output, cached, and reasoning tokens separately.</li>
@@ -553,7 +586,7 @@
 <p>Metering is what turns model choice from an opinion into an engineering trade-off with numbers attached.</p>
 <p>Review those numbers with the same regularity as quality metrics.</p></article><nav class='pager'><a href='0143-error-handling-retries-timeouts-circuit-breakers-for-model-calls.html'>&larr; Error handling, retries, timeouts, circuit breakers for model calls</a><a class='next' href='0145-latency-optimisation-basics.html'>Latency optimisation basics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

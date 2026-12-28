@@ -4,6 +4,9 @@
 <title>Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflows-understand-primitives-avoid-framework-lock-in-blindness">Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,568 words · ~8 min read</div><article><h1 id="frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflows-understand-primitives-avoid-framework-lock-in-blindness">Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness)</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Frameworks literacy means understanding the primitives that LLM frameworks provide — prompt templates, model wrappers, retrievers, chains, agents, tools, memory, and graph-based state machines — well enough to use LangChain, LlamaIndex, or LangGraph productively while recognising what each abstraction hides. The goal is informed adoption: frameworks for speed where they help, plain code where they obscure, and no architecture that only one vendor's abstractions can explain.</p>
@@ -488,14 +491,28 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Core primitives map across frameworks: model I/O wrappers normalise provider APIs; prompt templates render variables; output parsers validate structure; retrievers fetch documents from vector stores; tools wrap functions with schemas; memory components manage history. LangChain's runnable composition pipes steps with a uniform invoke/stream/batch interface. LlamaIndex centres on document loaders, node parsing, indexes, and query engines. LangGraph models workflows as directed graphs: nodes are functions, edges define transitions including conditional routing, a shared state object flows through, and checkpointers persist state for resumability and human-in-the-loop interrupts. Evaluation and tracing integrations observe each step. The lock-in question is where your business logic lives: in your code calling framework primitives, or encoded in framework-specific configuration that cannot move.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Framework primitives</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[LangChain: chains/integrations]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[LlamaIndex: data/retrieval]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">`- [LangGraph: stateful graph]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------------+
 | Framework primitives           |
 +--------------------------------+
                  |
                  v
 +- [LangChain: chains/integrations]
 +- [LlamaIndex: data/retrieval]
-`- [LangGraph: stateful graph]</code></pre>
+`- [LangGraph: stateful graph]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a document Q&amp;A prototype built with a framework's default chain takes two days and demos well. Productionising reveals the default retriever hides metadata filtering, the memory component resends full history, and error handling retries the whole chain, tripling cost on failures. The team keeps the framework's document loaders and vector-store integration, replaces the chain with explicit code — retrieve with filters, build prompt, call model, validate citations — and adopts LangGraph only for a later multi-step research workflow needing checkpoints and approval interrupts. Development speed was real; so was the need to see through the abstraction at the reliability boundary.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +538,18 @@
 <p><strong>Q3: How do you evaluate a framework for adoption?</strong> Build the hardest slice of your use case, inspect generated prompts and errors, check upgrade history, and estimate exit cost.</p>
 <p><strong>Q4: Where should business logic live?</strong> In your code, calling framework primitives at the edges, so the framework can be replaced without rewriting the product.</p>
 <p><strong>Q5: LlamaIndex versus LangChain for RAG?</strong> LlamaIndex for ingestion/retrieval depth; LangChain for broad integrations and composition; either way, verify filtering and evaluation support.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: a graph framework is a state-transition system.</strong> LangGraph-style execution can be written as repeated application of node functions to a shared state, with edges — including conditional edges — choosing the next node:</p>
+<div class="math-display">\[s_{t+1} = f_{v_t}(s_t), \qquad v_{t+1} = g(v_t, s_{t+1})\]</div>
+<p>where \(s_t\) is the state object, \(v_t\) the current node, \(f\) the node's update, and \(g\) the routing rule. This formalism clarifies what frameworks actually sell. Chains are the special case where \(g\) is fixed and linear; agents add cycles, which immediately raise termination questions — a cycle without a step limit, budget, or progress measure is a potential infinite loop billing tokens. Parallel branches require reducers that merge concurrent state updates, and merge semantics for conflicting writes are a design decision the framework forces you to make explicitly or inherit silently. Checkpointing persists \(s_t\) after each step, buying resumability and human-in-the-loop interrupts at a storage and write-latency cost proportional to state size times steps. LangChain's composition primitives and LlamaIndex's ingestion and retrieval abstractions address different layers — model I/O and data respectively — so "which framework" is partly a question of which layer contains your hardest problem.</p>
+<p><strong>Second worked example (hypothetical).</strong> A research workflow runs 7 graph nodes with checkpointing after each step, and state — messages, retrieved documents, intermediate findings — averages 2 MB by the final steps, with 12 checkpoints written per run counting retries and branches. At 50,000 runs daily, checkpoint writes total \(2 \text{ MB} \times 12 \times 50{,}000 = 1{,}200{,}000\) MB, about 1.2 TB written per day; retaining checkpoints for 30 days accumulates roughly 36 TB before compaction or expiry. Sensitivity: trimming state to 200 KB — storing document references instead of full text, summarising findings — cuts this to about 120 GB daily and 3.6 TB over 30 days, a 10× saving from state hygiene alone. Latency sensitivity: if three retrieval nodes run sequentially at 800 ms each, they add 2.4 seconds to the critical path; fanning them out in parallel costs roughly the slowest branch, about 800 ms plus merge overhead, but only if the reducer semantics for their writes are defined. The framework makes both designs expressible; it does not choose between them, and the default example code usually shows the sequential one.</p>
+<p><strong>Edge cases and failure modes.</strong> Framework version churn breaks APIs and behaviour between minor releases, so an unpinned dependency is an unplanned migration. Hidden retries inside wrappers multiply cost and can repeat non-idempotent tool calls. Default memory components resend full history, reintroducing quadratic token growth behind a tidy interface. Checkpointed state contains user data and retrieved documents, inheriting retention, deletion, and access-control obligations teams forget to assign. Serialisation limits surface late: state holding live objects, connections, or unserialisable types works in memory and fails when checkpointing is switched on. Tracing every node is invaluable in development and a cost and PII exposure in production if payloads are logged unredacted. Debugging through abstraction layers during an incident is slow precisely when the framework's defaults, not your code, are misbehaving.</p>
+<p><strong>Decision rules.</strong> Adopt a framework for the layer where it is strongest — LlamaIndex-style ingestion and retrieval, LangGraph-style stateful orchestration with checkpoints and interrupts, LangChain-style integration breadth — and keep business logic in your own code calling primitives at the edges. Skip frameworks when the workflow is three or four explicit steps; plain provider SDK calls are easier to reason about and cheaper to exit. Before adopting, build the hardest slice — filtered retrieval, a failing tool, a human interrupt — and inspect the actual prompts, retries, and state the framework produces. Pin versions, read changelogs before upgrading, and budget checkpoint storage from state size times steps times runs, with expiry set at design time. Require an exit estimate: if replacing the framework would take more than a few weeks, the abstraction has absorbed too much of the product.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langchain-ai.github.io/langgraph/">LangGraph documentation</a></li>
+<li><a href="https://docs.llamaindex.ai/en/stable/">LlamaIndex documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Primitives: templates, model calls, parsers, retrievers, tools, state.</li>
@@ -533,7 +562,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Before adopting a framework, implement one representative feature both with it and with direct SDK calls, comparing code size, debuggability, and control over prompts and errors. Read the source of the components you depend on most; if that is impractical, the abstraction is too deep for production reliance. Set tracing to capture full prompts and tool calls from day one. Revisit the choice at each major framework release rather than upgrading reflexively.</p></article><nav class='pager'><a href='0139-prompt-templating-and-versioning-in-code.html'>&larr; Prompt templating and versioning in code</a><a class='next' href='0141-building-and-consuming-an-mcp-server.html'>Building and consuming an MCP server &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

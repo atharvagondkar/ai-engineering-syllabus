@@ -4,6 +4,9 @@
 <title>Inference stack · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="inference-stack">Inference stack</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Inference stack</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,707 words · ~9 min read</div><article><h1 id="inference-stack">Inference stack</h1>
 <h2 id="definition">Definition</h2>
 <p>The inference stack is everything between an API request and generated tokens: request routing and load balancing, tokenisation, the serving engine's scheduler, prefill and decode execution on GPU, KV-cache management, sampling, streaming transport, and observability. For LLM products it determines latency, throughput, cost per token, and reliability more than model choice alone. Understanding the stack means knowing which layer owns which symptom — queueing, TTFT, token rate, or errors.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,14 +495,41 @@ throughput  ≈ batch_size × token_rate, until compute or KV bound
 KV bytes    = 2 × layers × kv_heads × head_dim × seq_len × precision</code></pre>
 <p>Sampling (temperature, top-p), stop conditions, and structured-output constraints (grammar-guided decoding) run per step on the host or GPU. Streaming returns tokens over SSE/WebSocket as generated, converting total latency into perceived responsiveness.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  request --&gt; [tokenise] --&gt; [prefill: prompt in parallel, build KV]
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="44" text-anchor="middle">request</text>
+<line class="dg-arrow" x1="258" y1="39" x2="306" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="44" text-anchor="middle">[tokenise]</text>
+<line class="dg-arrow" x1="554" y1="39" x2="602" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="50" rx="10"/>
+<text class="dg-text" x="726" y="35" text-anchor="middle">[prefill: prompt in parallel,</text>
+<text class="dg-text" x="726" y="52" text-anchor="middle">build KV]</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">[decode loop: 1 token/step,</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">attend over KV cache, sample]</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="300" text-anchor="middle">batching scheduler &lt;</text>
+<line class="dg-arrow" x1="406" y1="296" x2="454" y2="296" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="276" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="300" text-anchor="middle">&gt; stream tokens to client</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">KV bytes = 2 x layers x kv_heads x head_dim x seq_len x precision</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>request --&gt; [tokenise] --&gt; [prefill: prompt in parallel, build KV]
                                   |
                                   v
                         [decode loop: 1 token/step,
                          attend over KV cache, sample]
                                   |
   batching scheduler &lt;------------+--&gt; stream tokens to client
-  KV bytes = 2 x layers x kv_heads x head_dim x seq_len x precision</code></pre>
+  KV bytes = 2 x layers x kv_heads x head_dim x seq_len x precision</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal assistant on a self-hosted 14B model shows p95 total latency of 9 s. Stack instrumentation splits it: queue wait 3.8 s (under-provisioned at peak), prefill 0.7 s (long system prompt, no prefix cache), decode 4.5 s for 450 tokens (~100 tok/s per sequence at batch 24). Fixes: prefix caching cut prefill to 0.15 s, one added replica halved queue wait, and capping default output length trimmed decode. p95 fell to 4.6 s without changing the model — each layer owned part of the problem.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +551,19 @@ KV bytes    = 2 × layers × kv_heads × head_dim × seq_len × precision</code>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Instrument every layer with histograms: queue wait, prefill time, decode rate, tokens in/out, cache hit rate, batch size, KV utilisation. Define SLOs in user terms — p95 TTFT and completion for interactive, throughput and cost for batch — and tune the stack to those, not to benchmark headlines. Separate interactive and batch traffic onto different pools or priorities; a bulk job should never starve a user waiting on a chat reply. Load-test with realistic length distributions, including the long tail, since a few 30k-token prompts change memory behaviour completely. Keep engine, model, and quantisation versions pinned and change one at a time with eval and latency comparisons. Plan capacity from tokens per second at target latency, not requests per second in isolation. Finally, expose graceful degradation: shorter outputs, smaller model fallback, or queued responses with honest status, chosen in advance rather than improvised during an outage.</p>
 <p>Disaggregation is the frontier of stack design: splitting prefill and decode onto separate GPU pools, since prefill is compute-bound and decode bandwidth-bound, lets each pool scale and be tuned independently, at the cost of transferring KV cache between them. Most teams should not start there; a well-tuned monolithic engine with continuous batching and prefix caching captures the majority of gains. The stack also includes the unglamorous layers that decide real reliability: connection pooling, timeouts aligned across gateway and engine, retry policies that do not stampede a recovering replica, and request-size limits that reject pathological prompts before they consume the KV cache for everyone else.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The stack can be modelled as two different machines sharing one GPU. Prefill is a matrix-matrix product: for a dense model with \(N\) parameters, processing \(P\) prompt tokens costs roughly \(2NP\) floating-point operations, so its duration is set by achievable compute \(F\) (FLOP/s) rather than memory. Decode is a matrix-vector product per sequence; with batch \(B\) it becomes matrix-matrix again, but each step still streams essentially all weights once. If weights occupy \(W\) bytes and effective memory bandwidth is \(M\) bytes/s, the step time has a hard floor, and arithmetic intensity rises only as \(B\) grows. This asymmetry, not model quality, is why TTFT and inter-token latency respond to different knobs.</p>
+<div class="math-display">\[T_{\text{prefill}} \approx \frac{2NP}{F}, \qquad T_{\text{step}} \ge \frac{W + B \cdot KV_{\text{read}}}{M}, \qquad \text{throughput} \approx \frac{B}{T_{\text{step}}}\]</div>
+<p>A second constraint is KV capacity. For \(L\) layers, \(H_{kv}\) KV heads of dimension \(d\), sequence length \(S\) and \(b\) bytes per element, one sequence needs \(2LH_{kv}dSb\) bytes; the factor 2 covers keys and values. Concurrency is therefore capped by memory left after weights, however fast the GPU is. Grouped-query attention exists precisely to shrink \(H_{kv}\) and loosen this cap.</p>
+<p>Hypothetical worked example: a 32B model in FP8 has \(W \approx 32\) GB. On a GPU delivering an effective \(M = 2.4\) TB/s, the weight-streaming floor is \(32/2400 \approx 13.3\) ms per decode step, i.e. at most about 75 steps/s before KV reads and overhead. At batch \(B=16\) that is an upper bound near \(16 \times 75 = 1200\) output tokens/s; at \(B=64\), near 4800 tokens/s, provided compute and KV capacity allow. Prefill of a 4,000-token prompt at an effective \(F = 600\) TFLOP/s costs \(2 \times 32\times10^9 \times 4000 / 6\times10^{14} \approx 0.43\) s. Sensitivity: halving effective bandwidth through poor kernels doubles step time to 26.7 ms and halves throughput at every batch size, while halving prompt length only halves TTFT and leaves decode untouched. If 70% of the prompt is a cached prefix, prefill falls to roughly \(0.3 \times 0.43 \approx 0.13\) s. The lesson is directional: bandwidth problems cannot be fixed with prompt trimming, and TTFT problems cannot be fixed with larger batches.</p>
+<p>Edge cases cluster at the joins. Chunked prefill interleaves prompt chunks with decode steps, improving TTFT fairness but adding jitter to inter-token latency; a long chunk still stalls every running sequence. Preemption under KV pressure recomputes or swaps sequences, so throughput can fall as offered load rises — a non-monotonic regime that naive autoscaling misreads. Grammar-constrained decoding can serialise sampling on CPU and become the step bottleneck at large batch. Streaming through a buffering proxy silently converts token-by-token delivery into one late blob. Tokeniser or chat-template mismatch corrupts quality without any latency signal at all.</p>
+<p>Decision rules: (1) If queue wait exceeds 30% of p95 total latency, add replicas or shed load before tuning kernels. (2) If TTFT breaches SLO while inter-token latency is healthy, attack prefill: prefix caching, prompt trimming, chunked prefill. (3) If inter-token latency breaches while TTFT is fine, reduce batch cap or quantise weights to cut \(W\). (4) Keep KV utilisation below roughly 85% at peak; above that, preemption risk dominates any batching gain. (5) Raise batch size only while p95 inter-token latency stays within SLO — throughput bought by breaching latency is not capacity.</p>
+<p>One further derivation governs admission control. If arrivals average \(\lambda\) requests/s and each occupies a batch slot for mean time \(\bar{W}\), Little's Law gives mean concurrency \(\lambda\bar{W}\), which must stay below the KV-limited slot count with margin for variance. When a marketing launch doubles \(\lambda\) while longer prompts also raise \(\bar{W}\) by half, concurrency demand triples, so a fleet sized from request rate alone fails suddenly. This multiplicative interaction is why admission limits should be expressed in concurrent tokens, not just requests per second, and why shedding the longest requests first protects the most users per unit of freed KV memory.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.vllm.ai/en/latest/">vLLM documentation</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention (arXiv:2309.06180)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Layers: routing → tokenise → schedule → prefill → decode → sample → stream.</li>
@@ -530,7 +573,7 @@ KV bytes    = 2 × layers × kv_heads × head_dim × seq_len × precision</code>
 <li>Backpressure and load shedding beat universal slowdowns.</li>
 </ul></article><nav class='pager'><a href='0170-managed-fine-tuning-apis-vs-self-managed.html'>&larr; Managed fine-tuning APIs vs self-managed</a><a class='next' href='0172-quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs.html'>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

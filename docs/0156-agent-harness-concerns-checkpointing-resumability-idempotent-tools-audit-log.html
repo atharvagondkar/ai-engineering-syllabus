@@ -4,6 +4,9 @@
 <title>Agent harness concerns (checkpointing, resumability, idempotent tools, audit log) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log">Agent harness concerns (checkpointing, resumability, idempotent tools, audit log)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Agent harness concerns (checkpointing, resumability, idempotent tools, audit log)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,705 words · ~9 min read</div><article><h1 id="agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log">Agent harness concerns (checkpointing, resumability, idempotent tools, audit log)</h1>
 <h2 id="definition">Definition</h2>
 <p>The agent harness is the deterministic software around the model loop: it persists state after every step (checkpointing), can resume an interrupted run without repeating completed work (resumability), guarantees that retried tool calls do not double-apply side effects (idempotency), and records who did what, when, with which inputs (audit log). The model is stateless and unreliable; the harness is where reliability is engineered. Most production agent failures are harness failures, not reasoning failures.</p>
 <h2 id="intuition">Intuition</h2>
@@ -491,12 +494,45 @@ if key in processed: return stored_result
 else: execute; store (key, result) atomically with the side effect</code></pre>
 <p>The atomicity clause matters: recording the key after the side effect leaves a crash window where the charge happened but the key did not. Use the downstream system's own idempotency support (payment APIs accept idempotency keys) or a transactional outbox. Audit logs are append-only records: timestamp, actor (model version, tool, human approver), inputs hash, outputs hash, decision, and correlation ids — enough to reconstruct a run without storing raw sensitive payloads by default.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  run --&gt; [step] --&gt; [checkpoint: state+step_id] --&gt; [step] --&gt; ...
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="75" y="44" text-anchor="middle">run</text>
+<line class="dg-arrow" x1="140" y1="39" x2="188" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="44" text-anchor="middle">[step]</text>
+<line class="dg-arrow" x1="317" y1="39" x2="365" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="14" width="122" height="50" rx="10"/>
+<text class="dg-text" x="430" y="35" text-anchor="middle">[checkpoint:</text>
+<text class="dg-text" x="430" y="52" text-anchor="middle">state+step_id]</text>
+<line class="dg-arrow" x1="495" y1="39" x2="543" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="44" text-anchor="middle">[step]</text>
+<line class="dg-arrow" x1="672" y1="39" x2="720" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="19" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="44" text-anchor="middle">...</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">crash/restart v</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">resume from last checkpoint [audit log append]</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">mutating tool call: idempotency_key = hash(run_id+step_id+tool)</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="384" text-anchor="middle">retry with same key</text>
+<line class="dg-arrow" x1="406" y1="380" x2="454" y2="380" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="360" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="384" text-anchor="middle">stored result returned, no double execution</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>run --&gt; [step] --&gt; [checkpoint: state+step_id] --&gt; [step] --&gt; ...
               |              |                              |
               |         crash/restart                       v
               +---- resume from last checkpoint      [audit log append]
   mutating tool call: idempotency_key = hash(run_id+step_id+tool)
-  retry with same key --&gt; stored result returned, no double execution</code></pre>
+  retry with same key --&gt; stored result returned, no double execution</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an invoice-processing agent runs 40 steps over 6 minutes, pausing for human approval. A deploy kills the process at step 27, after a payment was issued at step 26 but before the confirmation email. With checkpoints, the new process resumes at step 27; the payment tool, if re-invoked during recovery, returns the stored result via its idempotency key instead of paying twice. Recovery time: seconds. Without the harness, operators face a choice between restarting (double-payment risk) and manual forensic reconstruction from logs.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +552,24 @@ else: execute; store (key, result) atomically with the side effect</code></pre>
 <p><strong>Q: How do you test resumability?</strong> A: Chaos-style: kill workers at random steps in staging, assert no duplicate side effects and eventual completion.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Choose checkpoint storage with transactional guarantees and point-in-time recovery; the checkpoint store is now part of your system of record. Keep checkpoints small by storing large artefacts by reference in object storage, since serialising megabytes of tool output after every step adds latency to every transition. Define retention: completed runs might keep checkpoints for 30 days for debugging, while regulated actions keep audit records far longer. Resume must re-validate the world, not just restore state — an approval granted yesterday for a price that changed overnight should be re-confirmed, and a tool result cached before a long pause may be stale. Handle concurrent resume attempts with a lease or lock per run id, so two workers cannot both continue the same run after a failover. Surface harness health as metrics: checkpoint write latency, resume count, idempotency-key hit rate, and runs stuck awaiting approval beyond their timeout. A spike in idempotency hits is not noise; it signals retries somewhere upstream that deserve investigation before they become duplicate side effects in a system that lacks protection.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-checkpoint-interval-and-effectively-once-execution">Mechanism: checkpoint interval and effectively-once execution</h3>
+<p>Checkpointing trades a small steady cost for bounded rework after a crash. If a checkpoint costs \(C\) seconds, crashes arrive with mean time between failures \(M\), and checkpoints are taken every \(\tau\) seconds, overhead per unit time is roughly \(C/\tau\) for writing plus \(\tau/(2M)\) for expected lost work (on average half an interval). Minimising the sum gives the classic Young/Daly approximation</p>
+<div class="math-display">\[\tau^{*}\approx\sqrt{2CM},\qquad \text{overhead}^{*}\approx\sqrt{\frac{2C}{M}}\]</div>
+<p>For agents, steps are natural checkpoint points because state changes discretely and side effects cluster at tool calls, so \(\tau\) is usually one step regardless of the formula — but the derivation shows why checkpointing every token is wasteful and every hour is reckless. Idempotency then converts at-least-once retries into effectively-once outcomes, provided the key is recorded atomically with the side effect or the downstream system deduplicates on the key itself.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: checkpoint write cost \(C=0.2\) s, worker mean time between failures \(M=1{,}800\) s (30 minutes, counting deploys). Then \(\tau^{*}=\sqrt{2\times0.2\times1800}=\sqrt{720}\approx27\) s, so checkpointing at step boundaries every few seconds is comfortably inside the efficient region. Sensitivity: if state grows and \(C\) rises to 2 s, \(\tau^{*}=\sqrt{7200}\approx85\) s, arguing for storing large artefacts by reference to keep \(C\) small. Storage: state of 250 KB checkpointed at each of 40 steps is 10 MB per run if all versions are kept; 10,000 runs retained for 30 days is 100 GB, versus keeping only the latest checkpoint plus one per approval gate, roughly 0.5 MB per run or 5 GB total.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Idempotency keys that expire before the maximum pause do: a payment key retained 24 hours cannot protect an approval resumed after 48 hours, so key lifetime must exceed worst-case resume delay. Two workers resuming the same run after failover create split-brain execution unless a lease with fencing tokens ensures a single writer. Schema migration mid-run can make old checkpoints unreadable; version state and fail loudly rather than guessing. Audit logs with hashed payloads prove what happened only if the hash chain or append-only store prevents silent edits. A crash between downstream commit and key recording is the fundamental window; only downstream deduplication or reconciliation queries close it. Clocks skewing across workers corrupt audit ordering unless sequence numbers are authoritative.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Checkpoint after every state transition that precedes a side effect, and keep checkpoint writes under about 5% of step latency by referencing large artefacts externally. Derive idempotency keys from run, step and tool — never from arguments alone — and retain them longer than the maximum approval pause plus retry window. Enforce single-writer leases per run with fencing on resume. Retain full checkpoints for a bounded debugging window (for example 30 days) and audit records per regulatory need, with payloads hashed by default. Test recovery by killing workers at random steps in staging at least per release, asserting zero duplicate side effects.</p>
+<h3 id="audit-design-and-resume-revalidation">Audit design and resume revalidation</h3>
+<p>An audit log should answer four questions without exposing raw payloads: who or what acted, on which run and step, with what inputs (by hash and reference), and what decision or outcome followed. Hash-chaining entries — each record including the hash of its predecessor — makes silent deletion or reordering detectable, which matters when the log is evidence in a customer dispute or regulatory review. Separate audit retention from checkpoint retention: checkpoints are operational and expire in weeks, audit records may need years, and conflating them either destroys evidence or retains sensitive state far too long. Resume is not mere state restoration; it is re-entry into a changed world. Revalidate approvals against current prices and permissions, refresh or discard stale tool results, and re-check that the user still wants the action if the pause was long. Surface harness health as first-class metrics — checkpoint write latency, resume counts, idempotency-key hit rate, runs stuck past approval timeout — because a rising key-hit rate signals upstream retries that will eventually find an unprotected side effect.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe idempotent requests</a></li>
+<li><a href="https://docs.temporal.io/">Temporal documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Checkpoint every transition; resume from state, not from model memory.</li>
@@ -525,7 +579,7 @@ else: execute; store (key, result) atomically with the side effect</code></pre>
 <li>Version state schemas; test recovery by actually killing processes.</li>
 </ul></article><nav class='pager'><a href='0155-multi-agent-orchestration-build-lite-orchestrator-workers-critic.html'>&larr; Multi-agent orchestration build-lite (orchestrator + workers + critic)</a><a class='next' href='0157-trajectory-logging-and-evaluation.html'>Trajectory logging and evaluation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-checkpoint-interval-and-effectively-once-execution'>Mechanism: checkpoint interval and effectively-once execution</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#audit-design-and-resume-revalidation'>Audit design and resume revalidation</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

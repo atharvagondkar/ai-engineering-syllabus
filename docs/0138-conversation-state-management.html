@@ -4,6 +4,9 @@
 <title>Conversation/state management · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="conversation-state-management">Conversation/state management</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Conversation/state management</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,588 words · ~8 min read</div><article><h1 id="conversation-state-management">Conversation/state management</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Conversation and state management is how an LLM application remembers what has happened across turns: message history, summarised context, user profile and preferences, task state such as slots filled in a booking flow, tool results, and long-term memory retrieved when relevant. Because model APIs are stateless, the application owns state and decides what portion of it enters each prompt within the context window.</p>
@@ -490,7 +493,24 @@
 <pre><code>prompt_tokens = system + state_summary + retrieved_memory + recent_history + tool_results</code></pre>
 <p>must stay below the context limit with room reserved for output. Concurrency matters: simultaneous messages, retries, and multi-device access need ordering and idempotency so state does not fork. Privacy rules govern retention, user visibility, correction, and deletion of stored memory.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Conversation turns</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">State store per session</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Summary + recent history</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Prompt assembly</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Reply, state updated</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Conversation turns       |
 +--------------------------+
               |
@@ -512,7 +532,7 @@
               v
 +--------------------------+
 | Reply, state updated     |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a travel-planning assistant runs conversations averaging 40 turns. Sending full history costs about 18,000 input tokens by the final turns. The application instead keeps the last 8 turns verbatim, a rolling summary of earlier turns capped at 600 tokens, and a structured trip object — destinations, dates, budget, travellers — updated by tool calls. Average prompt size falls to about 4,500 tokens, cost per conversation drops roughly 70%, and evaluation shows task completion unchanged, because decisions live in the structured object rather than being re-derived from prose each turn. A bug where the summary dropped a visa constraint is fixed by pinning constraints in structured state, never only in summaries.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,18 @@
 <p><strong>Q3: What belongs in long-term memory?</strong> Durable, user-approved facts and preferences with timestamps and deletion controls — not every utterance.</p>
 <p><strong>Q4: Two messages arrive simultaneously. State handling?</strong> Serialise per conversation or use versioned state updates with conflict detection; never let turns fork silently.</p>
 <p><strong>Q5: How do you evaluate state management?</strong> Multi-turn task scenarios measuring completion, contradiction rate, and cost per conversation as history grows.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: full-history replay costs quadratically.</strong> Because the model is stateless, sending the whole conversation each turn means turn \(t\) carries every previous exchange. If each exchange adds \(a\) tokens and the fixed system prompt is \(s\) tokens, prompt size at turn \(t\) is \(s + a(t-1)\), and cumulative input tokens over \(T\) turns are:</p>
+<div class="math-display">\[\sum_{t=1}^{T} \big(s + a(t-1)\big) = Ts + a\frac{T(T-1)}{2}\]</div>
+<p>The quadratic term is the argument for state management in one line: conversation length, not turn count alone, drives cost and latency, and the most expensive turns are the last ones, where the user is most invested. Summarisation converts the quadratic into roughly linear growth by capping history at a summary plus a verbatim window, but introduces a new failure process: each rewrite of the summary can drop or distort a fact. If a given fact survives each summarisation with probability \(r\), after \(k\) rewrites it survives with probability \(r^k\) — summarisation is lossy compression applied repeatedly to its own output. Structured state avoids both failure modes for facts the workflow depends on: slots, constraints, and decisions stored as data are neither re-billed as prose every turn nor subject to summariser drift, and code can validate them.</p>
+<p><strong>Second worked example (hypothetical).</strong> A coaching assistant runs 60-turn conversations; each exchange adds 300 tokens and the system prompt is 800. Full replay costs \(60 \times 800 + 300 \times \frac{60 \times 59}{2} = 48{,}000 + 531{,}000 = 579{,}000\) input tokens per conversation, with the final prompt at \(800 + 300 \times 59 = 18{,}500\) tokens. A capped design — system 800, rolling summary 600, last 10 exchanges verbatim at 3,000 — never exceeds 4,400 tokens per turn, so cumulative cost is at most \(60 \times 4{,}400 = 264{,}000\) tokens, a saving of at least 54%. Sensitivity: if exchanges average 600 tokens instead, full replay rises to \(48{,}000 + 600 \times 1{,}770 = 1{,}110{,}000\) tokens, while keeping only the last 5 exchanges verbatim holds the same 4,400 cap and the same 264,000 ceiling — the capped design's cost is insensitive to verbosity, the replay design's is not. Summary fidelity: at \(r = 0.98\) per rewrite, a constraint mentioned in turn 2 survives 10 rewrites with probability \(0.98^{10} \approx 0.82\), so roughly one conversation in five loses it unless it is pinned in structured state.</p>
+<p><strong>Edge cases and failure modes.</strong> Summaries silently drop negations and constraints — "no peanuts" becomes "discussed food preferences" — which is why constraints belong in structured state. Contradictory user statements need recency and explicit correction handling, not two facts coexisting in memory. Long-term memory written without user consent, or never expired, creates privacy and staleness liabilities; a remembered preference from last year can be wrong today. Concurrent messages from two devices fork the history unless turns are serialised or state is versioned. Tool results stored verbatim bloat state and can re-inject stale or malicious content every turn. Deletion requests must reach summaries and embeddings, not only raw messages.</p>
+<p><strong>Decision rules.</strong> Budget prompt tokens explicitly per turn — for example system, summary, structured state, retrieved memory, and recent history each with a cap — and alert when any component grows past its allocation. Keep the last 6–10 exchanges verbatim, summarise older turns, and pin decisions, constraints, and identifiers in structured state that code owns. Trigger summarisation by token count, not turn count. Store long-term facts only with a write policy: durable, user-visible, timestamped, and deletable, with expiry for anything time-sensitive. Evaluate state handling on multi-turn scenarios measuring task completion and contradiction rate at turn 40, not only turn 3, because the quadratic cost and summary drift both appear late.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://developers.openai.com/docs/guides/conversation-state?api-mode=chat">OpenAI conversation state guide</a></li>
+<li><a href="https://langchain-ai.github.io/langgraph/">LangGraph documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>The model is stateless; your application is the memory.</li>
@@ -551,7 +583,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Define state schemas and retention periods before building chat features, including what is stored, where, and for how long. Instrument prompt token counts by component so cost growth is visible per conversation. Create long-conversation test scenarios that exceed the context window and verify behaviour at the boundary. Give users a way to view and delete stored memory where the product keeps any; trust and regulation both point the same way.</p></article><nav class='pager'><a href='0137-tool-function-calling-implementation.html'>&larr; Tool/function calling implementation</a><a class='next' href='0139-prompt-templating-and-versioning-in-code.html'>Prompt templating and versioning in code &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

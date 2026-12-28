@@ -4,6 +4,9 @@
 <title>Building and consuming an MCP server · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="building-and-consuming-an-mcp-server">Building and consuming an MCP server</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Building and consuming an MCP server</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,671 words · ~8 min read</div><article><h1 id="building-and-consuming-an-mcp-server">Building and consuming an MCP server</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The Model Context Protocol (MCP) is an open protocol (verify current revision, transports, and lifecycle in the Model Context Protocol specification, https://modelcontextprotocol.io/specification/2025-11-25) standardising how LLM applications connect to external tools, data, and prompts. An MCP server exposes capabilities — tools the model can call, resources it can read, and prompt templates — through a defined JSON-RPC interface; an MCP client, embedded in an application or agent host, discovers and invokes them. Building and consuming a server means implementing both sides of that contract securely.</p>
@@ -488,7 +491,24 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Transport options include stdio for local servers launched as subprocesses and streamable HTTP for remote servers, with authentication for the latter. The lifecycle: client and server initialise and negotiate protocol version and capabilities; the client lists tools, resources, and prompts; the model, via the host, selects tool calls; the client sends <code>tools/call</code> requests with arguments; the server validates, executes, and returns structured content. Tool definitions carry names, descriptions, and JSON Schemas for inputs, exactly as in function calling, but now portable across hosts. Resources are URI-addressed readable content; prompts are reusable templates with arguments. Servers must treat all inputs as untrusted, enforce authorisation per tool, sandbox filesystem or network access, and return errors the model can act on. Sampling and elicitation features let servers request model completions or user input through the client, with consent boundaries.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP host/client</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Discover tools/resources</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Call tool via protocol</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Server executes, bounded output</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Audit log</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------------+
 | MCP host/client                 |
 +---------------------------------+
                  |
@@ -510,7 +530,7 @@
                  v
 +---------------------------------+
 | Audit log                       |
-+---------------------------------+</code></pre>
++---------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an engineering team builds an MCP server over its internal metrics API exposing three tools — <code>query_metric</code>, <code>list_dashboards</code>, <code>get_alert_history</code> — each read-only, authenticated with the caller's token, and capped at 30 days of data per query. Developers consume it from their coding assistant, analysts from a chat client, and an incident bot uses the same server during outages. One implementation, three hosts. When a tool description proves ambiguous and models keep passing dashboard names where IDs belong, the team fixes the description and schema once, and every client improves. Audit logs at the server record who queried what, regardless of host.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -536,6 +556,19 @@
 <p><strong>Q3: Security model for an MCP server?</strong> Least-privilege tools, authenticated callers, input validation, sandboxed execution, bounded outputs, and audit logs; model requests are untrusted.</p>
 <p><strong>Q4: Local stdio versus remote HTTP?</strong> Stdio for personal/developer tools with local trust; HTTP with real authentication for shared organisational servers.</p>
 <p><strong>Q5: How do you test an MCP server?</strong> Protocol-level tests with a reference client, schema validation tests, permission tests, and model-in-the-loop evaluations of tool selection.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>MCP separates capability discovery from invocation. During initialisation client and server exchange protocol versions and capability flags; only negotiated features may be used. For a tool \(t\) with JSON Schema \(S_t\), a call is admissible only when arguments \(a\) validate against \(S_t\), the authenticated principal \(u\) holds permission \(P(u,t)\), and output size is bounded by \(B_t\). Formally, execution is a guarded transition rather than direct function access:</p>
+<div class="math-display">\[\mathrm{call}(u,t,a)=\mathrm{exec}_t(a)\ \text{iff}\ a\models S_t \land P(u,t) \land |\mathrm{out}|\le B_t,\ \text{else error}\]</div>
+<p>The guard matters because the model, not a trusted programmer, chooses \(t\) and synthesises \(a\) from possibly poisoned context. Descriptions therefore affect selection probability, while schemas constrain argument shape; neither provides authorisation. Resources differ: a URI identifies readable state, so freshness, access control and MIME type belong in metadata. Prompts are templates, not privileged instructions, and arguments interpolated into them remain untrusted. For remote HTTP, OAuth-style bearer validation, audience checking and per-tool scopes should occur server-side on every request, never inferred from a client's claimed identity. Stdio removes network exposure but inherits the launching user's filesystem and environment, so its trust boundary is the local account.</p>
+<p><strong>Second worked example (hypothetical).</strong> A metrics server receives 20,000 calls/day. Unbounded <code>query_metric</code> returns a median 4,000 tokens and a p95 of 60,000 tokens; assume mean 9,000. Daily tool-output volume is \(20{,}000\times9{,}000=180\) million tokens. Capping rows and aggregating server-side to mean 900 tokens reduces this to 18 million, a 90% saving, before model pricing. Sensitivity: if only 30% of calls hit the cap and the rest stay at 4,000, the new mean is \(0.3(900)+0.7(4{,}000)=3{,}070\), still a 66% reduction from 9,000. If pagination causes models to make three calls instead of one for 20% of tasks, effective calls rise by 40% on that subset, i.e. 8% overall; volume becomes \(18\times1.08=19.44\) million, so the cap still wins. The design target is therefore not minimal output, but bounded output with continuation tokens when completeness matters.</p>
+<p>Edge cases include version skew where a host supports tools but not elicitation; tool-list changes mid-session requiring <code>list_changed</code> handling; duplicate tool names from multiple servers needing namespacing; cancellation of a long query whose database work continues; and structured output that validates syntactically yet contains instructions. Sampling reverses the usual direction and can leak server data into a model or create cost without user consent. A server returning errors as ordinary text may cause the model to treat failure as evidence, whereas protocol errors and tool errors need distinct handling. Timeouts must propagate so orphaned subprocesses and HTTP requests do not accumulate.</p>
+<p>Decision rules: expose read-only tools first; split write tools by reversibility and require confirmation for irreversible actions. Reject any tool accepting raw SQL, shell, arbitrary paths or URLs unless a sandbox and allowlist make its reachable set enumerable. Cap output at, say, 2,000–8,000 tokens by default and paginate beyond that. Add a tool only when its description can state when not to use it; if two tools overlap, merge or rename before adding routing prompts. Choose stdio for single-user local data, HTTP when central audit, revocation or shared state matters. Test negative permissions, schema fuzzing, cancellation and poisoned resource content in CI; a happy-path reference-client demo is insufficient.</p>
+<p>Operationally, treat tool definitions as versioned API contracts: renaming a tool, tightening a schema or changing error semantics can break every host simultaneously, so publish changelogs, keep deprecated aliases briefly, and run contract tests against representative clients. Observability should record tool name, caller, latency, result size and error class, but not raw arguments containing secrets or personal data. For consuming servers, the host needs its own policy layer: allowlist servers, pin versions or checksums for local executables, display write actions for approval, and isolate servers so one compromised integration cannot invoke another's tools with elevated context. Capability negotiation also shapes fallback behaviour; if a server lacks structured output, the client may parse text, but that weaker path should be labelled and tested rather than silently assumed equivalent. Finally, measure tool-selection accuracy and argument-error rate per tool after launch. A tool that models choose incorrectly in more than a few percent of eligible tasks needs a sharper description, narrower scope or removal, because additional prompt instructions in every host are a sign the server contract itself is unclear.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-11-25">Model Context Protocol specification</a></li>
+<li><a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0 specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>MCP standardises tool/resource/prompt access between hosts and servers.</li>
@@ -549,7 +582,7 @@
 <p>Start with a read-only server over one well-understood data source and a single client, then expand hosts once tool descriptions prove reliable. Write permission tests before features: verify that unauthenticated and under-privileged callers are refused. Cap result sizes and query ranges in the server, not by trusting clients. Version the server's tools like an API, since every connected host is a consumer that can break.</p>
 <p>A good MCP server feels boring: narrow tools, clear schemas, predictable errors, and logs that answer who did what.</p></article><nav class='pager'><a href='0140-frameworks-literacy-langchain-llamaindex-concepts-langgraph-for-stateful-workflo.html'>&larr; Frameworks literacy (LangChain/LlamaIndex concepts, LangGraph for stateful workflows — understand primitives, avoid framework lock-in blindness)</a><a class='next' href='0142-ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging.html'>AI gateway patterns (routing, fallback, rate limiting, caching, logging) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

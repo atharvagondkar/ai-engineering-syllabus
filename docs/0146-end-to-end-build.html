@@ -4,6 +4,9 @@
 <title>End-to-end build · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="end-to-end-build">End-to-end build</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>End-to-end build</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,660 words · ~8 min read</div><article><h1 id="end-to-end-build">End-to-end build</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An end-to-end RAG build is a complete retrieval-augmented generation system taken from raw documents to a usable, evaluated, monitored application: ingestion, parsing, chunking, embedding, indexing, retrieval, reranking, prompt assembly, generation with citations, a user interface or API, evaluation harness, and operational logging. The exercise matters because production failures live at the seams between components that each looked fine in isolation.</p>
@@ -488,7 +491,24 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>The reference architecture: sources sync into a raw store; parsers extract structured text with provenance; chunking with metadata produces indexable units; an embedding pipeline writes vectors plus sparse index entries; queries pass through understanding (rewriting, filters), hybrid retrieval, reranking, and context assembly under a token budget; the model generates with citation requirements; post-checks verify citations resolve to retrieved chunks. Cross-cutting: authentication and per-user document permissions enforced at retrieval, logging of queries, retrieved IDs, prompt and model versions, tokens, latency, and feedback. Evaluation runs offline on a labelled question set and online via sampled human or model grading. Deployment separates ingestion workers from query serving so reindexing never blocks answers, and index versions swap atomically.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sources</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Ingest + parse + chunk</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Embed + index (ACL)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Retrieve + rerank + generate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Cited answer, traced</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Sources                      |
 +------------------------------+
                 |
@@ -510,7 +530,7 @@
                 v
 +------------------------------+
 | Cited answer, traced         |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal policy assistant over 38,000 documents. Week one: ingestion and hybrid retrieval with citations, evaluated on 200 questions written with subject experts — answer correctness 68%, citation accuracy 81%. Error analysis attributes most failures to stale document versions and table parsing, not the model. Fixes: version-aware filtering, table-aware chunking, reranking, and an abstention threshold when retrieval scores are weak. Correctness reaches 84% with 6% abstentions. Launch includes per-department permissions, feedback buttons feeding the evaluation set, and dashboards for latency, cost per query, and abstention rate. The build's value was the feedback loop, not any single component.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -538,6 +558,19 @@
 <p><strong>Q3: Documents update hourly. Design?</strong> Incremental ingestion with stable IDs, delete propagation, versioned indexes, and freshness metrics per source.</p>
 <p><strong>Q4: Where do RAG systems usually fail?</strong> Parsing, chunking, stale versions, permissions, and weak-retrieval hallucination — rarely the generation model alone.</p>
 <p><strong>Q5: Cost and latency controls?</strong> Rerank-then-trim context, model routing, caching, token budgets, and per-query cost logging.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>An end-to-end RAG system succeeds only if every stage preserves enough signal. If parsing retains the needed fact with probability \(p_1\), chunking keeps it intact \(p_2\), retrieval surfaces it \(p_3\), context assembly includes it \(p_4\), and generation uses it faithfully \(p_5\), an independence approximation gives:</p>
+<div class="math-display">\[P(\text{correct})\approx\prod_{i=1}^{5}p_i\]</div>
+<p>Five stages at 95% each yield \(0.95^5\approx77\%\), explaining why polished generation cannot rescue mediocre ingestion or retrieval. The stages are not truly independent—bad parsing hurts retrieval and citation together—so the product is a diagnostic heuristic, not a guarantee. Token budgeting is a knapsack: select chunks maximising expected evidence value subject to context limit, diversity and permission constraints. More chunks raise recall but dilute attention and increase cost; reranking improves value density before selection. Permissions must be applied during retrieval, because post-filtering can leak through counts, citations or model exposure and can leave too few permitted chunks. Atomic index swaps separate build correctness from serving availability: build version \(v+1\), validate counts and sample queries, then switch an alias.</p>
+<p><strong>Second worked example (hypothetical).</strong> A policy assistant evaluates 400 questions. Recall@6 is 88%, so at most 352 questions have evidence in context. Faithful generation given evidence is 92%, predicting about \(352\times0.92=324\) correct answers, or 81%, before abstentions. Improving the model to 96% faithfulness raises this to 338, a gain of 14. Improving recall to 94% at the original faithfulness gives \(376\times0.92=346\), a gain of 22. Sensitivity: if half the newly retrieved evidence is stale, effective recall gain halves and the model upgrade wins. If abstention triggers on 5% of answerable questions, correct answers fall by about 16, so abstention thresholds must be tuned against the cost of wrong answers versus no answer. Cost sensitivity: increasing context from 6 to 12 chunks of 400 tokens adds 2,400 input tokens/query; at a hypothetical $3 per million, that is $0.0072/query or $720 per 100,000 queries, justified only by measured correctness gains.</p>
+<p>Edge cases include tables split from headers, scanned PDFs with OCR errors, duplicate near-identical policies with different effective dates, and documents whose permissions differ by section. Evaluation questions written from the same chunks used for tuning inflate scores. Citation verification can pass formally while the cited chunk supports only part of a compound claim. Feedback buttons over-represent angry or expert users. A corpus may contain the answer in an image, spreadsheet formula or linked attachment that text extraction drops. Multi-turn questions need conversational context for retrieval, but rewriting can inject assumptions the user never made.</p>
+<p>Decision rules: build a labelled set with answerable, unanswerable and permission-restricted questions before tuning. Require recall@k, faithfulness, citation support, abstention and cost per query on every release; block promotion if any guardrail regresses beyond a preset margin. Prefer hybrid retrieval plus reranking for heterogeneous corpora, and choose \(k\) by correctness per token, not recall alone. Pre-filter by ACL and effective date in the index. Ship vertical slices source by source, with index versioning, rollback and query traces from day one. Investigate failures by stage counts; fund the stage with the largest attributable loss, not the most fashionable component.</p>
+<p>Data contracts between stages prevent silent corruption: parsers emit provenance and document version, chunkers emit stable IDs and offsets, retrievers return scores and ACL-filtered IDs, and generators return citations that resolve to those IDs. Each contract should be schema-validated and versioned, because a field renamed in ingestion can otherwise degrade answers weeks later. Security review should test prompt injection inside documents, since retrieved text is untrusted input that may instruct the model to ignore policy or reveal other chunks. Cost and latency budgets belong in architecture decisions from the start, including embedding updates, reranker calls and evaluation judge spend. Human feedback needs a triage path into labelled evaluation data, with duplicates and abusive submissions filtered. Operational runbooks should cover index corruption, embedding-provider outage, stale source sync and model-provider failure, each with a degraded mode that is honest to users. A launch checklist should verify backups, rollback, audit logging, data-retention behaviour and support ownership. The strongest signal of maturity is not component sophistication but how quickly the team can explain a bad answer: which document version, chunks, prompt, model and permissions produced it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+<li><a href="https://arxiv.org/abs/2004.04906">Dense Passage Retrieval for Open-Domain Question Answering</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Build the seams: updates, permissions, evaluation, failure behaviour.</li>
@@ -551,7 +584,7 @@
 <p>Write the evaluation question set with domain experts before building retrieval, and keep it versioned as the corpus evolves. Decide permission model, freshness targets, and abstention behaviour in the design document, not during launch week. Ship to a small pilot group with feedback capture and weekly error review. Track cost per query and correctness together; optimising either alone distorts the system.</p>
 <p>A useful build sequence is vertical slices rather than horizontal layers: one document source, one user group, and the full path to cited answers in the first iteration, then widen sources and users. Each slice exercises ingestion, permissions, retrieval, generation, and evaluation together, surfacing integration problems while scope is small. Resist adding agent features, personalisation, or multi-modal inputs until the core question-answering loop meets its correctness and abstention targets, because every added capability multiplies the evaluation surface. Document known limitations for pilot users explicitly; trust grows faster when a system states what it cannot do.</p></article><nav class='pager'><a href='0145-latency-optimisation-basics.html'>&larr; Latency optimisation basics</a><a class='next' href='0147-freshness-update-delete-handling.html'>Freshness/update/delete handling &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

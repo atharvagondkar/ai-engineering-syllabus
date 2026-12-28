@@ -4,6 +4,9 @@
 <title>Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="voice-agent-build-lite-asr-llm-tts-pipeline-latency-budget">Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,675 words · ~8 min read</div><article><h1 id="voice-agent-build-lite-asr-llm-tts-pipeline-latency-budget">Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget)</h1>
 <h2 id="definition">Definition</h2>
 <p>A voice agent is a real-time pipeline: automatic speech recognition (ASR) transcribes the caller, a language model decides the response (often with tools), and text-to-speech (TTS) speaks it, all within a latency budget tight enough to feel conversational. "Build-lite" means assembling this from streaming APIs — partial transcripts, token streaming, sentence-chunked synthesis — with turn-taking, interruption (barge-in) handling, and telephony or WebRTC transport. The engineering is dominated by latency and by the messiness of speech: accents, noise, interruptions, and silence.</p>
 <h2 id="intuition">Intuition</h2>
@@ -490,12 +493,41 @@
                     + first_sentence_buffer + TTS_first_chunk + transport</code></pre>
 <p>Turn-taking uses voice activity detection plus semantic endpointing — "I need to change my booking to—" should not trigger a response just because of a breath. Barge-in: if the user speaks while TTS plays, stop playback immediately, truncate the assistant's recorded turn to what was actually heard, and feed the interruption into context. Tool calls during conversation need filler ("Let me check that for you") or hold music, because silence during a 3-second lookup reads as a dropped call. Numbers, dates, and names need spoken-form normalisation, and confirmation strategies for critical details: "That's B as in Bravo, correct?"</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  mic --&gt; [VAD/endpoint] --&gt; [ASR streaming] --&gt; [LLM streaming]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="38" text-anchor="middle">mic</text>
+<line class="dg-arrow" x1="184" y1="34" x2="232" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="38" text-anchor="middle">[VAD/endpoint]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="38" text-anchor="middle">[ASR streaming]</text>
+<line class="dg-arrow" x1="628" y1="34" x2="676" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="14" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="38" text-anchor="middle">[LLM streaming]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">speaker &lt;-- [TTS streaming] &lt;-- first sentence chunk</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">latency budget: endpoint 200ms + ASR 150 + LLM TTFT 400</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">TTS first audio 200 + network 100 ~= 1.05s</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">barge-in: user speech</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">stop TTS, cancel LLM, listen again</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>mic --&gt; [VAD/endpoint] --&gt; [ASR streaming] --&gt; [LLM streaming]
                                                        |
   speaker &lt;-- [TTS streaming] &lt;-- first sentence chunk-+
   latency budget: endpoint 200ms + ASR 150 + LLM TTFT 400
                   + TTS first audio 200 + network 100  ~= 1.05s
-  barge-in: user speech --&gt; stop TTS, cancel LLM, listen again</code></pre>
+  barge-in: user speech --&gt; stop TTS, cancel LLM, listen again</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an appointment-booking voice agent. First version waited for full ASR, full LLM response, then full TTS: median time-to-first-audio 3.8 s, and 31% of callers repeated themselves or said "hello?" during pauses. Streaming version: partial ASR, sentence-chunked TTS, filler phrases during calendar lookups. Median time-to-first-audio fell to 950 ms, repeat-rate to 6%, and completed bookings rose from 71% to 84% of calls (hypothetical). Remaining failures were mostly ASR errors on names and postcodes, addressed by spelling confirmation for those fields rather than a bigger model.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -515,6 +547,24 @@
 <p><strong>Q: How do you evaluate?</strong> A: Task completion, time-to-first-audio percentiles, ASR word-error rate on your callers' accents, interruption handling, and human review of sampled calls.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Choose transport early — telephony (SIP/PSTN via a provider) brings phone-number reach and per-minute costs; WebRTC suits in-app voice with better audio quality. Handle jitter, packet loss, and codec transcoding as first-class concerns; a brilliant model behind garbled audio still fails. Build a test harness with recorded and synthetic speech covering accents, background noise, interruptions, and silence, and run it on every prompt or model change. Log per-stage latency percentiles and full transcripts with consent, and review failed calls weekly — voice failure modes are audible in ways metrics flatten. Design escalation to humans with context transfer: the human should receive the transcript and collected details, not make the caller start over. Finally, mind the economics: per-minute costs stack across ASR, LLM, TTS, and telephony, so model choice and response brevity are margin decisions, not just quality ones. Short, confirmable utterances usually beat eloquent paragraphs nobody can skim.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-latency-addition-and-field-accuracy-compounding">Mechanism: latency addition and field-accuracy compounding</h3>
+<p>Time-to-first-audio is a sum of stage delays, \(L=L_{\text{endpoint}}+L_{\text{ASR}}+L_{\text{TTFT}}+L_{\text{sentence}}+L_{\text{TTS}}+L_{\text{transport}}\), but its percentiles are not sums of stage percentiles; the p95 of the total must be measured per call, with stage p95s used only to find the dominant contributor. Endpointing is a detection trade-off: a longer silence threshold reduces premature cut-offs but adds its full value to every turn, so it is the one stage whose cost is paid with probability one. Accuracy compounds across critical fields: if each digit of a spoken number is recognised correctly with probability \(1-w\), an entire \(k\)-digit string is correct with probability</p>
+<div class="math-display">\[P(\text{field correct})=(1-w)^k,\qquad L=\sum_{\text{stages}} L_i\]</div>
+<p>which is why a respectable word-error rate still produces frequent wrong account numbers, and why confirmation, not a marginally better ASR model, is the structural fix.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical budget: endpointing 300 ms, ASR finalisation 150 ms, LLM time-to-first-token 400 ms, first-sentence buffering 100 ms, TTS first chunk 200 ms, transport 80 ms — total \(300+150+400+100+200+80=1{,}230\) ms to first audio. Sensitivity: shortening endpointing to 150 ms saves 150 ms on every turn but risks cutting off hesitant speakers; switching to a faster model with 200 ms TTFT saves 200 ms; doing both reaches 880 ms. On accuracy, with per-digit error \(w=2\%\), a 10-digit number is fully correct with probability \(0.98^{10}\approx81.7\%\), so about 18% of numbers contain an error. A read-back confirmation catching 90% of those errors leaves residual error near \(18.3\%\times0.1\approx1.8\%\). If \(w\) rises to 5% in noise, full correctness falls to \(0.95^{10}\approx59.9\%\) and residual error after confirmation is about 4.0%.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Echo of the agent's own TTS into the microphone triggers false barge-in, making the agent interrupt itself; echo cancellation and playback-aware voice activity detection are mandatory on speakerphone. Overlapping speech and background talkers produce transcripts that mix two speakers into one confident sentence. Silence, coughs and hold music can be hallucinated into words by ASR systems biased toward producing text. Language switching mid-call breaks single-language ASR and TTS settings. Packet loss and jitter stretch effective latency beyond any stage budget unless the jitter buffer is counted. Saying "booked" before the tool confirms creates hallucinated commitments the caller reasonably relies on. Numbers spoken as words ("oh" versus zero) need normalisation before tool calls.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Target time-to-first-audio p50 under about 800 ms and p95 under about 1,200 ms, instrumented per stage per call. Tune endpointing by intent: shorter for yes/no answers, longer for open-ended descriptions, and validate with real recordings including accents and noise. Confirm any field whose compounding error matters — account numbers, dates, amounts — by read-back or spelling, especially when ASR confidence is low. Emit filler within roughly 500 ms when a tool call will exceed about 1.5 seconds, and never claim completion before tool confirmation. Gate releases on task completion, barge-in handling and per-stage latency percentiles from a recorded-speech test harness, not typed transcripts.</p>
+<h3 id="transport-economics-and-escalation-design">Transport, economics and escalation design</h3>
+<p>Transport choice shapes everything downstream. Telephony brings phone-number reach and per-minute carrier costs but narrowband audio that hurts ASR on names and numbers; WebRTC gives wideband audio and in-app control but only reaches users inside your product. Budget jitter explicitly: a jitter buffer absorbing network variation adds fixed delay, so the latency budget measured in a lab understates field latency on poor connections. Economics stack per minute across telephony, ASR, LLM tokens and TTS characters, which makes response brevity a margin decision — a verbose agent that speaks for forty seconds costs more and tests caller patience, while short confirmable utterances usually complete tasks faster. Escalation to a human must transfer context: transcript, collected fields with confidence flags, tool results and the reason for escalation, so the caller never repeats themselves. Design the failure taxonomy before launch — ASR error, endpointing error, tool failure, caller abandonment, successful-but-unconfirmed — and review sampled failed calls weekly, because voice failures are audible in ways aggregate metrics flatten.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2212.04356">Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)</a></li>
+<li><a href="https://platform.openai.com/docs/guides/realtime">OpenAI Realtime API guide</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Optimise time-to-first-audio; stream ASR, LLM, and TTS sentence by sentence.</li>
@@ -524,7 +574,7 @@
 <li>Instrument each stage's p50/p95; evaluate on real speech, not text.</li>
 </ul></article><nav class='pager'><a href='0159-browser-computer-use-agent-awareness-and-risks.html'>&larr; Browser/computer-use agent awareness and risks</a><a class='next' href='0161-when-fine-tuning-beats-prompting-rag-behaviour-format-style-latency-cost-at-scal.html'>When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-latency-addition-and-field-accuracy-compounding'>Mechanism: latency addition and field-accuracy compounding</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#transport-economics-and-escalation-design'>Transport, economics and escalation design</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

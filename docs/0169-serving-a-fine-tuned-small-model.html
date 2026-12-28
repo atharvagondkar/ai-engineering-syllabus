@@ -4,6 +4,9 @@
 <title>Serving a fine-tuned small model · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="serving-a-fine-tuned-small-model">Serving a fine-tuned small model</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Serving a fine-tuned small model</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,674 words · ~8 min read</div><article><h1 id="serving-a-fine-tuned-small-model">Serving a fine-tuned small model</h1>
 <h2 id="definition">Definition</h2>
 <p>Serving a fine-tuned small model means running your own inference — typically a 3B–14B model, possibly with LoRA adapters — behind an API you operate, instead of calling a frontier provider. You own the stack: model artefact, inference engine (vLLM/SGLang-style), GPU capacity, scaling, observability, and uptime. The payoff is unit cost, latency, data control, and customisation; the price is operational responsibility that API providers previously absorbed.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,11 +495,43 @@ example 8B model: ~128 KB/token FP16 -&gt; 1k-token context ≈ 128 MB/request
 GPU memory = weights (8B FP16 ≈ 16 GB) + KV cache + activations</code></pre>
 <p>Latency has two phases: time-to-first-token (prefill, compute-bound) and per-token decode (memory-bandwidth-bound). Autoscaling is slow because model loading takes minutes, so keep warm capacity for baseline and scale on queue depth. Multi-adapter serving lets one base model serve many LoRA tenants with per-request adapter selection.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  client --&gt; [gateway: auth, rate limit] --&gt; [serving engine]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">client</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[gateway: auth, rate limit]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[serving engine]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">continuous batching</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">adapter registry</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">load LoRA per tenant</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">&gt; [GPU: base weights</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">KV cache]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">metrics: TTFT, tokens/s, GPU util, cost/1k</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">autoscale replicas</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>client --&gt; [gateway: auth, rate limit] --&gt; [serving engine]
                                                   | continuous batching
   adapter registry --&gt; load LoRA per tenant ----&gt; [GPU: base weights
                                                   + KV cache]
-  metrics: TTFT, tokens/s, GPU util, cost/1k --&gt; autoscale replicas</code></pre>
+  metrics: TTFT, tokens/s, GPU util, cost/1k --&gt; autoscale replicas</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: serving a fine-tuned 8B classifier/extractor on one 80GB GPU with vLLM, FP8 weights. Load test: 1,900 requests/minute sustained at p95 latency 620 ms for ~300-token inputs and 80-token outputs; GPU cost $2.40/hour hypothetical, giving roughly $0.021 per 1k requests in raw compute versus $0.90 per 1k via a comparable API — before counting engineering time, redundancy, and idle capacity at night. With 3× headroom for peaks and a standby replica, realistic cost lands near $0.09 per 1k, still tenfold cheaper at this volume.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -517,6 +552,18 @@ GPU memory = weights (8B FP16 ≈ 16 GB) + KV cache + activations</code></pre>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Load-test with production-like prompt lengths and concurrency before committing; synthetic short prompts flatter throughput. Pin model, adapter, engine, and quantisation versions as one deployable artefact with a rollback path. Build the fallback to a hosted API from day one, including quality checks that fallback answers meet the same schema. Instrument per-request token counts and queue wait separately from generation time so capacity problems are diagnosable. Plan GPU procurement or cloud reservations against demand forecasts; spot capacity is cheap but interruptible, suiting batch work better than interactive traffic. Handle model-loading time in deployment: rolling updates with warm replicas, never restart the whole fleet at once. Secure the endpoint like any internal service — authentication, rate limits, request logging with PII controls. Revisit the decision quarterly as provider prices and open models move; self-hosting is a position to re-justify, not a permanent identity.</p>
 <p>Capacity decisions should be revisited as traffic shape changes: a fleet sized for interactive daytime peaks may run batch evaluation or embedding jobs overnight to lift utilisation, provided preemption cannot starve morning traffic. Spot or preemptible GPU capacity suits those batch workloads and can halve their cost, while interactive replicas stay on reliable capacity. Also plan model-loading and warm-up in deployment pipelines — a replica is not capacity until weights are loaded, CUDA graphs captured, and a smoke request passes, which can take several minutes. Health checks must reflect that reality, or load balancers will route users to replicas still warming up and manufacture the latency spike you were scaling to avoid.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> Serving economics are set by memory. Weights occupy a fixed footprint; the KV cache grows per token per request at \(2 \times L \times H_{\mathrm{kv}} \times d_{\mathrm{head}} \times b\) bytes, where \(L\) is layers, \(H_{\mathrm{kv}}\) key-value heads, \(d_{\mathrm{head}}\) head dimension, and \(b\) bytes per element. Whatever GPU memory remains after weights bounds total cached tokens, hence concurrency at a given context length. Decode is memory-bandwidth-bound: each step streams the weights from HBM, so a single sequence cannot exceed roughly bandwidth divided by weight bytes in tokens per second, and batching amortises that stream across sequences until compute or KV capacity binds. Prefill is the opposite regime, compute-bound over the prompt, setting time-to-first-token. Little's law, \(L = \lambda W\), connects arrival rate \(\lambda\) and residence time \(W\) to mean concurrency, which is what the KV budget must support at peak, not on average.</p>
+<div class="math-display">\[M_{\mathrm{KV/token}} = 2\,L\,H_{\mathrm{kv}}\,d_{\mathrm{head}}\,b, \qquad L_{\mathrm{conc}} = \lambda W, \qquad \text{decode tok/s} \lesssim \frac{\text{HBM bandwidth}}{\text{weight bytes}} \times \text{batch}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> A fine-tuned 8B model has 32 layers, 8 KV heads, head dimension 128, served with FP8 KV cache (\(b=1\)): KV cost is \(2 \times 32 \times 8 \times 128 = 65{,}536\) bytes, about 64KB per token. At 800 tokens average total context, each request holds roughly 51MB of KV. Traffic peaks at 25 requests/second with mean residence 1.6 seconds, so Little's law gives 40 concurrent requests and about 2.0GB of KV — comfortable beside 8GB of FP8 weights on an 80GB card. Decode demand is \(25 \times 120 = 3{,}000\) output tokens/second against a measured 4,200 tokens/second at that batch size, 71% utilisation. Sensitivity: a marketing spike at 1.8 times peak pushes demand to 5,400 tokens/second, above capacity, and queues grow without bound until traffic falls; doubling context to 1,600 tokens doubles KV per request and halves the concurrency the cache supports. Headroom, not average throughput, is the capacity plan.</p>
+<p><strong>Edge cases and failure modes.</strong> Long-tail prompts evict KV blocks and trigger preemption or recomputation, so p99 latency is set by your longest contexts, not your median. Adapter switching fragments batches in multi-tenant serving. Quantisation that looked free on benchmarks can erase the fine-tune's edge on the target task. Cold starts include weight loading, CUDA graph capture, and warmup; a replica passing a shallow health check may still be minutes from real capacity. Spot-instance reclamation during peak converts savings into an outage without a fallback. Utilisation averaged over 24 hours hides the idle night fleet that destroys unit economics.</p>
+<p><strong>Decision rules.</strong> Size for peak concurrency from Little's law with at least 1.5–2 times headroom on decode throughput, and verify with load tests using production prompt-length distributions. Keep warm baseline replicas; autoscale on queue depth, accepting that scale-up lags minutes. Re-run the task eval after any quantisation or engine change, treating model plus adapter plus engine plus precision as one artefact. Build provider-API fallback for overflow and outage from day one, with schema checks on fallback outputs. Recompute cost per 1k tasks monthly including idle capacity and engineering time; if utilisation stays under roughly 30%, the API was probably cheaper.</p>
+<p><strong>Operations note.</strong> Treat the serving stack as a product with an error budget: define latency and availability objectives, alert on queue depth and KV-cache utilisation before users feel them, and rehearse replica loss. Rolling deployments must warm new replicas fully before draining old ones, and rollback must restore the previous model-adapter-engine combination as a unit. Log per-request token counts, adapter identity, queue wait, and generation time separately, so capacity problems are diagnosable from data rather than guesswork. The teams that regret self-hosting usually regret missing operations, not the model; budget for that work explicitly when comparing against an API invoice.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Kwon et al., Efficient Memory Management for Large Language Model Serving with PagedAttention: https://arxiv.org/abs/2309.06180</li>
+<li>Yu et al., Orca: A Distributed Serving System for Transformer-Based Generative Models: https://arxiv.org/abs/2206.01386</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Continuous batching + paged KV cache are the throughput engines.</li>
@@ -526,7 +573,7 @@ GPU memory = weights (8B FP16 ≈ 16 GB) + KV cache + activations</code></pre>
 <li>Utilisation decides economics — idle GPUs lose to APIs.</li>
 </ul></article><nav class='pager'><a href='0168-catastrophic-forgetting.html'>&larr; Catastrophic forgetting</a><a class='next' href='0170-managed-fine-tuning-apis-vs-self-managed.html'>Managed fine-tuning APIs vs self-managed &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

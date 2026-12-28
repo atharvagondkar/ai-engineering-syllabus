@@ -4,6 +4,9 @@
 <title>Tool/function calling implementation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-function-calling-implementation">Tool/function calling implementation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Tool/function calling implementation</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,575 words · ~8 min read</div><article><h1 id="tool-function-calling-implementation">Tool/function calling implementation</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tool or function calling lets a language model request execution of defined functions — searching a database, calling an API, running a calculation — by emitting structured arguments matching a declared schema. The application validates and executes the call, returns the result to the model, and the model continues, possibly calling more tools before answering. The model decides what to call; the application retains authority over whether and how it runs.</p>
@@ -488,7 +491,24 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Each tool is declared with a name, a description written for the model, and a JSON Schema for parameters. The loop: send messages plus tool definitions; the model responds with text or one or more tool calls; the application validates arguments against the schema and business rules, executes with timeouts and least-privilege credentials, and appends results as tool messages; repeat until the model answers or a step budget is exhausted. Parallel calls handle independent lookups. Error results should be informative and structured so the model can correct itself: “customer_id not found; check format CUST-####” beats a stack trace. Idempotency keys protect mutating tools from duplicate execution on retries. State-changing or irreversible tools require confirmation gates, dry-run modes, or human approval proportional to risk.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Model tool call JSON</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Validate args + auth</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Execute function</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Result to model, answer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | User request            |
 +-------------------------+
              |
@@ -512,7 +532,7 @@
 | Result to model, answer |
 +-------------------------+
              |
-           &lt;-- repeat until stop condition / budget</code></pre>
+           &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support assistant has tools <code>get_order</code>, <code>get_shipment</code>, and <code>issue_refund</code>. A user asks where their parcel is and whether they can get a refund for late delivery. The model calls <code>get_order</code> and <code>get_shipment</code> in parallel, learns the parcel is two days late, then proposes <code>issue_refund</code> for the shipping fee. Because refunds move money, the application requires the amount to be within policy limits and logs the action with the conversation ID; amounts above a threshold route to a human. The final answer cites the tracking status and refund reference. Total: three tool calls, two model turns after the initial, and a full audit trail.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,18 @@
 <p><strong>Q3: A tool keeps failing. Model behaviour design?</strong> Return structured, corrective errors; cap retries per tool; let the model explain the failure to the user after budget exhaustion.</p>
 <p><strong>Q4: Parallel versus sequential calls?</strong> Parallel for independent reads; sequential when later arguments depend on earlier results or actions mutate state.</p>
 <p><strong>Q5: How do you test tool-using systems?</strong> Mock tools with recorded responses, scenario tests asserting call sequences, and adversarial tests for injection and permission boundaries.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: reliability multiplies across the loop.</strong> A tool-using workflow succeeds only if every step succeeds: the model selects the right tool, generates valid arguments, the tool executes, and the result is interpreted correctly. If step \(i\) succeeds with probability \(q_i\), end-to-end success over \(n\) steps is:</p>
+<div class="math-display">\[P(\text{success}) = \prod_{i=1}^{n} q_i\]</div>
+<p>This product is the central design constraint of tool calling. Individually impressive steps compound into mediocre workflows, and the only levers are fewer steps, higher per-step reliability, verification steps that catch and repair errors, or human checkpoints that reset the product. Latency composes differently: sequential calls add, so total time is the sum of model turns and tool executions, while independent parallel calls cost roughly the maximum of the branch times plus one model turn. Token cost also compounds, because tool definitions are resent on every model turn and tool results accumulate in context; a verbose tool result is paid for again on every subsequent turn unless it is summarised or truncated. The application, not the model, owns the loop invariants: step budget, per-tool timeout, argument validation against business rules, authorisation scoped to the user, and idempotency for mutating calls.</p>
+<p><strong>Second worked example (hypothetical).</strong> A five-step workflow — look up account, check eligibility, fetch pricing, create quote, send summary — has per-step model-selection accuracy of 98% and tool execution success of 97%, so \(q = 0.98 \times 0.97 = 0.9506\) per step. End-to-end success is \(0.9506^5 \approx 0.776\): roughly one workflow in four fails somewhere despite each step looking reliable in isolation. Sensitivity: shortening to three steps raises success to \(0.9506^3 \approx 0.859\). Improving selection to 99% and execution to 99.5% gives \(q = 0.985\) and \(0.985^5 \approx 0.927\) over five steps — better, but still a 7% failure rate that needs a designed recovery path, not an apology string. Token sensitivity: twelve tool definitions averaging 250 tokens add 3,000 input tokens to every model turn; over six turns that is 18,000 tokens of tool-schema overhead per workflow before any user content, which prompt caching or exposing only task-relevant tools can cut sharply.</p>
+<p><strong>Edge cases and failure modes.</strong> Tool results are untrusted input: a web page, ticket, or document returned by a tool can contain instructions aimed at the model, so results must be treated as data, never as commands. A timeout on a mutating tool is ambiguous — the refund may or may not have executed — and blind retry double-pays; idempotency keys and status checks resolve the ambiguity. The model can hallucinate identifiers that pass schema validation but refer to nothing, or to another customer's record if authorisation is checked against the argument rather than the session. Parallel calls that secretly depend on each other, or that mutate shared state, race. Huge tool results — a full table dump — blow the context window and bury the relevant field. Error messages that leak stack traces or internal hostnames teach the model nothing useful and expose internals in logs.</p>
+<p><strong>Decision rules.</strong> Budget steps explicitly, typically 5–10 model turns, and design the exhausted-budget behaviour before launch. Gate mutating tools by blast radius: read-only tools run freely, reversible writes run with logging, irreversible or money-moving actions above a stated threshold require human confirmation. Validate arguments server-side against the authenticated user's permissions, never trusting model-supplied identifiers. Return structured, corrective errors the model can act on, cap retries per tool at two, and truncate or summarise tool results to the fields the next step needs. Expose the smallest tool set that covers the task — selection accuracy falls as similar tools multiply — and evaluate end-to-end task success, not per-call accuracy, since the product rule is what users experience.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://platform.openai.com/docs/guides/function-calling">OpenAI function calling guide</a></li>
+<li><a href="https://modelcontextprotocol.io/">Model Context Protocol</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Model proposes, application validates and executes.</li>
@@ -552,7 +584,7 @@
 <p>Catalogue tools with owners, permission scopes, and risk tiers before exposing them to a model. Log every proposed call, validation outcome, execution result, and latency, keyed by conversation, so failures can be replayed. Build an evaluation suite of user requests with expected tool sequences, including requests that should trigger no tool at all. Review tool-call logs weekly for selection errors and near-miss arguments; these are the cheapest reliability improvements available.</p>
 <p>Start with read-only tools, prove selection accuracy, and only then grant the model the ability to change the world.</p></article><nav class='pager'><a href='0136-structured-outputs-with-schemas-pydantic.html'>&larr; Structured outputs with schemas/Pydantic</a><a class='next' href='0138-conversation-state-management.html'>Conversation/state management &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

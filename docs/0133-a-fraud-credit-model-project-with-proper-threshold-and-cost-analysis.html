@@ -4,6 +4,9 @@
 <title>A fraud/credit model project with proper threshold and cost analysis · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis">A fraud/credit model project with proper threshold and cost analysis</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>A fraud/credit model project with proper threshold and cost analysis</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 971 words · ~5 min read</div><article><h1 id="a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis">A fraud/credit model project with proper threshold and cost analysis</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A fraud or credit model project is an end-to-end build — problem framing, data assembly with point-in-time correctness, feature engineering, model training, calibration, threshold selection under explicit costs, deployment, and monitoring — where the deliverable is a decision system, not a score. “Proper threshold and cost analysis” means the operating point is chosen by expected financial value and operational capacity, not by maximising accuracy or defaulting to 0.5.</p>
@@ -491,7 +494,24 @@
 optimal threshold = argmax EV subject to alerts &lt;= review_capacity</code></pre>
 <p>Segment analysis checks performance by channel, geography, ticket size, and customer tenure. Fairness and compliance review examines protected-attribute proxies, adverse-action reason codes, and documentation. Deployment includes score logging, drift monitoring, champion–challenger testing, and a feedback loop that captures analyst dispositions as future labels, with care for the selection bias that only alerted cases get reviewed.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Fraud/credit data</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Train model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Threshold by expected value</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Alert capacity check</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Monitor losses + friction</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Fraud/credit data           |
 +-----------------------------+
                |
@@ -513,7 +533,7 @@ optimal threshold = argmax EV subject to alerts &lt;= review_capacity</code></pr
                v
 +-----------------------------+
 | Monitor losses + friction   |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a card issuer processes 2 million transactions daily with 0.15% fraud prevalence, about 3,000 frauds averaging $180. The model at a threshold flagging 6,000 alerts daily catches 2,100 frauds (70% recall, 35% precision). Prevented loss is roughly 2,100 × $180 = $378,000 daily. Review costs at $7 per alert total $42,000; false declines among the 3,900 good alerts, if 10% abandon purchases averaging $60 margin, cost about $23,400. Net daily value is roughly $312,600 before missed-fraud losses, which are common to all thresholds considered. Lowering the threshold to 12,000 alerts catches 300 more frauds ($54,000) but doubles review cost and false declines, and exceeds the 7,000-alert staffing capacity — so the higher threshold wins economically and operationally.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +560,18 @@ optimal threshold = argmax EV subject to alerts &lt;= review_capacity</code></pr
 <p><strong>Q3: Model AUC is high but operations complain. Why?</strong> Precision at staffable alert volume may be low, or alerts concentrate in segments analysts cannot action; evaluate at the operating point.</p>
 <p><strong>Q4: How do you handle concept drift from attackers?</strong> Drift monitoring on scores and features, frequent retraining, champion–challenger deployment, and rules for novel attack patterns.</p>
 <p><strong>Q5: Credit versus fraud differences?</strong> Credit has slower labels, stronger fairness regulation, and adverse-action explanation duties; fraud has adversarial drift and millisecond latency.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Derivation: the credit threshold falls out of expected profit.</strong> For a loan applicant with calibrated default probability \(p\), approving earns margin \(M\) (interest and fees net of funding cost) if they repay, loses \(L\) (exposure times loss-given-default) if they default, and costs \(c\) to originate and service either way. Expected profit from approval is:</p>
+<div class="math-display">\[E[\text{approve}] = (1-p)M - pL - c &gt; 0 \iff p &lt; p^* = \frac{M-c}{M+L}\]</div>
+<p>Three consequences follow. First, the optimal threshold is an economic quantity, not a property of the model: the same score implies approve for a high-margin secured product and decline for a thin-margin unsecured one. Second, the formula is only as good as the calibration of \(p\); a ranking score that is not a probability cannot be inserted directly, which is why calibration on a recent, representative sample precedes threshold economics. Third, because \(M\) and \(L\) vary by applicant — loan size, collateral, term — the threshold should vary too, applied per segment or per application rather than as one global cut-off. Fraud is the same algebra with different labels: prevented loss replaces margin, review and false-decline costs replace origination cost, and an alert-capacity constraint binds alongside the economics.</p>
+<p><strong>Second worked example (hypothetical).</strong> A lender offers a 10,000-unit unsecured loan with net margin \(M = 600\), loss-given-default of 45% so \(L = 4{,}500\), and origination cost \(c = 25\). The break-even default probability is \(p^* = (600-25)/(600+4{,}500) = 575/5{,}100 \approx 11.3\%\). An applicant scored at \(p = 9\%\) has expected profit \(0.91 \times 600 - 0.09 \times 4{,}500 - 25 = 546 - 405 - 25 = 116\) units, so approve. Sensitivity: in a downturn, if loss-given-default rises to 65%, \(L = 6{,}500\) and \(p^* = 575/7{,}100 \approx 8.1\%\); the same 9% applicant now has expected profit \(546 - 585 - 25 = -64\) and should be declined or repriced — the model did not change, the economics did. If instead margin rises to 900 through pricing, \(p^* = 875/5{,}400 \approx 16.2\%\), and materially more applicants clear the bar. Threshold reviews should therefore be triggered by funding-cost, recovery-rate, and pricing changes, not only by model retraining. A capital or liquidity constraint tightens the rule further: when balance-sheet capacity is scarce, each approval consumes capacity that a safer applicant could use, so the effective margin must be charged for that opportunity cost before applying the formula.</p>
+<p><strong>Edge cases and failure modes.</strong> Reject inference: outcomes are observed only for approved applicants, so training data is selected by the previous policy and the model never learns about declined segments. Label censoring: recent loans have not had time to default, so naive training treats immature cohorts as good. Calibration drift by segment can hide inside a well-calibrated average, mispricing exactly the riskiest band. Optimising expected profit without fairness and adverse-action constraints produces thresholds that are profitable and indefensible; protected-attribute proxies in features compound this. In fraud, attackers adapt to the threshold, so a static optimum decays. Costs estimated from averages mislead when loss correlates with score — large exposures defaulting together in a downturn.</p>
+<p><strong>Decision rules.</strong> Set thresholds from \(p^* = (M-c)/(M+L)\) per product segment, then check the resulting approval or alert volume against operational capacity; if capacity binds, raise the threshold explicitly and record the shadow cost. Recalibrate before re-thresholding, and verify calibration within score bands near \(p^*\), where errors change decisions. Re-derive thresholds when margin, recovery, or review cost moves by more than roughly 10%. Hold out a small random-approval or below-threshold exploration sample where regulation permits, to keep reject-inference bias measurable. Report expected profit per 1,000 decisions at the chosen threshold alongside AUC, and require the threshold memo to state the cost assumptions so they can be challenged.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scikit-learn.org/1.6/auto_examples/model_selection/plot_cost_sensitive_learning.html">scikit-learn: post-tuning the decision threshold for cost-sensitive learning</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/calibration.html">scikit-learn probability calibration documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Deliverable is a decision system: score + threshold + capacity + monitoring.</li>
@@ -552,7 +584,7 @@ optimal threshold = argmax EV subject to alerts &lt;= review_capacity</code></pr
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Agree the cost parameters and review capacity with operations and finance before modelling, and write them into the project brief. Build the evaluation harness — time-based splits, cost curves, segment reports — before the first model, so every iteration is judged identically. Plan label collection and analyst feedback capture as part of deployment, not an afterthought. Document data sources, feature definitions, fairness checks, and threshold rationale to the standard a regulator or auditor would expect.</p></article><nav class='pager'><a href='0132-experiment-tracking-mlflow-style-concepts.html'>&larr; Experiment tracking (MLflow-style concepts)</a><a class='next' href='0134-pytorch-basics-tensors-training-loop-transfer-learning-with-a-pretrained-model-l.html'>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Cost/latency profiling of each stage · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cost-latency-profiling-of-each-stage">Cost/latency profiling of each stage</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Cost/latency profiling of each stage</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,609 words · ~8 min read</div><article><h1 id="cost-latency-profiling-of-each-stage">Cost/latency profiling of each stage</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cost and latency profiling of each stage means measuring, for every component of an LLM or RAG pipeline — query rewriting, embedding, retrieval, reranking, context assembly, generation, tool calls, validation — its contribution to total response time and total spend, at percentiles and per request type. It replaces aggregate impressions (“the system is slow and expensive”) with a budget table that shows where optimisation pays.</p>
@@ -491,7 +494,24 @@
 total_cost    = Σ (tokens_stage × price_stage) + rerank_fees + tool_fees + infra share</code></pre>
 <p>Waterfall visualisations show serial bottlenecks; cost breakdowns show spend concentration. Optimisation follows the profile: parallelise independent stages, cache repeated work, trim context, route easy queries to cheaper models, reduce reranker candidates, or batch embedding calls. Guardrails include per-stage budgets with alerts, so a prompt change inflating context tokens or a retrieval change doubling candidates is caught as a budget breach, not a monthly invoice surprise. Offline ingestion costs — parsing, embedding, indexing — are profiled separately and amortised per query for full unit economics.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Pipeline stages</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Span latency p50/p95</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Cost per stage</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Attack largest term</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Re-profile with eval gate</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Pipeline stages           |
 +---------------------------+
               |
@@ -513,7 +533,7 @@ total_cost    = Σ (tokens_stage × price_stage) + rerank_fees + tool_fees + inf
               v
 +---------------------------+
 | Re-profile with eval gate |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a RAG assistant's p95 latency is 7.8 seconds and mean cost $0.041 per query. Profiling shows query rewriting 900 ms and $0.004, retrieval 250 ms, reranking 50 candidates 1.1 seconds and $0.008, generation with 7,500 context tokens 5.2 seconds and $0.027, validation 300 ms. Optimisations: skip rewriting for short queries, rerank 25 candidates instead of 50, trim context to the top 6 chunks after reranking, and stream generation. p95 falls to 4.6 seconds and cost to $0.024 per query, with evaluation correctness unchanged. The profile also reveals retries adding 12% of generation cost, prompting a retry-budget fix.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,23 @@ total_cost    = Σ (tokens_stage × price_stage) + rerank_fees + tool_fees + inf
 <p><strong>Q3: Reranking 100 candidates — worth it?</strong> Only if recall gains justify latency and fees; profile quality versus candidate count and choose the knee of the curve.</p>
 <p><strong>Q4: Parallelism opportunities in RAG?</strong> Hybrid retrieval branches, independent tool calls, and validation overlapping generation where safe.</p>
 <p><strong>Q5: Budgets and alerts design?</strong> Per-stage latency and cost budgets per feature, alerting on percentile or mean breaches after releases.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-critical-path-queueing-and-retry-multipliers">Mechanism: critical path, queueing and retry multipliers</h3>
+<p>End-to-end latency is the length of the critical path through the stage graph, not the sum of every span: parallel retrieval branches contribute their maximum, serial stages their sum. Percentiles do not add either — the p95 of a sum is generally below the sum of stage p95s because stages rarely peak together, so stage p95s are for ranking suspects, while the request-level p95 must be measured directly. Queueing explains why a stage degrades suddenly: with utilisation \(\rho=\lambda/\mu\) for arrival rate \(\lambda\) and service rate \(\mu\), mean waiting time in a simple \(M/M/1\) model scales as \(\rho/(1-\rho)\), so moving from \(\rho=0.8\) to \(\rho=0.95\) multiplies the queueing factor from 4 to 19. Retries multiply cost geometrically: with per-attempt failure probability \(q\) and unlimited retries, expected attempts are \(1/(1-q)\), and expected stage cost is</p>
+<div class="math-display">\[E[C]=\frac{c_{\text{attempt}}}{1-q},\qquad L_{\text{crit}}=\max_{\text{paths }p}\sum_{i\in p} L_i\]</div>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical prices: generation input $3 per million tokens, output $15 per million, reranking $0.0002 per candidate. A query with 6,000 context tokens and 400 output tokens costs $6{,}000\times3/10^6+400\times15/10^6=$0.018+$0.006=$0.024$; reranking 40 candidates adds $0.008 and query rewriting $0.003, totalling about $0.035 before retrieval infrastructure. Trimming context to 3,600 tokens saves $2{,}400\times3/10^6=$0.0072$ (about 21% of the total); halving rerank candidates saves $0.004. Sensitivity: if output length doubles to 800 tokens, generation rises by $0.006 and erases most of the context saving, so output caps matter as much as context trimming. A retry rate \(q=0.1\) on generation inflates its expected cost by a factor \(1/0.9\approx1.11\).</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Cached stages report near-zero latency and distort comparisons unless cache hits are sliced separately. Provider-side queueing appears inside the generation span and is misattributed to your prompt. Streaming makes time-to-first-token look excellent while total completion, which drives cost, stays poor; track both. Batch embedding during ingestion can starve online query embedding if they share a quota. Per-stage cost using list prices drifts from invoices when discounts, cached-token pricing or regional prices apply. Optimising mean cost while p95 latency breaches an SLO trades a visible budget for invisible churn. Tokenisers differ across models, so token counts are not comparable across a model swap without re-baselining.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Profile at p50 and p95 per stage, sliced by query type, and only optimise a stage contributing at least 15% of cost or critical-path latency. Set per-stage budgets (for example reranking at most 25 candidates, context at most 4,000 tokens) with alerts on breach after each release. Cap retries so expected attempts stay below 1.15, and require an evaluation gate showing no quality drop beyond a pre-set margin before accepting a cheaper configuration. Reconcile profiled spend against the provider invoice monthly; investigate divergence above 5%. Keep stage utilisation below roughly \(\rho=0.8\) at peak to stay off the queueing cliff.</p>
+<h3 id="attribution-pitfalls-in-shared-infrastructure">Attribution pitfalls in shared infrastructure</h3>
+<p>Stage accounting gets murky where resources are shared. A vector index serving many tenants has a fixed hourly cost; allocating it per query by query count understates the cost of tenants running expensive filtered searches, while allocating by scanned vectors is fairer but harder to meter. Pick an allocation key, document it, and keep it stable, because changing allocation mid-quarter manufactures apparent savings. The same applies to offline costs: re-embedding a corpus after a model change is a capital expense amortised over the queries served before the next re-embedding, and excluding it makes frequent model swaps look free. Latency attribution has a parallel trap with connection pools and rate limiters: time spent waiting for a provider token bucket is neither retrieval nor generation, yet it lands inside whichever span requested the token. Emit explicit queue-wait spans for pooled resources so capacity problems are not mistaken for model slowness. When a stage's p95 rises while its p50 is flat, suspect queueing or a slow dependency tail rather than code that got uniformly slower.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/metrics/">OpenTelemetry metrics concepts</a></li>
+<li><a href="https://platform.openai.com/docs/pricing">OpenAI API pricing</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Profile every stage in milliseconds and money, at p50/p95.</li>
@@ -555,7 +592,7 @@ total_cost    = Σ (tokens_stage × price_stage) + rerank_fees + tool_fees + inf
 <p>Profiling is a habit, not an incident response: stage budgets reviewed every release keep small regressions from compounding into slow, expensive systems.</p>
 <p>Measure first, then optimise the stage the numbers indict.</p></article><nav class='pager'><a href='0151-failure-debugging-with-traces.html'>&larr; Failure debugging with traces</a><a class='next' href='0153-build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgr.html'>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-critical-path-queueing-and-retry-multipliers'>Mechanism: critical path, queueing and retry multipliers</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#attribution-pitfalls-in-shared-infrastructure'>Attribution pitfalls in shared infrastructure</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

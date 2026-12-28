@@ -4,6 +4,9 @@
 <title>GraphRAG awareness/build-lite · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="graphrag-awareness-build-lite">GraphRAG awareness/build-lite</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>GraphRAG awareness/build-lite</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,659 words · ~8 min read</div><article><h1 id="graphrag-awareness-build-lite">GraphRAG awareness/build-lite</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>GraphRAG augments retrieval with a knowledge graph: entities and relationships extracted from documents are stored as nodes and edges, communities of related entities are summarised, and queries retrieve through graph traversal as well as text similarity. It targets questions that plain chunk retrieval handles poorly — multi-hop reasoning across documents and global questions about themes across a whole corpus.</p>
@@ -488,7 +491,24 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Build-lite pipeline: chunk documents; use an LLM to extract entities and relationships with types and descriptions; resolve duplicates so “Acme Corp” and “Acme Corporation” merge; build the graph; detect communities with algorithms such as Leiden clustering; generate summaries per community. Query modes: local search starts from entities mentioned in the question, traverses neighbours, and combines graph facts with source chunks; global search maps the question over community summaries and reduces partial answers into a synthesis. Hybrid systems keep vector retrieval for precise passages and graph retrieval for relational context, merging both. Evaluation must cover multi-hop and global questions specifically, since standard factoid sets will not reveal graph value.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Documents</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Extract graph + chunks</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Local/global graph query</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Community summaries</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Answer with evidence</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Documents                |
 +--------------------------+
               |
@@ -510,7 +530,7 @@
               v
 +--------------------------+
 | Answer with evidence     |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an investigations team indexes 20,000 company filings and news articles. Plain RAG answers single-company questions well but fails “which executives moved between companies in the same supply chain?” Entity extraction produces 140,000 entities and 390,000 relationships after deduplication; community summaries cover industry clusters. Local graph search answers multi-hop questions at 71% correctness versus 44% for vector-only, while factoid accuracy is unchanged because vector retrieval still serves those. Indexing cost is the catch: extraction over the full corpus costs several times more than embedding, and updates require graph maintenance, so the team applies GraphRAG only to the high-value investigations corpus.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -537,6 +557,19 @@
 <p><strong>Q3: Local versus global search?</strong> Local traverses from question entities; global map-reduces over community summaries for thematic questions.</p>
 <p><strong>Q4: Main risks?</strong> Extraction hallucination, entity resolution errors, indexing cost, and stale summaries; mitigate with provenance and hybrid retrieval.</p>
 <p><strong>Q5: Build-lite scope for a prototype?</strong> One corpus slice, LLM extraction with a fixed schema, simple deduplication, local search only, evaluated on multi-hop questions against vector baseline.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>GraphRAG changes the retrieval unit from similar text to connected entities. Documents yield entities \(V\) and typed relationships \(E\), each edge carrying provenance to source chunks. Local search starts from seed entities matched to the question and expands neighbourhoods; without pruning, a node of degree \(d\) explored to depth \(h\) can reach about \(d^h\) nodes, so relation-type filters, degree caps and relevance ranking are essential. Community detection partitions the graph into clusters with dense internal edges; summaries of those clusters support global questions. A simplified modularity intuition rewards partitions where observed internal edges exceed those expected under a degree-preserving random graph:</p>
+<div class="math-display">\[Q=\frac{1}{2m}\sum_{ij}\left[A_{ij}-\frac{k_i k_j}{2m}\right]\delta(c_i,c_j)\]</div>
+<p>Here \(A_{ij}\) is adjacency, \(k_i\) degree, \(m\) total edges and \(\delta\) indicates same community. Higher \(Q\) suggests meaningful clusters, but summaries can still omit minority themes. Extraction precision compounds across hops: if each relationship is correct with probability 0.9, a three-hop path is fully correct with probability \(0.9^3=72.9\%\), before entity-resolution errors. Provenance and hybrid text retrieval are therefore not optional decorations.</p>
+<p><strong>Second worked example (hypothetical).</strong> A corpus has 50,000 chunks. Embedding costs a hypothetical $0.02 per 1,000 chunks, or $1 total. Graph extraction uses 800 input and 200 output tokens per chunk: 40 million input and 10 million output tokens. At hypothetical $0.50 and $1.50 per million, extraction costs $40(0.5)+10(1.5)=$35$, thirty-five times embedding. Sensitivity: extracting only from 20% of chunks in entity-rich sections cuts cost to $7, but may sever paths whose bridge facts sit in excluded text. If 5% of 10,000 monthly questions are genuinely multi-hop and graph search raises their correctness from 45% to 70%, that is \(500\times0.25=125\) extra correct answers/month; amortising a $35 build is trivial, but update extraction and summary regeneration may dominate. If multi-hop questions are only 0.5%, extra correct answers fall to about 13/month, making operational complexity harder to justify.</p>
+<p>Edge cases include entity over-merging, where two people sharing a name become one node with impossible relationships, and under-merging, where aliases fragment paths. High-degree generic entities such as “company” or a country create explosive neighbourhoods. Temporal facts need validity intervals; otherwise former executives and superseded suppliers appear current. Community summaries stale after updates and can launder extraction errors into fluent themes. Global search map-reduce over many summaries is expensive and may overweight large communities. Access control is harder because an edge can reveal a relationship between documents a user cannot read, even if source chunks are filtered.</p>
+<p>Decision rules: adopt GraphRAG only after sampling real questions and showing a material share need multi-hop or global synthesis that tuned hybrid RAG fails. Start build-lite: one corpus slice, a small schema of entity and relation types tied to those questions, local search only, and provenance on every edge. Audit extraction precision manually; require, for example, at least 90% sampled relationship precision before scaling. Cap traversal depth at two or three hops, prune high-degree nodes, and always merge graph facts with source chunks. Rebuild or incrementally update summaries on a schedule tied to corpus change rate. Compare cost per correct multi-hop answer, including indexing amortisation, against vector and SQL baselines.</p>
+<p>Graph construction needs governance for schema evolution: adding a relation type or splitting an entity class can require re-extraction, so version the schema and record which version produced each edge. Confidence scores from extraction should be retained and used during traversal, with low-confidence edges excluded from high-stakes answers or flagged for review. Temporal modelling deserves explicit design—valid-from and valid-to dates on relationships, plus source publication dates—because graphs otherwise flatten history into a single present. Evaluation should include questions whose answers require two hops, three hops, aggregation across a community and recognition that the corpus lacks a connecting fact. Compare against strong baselines, including hybrid retrieval with query decomposition, since an agent that retrieves iteratively can solve some multi-hop questions without a graph. Update strategy determines long-term viability: incremental extraction must merge new entities, retire stale edges and refresh affected community summaries, or the graph becomes a snapshot that ages faster than the chunk index. Access control, provenance and deletion propagation should be designed before scale, because retrofitting them onto millions of edges is far harder than building them into extraction.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2404.16130">From Local to Global: A Graph RAG Approach to Query-Focused Summarization</a></li>
+<li><a href="https://arxiv.org/abs/1810.08473">From Louvain to Leiden: Guaranteeing Well-Connected Communities</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Graph adds relationships and global summaries to retrieval.</li>
@@ -551,7 +584,7 @@
 <p>A pragmatic adoption path is incremental: add entity extraction and a simple graph store beside the existing vector index, route only questions classified as relational or global to graph search, and measure whether those answers improve enough to justify expansion. Keep the graph schema small — a handful of entity and relationship types that match real questions — rather than extracting everything extractable. Schema discipline improves extraction precision, simplifies entity resolution, and keeps community summaries coherent. Revisit the schema when user questions, not model capabilities, demand new relationship types.</p>
 <p>GraphRAG rewards corpora where relationships are the content, not merely decoration around documents.</p></article><nav class='pager'><a href='0148-contextual-compression.html'>&larr; Contextual compression</a><a class='next' href='0150-retrieval-metrics-recall-k-mrr-and-generation-metrics-faithfulness-relevance.html'>Retrieval metrics (recall@k, MRR) and generation metrics (faithfulness, relevance) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

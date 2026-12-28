@@ -4,6 +4,9 @@
 <title>Tool contract design and sandboxing · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-contract-design-and-sandboxing">Tool contract design and sandboxing</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Tool contract design and sandboxing</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,725 words · ~9 min read</div><article><h1 id="tool-contract-design-and-sandboxing">Tool contract design and sandboxing</h1>
 <h2 id="definition">Definition</h2>
 <p>A tool contract is the machine-checkable agreement between an agent and a capability it may invoke: name, typed input schema, typed output schema, error taxonomy, side-effect class (read-only, reversible write, irreversible), timeout, and cost. Sandboxing is the enforcement layer around execution — least-privilege credentials, network egress rules, filesystem isolation, resource limits — so that even a manipulated or confused model cannot exceed the contract's blast radius. The contract is what the model sees; the sandbox is what reality enforces.</p>
 <h2 id="intuition">Intuition</h2>
@@ -490,13 +493,39 @@
  "hint": "Check the order id format: ord_ followed by 8 digits."}</code></pre>
 <p>Sandbox tiers escalate with risk: read-only APIs run with scoped tokens; code execution runs in a container or microVM with no network, a read-only filesystem except a scratch directory, CPU/memory/wall-clock limits (e.g. 2 vCPU, 1 GiB, 30 s), and seccomp-style syscall filtering. Credentials are injected by the harness per call, never present in the model's context, and scoped to the single operation — a refund tool's token can refund, nothing else.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  model proposes call        harness enforces contract        sandbox
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">model proposes call harness enforces contract sandbox</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">validate schema/args</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">tool name+args</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">&gt; | allowlist</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">isolated</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">reject: structured err | quotas | | no net/</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">{retryable, hint} | timeout | | fs scope</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">typed result / structured error &lt;</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>model proposes call        harness enforces contract        sandbox
   +----------------+   validate schema/args   +-----------+  +----------+
   | tool name+args | -----------------------&gt; | allowlist |-&gt;| isolated |
   +----------------+   reject: structured err | quotas    |  | no net/  |
          ^              {retryable, hint}     | timeout   |  | fs scope |
          |                                     +-----------+  +----+-----+
-         +------------- typed result / structured error &lt;---------+</code></pre>
+         +------------- typed result / structured error &lt;---------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an analytics agent with a <code>run_sql</code> tool. Version one accepted arbitrary SQL against production; a test prompt injection in a support ticket coaxed it into <code>SELECT</code>ing a users table with emails. Version two: the tool accepts a named metric from an enum plus date range and segment enum, compiles to parameterised SQL server-side, runs against a read replica with a 10-second statement timeout and 1,000-row cap, and masks PII columns at the view level. Capability dropped slightly — ad-hoc queries now need a new metric definition — but the worst case fell from data exfiltration to "wrong aggregate number".</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +545,24 @@
 <p><strong>Q: How granular should tools be?</strong> A: One verb, one resource, bounded parameters. If a tool needs a <code>mode</code> flag with five behaviours, it is five tools wearing a trench coat.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Generate the model-facing tool description from the same schema object used for server-side validation, so the two cannot drift apart. Include one positive example and one common-mistake example per tool; models imitate examples more reliably than they parse prose rules. Keep the tool catalogue small and orthogonal — overlapping tools with similar names are a leading cause of wrong-tool selection, and selection accuracy degrades as catalogues grow past a few dozen entries, at which point retrieval over tool descriptions or hierarchical routing becomes worthwhile. Rate-limit per tool and per user, because a looping agent can otherwise convert a cheap read tool into a denial-of-service against your own backend. Log every invocation with argument hashes and outcome codes; a rising invalid-argument rate after a model upgrade is an early-warning signal that the new model reads your schemas differently. For destructive tools, add a dry-run mode that returns what would happen; agents can self-check with it, and humans reviewing approvals get a concrete preview. Review contracts whenever the underlying API changes, and treat a contract change like an API version bump, with evaluation runs before rollout.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-shrinking-the-reachable-action-space">Mechanism: shrinking the reachable action space</h3>
+<p>A contract's security value is measurable as the size of the action space it leaves reachable. A free-text SQL field admits effectively unbounded distinct operations; an enum of 12 metrics, 5 segments and a bounded date range admits a finite, enumerable set. In information terms, a parameter with \(k\) allowed values carries at most \(\log_2 k\) bits of attacker-controlled choice, so replacing strings with enums and bounded integers directly caps how much instruction an injected prompt can encode. Expected loss for a tool can be framed as</p>
+<div class="math-display">\[E[\text{loss}]=P(\text{misuse})\times \text{blast radius},\qquad \text{blast radius}\le \text{rows}\times\text{fields}\times\text{value per record}\]</div>
+<p>Sandbox limits bound the second factor even when the first is not small: row caps, statement timeouts, egress denial and scoped credentials each truncate a different dimension of the radius.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: an analytics tool scans data at $5 per TB. Unbounded, a manipulated query scanning 2 TB costs $10 per call; a looping agent issuing 100 such calls costs $1,000 before anyone notices. Capping scanned bytes at 10 GB per call bounds cost at $0.01\text{ TB}\times$5=$0.05$ per call and $5 for 100 calls. On the data side, returning at most 1,000 rows of 8 aggregate fields exposes at most 8,000 values, versus a 100,000-row raw export exposing 800,000 values including identifiers. Sensitivity: raising the row cap to 10,000 for a legitimate export use case multiplies worst-case exposure tenfold, which is why that variant should be a separate, approval-gated tool rather than a larger default limit on the everyday one.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Redirects defeat naive URL allowlists: an allowed host can 302 to an internal metadata address, and DNS rebinding can make a checked hostname resolve privately at connect time; validate the final resolved IP. Time-of-check versus time-of-use gaps let a file path pass validation then be swapped for a symlink. Schemas without <code>additionalProperties: false</code> accept smuggled fields downstream systems may honour. Unicode homographs and control characters in identifiers bypass pattern checks that assume ASCII. A tool that times out client-side may still commit server-side, so timeout must pair with cancellation or idempotency. Tool output is itself untrusted: a returned document can carry instructions aimed at the next model turn.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Classify each tool by side-effect class and require, before shipping, a written worst case: maximum rows, bytes, dollars and records affected in one call and in one hour. Default to no network egress, read-only filesystem plus scratch, and CPU/memory/wall-clock caps for any code execution. Reject schemas with unbounded strings where an enum or pattern is feasible, and fail validation on unknown fields. Rate-limit per tool and per user so a loop cannot convert a cheap read into a denial of service. Treat any contract change as a version bump requiring invalid-call-rate measurement on an evaluation set before rollout.</p>
+<h3 id="contract-testing-and-catalogue-governance">Contract testing and catalogue governance</h3>
+<p>Contracts should be tested like APIs, with a conformance suite per tool: valid calls at boundary values (limit exactly 1 and exactly 100), invalid calls that must be rejected (unknown fields, out-of-range integers, malformed identifiers), and adversarial calls drawn from injection attempts. Run the suite in CI against the real implementation, not a mock, because drift between the model-facing schema and server validation is precisely the failure being hunted. Catalogue governance matters as tools accumulate: overlapping tools with similar names degrade selection accuracy, and deprecated tools left in the catalogue keep attracting calls. Version tools explicitly, log selection rates per tool, and retire tools whose call volume or success rate collapses. For sandboxing, test escape assumptions directly — attempt egress to a metadata address, write outside the scratch directory, and exceed memory in staging — rather than trusting configuration review. A sandbox control that has never been attacked in a test is a hypothesis, and the first real test will be conducted by an adversary through the model.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://json-schema.org/specification">JSON Schema specification</a></li>
+<li><a href="https://gvisor.dev/docs/">gVisor documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Contract = schema in, schema out, error taxonomy, side-effect class, timeout, cost.</li>
@@ -526,7 +573,7 @@
 <li>Worst-case analysis per tool before shipping it.</li>
 </ul></article><nav class='pager'><a href='0153-build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgr.html'>&larr; Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</a><a class='next' href='0155-multi-agent-orchestration-build-lite-orchestrator-workers-critic.html'>Multi-agent orchestration build-lite (orchestrator + workers + critic) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-shrinking-the-reachable-action-space'>Mechanism: shrinking the reachable action space</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#contract-testing-and-catalogue-governance'>Contract testing and catalogue governance</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

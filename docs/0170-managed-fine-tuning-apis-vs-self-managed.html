@@ -4,6 +4,9 @@
 <title>Managed fine-tuning APIs vs self-managed · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="managed-fine-tuning-apis-vs-self-managed">Managed fine-tuning APIs vs self-managed</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Managed fine-tuning APIs vs self-managed</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,655 words · ~8 min read</div><article><h1 id="managed-fine-tuning-apis-vs-self-managed">Managed fine-tuning APIs vs self-managed</h1>
 <h2 id="definition">Definition</h2>
 <p>Managed fine-tuning APIs let you upload data and receive a hosted tuned model from a provider, who runs training and serving. Self-managed fine-tuning means you run training (full or PEFT) on your infrastructure or rented GPUs and own the resulting weights and serving. The choice trades control, portability, and unit cost against operational burden, time-to-first-model, and access to base models that may only exist behind an API.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,12 +496,38 @@ constraints: data residency, base-model access, latency, audit,
              portability/exit cost, adapter vs full-weight control</code></pre>
 <p>Managed specifics to verify: which base models and methods (full vs LoRA) are offered, hyperparameter control, data retention and training-use terms, whether tuned weights are exportable (usually not), per-token pricing premium over base, rate limits, and region availability. Self-managed specifics: GPU access, training framework maturity, evaluation harness, serving stack, and the team hours that never appear in GPU invoices. A hybrid path is common: prototype managed to validate value, then self-host an open model once volume justifies it — provided the behaviour transfers.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  managed fine-tuning API              self-managed
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">managed fine-tuning API self-managed</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">upload data</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[provider trains] your GPU cluster + training code</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">call model id</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[provider serves] you serve, patch, scale, secure</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">fast, no infra + control: weights, data, cost</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">lock-in, data leaves, per-token - MLOps burden, idle GPU cost</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">choose by: data sensitivity, volume, team capacity, exit cost</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>managed fine-tuning API              self-managed
   upload data --&gt; [provider trains]    your GPU cluster + training code
   call model id --&gt; [provider serves]  you serve, patch, scale, secure
   + fast, no infra                     + control: weights, data, cost
   - lock-in, data leaves, per-token    - MLOps burden, idle GPU cost
-  choose by: data sensitivity, volume, team capacity, exit cost</code></pre>
+  choose by: data sensitivity, volume, team capacity, exit cost</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a document-classification feature at 2M calls/month. Managed fine-tune: $300 training, tuned-model price $1.80 per 1k calls → $3,600/month. Self-managed 8B LoRA on reserved GPUs: training $120, serving fleet $950/month, marginal cost near zero at this volume, plus an estimated 0.2 engineer-month quarterly for maintenance. Self-managed saves roughly $2,500/month but took three weeks longer to production and needs on-call coverage. At 100k calls/month instead, managed costs $180/month and self-hosting's fixed fleet loses badly — volume flips the answer.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +550,18 @@ constraints: data residency, base-model access, latency, audit,
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Run the same evaluation set against managed and self-managed candidates; quality deltas of a point or two can outweigh cost deltas. Negotiate or at least model managed pricing at expected growth, including the tuned-model premium and any minimums. Keep training data and eval harnesses provider-independent from the start so migration remains possible — datasets in open formats, prompts and templates documented, no provider-specific features without a fallback. If self-managing, automate training and deployment pipelines before the second model, or each retrain becomes a manual project. Assign an owner for the model lifecycle either way: retraining cadence, regression evals, deprecation handling when providers retire base models. Document the decision with its volume assumptions and a revisit trigger — for example, re-evaluate if volume triples or provider pricing changes by 30%. Decisions with explicit triggers age better than decisions defended by habit.</p>
 <p>A subtle managed-API consideration is evaluation access: some providers restrict logprobs, seed control, or batch inference for tuned models, which can limit the rigour of your regression testing and cascade designs. Check these details against your harness before committing data. On the self-managed side, GPU supply is a schedule risk as much as a cost: reserved capacity in the wrong region or GPU generation can strand a launch. Whichever route you choose, negotiate or design exit ramps early — exported data, portable evals, documented prompts — because leverage disappears after migration. The cheapest month-one option is frequently the most expensive year-two option once switching costs are priced in.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> The managed-versus-self-managed choice is a fixed-versus-variable cost problem with constraint vetoes. Managed cost is approximately \(C_m(N) = T_m + N p_m\), a small training fee plus a per-call price \(p_m\) that includes the tuned-model premium forever. Self-managed cost is \(C_s(N) = F_s + N p_s\), where \(F_s\) bundles reserved GPU fleet, platform amortisation, and the engineering time teams habitually omit, and \(p_s\) is the marginal compute per call, often near zero until capacity steps force another replica. Break-even volume is \(N^{*} = (F_s - T_m)/(p_m - p_s)\), but \(F_s\) is really a step function of \(N\) — each replica adds a jump — so the true comparison is a staircase against a line, and self-managed wins in bands, not beyond a single point. Constraints act before arithmetic: data residency, weight export, audit, and base-model access can eliminate either option regardless of cost.</p>
+<div class="math-display">\[C_m(N) = T_m + N p_m, \qquad C_s(N) = F_s(N) + N p_s, \qquad N^{*} = \frac{F_s - T_m}{p_m - p_s}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> A classification feature is quoted managed pricing of $$2.40$ per 1k calls after a $$300$ training fee. Self-managing an 8B LoRA model costs $$1{,}800$/month in reserved GPUs plus an honestly amortised $$700$/month of engineering and on-call time, with marginal cost $$0.25$ per 1k calls. Break-even is $(2500-300)/(2.40-0.25) \approx 1{,}023$ thousand calls, about 1.02M calls/month. At 600k calls, managed costs $300 + 1440 = $1{,}740$ versus self-managed $2500 + 150 = $2{,}650$; at 3M calls, managed is $$7{,}500$ versus $$3{,}250$, and self-managed wins decisively. Sensitivity: a 30% managed price cut to $$1.68$ per 1k pushes break-even to $(2200)/(1.43) \approx 1.54$M calls; conversely, if engineering time is really $$1{,}400\(/month rather than\)$700$, break-even rises to about 1.35M calls at original prices. The engineering estimate moves the answer as much as the GPU bill.</p>
+<p><strong>Edge cases and failure modes.</strong> Managed tuned models are usually non-exportable, so exit means re-creating behaviour on another base and re-validating — price that migration before signing. Provider deprecation of a base model can force retraining on their schedule. Managed hyperparameter and method limits may block the recipe your evals demand, and restricted logprobs or batch inference can cripple regression testing. Self-managed costings omit idle capacity, incident response, GPU procurement delays, and the evaluation infrastructure both options need. Data terms cut both ways: managed retention may violate policy, while self-hosted logs may fail audit requirements nobody scoped. Quality differences of one or two points between a closed base and an open model can outweigh every cost figure above.</p>
+<p><strong>Decision rules.</strong> Prototype managed to validate value unless data constraints forbid it, keeping datasets and evals in portable formats from day one. Migrate to self-managed when sustained volume exceeds roughly 1.5 times break-even — the margin covers estimation error in engineering time — and an open model matches quality on the frozen eval. Verify in writing: data retention and training use, weight export, regions, rate limits, tuned-model deprecation notice, and pricing at expected growth. Assign a lifecycle owner either way. Document the decision with its volume and price assumptions plus a revisit trigger, such as volume tripling or provider pricing moving 30%, and actually revisit when it fires.</p>
+<p><strong>Negotiation note.</strong> Managed pricing is rarely take-it-or-leave-it at meaningful volume: committed-use discounts, tuned-model premium caps, and deprecation-notice periods are negotiable, and each moves the break-even materially. Equally, self-managed GPU costs depend on commitment length and region, so quote both sides at the same horizon. Revisit the comparison at contract renewal with actual volume and quality data rather than launch forecasts. The most expensive outcome is drifting: staying managed past the volume where self-hosting wins by multiples, or self-hosting a fleet that idles because the forecast never arrived. A dated decision record with triggers prevents both.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, fine-tuning guide: https://platform.openai.com/docs/guides/fine-tuning</li>
+<li>Hugging Face TRL documentation, SFT Trainer: https://huggingface.co/docs/trl/sft_trainer</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Managed: speed, closed bases, per-token premium, lock-in.</li>
@@ -530,7 +571,7 @@ constraints: data residency, base-model access, latency, audit,
 <li>Set a revisit trigger tied to volume or pricing changes.</li>
 </ul></article><nav class='pager'><a href='0169-serving-a-fine-tuned-small-model.html'>&larr; Serving a fine-tuned small model</a><a class='next' href='0171-inference-stack.html'>Inference stack &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Guardrails around money-moving/irreversible actions · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="guardrails-around-money-moving-irreversible-actions">Guardrails around money-moving/irreversible actions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Guardrails around money-moving/irreversible actions</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,777 words · ~9 min read</div><article><h1 id="guardrails-around-money-moving-irreversible-actions">Guardrails around money-moving/irreversible actions</h1>
 <h2 id="definition">Definition</h2>
 <p>Guardrails around money-moving or irreversible actions are the deterministic controls that sit between an agent's proposed action and its execution: amount limits, allowlists, dual approval, cooling-off periods, simulation/dry-run previews, and hard blocks on action classes the agent may never perform alone. The defining principle is asymmetry — a wrong read costs an apology, a wrong payment, deletion, or sent contract may be unrecoverable — so controls scale with irreversibility and value, and they are enforced in code and infrastructure, never by asking the model to be careful.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,30 @@ irreversible or &gt; threshold   -&gt; human approval with exact payload,
                                  cooling-off for beneficiary changes</code></pre>
 <p>Supporting controls: beneficiary/payee allowlists with out-of-band verification for additions; velocity limits (max N payments per hour, max cumulative value per day) that trip circuit breakers; dry-run simulation showing resulting balances and affected records; separation of duties so the identity proposing cannot approve; and kill switches that revoke the agent's credentials instantly. Approval interfaces must show the exact payload — amount, destination, account identifiers — rendered by trusted code from the structured action, not the model's summary of it, because a manipulated model can summarise a fraudulent payment as routine.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agent intent: "pay $4,200 to vendor X"
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">agent intent: "pay $4,200 to vendor X"</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[policy check]--over limit/new payee</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[human approval: exact payload]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">within limits | approve / reject</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">[execute: idempotency key, dual control]</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">[ledger + audit record]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">irreversible: no undo path, so gate BEFORE execution</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agent intent: "pay $4,200 to vendor X"
         |
         v
   [policy check]--over limit/new payee--&gt; [human approval: exact payload]
@@ -502,7 +528,7 @@ irreversible or &gt; threshold   -&gt; human approval with exact payload,
         v                                       v
   [execute: idempotency key, dual control] --&gt; [ledger + audit record]
         |
-        +-- irreversible: no undo path, so gate BEFORE execution</code></pre>
+        +-- irreversible: no undo path, so gate BEFORE execution</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an accounts-payable agent paying supplier invoices. Policy: auto-pay invoices under $1,000 from allowlisted suppliers with matching purchase orders; $1,000–$10,000 needs one human approval; above $10,000 needs two approvers; any new beneficiary needs out-of-band callback verification plus a 24-hour cooling-off before first payment; daily auto-pay cap $25,000. A prompt injection in a supplier email PDF tries to redirect a $4,800 payment to a new account: the beneficiary is not allowlisted, cooling-off applies, and the approval screen shows the unfamiliar destination — three independent controls each suffice to stop it. Legitimate throughput stays high because 92% of invoices (hypothetical) fall in the auto-pay band.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -523,6 +549,24 @@ irreversible or &gt; threshold   -&gt; human approval with exact payload,
 <p><strong>Q: How do you test guardrails?</strong> A: Red-team with injected documents, boundary-value tests at thresholds, chaos drills on kill switches, and periodic review of approval quality metrics.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Put policy in a dedicated service or library that every execution path must call, with unit tests at boundary values — exactly at threshold, one cent above, cumulative cap reached mid-batch. Log policy decisions with the rule that fired, so audits can explain why an action was allowed, not merely that it happened. Make limits configuration, not code, so risk teams can tighten them during an incident without a deploy, and protect that configuration with its own change control. Design the human queue for quality: batch low-risk approvals, highlight anomalies (new beneficiary, amount far from history, unusual hour), and require approvers to type or confirm key fields for the largest actions. Track guardrail metrics — block rate, approval rate, time-to-approve, overrides — and review them like financial controls, because they are. Finally, rehearse the bad day: a tabletop exercise where the agent has made a wrong payment, walking through kill switch, provider recall, customer communication, and evidence preservation, will reveal gaps no design document will.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-bounding-worst-case-not-expected-case">Mechanism: bounding worst case, not expected case</h3>
+<p>Guardrail design starts from the maximum extractable loss under full model manipulation, which is the minimum over all binding caps: per-action limit times maximum action count, velocity cap, daily cap, and per-beneficiary cap. Formally, if actions \(a_i\) each move value \(v_i\) in a window \(W\),</p>
+<div class="math-display">\[L_{\max}=\min\Bigl(\sum_{i\in W} v_i\ \text{subject to per-action, velocity, daily and beneficiary caps}\Bigr)\]</div>
+<p>and any cap family left unbounded becomes the attack path — per-action thresholds alone invite salami-slicing. Approval is a probabilistic filter: with false-approve probability \(q\) per fraudulent request, expected loss per attempt is \(q\times v\), and dual approval multiplies probabilities only if approvers are genuinely independent; shared context, shared fatigue or one approver anchoring on the other's click destroys independence and the multiplication with it.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: auto-pay threshold $1,000, daily cap $25,000. An attacker redirecting $4,800 can split it into five payments of $960, each under the per-action threshold; with only per-action and daily caps, up to 25 payments of $960 ($24,000) could leave in a day. Adding a per-beneficiary daily cap of $2,000 for non-allowlisted payees bounds that path at $2,000 regardless of splitting. Sensitivity on approvals: if a single approver falsely approves 2% of fraudulent $4,800 requests, expected loss is $96 per attempt, or $9,600 over 100 attempts. Two independent approvers at 2% each give \(0.02^2=0.0004\), expected loss $1.92 per attempt; but if correlation raises joint false approval to 1%, expected loss jumps to $48 per attempt — independence, not headcount, is the control.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Amount fields in minor units invite hundredfold errors when one system sends cents and another expects dollars; the approval screen must render currency and units explicitly. Refunds routed to a different account than the original payment convert a compensatable action into a theft channel. Time-of-check versus time-of-use: invoice details edited between approval and execution must invalidate the approval via payload hash. Caps resetting at midnight in one timezone while attackers operate in another creates double-cap windows. Multiple agent instances or tenants each under their own cap can aggregate beyond the intended organisational limit. Cooling-off periods fail if beneficiary details can be edited after verification without restarting the clock.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Set auto-approval thresholds from the invoice distribution — for example below the median legitimate payment — and always pair them with per-beneficiary and daily aggregate caps. Require out-of-band verification plus cooling-off (24 hours or more) and a lower first-payment limit for any new beneficiary. Bind approvals to a hash of the exact payload; any change re-triggers approval. Monitor approval quality: median time-to-approve under a few seconds or rejection rates near zero mean the control is decorative and thresholds or staffing must change. Keep a tested kill switch that revokes agent credentials within minutes, and rehearse payment recall with the provider before go-live.</p>
+<h3 id="policy-as-code-and-approval-queue-design">Policy as code and approval-queue design</h3>
+<p>Guardrail policy belongs in a dedicated, unit-tested service that every execution path must call, with boundary tests at exactly the threshold, one cent above, cumulative cap reached mid-batch, and beneficiary changed after approval. Limits should be configuration that risk owners can tighten during an incident without a deploy, protected by its own change control and audit trail, because the moment you most need to lower a cap is the moment a deploy pipeline is least welcome. The approval queue is a security interface, not an inbox: sort by risk, highlight what is anomalous (new beneficiary, amount far from history, unusual hour, recently changed bank details), and require approvers to confirm key fields for the largest actions rather than clicking a generic approve. Batch low-risk items to protect attention for high-risk ones. Track block rate, override rate and time-to-approve as financial-control metrics reviewed on a cadence, and run tabletop exercises — a wrong payment has left, now what — covering kill switch, provider recall, customer communication and evidence preservation before a real incident tests the plan.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://owasp.org/www-project-top-10-for-large-language-model-applications/">OWASP Top 10 for LLM Applications</a></li>
+<li><a href="https://docs.stripe.com/api/idempotent_requests">Stripe idempotent requests</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Bound worst-case loss assuming full model manipulation.</li>
@@ -533,7 +577,7 @@ irreversible or &gt; threshold   -&gt; human approval with exact payload,
 <li>Monitor approval quality — instant 100% approval means no control.</li>
 </ul></article><nav class='pager'><a href='0157-trajectory-logging-and-evaluation.html'>&larr; Trajectory logging and evaluation</a><a class='next' href='0159-browser-computer-use-agent-awareness-and-risks.html'>Browser/computer-use agent awareness and risks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-bounding-worst-case-not-expected-case'>Mechanism: bounding worst case, not expected case</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#policy-as-code-and-approval-queue-design'>Policy as code and approval-queue design</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

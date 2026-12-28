@@ -4,6 +4,9 @@
 <title>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="parameter-efficient-fine-tuning-lora-qlora-adapters">Parameter-efficient fine-tuning (LoRA, QLoRA, adapters)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,648 words · ~8 min read</div><article><h1 id="parameter-efficient-fine-tuning-lora-qlora-adapters">Parameter-efficient fine-tuning (LoRA, QLoRA, adapters)</h1>
 <h2 id="definition">Definition</h2>
 <p>Parameter-efficient fine-tuning (PEFT) adapts a pretrained model by training a small number of added or selected parameters while freezing the base weights. LoRA injects trainable low-rank matrices into attention and MLP projections; QLoRA combines LoRA with a 4-bit quantised frozen base so large models fit on one GPU; adapters insert small bottleneck modules between layers. The result is a tiny checkpoint (megabytes, not gigabytes) that can be swapped per task while sharing one base model in memory.</p>
 <h2 id="intuition">Intuition</h2>
@@ -490,13 +493,39 @@
 memory_qlora ≈ 0.5 bytes/param base (4-bit) + LoRA + optimiser states</code></pre>
 <p>Target modules matter: adapting attention only (q, v) is cheap; adding MLP projections (gate, up, down) usually improves quality for knowledge-heavy tasks at modest cost.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  frozen base weight W (d x k)        LoRA adapter (trainable, small)
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">frozen base weight W (d x k) LoRA adapter (trainable, small)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">A (r x k)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">B (d x r)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">W (no gradients) | | r &lt;&lt; d,k</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">&gt; h = Wx + (alpha/r) * B(Ax)</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">output</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">QLoRA: W stored 4-bit NF4, adapters trained in higher precision</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">params trained = r*(d+k) per matrix, not d*k</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>frozen base weight W (d x k)        LoRA adapter (trainable, small)
   +------------------------+          A (r x k) --&gt; B (d x r)
   |  W  (no gradients)     |               |  r &lt;&lt; d,k
   +-----------+------------+               v
               +-------&gt; h = Wx + (alpha/r) * B(Ax) --&gt; output
   QLoRA: W stored 4-bit NF4, adapters trained in higher precision
-  params trained = r*(d+k) per matrix, not d*k</code></pre>
+  params trained = r*(d+k) per matrix, not d*k</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: adapting a 13B model for legal-clause extraction. Full fine-tuning would need roughly 13B × (2 bytes weights + 2 grads + 8 optimiser) ≈ 156GB across GPUs. QLoRA with r=32 on all linear layers: base at 4-bit ≈ 6.5GB, LoRA parameters ~80M, total fits a single 24GB GPU. Training on 9,000 examples took 3 hours; extraction F1 reached 0.91 versus 0.92 for a full fine-tune baseline and 0.84 for prompting — capturing most of the gain at a fraction of infrastructure cost, with a 160MB adapter to deploy.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +545,18 @@ memory_qlora ≈ 0.5 bytes/param base (4-bit) + LoRA + optimiser states</code></
 <p><strong>Q: Key hyperparameters?</strong> A: Rank r, alpha scaling, target modules, LR ~1e-4–2e-4, epochs; validate on held-out data.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Start with r=16, alpha=32, all linear layers targeted, and scale rank up only if validation plateaus below target. Keep the base model version pinned and recorded with each adapter; treat adapter-plus-base as the deployable unit. For multi-tenant serving, use an inference engine supporting per-request adapter selection and measure throughput with realistic adapter-switching patterns, not a single adapter. Store adapters in a registry with training data version, eval scores, and owner — small files proliferate and become ungovernable without metadata. Test merged exports separately if you merge for deployment; numerical differences are small but real. When quality stalls, check data quality and target modules before raising rank, and consider that the task may need retrieval or full tuning instead. PEFT also enables cheap experimentation: a sweep of adapters costs less than one full run, so use it to find the right data recipe before committing.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> LoRA constrains the weight update to \(\Delta W = (\alpha/r)BA\) with \(B \in \mathbb{R}^{d\times r}\) and \(A \in \mathbb{R}^{r\times k}\), so trainable parameters per matrix fall from \(dk\) to \(r(d+k)\). The scaling \(\alpha/r\) decouples update magnitude from rank: doubling \(r\) while holding \(\alpha\) fixed halves the scale, which is why rank sweeps that ignore \(\alpha\) confound capacity with step size. Initialising \(B=0\) makes \(\Delta W=0\) at step zero, so training starts exactly at the base model and gradients flow first into \(B\). Memory follows from what is trainable: Adam keeps two fp32 moments per trainable parameter, so optimiser state is about 8 bytes per LoRA parameter, trivial next to the frozen base. QLoRA additionally stores that base in 4-bit NormalFloat, roughly 0.5 bytes per parameter plus quantisation scales, and dequantises on the fly; the adapter still trains in higher precision, which is why quality loss is usually small but nonzero.</p>
+<div class="math-display">\[\Delta W = \frac{\alpha}{r}BA, \qquad \text{params} = r(d+k) \ll dk, \qquad M_{\mathrm{base}} \approx 0.5\,\text{bytes/param (NF4)}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> Consider a 40-layer model, hidden size 4,096, adapting seven matrices per layer, each approximated as \(4096\times4096\). At \(r=16\), each matrix gets \(16 \times 8192 = 131{,}072\) trainable parameters; across \(7 \times 40 = 280\) matrices that is about 36.7M parameters, versus \(280 \times 16.8\text{M} \approx 4.7\)B for full tuning of the same matrices — 0.78%. Adam moments plus gradients and fp32 master weights at roughly 16 bytes per trainable parameter total about 590MB. Sensitivity: \(r=64\) quadruples adapters to about 147M parameters and 2.4GB of optimiser-side memory, still small; if validation F1 moves only 0.908 to 0.911 between \(r=16\) and \(r=64\), the bottleneck is data, not rank. Targeting only query/value projections cuts parameters to about 10.5M but in this hypothetical costs 1.5 F1 points on extraction, so all-linear targeting wins. Dropping \(\alpha\) from 32 to 16 at \(r=16\) halves update scale and mimics a learning-rate cut.</p>
+<p><strong>Edge cases and failure modes.</strong> Genuinely new languages or token distributions need embedding and LM-head training that standard LoRA skips, so behaviour plateaus. Very high rank with abundant data can overfit and forget almost like full tuning, losing PEFT's safety advantage. Merging an adapter into a quantised base, then re-quantising, compounds rounding error versus serving adapter-on-quantised-base. Adapters trained against one chat template misbehave under another. Multi-adapter serving without grouped batching serialises requests and destroys throughput. Dropout and weight decay settings copied from full fine-tuning recipes often under-regularise or over-regularise adapters.</p>
+<p><strong>Decision rules.</strong> Default to \(r=16\), \(\alpha=32\), all linear layers, learning rate \(1\)–\(2\times10^{-4}\), and raise rank only when training and validation both plateau below target with clean data. If \(r=64\) still underfits a domain shift, switch to full fine-tuning or add embedding training rather than pushing \(r\) to 256. Use QLoRA when the base does not fit with optimiser state, and re-evaluate quality after any merge-and-quantise step. Pin adapter to exact base checkpoint and template version in the registry. For multi-tenant serving, require adapter-aware batching and load-test with realistic adapter-switching rates before promising latency.</p>
+<p><strong>Serving note.</strong> Adapter economics cut both ways at inference. A merged adapter costs nothing extra per token, while hot-swapped adapters require the engine to group requests by adapter or apply per-request low-rank branches, which can reduce batching efficiency if tenant traffic is fragmented. Measure tokens per second with the real tenant mix, not a single adapter, before promising multi-tenant latency. Storage and governance also scale with adapter count: hundreds of small files, each bound to a base version, template, and dataset version, need a registry with owners and eval scores, or nobody can tell which adapter is safe to serve. Cheap to train must not become expensive to govern.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Hu et al., LoRA: Low-Rank Adaptation of Large Language Models: https://arxiv.org/abs/2106.09685</li>
+<li>Dettmers et al., QLoRA: Efficient Finetuning of Quantized LLMs: https://arxiv.org/abs/2305.14314</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>ΔW = BA, rank 8–64; &lt;1% trainable params; B starts at zero.</li>
@@ -525,7 +566,7 @@ memory_qlora ≈ 0.5 bytes/param base (4-bit) + LoRA + optimiser states</code></
 <li>Adapter is bound to its exact base checkpoint version.</li>
 </ul></article><nav class='pager'><a href='0163-instruction-tuning.html'>&larr; Instruction tuning</a><a class='next' href='0165-preference-alignment-concepts-rlhf-dpo-rft-and-when-each-applies.html'>Preference alignment concepts (RLHF, DPO, RFT) and when each applies &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

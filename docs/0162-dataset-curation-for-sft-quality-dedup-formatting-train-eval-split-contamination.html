@@ -4,6 +4,9 @@
 <title>Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination">Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,594 words · ~8 min read</div><article><h1 id="dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination">Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</h1>
 <h2 id="definition">Definition</h2>
 <p>Dataset curation for supervised fine-tuning (SFT) is the work of assembling instruction–response pairs that teach the desired behaviour: sourcing or synthesising examples, filtering for quality, deduplicating, formatting into the model's chat template, splitting into train and evaluation sets without leakage, and checking for contamination — evaluation data appearing in training, which inflates scores and destroys the eval's meaning. Models imitate their training data's distribution, including its errors, so curation quality caps model quality.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,11 +495,40 @@ contamin.: n-gram overlap (e.g. 13-gram) between train and eval/benchmarks
 format:    single chat template, loss on responses only (completion-only)</code></pre>
 <p>Completion-only loss — masking the prompt tokens so gradients come from the response — is standard for SFT and prevents the model learning to generate user turns.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  raw sources --&gt; [clean/dedup: exact+near] --&gt; [format: chat template]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">raw sources</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[clean/dedup: exact+near]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[format: chat template]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[quality filter]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[split: train | eval (no overlap)]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[contamination check vs eval/benchmarks]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">SFT dataset vN (versioned, provenance per example)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">leak path to block: eval example --near-dup</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">train set = fake gains</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>raw sources --&gt; [clean/dedup: exact+near] --&gt; [format: chat template]
         --&gt; [quality filter] --&gt; [split: train | eval (no overlap)]
         --&gt; [contamination check vs eval/benchmarks]
         --&gt; SFT dataset vN (versioned, provenance per example)
-  leak path to block: eval example --near-dup--&gt; train set = fake gains</code></pre>
+  leak path to block: eval example --near-dup--&gt; train set = fake gains</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: building SFT data for a claims-summary assistant. Raw pool: 120,000 log-derived pairs. PII scrubbing and quality filters removed 38%; near-duplicate detection found template-generated summaries repeated thousands of times and collapsed them, leaving 41,000. Category balancing upweighted rare fraud-flag summaries from 0.4% to 4%. Group-aware split by claim id produced a 2,000-example test set. A contamination check found 3% of test examples had near-twins in training from an earlier random split — removing them dropped measured accuracy from 93% to 88%, an honest number that then guided real improvements.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +548,18 @@ format:    single chat template, loss on responses only (completion-only)</code>
 <p><strong>Q: Dedup methods?</strong> A: Exact hashing, MinHash for near-duplicates, embedding clustering for semantic duplicates; thresholds tuned by inspecting samples.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Version datasets immutably with a manifest: sources, filters applied, counts at each stage, split seed, and template version — so any model can be traced to exact data. Inspect random samples manually at every stage; automated filters have blind spots that ten minutes of reading exposes. Write annotation guidelines with examples and edge cases, measure inter-annotator agreement, and adjudicate disagreements rather than averaging them into noise. Keep a small golden set of hand-verified examples for smoke tests, separate from the larger eval. Track category coverage against production traffic so training distribution matches deployment, or deliberately differs where you want behaviour change — and document which. Store data with access controls proportional to its sensitivity; training sets concentrate exactly the data you least want leaked. Finally, plan refresh cadence: behaviour, products, and policies drift, and a dataset frozen at launch quietly becomes a liability.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> Two quantities quietly determine whether an SFT dataset helps: label noise and leakage. For binary labels flipped independently with probability \(\eta\), the usable signal scales as \((1-2\eta)\), so effective sample size shrinks quadratically, \(n_{\mathrm{eff}} \approx n(1-2\eta)^2\); at \(\eta=0.1\) you keep only 64% of your data's value, and at \(\eta=0.2\) only 36%. Leakage inflates measurement instead: if a fraction \(c\) of the eval set has near-twins in training that the model memorises, observed accuracy is \(A_{\mathrm{obs}} = (1-c)A_{\mathrm{true}} + c A_{\mathrm{mem}}\), with \(A_{\mathrm{mem}}\) near 1. Near-duplicate detection itself is statistical: MinHash estimates Jaccard similarity \(J\) from \(k\) hash minima, with standard error \(\sqrt{J(1-J)/k}\), so \(k=128\) and \(J=0.8\) give a standard error near 0.035 — thresholds must sit several standard errors from the similarity you actually care about, or borderline pairs flip classification between runs.</p>
+<div class="math-display">\[n_{\mathrm{eff}} \approx n(1-2\eta)^2, \qquad A_{\mathrm{obs}} = (1-c)A_{\mathrm{true}} + cA_{\mathrm{mem}}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> A team assembles 80,000 SFT pairs for insurance-claim triage. Double-labelling a 1,000-example audit sample shows 12% disagreement, implying \(\eta \approx 0.06\) per annotator if errors are independent, so \(n_{\mathrm{eff}} \approx 80{,}000 \times 0.88^2 \approx 62{,}000\) — already a fifth of the budget wasted. Their eval shows 91% accuracy, but an overlap audit finds \(c=0.08\) of eval examples have near-duplicates in training; solving \(0.91 = 0.92 A_{\mathrm{true}} + 0.08\) gives \(A_{\mathrm{true}} \approx 90.2\%\), a modest correction. Sensitivity: if contamination were \(c=0.25\), the same 91% would imply \(A_{\mathrm{true}} = (0.91-0.25)/0.75 = 88\%\), and a competing dataset honestly scoring 89% would actually be better. If adjudication cuts \(\eta\) to 0.03, effective data rises to \(80{,}000 \times 0.94^2 \approx 70{,}700\), worth more than buying 10,000 fresh noisy examples.</p>
+<p><strong>Edge cases and failure modes.</strong> Dedup can delete legitimate repetition: boilerplate refusals or standard disclaimers should recur, and collapsing them teaches the model they are rare. Embedding-based dedup at a fixed cosine threshold removes hard negatives that merely look similar, flattening decision boundaries. Group-aware splits by customer fail when one customer dominates volume, leaving an eval set from a handful of groups with huge variance. Synthetic data generated from eval-adjacent prompts contaminates without any literal overlap. PII scrubbing that replaces names with a single token teaches the model to emit that token. Finally, filtering by a judge model imports the judge's style preferences, so the dataset drifts toward verbose, hedged answers regardless of the target behaviour.</p>
+<p><strong>Decision rules.</strong> Spend on adjudication before volume whenever audited disagreement exceeds ~10%. Set MinHash \(k \geq 128\) and validate the similarity threshold by hand-labelling 200 pairs near it. Require contamination \(c &lt; 1\%\) on the frozen eval, measured by both 13-gram overlap and embedding neighbours above ~0.95 cosine. Cap any single template family at a few percent of training tokens. Keep category proportions within about a factor of three of production unless deliberately rebalancing rare critical classes, and record that choice in the manifest. If a filter removes more than half the raw pool, inspect what it removed before trusting what remains.</p>
+<p><strong>Audit note.</strong> Keep a permanent audit sample: a few hundred examples, double-labelled and adjudicated, drawn from production distribution and never trained on. Re-score each dataset version against it, because aggregate counts hide drift in what the filters keep. Track three numbers per version — audited label error \(\eta\), contamination fraction \(c\) against the frozen eval, and the share of tokens from the single largest template family. If any moves adversely while total size grows, the dataset got worse, not bigger. Provenance fields per example (source, generator model and version, filter outcomes, licence) make it possible to excise a bad batch later; without them, the only remedy for a discovered defect is discarding the whole dataset and starting again.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Zhou et al., LIMA: Less Is More for Alignment: https://arxiv.org/abs/2305.11206</li>
+<li>Lee et al., Deduplicating Training Data Makes Language Models Better: https://arxiv.org/abs/2107.06499</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Quality and consistency beat volume; bad examples teach bad habits.</li>
@@ -525,7 +569,7 @@ format:    single chat template, loss on responses only (completion-only)</code>
 <li>Version datasets with manifests; read samples at every stage.</li>
 </ul></article><nav class='pager'><a href='0161-when-fine-tuning-beats-prompting-rag-behaviour-format-style-latency-cost-at-scal.html'>&larr; When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection)</a><a class='next' href='0163-instruction-tuning.html'>Instruction tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

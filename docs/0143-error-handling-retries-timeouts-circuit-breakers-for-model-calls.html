@@ -4,6 +4,9 @@
 <title>Error handling, retries, timeouts, circuit breakers for model calls · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="error-handling-retries-timeouts-circuit-breakers-for-model-calls">Error handling, retries, timeouts, circuit breakers for model calls</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Error handling, retries, timeouts, circuit breakers for model calls</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,662 words · ~8 min read</div><article><h1 id="error-handling-retries-timeouts-circuit-breakers-for-model-calls">Error handling, retries, timeouts, circuit breakers for model calls</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Error handling for model calls is the discipline of classifying failures from LLM APIs — rate limits, timeouts, server errors, invalid requests, content refusals, truncated outputs — and responding appropriately: retrying transient failures with backoff, failing fast on permanent ones, bounding total latency with timeouts and deadlines, and using circuit breakers to stop calling a failing provider while it recovers.</p>
@@ -490,7 +493,21 @@
 <pre><code>sleep = random(0, min(cap, base × 2^attempt))   ;  base ≈ 0.5s, cap ≈ 30s</code></pre>
 <p>Timeouts are layered: connection, time-to-first-token, inter-token for streams, and an overall request deadline propagated across retries and fallbacks so total latency stays bounded. Circuit breakers track failure rates; after a threshold (for example 50% failures over 20 requests) the circuit opens, calls fail fast or route to fallback for a cooldown, then half-open probes test recovery. Idempotency matters for tool-executing flows: retrying a model call is usually safe, retrying its side effects is not without idempotency keys. Bulkheads isolate concurrency pools per feature so one slow path cannot starve others.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Model call</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Error? 400 fix, 429/5xx retry</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Backoff + jitter, circuit breaker</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Success or graceful degrade</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------------+
 | Model call                        |
 +-----------------------------------+
                   |
@@ -509,7 +526,7 @@
 | Success or graceful degrade       |
 +-----------------------------------+
                   |
-                `-- fail / no: block, escalate, or roll back</code></pre>
+                `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a chat feature sets a 20-second overall deadline. The primary provider begins returning 429s during a traffic spike. Clients honour Retry-After with jittered backoff, the circuit breaker opens after sustained failures, and traffic shifts to a fallback provider with slightly higher latency. p95 response time rises from 4 to 9 seconds but error rate stays under 0.5%, versus a previous incident where immediate retries amplified request volume 4× and took the feature down for an hour. Retry budgets — at most two retries and never beyond the deadline — keep worst-case latency predictable.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -537,6 +554,19 @@
 <p><strong>Q3: Circuit breaker parameters?</strong> Failure-rate threshold over a minimum request volume, cooldown period, half-open probe count — tuned from observed provider behaviour.</p>
 <p><strong>Q4: Retry safety with tool calls?</strong> Model calls can repeat; side-effecting tools need idempotency keys and deduplication.</p>
 <p><strong>Q5: Provider is down for an hour. User experience?</strong> Fallback provider or degraded mode with honest messaging, queued work where possible, and status visibility — decided before the incident.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Retries are useful only when failure is transient and attempts are not perfectly correlated. If each attempt fails independently with probability \(p\), success within \(k\) retries is \(1-p^{k+1}\). At \(p=0.2\), two retries raise success from 80% to \(1-0.2^3=99.2\%\). During a provider outage, however, \(p\approx1\) conditional on the first failure, so extra attempts mostly add load and latency. Full-jitter backoff chooses delay uniformly below an exponential ceiling:</p>
+<div class="math-display">\[d_i\sim U\left(0,\min(d_{\max},d_0 2^i)\right),\qquad E[d_i]=\tfrac12\min(d_{\max},d_0 2^i)\]</div>
+<p>Jitter decorrelates clients that failed together; without it, deterministic backoff recreates the spike at each boundary. Deadlines should be budgeted backwards: reserve time for fallback and response rendering, then allow a retry only if remaining time exceeds expected attempt latency plus jitter. Circuit breakers estimate failure rate over a rolling window and open when evidence is strong enough; too small a window causes false opens, too large a window delays protection. Half-open probes should be few and representative, because a single success during partial recovery does not prove capacity for full traffic.</p>
+<p><strong>Second worked example (hypothetical).</strong> A service sends 1,000 requests/minute. A provider incident makes 30% return 503 for ten minutes. Immediate retry up to three times, with the same 30% failure each attempt, multiplies offered load by \(1+0.3+0.09+0.027=1.417\), i.e. about 1,417 requests/minute, potentially worsening queueing. With at most two retries and full jitter, multiplier is \(1.39\) in count but spread over time; if a breaker opens after one minute and sends 80% to fallback, primary load falls to roughly 200/minute plus probes. Sensitivity: if failure probability is 80%, three retries multiply load by \(1+0.8+0.64+0.512=2.952\), nearly tripling pressure, while ultimate success is only \(1-0.8^4=59\%\). That asymmetry is the quantitative case for breakers. If fallback capacity is only 400/minute, opening fully merely moves overload, so shed low-priority traffic or queue it instead.</p>
+<p>Edge cases include 429 responses whose <code>Retry-After</code> exceeds the user deadline, streams that fail after partial tool calls, and timeouts where the provider completed generation and billed it despite the client disconnecting. Retrying a non-idempotent agent step can duplicate emails, payments or database writes even when the model call itself is repeatable. Clock skew can make deadline propagation reject valid work. A breaker keyed only by provider may open for one bad model or region and block healthy routes; keying too finely leaves too few samples. Content refusals, schema-validation failures and truncation need prompt or parameter changes, not identical retries, although a bounded repair attempt with the validation error can help.</p>
+<p>Decision rules: retry 429, selected 5xx and connection failures; never retry 400/401/403 unchanged. Use two or three retries maximum for interactive calls, honour <code>Retry-After</code>, and stop when the deadline cannot fit another attempt. Set connect, first-token, inter-token and total timeouts from p99 stage latencies plus margin, not from averages. Open a breaker after, for example, at least 20 calls with over 50% failures in one minute; cool down 30–60 seconds, then admit a small probe fraction. Retry at one architectural layer only, with idempotency keys for side effects. Predefine degradation—fallback model, cached answer, smaller context, queue, or honest error—by feature criticality.</p>
+<p>Retry policy should also account for cost and quota, not only latency: each attempt may consume tokens, rate-limit allowance and provider capacity, so budgets belong in the same dashboard as error rates. Idempotency keys must be generated before the first attempt and reused across retries, with server-side deduplication windows longer than the maximum retry horizon. For streaming, decide whether partial output is shown, discarded or resumed; silently restarting can repeat text, while continuing after a gap can omit a critical qualifier. Health signals should distinguish provider-wide failure from a bad deployment, expired key or malformed prompt introduced by one feature, otherwise the breaker punishes healthy traffic. Chaos tests should include slow success, not only errors, because latency faults trigger timeouts, queue buildup and breaker behaviour differently. After an incident, review attempt counts, breaker open duration, fallback quality and deadline expiries together; tuning one threshold in isolation often moves failure elsewhere. Document which errors page a human immediately—auth failures and sustained breaker opens—versus those handled automatically, so resilience machinery does not become a way to hide a broken integration for days.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://datatracker.ietf.org/doc/html/rfc9110">RFC 9110: HTTP Semantics</a></li>
+<li><a href="https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/">AWS Architecture Blog: Exponential Backoff and Jitter</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Classify first: retry transient, fail fast on permanent, handle refusals as content.</li>
@@ -550,7 +580,7 @@
 <p>Build a fault-injection test that simulates 429s, 5xxs, slow responses, and mid-stream disconnects against your client, and verify behaviour matches the design. Dashboard error rates by class and provider, retry counts, and circuit-breaker state, with alerts on sustained openings. Review timeout values against current latency percentiles quarterly, since model and provider performance drift. Document the degradation ladder — primary, fallback, reduced feature, queued — so incident decisions are pre-made.</p>
 <p>Resilience is a user-experience feature: bounded waiting and honest degradation beat spinning loaders and duplicate side effects.</p></article><nav class='pager'><a href='0142-ai-gateway-patterns-routing-fallback-rate-limiting-caching-logging.html'>&larr; AI gateway patterns (routing, fallback, rate limiting, caching, logging)</a><a class='next' href='0144-token-counting-and-cost-logging-per-request.html'>Token counting and cost logging per request &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="when-fine-tuning-beats-prompting-rag-behaviour-format-style-latency-cost-at-scale-not-knowledge-injection">When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,666 words · ~8 min read</div><article><h1 id="when-fine-tuning-beats-prompting-rag-behaviour-format-style-latency-cost-at-scale-not-knowledge-injection">When fine-tuning beats prompting/RAG (behaviour, format, style, latency/cost at scale — not knowledge injection)</h1>
 <h2 id="definition">Definition</h2>
 <p>Fine-tuning updates model weights on task-specific examples; prompting steers a frozen model with instructions and examples in context; retrieval-augmented generation (RAG) supplies external knowledge at inference time. Fine-tuning wins when the gap is behaviour — output format, style, tone, classification boundaries, tool-call syntax — repeated at scale, where a smaller tuned model can match a larger prompted one at lower latency and cost. It is the wrong tool for injecting facts that change, because weights are a lossy, stale, unauditable database.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,14 +495,43 @@ fine-tune cost  ≈ data prep + training + evaluation
 break-even N    = fixed_costs / (per-call saving)</code></pre>
 <p>Fine-tuning also compresses behaviour: few-shot examples that cost 2,000 prompt tokens per call become weights, cutting input tokens and latency. Quality criteria: the behaviour must be learnable from examples (consistent labelling), stable over time (format does not change monthly), and measurable (an eval set exists). Knowledge questions fail all three when facts churn: updating weights per fact change is slow, cannot cite sources, and risks corrupting neighbouring knowledge. Hybrid is common: fine-tune for format and tone, retrieve for facts, prompt for task-specific instructions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  need: new facts? ----yes----&gt; RAG (update docs, no retrain)
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">need: new facts?</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">yes</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">&gt; RAG (update docs, no retrain)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">no</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">need: behaviour/format/style at scale, lower latency/cost?</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">yes | no</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">fine-tune (SFT) prompting (+ few-shot)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">decision inputs: volume x token saving vs training+eval cost,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">data availability, drift rate, compliance</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>need: new facts? ----yes----&gt; RAG (update docs, no retrain)
         | no
   need: behaviour/format/style at scale, lower latency/cost?
         | yes                              | no
         v                                  v
   fine-tune (SFT)                    prompting (+ few-shot)
   decision inputs: volume x token saving vs training+eval cost,
-                   data availability, drift rate, compliance</code></pre>
+                   data availability, drift rate, compliance</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: classifying support tickets into 40 categories with a strict JSON output. Prompted large model with 30 few-shot examples: 94% accuracy, 2,600 input tokens per call, $0.011 per ticket, 1.8 s latency. A fine-tuned 8B model on 20,000 labelled tickets: 95% accuracy, 180 input tokens, $0.0009 per ticket, 0.35 s. At 500,000 tickets/month the saving is roughly $5,000/month against a one-off data-plus-training cost of about $6,000 — break-even in the second month. Meanwhile the help-centre facts the replies cite stay in RAG, updated daily without retraining.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -519,6 +551,18 @@ break-even N    = fixed_costs / (per-call saving)</code></pre>
 <p><strong>Q: How do you decide with numbers?</strong> A: Baseline the prompted system on accuracy, latency, cost per task; estimate fine-tune fixed costs; compute break-even volume; pilot on a slice.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Sequence the work properly: first squeeze prompting (clear instructions, few-shot, structured outputs), then add retrieval if knowledge is the gap, and only fine-tune when measurements show behaviour or unit economics demand it. Many teams fine-tune to fix problems a better prompt or schema-constrained decoding solves free. If you do tune, freeze an evaluation set before training, version datasets like code, and keep the prompted system as a fallback during rollout. Budget for the full lifecycle: data refreshes as behaviour evolves, re-tuning on new base models, and regression suites that must pass before each deployment. Consider parameter-efficient methods first — they cut training cost and forgetting risk. Also check provider terms on training data usage and model ownership, especially with customer data. The strongest interview answer names the specific behaviour, the volume, the break-even, and the eval that proves the tuned model wins; vague claims about "customisation" convince nobody.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> Prompting rents behaviour on every call: the instruction and few-shot examples occupy input tokens, and the large model re-derives the task each time. Fine-tuning amortises that behaviour into weights, so the per-call prompt shrinks and a smaller model may suffice. The correct comparison is total cost of ownership including errors, not token price alone. Let \(F\) be fixed cost (data labelling, training, evaluation, and expected retrains over the horizon), \(c_p\) and \(c_f\) the prompted and fine-tuned cost per call, and \(e_p\), \(e_f\) their error rates with \(v\) the average cost of one error (rework, escalation, refund). Fine-tuning wins in expectation when \(N[(c_p-c_f)+(e_p-e_f)v] &gt; F\), giving the break-even volume below. The error term often dominates: a two-point accuracy gain at $v=$5\(is worth\)$0.10$ per call, dwarfing typical token savings of a cent. Conversely, if the tuned model is slightly worse, no volume rescues it, because the bracket can turn negative. Latency enters similarly if faster responses convert to revenue or allow a cheaper synchronous path instead of a queue.</p>
+<div class="math-display">\[N^{*} = \frac{F}{(c_p-c_f)+(e_p-e_f)v}, \qquad \text{tune only if } N \gg N^{*}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> Suppose contract-clause extraction runs 180,000 calls/month. A prompted frontier model costs $$0.018$ per call at 93% accuracy; a fine-tuned small model is projected at $$0.0021$ per call at 94%, and an extraction error costs $$2$ in manual review. Per-call advantage is $0.0159 + 0.01 \times 2 = $0.0359$, so monthly advantage is $180{,}000 \times 0.0359 = $6{,}462$. With fixed costs of $$14{,}000$, break-even arrives in about $14{,}000/6{,}462 \approx 2.2$ months. Sensitivity: if volume falls 40% to 108,000 calls, monthly advantage drops to $$3{,}877$ and payback stretches to 3.6 months; if the accuracy gain proves illusory ($e_p=e_f$), advantage is only $180{,}000 \times 0.0159=$2{,}862$/month and payback is 4.9 months; if quarterly retraining costs $$2{,}500$, subtract about $$833$/month from either figure. The decision survives these stresses, which is the point of computing them before labelling data.</p>
+<p><strong>Edge cases and failure modes.</strong> Behaviour that looks stable but is actually policy-driven (refund wording, disclosure text) changes on a legal calendar, and weights cannot be patched the day policy changes. Rare categories with few labels get worse after tuning even as the average improves, because the model specialises toward the head of the distribution. Format compliance can be bought more cheaply with schema-constrained decoding or structured-output modes, making a fine-tune redundant. A base-model upgrade can erase the tuned model's lead overnight, stranding the fixed investment. Finally, tuned models can lose refusal behaviour that the prompted frontier model had, creating a safety regression invisible in task accuracy.</p>
+<p><strong>Decision rules.</strong> Tune when all of these hold: volume at least roughly three times \(N^{*}\) over the behaviour's expected lifetime; the target behaviour is specifiable by examples with inter-annotator agreement above about 90%; a frozen eval shows the prompted baseline plateauing below target; and facts are supplied by retrieval, not weights. Stay with prompting below about 10,000 calls/month unless latency or data-residency forces the issue. Re-run the break-even whenever base-model prices move more than ~30% or a new base generation ships. If the gap is knowledge, buy retrieval; if the gap is format only, try constrained decoding first; reserve fine-tuning for behaviour-plus-economics.</p>
+<p><strong>Measurement note.</strong> Before committing, run the prompted system for two to four weeks and log per-call tokens, latency percentiles, error categories, and the fraction of failures that are behavioural rather than factual. That log converts the break-even formula from speculation into accounting: \(c_p\) and \(e_p\) become measured, and the behavioural-failure fraction bounds what tuning can plausibly fix. If most failures are missing facts, stale facts, or ambiguous requests, the projected \(e_f\) is fantasy and retrieval or product changes come first. A small pilot fine-tune on a few thousand examples then estimates \(c_f\) and \(e_f\) honestly before the full labelling spend. Treat any projection that assumes both cheaper and much more accurate, without pilot evidence, as a sales pitch rather than a plan.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, fine-tuning guide: https://platform.openai.com/docs/guides/fine-tuning</li>
+<li>Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks: https://arxiv.org/abs/2005.11401</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Behaviour/format/style at scale → fine-tune. Changing facts → RAG. Prototypes → prompt.</li>
@@ -528,7 +572,7 @@ break-even N    = fixed_costs / (per-call saving)</code></pre>
 <li>Hybrid (tuned behaviour + retrieved facts) is the production norm.</li>
 </ul></article><nav class='pager'><a href='0160-voice-agent-build-lite-asr-llm-tts-pipeline-latency-budget.html'>&larr; Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget)</a><a class='next' href='0162-dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination.html'>Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

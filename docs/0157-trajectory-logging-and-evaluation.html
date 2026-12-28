@@ -4,6 +4,9 @@
 <title>Trajectory logging and evaluation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="trajectory-logging-and-evaluation">Trajectory logging and evaluation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Trajectory logging and evaluation</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,598 words · ~8 min read</div><article><h1 id="trajectory-logging-and-evaluation">Trajectory logging and evaluation</h1>
 <h2 id="definition">Definition</h2>
 <p>Trajectory logging records the full sequence of an agent run — each model call, tool invocation, observation, decision, and cost — as structured, queryable events. Trajectory evaluation judges that sequence, not just the final answer: did it choose sensible tools, avoid redundant calls, recover from errors, respect budgets, and reach the goal by an acceptable path? Two runs can produce identical final answers where one is efficient and safe and the other nearly caused an incident; outcome-only scoring cannot tell them apart.</p>
 <h2 id="intuition">Intuition</h2>
@@ -495,7 +498,15 @@ Model-graded rubric:  goal progress per step, error recovery quality,
 Outcome:              task success verified against ground truth state</code></pre>
 <p>Aggregate metrics that matter: success rate, mean steps to success, cost per successful task, loop rate, tool error rate by tool, and recovery rate after first error. Slice by task type and model/prompt version so regressions localise.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agent run
+<figure class="diagram"><svg viewBox="0 0 860 152" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">trajectory log: inputs, tool args/results,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">tokens, latency, cost, guardrail decisions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agent run
     step1 model call --+   step2 tool call --+   step3 model call
                        v                      v
               +--------------------------------------------------+
@@ -505,7 +516,7 @@ Outcome:              task success verified against ground truth state</code></p
                                       v
               graders: outcome | step validity | policy | efficiency
                                       v
-              failure clusters --&gt; fix harness/prompt --&gt; re-eval</code></pre>
+              failure clusters --&gt; fix harness/prompt --&gt; re-eval</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a research agent evaluated on 200 tasks. Outcome success was 78%. Trajectory analysis showed successful runs averaged 9 steps, but 15% of all runs contained a repeated identical search call, and runs with a tool error succeeded only 41% of the time versus 86% without — the agent rarely recovered. Fixing error messages to include corrective hints raised post-error recovery to 63% and overall success to 84%, a gain invisible if you only tracked the headline number without the path data.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -525,6 +536,24 @@ Outcome:              task success verified against ground truth state</code></p
 <p><strong>Q: A regression appears. How do trajectories help?</strong> A: Diff step distributions between versions: which tool, which step, which error class changed — then replay stored inputs against the new version.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Adopt an existing tracing convention such as OpenTelemetry spans with agent-specific attributes rather than inventing a bespoke format; you inherit tooling for storage, querying, and visualisation. Propagate a single trace id across model calls, tool calls, and downstream services so one run can be followed end to end. Build a replay capability: given a stored trajectory, re-run the same inputs against a new prompt or model version and diff the paths — this turns anecdotal regressions into controlled experiments. For human review, present trajectories as a readable timeline with expandable payloads, and let reviewers label the first bad step; first-bad-step labels are far more actionable than a thumbs-down on the whole run, and they accumulate into a dataset for targeted fixes. Watch for distribution shift in task mix before concluding quality changed: if harder tasks grew as a share of traffic, success rate falls without any regression. Segment every metric by task type, user cohort, and version, and keep a fixed benchmark set of trajectories re-scored on every release.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-path-metrics-and-honest-uncertainty">Mechanism: path metrics and honest uncertainty</h3>
+<p>Trajectory evaluation decomposes success into outcome and path quality. Cost per successful task, \(\text{CPS}=\sum_i c_i/\sum_i \mathbb{1}[\text{success}_i]\), penalises both expensive runs and failures, unlike mean cost per run which rewards cheap failure. Tool-use precision and recall against a reference set, \(P=|\text{used}\cap\text{needed}|/|\text{used}|\) and \(R=|\text{used}\cap\text{needed}|/|\text{needed}|\), separate wasteful calls from missing ones. Recovery rate is a conditional probability, \(P(\text{success}\mid\text{tool error})\), and must be reported with its denominator. Every rate needs uncertainty: for observed proportion \(\hat{p}\) over \(n\) tasks, the standard error is</p>
+<div class="math-display">\[\text{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}},\qquad \text{95\% CI}\approx\hat{p}\pm1.96\,\text{SE}\]</div>
+<p>so small evaluation sets cannot support fine-grained regression claims, however precise the dashboard looks.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: 200 evaluation tasks, 78% success (156 successes), mean run cost $0.42. Total spend is $84, so cost per success is $84/156\approx$0.54$. The standard error is $\sqrt{0.78\times0.22/200}\approx0.029$, giving a 95% interval of roughly 72% to 84% — a later run scoring 81% proves nothing. Sensitivity: shrinking the interval to ±3 points at the same $\hat{p}\(needs\)n\approx1.96^2\times0.1716/0.03^2\approx733$ tasks. If a prompt change lifts success to 84% but raises mean cost 20% to $0.504, cost per success becomes $(200\times0.504)/168=$0.60$, worse than before despite the higher headline success rate — exactly the trade-off path metrics exist to expose.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Gold trajectories penalise valid alternative paths if scored as exact sequence matches; compare required tool sets and forbidden actions instead. Judge models from the same family as the agent grade leniently, inflating rubric scores. Logging only failed trajectories destroys base rates and makes recovery rate uncomputable. Truncated tool outputs in logs hide the very observation that misled the agent. Task-mix shift mimics regression: harder tasks growing as a share of traffic lowers success with no quality change, a Simpson's-paradox trap unless metrics are segmented. Optimising step count alone teaches the agent to skip verification, improving efficiency metrics while harming safety.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Dashboard success rate with confidence intervals, cost per success, loop rate, tool error rate and post-error recovery rate, sliced by task type and model/prompt version. Require a minimum evaluation size before acting on a delta — for example, treat changes within the 95% interval as noise and expand the set instead of tuning. Run deterministic trajectory checks (budgets, forbidden tools, repeated calls) on 100% of runs and model-graded rubrics on a calibrated sample. Label the first bad step in human review; if one step class accounts for over a quarter of failures, fix that class before broader prompt work. Version the event schema and keep a fixed benchmark set re-scored every release.</p>
+<h3 id="building-a-trajectory-dataset-that-stays-useful">Building a trajectory dataset that stays useful</h3>
+<p>Trajectory data compounds in value only if it remains comparable over time. Freeze a benchmark set of tasks with reference outcomes and re-score it on every model or prompt change, while separately sampling production trajectories for drift and new failure classes; the benchmark detects regressions, the production sample detects reality moving. Stratify sampling by task type, user cohort and outcome so rare but important paths — escalations, guardrail blocks, recoveries — are represented rather than drowned by routine successes. Human labelling should capture the first bad step and its category, because that label trains both fixes and automated graders, whereas whole-run thumbs-down labels train nothing specific. Calibrate model graders against those human labels per category and report grader agreement; a rubric score without known agreement is an opinion with decimals. Finally, close the loop visibly: every trajectory-derived fix should cite the failure cluster it addresses and the metric expected to move, then verify movement on the next evaluation run, or the logging programme becomes expensive archaeology.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.langchain.com/langsmith/observability-concepts">LangSmith observability concepts</a></li>
+<li><a href="https://arxiv.org/abs/2308.03688">AgentBench: Evaluating LLMs as Agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Log events, not blobs: run id, step, type, tool, hashes, tokens, latency, cost, status.</li>
@@ -534,7 +563,7 @@ Outcome:              task success verified against ground truth state</code></p
 <li>Slice by prompt/model version or regressions stay invisible.</li>
 </ul></article><nav class='pager'><a href='0156-agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log.html'>&larr; Agent harness concerns (checkpointing, resumability, idempotent tools, audit log)</a><a class='next' href='0158-guardrails-around-money-moving-irreversible-actions.html'>Guardrails around money-moving/irreversible actions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-path-metrics-and-honest-uncertainty'>Mechanism: path metrics and honest uncertainty</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#building-a-trajectory-dataset-that-stays-useful'>Building a trajectory dataset that stays useful</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Multi-agent orchestration build-lite (orchestrator + workers + critic) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multi-agent-orchestration-build-lite-orchestrator-workers-critic">Multi-agent orchestration build-lite (orchestrator + workers + critic)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Multi-agent orchestration build-lite (orchestrator + workers + critic)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,678 words · ~8 min read</div><article><h1 id="multi-agent-orchestration-build-lite-orchestrator-workers-critic">Multi-agent orchestration build-lite (orchestrator + workers + critic)</h1>
 <h2 id="definition">Definition</h2>
 <p>Multi-agent orchestration splits a task among specialised model instances coordinated by an orchestrator: workers execute bounded subtasks (research, drafting, code, data extraction) and a critic reviews outputs against explicit criteria before acceptance. "Build-lite" means implementing this with plain functions and message passing in one process — an orchestrator loop, worker prompts with distinct tools, and a critic prompt with a rubric — rather than adopting a heavy framework. The pattern earns its keep only when subtasks are genuinely parallelisable or need conflicting perspectives.</p>
 <h2 id="intuition">Intuition</h2>
@@ -491,7 +494,36 @@ Result    {id, artefact, evidence_refs[], confidence, open_questions[]}
 Critique  {id, verdict: accept|revise|reject, issues[{severity, location, fix}]}</code></pre>
 <p>Context isolation is the real benefit: each worker sees only its subtask, so a researcher's 40k tokens of sources never pollute the writer's context; only distilled findings cross the boundary. Shared state lives in the orchestrator's store with versioning, so two workers cannot silently overwrite each other's output.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>                     +--------------+
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">task</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">&gt; | orchestrator | plan, budget, merge</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">subtask A | | | subtask C</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">worker A | |worker B| | worker C| narrow tools each</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">drafts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">[ critic ] --revise</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">orchestrator</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">pass</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">v final answer + audit trail</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------+
         task ------&gt; | orchestrator |  plan, budget, merge
                      +--+----+----+--+
             subtask A   |    |    |   subtask C
@@ -502,7 +534,7 @@ Critique  {id, verdict: accept|revise|reject, issues[{severity, location, fix}]}
                                 v
                            [ critic ] --revise--&gt; orchestrator
                                 | pass
-                                v  final answer + audit trail</code></pre>
+                                v  final answer + audit trail</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: producing a competitor briefing. Orchestrator spawns three research workers in parallel (pricing, product, hiring signals), each capped at 15k tokens and returning claim-plus-source rows. A writer worker drafts from accepted rows only. The critic checks every claim has a source reference and flags two unsupported statements; one revision round fixes them. Wall-clock: parallel research took ~90 s versus ~4 min sequentially; total tokens were 1.6× a single-agent attempt, but unsupported-claim rate in evaluation fell from 11% to 3% (hypothetical figures).</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -522,6 +554,24 @@ Critique  {id, verdict: accept|revise|reject, issues[{severity, location, fix}]}
 <p><strong>Q: How do you evaluate the system?</strong> A: End-task success and cost per success, plus per-role metrics: decomposition coverage, worker accuracy, critic catch rate.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Start with roles as prompt-plus-tool configurations in a single codebase, not separate services; distribution adds failure modes before it adds value. Give each worker a narrow tool set matching its role — the researcher searches, the writer does not — which shrinks both error surface and prompt size. The orchestrator should be the most capable model you can afford, since decomposition quality caps everything downstream, while workers can often be smaller and cheaper models tuned to their subtask. Persist every TaskSpec, Result, and Critique with ids so a failed run can be replayed role by role; when quality drops, you need to know whether decomposition, execution, or criticism degraded. Set a global deadline and degrade gracefully: if the critic round would exceed it, ship the best accepted draft with caveats noted rather than nothing. Measure against the single-agent baseline on the same evaluation set, including cost per successful task; multi-agent systems that cannot beat that baseline on numbers are organisational cosplay. A useful middle ground is a single agent plus a critic pass, which captures much of the quality gain at a fraction of the coordination cost.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-parallelism-gains-versus-critic-filtering">Mechanism: parallelism gains versus critic filtering</h3>
+<p>Wall-clock for orchestrator–workers–critic is governed by the slowest worker, not the average: \(L = L_{\text{plan}} + \max_i L_i + L_{\text{critic}} + L_{\text{merge}}\), plus extra critic rounds. Amdahl's law bounds the gain: if only fraction \(f\) of work parallelises, speedup is at most \(1/((1-f)+f/n)\) for \(n\) workers, so a mostly sequential task gains little from fan-out. The critic acts as a statistical filter. If a draft contains a defect with probability \(d\), the critic catches it with probability \(c\), and falsely rejects good drafts with probability \(r\), residual defect probability after one round is</p>
+<div class="math-display">\[P(\text{defect shipped})=d(1-c),\qquad E[\text{rounds}]\approx\frac{1}{1-r}\]</div>
+<p>when rejected drafts are revised and resubmitted. Correlated errors break the independence assumption: a critic sharing the worker's model and blind spots has a much lower effective \(c\) on exactly the defects that matter.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: four research workers take 40, 55, 70 and 35 seconds; planning takes 20 s, critic 25 s, merge 15 s. Parallel wall-clock is \(20+70+25+15=130\) s, versus sequential execution \(20+200+25+15=260\) s — a 2.0× speedup, not 4×, because planning, critique and merge are serial. Sensitivity: if one worker straggles to 140 s, parallel time becomes 200 s and the advantage shrinks to 1.3×; a per-worker deadline with partial results protects against this. On quality, if 20% of drafts carry an unsupported claim and the critic catches 70%, residual defects fall to \(0.20\times0.30=6\%\); a second round at the same catch rate reaches 1.8%, but adds 25 s plus revision time, and a 10% false-reject rate inflates expected rounds to about 1.11 even for clean drafts.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Decomposition overlap makes two workers research the same subtopic while a third area is never covered; coverage must be checked against the plan, not assumed. Merge conflicts arise when workers return contradictory figures with no provenance to adjudicate. The orchestrator re-reading full worker transcripts destroys context isolation and reintroduces the dilution the design exists to avoid. Budget starvation: early workers consume the global token cap, leaving the critic — the quality gate — underfunded. Critic criteria phrased as taste ("more insightful") cause non-converging revision loops. Shared mutable state lets workers overwrite each other's artefacts unless versioned.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Adopt multi-agent only when at least half the work is genuinely parallelisable or context isolation is the binding constraint, and prove it against a single-agent baseline on cost per successful task. Cap fan-out (for example at most 5 workers), per-worker tokens, critic rounds at 3, and impose a global deadline after which the best accepted draft ships with caveats. Measure critic catch rate and false-reject rate on labelled drafts; if catch rate is below about 50%, fix the rubric or critic model before adding workers. Require evidence references in every worker result so the critic verifies claims rather than vibes.</p>
+<h3 id="decomposition-quality-and-artefact-contracts">Decomposition quality and artefact contracts</h3>
+<p>Most multi-agent failures are decomposition failures wearing execution costumes. A good subtask specification states the objective, the inputs the worker may rely on, the output schema, explicit exclusions ("do not cover pricing; another worker owns it") and a token budget; vague boundaries produce overlap and gaps simultaneously. Artefacts should carry claim-level provenance — source references, confidence and open questions — because the merge step can only adjudicate contradictions if it can see where each claim came from. Version artefacts so a revision round diffs against the previous draft instead of regenerating blindly, which also makes critic feedback auditable: did the flagged issue actually change? Treat the orchestrator's plan as a first-class artefact worth evaluating in its own right, scoring coverage of the original request before workers spend tokens. If plan coverage is poor, no amount of worker or critic quality recovers the missing subtopic. Persisting plans, specs, results and critiques with shared identifiers lets a failed run be replayed role by role to localise whether planning, execution, criticism or merging degraded.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.anthropic.com/engineering/multi-agent-research-system">How we built our multi-agent research system</a></li>
+<li><a href="https://arxiv.org/abs/2308.08155">AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Orchestrator decomposes; workers execute bounded specs; critic checks a rubric.</li>
@@ -531,7 +581,7 @@ Critique  {id, verdict: accept|revise|reject, issues[{severity, location, fix}]}
 <li>Expect 1.5–3× token cost; demand a measured quality gain for it.</li>
 </ul></article><nav class='pager'><a href='0154-tool-contract-design-and-sandboxing.html'>&larr; Tool contract design and sandboxing</a><a class='next' href='0156-agent-harness-concerns-checkpointing-resumability-idempotent-tools-audit-log.html'>Agent harness concerns (checkpointing, resumability, idempotent tools, audit log) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-parallelism-gains-versus-critic-filtering'>Mechanism: parallelism gains versus critic filtering</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#decomposition-quality-and-artefact-contracts'>Decomposition quality and artefact contracts</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

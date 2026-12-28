@@ -4,6 +4,9 @@
 <title>Failure debugging with traces · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="failure-debugging-with-traces">Failure debugging with traces</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Failure debugging with traces</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,633 words · ~8 min read</div><article><h1 id="failure-debugging-with-traces">Failure debugging with traces</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Failure debugging with traces means instrumenting an LLM or RAG system so every request leaves a structured record of its stages — query rewriting, retrieval results with scores, reranking, prompt assembly, model call, tool calls, validation, and final answer — enabling a bad output to be replayed and attributed to the stage that caused it. Tracing tools such as LangSmith, Phoenix, or OpenTelemetry-based setups provide the plumbing; the discipline is deciding what to capture and how to use it.</p>
@@ -488,7 +491,24 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>A trace is a tree of spans, one per stage, sharing a request ID and carrying inputs, outputs, timing, token counts, model and prompt versions, and error states. For RAG, spans capture the original and rewritten query, filters applied, retrieved chunk IDs with scores, reranker ordering, the assembled prompt or its hash plus stored copy, generation parameters, raw model output, citation validation, and post-processing. Sampling balances storage cost against coverage: keep all failures and low-scoring responses, sample successes. Privacy controls redact personal data and set retention. Debugging workflow: reproduce from the trace, classify the failure stage — ingestion, retrieval, ranking, context assembly, generation, tool, or presentation — fix at that stage, add the case to regression evaluations, and check whether similar traces share the pattern. Aggregate trace analytics reveal systemic issues: rising abstentions, a document type dominating failures, latency concentrating in one span.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Failed request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Open trace spans</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Find failing stage</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Fix retrieval/prompt/tool</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Regression case added</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Failed request            |
 +---------------------------+
               |
@@ -510,7 +530,7 @@
               v
 +---------------------------+
 | Regression case added     |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: users report the assistant citing an old refund policy. Traces for failing requests show retrieval returning both current and superseded policy chunks, with the old chunk ranking higher because it matches query wording more closely, and the model citing it. The fix is metadata filtering by effective date plus a version boost, verified by replaying 50 failing traces: 47 now cite the current policy, and the remaining 3 become evaluation cases. Without traces, the team might have rewritten prompts or swapped models; with them, the defect was located in ranking and metadata within an hour.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -537,6 +557,24 @@
 <p><strong>Q3: How do you handle trace privacy?</strong> Redaction at capture, access controls, short retention, and sampling that avoids storing sensitive content unnecessarily.</p>
 <p><strong>Q4: From single failure to systemic fix?</strong> Aggregate traces by failure class, document type, and stage; prioritise by frequency and harm; add regression cases.</p>
 <p><strong>Q5: Tracing versus evaluation?</strong> Traces explain individual requests; evaluations measure aggregate quality. Traces feed evaluation sets with real failures.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-attribution-and-unbiased-sampling">Mechanism: attribution and unbiased sampling</h3>
+<p>Treat a trace as evidence for a latent failing stage \(S\) among ingestion, retrieval, ranking, assembly, generation, tool and presentation. With prior failure shares \(\pi_s\) and likelihood \(L_s\) of the observed span pattern under stage \(s\), attribution is Bayesian rather than impressionistic:</p>
+<div class="math-display">\[P(S=s\mid \text{trace})=\frac{\pi_s L_s}{\sum_j \pi_j L_j}\]</div>
+<p>A retrieved chunk set missing the gold document makes \(L_{\text{retrieval}}\) large; the gold chunk present at rank one but uncited shifts mass to generation. Sampling complicates aggregate estimates: if failures are kept with probability \(p_f\) and successes with \(p_s\), raw retained counts overstate failure rates. Inverse-probability weighting repairs this, estimating a population total as \(\hat{N}=\sum_i 1/p_i\) over retained traces \(i\), provided the sampling probability is recorded on each trace. Tail-based retention (keep errors, low scores, slow requests) is therefore compatible with honest dashboards only when weights travel with the data.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: 200,000 requests/day, 2% failing, average stored trace 180 KB after redaction. Keeping every failure (4,000) and sampling 2% of 196,000 successes (3,920) retains 7,920 traces, or \(7{,}920\times180\text{ KB}\approx1.43\) GB/day, versus 36 GB/day unsampled. Sensitivity: if prompts and chunk text push the average trace to 500 KB, retained volume rises to 3.96 GB/day; raising success sampling to 10% at 180 KB retains 23,600 traces and 4.25 GB/day. The weighted failure estimate stays \(4{,}000/1.0\) failures against \(3{,}920/0.02=196{,}000\) successes, recovering the true 2%, whereas the unweighted retained set misleadingly suggests failures are about half of traffic.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Head sampling decided before the outcome is known silently discards exactly the rare failures you need; decide retention at trace end. Asynchronous span export can drop the final generation span during a crash, leaving a trace that looks like a hang. Clock skew across services makes child spans appear to start before parents, corrupting latency attribution unless monotonic durations are stored. Hashing prompts prevents replay when the prompt store is purged earlier than traces. Retrieved documents can themselves contain personal data, so redacting only the user query is insufficient. Retried requests create sibling traces that double-count one user-visible failure unless linked by an idempotency or attempt key. Thumbs-down feedback is heavily selection-biased toward angry users and cannot estimate failure prevalence.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Keep 100% of errors, guardrail blocks and negative-feedback traces, plus 1–5% of successes, and record \(p_i\) on every retained trace. Alert if more than 0.5% of traces lack a generation span or a version field, because attribution is then compromised. Require every production incident review to name the failing stage and link at least five exemplar traces before a fix ships. Promote a failure class to the regression set when it reaches either 0.1% of weighted traffic or any severity-one harm, whichever comes first. Set retention in tiers — full payloads 7–14 days, span metadata 90 days — and verify redaction with seeded canary strings in staging.</p>
+<h3 id="replay-discipline-and-trace-completeness">Replay discipline and trace completeness</h3>
+<p>A trace earns its storage only if a fix can be tested against it, so replay inputs must be frozen: the original query, filters, retrieved chunk identifiers with their index version, and the exact assembled prompt. Replaying against today's index answers a different question — whether the current system happens to succeed — and can mask a ranking bug that still exists for other phrasings. Keep two replay modes distinct: frozen-input replay to verify a generation or prompt fix, and live re-retrieval to verify an ingestion or ranking fix, and label results accordingly. Completeness checks should run as data-quality monitors: fraction of traces with all expected spans, fraction with model and prompt versions present, and median spans per trace by route. A sudden drop usually means an instrumentation regression after a deploy, which is itself an incident because failures during the gap are unrecoverable evidence. Finally, link traces to evaluation cases bidirectionally, so when a regression case is retired you know which production failure it came from and whether that failure class has actually disappeared from weighted traffic.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/concepts/signals/traces/">OpenTelemetry traces concepts</a></li>
+<li><a href="https://docs.langchain.com/langsmith/observability">LangSmith observability</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Trace every stage: query, retrieval scores, prompt, generation, validation.</li>
@@ -549,7 +587,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Instrument tracing before launch, because the first weeks of real traffic contain the failures that matter most and they cannot be reconstructed later. Build a failure-review ritual: sample traces weekly, classify them, and track class frequencies over time. Ensure trace IDs appear in logs, feedback, and support tooling so any complaint can be traced in minutes. Test trace capture in staging with known-bad inputs to confirm spans and redactions work as designed.</p></article><nav class='pager'><a href='0150-retrieval-metrics-recall-k-mrr-and-generation-metrics-faithfulness-relevance.html'>&larr; Retrieval metrics (recall@k, MRR) and generation metrics (faithfulness, relevance)</a><a class='next' href='0152-cost-latency-profiling-of-each-stage.html'>Cost/latency profiling of each stage &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-attribution-and-unbiased-sampling'>Mechanism: attribution and unbiased sampling</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#replay-discipline-and-trace-completeness'>Replay discipline and trace completeness</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

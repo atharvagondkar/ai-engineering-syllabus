@@ -4,6 +4,9 @@
 <title>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="pytorch-basics-tensors-training-loop-transfer-learning-with-a-pretrained-model-literacy-not-research">PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,630 words · ~8 min read</div><article><h1 id="pytorch-basics-tensors-training-loop-transfer-learning-with-a-pretrained-model-literacy-not-research">PyTorch basics (tensors, training loop, transfer learning with a pretrained model) — literacy, not research</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>PyTorch basics means working literacy with tensors, automatic differentiation, <code>nn.Module</code> models, data loading, the training loop, and transfer learning — taking a pretrained network and adapting it to a new task by replacing the final layer and fine-tuning some or all weights. The goal for an AI engineer is to read, modify, train, and debug such code confidently, not to design novel architectures.</p>
@@ -494,7 +497,24 @@
     optimizer.step()     # update weights</code></pre>
 <p>Cross-entropy loss pairs with raw logits; softmax is inside the loss, not applied beforehand. Optimisers such as AdamW with learning-rate schedules and weight decay control updates. Transfer learning: load pretrained weights (for example a ResNet or Vision Transformer from torchvision, or a transformer from Hugging Face), freeze early layers, replace the head, train the head, then optionally unfreeze later layers with a smaller learning rate. Evaluation uses <code>model.eval()</code> and <code>torch.no_grad()</code> to disable dropout and batch-norm updates.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tensors + batches</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Forward pass</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Loss</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Backward gradients</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Optimizer step, repeat epochs</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Tensors + batches             |
 +-------------------------------+
                 |
@@ -518,7 +538,7 @@
 | Optimizer step, repeat epochs |
 +-------------------------------+
                 |
-              &lt;-- repeat until stop condition / budget</code></pre>
+              &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: classifying 6,000 product photos into 12 categories. Training a small CNN from scratch reaches 71% validation accuracy and overfits within 15 epochs. A pretrained ResNet-50 with a new 12-class head, frozen backbone, trained for 5 epochs reaches 89%. Unfreezing the last block with one-tenth the head's learning rate for 5 more epochs reaches 92%. Training time on one GPU is under an hour, and the exported model serves at 25 ms per image. The lesson generalises: pretrained representations plus modest fine-tuning beat from-scratch training whenever labelled data is limited, which is most of the time.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,18 @@
 <p><strong>Q3: Why is transfer learning so effective?</strong> Early layers learn generic features reusable across tasks, so limited data only needs to fit the task-specific head.</p>
 <p><strong>Q4: Validation accuracy fluctuates wildly. Checks?</strong> Eval mode set, no augmentation on validation, consistent preprocessing, and enough validation examples for stable estimates.</p>
 <p><strong>Q5: How do you serve the trained model?</strong> Export to TorchScript or ONNX, or serve with a Python API; batch requests, pin versions, and monitor input distributions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: reverse-mode autodifferentiation and the memory bill.</strong> For a scalar loss \(\mathcal{L}\) computed through layers \(h_1, h_2, \ldots, h_k\), the chain rule gives gradients by multiplying Jacobians backward from the loss:</p>
+<div class="math-display">\[\frac{\partial \mathcal{L}}{\partial \theta} = \frac{\partial \mathcal{L}}{\partial h_k} \frac{\partial h_k}{\partial h_{k-1}} \cdots \frac{\partial h_1}{\partial \theta}\]</div>
+<p>Reverse mode is efficient precisely because the loss is scalar while parameters number in the millions: one backward pass yields every parameter's gradient at a cost comparable to a few forward passes, whereas forward mode would need one pass per parameter. The price is memory — activations from the forward pass are retained for the backward pass, so memory scales with batch size and layer widths, not just parameter count. Optimiser state adds its own bill: Adam keeps two moment estimates per parameter. With fp32 weights, gradients, and Adam moments, training state is roughly 16 bytes per parameter before activations. Transfer learning exploits the structure of the chain: early layers compute generic features whose gradients would mostly add noise on a small dataset, so freezing them sets those gradients to zero, shrinks the trainable parameter set to the head, and turns training into fitting a small, well-conditioned problem on fixed representations.</p>
+<p><strong>Second worked example (hypothetical).</strong> A pretrained backbone has 25.6 million parameters and a 2,048-dimensional feature output; a new 12-class head has \(2{,}048 \times 12 + 12 = 24{,}588\) parameters, about 0.096% of the backbone. Full fine-tuning with Adam needs roughly \(25.6\text{M} \times 16\) bytes \(\approx 410\) MB of parameter, gradient, and optimiser state, plus activations; head-only training needs that state only for 24.6 thousand parameters — under half a megabyte — though activations for the frozen forward pass still cost memory unless features are precomputed once and cached. With 6,000 training images and batch size 32, one epoch is \(\lceil 6{,}000/32 \rceil = 188\) optimiser steps, so 5 epochs give 940 updates. Sensitivity: batch size 128 cuts this to 47 steps per epoch and 235 updates over 5 epochs, often underfitting the head unless epochs or learning rate rise; batch size 8 gives 750 steps per epoch but noisier gradients and slower hardware utilisation. If the backbone is later unfrozen at one-tenth the head learning rate, the effective step size on pretrained features stays small enough to adapt without destroying them — raising it to the head's rate is the classic way to make validation accuracy collapse in the first epoch.</p>
+<p><strong>Edge cases and failure modes.</strong> Leaving the model in train mode during validation makes batch-norm use batch statistics and dropout stay active, so validation numbers fluctuate and do not reflect serving. Forgetting <code>zero_grad</code> accumulates gradients across batches, silently changing the effective batch size and learning rate. Preprocessing mismatch — different resize, crop, or normalisation constants between training and serving — degrades a good model without any error. Augmenting before the train/validation split leaks near-duplicates of validation images into training. Freezing the backbone but not its batch-norm statistics still lets small batches corrupt running averages. Class imbalance makes accuracy look fine while the minority class is never predicted. Labels misaligned with images after a shuffling bug train the model to chance while loss curves look merely slow.</p>
+<p><strong>Decision rules.</strong> Start head-only with a frozen backbone when labelled data is under roughly 10,000 examples or the domain resembles pretraining; unfreeze the last block only if validation plateaus and more capacity is justified. Use a backbone learning rate about one-tenth of the head's. Always pair <code>model.train()</code> and <code>model.eval()</code> with the phase, and disable gradient tracking for validation. Precompute frozen features when training many head variants — it converts each epoch into a tiny tabular problem. Track per-class recall, not only accuracy, whenever class frequencies differ by more than about 3:1. Sanity-check by overfitting a single batch to near-zero loss before any long run; if the loop cannot memorise 32 examples, the bug is in the loop, not the model.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://pytorch.org/docs/stable/autograd.html">PyTorch autograd documentation</a></li>
+<li><a href="https://pytorch.org/tutorials/beginner/transfer_learning_tutorial.html">PyTorch transfer learning tutorial</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Tensor = array + gradient history; shapes, dtypes, devices must align.</li>
@@ -557,7 +589,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Reproduce a known result first — fine-tune a pretrained model on a public dataset — before applying the workflow to your own data, so environment and code errors surface separately from data problems. Log loss and accuracy per epoch for train and validation, and inspect misclassified examples rather than only aggregate scores. Save checkpoints with optimiser state and configuration so training can resume and results can be audited. Keep preprocessing identical between training and serving by sharing the transform code.</p></article><nav class='pager'><a href='0133-a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis.html'>&larr; A fraud/credit model project with proper threshold and cost analysis</a><a class='next' href='0135-llm-apis-hands-on-at-least-two-providers-one-open-weight-local-route.html'>LLM APIs hands-on (at least two providers + one open-weight/local route) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

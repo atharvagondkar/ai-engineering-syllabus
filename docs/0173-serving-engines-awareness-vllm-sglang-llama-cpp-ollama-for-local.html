@@ -4,6 +4,9 @@
 <title>Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local">Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,628 words · ~8 min read</div><article><h1 id="serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local">Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local)</h1>
 <h2 id="definition">Definition</h2>
 <p>Serving engines are the runtimes that execute LLM inference efficiently. vLLM is a high-throughput GPU serving engine built around PagedAttention and continuous batching, exposing an OpenAI-compatible API. SGLang adds a programming model for structured generation and aggressive prefix/RadixAttention caching for multi-call workflows. llama.cpp runs quantised GGUF models efficiently on CPUs and consumer GPUs; Ollama wraps llama.cpp-style local models in a friendly pull-and-run interface for development. Awareness means matching engine to setting: datacentre throughput, structured agent workloads, or local experimentation.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,13 +497,33 @@ llama.cpp: GGUF quantised weights, CPU+GPU hybrid offload, minimal deps
 Ollama:   model registry + CLI/API over local runtime, dev ergonomics</code></pre>
 <p>Prefix reuse matters when prompts share long system instructions or few-shot blocks: cache hit turns prefill from compute into lookup. Structured generation matters when outputs must match JSON schemas or grammars; engines differ in overhead and correctness guarantees.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  +----------------+  datacentre GPU serving, PagedAttention,
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">datacentre GPU serving, PagedAttention,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">vLLM / SGLang | continuous batching, OpenAI-compatible API</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">local/edge: GGUF models, CPU+GPU offload,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">llama.cpp | single-user latency over throughput</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Ollama | local model manager wrapping llama.cpp-style</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">runtimes; dev convenience, not fleet serving</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------+  datacentre GPU serving, PagedAttention,
   | vLLM / SGLang  |  continuous batching, OpenAI-compatible API
   +----------------+
   +----------------+  local/edge: GGUF models, CPU+GPU offload,
   | llama.cpp      |  single-user latency over throughput
   | Ollama         |  local model manager wrapping llama.cpp-style
-  +----------------+  runtimes; dev convenience, not fleet serving</code></pre>
+  +----------------+  runtimes; dev convenience, not fleet serving</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an agent workload issuing 6 model calls per task with a shared 2,000-token system-plus-tools prefix. On a generic engine without prefix reuse, each call re-prefills 2,000 tokens: TTFT ~600 ms per call. With radix/prefix caching, calls after the first hit cache: TTFT ~140 ms, and GPU capacity for the same task rate fell by roughly 40%. Locally, developers ran the same 8B model via Ollama on laptops for prompt iteration, accepting slower tokens for zero cloud cost — one model artefact family, two engines, chosen per environment.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +544,19 @@ Ollama:   model registry + CLI/API over local runtime, dev ergonomics</code></pr
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Benchmark with your prompt-length distribution, concurrency, and output lengths; engine rankings invert across workloads. Measure TTFT, token rate, throughput at latency SLO, and cost per 1k tasks — not peak tokens/sec alone. Design prompts for cache reuse: stable system and tool definitions first, variable user content last, across all engines. Keep an abstraction layer so engine swaps do not rewrite application code, while accepting that some features (adapters, structured decoding) leak through. For local development, standardise model tags so laptop behaviour approximates production; document where quantisation differences make local results indicative only. Operate production engines like databases: capacity planning, rolling upgrades, metrics on queue depth and KV utilisation, and a fallback route. Re-evaluate annually — this layer moves fast, and last year's correct choice is a hypothesis, not a law.</p>
 <p>Engine selection also interacts with model architecture support: mixture-of-experts models, multimodal inputs, long-context attention variants, and new quantisation formats arrive in engines at different times, so a model choice can silently dictate an engine choice. Check feature parity for structured outputs, tool calling, and adapter serving against your actual requirements rather than roadmap promises. Operational maturity matters as much as peak throughput: metrics export, graceful shutdown, request cancellation, and memory behaviour under overload decide whether the engine survives production. A slightly slower engine with predictable failure modes usually beats a faster one that wedges under the first traffic spike.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Engines differ mainly in how they schedule work and reuse KV state, so the useful derivation is a reuse accounting. Suppose each request has a shared prefix of \(P\) tokens and a unique suffix of \(U\) tokens, and prefill runs at \(R\) tokens/s. Without prefix reuse, TTFT includes \((P+U)/R\); with a cache hit it includes roughly \(U/R\) plus lookup and block-copy overhead. The fractional saving is \(P/(P+U)\), which is why agent workloads with long tool definitions benefit far more than chat workloads with short system prompts. RadixAttention generalises this from exact shared prefixes to a tree of token sequences, so partial overlaps — a shared system prompt plus diverging few-shot examples — still reuse the common stem. PagedAttention attacks the orthogonal problem: allocating KV in fixed blocks removes internal fragmentation, raising the number of sequences that fit in a given memory budget.</p>
+<div class="math-display">\[TTFT_{\text{hit}} \approx \frac{U}{R} + T_{\text{lookup}}, \qquad \text{saving} \approx \frac{P}{P+U}, \qquad B_{\max} \approx \frac{M_{\text{GPU}} - W}{KV_{\text{per seq}}}\]</div>
+<p>Local engines invert the optimisation target. llama.cpp assumes one user, limited RAM and possibly no discrete GPU, so it optimises single-sequence latency per watt using GGUF quantised weights and CPU/GPU layer offload: layers that fit in VRAM run there, the rest stream from system RAM at far lower bandwidth. Ollama adds model management and an API over that style of runtime; it is an ergonomics layer, not a fleet scheduler.</p>
+<p>Hypothetical worked example: an agent makes 8 calls per task, each with \(P = 2500\) shared tokens and \(U = 300\) unique tokens, prefill rate \(R = 20000\) tokens/s per replica. Without reuse, prefill per call is \(2800/20000 = 140\) ms, or 1.12 s per task. With prefix hits after the first call, subsequent calls cost \(300/20000 = 15\) ms plus, say, 5 ms lookup: total \(140 + 7 \times 20 = 280\) ms, a 75% reduction in prefill time. Sensitivity: if the shared prefix shrinks to 500 tokens, saving falls to \(500/800 \approx 62\%\) of a much smaller number — 25 ms per call — and engine choice matters less than decode speed. If unique suffixes grow to 3000 tokens, hit saving drops to \(2500/5500 \approx 45\%\). Measure your own \(P/(P+U)\) before paying migration costs for cache features.</p>
+<p>Edge cases: prefix caches are evicted under memory pressure, so hit rate collapses exactly at peak load when it matters most; capacity-plan with the loaded hit rate, not the idle one. Tensor parallelism across GPUs linked by slow interconnect can be slower than one larger GPU because every layer synchronises. Structured-output support differs in correctness, not just speed: some engines guarantee schema validity, others merely bias sampling. Local runtimes may silently fall back to CPU for unsupported quantisation formats, producing 10x slowdowns with no error. Model architecture support lags releases, so a new model may force an engine change.</p>
+<p>Decision rules: (1) Choose vLLM-style serving when throughput per GPU and ecosystem breadth dominate. (2) Choose SGLang-style serving when measured \(P/(P+U)\) exceeds roughly 0.4 across multi-call workflows or constrained decoding is central, and verify with a bake-off. (3) Use llama.cpp for edge or single-user deployment; use Ollama for developer ergonomics, never as the production fleet layer without auth, limits and observability added. (4) Pin engine versions and re-run latency plus quality evals on upgrade; treat numerics changes as model changes. (5) Reject any engine whose p95 TTFT at your concurrency misses SLO, regardless of peak tokens/s claims.</p>
+<p>Migration cost is part of engine selection. OpenAI-compatible APIs hide surface differences but not semantics: stop-string handling, logprob availability, seed behaviour, tool-call formatting and error shapes vary, and each difference can break an agent harness in ways latency benchmarks never reveal. A sane bake-off therefore runs the real application test suite against each candidate engine, not only a load generator, and budgets engineering time for adapter differences. The cheapest engine per token can be the most expensive choice once a week of compatibility debugging and a delayed launch are priced in honestly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.vllm.ai/en/latest/">vLLM documentation</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>vLLM: throughput serving, PagedAttention, continuous batching.</li>
@@ -530,7 +566,7 @@ Ollama:   model registry + CLI/API over local runtime, dev ergonomics</code></pr
 <li>Benchmark your workload shape; pin versions; canary upgrades.</li>
 </ul></article><nav class='pager'><a href='0172-quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs.html'>&larr; Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</a><a class='next' href='0174-speculative-decoding-awareness.html'>Speculative decoding awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

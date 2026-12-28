@@ -4,6 +4,9 @@
 <title>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgraph-or-equivalent-primitives">Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,807 words · ~9 min read</div><article><h1 id="build-an-agent-with-tools-state-memory-approval-gates-and-stop-conditions-langgraph-or-equivalent-primitives">Build an agent with tools, state, memory, approval gates and stop conditions (LangGraph or equivalent primitives)</h1>
 <h2 id="definition">Definition</h2>
 <p>An agent is a control loop in which a language model repeatedly chooses an action — call a tool, ask a clarifying question, or finish — and the surrounding program, not the model, executes that action, records its result in explicit state, and decides whether the loop may continue. LangGraph expresses this as a directed graph: nodes are functions (model call, tool execution, human approval), edges are transitions (fixed or conditional on state), and a typed state object is threaded through every step and checkpointed. Memory is split into working state for the current run, episodic records of past runs, and long-term facts retrieved on demand; conflating them is the most common design error.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,7 +497,46 @@
       OR human rejects pending action</code></pre>
 <p>Memory writes deserve the same discipline: store facts with provenance and timestamp, retrieve by embedding similarity plus recency, and never let retrieved memory silently override current instructions — a stale "user prefers email" should not beat an explicit "call me".</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>        +------------------ state (checkpointed) ------------------+
+<figure class="diagram"><svg viewBox="0 0 860 666" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">state (checkpointed)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">messages | step_count | budget_spent | pending_action</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">partial updates + reducers | read</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="271" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="296" text-anchor="middle">user</text>
+<line class="dg-arrow" x1="184" y1="291" x2="232" y2="291" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="266" width="166" height="50" rx="10"/>
+<text class="dg-text" x="319" y="287" text-anchor="middle">[model node] --tool</text>
+<text class="dg-text" x="319" y="304" text-anchor="middle">call</text>
+<line class="dg-arrow" x1="406" y1="291" x2="454" y2="291" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="271" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="296" text-anchor="middle">[approval gate?] --yes</text>
+<line class="dg-arrow" x1="628" y1="291" x2="676" y2="291" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="271" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="296" text-anchor="middle">[tool node]</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">no/edit</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">finish v v</text>
+<line class="dg-arrow" x1="430" y1="488" x2="430" y2="522" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="528" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="552" text-anchor="middle">[verifier]</text>
+<line class="dg-arrow" x1="406" y1="548" x2="454" y2="548" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="528" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="552" text-anchor="middle">done/continue tool result</text>
+<line class="dg-arrow" x1="430" y1="572" x2="430" y2="606" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="612" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="636" text-anchor="middle">stop: steps/tokens/$/time cap, loop detector, human reject (in code)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------ state (checkpointed) ------------------+
         | messages | step_count | budget_spent | pending_action   |
         +----^------------------------------------------^----------+
              | partial updates + reducers               | read
@@ -503,7 +545,7 @@
              |    | finish                  v                      v
              |    +----&gt; [verifier] --&gt; done/continue        tool result
              +------------------------------------------------------+
-  stop: steps/tokens/$/time cap, loop detector, human reject (in code)</code></pre>
+  stop: steps/tokens/$/time cap, loop detector, human reject (in code)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support agent resolving refund requests. State caps: 12 steps, $0.50 model spend, refunds above $100 need approval. A typical run: classify intent (1 model call), fetch order (tool), check policy (retrieval), propose refund $140 → interrupt for approval → human approves → issue refund (tool, idempotency key = order id) → confirm to user. That is 3 model calls, ~9k tokens, roughly $0.03 at hypothetical mid-tier pricing. In testing, 4% of runs looped between order lookup and policy check; the repeated-call detector caught them at step 6 instead of burning all 12, halving wasted spend on failures.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -523,6 +565,24 @@
 <p><strong>Q: Where do approval gates belong?</strong> A: Immediately before irreversible or high-value actions, with the exact payload shown to the approver, not a paraphrase.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Build the smallest useful version first: one model node, two or three tools, a step cap, and a checkpointer backed by SQLite or Postgres rather than in-memory storage, because in-memory checkpoints vanish exactly when you need them. Define state with a typed schema and explicit reducers from day one; ad-hoc dictionaries accumulate keys nobody dares delete. Stream intermediate events to the user interface — "checking order status", "waiting for approval" — since a silent agent that thinks for ninety seconds reads as broken even when it is working. Test the graph with a fake model that returns scripted tool calls: this verifies routing, caps, interrupts, and resume logic deterministically, without paying for inference or tolerating nondeterminism in unit tests. Reserve live-model tests for a small evaluation set run on prompt or model changes. Also decide early what happens on approval timeout: auto-reject after, say, 24 hours with a notification is safer than hanging forever, and the pending action should expire rather than execute stale. Finally, version the graph definition itself; a checkpoint created by graph v3 resumed under v4 needs a migration path or a clean failure with the run marked for manual review.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-state-transition-and-quadratic-context-growth">Mechanism: state transition and quadratic context growth</h3>
+<p>Formally the agent is a stochastic transition system \(s_{t+1}=f(s_t,a_t,o_t)\), where \(s_t\) is checkpointed state, \(a_t\) the model-chosen action and \(o_t\) the tool observation; code, not the model, evaluates the stopping predicate on \(s_t\). The hidden cost driver is context growth: if each step appends roughly \(g\) tokens of tool output and reasoning, input tokens at step \(t\) are about \(c_0+g(t-1)\), so total input over \(T\) steps is</p>
+<div class="math-display">\[\sum_{t=1}^{T}\bigl(c_0+g(t-1)\bigr)=Tc_0+\frac{gT(T-1)}{2}\]</div>
+<p>which is quadratic in \(T\). This is why step caps are cost caps: doubling allowed steps roughly quadruples the growth term. Summarising or truncating state converts growth back toward linear by bounding \(c_0+g(t-1)\) at a ceiling, at the price of losing exact detail, which is why references to stored artefacts beat raw dumps in state.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: initial context \(c_0=2{,}000\) tokens, growth \(g=800\) tokens per step, \(T=12\) steps, input price $3 per million tokens, output 300 tokens per step at $15 per million. Total input is \(12\times2{,}000+800\times66=24{,}000+52{,}800=76{,}800\) tokens, costing about $0.230; output is 3,600 tokens costing $0.054; total roughly $0.284 per run. Sensitivity: extending the cap to \(T=20\) steps gives input \(40{,}000+800\times190=192{,}000\) tokens ($0.576) plus $0.090 output — 2.3 times the cost for 1.67 times the steps. Capping effective context at 4,000 tokens via summarisation after step 3 instead bounds input near \(2{,}000+2{,}800+3{,}600+9\times4{,}000=44{,}400\) tokens, about $0.133, if summary quality holds.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>An approval interrupt resumed after a long pause may execute against changed world state — the order was already refunded manually — so resume must revalidate preconditions. Reducers that overwrite rather than append silently erase parallel tool results. Loop detectors hashing raw arguments miss semantically identical calls with reordered keys or whitespace differences; normalise before hashing. Long-term memory retrieved into state can contradict the current instruction, and recency must win by rule, not by prompt hope. A verifier that checks only the model's own summary certifies fiction; it must query the system of record. Checkpointing state containing live objects or secrets breaks resume or leaks credentials into storage.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Set the step cap from data: measure steps-to-success on an evaluation set and cap near its p95 plus a small margin, rather than picking a round number. Enforce simultaneous caps on steps, tokens, dollars and wall-clock, each checked in code on every transition. Gate actions whose irreversibility-times-amount score crosses a threshold, and expire pending approvals (for example 24 hours) instead of executing stale ones. Trigger summarisation when context exceeds about 60% of the model window or when growth makes the next step cost more than twice the first. Require a scripted fake-model test proving caps, interrupts and resume before any live-model evaluation.</p>
+<h3 id="memory-tiers-and-approval-payload-design">Memory tiers and approval payload design</h3>
+<p>Keep the three memory tiers physically separate. Working state is exact, schema-typed and discarded or archived with the run. Episodic memory stores summaries of past runs keyed by user and task type, useful for "last time this failed at the payment step" but dangerous if treated as current fact. Long-term semantic memory holds durable preferences and facts, each with source, timestamp and an expiry or review date; retrieval should return provenance alongside content so the model and auditors can see why a fact was believed. Approval payloads deserve the same rigour as tool schemas: show the exact action, arguments, affected records, amount and a diff against current state, rendered by code from the pending action object. Allow the approver to edit arguments, but treat an edit as a new pending action that re-runs validation and policy checks, since an edited refund amount may cross a higher approval threshold. Record who approved, when, and which payload hash they saw; without the hash, later disputes about what was approved are unresolvable.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://langchain-ai.github.io/langgraph/">LangGraph documentation</a></li>
+<li><a href="https://arxiv.org/abs/2210.03629">ReAct: Synergizing Reasoning and Acting in Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Model proposes, code disposes: execution, limits, and permissions live outside the prompt.</li>
@@ -533,7 +593,7 @@
 <li>Memory needs provenance, timestamp, and override rules.</li>
 </ul></article><nav class='pager'><a href='0152-cost-latency-profiling-of-each-stage.html'>&larr; Cost/latency profiling of each stage</a><a class='next' href='0154-tool-contract-design-and-sandboxing.html'>Tool contract design and sandboxing &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-state-transition-and-quadratic-context-growth'>Mechanism: state transition and quadratic context growth</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#memory-tiers-and-approval-payload-design'>Memory tiers and approval payload design</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

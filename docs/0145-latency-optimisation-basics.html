@@ -4,6 +4,9 @@
 <title>Latency optimisation basics · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="latency-optimisation-basics">Latency optimisation basics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Latency optimisation basics</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,638 words · ~8 min read</div><article><h1 id="latency-optimisation-basics">Latency optimisation basics</h1>
 <blockquote>C4. LLM application engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Latency optimisation for LLM applications is reducing the time users wait, measured as time to first token and total response time at percentiles such as p50 and p95. Techniques include streaming, smaller or faster models, prompt and context trimming, caching, parallelising independent calls, reducing output length, and choosing providers or regions with better performance. The discipline starts with measurement: optimising the wrong stage wastes effort while users keep waiting.</p>
@@ -490,7 +493,24 @@
 <pre><code>total = network + queueing + prefill(input_tokens) + decode(output_tokens) + tool/retrieval time</code></pre>
 <p>Prefill is parallel and fast per token; decode is sequential, so output length usually dominates. Optimisations by term: streaming masks decode time behind reading; max-token limits and concise-output instructions cut decode; prompt caching discounts repeated prefixes; context trimming and reranking reduce prefill; smaller models decode faster per token; speculative decoding uses a draft model to propose tokens the main model verifies; parallel tool calls and retrieval overlap waiting; regional deployment cuts network round trips; connection reuse avoids TLS setup per request. Percentiles matter because tail latency — the slowest 5% — drives complaints and timeouts, and tails come from queueing, retries, and provider variance. Budgets should be set per stage so regressions localise immediately.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Queue + prefill</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Decode tokens streamed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Tool/retrieval time</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">First token + total latency</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Request                     |
 +-----------------------------+
                |
@@ -512,7 +532,7 @@
                v
 +-----------------------------+
 | First token + total latency |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a chat assistant has p95 total latency of 11 seconds. Profiling shows retrieval 600 ms, prefill of a 9,000-token prompt 1.4 seconds, and decode of 700 output tokens at 55 tokens/second taking 12.7 seconds at the tail. Changes: stream tokens to the UI, cap typical answers near 350 tokens with concise formatting, trim retrieved context from 12 chunks to 6 after reranking, and cache the 2,000-token system prompt prefix. Time to first token falls to 700 ms and p95 total to 5.2 seconds. Quality evaluation shows no drop; answers got shorter and clearer. The largest win came from output length, not infrastructure.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,19 @@
 <p><strong>Q3: First three optimisations for a slow chatbot?</strong> Stream, trim context via reranking, and constrain output length/format; then consider model routing.</p>
 <p><strong>Q4: How does prompt caching help latency?</strong> Repeated prefixes skip recomputation, cutting prefill time and cost; design prompts with stable content first.</p>
 <p><strong>Q5: Latency budget example?</strong> Retrieval 300 ms, TTFT 800 ms, total 6 s at p95, with per-stage alerts when budgets break.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>LLM latency decomposes into queueing, prefill and decode. Prefill processes \(n_{in}\) prompt tokens largely in parallel, so time to first token grows with prompt length and batch contention. Decode generates \(n_{out}\) tokens sequentially; each step reads model weights and attends over the growing key-value cache. A useful approximation is:</p>
+<div class="math-display">\[T_{total}\approx T_{queue}+T_{network}+a n_{in}+b n_{out}+c n_{out}(n_{in}+\tfrac{n_{out}}2)\]</div>
+<p>Here \(a n_{in}\) captures prefill, \(b n_{out}\) per-token decode overhead, and the final term attention over context, though optimised kernels and caching change constants. Time to first token excludes most decode, which is why streaming improves perceived latency without reducing total work. Tail latency compounds across serial stages: if five independent stages each meet their p95 budget, the chance all five do so is only \(0.95^5\approx77\%\), so end-to-end p95 needs stage budgets stricter than the overall target. Parallel calls replace a sum with a maximum, but the maximum of many variable calls has its own tail; fan-out to ten tools makes the slowest tool routine.</p>
+<p><strong>Second worked example (hypothetical).</strong> A chat request has 300 ms retrieval, 500 ms prefill and 600 output tokens at 50 tokens/second. Decode takes \(600/50=12\) seconds, dwarfing other stages; total is about 12.8 seconds. Capping output at 300 tokens cuts decode to 6 seconds and total to 6.8 seconds. Sensitivity: if a faster model decodes at 90 tokens/second but quality requires one retry in 15% of cases, expected decode for 300 tokens is \(300/90\times1.15\approx3.83\) seconds, still better than 6, though p95 may include the retry. If prompt trimming saves 4,000 input tokens and prefill runs at 8,000 tokens/second, it saves only 0.5 seconds, worthwhile for cost and TTFT but not the main total-latency lever. If retrieval and three tools run serially at 300 ms each, parallelising saves up to 600 ms; if one tool has a 2-second p95, parallel p95 remains near 2 seconds.</p>
+<p>Edge cases include cold starts, provider queueing during peak load, long-context attention slowing decode, and tool calls inserted between generation segments. Streaming can hurt when users need a complete structured object, when safety filters must inspect full output, or when partial answers trigger downstream actions. Speculative decoding helps only when draft acceptance is high; low acceptance wastes verification compute. Prompt caching requires exact prefix stability, so timestamps or user names early in the prompt destroy hits. Regional routing may reduce network time but increase queueing if the nearest region lacks capacity.</p>
+<p>Decision rules: instrument queue, retrieval, TTFT, decode rate and tool time separately, and optimise the largest p95 contributor first. For chat, stream by default and set TTFT budgets around hundreds of milliseconds where feasible; for batch, optimise throughput and cost instead. Cap output tokens and specify concise formats, but validate that completeness does not fall. Trim context after reranking, keep stable prompt prefixes cacheable, and parallelise only independent calls with per-call timeouts. Route easy requests to faster models with quality gates per slice. Treat any change adding a serial model or tool call as a latency-budget withdrawal requiring measured justification.</p>
+<p>Measurement must use realistic concurrency, because a model endpoint that is fast for one request may queue badly under production load, and client-side connection pools can become the hidden bottleneck. Synthetic probes with fixed prompts detect provider drift, while real-user monitoring captures prompt-length and geography effects; both are needed. Caching changes latency distributions bimodally, so report cache-hit and cache-miss percentiles separately rather than blending them into a misleading average. For agent workflows, count model calls per task and tool latency per step; reducing one call often beats micro-optimising each call. Prefill-heavy workloads benefit from prefix caching and context trimming, decode-heavy workloads from shorter outputs and faster models, and retrieval-heavy workloads from index or network improvements—profiling tells which regime applies. Latency budgets should include rendering and client device time for user-facing products, especially on mobile networks. Finally, protect against latency regressions in release gates: a prompt change adding examples, a reranker upgrade or a new tool call should report p50 and p95 deltas on representative traffic before rollout, with rollback criteria agreed in advance.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a></li>
+<li><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Measure TTFT and total time at p50/p95, decomposed by stage.</li>
@@ -553,7 +586,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Instrument stage timings — retrieval, prefill approximation via TTFT, decode rate, tool time — before optimising anything. Set explicit latency budgets and alert on percentile regressions after prompt or model changes. Test with realistic prompt and output lengths, since synthetic short tests hide decode costs. Revisit budgets when features add tool calls or longer context; latency creep arrives one reasonable addition at a time.</p></article><nav class='pager'><a href='0144-token-counting-and-cost-logging-per-request.html'>&larr; Token counting and cost logging per request</a><a class='next' href='0146-end-to-end-build.html'>End-to-end build &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

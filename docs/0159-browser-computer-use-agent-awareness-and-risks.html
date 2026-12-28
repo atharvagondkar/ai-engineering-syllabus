@@ -4,6 +4,9 @@
 <title>Browser/computer-use agent awareness and risks · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="browser-computer-use-agent-awareness-and-risks">Browser/computer-use agent awareness and risks</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Browser/computer-use agent awareness and risks</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,659 words · ~8 min read</div><article><h1 id="browser-computer-use-agent-awareness-and-risks">Browser/computer-use agent awareness and risks</h1>
 <h2 id="definition">Definition</h2>
 <p>A browser/computer-use agent operates software through the same interface as a human: it perceives screenshots or DOM/accessibility trees, and acts via clicks, keystrokes, and scrolling, typically in a loop of observe–decide–act. This grants access to the long tail of websites and legacy applications with no API, at the price of fragility, slowness, and a large attack surface. Awareness means knowing where the approach is justified, how perception and grounding work, and which risks — prompt injection from page content, credential exposure, irreversible clicks — dominate.</p>
 <h2 id="intuition">Intuition</h2>
@@ -491,12 +494,47 @@ typical:   15-40 steps, 3-10 s/step  -&gt;  1-6 min per task
 API path:  1-3 calls, &lt; 2 s total, deterministic</code></pre>
 <p>Safety architecture: dedicated browser profile with least-privilege accounts, no personal sessions or saved passwords, domain allowlists, download/upload restrictions, human confirmation before submissions with side effects, and full session recording for audit. Page content is untrusted data: text on a page instructing the agent to ignore its task is prompt injection, and the harness — not the model's goodwill — must constrain where it can navigate and what it can submit.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  API path:      agent --&gt; [typed API: auth, schema, audit] --&gt; system
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">API path: agent</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[typed API: auth, schema, audit]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">system</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">Computer use: agent</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">[screenshot]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">[click/type]</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">[browser</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">logged-in]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">observe pixels, guess state</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">risk: session = full user privileges; page text = untrusted input;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">no schema, no idempotency, brittle to layout changes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>API path:      agent --&gt; [typed API: auth, schema, audit] --&gt; system
   Computer use:  agent --&gt; [screenshot] --&gt; [click/type] --&gt; [browser
                           ^                                  logged-in]
                           +---- observe pixels, guess state -----+
   risk: session = full user privileges; page text = untrusted input;
-        no schema, no idempotency, brittle to layout changes</code></pre>
+        no schema, no idempotency, brittle to layout changes</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: extracting invoice PDFs from a supplier portal with no API. The agent logs in with a scoped service account, navigates to invoices, filters by month, and downloads files into a quarantine folder where a separate pipeline validates them. In evaluation over 50 runs it succeeded 86% of the time; failures were a redesigned date-picker (grounding misses), a session timeout mid-download, and one page containing a banner ad whose text the agent initially treated as an instruction — caught because navigation to the ad domain was outside the allowlist. Each run averaged 22 steps and about three minutes, versus seconds for an API integration that did not exist.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +554,24 @@ API path:  1-3 calls, &lt; 2 s total, deterministic</code></pre>
 <p><strong>Q: Grounding errors — mitigations?</strong> A: Accessibility-tree/DOM hints alongside vision, set-of-marks labels, zoomed crops for dense UIs, and retry-with-reobservation after missed clicks.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Run the browser in an isolated environment — container or VM with no access to internal networks beyond allowlisted destinations — and record sessions for post-incident review. Build a task evaluation set of representative flows and re-run it on model or prompt changes; success rate per flow, steps to completion, and cost per success are the metrics that decide whether the deployment survives. Prefer hybrid designs: use APIs for everything available and reserve computer use for the one portal screen that lacks one, shrinking exposure. Design for interruption: checkpoint progress (which invoices already downloaded) so a failed run resumes instead of duplicating work, and make downloads idempotent by content hash. Keep a human fallback queue for failed runs with the session recording attached, so operators see exactly where it got stuck. Revisit the build-versus-integrate decision quarterly; vendors add APIs, and yesterday's justified hack becomes today's unnecessary risk.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-compounding-step-errors">Mechanism: compounding step errors</h3>
+<p>A computer-use task succeeds only if every step succeeds, so with per-step success probability \(1-e\) over \(n\) steps, task success is \((1-e)^n\) under independence — exponential decay in task length. This single fact explains the reliability gap versus APIs, where one typed call replaces dozens of grounded clicks:</p>
+<div class="math-display">\[P(\text{task success})=(1-e)^n\approx e^{-en}\quad\text{for small }e\]</div>
+<p>Detection and retry change the effective error: if a failed step is detected with probability \(d\) and retried once, effective per-step failure becomes \(e\bigl((1-d)+de\bigr)\), because undetected failures persist while detected ones usually succeed on retry. Verification quality therefore matters as much as grounding quality. Cost compounds similarly: each step ships a screenshot plus reasoning, so token spend scales linearly with \(n\) while success decays exponentially, making cost per successful task grow faster than either alone.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: per-step error \(e=2\%\). A 25-step portal task succeeds with probability \(0.98^{25}\approx60.3\%\); at \(e=1\%\) it reaches \(0.99^{25}\approx77.8\%\), while stretching to 40 steps at \(e=2\%\) drops success to \(0.98^{40}\approx44.6\%\). Sensitivity with verification: if 80% of step failures are detected and retried once, effective failure is \(0.02\times(0.2+0.8\times0.02)=0.00432\), and 25-step success rises to about \(0.9957^{25}\approx89.7\%\). On cost, at a hypothetical 1,500 screenshot tokens plus 300 reasoning tokens per step, one attempt uses \(25\times1{,}800=45{,}000\) tokens; at 60% success, expected tokens per successful task are \(45{,}000/0.603\approx74{,}600\), before counting human fallback for failures.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Stale screenshots race with page updates: the agent clicks coordinates from a layout that has already shifted, hitting whatever moved underneath. Modal dialogs, cookie banners and A/B variants invalidate yesterday's trajectory without any code change on your side. Prompt injection can arrive as rendered text inside images, ads or user-generated content, invisible to DOM-based filters. Downloads from a portal can carry malware into downstream pipelines unless quarantined and scanned. Clipboard and autofill can leak credentials or personal data into fields the agent did not intend. Session timeouts mid-task leave partial side effects — half a form submitted — with no transaction to roll back. CAPTCHAs and bot defences may make automation both unreliable and a terms-of-service violation.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Prefer an API whenever one exists; justify computer use only for no-API, low-volume, high-value flows, and revisit quarterly. Budget steps explicitly (for example abort at 40) and require measured task success above a set bar, such as 85% on a representative evaluation set, before unattended operation. Confirm with a human before any irreversible submission, and verify completion through independent evidence — confirmation numbers, resulting records, file hashes — never the agent's own claim. Run in an isolated profile with scoped accounts, domain allowlists and no saved primary credentials. Checkpoint progress so failures resume idempotently, and route failures to a human queue with the session recording attached.</p>
+<h3 id="hybrid-integration-and-evaluation-design">Hybrid integration and evaluation design</h3>
+<p>The strongest deployments are hybrid: APIs for everything exposed, computer use confined to the one portal screen with no interface, and deterministic code — not the model — validating whatever the browser agent brings back, such as file hashes, totals that reconcile, or records that match expected identifiers. This shrinks both the attack surface and the step count, and step count is reliability. Evaluation needs representative flows run repeatedly, because a single successful demo says almost nothing about a process whose success compounds per step: measure success rate per flow, steps to completion, cost per success and failure category, and re-run after model, prompt or target-site changes. Sites change without notice, so schedule canary runs against the real portal with a harmless read-only task; a canary failure is an early warning that production runs are about to fail too. Keep recordings and step logs for every run, with credentials and personal data masked, so operators can see exactly where grounding or navigation went wrong instead of re-running blind.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2404.07972">OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks in Real Computer Environments</a></li>
+<li><a href="https://arxiv.org/abs/2307.13854">WebArena: A Realistic Web Environment for Building Autonomous Agents</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Observe–decide–act loop; grounding (intent → coordinates) is the hard part.</li>
@@ -525,7 +581,7 @@ API path:  1-3 calls, &lt; 2 s total, deterministic</code></pre>
 <li>Isolated browser, session recording, step/token budgets, human fallback.</li>
 </ul></article><nav class='pager'><a href='0158-guardrails-around-money-moving-irreversible-actions.html'>&larr; Guardrails around money-moving/irreversible actions</a><a class='next' href='0160-voice-agent-build-lite-asr-llm-tts-pipeline-latency-budget.html'>Voice agent build-lite (ASR → LLM → TTS pipeline, latency budget) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-compounding-step-errors'>Mechanism: compounding step errors</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#hybrid-integration-and-evaluation-design'>Hybrid integration and evaluation design</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

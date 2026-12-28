@@ -4,6 +4,9 @@
 <title>Distillation (frontier → small model) and synthetic data pipelines · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="distillation-frontier-small-model-and-synthetic-data-pipelines">Distillation (frontier → small model) and synthetic data pipelines</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Distillation (frontier → small model) and synthetic data pipelines</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,652 words · ~8 min read</div><article><h1 id="distillation-frontier-small-model-and-synthetic-data-pipelines">Distillation (frontier → small model) and synthetic data pipelines</h1>
 <h2 id="definition">Definition</h2>
 <p>Distillation trains a small student model to imitate a larger teacher — frontier model outputs, rationales, or distributions — so deployment gets teacher-like behaviour at student cost and latency. Synthetic data pipelines industrialise this: generate tasks and responses with the teacher, filter with verifiers or judges, deduplicate, and train. Done well, distillation transfers capability; done carelessly, it transfers the teacher's errors, style tics, and licence restrictions into a model you now own the liability for.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,14 +495,40 @@
 -&gt; train student (SFT, maybe + preference round) -&gt; eval vs teacher</code></pre>
 <p>Difficulty balancing matters: examples the student already gets right teach little; impossible ones teach hallucinated confidence. Self-consistency filtering — keep answers where independent samples agree — is a cheap correctness proxy where no verifier exists.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  frontier teacher --generates--&gt; [synthetic data pipeline]
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">frontier teacher --generates</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[synthetic data pipeline]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">filter: verify, dedup,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">difficulty/diversity balance</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">curated dataset</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">[train small student]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">eval vs teacher on target tasks</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">student wins on: cost, latency, deployability; loses on breadth</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>frontier teacher --generates--&gt; [synthetic data pipeline]
                                      | filter: verify, dedup,
                                      | difficulty/diversity balance
                                      v
                               curated dataset --&gt; [train small student]
                                      |
                               eval vs teacher on target tasks
-  student wins on: cost, latency, deployability; loses on breadth</code></pre>
+  student wins on: cost, latency, deployability; loses on breadth</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: distilling a frontier model into an 8B student for invoice-field extraction. Seeds: 6,000 real invoice layouts (anonymised). Teacher generated structured extractions; schema validation plus arithmetic checks (line items sum to total) filtered 18% of samples. Student trained on 4,900 verified pairs reached 96.2% field accuracy versus the teacher's 97.1% and a prompted small model's 89%, at roughly one-twelfth the per-call cost and 0.4 s versus 2.5 s latency. Errors concentrated in handwritten annotations — a coverage gap in seeds, fixed by targeted generation rather than more generic data.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -519,6 +548,18 @@
 <p><strong>Q: How do you evaluate the student?</strong> A: Held-out real-distribution eval versus teacher and prompted baselines, sliced by difficulty and category, plus cost/latency per task.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Seed generation from real task distribution — anonymised logs, templates with varied parameters, edge cases from error analysis — rather than asking the teacher to invent tasks from nothing, which yields a sanitised universe. Generate multiple candidates and keep the best by verifier or consistency, accepting the generation cost as the price of quality. Track provenance per example: teacher version, prompt, filter outcomes, so a bad batch can be excised later. Mix a proportion of human-verified gold data to anchor against teacher drift. Evaluate the student on inputs the teacher never saw, including adversarial and out-of-scope cases, and decide explicitly which requests still route to the teacher — a cascade where the student handles the routine 90% and escalates the rest often beats either alone. Refresh distillation when the teacher improves materially, and version students against teacher versions. Treat the pipeline as a data product with owners and quality metrics, not a one-off script.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> Classic distillation trains the student to match the teacher's temperature-softened distribution. With logits \(z\), softened probabilities are \(q_i = \exp(z_i/T)/\sum_j \exp(z_j/T)\); temperature \(T&gt;1\) flattens the distribution so that relative rankings among wrong answers — the teacher's "dark knowledge" about which errors are plausible — carry gradient signal. The standard loss mixes this with hard labels, \(\mathcal{L} = \alpha T^2 D_{\mathrm{KL}}(q_T \,\|\, p_T) + (1-\alpha)\,\mathrm{CE}(y, p)\), where the \(T^2\) factor compensates for gradient magnitudes shrinking as distributions soften. API-only teachers expose no logits, so sequence-level distillation replaces distribution matching with SFT on sampled teacher text; the student then learns the teacher's mode rather than its full uncertainty, which is why distilled students are often overconfident on ambiguous inputs. Filtering is the variance-reduction step: keeping only verifier-passing or self-consistent samples trades dataset size for label precision, and that trade usually favours precision because student capacity is the scarce resource.</p>
+<div class="math-display">\[\mathcal{L} = \alpha T^2 D_{\mathrm{KL}}\!\left(q_T \,\|\, p_T\right) + (1-\alpha)\,\mathrm{CE}(y,p), \qquad q_i = \frac{\exp(z_i/T)}{\sum_j \exp(z_j/T)}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> A student handles routine support replies and escalates low-confidence cases to the teacher. The student costs $$0.001$ per call, the teacher $$0.02$, and the student confidently handles 85% of traffic at 94% quality while the teacher scores 97% on the escalated hard remainder. Blended cost is $0.85 \times 0.001 + 0.15 \times 0.02 = $0.00385$ per call, an 81% saving versus teacher-only, and blended quality is $0.85 \times 94 + 0.15 \times 97 = 94.45\%$. Sensitivity: if the confidence threshold is tightened so escalation rises to 40%, cost becomes $0.6 \times 0.001 + 0.4 \times 0.02 = $0.0086$, still a 57% saving, and quality rises toward the teacher's. If student quality on routine traffic is actually 90% rather than 94%, blended quality falls to $0.85 \times 90 + 0.15 \times 97 = 91.05\%$, which may breach the quality floor — so the confidence signal's calibration, not raw student accuracy, is the number to validate before launch.</p>
+<p><strong>Edge cases and failure modes.</strong> Teacher rationales can be fluent post-hoc justifications for wrong answers; training on them teaches confident confabulation. Synthetic task generation narrows coverage to what the teacher finds easy to invent, missing misspellings, contradictions, and messy real inputs unless seeded from real logs. Repeated generations of distillation — student becomes teacher for a smaller student — progressively amputate the tail of the distribution, the model-collapse dynamic. Licence terms may prohibit training on outputs, and the violation is baked into weights that cannot be un-trained. Judge-based filtering imports judge biases, and self-consistency filtering systematically removes genuinely ambiguous cases where disagreement is correct behaviour. Students also inherit refusal quirks and stylistic fingerprints that may be undesirable or identifying.</p>
+<p><strong>Decision rules.</strong> Distil when volume or latency makes teacher calls untenable and a pilot shows the student within an agreed quality gap, typically 1–3 points on the target task. Seed from real distribution, generate multiple candidates, and filter by verifier first, self-consistency second, judge last. Keep 10–20% human-verified gold data in the mix as an anchor. Deploy as a cascade with a calibrated escalation threshold rather than a hard replacement, and set the threshold from the cost-quality curve, not intuition. Check provider terms before generating a single training example, record teacher version per example, and re-distil only when the teacher improves materially on your eval, not on every release.</p>
+<p><strong>Pipeline note.</strong> Track yield at every stage: seeds in, candidates generated, fraction passing each filter, fraction surviving dedup. A filter rejecting 60% of generations is either catching real errors or miscalibrated, and the distinction decides whether generation spend is buying quality or waste. Inspect rejected samples manually; systematic rejection of hard cases means the student trains on an easier distribution than production. Also measure student-teacher disagreement on live traffic after launch: rising disagreement is an early signal of distribution shift and tells you when to regenerate data. Distillation is a pipeline with operating metrics, not a one-off training run, and teams that treat it as the latter watch quality decay silently.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Hinton, Vinyals and Dean, Distilling the Knowledge in a Neural Network: https://arxiv.org/abs/1503.02531</li>
+<li>DeepSeek-AI, DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning: https://arxiv.org/abs/2501.12948</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Student imitates teacher outputs/rationales; sequence-level when API-only.</li>
@@ -528,7 +569,7 @@
 <li>Break-even: generation + training versus per-call teacher cost.</li>
 </ul></article><nav class='pager'><a href='0165-preference-alignment-concepts-rlhf-dpo-rft-and-when-each-applies.html'>&larr; Preference alignment concepts (RLHF, DPO, RFT) and when each applies</a><a class='next' href='0167-evaluating-a-fine-tune-vs-base-model-head-to-head-quality-cost-latency-regressio.html'>Evaluating a fine-tune vs base model head-to-head (quality, cost, latency, regression) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

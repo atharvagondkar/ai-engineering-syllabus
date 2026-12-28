@@ -4,6 +4,9 @@
 <title>Instruction tuning · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="instruction-tuning">Instruction tuning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Instruction tuning</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,466 words · ~7 min read</div><article><h1 id="instruction-tuning">Instruction tuning</h1>
 <h2 id="definition">Definition</h2>
 <p>Instruction tuning is supervised fine-tuning of a pretrained base model on (instruction, response) pairs so it follows requests in the expected format instead of merely continuing text. A base model predicts plausible next tokens; an instruction-tuned model has learned the conversational contract — answer the question, respect the format, stop when done, refuse what policy forbids. It is the step that turned raw language models into assistants, typically followed by preference alignment to polish quality and safety.</p>
 <h2 id="intuition">Intuition</h2>
@@ -489,14 +492,31 @@
 <pre><code>loss = - sum over response tokens t of log P(token_t | instruction, response_&lt;t)</code></pre>
 <p>Data mixes task families — question answering, summarisation, extraction, coding, reasoning with worked steps, multi-turn dialogue, refusals — formatted in a consistent chat template with role markers. Key hyperparameters: learning rate around 1e-5 to 2e-5 for full fine-tuning of mid-size models (lower than pretraining to avoid destroying knowledge), 2–3 epochs (more invites memorisation and overfitting to style), cosine decay, warmup, and packing multiple examples per sequence with attention separation where supported. Diversity matters more than raw count: the FLAN line of work showed tuning across many task types generalises to unseen instructions, while narrow tuning produces a specialist that fumbles anything off-script. Multi-turn data teaches context use; refusal data teaches boundaries — both are behaviours, learned from examples like any other.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  base model (next-token)         instruction data (prompt, response)
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">base model (next-token) instruction data (prompt, response)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">&gt; [SFT: loss on response tokens only]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">instruction-following model</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">loss = -sum log P(response token | instruction, prior response)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">prompt tokens masked: teach answering, not memorising questions</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>base model (next-token)         instruction data (prompt, response)
         |                                    |
         +-----------&gt; [SFT: loss on response tokens only]
                                   |
                                   v
                      instruction-following model
   loss = -sum log P(response token | instruction, prior response)
-  prompt tokens masked: teach answering, not memorising questions</code></pre>
+  prompt tokens masked: teach answering, not memorising questions</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: turning a base 8B model into an internal IT-helpdesk assistant. Data: 18,000 pairs spanning password resets, software requests, troubleshooting dialogues, and 800 refusal/redirect examples for out-of-scope asks. Two epochs at learning rate 1e-5, completion-only loss. Held-out eval: instruction-following (format compliance) rose from 41% to 93%, answer accuracy on helpdesk questions from 58% to 81%, while a general knowledge spot-check dropped only 1 point — evidence the tuning taught behaviour without erasing knowledge. A third epoch added nothing but memorised phrasing, so training stopped at two.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +536,18 @@
 <p><strong>Q: Where does alignment fit after SFT?</strong> A: SFT teaches acceptable behaviour; preference methods (DPO/RLHF) optimise among acceptable answers for helpfulness and safety.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Curate for diversity across task families, lengths, and difficulty, and include the awkward cases: ambiguous requests needing clarification, unanswerable questions, and requests to decline. Balance response lengths so the model does not learn that longer means better. Hold out eval sets per task family to see where tuning helped or hurt, and include a general-capability regression suite from the start. Use the exact serving chat template in training, including system-prompt variations so the model is robust to different system instructions rather than brittle to one. If using synthetic instructions, filter aggressively and mix in human-written seed examples to anchor style. Monitor training loss per task family; a family whose loss collapses early may be memorised templates, while one that never drops signals label noise. Finally, compare against simply prompting the base model with few-shot examples — for narrow internal tools that baseline is sometimes sufficient, and knowing when not to tune is part of the skill.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism and derivation.</strong> Instruction tuning minimises response-only cross-entropy, \(\mathcal{L} = -\sum_t \log p_\theta(y_t \mid x, y_{&lt;t})\), whose exponential is perplexity: dropping average loss from 1.8 to 1.2 nats cuts perplexity from \(e^{1.8}\approx6.0\) to \(e^{1.2}\approx3.3\), meaning the model is roughly twice as unsurprised by reference answers. The gradient of this loss pushes probability mass toward demonstrated continuations and, through normalisation, away from everything else — including base-model habits like continuing the prompt or emitting another question. That suppression is why small datasets cause large behavioural change: tuning mostly reweights modes the base model already has. It also explains the failure symmetry: over-training sharpens the distribution onto demonstration style, raising entropy collapse, shortening or lengthening outputs toward the data mean, and eroding capabilities whose tokens are now systematically suppressed. Compute scales with response tokens, not examples: total supervised tokens are epochs times summed response length, and packing efficiency decides how much of each sequence is padding waste.</p>
+<div class="math-display">\[\mathcal{L}(\theta) = -\frac{1}{T}\sum_{t=1}^{T} \log p_\theta(y_t \mid x, y_{&lt;t}), \qquad \mathrm{PPL} = e^{\mathcal{L}}\]</div>
+<p><strong>Second worked example (hypothetical).</strong> A legal-summarisation assistant is tuned on 6,000 pairs averaging 220 response tokens. Two epochs give \(6{,}000 \times 220 \times 2 = 2.64\) million supervised tokens. Without packing, sequences padded to 1,024 tokens with mean length 380 waste 63% of compute; packing to 92% utilisation cuts step count roughly 2.5-fold for the same tokens. Results: format compliance 52% to 94%, factual-consistency score 71% to 83%. Sensitivity: a third epoch improves compliance only to 95% but drops a general reasoning check from 58% to 51% and increases verbatim memorisation of training summaries, so it is rejected. Halving data to 3,000 pairs keeps compliance at 91% but consistency falls to 78%, showing format saturates early while substance needs coverage. Doubling learning rate to \(2\times10^{-5}\) reaches the same training loss one epoch sooner but costs 4 points on the reasoning check.</p>
+<p><strong>Edge cases and failure modes.</strong> Demonstrations written by a weaker teacher cap the student and can actively degrade a strong base model. Uniformly long, structured answers teach verbosity that users then pay for in latency. Refusal examples that share surface features with benign requests produce over-refusal in exactly the domain users need. Multi-turn data with inconsistent persona or policy across turns teaches incoherence. System-prompt overfitting appears when training uses one fixed system message: production variations then break behaviour. Loss masking bugs are silent and common — if prompt tokens are accidentally included, the model learns to generate user turns; if the end-of-turn token is masked, it never learns to stop.</p>
+<p><strong>Decision rules.</strong> Start at 2 epochs, learning rate \(1\)–\(2\times10^{-5}\) full fine-tune (higher for LoRA), cosine decay, and select checkpoints on held-out instruction-following plus a capability suite, never on training loss. Treat a third epoch as guilty until proven innocent: require it to beat epoch two on substance metrics, not format. Keep refusal and clarification examples around 5–15% of the mix. Vary system prompts in training. Verify masking by decoding one training batch and checking which tokens carry loss before launching a full run. Stop adding data when error analysis shows failures are capability limits rather than coverage gaps.</p>
+<p><strong>Diagnostic note.</strong> Watch loss curves per task family rather than one aggregate: a family whose loss collapses toward zero in the first epoch is probably memorised templates, while one that never drops signals label noise or contradictory demonstrations. Pair this with generation samples at each checkpoint, since loss cannot show over-refusal, verbosity drift, or failure to stop. A cheap, revealing probe set is fifty prompts spanning clarification, unanswerable questions, multi-turn context, and benign-but-sensitive topics, scored by hand at every checkpoint. The checkpoint with the best probe behaviour is often not the last one, and choosing it deliberately is most of the craft in instruction tuning.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Wei et al., Finetuned Language Models Are Zero-Shot Learners (FLAN): https://arxiv.org/abs/2109.01652</li>
+<li>Chung et al., Scaling Instruction-Finetuned Language Models: https://arxiv.org/abs/2210.11416</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>SFT on instruction–response pairs; loss on response tokens only.</li>
@@ -525,7 +557,7 @@
 <li>Eval per task family plus general-capability regression checks.</li>
 </ul></article><nav class='pager'><a href='0162-dataset-curation-for-sft-quality-dedup-formatting-train-eval-split-contamination.html'>&larr; Dataset curation for SFT (quality, dedup, formatting, train/eval split, contamination)</a><a class='next' href='0164-parameter-efficient-fine-tuning-lora-qlora-adapters.html'>Parameter-efficient fine-tuning (LoRA, QLoRA, adapters) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

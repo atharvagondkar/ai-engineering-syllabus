@@ -4,6 +4,9 @@
 <title>Contextual compression · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="contextual-compression">Contextual compression</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Contextual compression</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,626 words · ~8 min read</div><article><h1 id="contextual-compression">Contextual compression</h1>
 <blockquote>C5. Production RAG engineering [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Contextual compression reduces retrieved chunks to the portions relevant to the query before they enter the prompt, by extracting relevant sentences, summarising chunk content relative to the question, or filtering out irrelevant passages. The aim is higher signal density: less distraction, lower token cost, and room for more sources within the same context budget.</p>
@@ -490,7 +493,24 @@
 <pre><code>compression_ratio = original_tokens / compressed_tokens  (state direction explicitly; some tools report the inverse, compressed/original)</code></pre>
 <p>with the risk that aggressive compression removes qualifying conditions — “applies only to enterprise plans” — changing meaning. Guardrails: keep surrounding sentences of extracted spans, preserve numbers and negations verbatim, retain chunk IDs for citation, and evaluate answer correctness with and without compression rather than assuming benefit. Compression adds latency and possibly model cost per chunk, so it pays when context is large, chunks are long, or token prices dominate.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Retrieved chunks</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Score relevance to query</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Compress / extract key spans</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Smaller context</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Generate answer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Retrieved chunks             |
 +------------------------------+
                 |
@@ -512,7 +532,7 @@
                 v
 +------------------------------+
 | Generate answer              |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a legal-document assistant retrieves 10 chunks averaging 800 tokens, an 8,000-token prompt. Extractive compression keeps the top sentences per chunk, averaging 220 tokens, cutting prompt size to about 2,200 tokens. Answer correctness on the evaluation set rises from 76% to 81%, because distracting clauses from neighbouring sections are removed, and cost per query falls 60%. Two failures trace to dropped qualifiers, fixed by retaining one sentence of context around each extracted span and never compressing chunks shorter than 300 tokens. Net latency is unchanged: compression time offsets reduced generation prefill.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,19 @@
 <p><strong>Q3: How do you protect qualifiers?</strong> Keep context sentences around spans, preserve negations and numbers, and test with qualifier-heavy questions.</p>
 <p><strong>Q4: When is compression not worth it?</strong> Short chunks, small k, tight latency budgets, or when evaluation shows no correctness or cost benefit.</p>
 <p><strong>Q5: How do you measure success?</strong> Answer correctness, citation accuracy, tokens per query, and latency, compared against uncompressed baseline on the same set.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Contextual compression selects or rewrites evidence under a token budget. For retrieved chunks \(C_i\) and query \(q\), extractive methods score spans \(s\) by relevance \(r(s,q)\), length \(|s|\) and redundancy with already selected spans. A greedy objective is:</p>
+<div class="math-display">\[\max_{S}\sum_{s\in S}r(s,q)-\lambda\sum_{s\in S}|s|-\mu\sum_{s\ne t\in S}\mathrm{sim}(s,t)\quad\text{s.t. }\sum_{s\in S}|s|\le B\]</div>
+<p>The length penalty \(\lambda\) controls compression aggressiveness; redundancy penalty \(\mu\) prevents five copies of the same sentence crowding out a qualifier. Embedding similarity alone favours lexical overlap and may miss negations, dates or conditions, because “eligible” and “not eligible” are semantically close. Reranker cross-encoders score query-span interaction more directly but cost more per span. Abstractive compression can fuse facts across sentences, yet every rewrite is a new claim requiring verification against the source. Compression also changes citation granularity: the retained span, original chunk ID and character offsets must travel with the compressed text so users can inspect full context. If compression is query-dependent, its output generally cannot be cached across different questions.</p>
+<p><strong>Second worked example (hypothetical).</strong> Retrieval returns eight chunks of 700 tokens: 5,600 context tokens. Extractive compression keeps 180 tokens per chunk, giving 1,440 tokens and saving 4,160 input tokens/query. At a hypothetical $3 per million input tokens, saving is $4{,}160\times3/1{,}000{,}000=$0.01248$/query, or $1,248 per 100,000 queries. If compression uses a small model costing $0.004/query and adds 250 ms, net saving is $0.00848/query. Sensitivity: if keeping 300 tokens per chunk raises correctness from 81% to 84% on 100,000 queries, the extra 960 tokens/query cost $288, buying 3,000 additional correct answers at $0.096 each—usually worthwhile. If aggressive compression drops correctness to 76%, the apparent $1,248 saving creates 5,000 extra failures; at even $1 handling cost each, it loses $3,752 net. Compression ratio alone is therefore the wrong objective.</p>
+<p>Edge cases include tables whose meaning depends on headers and units, legal clauses where exceptions appear paragraphs later, and multi-hop questions needing a bridge entity that looks irrelevant to the original query. Pronouns in extracted sentences may lose antecedents. Numbers can be separated from currencies, dates from time zones, or recommendations from contraindications. Compressing every chunk equally wastes budget on weak chunks and starves strong ones; allocation should follow reranker scores. If retrieved chunks are already short and precise, compression adds latency and risk for negligible savings. A compressor trained or prompted for one domain may discard caveats that another domain treats as central.</p>
+<p>Decision rules: baseline uncompressed correctness, citation accuracy, latency and cost, then enable compression behind a flag. Prefer extractive spans with one neighbouring sentence on each side for high-stakes content; preserve negations, numbers, dates and conditions verbatim. Skip chunks below roughly 250–300 tokens. Allocate budget proportionally to relevance, drop chunks below a reranker threshold, and parallelise per-chunk compression. Require no correctness or citation regression beyond a preset margin, such as 0.5 percentage points, before accepting token savings. Log retrieved-but-compressed-away evidence during evaluation so failures are attributed to compression rather than retrieval.</p>
+<p>Compression quality should be evaluated by document type and question type, because FAQs, contracts, tables and support threads lose different information when shortened. A compressor that performs well on factoid questions may fail comparison questions needing two values or exception questions needing caveats. Span selection should consider diversity across chunks as well as within them; otherwise the context repeats the same fact while omitting the one chunk that disagrees. Disagreement is evidence, not noise, especially when document versions conflict, so compression must not quietly resolve contradictions by dropping the minority source. For structured content, keep row and column headers with extracted cells, and preserve units, footnotes and effective dates. Monitoring should track compression ratio, dropped-token rate, correctness and citation support together; a sudden ratio change after a chunking update signals interaction effects. Where latency is tight, a fast extractive scorer or reranker threshold may beat an LLM compressor even at lower density. The goal is a context the generator can reason over reliably, which sometimes means fewer, fuller chunks rather than many aggressively shaved fragments.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2310.05736">LLMLingua: Compressing Prompts for Accelerated Inference</a></li>
+<li><a href="https://arxiv.org/abs/2310.06839">LongLLMLingua: Accelerating and Enhancing LLMs in Long Context Scenarios</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Compress to raise evidence density, not just to save tokens.</li>
@@ -552,7 +585,7 @@
 <p>Baseline answer quality and cost without compression, then introduce it behind a flag with per-query logging of original and compressed sizes. Inspect compressed outputs manually for qualifier loss before trusting aggregate metrics. Tune the keep-ratio per document type, since tables, contracts, and FAQs compress very differently. Re-evaluate whenever chunking or reranking changes, because compression benefits depend on what retrieval delivers.</p>
 <p>Compression interacts with citation design: users verifying an answer should see the original chunk with the extracted span highlighted, not only the compressed fragment, so context remains inspectable. It also interacts with caching, because compressed context depends on the query and cannot be shared across different questions the way chunk embeddings can. For repeated similar queries, cache final answers or retrieval results instead. Finally, log compression decisions during evaluation runs; when an answer fails, knowing whether evidence was retrieved but compressed away is essential to assigning the fix to the right stage.</p></article><nav class='pager'><a href='0147-freshness-update-delete-handling.html'>&larr; Freshness/update/delete handling</a><a class='next' href='0149-graphrag-awareness-build-lite.html'>GraphRAG awareness/build-lite &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

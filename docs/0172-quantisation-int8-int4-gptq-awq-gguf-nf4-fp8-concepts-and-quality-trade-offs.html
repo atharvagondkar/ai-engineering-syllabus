@@ -4,6 +4,9 @@
 <title>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,25 +482,65 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs">Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,651 words · ~8 min read</div><article><h1 id="quantisation-int8-int4-gptq-awq-gguf-nf4-fp8-concepts-and-quality-trade-offs">Quantisation (INT8/INT4, GPTQ/AWQ/GGUF/NF4/FP8 concepts) and quality trade-offs</h1>
 <h2 id="definition">Definition</h2>
 <p>Quantisation reduces the numeric precision of model weights (and sometimes activations and KV cache) from FP16/BF16 to INT8, FP8, or INT4, shrinking memory and increasing throughput at some quality cost. GPTQ and AWQ are post-training weight-quantisation methods using calibration data to choose scales and protect important weights; GGUF is a file format (from the llama.cpp ecosystem) packaging quantised weights for CPU/GPU local inference; NF4 is a 4-bit NormalFloat format designed for normally distributed weights, used in QLoRA. The trade-off is always memory/speed versus measured quality on your task.</p>
 <h2 id="intuition">Intuition</h2>
 <p>Weights are like a photograph: FP16 is the raw file, INT4 a well-compressed JPEG. Most viewers cannot tell, storage drops fourfold, and loading is faster — but zoom into fine detail (rare tokens, precise arithmetic, minority languages) and artefacts appear first. Good quantisation methods spend their limited precision budget where the model is most sensitive, like a photographer protecting faces while compressing sky.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Weights are grouped (e.g. 64–128 per group) with a scale and zero-point per group: w ≈ scale × (q − zero). Finer groups track distribution better at slight overhead. GPTQ quantises layer by layer, using Hessian information from calibration data to compensate remaining weights for quantisation error. AWQ identifies salient weight channels by activation magnitude and scales them up before quantising, protecting the weights that matter most. FP8 (E4M3/E5M2) keeps floating-point range, suiting activations and newer GPU tensor cores; INT8 suits weights and some activation paths; INT4 weight-only with FP16 activations is the common local/serving sweet spot.</p>
-<pre><code>memory: 8B model  FP16 ≈ 16 GB | INT8/FP8 ≈ 8 GB | INT4 ≈ 4-4.5 GB
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">memory: 8B model FP16 ≈ 16 GB | INT8/FP8 ≈ 8 GB | INT4 ≈ 4-4.5 GB</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">speed: decode is bandwidth-bound</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">fewer bytes, faster tokens</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">(until dequantisation compute or kernel efficiency limits)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">quality: typically INT8/FP8 ≈ negligible loss; INT4 small but</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">task-dependent; below 4-bit degrades quickly</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>memory: 8B model  FP16 ≈ 16 GB | INT8/FP8 ≈ 8 GB | INT4 ≈ 4-4.5 GB
 speed:  decode is bandwidth-bound -&gt; fewer bytes, faster tokens
         (until dequantisation compute or kernel efficiency limits)
 quality: typically INT8/FP8 ≈ negligible loss; INT4 small but
-         task-dependent; below 4-bit degrades quickly</code></pre>
+         task-dependent; below 4-bit degrades quickly</code></pre></details></figure>
 <p>KV-cache quantisation (FP8/INT8) separately buys concurrency for long contexts.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  weights bf16 (16-bit) --quantise--&gt; INT8 / INT4 / FP8 / NF4
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">weights bf16 (16-bit) --quantise</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">INT8 / INT4 / FP8 / NF4</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">70B model memory: bf16 140GB | INT8 70GB | INT4 ~35-40GB</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">GPTQ/AWQ: calibration data picks scales, protect salient weights</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">GGUF k-quants: mixed precision per tensor, CPU/local friendly</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">trade: memory + decode speed vs quality (maths/JSON slices first)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>weights bf16 (16-bit) --quantise--&gt; INT8 / INT4 / FP8 / NF4
   70B model memory:  bf16 140GB | INT8 70GB | INT4 ~35-40GB
   GPTQ/AWQ: calibration data picks scales, protect salient weights
   GGUF k-quants: mixed precision per tensor, CPU/local friendly
-  trade: memory + decode speed  vs  quality (maths/JSON slices first)</code></pre>
+  trade: memory + decode speed  vs  quality (maths/JSON slices first)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: serving a fine-tuned 8B extractor. FP16 needed a 40GB GPU class for weights plus KV headroom; INT4 AWQ weights (~4.6GB) fit a 24GB card with room for larger batches. Throughput rose from 1,150 to 1,900 requests/minute, p95 latency fell 35%. Quality on the frozen eval: field accuracy 95.8% FP16, 95.7% FP8, 95.1% INT4 AWQ, 93.9% naive INT4 round-to-nearest — method mattered as much as bit-width. The team shipped INT4 AWQ for the high-volume path and kept FP8 for a low-volume accuracy-critical path.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -519,6 +562,19 @@ quality: typically INT8/FP8 ≈ negligible loss; INT4 small but
 <p><strong>Q: Quantise KV cache?</strong> A: FP8 KV usually near-lossless and doubles context concurrency; validate on long-context tasks.</p>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Treat quantisation as a model change requiring the full evaluation gate: task quality, slices, safety probes, and load behaviour. Calibrate on representative production-like prompts, including long contexts and minority categories. Record artefact lineage — base checkpoint, method, group size, calibration data version — in the model registry. Benchmark on target hardware; kernel support varies enough that paper speedups may not materialise on your GPU or batch profile. Consider mixed strategies: FP8 for accuracy-critical paths, INT4 for bulk, and routing by task value. For local deployment, GGUF variants let you trade size against quality per device tier; test on the weakest device you support. Watch memory accounting holistically: weights, KV cache, activations, and fragmentation together decide whether a model fits, not weights alone. Revisit choices when engines add better kernels — yesterday's slow format can become today's fastest.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Group-wise affine quantisation maps a floating-point weight \(w\) to an integer code \(q\) using a scale \(s\) and zero-point \(z\) shared by a group of \(g\) weights. The reconstruction error is bounded by half a step, \(|w - \hat{w}| \le s/2\), where \(s \approx (\max-\min)/(2^b-1)\) for \(b\) bits. Two consequences follow. First, a single outlier in a group stretches \(s\) and coarsens every other weight in that group, which is why group size (typically 64 or 128) trades accuracy against scale overhead. Second, error variance scales roughly as \(s^2/12\) under a uniform-error assumption, so dropping from 8 to 4 bits multiplies step size by about 17 and error variance by roughly 289 before any error compensation — the gap GPTQ and AWQ exist to close.</p>
+<div class="math-display">\[q = \text{clamp}\left(\text{round}\left(\frac{w}{s}\right) + z\right), \qquad \hat{w} = s(q - z), \qquad \text{overhead} \approx \frac{16 + 16}{g} \text{ bits/weight}\]</div>
+<p>GPTQ minimises layer output error \(\|WX - \hat{W}X\|^2\) over calibration inputs \(X\), quantising columns sequentially and updating the still-unquantised weights using inverse-Hessian information, so later weights absorb earlier rounding errors. AWQ instead observes that a small fraction of channels, identified by activation magnitude, disproportionately affect output; scaling those channels up before quantisation reduces their relative error at the cost of slightly larger error elsewhere. NF4 replaces uniform steps with quantiles of a normal distribution, matching where weights actually concentrate.</p>
+<p>Hypothetical worked example: a 13B model has FP16 weights of 26 GB. INT4 with group size 128 stores 4 bits per weight plus a 16-bit scale and 16-bit zero per group, i.e. \(4 + 32/128 = 4.25\) bits/weight, giving \(13\times10^9 \times 4.25/8 \approx 6.9\) GB. Group size 32 raises this to \(4 + 1 = 5\) bits/weight, or about 8.1 GB — 17% more memory for finer scales. On a 24 GB card, the 6.9 GB version leaves roughly 15 GB for KV cache after runtime overhead; at a hypothetical 0.5 MB of KV per token, that is about 30,000 tokens of total context across concurrent sequences. Sensitivity: if quality at group 128 misses the eval gate but group 32 passes, the 1.2 GB difference costs about 2,400 KV tokens of concurrency. Conversely, moving to INT8 (about 13.5 GB with overhead) nearly halves KV headroom. Bit-width decisions are therefore also concurrency decisions, not only quality decisions.</p>
+<p>Edge cases: activation quantisation fails where outlier activations appear in specific channels, which is why weight-only INT4 with FP16 activations is common while full INT8 needs smoothing tricks. Calibration on short prompts can miss long-context activation ranges. Quantising an already-quantised artefact, or merging a LoRA trained against a quantised base into FP16 then re-quantising, compounds error invisibly. Small-batch decode may gain nothing if dequantisation kernels are inefficient; the bandwidth saving is real only if the kernel fuses dequantisation into the matmul.</p>
+<p>Decision rules: (1) Default to FP8 or INT8 when memory allows; measured quality loss is usually within eval noise. (2) Adopt INT4 GPTQ/AWQ only if paired task eval drops by less than a pre-set budget, e.g. 0.5 percentage points, including worst slice. (3) Prefer group 128; drop to 64 or 32 only when evals show the gain. (4) Never quantise below 4 bits for production without task-specific evidence. (5) Benchmark tokens/s on target hardware at production batch sizes; reject formats whose speedup is under 15% despite halved memory, since kernel overhead is eating the benefit.</p>
+<p>Calibration-set design deserves the same rigour as the quantiser. GPTQ and AWQ both infer importance from activations on calibration prompts; a set drawn only from short English chat will under-protect channels that matter for code, mathematics or other languages, and the resulting artefact can pass headline benchmarks while failing production slices. A practical check is to quantise twice with disjoint calibration sets and compare slice evals: large divergence signals calibration sensitivity rather than inherent bit-width loss. Recording calibration provenance alongside group size and method makes that diagnosis possible months later, when the original quantisation run is otherwise unreproducible.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2210.17323">GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers (arXiv:2210.17323)</a></li>
+<li><a href="https://arxiv.org/abs/2306.00978">AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration (arXiv:2306.00978)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Group-wise scales; GPTQ compensates, AWQ protects salient channels.</li>
@@ -528,7 +584,7 @@ quality: typically INT8/FP8 ≈ negligible loss; INT4 small but
 <li>Re-evaluate task quality after quantising — always paired vs FP16.</li>
 </ul></article><nav class='pager'><a href='0171-inference-stack.html'>&larr; Inference stack</a><a class='next' href='0173-serving-engines-awareness-vllm-sglang-llama-cpp-ollama-for-local.html'>Serving engines awareness (vLLM, SGLang, llama.cpp, Ollama for local) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
