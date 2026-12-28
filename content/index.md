@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**509 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**512 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 266 pages
+- **Latest — Dec 2026 update** — 269 pages
 
 ## How to use this
 
@@ -47,3 +47,12 @@ Creators worth following for interview prep and study, with profile and represen
 
 Creators from these sweeps are in the [creators directory](creators-directory.html).
 <!-- seed10-11-bumped -->
+
+## New — agent harness components (Dec 2026)
+
+- [Policy placement: trusted policy outside the workspace, repo config that can only tighten](0508-policy-placement-trusted-policy-outside-the-workspace-repo-config-that-can-only-tighten.html)
+- [Sandbox, approval and permission compared: Claude Code, Codex and OpenCode control models](0509-sandbox-approval-and-permission-compared-claude-code-codex-and-opencode-control-models.html)
+- [Single-request trace: context assembly, permission gate, tool execution and verification end to end](0510-single-request-trace-context-assembly-permission-gate-tool-execution-and-verification-end.html)
+
+Creators from this sweep are in the [creators directory](creators-directory.html).
+<!-- harness-components-bumped -->
