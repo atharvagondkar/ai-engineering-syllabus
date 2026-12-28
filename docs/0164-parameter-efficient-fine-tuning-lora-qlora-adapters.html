@@ -554,8 +554,8 @@ memory_qlora ≈ 0.5 bytes/param base (4-bit) + LoRA + optimiser states</code></
 <p><strong>Serving note.</strong> Adapter economics cut both ways at inference. A merged adapter costs nothing extra per token, while hot-swapped adapters require the engine to group requests by adapter or apply per-request low-rank branches, which can reduce batching efficiency if tenant traffic is fragmented. Measure tokens per second with the real tenant mix, not a single adapter, before promising multi-tenant latency. Storage and governance also scale with adapter count: hundreds of small files, each bound to a base version, template, and dataset version, need a registry with owners and eval scores, or nobody can tell which adapter is safe to serve. Cheap to train must not become expensive to govern.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Hu et al., LoRA: Low-Rank Adaptation of Large Language Models: https://arxiv.org/abs/2106.09685</li>
-<li>Dettmers et al., QLoRA: Efficient Finetuning of Quantized LLMs: https://arxiv.org/abs/2305.14314</li>
+<li>Hu et al., LoRA: Low-Rank Adaptation of Large Language Models: <a href="https://arxiv.org/abs/2106.09685">https://arxiv.org/abs/2106.09685</a></li>
+<li>Dettmers et al., QLoRA: Efficient Finetuning of Quantized LLMs: <a href="https://arxiv.org/abs/2305.14314">https://arxiv.org/abs/2305.14314</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

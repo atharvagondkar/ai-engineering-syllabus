@@ -557,8 +557,8 @@ format:    single chat template, loss on responses only (completion-only)</code>
 <p><strong>Audit note.</strong> Keep a permanent audit sample: a few hundred examples, double-labelled and adjudicated, drawn from production distribution and never trained on. Re-score each dataset version against it, because aggregate counts hide drift in what the filters keep. Track three numbers per version — audited label error \(\eta\), contamination fraction \(c\) against the frozen eval, and the share of tokens from the single largest template family. If any moves adversely while total size grows, the dataset got worse, not bigger. Provenance fields per example (source, generator model and version, filter outcomes, licence) make it possible to excise a bad batch later; without them, the only remedy for a discovered defect is discarding the whole dataset and starting again.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Zhou et al., LIMA: Less Is More for Alignment: https://arxiv.org/abs/2305.11206</li>
-<li>Lee et al., Deduplicating Training Data Makes Language Models Better: https://arxiv.org/abs/2107.06499</li>
+<li>Zhou et al., LIMA: Less Is More for Alignment: <a href="https://arxiv.org/abs/2305.11206">https://arxiv.org/abs/2305.11206</a></li>
+<li>Lee et al., Deduplicating Training Data Makes Language Models Better: <a href="https://arxiv.org/abs/2107.06499">https://arxiv.org/abs/2107.06499</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
