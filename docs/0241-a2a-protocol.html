@@ -537,7 +537,7 @@ artifact: named output parts produced by the task</code></pre>
         | stream SSE / poll GetTask / push webhook
         v
   artifacts returned; internals of remote agent stay opaque</code></pre></details></figure>
-<blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — https://a2a-protocol.org/v1.0.0/specification — verify current docs before building.</blockquote>
+<blockquote>Primary source: Agent2Agent (A2A) Protocol specification v1.0.0 — <a href="https://a2a-protocol.org/v1.0.0/specification">https://a2a-protocol.org/v1.0.0/specification</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a procurement agent delegates to three supplier agents. It fetches each Agent Card, checks skills include <code>quote_request</code> accepting structured data, and sends each a task: 500 units, spec sheet as file part, deadline, max budget authority for quoting only (no purchase). Supplier A streams working → completed with a quote artifact in 40 s. Supplier B enters <code>input-required</code>: "acceptable delivery window?" — the client answers from its context and B completes. Supplier C fails with a structured error (minimum order 1,000). The procurement agent compares artifacts, then — separately, with human approval — sends a purchase task to the winner. Total integration: one protocol client, three vendors, no shared internal tools. Failure handling: B's task times out at the client deadline; client cancels via <code>tasks/cancel</code> and proceeds with A and C rather than blocking.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -573,8 +573,8 @@ artifact: named output parts produced by the task</code></pre>
 <p>Decision rules follow from the arithmetic. If expected clarification delay \(pA\) exceeds service time \(S\), then invest in auto-answering and better initial payloads before negotiating faster execution. If a task can spend money or mutate external state, then require idempotent creation, a hard budget ceiling enforced server-side, and human approval above a stated threshold — for example, auto-approve quotes but never purchases. If p95 task duration exceeds your connection lifetime or a few minutes, then prefer push notifications with polling fallback over holding streams open. If both agents are operated by your own team and share a trust boundary, then skip A2A and use internal orchestration or MCP, because opacity buys nothing there. If a peer cannot state its skills, modes, and auth in a verifiable card, then treat it as untrusted regardless of how good its demo output looks.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Agent2Agent (A2A) Protocol specification: https://a2a-protocol.org/v1.0.0/specification</li>
-<li>JSON-RPC 2.0 specification: https://www.jsonrpc.org/specification</li>
+<li>Agent2Agent (A2A) Protocol specification: <a href="https://a2a-protocol.org/v1.0.0/specification">https://a2a-protocol.org/v1.0.0/specification</a></li>
+<li>JSON-RPC 2.0 specification: <a href="https://www.jsonrpc.org/specification">https://www.jsonrpc.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

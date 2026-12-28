@@ -559,8 +559,8 @@
 <p>Practical thresholds: if shared state exceeds roughly 50 KB or updates arrive more than a few times per run, then deltas are mandatory and snapshot-only sync is a cost bug. If state contains anything the user can edit concurrently, then add explicit versioning and reject or rebase stale deltas rather than applying them blindly. If an action is irreversible or spends above a small threshold, then interrupt with exact figures; if it is reversible and cheap, then execute and offer undo instead of asking. If reconnects are common in your traffic, then budget resync cost explicitly and keep state lean enough that a snapshot is never painful. If a frontend tool can navigate, submit forms, or read sensitive page content, then gate it with the same authorisation review you would give a server-side tool.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>AG-UI protocol documentation: https://docs.ag-ui.com/introduction</li>
-<li>JSON Patch, RFC 6902: https://www.rfc-editor.org/rfc/rfc6902</li>
+<li>AG-UI protocol documentation: <a href="https://docs.ag-ui.com/introduction">https://docs.ag-ui.com/introduction</a></li>
+<li>JSON Patch, RFC 6902: <a href="https://www.rfc-editor.org/rfc/rfc6902">https://www.rfc-editor.org/rfc/rfc6902</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

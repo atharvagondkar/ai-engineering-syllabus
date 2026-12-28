@@ -556,8 +556,8 @@ ordering: instructions first, evidence next, question/task last;
 <p>Thresholds that work in practice: if a block cannot justify its tokens on an accuracy-versus-tokens eval, then cut or compress it. If retrieved evidence exceeds roughly a third of the window for a routine question, then retrieval is probably too loose and should be tightened or reranked. If sources can conflict, then label authority and dates and state precedence explicitly rather than hoping the model infers it. If content is volatile, then place it after the stable prefix so prompt caching survives; if a block changes every call, then it never belongs in the prefix. If the corpus is small, static, and fits comfortably with headroom, then long-context stuffing is acceptable — but only after an eval shows it matching retrieval, not before.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Anthropic, Effective context engineering for AI agents: https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</li>
-<li>Lost in the Middle: How Language Models Use Long Contexts: https://arxiv.org/abs/2307.03172</li>
+<li>Anthropic, Effective context engineering for AI agents: <a href="https://www.anthropic.com/research/effective-context-engineering-for-ai-agents">https://www.anthropic.com/research/effective-context-engineering-for-ai-agents</a></li>
+<li>Lost in the Middle: How Language Models Use Long Contexts: <a href="https://arxiv.org/abs/2307.03172">https://arxiv.org/abs/2307.03172</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

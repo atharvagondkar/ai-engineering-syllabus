@@ -516,7 +516,7 @@
   +--------+   +---------+                 | prompts      |
   current revision 2026-07-28: stateless, per-request _meta,
   server/discover; sampling/roots/logging deprecated</code></pre></details></figure>
-<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">https://modelcontextprotocol.io/specification/2026-07-28/changelog</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an internal support copilot host connects to three servers: CRM (tools: <code>get_customer</code>, <code>add_note</code>; resource: customer record by URI), knowledge base (tool: <code>search_articles</code>), and ticketing (tools: <code>create_ticket</code>, <code>escalate</code>). One user question — "why was Acme charged twice?" — triggers <code>get_customer</code>, then <code>search_articles</code> for duplicate-charge policy, then a proposed <code>add_note</code> that the host gates behind user approval because the tool is annotated as a write. The same CRM server, unchanged, also works in the team's IDE host for debugging. Integration count: 3 servers built once, 2 hosts, versus 6 bespoke integrations. Latency budget: each tool call adds network + server time (50–400 ms typical); the model call dominates, so protocol overhead is rarely the bottleneck — tool result size is, when a server returns 50 KB of JSON into context.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -553,8 +553,8 @@
 <p>Govern connections with explicit rules. If a server's tools are irrelevant to the current task class, then exclude them from context rather than relying on the model to ignore them. If a tool result can exceed roughly 8,000 tokens, then require pagination, summarisation or resource links with a stated truncation flag. If a server requests sampling or elicitation, then apply per-session budgets and user consent distinct from ordinary tool approval. If a local server is not pinned, reviewed and sandboxed proportionate to its access, then do not install it, however useful its description sounds. If capability negotiation shows a version or feature mismatch, then degrade to a named subset and tell the user, instead of failing obscurely mid-task.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol Specification, 2025-06-18: https://modelcontextprotocol.io/specification/2025-06-18</li>
-<li>JSON-RPC 2.0 Specification: https://www.jsonrpc.org/specification</li>
+<li>Model Context Protocol Specification, 2025-06-18: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></li>
+<li>JSON-RPC 2.0 Specification: <a href="https://www.jsonrpc.org/specification">https://www.jsonrpc.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

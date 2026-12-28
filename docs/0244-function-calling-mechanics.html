@@ -575,8 +575,8 @@
 <p>Decision rules: if calls are independent and read-only, then emit them in parallel and bound each with its own timeout. If a call's arguments depend on another's result, then sequence them across turns and say so in descriptions so the model does not batch them. If output is a final structured answer rather than an action, then prefer strict structured outputs over a dummy function. If a tool writes or spends, then validate arguments, check permissions, and require idempotency keys in the harness no matter how strict the schema is. If the catalogue exceeds roughly 20 tools, then scope subsets per task or route, because definition tokens and selection confusion both grow. If a forced call could be inappropriate for some inputs, then use auto with a strong description and measure the no-call rate instead.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>OpenAI function calling guide: https://platform.openai.com/docs/guides/function-calling</li>
-<li>JSON Schema specification: https://json-schema.org/specification</li>
+<li>OpenAI function calling guide: <a href="https://platform.openai.com/docs/guides/function-calling">https://platform.openai.com/docs/guides/function-calling</a></li>
+<li>JSON Schema specification: <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

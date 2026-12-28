@@ -531,7 +531,7 @@
   2025-11-25 URL-mode elicitation, tasks (experimental)
   2026-07-28 stateless core: no handshake/sessions, MRTR,
              server/discover; roots/sampling/logging/DCR deprecated</code></pre></details></figure>
-<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">https://modelcontextprotocol.io/specification/2026-07-28/changelog</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a remote MCP server for a CRM, built in early 2025 on HTTP+SSE with in-memory sessions. Problems at scale: sticky-session load balancing caps at one instance's memory, deploys drop every connected host, and auth is a shared API key. Migration path: move to Streamable HTTP; implement OAuth with per-user tokens and audience validation; make tool handlers stateless by moving conversation state into the CRM itself (records, not sessions); annotate read-only tools so hosts can auto-approve them; add elicitation for "which of these three matching customers?" instead of guessing; replace a 4-minute report-generation tool with a task handle plus polling. Result: three stateless instances behind a balancer, deploys without disconnects, per-user audit trails. The protocol changes were not cosmetic — each removed a specific production blocker.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -569,8 +569,8 @@
 <p>Migration rules should be dated and testable. If a server needs horizontal scaling or zero-disconnect deploys, then remove session affinity and prove it by killing instances during load tests. If long-running work exceeds roughly 30 seconds, then expose a task handle with polling, cancellation and expiry instead of holding a request open. If a feature depends on elicitation or structured output, then define the degraded behaviour for hosts lacking it before shipping. If a deprecated capability is the only path for a workflow, then schedule its replacement and measure remaining client usage monthly. If design documents cite spec behaviour, then name the revision date and verify field names against that revision's schema; undated protocol claims rot quickly.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol Specification, 2025-06-18: https://modelcontextprotocol.io/specification/2025-06-18</li>
-<li>Model Context Protocol Specification, 2025-03-26: https://modelcontextprotocol.io/specification/2025-03-26</li>
+<li>Model Context Protocol Specification, 2025-06-18: <a href="https://modelcontextprotocol.io/specification/2025-06-18">https://modelcontextprotocol.io/specification/2025-06-18</a></li>
+<li>Model Context Protocol Specification, 2025-03-26: <a href="https://modelcontextprotocol.io/specification/2025-03-26">https://modelcontextprotocol.io/specification/2025-03-26</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

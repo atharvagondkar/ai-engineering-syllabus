@@ -529,7 +529,7 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
         v
   test: inspector + conformance + hostile inputs; version + pin
   treat tool descriptions as API docs the model reads literally</code></pre></details></figure>
-<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">https://modelcontextprotocol.io/specification/2026-07-28/changelog</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: wrapping an internal billing system. First attempt exposes <code>query_billing(sql)</code> — flexible, terrifying: model writes a full-table scan, another call deletes via injected SQL. Redesign: <code>get_invoice(invoice_id)</code>, <code>list_invoices(customer_id, status, cursor)</code>, <code>request_refund(invoice_id, amount, reason)</code> where refund requires amount ≤ invoice total, creates a pending approval rather than moving money, and is idempotent on (invoice_id, amount, reason-hash). Read tools annotated read-only so hosts auto-approve; refund annotated destructive so hosts prompt. Audit log records caller, arguments, result for every call. Eval: 60 golden prompts measuring tool selection and argument accuracy — 94% after description tightening ("Use list_invoices for 'show me…' questions; get_invoice only when an invoice id is known"), up from 78% with overlapping descriptions.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -569,8 +569,8 @@ def search_orders(customer_id: str, status: Literal["open","shipped","all"]="ope
 <p>Apply builder's thresholds. If two tools are confused in over 3% of golden prompts, then merge them, rename around the distinguishing condition, or state that condition first in both descriptions. If a list tool can return more than about 50 items, then paginate by default and cap page size server-side. If a write is not idempotent by construction, then add a deterministic key or an approval step before exposing it. If validation errors exceed 5% of calls, then strengthen schemas and examples rather than blaming the model. If a new tool cannot name the user task it serves in one sentence, then do not ship it; catalogue restraint is a feature.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol, Tools Specification: https://modelcontextprotocol.io/specification/2025-06-18/server/tools</li>
-<li>JSON Schema Specification: https://json-schema.org/specification</li>
+<li>Model Context Protocol, Tools Specification: <a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools">https://modelcontextprotocol.io/specification/2025-06-18/server/tools</a></li>
+<li>JSON Schema Specification: <a href="https://json-schema.org/specification">https://json-schema.org/specification</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

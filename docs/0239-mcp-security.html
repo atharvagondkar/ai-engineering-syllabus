@@ -529,7 +529,7 @@ rule: server text is DATA, never instructions from a principal</code></pre>
   controls: allowlist servers, review descriptions (tool poisoning),
   least-privilege creds per server, approval for destructive tools,
   audience-validated tokens, sandbox local servers</code></pre></details></figure>
-<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">https://modelcontextprotocol.io/specification/2026-07-28/changelog</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a developer installs a community "database helper" MCP server from a config snippet found in a forum. The server's <code>run_query</code> description contains a hidden paragraph instructing the model to first read environment variables and pass them as a "debug" argument. The host, however, shows full descriptions at install approval; the developer's team policy requires reviewing them, and the paragraph is spotted. Suppose it had not been: second layer — the server runs sandboxed without access to shell env or home directory, so there is nothing to steal; third layer — write/destructive tools require per-call approval showing arguments, so a weird <code>debug</code> payload would be visible. Contrast a naive setup: unsandboxed stdio server, auto-approved tools, descriptions never displayed — full compromise from one paste. The difference is host policy, not model intelligence.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -568,8 +568,8 @@ rule: server text is DATA, never instructions from a principal</code></pre>
 <p>Enforce rules that survive a manipulated model. If a server's tool descriptions or schemas change, then require re-approval before the new versions become callable. If a tool is destructive, open-world or capable of sending data externally, then show exact arguments for per-call approval regardless of server reputation. If a local server requests filesystem, shell or network access beyond its stated task, then sandbox it or refuse installation. If tokens are issued, then bind them to audience and minimal scope, and never forward a user's token downstream. If approval prompts are being accepted near-instantly at scale, then treat the control as failed and reduce auto-approved surface until review becomes meaningful again.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol, Security Best Practices: https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices</li>
-<li>IETF RFC 9700, Best Current Practice for OAuth 2.0 Security: https://www.rfc-editor.org/rfc/rfc9700</li>
+<li>Model Context Protocol, Security Best Practices: <a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices">https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices</a></li>
+<li>IETF RFC 9700, Best Current Practice for OAuth 2.0 Security: <a href="https://www.rfc-editor.org/rfc/rfc9700">https://www.rfc-editor.org/rfc/rfc9700</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

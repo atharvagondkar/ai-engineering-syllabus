@@ -563,8 +563,8 @@ retry delay: min(cap, base * 2^attempt) + jitter,  e.g. base=1s, cap=60s</code><
 <p>Use thresholds tied to blast radius. If a step is irreversible and its receipt cannot be queried, then require pre-persisted intent, a deterministic idempotency key and a manual reconciliation path before automation. If median human wait exceeds the deploy interval, then checkpointed suspension is compulsory; in-memory runs will strand work. If checkpoint state exceeds roughly 500 KB per step, then externalise transcripts and artefacts by reference. If a suspended run's schema or policy version is older than the supported migration window, then route it to an operator instead of resuming silently. If retry attempts exceed five without a changed input or error class, then park the run with full state and page an owner; further retries are noise, not resilience.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Temporal, What Is Durable Execution?: https://docs.temporal.io/durable-execution</li>
-<li>Temporal, Workflow Execution Overview: https://docs.temporal.io/workflow-execution</li>
+<li>Temporal, What Is Durable Execution?: <a href="https://docs.temporal.io/durable-execution">https://docs.temporal.io/durable-execution</a></li>
+<li>Temporal, Workflow Execution Overview: <a href="https://docs.temporal.io/workflow-execution">https://docs.temporal.io/workflow-execution</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>

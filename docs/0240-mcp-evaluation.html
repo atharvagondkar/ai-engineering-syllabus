@@ -523,7 +523,7 @@ recovery_rate      = induced tool errors followed by correct retry / induced err
   behaviour: model task success with/without server, token overhead
   security: injection via tool results, permission scope, updates
   score per revision claimed; SDK version pinned in the report</code></pre></details></figure>
-<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
+<blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — <a href="https://modelcontextprotocol.io/specification/2026-07-28/changelog">https://modelcontextprotocol.io/specification/2026-07-28/changelog</a> — verify current docs before building.</blockquote>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a CRM MCP server with 9 tools. Golden set: 120 prompts across selection, arguments, multi-step tasks, and 15 adversarial cases (ambiguous customer names, requests outside scope). Baseline with the production model: selection 86%, argument accuracy 81%, task success 74%. Confusion analysis shows <code>search_customers</code> vs <code>get_customer</code> mixed up in 11 cases — descriptions rewritten to state the id-known vs id-unknown rule, plus an example in each. Argument failures cluster on date ranges (model passes "last month" literally); schema gains explicit <code>start_date</code>/<code>end_date</code> ISO fields with format constraints and the description gains a worked example. Re-run: selection 94%, arguments 92%, task success 85%. Adversarial: ambiguous-name prompts now trigger a clarifying question in 13/15 instead of guessing. The eval set becomes a CI gate: server changes must not drop selection below 92% on the pinned model, and a weekly run against the newest model catches drift early.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -561,8 +561,8 @@ recovery_rate      = induced tool errors followed by correct retry / induced err
 <p>Telemetry closes the loop between suite and reality. Log tool chosen, argument validity, result size, latency, approval outcome and eventual task completion, then sample production traces weekly for new phrasings and failure classes. A server whose golden score climbs while production clarification requests also climb is being tuned to the test, and that divergence itself should trigger investigation before the next release.</p>
 <h3 id="sources">Sources</h3>
 <ul>
-<li>Model Context Protocol Inspector: https://github.com/modelcontextprotocol/inspector</li>
-<li>Liang et al., Holistic Evaluation of Language Models: https://arxiv.org/abs/2211.09110</li>
+<li>Model Context Protocol Inspector: <a href="https://github.com/modelcontextprotocol/inspector">https://github.com/modelcontextprotocol/inspector</a></li>
+<li>Liang et al., Holistic Evaluation of Language Models: <a href="https://arxiv.org/abs/2211.09110">https://arxiv.org/abs/2211.09110</a></li>
 </ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
