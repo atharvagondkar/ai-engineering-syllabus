@@ -97,6 +97,36 @@ Hypothetical: you wrap an existing invoice-extraction agent as an A2A server. Da
 
 **Q5. What breaks first in production?** Stuck `working` tasks after crashes and duplicate submissions on client retry — solve with persisted state, stale-task reaping and idempotency keys.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Sizing the server: concurrency, queues, and the reaper
+
+An A2A server is a queueing system wearing a protocol. Tasks arrive at rate $\lambda$, each occupies a worker for mean service time $1/\mu$ while in working state, and utilisation $\rho = \lambda/(c\mu)$ for $c$ workers determines waiting: as $\rho \to 1$, queueing delay explodes roughly as $1/(1-\rho)$, so a system at 95% utilisation has about twenty times the queueing delay of one at 50%, for identical service times. Agent service times are heavy-tailed — most tasks finish in seconds, a few run for minutes — which worsens waiting beyond the exponential-service formulas and argues for separating short and long skills into different worker pools so a 10-minute research task cannot head-of-line block fifty 5-second extractions. Little's law, $L = \lambda W$, sizes the task store: at $\lambda = 20$ tasks/second and mean end-to-end $W = 90$ seconds including pauses, about 1,800 tasks are live at once, each with history and artifacts that must be durable before the first status event is emitted, because a client that receives a task ID must be able to fetch that task after any replica dies.
+
+$$ \rho = \frac{\lambda}{c\mu}, \qquad E[\text{queue wait}] \;\propto\; \frac{1}{1-\rho} $$
+
+The client has symmetric obligations. Polling clients multiply server load by their poll frequency; streaming clients hold connections that must survive deploys via resubscription; both must handle input-required and auth-required as normal outcomes with their own UX, not exceptions.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a document-intelligence server receives 12 tasks/second at peak; extraction tasks average 8 seconds of worker time, research tasks average 240 seconds, in a 90/10 mix. Mean service time is $0.9 \times 8 + 0.1 \times 240 = 31.2$ seconds, so keeping $\rho \le 0.7$ needs $c \ge 12 \times 31.2 / 0.7 \approx 535$ workers in one pool. Splitting pools — extraction needs $12 \times 0.9 \times 8 / 0.7 \approx 123$ workers, research needs $12 \times 0.1 \times 240 / 0.7 \approx 411$ — totals the same, but extraction p95 latency is now insulated from research bursts. Sensitivity check: if research share rises to 25% during a product launch, the research pool saturates ($\rho$ would exceed 1) and its queue grows unboundedly while extraction stays healthy; admission control that rejects or defers research tasks with a clear rejected state protects the whole server, whereas a single pool would degrade both skills together.
+
+### End-to-end failure modes
+
+The most common beginner defect is state in process memory: tasks vanish on deploy, `GetTask` 404s for IDs clients hold, and streaming resubscription has nothing to resubscribe to. Close behind is unauthenticated or unscoped task access, where any caller who guesses or learns a task ID can read another tenant's artifacts — owner checks belong on get, list, cancel, and subscribe alike. Cancellation that merely flips a flag while the worker keeps spending tokens (or worse, completes a side effect) violates the client's reasonable expectation; cooperative cancellation needs checkpoints inside the agent loop. Card drift — advertising streaming or a skill the deployment does not actually honour — breaks clients that branch on capabilities, and is only caught by contract tests that exercise every advertised skill and capability against the real server.
+
+### Decision rules
+
+- If peak $\rho$ would exceed about 0.7 in any worker pool, then add capacity or admission control before launch; queueing delay, not service time, will dominate complaints.
+- If skill service times differ by more than about $10\times$, then run separate pools per latency class.
+- If a task ID has been returned to a client, then the task must already be durable and fetchable from any replica — persist before you acknowledge.
+- If cancel cannot stop side effects within one checkpoint interval, then say so in the skill description and design the client UX around that honesty.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A project repository](https://github.com/a2aproject/A2A)
+
 ## Cheat sheet
 
 - Operations: SendMessage, SendStreamingMessage, GetTask, ListTasks, CancelTask, SubscribeToTask, GetExtendedAgentCard.

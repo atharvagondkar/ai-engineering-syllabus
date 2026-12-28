@@ -97,6 +97,27 @@ Hypothetical: a contract-review assistant launches to 200 legal-operations staff
 
 **Q5. What makes champions effective?** Practitioner credibility, early involvement in design, time allocated to teach, and a direct feedback channel that visibly ships fixes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Adoption is a funnel, and funnels multiply rather than add. If eligible users must become aware, then activated, then weekly users, then habitual users, overall penetration is the product of the stage conversion rates, so four respectable-looking stages at $80\%$ each yield only $0.8^4\approx41\%$ habitual adoption. Value inherits the same multiplication: realised benefit equals eligible population times penetration times task frequency times saving per task times a quality factor for how often the output is accepted without rework. This derivation explains why a model improvement that lifts quality from $90\%$ to $93\%$ often matters less than removing one login step that lifts activation from $50\%$ to $75\%$: compare the proportional change in each factor, not the effort each team prefers to spend.
+
+$$\text{Penetration}=\prod_i r_i, \qquad \text{Value}=N \times \text{penetration} \times f \times s \times q$$
+
+Time-to-value adds a second lens: cumulative benefit only turns positive after adoption ramps past the point where weekly savings cover licence, support and change-management costs, so slow ramps destroy business cases even when the eventual steady state looks attractive.
+
+**Second hypothetical.** Imagine, hypothetically, a contact centre with $800$ agents offered an after-call summarisation assistant saving three minutes per summary, with each agent handling $25$ calls a day. If awareness reaches $90\%$, activation $60\%$, weekly use among activated $70\%$ and habitual use $80\%$, penetration is $0.9\times0.6\times0.7\times0.8\approx30\%$, or about $242$ agents. Daily saving is $242\times25\times3$ minutes, roughly $303$ agent-hours before applying a quality factor; at $q=0.85$ for edits and corrections, about $257$ hours. Sensitivity check: raising activation to $85\%$ by embedding the tool in the telephony desktop lifts penetration to about $43\%$ and daily saving to roughly $364$ hours, a gain no plausible summarisation-quality improvement could match. If instead frequency were only eight calls a day, total value falls by two-thirds and the same programme cost needs a much longer payback, which should change how much change management you buy.
+
+Edge cases distort the funnel in predictable ways. Mandated usage inflates activation while hiding resentment, and users comply by opening the tool and pasting its output nowhere. Champions leave, get promoted, or burn out, and adoption built on one enthusiast collapses quietly. Seasonal workforces mean the cohort you trained in March is not the cohort working in November. Incentive conflicts matter: if agents are measured on handle time but not on summary quality, the assistant that improves quality while adding ten seconds of review will be routed around. Shadow spreadsheets persist because they encode an approval step nobody documented, and retiring them by fiat breaks that hidden control.
+
+Decision rules should target the weakest funnel stage. If activation is below $40\%$ of aware users, then fix access, workflow placement and first-run experience before touching the model. If weekly use among activated users is below $50\%$, then the tool is not fitting the rhythm of the job; interview non-returners and examine where the workflow breaks. If habitual use is high but measured saving is low, then audit quality factor $q$ and rework, because users may be redoing the output. If one team adopts at twice the rate of another with the same tool, then study its manager and workflow before scaling training. If penetration has not reached the level the business case assumed within two quarters, then re-forecast honestly rather than extending the ramp indefinitely.
+
+Measure adoption by cohort and by week since each user was enabled, not only in aggregate, because aggregate curves hide whether new joiners adopt faster than the original cohort did. If later cohorts activate at higher rates, the workflow and training fixes are working; if they activate at the same low rate, the programme is relying on accumulated enthusiasm rather than a repeatable path. Cohort curves also separate genuine habit formation from one-off campaign spikes that decay within a fortnight.
+
+### Sources
+
+- [Anthropic — Forward Deployed Engineer role](https://job-boards.greenhouse.io/anthropic/jobs/5302966008)
+- [OpenAI — Forward Deployed Engineer role](<https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/>)
+
 ## Cheat sheet
 
 - Adoption = weekly active/eligible; penetration = tasks via system/eligible tasks.

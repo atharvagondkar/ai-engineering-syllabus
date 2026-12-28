@@ -98,6 +98,28 @@ Scope discipline cuts across all tiers: memories are keyed to a user or tenant, 
 
 **Q5. How much memory goes into context?** Relevance-thresholded and token-budgeted; measure quality change from memory injection, including cases where memory misleads.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Memory tiers mirror a storage hierarchy: small, fast, expensive working context; larger episodic and semantic stores behind retrieval; procedural memory as reusable skills. The governing trade-off is hit rate against pollution. If a tier is consulted with retrieval precision $P$ and recall $R$, and a wrong memory costs more than a missing one — because the model tends to trust supplied context — then promotion into a higher tier should require evidence, not merely recency or frequency. Consolidation from episodic to semantic memory is a generalisation step and can manufacture false facts: three episodes of a user ordering tea do not entail a permanent preference, and storing the inference as fact removes the uncertainty that made it safe.
+
+$$E[\text{value}]=R\cdot P\cdot B-(1-P)\cdot H-C_{\text{retrieve}},\qquad \text{promote iff } P(\text{fact}\mid\text{episodes})>\theta$$
+
+where $B$ is benefit of a correct memory, $H$ harm of a wrong one, and $\theta$ a promotion threshold that should rise with $H$. Forgetting is part of the design: decay, expiry, and supersession keep precision from collapsing as the store grows, and a tier with no deletion path eventually becomes a liability register rather than an asset.
+
+**Second hypothetical (distinct from the personal-finance example above).** A coding assistant keeps working state for the current task, episodic memory of past sessions, semantic memory of project conventions, and procedural skills for testing and deployment. In a hypothetical month, semantic memory holds 400 convention facts; retrieval surfaces three per task at 78% precision. Wrong conventions — for example, an outdated branching rule — cause rework averaging 25 minutes, while correct ones save about 10 minutes of rediscovery. Expected value per task is roughly $3\times0.78\times10-3\times0.22\times25\approx23.4-16.5=6.9$ minutes saved, positive but fragile. Sensitivity: if precision slips to 65% as stale facts accumulate, value turns negative at about $-6.8$ minutes per task. Adding source links, last-verified dates, and automatic demotion of facts contradicted by the repository restores precision to a hypothetical 85% and value to about 14 minutes.
+
+Edge cases: episodic memory of a different project contaminates the current one; a procedural skill silently encodes an environment assumption that no longer holds; semantic memory stores a person's role after they have changed teams; working state is evicted mid-task and the agent re-asks settled questions; and consolidation summarises away the exception that mattered ("usually X, except for payments"). Privacy edges mirror the tiers — long-lived semantic memory is exactly where sensitive inferences accumulate and where deletion is hardest to verify.
+
+Decision rules: if a tier's retrieval precision falls below about 70% while wrong-memory harm exceeds correct-memory benefit, then restrict retrieval and audit the store before adding writes. If a fact has no source or verification date, then keep it episodic rather than promoting it to semantic memory. If an episode contradicts a semantic fact, then flag the fact for revalidation instead of silently overwriting. If a procedural skill fails twice in a new environment, then quarantine it pending review. If deletion cannot be demonstrated across tiers, then do not store that data class beyond working state.
+
+Tier boundaries should follow access patterns, not fashion. Working state changes every step and must be exact; episodic memory is append-mostly and retrieved by similarity or time; semantic memory changes slowly and needs conflict resolution; procedural memory is versioned like code, with tests before promotion. Applying one storage policy to all four guarantees either staleness or churn. Measure each tier separately — hit rate, precision, staleness, correction rate — because aggregate "memory quality" hides which tier is failing. When a tier cannot beat a no-memory baseline on its own metrics, disabling it is a legitimate engineering decision.
+
+Promotion and demotion between tiers should be logged events with reasons, so surprising behaviour can be traced to the memory decision that caused it.
+
+### Sources
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442)
+
 ## Cheat sheet
 
 - Working (exact), episodic (events), semantic (facts), procedural (skills).

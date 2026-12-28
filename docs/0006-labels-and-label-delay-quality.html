@@ -4,6 +4,9 @@
 <title>Labels and label delay/quality · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="labels-and-label-delay-quality">Labels and label delay/quality</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Labels and label delay/quality</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 763 words · ~4 min read</div><article><h1 id="labels-and-label-delay-quality">Labels and label delay/quality</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A label is the recorded outcome a supervised model learns to predict: fraud confirmed, loan defaulted within 12 months, ticket escalated. Label delay is the gap between prediction time and when the outcome becomes known. Label quality covers correctness, consistency, completeness, and whether the label definition matches the decision you actually need to make.</p>
@@ -490,7 +493,24 @@
 <pre><code>κ = (p_o − p_e) / (1 − p_e)   # observed vs chance agreement; κ&gt;0.8 strong, &lt;0.4 weak</code></pre>
 <p>Weak supervision (Snorkel-style labelling functions) combines heuristic votes into probabilistic labels when hand-labelling is slow. Proxy labels (clicks for relevance, chargebacks for fraud) introduce bias that must be documented. Delayed-feedback corrections in ads/conversion modelling estimate delay distribution and reweight recent examples rather than discarding them.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Event occurs</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Label window matures</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Label quality audit</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Trainable dataset</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Monitor label delay</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------+
 | Event occurs         |
 +----------------------+
             |
@@ -512,7 +532,7 @@
             v
 +----------------------+
 | Monitor label delay  |
-+----------------------+</code></pre>
++----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: card fraud labels come from chargebacks, median delay 45 days, 90th percentile 110 days. Training on transactions from the last 60 days with labels as-of today mislabels roughly half of eventual fraud as legitimate — the model learns that recent attack patterns are safe. Options: (1) train only on data older than 120 days — clean labels, stale patterns; (2) two-model approach: mature-label model for core risk plus rapid unsupervised anomaly layer for new patterns; (3) delay-aware weighting, down-weighting recent negatives by estimated label-maturity probability. The team picks (2)+(3): offline PR-AUC on mature data 0.62, and new-pattern detection latency falls from ~45 days to ~2 days via anomaly alerts reviewed by analysts whose confirmations become fast labels. Label pipeline redesign beat model tuning by an order of magnitude.</p>
 <p>Label governance deserves the same rigour as model governance: a versioned label definition document, change log, maturity distribution monitoring, and label-rate dashboards by segment and vintage. Sudden label-rate jumps usually indicate operational changes — new dispute codes, collections policy shifts, annotation vendor changes — not world changes, and training across such a break without a regime indicator teaches contradictory mappings. Vintage analysis (grouping by origination month and tracking outcome curves) separates genuine risk change from label-maturity artefacts. For human labelling, invest in guidelines with worked edge cases, gold-standard seed items injected into queues to measure annotator accuracy continuously, and adjudication paths for disagreement; paying for double-labelling on a 5–10% sample is cheap insurance because it quantifies the noise ceiling every model metric must be read against. Where labels are scarce, active learning — labelling examples near the decision boundary or where models disagree — typically reaches target quality with far fewer labels than random sampling, provided the sampling bias is accounted for in evaluation sets, which must remain randomly drawn.</p>
@@ -533,6 +553,17 @@
 <p><strong>Q3. Noisy labels — robust training?</strong> Label smoothing, robust losses, confident-learning pruning, early stopping before memorising noise, ensembling.</p>
 <p><strong>Q4. Selective labels?</strong> Outcomes observed only for actions taken (approved loans, shown items). Mitigate with exploration, reject inference (carefully), propensity logging.</p>
 <p><strong>Q5. Window choice for default label?</strong> Trade censoring vs freshness; align W with business loss horizon (e.g., 12 months for annual provisioning) and validate sensitivity to W.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Label delay is censoring, and survival analysis gives it exact language. Let \(T\) be time from prediction to outcome (default, chargeback, churn) and \(C\) the censoring time imposed by the observation window; we observe \(\min(T,C)\) and an indicator \(\delta=\mathbf{1}\{T\le C\}\). Training only on matured rows conditions on \(T\le W\) or \(T&gt;W\) being known, which selects against slow outcomes. The Kaplan–Meier estimator recovers the survival curve \(S(t)=P(T&gt;t)\) from censored data as a product over event times, \(\hat S(t)=\prod_{t_i\le t}(1-d_i/n_i)\) with \(d_i\) events and \(n_i\) at risk, and the hazard \(h(t)=f(t)/S(t)\) is often the better modelling target: predict hazard per month, then compose \(P(\text{default within }W)=1-\exp(-\int_0^W h(s)\,ds)\). Delayed-feedback correction in conversion modelling weights a recent negative by the inverse probability its label would have arrived by now. If \(F(d)=P(\text{delay}\le d)\) is the delay distribution, an example aged \(a\) days with no positive label yet is a true negative with probability related to \(F(a)\); weighting or duplicating by \(1/F(a)\)-style factors (Chapelle's approach) uses fresh data without pretending it is mature. Label noise has a ceiling effect: with symmetric flip rate \(\eta\), observed accuracy \(A_{obs}=(1-\eta)A_{true}+\eta(1-A_{true})\), so at \(\eta=0.10\) a perfect model scores only 0.90 and rankings between models compress by factor \((1-2\eta)=0.8\). Cohen's \(\kappa=(p_o-p_e)/(1-p_e)\) corrects agreement for chance, but suffers the prevalence paradox: at 1% positive prevalence, 99% raw agreement can still yield modest \(\kappa\), so report prevalence and per-class agreement alongside it.</p>
+<div class="math-display">\[\hat S(t)=\prod_{t_i\le t}\left(1-\frac{d_i}{n_i}\right),\qquad A_{obs}=(1-\eta)A_{true}+\eta(1-A_{true})\]</div>
+<p>Hypothetical sensitivity analysis: a lender chooses label window \(W\) for default. Hypothetically, cumulative default reaches 3.0% by month 6, 4.2% by month 12, and 4.8% by month 18. Training with \(W=6\) months lets the team use data originated 6 months ago (fresh regime, current underwriting) but labels the 1.2-point tail of later defaults as good, teaching the model that slow-burn risk profiles are safe; measured AUC on a \(W=6\) test set might read 0.80 while true 12-month AUC is 0.76. Training with \(W=18\) gives clean labels describing applicants from a year and a half ago, before two pricing changes. Sensitivity practice: evaluate the same model against multiple windows, track vintage curves (default rate by origination month at fixed months-on-book), and estimate what fraction of eventual positives are visible at training time — if under ~70% are visible, delay correction or a shorter-horizon proxy label with documented bias is usually better than naive training on immature negatives.</p>
+<p>Edge cases: labels generated by the model's own past decisions (only flagged transactions get investigated and confirmed) create selective-label bias that self-reinforces blind spots. Proxy labels drift from targets: optimising chargebacks under-weights fraud victims who never dispute; optimising clicks over-weights clickbait. Annotator disagreement concentrated on one slice (say, sarcastic complaints) means global \(\kappa\) hides a broken slice definition. Label definitions change silently through operations — new dispute codes, collections policy, annotation vendor — producing a label-rate jump that models read as world change. Rare-class labels with adjudication only on disagreement can bias prevalence estimates downward.</p>
+<p>Decision rules: (1) Publish median and 90th-percentile label delay, window \(W\), and visible-positive fraction in every model card. (2) Never train on negatives younger than the delay distribution's bulk without weighting or censoring-aware methods. (3) Double-label a 5–10% sample continuously; if \(\kappa&lt;0.6\) on the decision-critical class, fix guidelines before modelling. (4) Version label definitions like code, with change logs, and add regime indicators when definitions shift. (5) Keep a randomly drawn, fully matured evaluation set even when training uses weighted fresh data, so reported metrics stay honest.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Ratner et al., "Snorkel: Rapid Training Data Creation with Weak Supervision": https://arxiv.org/abs/1711.10160</li>
+<li>Kaplan and Meier, "Nonparametric Estimation from Incomplete Observations", JASA 1958: https://doi.org/10.2307/2281868</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>y = g(events in (t, t+W]); W trades censoring against freshness.</li>
@@ -542,7 +573,7 @@
 <li>Blocked/declined cases generate no labels — design exploration to learn from them.</li>
 </ul></article><nav class='pager'><a href='0005-features-feature-engineering-leakage.html'>&larr; Features, feature engineering, leakage</a><a class='next' href='0007-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

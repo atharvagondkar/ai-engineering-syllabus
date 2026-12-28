@@ -92,6 +92,28 @@ Hypothetical: 50M chunks, 1024 dims. Exact float32 storage 205GB — too much RA
 
 **Q5. When is exact search right?** Small corpora, ground-truth generation for evals, and high-stakes niches where recall loss is unacceptable and scan cost is affordable.
 
+## Deep dive — derivations, edge cases and decision rules
+
+HNSW assigns each node a maximum layer $l$ by repeated coin flips: with normalisation $m_L=1/\ln M$, $P(l\ge L)=\exp(-L/m_L)=M^{-L}$ for integer $L\ge1$, so expected nodes reaching layer 1 are $N/M$, layer 2 are $N/M^2$, and maximum layer is $O(\log_M N)$. For $N=10^8$ and $M=16$, expected counts are 6.25 million, 390,625 and about 24,414 at layers 1, 2 and 3, explaining why upper layers are cheap highways. Search descends greedily, then runs best-first search of width $ef$ at layer 0; work is roughly $O(ef\cdot M)$ distance evaluations per layer visited, not $O(N)$, provided navigability holds. IVF instead scans $nprobe/nlist$ of vectors on average, so latency is near-linear in that fraction while recall depends on whether true neighbours share probed Voronoi cells. Cluster imbalance breaks the average: one giant cell makes some queries scan far more than $N/nlist$.
+
+Product quantisation splits a $d$-dimensional vector into $m$ subvectors, each replaced by one of $K=256$ centroids, giving an $m$-byte code and compression $4d/m$ against float32. Distortion adds across subspaces, and asymmetric distance keeps the query unquantised:
+
+$$D=\mathbb{E}\|x-\hat{x}\|^2=\sum_{j=1}^{m}\mathbb{E}\|x_j-c_{j,a_j(x)}\|^2,\qquad \hat{d}(q,x)^2=\sum_{j=1}^{m}\|q_j-c_{j,a_j(x)}\|^2$$
+
+A lookup table of $mK$ sub-distances makes each code cheap to score. Raising $m$ lowers distortion but linearly raises code size and table work; optimised PQ first rotates the space so variance spreads evenly across subspaces.
+
+**Second hypothetical (labelled, distinct):** 200 million vectors at $d=768$ need 614 GB in float32, 154 GB as int8, or 6.4 GB with PQ $m=32$ bytes plus IDs and overhead. If PQ recall@10 is 0.91 and rescoring top 200 with int8 vectors on SSD lifts it to 0.975, the design trades disk reads for RAM. Sensitivity: halving $m$ to 16 saves only 3.2 GB yet may drop pre-rescore recall enough that true neighbours leave the top 200, after which rescoring cannot recover them; doubling $efSearch$ buys recall more predictably than doubling $M$, but pays on every query rather than in memory. At 5,000 QPS, an extra 2 ms per query is ten core-seconds per second, so recall knobs are also fleet-size knobs.
+
+Edge cases are duplicate clusters forming graph hubs, deletions leaving stale edges, filtered search where most neighbours fail the predicate, and distribution shift staling PQ codebooks or IVF centroids. Cosine indexes on unnormalised vectors silently rank by magnitude. Very large $k$ needs $ef\ge k$ in many implementations, and concurrent inserts during benchmarking flatter or wreck latency depending on locking.
+
+Decision rules: if $N<1$ million and latency allows a scan, then use exact search and keep it as ground truth. If recall@10 is below 0.95 at target p95, then raise $efSearch$ first and $M$ only at rebuild. If RAM binds and rescore storage exists, then use PQ or binary codes with at least 10x oversampling. If filters admit under 1% of vectors, then use filter-aware traversal or partition by the filter key. If churn exceeds about 5% daily, then prefer incremental HNSW inserts over IVF retraining.
+
+Construction cost also separates the families. HNSW insertion performs a search per node, so build time grows near $N\log N$ with a constant set by $efConstruction$ and $M$; rebuilding after an embedding change is therefore a planned batch job, not an afterthought. IVF training runs k-means over a sample, cheap relative to assignment of all vectors, but rebalancing after drift can move many vectors between lists. PQ codebook training needs enough sample vectors per centroid — a common floor is tens of thousands for $K=256$ — otherwise centroids fit noise. Memory accounting must include IDs, payload pointers, graph edges at $2M$ links per node on layer 0 in many implementations, and allocator overhead; headline code size routinely understates resident memory by 30% or more. Benchmarks should therefore report bytes per vector measured from process RSS, recall against exact neighbours, and p95 under concurrent load, since single-threaded queries hide cache and bandwidth contention that dominate at scale.
+
+### Sources
+- [Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs](https://arxiv.org/abs/1603.09320)
+- [Product Quantization for Nearest Neighbor Search](https://doi.org/10.1109/TPAMI.2010.57)
+
 ## Cheat sheet
 
 - HNSW graph: M connectivity, efSearch recall/latency knob.

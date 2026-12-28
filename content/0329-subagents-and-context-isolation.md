@@ -94,6 +94,31 @@ Nested spawning needs a depth limit for the same reason delegation does: subagen
 
 **Q5. When do subagents hurt?** Tightly-coupled iterative work, tiny subtasks, or when nuance loss in distillation outweighs context saved.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Isolation pays when the parent's retained context, not total token spend, is the scarce resource. Let a subtask require exploring $E$ tokens of source material, let the brief cost $B$ tokens, and let the report return $R$ tokens. Done inline, the parent carries roughly $E$ extra tokens through every subsequent reasoning step, so its cost compounds across the remaining $s$ steps of the run; delegated, the parent carries $B+R$ while $E$ is paid once, possibly at a cheaper model's price. A crude break-even, pricing parent tokens at $c_p$ per token-step and subagent tokens at $c_c$, is:
+
+$$\text{delegate iff } (E - B - R)\, s\, c_p \;>\; E\, c_c + \text{coordination cost}.$$
+
+The left side grows with remaining steps $s$, which is why early, volume-heavy exploration in a long run delegates well while the same subtask near the end does not. Latency has its own arithmetic: $n$ parallel subagents finish at the maximum of their durations, not the mean, so adding workers yields diminishing returns and a fat tail. If each subagent independently has a 10% chance of a slow spiral, the chance at least one of eight spirals is $1-0.9^8 \approx 57\%$ — parallelism converts rare individual stalls into routine makespan stalls unless per-subagent budgets and deadlines truncate the tail.
+
+Second, hypothetical example: auditing a monorepo before a framework migration, a parent spawns six subagents, one per service, each reading about 45k tokens of code and returning a 900-token report against a 250-token brief. Parent context grows by roughly $6 \times 1{,}150 \approx 6.9$k tokens instead of 270k, and with perhaps 15 parent steps remaining, the retained-context saving dwarfs the cheaper-model exploration bill. Sensitivity check: if reports balloon to 6k tokens each because the brief failed to demand a schema, parent growth becomes about 37.5k tokens and, worse, the parent must now re-read six mini-essays with overlapping caveats — the isolation win shrinks toward the coordination cost. Conversely, if each service held only 4k tokens of relevant code, inline reading would cost 24k parent tokens once, and spawning six agents would mostly purchase overhead; the break-even formula, fed honest $E$ and $R$, separates these regimes before the run rather than after the invoice.
+
+Edge cases: subagents that share a mutable workspace can overwrite each other's findings or race on the same files, so isolation should extend to write scopes, not just context. A brief that omits a constraint the parent considered obvious — a deadline, a forbidden source, a definition of done — produces a polished report answering the wrong question, and the parent cannot see the omission from the report alone. Correlated errors are subtler: six subagents on the same model with similar briefs may all miss the same class of issue, and their agreement then masquerades as independent confirmation. Finally, reports that cite sources the parent never opens transfer trust without evidence; citation resolution should be mechanical, checking that quoted text exists at the cited location.
+
+Decision rules with thresholds:
+
+- If expected exploration exceeds roughly 15k tokens and the report can be schema-bound under 1.5k, then delegate; if exploration is under about 5k tokens, then read inline.
+- If subtasks share state that changes between steps, then keep them in the parent even when they are voluminous.
+- If fan-out exceeds about eight parallel subagents, then require per-subagent deadlines and a partial-results policy, because tail latency dominates the makespan.
+- If a report's claims cannot be spot-checked against cited sources within a few minutes, then reject the brief design, not just the report.
+- If two subagents return materially conflicting findings, then spawn a targeted verification pass or read the disputed source directly instead of averaging the reports.
+
+### Sources
+
+- [Anthropic, How we built our multi-agent research system](https://www.anthropic.com/engineering/multi-agent-research-system)
+- [Claude Code sub-agents documentation](https://code.claude.com/docs/en/sub-agents)
+
 ## Cheat sheet
 
 - Fresh context per subtask; parent receives distilled report only.

@@ -96,6 +96,31 @@ Hypothetical: two configs on identical GPUs, workload p50 prompt 1,200 tokens, p
 
 **Q5. Cost metric for leadership?** Model answer: cost per successful task at SLO, with cost/1M input/output/cached tokens as supporting detail.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Inference benchmarking is an exercise in defining the estimand before measuring anything: throughput at what latency, over what token-length distribution, with what cache state, and counting which tokens. The central relationship is that aggregate throughput rises with batch size while per-sequence latency worsens, tracing a Pareto frontier rather than a single number. Goodput cuts this frontier with service objectives, counting only work completed inside TTFT and inter-token latency bounds. Cost per million tokens then divides hourly system cost by goodput, not by raw throughput, which is why a configuration can win a leaderboard and lose a production decision.
+
+$$\mathrm{goodput}=\frac{\mathrm{tokens\ from\ requests\ meeting\ SLO}}{\mathrm{elapsed\ time}},\qquad \mathrm{cost/Mtok}=\frac{\mathrm{hourly\ cost}}{\mathrm{goodput}\times3600}\times10^6$$
+
+Measurement design must control confounders: warmup and compilation, prefix cache hits from repeated benchmark prompts, tokeniser differences that change token counts for identical text, sampling parameters that change output length, and open-loop versus closed-loop load generation. Closed-loop clients with fixed concurrency hide queueing by slowing down when the server slows, understating tail latency at a given offered load; open-loop arrival processes expose overload honestly but require care to avoid measuring the load generator itself. Percentiles need enough samples: a p99 estimate from 200 requests rests on two observations and should be reported with that uncertainty.
+
+**Second hypothetical (distinct from the worked example).** Suppose a benchmark reports 12,000 output tokens/s using 512-token prompts repeated verbatim, so prefix caching serves most prefill. Production prompts average 3,000 unique tokens with 200 output tokens; prefill work per request rises roughly sixfold while decode work falls, and the same fleet sustains only 3,500 output tokens/s at SLO. At a hypothetical 2.40 dollars per GPU-hour, the benchmark implies about 0.056 dollars per million output tokens, whereas production goodput implies about 0.19 dollars, a 3.4x budgeting error. Sensitivity: enabling chunked prefill may recover inter-token latency but not total prefill FLOPs; raising prompt cache hit rate from 0% to 50% roughly halves prefill demand and could lift goodput toward 5,500 tokens/s; shortening outputs further makes the system prefill-bound, so output-token throughput becomes a misleading denominator and cost should be quoted per request or per total token.
+
+Edge cases include benchmark overfitting to one shape, where kernel autotuning and CUDA graph buckets flatter the tested batch size; silent truncation when prompts exceed context; and comparing quantised against full-precision models without an accuracy gate, which prices speed bought with quality. Energy and cost boundaries matter too: excluding host CPU, networking, idle headroom and failed requests understates true cost per token. Long-tail behaviour during autoscaling, model loading and cache cold start belongs in a separate cold benchmark, not averaged away. Finally, reporting mean latency for a streaming product misleads, because users experience TTFT and the slowest inter-token gaps, not the average.
+
+Decision rules with thresholds:
+
+- If a result lacks prompt and output length distributions, cache state and concurrency or arrival rate, then treat it as marketing, not evidence.
+- If p95 TTFT or inter-token latency breaches SLO at the tested load, then report goodput at the highest load that meets SLO instead of peak throughput.
+- If benchmark prompts repeat, then run a cache-cold variant with unique prompts and report both numbers.
+- If two systems differ by under about 5% on goodput, then decide on operability, accuracy and cost boundary rather than declaring a winner.
+- If cost per million tokens excludes headroom and failures, then recompute with production utilisation before using it in pricing.
+
+### Sources
+
+- [MLCommons MLPerf Inference benchmarks](https://mlcommons.org/benchmarks/inference-datacenter/)
+- [LLMPerf: LLM performance benchmarking tool](https://github.com/ray-project/llmperf)
+
 ## Cheat sheet
 
 - Pin workload: length distributions, arrival pattern, cache state, precision.

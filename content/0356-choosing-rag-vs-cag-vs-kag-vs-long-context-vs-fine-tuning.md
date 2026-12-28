@@ -96,6 +96,41 @@ Hypothetical three scenarios. (A) Employee handbook, 90k tokens, updates monthly
 
 **Q: What evidence would flip your choice?** A: Corpus growth past window headroom, churn increase, ACL requirements appearing, measured context-rot failures, or per-query cost crossing the alternative at real volume. Name the flip conditions in the design doc.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### A cost model that actually separates the options
+
+The five options differ mainly in where knowledge lives and what you pay per query versus per update. Let $Q$ be queries per day, $U$ knowledge updates per day, $T$ corpus tokens, and $c$ the per-token inference price. Long-context stuffing pays roughly $Q \cdot T \cdot c$ daily (minus prompt-cache discounts), RAG pays $Q \cdot k \cdot c$ for $k$ retrieved tokens plus indexing cost proportional to $U$, cache-augmented generation (CAG) preloads a fixed corpus into KV cache and pays near-RAG marginal cost but only while the corpus fits and stays static, knowledge-augmented generation (KAG) adds graph construction and maintenance cost scaling with entity churn, and fine-tuning pays a large fixed training cost per refresh, scaling with $U$ if knowledge must stay current. The break-even between long context and RAG is approximately
+
+$$
+Q^{*} \approx \frac{\text{daily fixed cost of retrieval stack}}{(T-k)\,c_{\text{effective}}},
+$$
+
+so long context wins at low query volume or small $T$, and loses quadratically in attention cost and linearly in token billing as either grows. Fine-tuning rarely wins on knowledge freshness at all: its comparative advantage is behaviour — format, style, tool-use patterns, domain reasoning habits — because weights are a lossy, uneditable store for facts. Any proposal to fine-tune for facts must answer how a wrong fact is deleted, and "retrain" is an answer whose cost scales with $U$.
+
+Accuracy has a parallel decomposition: long context degrades with distractors as $T$ grows, RAG degrades with recall@k, KAG degrades with graph extraction errors, CAG inherits long-context degradation inside its cached window, and fine-tuning degrades silently as facts drift after the training cutoff.
+
+### A second quantified example (hypothetical)
+
+Imagine, hypothetically, an internal policy assistant over 900,000 tokens of HR documents, serving 3,000 queries daily, with documents changing weekly. Long-context stuffing at an effective cached price of \$0.30 per million input tokens costs $3000 \times 0.9 \times 0.30 \approx \$810$ per day before output tokens, and every query re-reads mostly irrelevant policies. RAG retrieving 6,000 tokens per query costs $3000 \times 0.006 \times 0.30 \approx \$5.40$ daily plus embedding and index overhead — two orders of magnitude less — but introduces recall risk. CAG looks attractive until the weekly update invalidates the cached prefix and the corpus exceeds comfortable cache residency across replicas. Sensitivity check: if query volume were 30 per day instead of 3,000, long context costs about \$8 daily and its simplicity and perfect "recall" win outright; if the corpus were 80,000 tokens rather than 900,000, long context at 3,000 queries costs roughly \$72 daily and may still beat RAG once engineering time for chunking, evals and index operations is priced in. The decision flips on $Q \times T$, not on fashion.
+
+### Edge cases and failure modes
+
+Access control is the underrated constraint: RAG can filter by user permissions at retrieval time, while long-context and CAG designs tend to stuff documents the asker may not be entitled to see. Fine-tuned models leak memorised training facts across tenants. KAG graphs built by LLM extraction accumulate plausible-but-wrong edges that are hard to audit. Hybrid reality: most mature systems combine RAG for facts, fine-tuning or adapters for behaviour, and long context for the retrieved set plus conversation. Evaluating options on public benchmarks instead of your own query distribution is another trap, since corpus structure dominates.
+
+### Decision rules
+
+- If $Q \times T$ daily token volume exceeds roughly 50 million tokens, then default to RAG and require justification for stuffing.
+- If knowledge changes more often than weekly and answers must reflect changes within a day, then eliminate fine-tuning-for-facts and CAG.
+- If per-user document permissions differ, then retrieval-time filtering is mandatory; do not stuff shared context.
+- If questions are predominantly multi-hop over explicit entity relations and extraction quality is audited, then consider KAG; otherwise its maintenance cost rarely pays.
+- If the gap is format, tone or tool behaviour rather than facts, then fine-tune (or use adapters) and keep facts in retrieval.
+
+### Sources
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+
 ## Cheat sheet
 
 - Size/churn/ACLs/question-shape/audit decide; fashion does not.

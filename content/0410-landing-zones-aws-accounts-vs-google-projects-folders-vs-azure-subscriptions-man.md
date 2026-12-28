@@ -97,6 +97,39 @@ Hypothetical AI platform on AWS, mapped to equivalents: management account (Orga
 
 **Q5. Preventive vs detective guardrails?** Model answer: preventive for irreversible/high-risk (public exposure, region, encryption), detective+auto-remediation for drift; measure policy violation rates.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: inheritance, ceilings and the combinatorics of account sprawl
+
+Landing-zone policy is set intersection down a tree. An action is possible only if every ancestor's ceiling permits it and some identity policy grants it: effective permission equals grants intersected with each inherited ceiling, minus explicit denies. This gives preventive guardrails their power — one SCP or org policy at the root removes an action from thousands of accounts at once — and their danger, because a wrong ceiling also propagates everywhere instantly. Account count has its own trade-off curve: isolation benefit grows with separation, but each account adds fixed overhead (network attachments, logging pipelines, quota requests, patching baselines). Total overhead scales roughly linearly in accounts $A$ while blast radius per workload falls roughly as $1/A$ only if workloads are actually partitioned; empty structure buys cost without isolation.
+
+$$\text{effective} = \text{grants}\ \cap\ \bigcap_{\text{ancestors}} \text{ceiling}_{\text{ancestor}}\ -\ \text{explicit denies}, \qquad \text{overhead}\approx A\cdot c_{\text{fixed}}$$
+
+Quota arithmetic belongs in the same derivation. GPU quota is granted per account/project and region, so splitting inference across $A$ accounts fragments quota: each fragment must independently cover peak plus failover headroom, and unused quota in one account cannot rescue another during a zone event. Consolidation pools quota but enlarges blast radius — the landing zone is where that exchange rate is set deliberately instead of discovered during an outage.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a platform team chooses between 6 and 30 accounts for 12 product teams. Assume fixed overhead per account of 4 engineer-hours monthly (baseline patching, log pipeline checks, quota and budget reviews) at a hypothetical \$80/hour: 6 accounts cost about \$1,920 monthly in overhead, 30 cost \$9,600. Against that, a compromised dev credential in the 6-account design reaches shared staging data for 4 teams, while per-team accounts confine it to one. Sensitivity: if automation cuts per-account overhead to 0.5 hours, the 30-account design costs only \$1,200 monthly and isolation is nearly free — the right account count is mostly a function of platform automation maturity, not ideology. GPU quota cuts the other way: 30 accounts each needing 16 GPUs of headroom fragment 480 GPUs of quota requests, versus 96 pooled across 6, and quota approval latency becomes the binding constraint on launches.
+
+### Edge cases and failure signatures
+
+Sandbox accounts that quietly accumulate production data copies for debugging, voiding the isolation the tree diagram claims. SCP/org-policy changes tested in one OU and rolled to root, breaking a service that depended on the denied action in a single region. Log-archive accounts writable by workload admins, so the evidence boundary fails exactly when needed. Network hub as single point of congestion or failure for every spoke, including inference traffic that never needed to hairpin. Account vending that takes weeks, teaching teams to share accounts and defeating the design socially rather than technically.
+
+### Decision rules
+
+- If account vending is not automated to under a day, then fix vending before mandating per-team accounts; slow vending manufactures shared accounts.
+- If a workload handles regulated or production data, then it gets its own account/project boundary — shared-account exceptions require written expiry dates.
+- If GPU demand is spiky and quota-constrained, then pool inference into fewer platform accounts and isolate by namespace/IAM inside them.
+- If a ceiling policy is new, then deploy it in audit/detective mode or a canary OU first; root-level preventive policies are production changes.
+- If log-archive or security accounts are reachable by workload admin roles, then treat audit guarantees as absent until that path is closed.
+
+Migration into a landing zone should be treated as re-platforming, not renaming: workloads move account by account with network, identity and logging re-pointed, and the old account is emptied and closed rather than left as a shadow estate. Budget the migration explicitly, sequence low-risk workloads first to prove the vending and guardrail machinery, and let the hardest regulated workload move only after detective controls have run clean for a full cycle.
+
+### Sources
+
+- [AWS Organizations — introduction](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_introduction.html)
+- [Google Cloud — resource hierarchy and organisation](https://cloud.google.com/resource-manager/docs/creating-managing-organization)
+
 ## Cheat sheet
 
 - Account/project/subscription is the blast-radius unit; design hierarchy first.

@@ -63,6 +63,39 @@ Burying deliverables in message text, forcing clients to parse prose. Inline raw
 **Q: What are extensions for?** A: Domain metadata like citations/confidence without breaking core schema; unknown extensions must be safely ignorable.
 **Q: How do you secure artifacts?** A: Owner-scoped retrieval, signed expiring URLs, media-type/size validation, malware scanning, untrusted-content handling.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Inline bytes versus URL parts: the break-even
+
+A raw part carries bytes inline, typically base64-encoded in JSON, which inflates payload size by a factor of $4/3$ before JSON escaping and copies at every hop. A URL part instead stores the object once and passes a reference of a few hundred bytes, at the cost of an extra fetch, signed-URL expiry management, and an authorisation check at download time. If an artifact of size $S$ bytes is delivered to $n$ consumers, inline cost scales as $n \cdot \frac{4}{3}S$ in transfer plus $n$ copies in task history storage, while URL cost scales as $S$ stored once plus $n$ fetches of $S$ — the same transfer, but history stays small and consumers can stream or range-request.
+
+$$C_{\text{inline}} \approx n \cdot \tfrac{4}{3}S \;\text{stored in history}, \qquad C_{\text{url}} \approx S \;\text{stored once} + n \;\text{fetches}$$
+
+
+The real crossover is therefore about history and context: anything that will be re-read when a task resumes, listed, or audited should not be inline, because every `GetTask` then drags the payload along.
+
+Streaming artifacts with append semantics add a second equation. Splitting an artifact of size $S$ into chunks of size $c$ adds per-chunk overhead $o$ (IDs, media type, JSON framing, event envelope), so overhead fraction is $o/(c+o)$; with $o \approx 300$ bytes and $c = 1$ KB, nearly a quarter of the stream is framing, while $c = 64$ KB makes framing negligible but delays first render and increases retransmission cost after a disconnect.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a satellite-imagery agent returns, per task, a 6 MB GeoTIFF, a 40 KB JSON statistics table, and a 2 KB text summary. Inline, the GeoTIFF becomes 8 MB of base64 in the task record; with 2,000 tasks/day retained for 90 days, history storage holds $8\text{ MB} \times 180{,}000 \approx 1.44$ TB of duplicated imagery, and every task fetch moves 8 MB even for clients that only want the summary. As a URL part with object storage, history per task drops to about 45 KB (8.1 GB over the same window) and imagery is fetched only by the 30% of clients that open it. Sensitivity check: if retention shrinks to 7 days and tasks fall to 100/day, inline history is only 5.6 GB and the simpler inline design is defensible; the decision flips on $n \times \text{retention}$, not on file size alone. If the statistics table grows to 400 KB because it now carries per-pixel histograms, it crosses into URL territory too, despite being "just JSON".
+
+### Failure modes specific to parts and artifacts
+
+Media type lies are common: a part declaring `application/pdf` whose bytes are actually HTML will be rendered by a trusting client in a context where script execution or phishing becomes possible, so clients should sniff or sandbox rather than trust the label. Signed URLs expire mid-workflow — a task paused in input-required for two days may hold artifact links that died after one — so artifacts referenced across pauses need re-signing on fetch, not URLs baked into history. Append semantics invite duplication: a reconnecting client that replays chunks without deduplicating by artifact ID and chunk position renders doubled tables. Data parts carry schema drift risk, where an agent quietly renames a field and downstream renderers show blanks instead of errors; versioning the data schema inside the part metadata turns that into a detectable mismatch.
+
+### Decision rules
+
+- If a part exceeds about 256 KB, or will be re-read on task resume, then send it as a URL part and keep only metadata inline.
+- If $o/(c+o) > 0.05$ for your chunking, then increase chunk size unless a human is watching the stream render.
+- If the client's declared output modes exclude your richest artifact, then transcode or summarise server-side; never send an unrenderable mode and call the task complete.
+- If an artifact URL can outlive its signature, then re-sign on every fetch and store the object key, not the signed URL, in task history.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A project repository](https://github.com/a2aproject/A2A)
+
 ## Cheat sheet
 - Messages = turns (ROLE_USER/ROLE_AGENT); artifacts = deliverables with IDs.
 - Unified Part: text, data, raw, url — plus mediaType and filename.

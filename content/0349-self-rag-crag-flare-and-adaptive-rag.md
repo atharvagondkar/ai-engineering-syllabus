@@ -90,6 +90,26 @@ Hypothetical deployment: internal HR assistant. "How many vacation days do I get
 
 **Q: How do you prove benefit?** A: Ablation on a fixed question set: accuracy, retrieval calls per question, latency and cost, split by question complexity. Always-retrieve is the baseline to beat on cost-adjusted accuracy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Adaptive retrieval is a classification problem with asymmetric costs. Let $p$ be probability retrieval is needed; skipping retrieval risks error cost $C_{miss}$, while retrieving costs $C_{ret}$ plus distraction risk when passages are irrelevant. Retrieve when $pC_{miss}>C_{ret}+(1-p)C_{distract}$, giving threshold $p^*=(C_{ret}+C_{distract})/(C_{miss}+C_{distract})$. In high-stakes factual settings $C_{miss}$ dwarfs retrieval cost, so $p^*$ is low and always-retrieve is nearly optimal; in casual chat with expensive search, selective retrieval wins. FLARE's token-confidence trigger has a related calibration issue: token probability is not truth probability, and fluent hallucinations can have high confidence while correct rare names have low confidence. CRAG thresholds trade web fallback cost against evaluator error; if evaluator scores are uncalibrated across domains, fixed upper and lower bounds misroute systematically:
+
+$$p^*=\frac{C_{ret}+C_{distract}}{C_{miss}+C_{distract}},\qquad \text{retrieve iff }P(\text{needed}\mid q)>p^*$$
+
+Self-RAG segment scoring weights relevance, support and utility; changing weights at inference shifts the precision-recall operating point without retraining, but only within what reflection tokens learned to distinguish.
+
+**Second hypothetical (labelled, distinct):** a support bot handles 100,000 queries daily. Always-retrieve costs 1.0 unit per query and succeeds 88%. An adaptive router sends 45% to no retrieval, 40% to single-step and 15% to multi-step at triple cost, averaging $0.45(0)+0.4(1)+0.15(3)=0.85$ units before classifier cost, with success 89% because multi-step helps hard cases. Sensitivity: if router false-negative rate on retrieval-needed queries rises from 3% to 10%, success can fall below always-retrieve despite savings, because those are exactly the queries parametric memory gets wrong. If web fallback in CRAG triggers on 30% rather than 10% of queries, latency and cost dominate any quality gain unless fallback precision is high. Thresholds tuned on English queries may misfire on code-switched traffic where evaluator confidence is lower.
+
+Edge cases include reflection tokens trained on one generator not transferring to another, evaluator grading topical similarity instead of answer-bearing relevance, and lookahead queries in FLARE leaking the hallucinated continuation into search terms. Adaptive classifiers learn dataset artefacts, such as question length, rather than complexity. Web fallback introduces freshness and trust problems that internal retrieval avoided.
+
+Decision rules: if error cost is high and retrieval is cheap, then retrieve by default and use correction only to add evidence. If fine-tuning is available and support-weighted answers matter, then Self-RAG-style reflection is attractive. If internal corpus coverage is patchy but web use is permitted, then CRAG fallback fits. If generation is long-form and facts emerge mid-answer, then FLARE-style triggering fits better than upfront routing. If router accuracy cannot be measured per segment, then do not let it skip retrieval silently.
+
+Calibration data is the shared prerequisite. Evaluators, reflection tokens and complexity classifiers all need labelled examples from the production distribution, refreshed as corpus and traffic shift; thresholds imported from papers encode other people's costs. A practical tuning loop sweeps thresholds offline over logged queries, plotting success against retrieval rate, web-fallback rate and latency, then chooses an operating point on that frontier rather than a single accuracy number. Shadow mode can score routing decisions without acting on them, estimating false-negative rates before users bear them. Beware feedback loops: if the router stops retrieving for a query class, logs stop containing retrieval outcomes for that class, and future training data confirms the router's prejudice. Periodic forced-retrieval exploration on a small traffic slice keeps counterfactual evidence alive, much as bandit systems explore to avoid locking onto early, wrong beliefs about which arm works.
+
+### Sources
+- [Self-RAG: Learning to Retrieve, Generate, and Critique through Self-Reflection](https://arxiv.org/abs/2310.11511)
+- [Corrective Retrieval Augmented Generation](https://arxiv.org/abs/2401.15884)
+
 ## Cheat sheet
 
 - Self-RAG: reflection tokens (Retrieve/IsRel/IsSup/IsUse), fine-tuned, controllable.

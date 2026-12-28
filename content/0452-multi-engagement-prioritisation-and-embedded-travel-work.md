@@ -98,6 +98,27 @@ Hypothetical: an FDE carries three engagements — a bank pilot at week 6 with g
 
 **Q5. Signs you are overloaded, and what then?** Milestone slippage, gate shortcuts, sponsor surprises; escalate with options before quality drops.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-engagement prioritisation needs a score that can be argued with, because the alternative is whoever shouted last. A practical weighted score combines deadline rigidity, user-facing risk, strategic value and blocking dependencies, each rated one to five, with weights reflecting what the organisation actually punishes when missed. Effective capacity then disciplines the ranking: context switching between engagements costs ramp-up time each switch, so a week split across four customers in daily fragments delivers materially less than the same hours in two deep blocks. If each switch costs $c$ hours of re-immersion and the week contains $k$ switches, usable capacity is the nominal hours minus $kc$, minus travel, minus a buffer for the incidents that embedded work guarantees.
+
+$$\text{Score}=0.35D+0.30R+0.20V+0.15B, \qquad H_{\mathrm{eff}}=H-kc-T_{\mathrm{travel}}-H_{\mathrm{buffer}}$$
+
+With $H=40$ hours, six switches at $45$ minutes each, five hours of travel and a $15\%$ buffer, effective build capacity is roughly $40-4.5-5-6=24.5$ hours, a number that shocks sponsors until they see their own meeting load inside it.
+
+**Second hypothetical.** Suppose, hypothetically, an FDE carries four engagements: a pharmaceutical validation deadline in nine days, a retail launch already live, a bank discovery phase, and a manufacturer asking for an urgent demo. Scoring deadline, risk, value and blocking from one to five gives the validation $0.35(5)+0.30(4)+0.20(4)+0.15(3)=4.2$, the retail launch $3.85$, the demo $2.9$ and discovery $2.35$. The week therefore protects validation and launch, gives the demo a bounded half-day using existing assets, and moves discovery interviews to the following week with the sponsor told why. Sensitivity check: if strategic value were weighted at $0.4$ and deadline at $0.2$, the bank discovery, with high expansion value, climbs above the demo, showing that the weights encode a genuine organisational choice rather than a fact. Publishing the weights to your manager before the crunch makes that choice explicit instead of relitigating it per request.
+
+Edge cases are human and logistical. Travel fatigue degrades judgement precisely on the launch days that need it most, and back-to-back red-eyes are a reliability risk, not a badge. Confidentiality walls between customers mean notes, code and even anecdotes cannot cross engagements, which raises switching costs beyond the calendar arithmetic. Time zones can make a reasonable portfolio impossible if two customers' critical windows overlap daily. A quiet engagement is not necessarily a healthy one; discovery phases starved for three consecutive weeks lose sponsor momentum and restart from cold. Heroics that rescue one week by borrowing buffer create a debt that the next incident collects with interest.
+
+Apply rules before the week fills. If an engagement's score leads the next by less than about $10\%$, then protect the one with the immovable external deadline and say so to both sponsors. If planned utilisation of effective capacity exceeds $90\%$, then shed or defer something explicitly, because incidents will make the decision otherwise. If switches exceed roughly six in a week, then consolidate days per customer even at the cost of slower replies elsewhere. If travel exceeds about a third of working hours for three consecutive weeks, then renegotiate cadence or staffing before quality slips. If an engagement receives no meaningful progress for two weeks, then either re-score it honestly upward or formally pause it with the sponsor, rather than letting it decay in silence.
+
+Review the portfolio weekly with your manager using the same scores, and record where actual hours went against the plan. Persistent gaps between scored priority and spent time reveal either hidden demands, such as a sponsor who escalates daily, or your own avoidance of an unglamorous engagement. Either diagnosis is useful, and both are invisible if prioritisation lives only in your head and is reconstructed afterwards to match whatever happened.
+
+### Sources
+
+- [Anthropic — Forward Deployed Engineer role](https://job-boards.greenhouse.io/anthropic/jobs/5302966008)
+- [OpenAI — Forward Deployed Engineer role](<https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/>)
+
 ## Cheat sheet
 
 - Portfolio board: stage, next milestone/date, top risk, value, hours needed.

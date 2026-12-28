@@ -81,6 +81,39 @@ Hypothetical: email-drafting copilot. Capture: accept-as-is rate, edit distance 
 
 **Q5. How do you know the flywheel works?** Quality metrics trend (accept rate, edit distance, task success), eval gains on untouched holdouts, and unit-cost improvement — not data volume collected.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Reweighting reveals the usable sample size
+
+Production feedback is rarely a random sample. If segment $g$ forms share $q_g$ of collected feedback but share $w_g$ of the target population, inverse-propensity style weights $w_g/q_g$ can correct known imbalance. The correction is not free: highly variable weights reduce effective sample size, because a few under-represented examples must stand in for many missing ones. A flywheel dashboard reporting raw example count therefore overstates statistical power whenever collection is skewed.
+
+$$
+\mathrm{ESS}=\frac{\left(\sum_i u_i\right)^2}{\sum_i u_i^2}, \qquad u_i=\frac{w_{g(i)}}{q_{g(i)}}
+$$
+
+Selection also operates within segments. Users who edit a draft differ from users who silently abandon it; tasks the current system attempts differ from tasks users no longer bother to request. Reweighting on observed segment cannot repair unobserved motivation. Label noise attenuates learning in a related way. If corrected outputs contain the user's idiosyncratic errors, training treats those errors as targets. Preference pairs built from regenerate-then-accept sequences may encode impatience or interface position rather than quality. Synthetic augmentation can fill rare cells, but generated examples inherit the generator's assumptions and can make evaluation look diverse while the underlying decision boundary remains narrow. Fresh real outcomes are the anchor that prevents recursive training from drifting toward its own stylistic habits.
+
+### A second, quantified scenario
+
+Suppose a hypothetical research assistant logs 1.2 million interactions in a month and receives explicit feedback on $3.5\%$, producing 42,000 labelled events. After consent checks, deduplication, PII removal, and quality filtering, $61\%$ remain, or 25,620 usable examples. Enterprise users supply $78\%$ of feedback although they represent $45\%$ of target traffic; individual users supply $22\%$ against a $55\%$ target share. Their weights are $0.45/0.78\approx0.577$ and $0.55/0.22=2.5$. The effective sample size fraction is approximately $1/[0.78(0.577^2)+0.22(2.5^2)]\approx0.61$, so the curated set carries information closer to 15,700 balanced examples than 25,620. Sensitivity is nonlinear: if enterprise share of feedback rises to $90\%$ with the same target mix, weights become $0.5$ and $5.5$, the ESS fraction falls to about $0.31$, and the same raw count is worth roughly 7,900 balanced examples. Doubling feedback volume without changing who responds doubles ESS, but fixing representation can be worth more than another collection campaign.
+
+### Pathologies that turn learning into amplification
+
+Popularity bias makes already-surfaced answers collect more feedback, crowning incumbents regardless of merit. Coordinated users can poison preference data to shift tone, ranking, or refusal behaviour. Corrections may contain confidential text pasted from other systems, turning training data into a disclosure channel. Outcome labels can be delayed or censored: a ticket marked resolved may reopen next week, and a purchase attributed to a recommendation may have happened anyway. Training on accepted outputs narrows style diversity, which then reduces the variety of future feedback, a quiet form of collapse. Eval contamination is especially corrosive because it destroys the instrument needed to detect every other pathology. Holdouts require access control and lineage tracking, not merely a filename convention.
+
+### Rules for feeding the loop safely
+
+- If effective sample size is under half the curated count, then fix collection balance or cap dominant segments before scaling training volume.
+- If a segment supplies over twice its target-traffic share, then stratify sampling and report segment-level quality separately after each training cycle.
+- If synthetic examples exceed $30\%$ of a training mix, then require fresh real-data validation and diversity checks before promotion.
+- If feedback can be submitted programmatically without rate limits or identity controls, then treat poisoning detection as a launch requirement.
+- If eval holdout lineage cannot prove exclusion from training data, then rebuild the holdout from post-cutoff production cases before trusting gains.
+
+### Sources
+
+- [AI Models Collapse When Trained on Recursively Generated Data](https://doi.org/10.1038/s41586-024-07566-y)
+- [DataComp: In Search of the Next Generation of Multimodal Datasets](https://arxiv.org/abs/2304.14108)
+
 ## Cheat sheet
 
 - Capture: corrections, edits, outcomes, traces — instrumented from day one, consent-aware.

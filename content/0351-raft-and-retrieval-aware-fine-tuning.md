@@ -92,6 +92,26 @@ Hypothetical: insurance claims assistant, retriever top-5 with measured precisio
 
 **Q: When is RAFT not worth it?** A: Small query volume, rapidly changing corpus/style, or when retrieval precision is already high and errors are mostly missing-knowledge. Fine-tuning has a maintenance tail.
 
+## Deep dive — derivations, edge cases and decision rules
+
+RAFT trains a model to answer from retrieved context containing oracle passages plus distractors, teaching both extraction and ignoring irrelevant evidence. If training mixes oracle-containing examples with fraction $\alpha$ and oracle-absent examples with $1-\alpha$, the model learns a prior over whether context suffices; too high $\alpha$ teaches blind trust in context, too low teaches ignoring retrieval and answering from weights. Distractor difficulty matters similarly: random distractors teach easy filtering, while near-miss distractors from the same document teach discrimination but risk teaching that relevant-looking evidence is usually wrong. The effective signal per example is not tokens but labelled decisions: which passages to use, which to reject, and how to cite or reason from the chosen ones. Chain-of-thought supervision derived from oracle passages can leak answers if reasoning mentions facts absent from provided context at inference:
+
+$$\mathcal{L}=\alpha\,\mathcal{L}_{\text{oracle+distractors}}+(1-\alpha)\,\mathcal{L}_{\text{no oracle}},\qquad P(\text{trust context})\uparrow\text{ with }\alpha$$
+
+Domain adaptation and retrieval robustness are separate axes: fine-tuning on domain text improves vocabulary and format, while distractor training improves evidence selection. Evaluating only final answers confounds the two, so measure citation precision and answer accuracy with oracle removed as diagnostics.
+
+**Second hypothetical (labelled, distinct):** a clinical-guideline assistant trains on 20,000 questions, each with one oracle passage and four distractors. At $\alpha=1.0$ it answers fluently from context but follows a planted wrong passage in 31% of adversarial tests; at $\alpha=0.8$ with 20% no-oracle examples teaching abstention or parametric fallback, planted-passage compliance falls to 14% while normal accuracy drops only one point in this scenario. Sensitivity: increasing distractors from four to nine per example lengthens training sequences and may improve filtering, but if distractors are random rather than near-miss, gains plateau quickly. If the retriever improves after training, the model may be over-trained to distrust context that is now usually correct, so $\alpha$ should track production retriever precision.
+
+Edge cases include oracle passages that answer by coincidence with outdated guidance, distractors containing the correct answer labelled as irrelevant, and training questions generated from the same chunks used for evaluation. Fine-tuning can damage general instruction following or refusal behaviour. Memorising training documents masquerades as retrieval skill until the corpus changes.
+
+Decision rules: if production retrieval precision is measured, then set $\alpha$ and distractor hardness to match or slightly exceed that difficulty. If answers must abstain when evidence is absent, then include no-oracle examples explicitly. If planted-wrong-passage compliance exceeds target, then add adversarial distractors and support-checking supervision. If corpus updates frequently, then evaluate on post-training documents before claiming robustness. If general capability regresses, then mix in general instruction data or use parameter-efficient tuning.
+
+Training data construction is where RAFT succeeds or fails. Oracle passages must be the passages a retriever could plausibly return, not hand-polished excerpts, or the model learns evidence styles production never provides. Distractors sampled from the actual retriever's top results for each question teach realistic discrimination; random corpus passages are too easy and inflate confidence. Deduplicate near-identical training questions against evaluation sets at document level, not just string level, to avoid leakage through paraphrase. Monitor catastrophic forgetting with a small general benchmark and a refusal or safety suite, since domain tuning can shift both. After deployment, log cases where the model ignores retrieved evidence or follows a distractor, and feed those patterns into the next training mix; RAFT is best run as a loop tied to retriever behaviour, not a one-off fine-tune frozen while the index evolves around it.
+
+### Sources
+- [RAFT: Adapting Language Model to Domain Specific RAG](https://arxiv.org/abs/2403.10131)
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+
 ## Cheat sheet
 
 - RAFT: SFT with oracle + distractor documents; minority oracle-absent; answers cite evidence (2024).

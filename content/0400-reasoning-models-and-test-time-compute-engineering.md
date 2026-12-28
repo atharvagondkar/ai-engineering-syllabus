@@ -95,6 +95,31 @@ Hypothetical budget sweep on 1,000 hard support-diagnosis cases: budget 0 tokens
 
 **Q5. Capacity planning impact?** Model answer: thinking tokens consume decode/KV like output; forecast total generated tokens including hidden reasoning, with budget caps as cost guardrails.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Test-time compute trades inference tokens for accuracy, and the exchange rate is strongly diminishing. A useful empirical model treats error as falling roughly as a power law in thinking budget over some range, while cost and latency grow linearly with generated reasoning tokens, so marginal accuracy per dollar collapses past a knee. Parallel sampling changes the shape: drawing $n$ independent solutions and taking a majority or verifier-selected answer improves pass rates when individual attempts are diverse and the verifier is reliable, but correlated errors cap the gain. Sequential revision instead spends tokens critiquing one trajectory, which helps when errors are detectable locally and hurts when the model talks itself out of correct answers.
+
+$$E(T)\approx E_{\infty}+aT^{-\beta},\qquad \mathrm{cost}\approx c_{\mathrm{in}}T_{\mathrm{in}}+c_{\mathrm{out}}(T_{\mathrm{think}}+T_{\mathrm{answer}}),\qquad P(\mathrm{majority\ correct})\to 1\ \mathrm{only\ if}\ p>0.5\ \mathrm{and\ errors\ decorrelate}$$
+
+Serving mechanics amplify the economics. Reasoning tokens occupy KV cache and decode slots exactly like answer tokens, so a 16k thinking budget reduces concurrency roughly in proportion to total sequence length and lengthens the tail that other requests queue behind. Hidden reasoning also complicates streaming UX, timeouts and partial-credit evaluation: the user sees nothing while cost accrues. Budget controls, effort levels and early stopping based on confidence are therefore product features, not merely model settings, and they need per-route defaults rather than one global maximum.
+
+**Second hypothetical (distinct from the worked example).** Suppose a contract-review assistant sees 20,000 documents monthly, where a fast model costs 0.02 dollars per document at 88% clause-extraction accuracy, and a reasoning configuration costs 0.30 dollars at 94%. Running reasoning on everything costs 6,000 dollars monthly versus 400, buying 1,200 additional correct documents at 4.67 dollars each. If a difficulty router sends only the 15% of documents with low extraction confidence to reasoning, and those contain most errors, cost becomes about $17{,}000\times0.02+3{,}000\times0.30=1{,}240$ dollars while capturing, hypothetically, 80% of the accuracy gain. Sensitivity: if router recall on hard documents falls from 90% to 60%, captured gain drops sharply while spend barely changes; if reasoning price falls 5x, blanket reasoning may beat router complexity; if latency SLO is interactive rather than batch, the reasoning tier may be unusable regardless of accuracy.
+
+Edge cases include reward hacking against verifiers, where sampled solutions optimise the checker rather than the task; reasoning traces leaking into user-visible output or logs with sensitive content; and budget exhaustion mid-proof producing no final answer unless the system forces a conclusion reserve. Distribution shift is another trap: a budget tuned on mathematics benchmarks may waste tokens on retrieval questions where the bottleneck is missing context, not reasoning depth. Longer thinking can also reduce accuracy on tasks requiring calibrated uncertainty, as the model rationalises a confident wrong answer. Evaluation must therefore slice by task type and difficulty, and report accuracy jointly with tokens, latency and cost, never accuracy alone.
+
+Decision rules with thresholds:
+
+- If doubling thinking budget buys under about 1 point of accuracy on representative evals, then cap budget near the knee and invest in routing or retrieval instead.
+- If most queries are easy, then route by predicted difficulty and reserve high effort for the hardest decile or quartile.
+- If a verifier exists with measured precision above roughly 95%, then parallel sampling plus selection is a candidate; without one, prefer sequential budget.
+- If p95 reasoning length threatens concurrency or timeout budgets, then enforce per-request token caps and a forced-answer reserve.
+- If errors stem from missing information rather than inference, then spend on context and tools before test-time compute.
+
+### Sources
+
+- [DeepSeek-R1: Incentivizing Reasoning Capability in LLMs via Reinforcement Learning](https://arxiv.org/abs/2501.12948)
+- [Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters](https://arxiv.org/abs/2408.03314)
+
 ## Cheat sheet
 
 - Test-time compute buys accuracy log-linearly, then saturates.

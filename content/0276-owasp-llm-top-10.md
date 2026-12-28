@@ -61,6 +61,35 @@ Believing a system-prompt instruction ("never reveal...") is a security boundary
 **Q: What is excessive agency in practice?** A: Tools broader than the task needs — delete, pay, email externally — without approval; scope tools, split read/write, gate irreversible actions.
 **Q: How do you test unbounded consumption?** A: Loop and fan-out abuse tests, budget enforcement checks, alerting on cost-per-session anomalies.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why injection cannot be filtered away
+
+Classical injection bugs died because parameterised queries created a hard syntactic boundary: data could not become code. LLM systems have no equivalent boundary, because the model's input is a single token stream and the distinction between instruction and data is semantic, inferred, and therefore contestable. An attacker does not need the exact phrase your filter blocks; they need any phrasing the model interprets as an instruction, in any language, encoding or indirect form. This is why the Top 10 should be read as an architecture checklist rather than a prompt-writing guide. The useful mental model is capability containment: assume the model will, on some input, attempt the worst action its tools allow, and ask whether the surrounding system makes that attempt harmless. Risk then decomposes multiplicatively:
+
+$$
+\text{expected loss} \approx P(\text{manipulation}) \times P(\text{tool allows harm} \mid \text{manipulation}) \times \text{impact}
+$$
+
+Prompt hardening only moves the first term, $P(\text{manipulation})$, and only somewhat. Least-privilege tools, server-side authorisation and approval gates drive the second term toward zero, which is where engineering effort compounds.
+
+### Quantified scenario: a document assistant with email access
+
+Suppose an internal assistant can search documents and send email, used by 3,000 employees. Red-teaming shows indirect injection through shared documents succeeds in getting the model to attempt an exfiltrating email in 18% of crafted-document trials. If the send tool requires the recipient to be inside the company domain and attaches only documents the requesting user can already read, the harmful-completion rate in the same trials falls to under 1%, because the payload cannot cross the boundary even when the model cooperates fully. Sensitivity: relax one control — allow external recipients for a legitimate vendor workflow, but keep the attachment permission check. Attempted exfiltration now succeeds whenever the sensitive content is in the email body rather than an attachment, and trial success climbs back to roughly 9%. The lesson is that controls compose non-linearly: a single relaxed dimension reopens the channel, so each relaxation needs a compensating check, such as scanning outbound bodies against the classification of retrieved documents. Budget the red-team suite accordingly, re-running it after every tool or permission change, not quarterly.
+
+### Less obvious corners of the list
+
+Vector-store weaknesses include embedding inversion, where an attacker with index access reconstructs approximate source text, and similarity-search probing that confirms whether a particular document exists. Misinformation becomes a security issue when fluent falsehoods enter downstream automation — a summariser inventing a contract clause that a workflow then enforces. Unbounded consumption includes algorithmic blowups: a request that triggers recursive summarisation of a huge corpus, or an agent loop that spawns sub-agents. System prompt leakage matters less for the prompt itself than for what teams hide inside it — internal URLs, threshold values, customer names in few-shot examples. Supply-chain and poisoning entries interact: a compromised embedding model subtly reorders retrieval toward attacker documents without changing any visible text.
+
+### Decision rules
+
+If a tool can move money, delete data or contact outsiders, then require server-side authorisation and, above a stated threshold, human approval — irrespective of how well the model refuses in testing. If untrusted content (documents, tickets, web pages, tool output) enters context, then treat every resulting tool call as attacker-influenced and validate its arguments against independent records. If model output reaches HTML, SQL, shell or another LLM, then encode, parameterise or sandbox at that boundary; fluency is not sanitisation. If retrieval spans multiple tenants or permission levels, then enforce filters inside the search query and test with adversarial cross-boundary queries in CI. If per-session cost has no hard cap, then set token, step and wall-clock budgets before launch, with alerts at half the cap. If a Top 10 item has no named test and owner in your threat model, then treat it as unmitigated during design review, whatever the slide deck claims.
+
+### Sources
+
+- OWASP GenAI Security Project: Top 10 for LLM Applications — https://genai.owasp.org/llm-top-10/
+- NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework
+
 ## Cheat sheet
 - Core fact: instructions and data share one channel; design for a gullible operator.
 - Secrets and sole-source policy never live in the system prompt.

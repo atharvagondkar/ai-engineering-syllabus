@@ -95,6 +95,37 @@ Hypothetical: a support assistant peaks at 600 requests/minute, averaging 2,000 
 
 **Q5. How do you handle throttling gracefully?** Client-side token-bucket limiting, exponential backoff with jitter, request queuing with deadlines, model fallback tiers, and quota alerts before the ceiling.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Break-even between on-demand and provisioned, derived
+
+Catalogue choice is a constrained optimisation: minimise cost per successful task subject to quality, latency and residency constraints, where deployment type (on-demand/shared, provisioned throughput/PTU, dedicated/batch) sets the pricing shape. On-demand cost per day is token-linear, $C_{od}=p_{in}X+p_{out}Y$ for daily input/output tokens $X,Y$. Provisioned capacity costs a fixed $F$ per day for a throughput ceiling; it wins when utilisation $u$ of that ceiling satisfies $u > F/C_{od}^{peak\text{-}sized}$, i.e. when traffic is steady enough that you are not paying for idle peak. Batch deployments discount token price (often around half) in exchange for hours-level latency, which suits evals, backfills and document pipelines but not interactive agents.
+
+$$C_{od}=p_{in}X+p_{out}Y,\qquad u^*=\frac{F}{C_{od}\ \text{at provisioned ceiling}},\qquad \text{choose provisioned iff } u>u^*$$
+
+Quality enters through retries: a cheaper model with task success $a_1$ versus $a_2>a_1$ costs $C/a$ per success once failed attempts, escalations and human review are priced, so sticker price per token is the wrong objective. Prompt caching similarly rewrites $p_{in}$ for the cached prefix fraction, favouring architectures with long stable system prompts and retrieved context placed after the cache breakpoint.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a coding assistant consumes $X=900$M input and $Y=120$M output tokens/day. At hypothetical on-demand prices of \$2/M input and \$10/M output, $C_{od}=\$1{,}800+\$1{,}200=\$3{,}000$/day. Provisioned capacity covering peak costs a hypothetical $F=\$2{,}400$/day but average utilisation would be 55%, so effective cost per used token is worse than on-demand until volume grows about $1.7\times$ or traffic flattens. Sensitivity: if prompt caching hits 70% of input at a 90% discount, on-demand input cost falls to about \$666/day and the provisioned break-even recedes further; if output share doubles (agentic loops writing more code), $C_{od}$ rises to \$4,200/day and provisioned wins immediately. Routing 60% of easy requests to a small model at one-tenth price, with escalation on low confidence, beats both pure options in this hypothetical — provided the router's accuracy is measured, since misrouting silently taxes quality.
+
+### Edge cases and failure modes
+
+Quota is the practical ceiling: on-demand TPM/RPM limits throttle bursts, and provisioned capacity in one region does not help another. Model version drift — silent updates, deprecations, context or tool-calling behaviour changes — breaks prompts tuned to a snapshot; pin versions where offered and re-run evals on every catalogue change. Deployment types differ in data handling (retention, abuse monitoring, residency), so the cheapest deployment may be non-compliant for regulated traffic. Fine-tuned/custom models add training and hosting minimums that only pay at sustained volume. Finally, catalogue breadth tempts per-team model sprawl; without a shared eval harness, quality comparisons across models are anecdotes.
+ Context-window size also prices indirectly: a model accepting 200k tokens invites stuffing retrieved text into every call, whereas a smaller window forces retrieval discipline; compare total tokens per resolved task across catalogue options, not headline window size, before treating a larger window as an upgrade.
+
+### Decision rules
+
+- If sustained utilisation $u$ of provisioned ceiling would exceed $u^*$ (often ~0.6–0.75), then provision the baseline and burst on-demand; otherwise stay on-demand.
+- If work tolerates hours of latency, then route it to batch pricing before negotiating anything else.
+- If a cheaper model's cost per successful task $C/a$, including escalation, is not lower on your eval set, then do not route to it regardless of token price.
+- If cached-prefix fraction can exceed ~50% of input tokens, then restructure prompts for caching before buying capacity.
+
+### Sources
+
+- [AWS — Provisioned throughput for Amazon Bedrock](https://docs.aws.amazon.com/bedrock/latest/userguide/prov-throughput.html)
+- [Microsoft Learn — Azure OpenAI deployment types](https://learn.microsoft.com/en-us/azure/ai-services/openai/how-to/deployment-types)
+
 ## Cheat sheet
 
 - Types: on-demand per token, provisioned units per hour, dedicated instances, batch discounts.

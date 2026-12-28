@@ -85,6 +85,25 @@ Hypothetical: chat product emitting GenAI metrics for two models. Dashboard: ope
 
 **Q: TTFT vs total duration — which SLO?** A: Both: TTFT for perceived responsiveness in streaming, total duration/TPOT for completion and cost. Report by model and intent slice.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Histograms, not averages, are the honest primitive for GenAI latency and token metrics because both distributions are heavy-tailed. A histogram with bucket boundaries $b_i$ estimates quantiles by interpolation inside buckets, so bucket placement determines which percentile questions can be answered accurately; coarse buckets above ten seconds make p99 little more than a guess. Mean duration can stay flat while p95 doubles when a reasoning mode affects a minority of requests, which is exactly the failure mode averages conceal. Token-usage histograms split by token type allow cost rate to be derived as a weighted sum, where input, output, cache and reasoning tokens carry different prices. Events complement metrics by preserving individual occurrences, such as evaluation results or content capture, but event volume scales with requests, so sampling and retention decide whether events are evidence or merely expensive logs. The design question is which questions must be answerable in aggregate, cheaply and alertably, and which require per-request reconstruction from traces.
+
+$$\text{cost rate}=\sum_{\text{type}} \text{price}_{\text{type}}\times \text{tokens}_{\text{type}}/\text{second},\qquad \hat q_p \approx b_i+\frac{pN-C_{i-1}}{c_i}(b_{i+1}-b_i)$$
+
+Take a second hypothetical, distinct from the reasoning-model traffic shift: a code-review assistant emits duration and token histograms for two models. Mean duration is 3.1 seconds for both, yet p95 is 6 seconds for one and 19 seconds for the other because long diffs trigger extended reasoning. Sensitivity to bucket design is immediate: with buckets ending at 5, 10 and 30 seconds, the p95 estimate for the slow model interpolates across a twenty-second-wide bucket and can err by several seconds, while adding boundaries at 15 and 20 seconds sharpens the estimate without new instrumentation. Cost sensitivity is similar. Output tokens average 900, but the top decile averages 6,000 reasoning-heavy tokens and contributes over forty percent of spend, so an alert on mean tokens per request fires late compared with an alert on cost rate computed from the token-type split.
+
+Edge cases include histogram aggregation across services with different bucket boundaries, which cannot be merged exactly after the fact. Exemplars linking metrics to traces are valuable but sampled exemplars may point to unrepresentative requests. Evaluation events emitted only for sampled traffic can be mistaken for population quality. Metric labels carrying prompt version with hundreds of values recreate cardinality problems. Clock-based duration includes queueing that users feel but model providers do not control, so alert ownership must match the measured interval.
+
+Decision rules keep signals actionable. If p95 latency matters for an SLO, then place histogram buckets densely around the SLO threshold. If cost rate rises twenty percent while request rate is flat, then inspect token-type mix before blaming traffic. If evaluation events cover under five percent of requests, then report coverage beside every quality number derived from them. If a label would exceed about one hundred values, then move that dimension to traces. If mean and p95 move in opposite directions, then trust the percentile and segment by request size or intent.
+
+Alert design should pair every metric threshold with the action it triggers, because a duration alert without an owner is decoration. Burn-rate alerts on cost and error budgets react faster than fixed monthly thresholds and scale with traffic. Events carrying evaluation scores need the evaluator identity and version, since a judge upgrade can shift scores without any product change. Sampling rates for events must be emitted as metadata so analysts can weight estimates correctly. Cardinality budgets should be reviewed when new labels are proposed, with the same seriousness as database index changes, because metric series are long-lived commitments that are painful to retract once dashboards depend on them.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [Langfuse documentation](https://langfuse.com/docs)
+
 ## Cheat sheet
 
 - Metrics: operation duration + token usage histograms, TTFT/TPOT for streaming.

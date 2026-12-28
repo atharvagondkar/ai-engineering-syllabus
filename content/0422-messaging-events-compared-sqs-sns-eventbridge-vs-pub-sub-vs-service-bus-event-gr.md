@@ -99,6 +99,37 @@ Hypothetical: an async agent pipeline receives 300 jobs/minute at peak; each run
 
 **Q5. How do you size worker autoscaling?** Workers = arrival rate x processing time / target utilisation (Little's law), scale on queue depth and oldest-message age, cap concurrency to protect downstream quotas.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Queue throughput and backlog, derived
+
+Little's law governs every queue in this comparison: mean messages in system $L=\lambda W$, where $\lambda$ is arrival rate and $W$ mean time in system (wait plus processing). Stability needs service capacity $\mu_{total}=c\mu$ (workers $c$, each rate $\mu$) to exceed $\lambda$; utilisation $\rho=\lambda/(c\mu)$ then controls waiting nonlinearly — in an M/M/1 approximation mean wait scales as $\rho/(1-\rho)$, so going from $\rho=0.8$ to $0.95$ multiplies wait roughly fivefold, which is why autoscaling targets sit near 70–80% rather than 95%.
+
+$$L=\lambda W,\qquad \rho=\frac{\lambda}{c\mu}<1,\qquad T_{drain}=\frac{B}{c\mu-\lambda}$$
+
+The drain equation sizes incident recovery: a backlog $B$ clears only at the surplus rate $c\mu-\lambda$, so a fleet provisioned exactly for steady state never catches up after an outage. Visibility/ack deadlines must exceed p99 processing time plus heartbeat slack; too short and messages redeliver while still being processed (duplicate side effects), too long and a crashed worker's job waits idle. Ordering guarantees cost parallelism: FIFO/ordering-key throughput is capped per key or message group, so the number of distinct keys must exceed required concurrency.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: document-ingestion jobs arrive at $\lambda=12$/s, each takes 20 s of worker time, so $L=240$ concurrent jobs; at $\rho=0.75$ the fleet is $c=320$ workers. A 30-minute downstream outage with workers paused accumulates $B=12\times1800=21{,}600$ jobs. After recovery, surplus capacity is $320/20-12=4$ jobs/s, so $T_{drain}=5400$ s = 90 minutes — three times the outage. Sensitivity: doubling the fleet for one hour raises surplus to 20 jobs/s and drains in 18 minutes, usually cheaper than breaching a freshness SLA; conversely if job time doubles to 40 s (larger documents), required concurrency doubles to 640 at the same $\rho$, and a fleet sized on the old mean silently saturates with wait times exploding per the $\rho/(1-\rho)$ curve.
+
+### Edge cases and failure modes
+
+Poison messages — payloads that crash every consumer — loop until max-receive/DLQ policy parks them; without a DLQ they also block ordered groups behind them. Retry storms arise when consumers retry synchronously inside the handler and the queue redelivers on top, multiplying load on a struggling downstream; use queue-native backoff and cap in-flight concurrency per dependency. Exactly-once claims deserve scrutiny: Pub/Sub exactly-once delivery and SQS FIFO deduplication cover delivery within windows, not your side effects, so idempotent consumers remain mandatory. Event routers (EventBridge/Event Grid) add schema/versioning failure modes: a producer's new field or renamed event type silently stops matching rules, so contract tests and a catch-all archive rule are cheap insurance. Message-size limits force claim-check patterns (payload in object storage, pointer in message) for document-sized events.
+ Batching trades latency for throughput in the same framework: receiving $b$ messages per poll amortises request cost and raises per-worker utilisation, but a batch that fails midway must not ack the unprocessed remainder, so partial-batch responses or per-message ack discipline are required wherever the platform supports them.
+
+### Decision rules
+
+- If $\rho$ would exceed ~0.8 at peak, then add workers or shed load; latency, not throughput, is what breaks first.
+- If $T_{drain}$ after a plausible outage exceeds the freshness SLA, then pre-authorise burst capacity or accept and document the breach.
+- If ordering is required only per entity, then key by entity and ensure distinct keys $\gg$ worker count; if global order is truly required, accept single-threaded throughput.
+- If processing p99 exceeds the visibility/ack deadline, then heartbeat-extend or split the job; never just raise retries.
+
+### Sources
+
+- [AWS — Amazon SQS visibility timeout](https://docs.aws.amazon.com/AWSSimpleQueueService/latest/SQSDeveloperGuide/sqs-visibility-timeout.html)
+- [Google Cloud — Publish messages to Pub/Sub topics (ordering and delivery)](https://docs.cloud.google.com/pubsub/docs/publisher)
+
 ## Cheat sheet
 
 - SQS/SNS/EventBridge (AWS), Pub/Sub/Eventarc (Google), Service Bus/Event Grid (Azure).

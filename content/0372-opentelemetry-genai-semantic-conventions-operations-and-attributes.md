@@ -101,6 +101,25 @@ Adoption strategy matters because conventions only pay off when coverage is broa
 
 **Q: Where does content belong?** A: Opt-in events/log records with redaction and retention controls, referenced from spans — not default span attributes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Semantic conventions are a schema contract, and their economic value follows cardinality arithmetic. A metric or indexed attribute combination creates one time series per distinct label tuple, so adding an attribute with $v$ values multiplies series count by up to $v$ when combined with existing labels. Model name with a dozen values is manageable; conversation identifier with millions of values is a cardinality explosion that can dominate backend cost and query latency. Span attributes tolerate higher cardinality than metric labels because spans are stored as events rather than pre-aggregated series, but indexing every attribute for search recreates the same cost in another form. The convention design therefore separates low-cardinality operational attributes, such as operation name, provider and model, from high-cardinality identity and content, which belong in traces or logs with retention controls. Requested versus served model is the canonical example of a cheap attribute pair with outsized diagnostic value: their divergence rate is a direct measure of silent provider routing or alias movement.
+
+$$N_{\text{series}}\approx\prod_j v_j,\qquad \text{divergence rate}=\frac{\#\{\text{requested}\neq\text{served}\}}{\#\text{calls}}$$
+
+Consider a second hypothetical, distinct from the multi-framework platform: a voice-agent company emits chat spans from four services and adds tenant identifier, with 8,000 tenants, as a metric label beside model and operation. Series count jumps from roughly $4\times6=24$ combinations to a theoretical $192{,}000$, and the metrics backend bill rises before any dashboard uses tenant-level latency. Sensitivity is multiplicative, so adding region with five values on top would approach a million series. Moving tenant to span attributes and keeping a separate, deliberately aggregated per-tenant daily rollup preserves billing questions without paying streaming cardinality. In the same hypothetical, requested-versus-served divergence sits at $0.3\%$ normally, then spikes to $18\%$ for one provider region; that single ratio localises a routing change faster than quality sampling, which needs thousands of judged calls to confirm a two-point drop.
+
+Edge cases include convention version skew, where one service emits an older attribute name and dashboards silently split one population into two. Provider names that embed deployment regions fragment aggregation. Token attributes can double-count when cache-read tokens are included in input tokens by one provider and reported separately by another, so cost formulas must know each provider's accounting convention. Finish reasons are provider-specific strings that need mapping before cross-provider refusal rates mean anything. Content capture enabled for debugging in one environment can leak into production through shared configuration.
+
+Decision rules protect the contract. If an attribute has more than roughly one hundred distinct values, then keep it out of metric labels. If requested-versus-served divergence exceeds one percent for an hour, then alert as a provider-change event. If a convention version changes, then dual-emit or map in the collector and update dashboards in the same change. If token splits are unavailable from a provider, then record totals only and flag cost estimates as approximate rather than inventing splits. If a custom attribute is needed, then namespace it under your organisation instead of overloading a standard field.
+
+Adoption works best when conventions are enforced by instrumentation libraries rather than by reviewer vigilance. Shared wrappers that set operation, provider, model and token attributes make the correct span the easy span, while lint rules or collector transforms can reject or repair spans missing required fields. Dashboards should display convention version alongside data so a rename is visible as a schema event instead of a mysterious traffic drop. During transitions, mapping old names to new in the collector preserves historical queries, but the mapping needs an expiry date or it becomes permanent translation debt. The goal is boring uniformity at the boundary so that interesting variation in behaviour remains visible.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [OpenLLMetry](https://github.com/traceloop/openllmetry)
+
 ## Cheat sheet
 
 - `gen_ai.operation.name`: chat, execute_tool, invoke_agent, retrieval, embeddings...

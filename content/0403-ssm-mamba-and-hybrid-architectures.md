@@ -93,6 +93,31 @@ Hypothetical: 128k-context document chat. Pure attention GQA model KV at 120 KB/
 
 **Q5. Selective scan in one line?** Model answer: input-dependent SSM parameters let the model selectively remember/forget per token, implemented with hardware-aware parallel scan.
 
+## Deep dive — derivations, edge cases and decision rules
+
+State-space models replace the growing KV cache with a fixed-size recurrent state per layer, which changes serving economics from length-proportional memory to constant memory per session. In a Mamba-style selective SSM, each channel carries a state vector of dimension $N$, so per-layer state size scales with model width times $N$, independent of sequence length. Attention, by contrast, stores keys and values for every past token, so cache grows linearly and decode reads grow linearly. The crossover is therefore a context-length calculation: below it, attention cache is small and exact retrieval is free; above it, SSM state is dramatically cheaper but must compress history into a fixed bottleneck.
+
+$$M_{\mathrm{SSM/session}}\approx L\,d_{\mathrm{inner}}\,N\,b,\qquad M_{\mathrm{KV/session}}=2L\,n_{\mathrm{kv}}\,d_h\,S\,b,\qquad S^{*}\approx\frac{d_{\mathrm{inner}}N}{2 n_{\mathrm{kv}} d_h}$$
+
+The crossover $S^{*}$ is often surprisingly small, meaning SSM state wins on memory for most realistic lengths, yet memory is not the binding quality constraint. Selective state spaces can learn to retain or forget based on input, and hardware-aware scans make training parallel while inference runs recurrently at constant cost per token. Hybrids interleave a minority of attention layers to restore exact content-addressable retrieval, paying KV cost only on those layers. The design variable is the attention fraction: halving attention layers halves KV occupancy but may disproportionately affect copying and in-context learning tasks.
+
+**Second hypothetical (distinct from the worked example).** Suppose 48 layers, inner width 8192, state dimension $N=128$, and BF16 state: SSM state per session is $48\times8192\times128\times2\approx100$ MB. A comparable GQA model with 8 KV heads of dimension 128 stores $2\times48\times8\times128\times2\approx197$ KB per token, so one 64k session needs about 12.9 GB, roughly 129x the SSM state. Sensitivity: a hybrid with attention in 6 of 48 layers cuts KV to about 1.6 GB per 64k session plus SSM state, still 16x the pure SSM footprint but 8x better than full attention; at 4k context the full-attention cache is only about 0.8 GB, so the hybrid advantage shrinks while its quality risk remains; doubling state dimension to 256 doubles SSM memory to 200 MB yet may improve recall, a trade attention cannot make as cheaply at long length.
+
+Edge cases centre on state management. Prefix reuse is no longer block sharing; reusing a document prefix means checkpointing and restoring recurrent state, whose size and copy cost must be budgeted, and branching conversations need state forking. Batching mixes prefill scans with recurrent decode steps that have different kernel shapes, and continuous batching must schedule state slots rather than cache blocks. Exact retrieval, multi-hop copying and induction-head behaviours remain the quality frontier, so evaluations must include needle, variable-tracking and code-reference tasks at production lengths. Numerical stability of discretised state transitions over very long sequences, and state quantisation for storage, are additional silent-degradation risks.
+
+Decision rules with thresholds:
+
+- If p95 context exceeds roughly 32k and concurrency is cache-bound, then hybrid architectures deserve evaluation on memory economics alone.
+- If exact retrieval or copying is core to the product, then require attention layers or external retrieval and validate with adversarial recall tests.
+- If contexts are mostly under 8k, then attention KV cost is rarely decisive; choose on quality and ecosystem maturity.
+- If prefix sharing drives current efficiency, then measure state checkpoint and restore cost before assuming SSM serving preserves that win.
+- If state size per session times target concurrency exceeds HBM after weights, then reduce state dimension or attention fraction explicitly rather than discovering it in load tests.
+
+### Sources
+
+- [Mamba: Linear-Time Sequence Modeling with Selective State Spaces](https://arxiv.org/abs/2312.00752)
+- [Transformers are SSMs: Generalized Models and Efficient Algorithms Through Structured State Space Duality](https://arxiv.org/abs/2405.21060)
+
 ## Cheat sheet
 
 - SSM: recurrent fixed state, O(1) decode in context, linear training.

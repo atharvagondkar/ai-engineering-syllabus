@@ -97,6 +97,27 @@ Hypothetical: a prompt change for a support agent canaries at 5% of 40,000 tasks
 
 **Q5. How do feature flags complement canaries?** Flags control who gets what (tenant, cohort, kill switch) independently of deployment; canaries control traffic proportion for measurement.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A canary is an experiment whose budget is exposure, so size it from the smallest regression worth stopping, not from a round percentage. For a binary success metric with baseline $p_0$, degraded rate $p_1=p_0-\delta$, two-sided level $\alpha$ and power $1-\beta$, the normal approximation gives per-arm tasks
+
+$$n \approx \frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,[p_0(1-p_0)+p_1(1-p_1)]}{\delta^2}.$$
+
+The $\delta^{-2}$ term is the governing fact: halving the detectable drop quadruples the sample. With $p_0=0.92$, $\delta=0.02$, $\alpha=0.05$ and 80% power, $n\approx7.84(0.0736+0.0900)/0.0004\approx3{,}207$ tasks per arm. Sticky assignment by tenant introduces clustering: if each tenant contributes $m$ correlated tasks with intra-cluster correlation $\rho$, multiply by the design effect $1+(m-1)\rho$; at $m=20$ and $\rho=0.05$ the requirement nearly doubles to about 6,250, which is why tenant-level canaries on enterprise accounts are far slower than request counts suggest. Sequential peeking compounds this: checking a fixed-horizon test hourly inflates false rollbacks, so either pre-commit decision times or use an alpha-spending boundary that spends little error probability early.
+
+Second hypothetical: a payments-dispute agent handles 12,000 tasks daily and the team wants to catch a fall from 92% to 90% resolution. A 2% canary yields only 240 tasks a day, needing roughly 13 days per arm-equivalent, while 10% yields 1,200 a day and reaches the threshold in under three days — but exposes five times as many customers to a genuinely bad build. Shadow traffic resolves the tension only partly: mirroring 25% gives 3,000 paired comparisons daily with zero user exposure, yet paired agreement measures output divergence, not resolution, because the shadow answer never meets the customer. Sensitivity is brutal: tightening $\delta$ to one point raises $n$ to roughly 12,800 per arm, so a one-point guarantee at 2% traffic is a seven-week promise nobody should make; widening to three points cuts $n$ to about 1,430 and a six-day 2% canary.
+
+Edge cases break naive gates. A new model may improve average success while harming one language, plan tier or tool path, so segment guardrails need their own minimum counts before promotion. Judge-scored quality drifts when the judge model itself is upgraded mid-canary, confounding the comparison. Blue/green cutover can strand in-flight multi-turn conversations on drained instances unless sessions are pinned or state is externalised. Shadow replicas that call real tools can double-charge customers or duplicate tickets unless side effects are stubbed at the tool layer, not merely hidden in the UI. Retrieval-index swaps add a further trap: old and new embeddings are incomparable, so a mixed fleet answering from two indexes produces incoherent citations within one conversation.
+
+Decision rules follow. If daily volume cannot deliver the computed $n$ within the release window, then shadow first and canary only for behavioural metrics, stating the undetectable $\delta$ explicitly. If any safety or policy-violation rate exceeds its pre-registered absolute ceiling, roll back immediately regardless of $n$, because rare-harm gates are ceilings, not significance tests. If the confidence interval for $\delta$ lies entirely above the non-inferiority margin and latency and cost guardrails hold for two consecutive decision windows, promote one step; if it straddles the margin, hold traffic share rather than expanding on hope. If a segment exceeds 5% of traffic and its interval excludes zero on the harmful side, block promotion even when the aggregate passes.
+
+A subtler statistical trap is regression to the mean in step-up decisions: a canary promoted because its first window looked unusually good will usually look worse at the next share without anything changing, so step criteria should be evaluated on cumulative data rather than the latest slice alone. Cost asymmetry also deserves explicit treatment. Shadow evaluation of a larger candidate model might cost more per mirrored request than production itself; sampling shadow traffic at the rate needed for the paired comparison, rather than mirroring everything, can cut that bill by an order of magnitude while preserving the decision quality. Conversely, blue/green doubles fixed environment cost but buys rollback measured in seconds, which is worth paying for stateful migrations where canary cohorts would write incompatible data. Choosing among the three is therefore an optimisation over detection speed, exposure and fixed cost, not a maturity ranking.
+
+### Sources
+
+- [Google Cloud Deploy — canary deployment strategy](https://cloud.google.com/deploy/docs/deployment-strategies/canary)
+- [AWS CodeDeploy — deployment configurations](https://docs.aws.amazon.com/codedeploy/latest/userguide/deployment-configurations.html)
+
 ## Cheat sheet
 
 - Blue/green = atomic switch, 2x env; canary = % of real traffic; shadow = mirrored, unserved, 2x inference.

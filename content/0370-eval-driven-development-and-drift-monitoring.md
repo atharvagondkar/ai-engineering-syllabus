@@ -96,6 +96,25 @@ Hypothetical: document-QA feature built eval-first: 300 cases across five docume
 
 **Q: How often refresh eval sets?** A: Continuously from production failures; formally review coverage against traffic mix quarterly or on major product changes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Drift monitoring is change detection on a stream, and its mathematics is dominated by the trade-off between detection delay and false alarms. A cumulative sum statistic accumulates evidence that the mean has shifted from a reference $\mu_0$ toward an alternative, resetting when evidence favours stability. Population Stability Index compares binned production proportions $q_i$ with reference proportions $p_i$ through $\sum_i (q_i-p_i)\ln(q_i/p_i)$, which is symmetric in spirit to a divergence and grows when mass moves between bins. Neither statistic knows whether the movement matters. Input drift can be harmless if the new segment is easy, while tiny input movement can be catastrophic if it crosses a policy boundary. Quality drift estimated from sampled judge scores inherits sampling bias: if sampling over-represents short, English, successful sessions, the monitored mean estimates the sampled population rather than the served population. Importance weighting can correct known sampling probabilities, but weights with high variance trade bias for noise and must be clipped with the clipping reported.
+
+$$S_t=\max(0,S_{t-1}+x_t-\mu_0-k),\qquad \mathrm{PSI}=\sum_i (q_i-p_i)\ln\frac{q_i}{p_i}$$
+
+Consider a second hypothetical, distinct from document QA: a travel-planning assistant sees queries mentioning rail passes rise from two percent to nine percent after a marketing campaign. PSI on intent bins reaches $0.28$, conventionally large, yet sampled task success on rail queries is $91\%$ because timetable tools handle them well, so overall quality barely moves. Sensitivity runs the other way for a smaller shift: refund-policy questions rise only from one percent to three percent, PSI stays modest, but success on that slice is $54\%$ after a policy change, dragging overall acceptance down and creating compliance risk. Weighting slices by traffic share multiplied by failure cost would rank the refund shift first despite its smaller PSI. The lesson is that drift alarms should be denominated in expected harm, approximately traffic share times quality drop times cost per failure, not in distributional distance alone.
+
+Edge cases include feedback loops where the system changes the inputs it later monitors, seasonality masquerading as drift every Monday, and delayed labels that make quality drift visible weeks after input drift. A golden set refreshed too eagerly chases production and loses value as a fixed regression anchor; refreshed too rarely, it certifies a vanished world. Judge drift is especially treacherous because the measurement instrument moves while appearing to report model movement, so a frozen human-labelled audit sample must anchor the judge. Concept drift, where the correct answer changes, cannot be detected from inputs alone at all.
+
+Decision rules should route by harm. If PSI exceeds $0.25$ on a major input dimension, then slice quality by the moved bins before retraining anything. If expected harm, traffic share times failure-rate increase, exceeds one percent of sessions, then page the owning team rather than filing a dashboard note. If sampled quality falls but input mix is stable, then suspect model, index or judge change and bisect by version. If a new segment exceeds five percent of traffic with no golden cases, then add cases before the next release gate. If alarms fire on a known seasonal cycle twice, then move to seasonally adjusted baselines instead of widening thresholds blindly.
+
+Monitoring cadence should match the speed at which harm accumulates. High-traffic safety slices warrant hourly checks with tight alarms, while slow-moving quality trends are better judged weekly to avoid chasing noise. Every drift alert needs a named response playbook distinguishing data refresh, index rebuild, prompt revision, model rollback and judge recalibration, because an alarm without a differentiated response trains teams to ignore it. Eval-driven development also implies versioning the failure taxonomy itself: when a new failure class appears in production, adding cases for it is part of closing the incident. The golden set then becomes a living record of everything the system has ever been caught doing wrong.
+
+### Sources
+
+- [Langfuse documentation](https://langfuse.com/docs)
+- [Arize Phoenix documentation](https://arize.com/docs/phoenix)
+
 ## Cheat sheet
 
 - EDD: quality definition + seed eval before tuning; pre-registered launch bars.

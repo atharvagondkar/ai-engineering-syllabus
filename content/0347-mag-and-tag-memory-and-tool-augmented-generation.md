@@ -87,6 +87,26 @@ Hypothetical support assistant, three consecutive user turns. (1) "What's your r
 
 **Q: A query needs all three — how do you orchestrate?** A: Decompose into sub-questions, route each, then synthesise with source attribution per claim so memory-derived, tool-derived and document-derived statements are distinguishable.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Memory retrieval is ranking under decay and conflict, not simple similarity. A common score combines relevance, recency and importance, for example $w_r\mathrm{sim}+w_t e^{-\lambda \Delta t}+w_i\mathrm{imp}$, where half-life is $\ln2/\lambda$. If $\lambda$ corresponds to a 30-day half-life, a preference stated 90 days ago retains weight $1/8$ on the recency term, which may be right for tastes and wrong for allergies or account identifiers; decay must be per memory type, not global. Tool routing has an expected-value form: call a tool when probability it changes the answer times value of correctness exceeds latency, monetary cost and failure risk. For sequential tools with independent success probabilities $p_i$, chain success is $\prod p_i$, so five 95%-reliable calls succeed only about 77% end to end without retries or verification:
+
+$$\mathrm{score}(m)=w_r\mathrm{sim}(q,m)+w_te^{-\lambda\Delta t}+w_i\mathrm{imp}(m),\qquad P(\text{chain})=\prod_{i=1}^{n}p_i$$
+
+Write policy determines memory quality more than read ranking: if extraction writes false facts at rate $f$ per session, stored falsehoods grow linearly unless reconciliation, expiry or user correction removes them. Idempotency keys convert at-least-once tool retries into effectively-once mutations, but only if the downstream system honours them.
+
+**Second hypothetical (labelled, distinct):** a finance assistant stores 12 memories per user monthly and retrieves top 5 per query. After a year there are 144 memories; if 8% are stale or contradicted and ranking is relevance-only, expected stale items in a top-5 set are about 0.4 whenever stale items are topically similar. Adding supersession links so newer facts demote older ones cuts that to near 0.1 in this scenario, while aggressive 14-day decay also drops still-valid standing instructions and hurts task success. Sensitivity: doubling tool chain length from three to six at $p=0.97$ each drops success from 91% to 83%; adding one verification call that catches 80% of failures recovers more than raising model size. If a balance tool costs 300 ms and only changes 2% of answers, routing it unconditionally taxes every query for rare benefit.
+
+Edge cases include memory poisoning through pasted third-party text, one user's memory surfacing in a shared workspace, deleted facts reappearing from summaries, and tools returning enormous payloads that evict instructions. Mutating tools need confirmation thresholds distinct from read tools. Time-sensitive tool results cached as memory become stale facts with confident provenance.
+
+Decision rules: if information is user-specific and persists across sessions, then use MAG with provenance, timestamp and deletion support. If a fact is live, computed or authoritative, then call a tool rather than retrieving text about it. If a tool mutates state, then require idempotency, least-privilege credentials and confirmation above a value threshold. If memory conflict cannot be resolved by recency or source authority, then surface the conflict instead of silently choosing. If chain success $\prod p_i$ falls below target, then add verification, retries with backoff, or shorten the chain.
+
+Evaluation should separate memory precision, memory recall and tool correctness. Inject known facts, change them, delete them, and test whether later answers reflect each state; a system that remembers everything but never updates is a liability dressed as personalisation. Tool evaluation needs contract tests per tool — schema validity, error shapes, timeout behaviour — plus end-to-end tasks where the right tool is ambiguous. Routing accuracy can be measured from labelled intents, and every misroute class suggests a different fix: missing tool, unclear tool description, or memory that should have answered without a call. Privacy review must cover derived memory, not just raw transcripts, because a distilled profile can reveal more than the conversations it came from. Retention defaults, export and deletion therefore belong in the architecture from the first version, not as compliance afterthoughts once memory has accumulated across users and workspaces.
+
+### Sources
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+
 ## Cheat sheet
 
 - RAG = documents, MAG = remembered state across sessions, TAG = live tools/APIs/SQL/code.

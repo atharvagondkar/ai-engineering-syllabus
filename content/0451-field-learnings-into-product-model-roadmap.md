@@ -102,6 +102,27 @@ Hypothetical: across three insurance deployments, FDEs each build a workaround f
 
 **Q5. Example of a field learning that changed the product?** Structure: pattern across accounts, workaround cost, evidence, proposal, shipped change, measured leverage.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A field learning becomes a roadmap item when its leverage exceeds its build cost, and leverage can be estimated rather than asserted. Multiply the number of accounts affected $A$ by the recurring cost per account $C$, in engineer-weeks per deployment or per quarter, by a confidence factor reflecting how well-evidenced the pattern is, then divide by the platform build cost $B$. Scores above one mean the platform investment pays for itself in avoided field work alone, before counting customer value. Frequency evidence also updates beliefs: if a workaround appears in three of the last four comparable deployments, a simple Bayesian intuition says the next deployment probably needs it too, whereas one appearance in ten deployments is an anecdote until corroborated. Attaching labelled failure cases converts the memo from opinion into training and evaluation data, which is often where the compounding value sits.
+
+$$\text{Leverage}=\frac{A \times C \times \text{confidence}}{B}$$
+
+The confidence factor deserves honesty: direct observation across independent customers deserves $0.8$ or more, while a single customer's idiosyncratic process, however loudly reported, deserves $0.3$ until a second account confirms it.
+
+**Second hypothetical.** Imagine, hypothetically, FDEs at five retail deployments each building a workaround for returns-reason classification, because the model confuses damaged-in-transit with customer-changed-mind and the distinction drives carrier chargebacks. Each workaround costs about $1.5$ engineer-weeks to build and tune per deployment, and eight further retail accounts are in the pipeline. With confidence $0.8$ from five independent sightings, expected avoided work is $8\times1.5\times0.8=9.6$ engineer-weeks. Sensitivity check: if the platform fix costs six engineer-weeks, leverage is $9.6/6=1.6$ and the roadmap case is strong; if only two pipeline accounts materialise, avoided work falls to $2.4$ weeks and the same fix is a poor investment unless the labelled cases also improve the base model for other sectors. The memo should therefore state pipeline assumptions explicitly, because the decision flips on them.
+
+Edge cases corrupt field signals in familiar ways. The loudest customer is rarely the most representative, and enterprise accounts with the most FDE attention generate the most memos, biasing the roadmap toward their segment. Survivorship bias hides the deployments that churned quietly, whose learnings never get filed. Confidential customer data cannot travel into a general memo, so failure examples must be sanitised or synthesised without losing the pattern that matters. Workarounds sometimes encode a customer's broken upstream process, and productising them enshrines that brokenness for everyone. Model improvements can also obsolete a requested feature between memo and release, making periodic revalidation worthwhile.
+
+Use thresholds to route learnings. If the same workaround appears at three or more independent accounts, then file a quantified memo with leverage arithmetic and attached eval cases, whether or not anyone asked. If leverage exceeds roughly $1.5$, then argue for roadmap placement in the next planning cycle; between $0.7$ and $1.5$, package it as a reusable asset instead. If a single account's need is deep but unrepresentative, then build it as a priced bespoke extension rather than bending the platform. If the learning concerns model behaviour, then deliver labelled failure cases to the research or model team, not just prose. If a memo's pipeline assumptions change materially, then update the leverage score rather than letting a stale number keep winning arguments.
+
+Close the loop with the FDEs who filed the learning. Telling the field what was built, what was rejected and why keeps memos coming; silence teaches engineers that field reporting is a tax with no return, and the next workaround stays local and invisible. A short note linking the shipped feature to the originating deployments, with the leverage arithmetic that justified it, also calibrates future memos toward evidence rather than volume.
+
+### Sources
+
+- [Palantir — Integrated platforms: AIP, Foundry, and Apollo](https://www.palantir.com/docs/foundry/architecture-center/platforms)
+- [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
 ## Cheat sheet
 
 - Memo format: pattern, accounts affected, workaround cost, evidence, proposal, leverage.

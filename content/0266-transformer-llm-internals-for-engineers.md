@@ -86,6 +86,39 @@ Hypothetical: sizing a self-hosted 70B-parameter model, fp16 weights = 140 GB, o
 
 **Q5. Reasoning/test-time compute trade-off?** More thinking tokens raise accuracy on hard multi-step problems, billed as output cost and latency. Budget by task difficulty and verify gains on evals.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Scaling inside the attention dot product
+
+Queries and keys are vectors whose components are often modelled, at initialisation, as roughly independent with unit variance. Their dot product sums $d_k$ such products, so its variance grows proportionally to $d_k$ and its standard deviation grows as $\sqrt{d_k}$. Without correction, large head dimensions produce extreme logits, softmax saturates toward one position, and gradients through the attention weights become tiny. Dividing by $\sqrt{d_k}$ restores a scale at which softmax remains sensitive to differences without collapsing prematurely.
+
+$$
+\mathrm{Var}(q\cdot k)\approx d_k, \qquad \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^{T}}{\sqrt{d_k}}\right)V
+$$
+
+Prefill and decode stress different resources. Prefill forms attention interactions among prompt positions, so the attention portion grows quadratically with prompt length, although projections and feed-forward layers grow linearly and may dominate at moderate lengths. Decode reuses cached keys and values, avoiding recomputation of earlier positions, but each generated token still reads model weights and an expanding KV cache. Grouped-query attention reduces cache traffic by sharing key and value heads across several query heads. Rotary position embeddings encode relative offset through rotations in query-key space, which helps length generalisation but does not grant unlimited effective context. Attention dilution, training-length limits, and retrieval of irrelevant material still degrade answers long before the advertised window fills.
+
+### A second, quantified scenario
+
+Consider a hypothetical 48-layer model with model width 6,144, six KV heads, head dimension 128, and fp16 cache storage. For a 24,000-token sequence, KV memory is $2 \times 48 \times 6 \times 128 \times 24{,}000 \times 2$ bytes, approximately 3.54 GB for one sequence. Sensitivity to context is linear for cache but quadratic for prefill attention. Extending the prompt to 96,000 tokens raises KV memory to about 14.2 GB per sequence, while attention arithmetic rises roughly sixteenfold. Using the approximation $4Ln^2d$ floating-point operations for query-key products and value mixing across $L$ layers gives about $6.8\times10^{14}$ operations at $n=24{,}000$ and $d=6{,}144$; at an effective 350 TFLOP/s, that component alone takes near 1.9 seconds. The same estimate at 96,000 tokens exceeds thirty seconds before projections, feed-forward work, memory movement, and queueing. Real kernels, sparsity, and hardware differ, yet the scaling lesson survives: long prompts tax first-token latency far more aggressively than they tax cache size.
+
+### Behavioural consequences engineers misread
+
+Tokenisers split rare names, numbers, and some scripts into many pieces, so equal character counts can imply very unequal cost and reasoning difficulty. Repeated boilerplate in a prompt consumes attention budget and may anchor the model on stale instructions. Sampling temperature interacts with truncation: high temperature with tight top-p can still produce conservative text, while modest temperature over a flat distribution can wander. Greedy decoding can loop because the locally most likely continuation reinforces its own phrasing. Mixture-of-experts routing may send unusual tokens to undertrained experts, creating slice-specific failures hidden by average benchmarks. Quantisation error is not uniform across layers or activation outliers, so equal bit widths do not guarantee equal quality loss. Reasoning traces can also contain confident but invalid intermediate steps; more test-time tokens help only when the model can search, verify, or backtrack effectively.
+
+### Rules derived from the mechanics
+
+- If p95 prompt length doubles, then budget roughly four times the prefill attention work and remeasure time to first token before promising the same SLO.
+- If KV cache per sequence multiplied by target concurrency exceeds half of GPU memory, then reduce context, quantise cache, share prefixes, or add replicas.
+- If extraction requires exact values, then use near-greedy sampling plus schema validation rather than relying on temperature alone.
+- If a language or code slice tokenises at twice the English rate, then set its context and cost budgets in tokens measured on that slice.
+- If reasoning-token spend rises without eval gains on hard cases, then cap thinking by task class and route trivial requests to a non-reasoning path.
+
+### Sources
+
+- [Attention Is All You Need](https://arxiv.org/abs/1706.03762)
+- [RoFormer: Enhanced Transformer with Rotary Position Embedding](https://arxiv.org/abs/2104.09864)
+
 ## Cheat sheet
 
 - Attention: softmax(QKᵀ/√d_k)V, causal mask, multi-head; RoPE positions.

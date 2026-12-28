@@ -95,6 +95,31 @@ Hypothetical: 128 experts, top-2 routing, batch 4,096 tokens per step across 8 G
 
 **Q5. Small-batch latency serving of MoE?** Model answer: many experts idle, per-expert batches tiny, communication overhead relatively large; consider dense model or expert pruning/quantisation for latency tiers.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Mixture-of-experts serving is governed by the maximum loaded device, not by average utilisation. Each token activates top-$k$ of $E$ experts, so expected tokens per expert in a batch of $T$ tokens is $kT/E$ only under uniform routing; real routers produce skewed distributions that vary by domain, language and prompt template. When experts are sharded across GPUs, step time is set by the GPU whose resident experts receive the most tokens, plus all-to-all dispatch and combine traffic. Load imbalance therefore converts directly into idle silicon on every other device, and adding more expert-parallel ranks can worsen tail behaviour if placement ignores observed routing statistics.
+
+$$\mathbb{E}[n_e]=\frac{kT}{E},\qquad \mathrm{imbalance}=\frac{\max_g \sum_{e\in g} n_e}{\mathrm{mean}_g \sum_{e\in g} n_e},\qquad V_{\mathrm{a2a/layer}}\approx 2Tk h b$$
+
+The all-to-all term counts dispatch and combine, each moving hidden vectors for every token-expert pair. Small per-expert token counts also break kernel efficiency: an expert receiving 8 tokens runs a skinny matmul dominated by weight reads, so grouping tokens by expert and using grouped GEMM is essential, and below some tokens-per-expert threshold the MoE layer behaves like many tiny dense layers. Capacity factors that cap tokens per expert protect step time but drop or reroute overflow, trading quality for latency predictability; in serving, dropping user tokens is usually unacceptable, so overflow becomes queueing instead.
+
+**Second hypothetical (distinct from the worked example).** Take 64 experts, top-2 routing, batch 2,048 tokens per step, hidden size 4096, FP8 activations. Balanced load gives $2\times2048/64=64$ tokens per expert, and all-to-all volume per layer is about $2\times2048\times2\times4096\approx33.5$ MB, or roughly 1.6 GB across 48 layers per step before protocol inefficiency. If a popular code-formatting expert attracts 5x mean load, its device may take twice the expert compute of peers, stretching step time even though fleet-average utilisation looks moderate. Sensitivity: doubling batch to 4,096 doubles tokens per expert and improves grouped-GEMM efficiency while doubling all-to-all bytes; replicating the hot expert on four devices quarters its per-device load at the cost of memory for copies; switching top-2 to top-1 halves dispatch volume and expert compute but may cost quality that must be measured, not assumed.
+
+Edge cases include router collapse toward a few experts on out-of-distribution traffic, expert weights for rare languages sitting cold yet consuming HBM, and placement that was balanced for training data but not for production mix. Node failures are sharper than in dense serving because losing one expert-parallel rank removes specific experts, not a uniform slice of every layer. Quantising experts aggressively can shift router behaviour if gate and expert precision interact, and speculative decoding interacts awkwardly because draft acceptance changes token distribution per expert. Observability must therefore include per-expert token counts, per-device step time and all-to-all wait, not just aggregate tokens per second.
+
+Decision rules with thresholds:
+
+- If imbalance ratio exceeds about 1.3 sustained, then rebalance placement or replicate hot experts before adding capacity.
+- If median tokens per expert per step fall under roughly 32, then increase batch, reduce expert parallelism, or accept that grouped kernels are weight-bound.
+- If all-to-all wait exceeds 20% of step time, then revisit topology, expert placement locality and top-$k$ before tuning compute kernels.
+- If total expert memory forces quantisation that fails quality gates, then consider fewer, larger experts or dense models at the same memory budget.
+- If traffic mix shifts materially, then re-measure routing statistics; placement decisions expire with the distribution that justified them.
+
+### Sources
+
+- [Switch Transformers: Scaling to Trillion Parameter Models with Simple and Efficient Sparsity](https://arxiv.org/abs/2101.03961)
+- [DeepSeek-V3 Technical Report](https://arxiv.org/abs/2412.19437)
+
 ## Cheat sheet
 
 - Total params set memory; top-k active params set compute/token.

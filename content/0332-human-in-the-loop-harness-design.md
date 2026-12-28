@@ -101,6 +101,31 @@ Accessibility of the approval interface matters under time pressure: mobile-frie
 
 **Q5. How do human decisions improve the system?** Edits/rejections become eval cases and policy-tuning data; clusters of edits point at extraction or prompt fixes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Approval queues obey queueing theory whether or not anyone models them. If interrupts arrive at rate $\lambda$ per hour, each decision takes a reviewer an average of $1/\mu$ hours, and $c$ reviewers staff the queue, utilisation is $\rho = \lambda/(c\mu)$. As $\rho$ approaches one, waiting time does not grow linearly — it explodes, because random arrival bursts have no slack capacity to drain into. Little's law ties the visible backlog to the wait: $L = \lambda W$, where $L$ is the average number waiting and $W$ the average time in queue. A design target of $\rho \le 0.7$ at peak arrival, not at daily average, is what keeps the tail of $W$ compatible with an SLA:
+
+$$\rho = \frac{\lambda}{c\mu} \le 0.7, \qquad L = \lambda W.$$
+
+The same framing prices gate placement. Every action class routed to humans adds its arrival rate to $\lambda$; a class generating many low-risk interrupts does not merely waste reviewer minutes, it raises $\rho$ for the genuinely dangerous classes sharing the queue, delaying them and training reviewers to skim. Separating queues by risk is therefore a latency intervention, not just an organisational preference, and auto-approval thresholds should be set by their effect on total $\lambda$ as much as by per-action risk.
+
+Second, hypothetical example: a vendor-onboarding agent interrupts for bank-detail verification 90 times per day across an 8-hour window, so $\lambda \approx 11.25$ per hour, and each verification takes about 6 minutes, giving $\mu = 10$ per hour per reviewer. Two reviewers yield $\rho = 11.25/20 = 0.56$, comfortable; one reviewer yields $\rho = 1.125$, an unstable queue whose backlog grows without bound despite the daily totals looking almost feasible. Sensitivity check: if a product launch doubles arrivals to $\lambda = 22.5$ per hour, two reviewers sit at $\rho = 1.125$ and the queue again diverges, while three reviewers restore $\rho = 0.75$ — still above the 0.7 comfort line, so either a fourth reviewer at peak hours or narrowing which verifications interrupt (auto-approving exact matches against a trusted registry, say) is required. Note the asymmetry: halving decision time through better evidence packaging doubles $\mu$ and is often cheaper than headcount.
+
+Edge cases: parked runs hold state that can go stale while awaiting decision — prices move, inventory sells, the customer's situation changes — so resume logic must revalidate assumptions rather than blindly executing the approved proposal. Approvers shown the model's rationale before the raw evidence anchor on it; presenting evidence first and rationale second measurably changes scrutiny. Escalation paths that page the same person who already ignored the queue add noise without capacity. Audit logs that record the decision but not the exact context displayed cannot reconstruct whether the approver was misled by the interface. Finally, clarification interrupts aimed at the end user have no queue at all, so their timeout semantics differ: abandoning the run may be correct where parking it forever is not.
+
+Decision rules with thresholds:
+
+- If forecast peak utilisation $\rho$ exceeds 0.7, then add reviewers, narrow interrupt scope, or cut decision time before launch; never staff to the daily average.
+- If median time-to-decide exceeds the SLA for two consecutive weeks, then treat it as a scope problem first and a staffing problem second.
+- If an action class shows approval above 98% with edits under 1% over 300 decisions, then move it to auto-approval with sampled audit and reclaim its queue capacity.
+- If parked state can go stale within the approval SLA, then revalidate prices, availability, and permissions on resume and re-interrupt if they changed materially.
+- If reviewers cannot decide routine cases within about two minutes from the packaged context, then redesign the evidence package before blaming reviewer speed.
+
+### Sources
+
+- [Anthropic, Building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+- [OpenAI Agents SDK, human-in-the-loop](https://openai.github.io/openai-agents-python/human_in_the_loop/)
+
 ## Cheat sheet
 
 - Designed interrupt points: irreversible, low-confidence, stuck, regulated.

@@ -97,6 +97,36 @@ Hypothetical: a bank builds a relationship-manager copilot with ADK. The root ag
 
 **Q5. How do you evaluate agents on this platform?** Golden datasets in CI, trajectory and groundedness scoring, online sampled evaluation, and promotion thresholds — measured per agent version.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Context, sessions and memory economics, derived
+
+Gemini Enterprise Agent Platform (the evolution of Vertex AI) separates three state tiers with different cost curves: the model's context window (paid per token, per call), Sessions (the ordered event record of one conversation), and Memory Bank (extracted long-term facts retrieved across sessions). Resending a session of length $L$ tokens on every turn repeats the quadratic trap: over $m$ turns input cost grows as $\approx s m^2/2$ for per-turn growth $s$. Retrieving $k$ memories of average length $\ell$ instead costs a near-constant $k\ell$ tokens per turn, so memory pays for itself once $s m/2 > k\ell$, typically within a handful of turns for chatty agents.
+
+$$C_{turn}\approx p_{in}\big(S_{sys}+k\ell+L_{recent}\big)+p_{out}y,\qquad \text{memory wins when } k\ell+L_{recent} < \frac{s m}{2}$$
+
+Retrieval quality bounds the benefit: if Memory Bank recall of relevant facts is $r$ and precision is $q$, the agent sees $k q$ useful facts and $(1-r)$ of what it needed is missing, so increasing $k$ trades token cost and distraction (low $q$ facts) against coverage. Delegated identity changes the security equation rather than the cost one: tools executing as the user inherit row-level security, so authorisation is enforced by the data layer instead of by prompt discipline.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a field-service copilot runs 8,000 sessions/day, $m=18$ turns each, $s=900$ tokens of growth per turn. Full-history resend averages about $900\times18/2=8{,}100$ history tokens per call late in the session; retrieving $k=8$ memories at $\ell=60$ tokens plus a 1,500-token recent window costs about 1,980 tokens — roughly a $4\times$ input saving on long sessions, before counting latency. Sensitivity: if sessions are mostly $m=3$ turns, memory extraction and retrieval overhead never pays back and plain session context is simpler and cheaper; if memory precision drops to $q=0.5$, half the retrieved facts are noise, and in this hypothetical groundedness falls despite lower cost — so tune $k$ and extraction prompts on evals, not on token spend alone. Multi-regional Memory Bank paired with regional runtimes also reintroduces residency questions for the stored facts.
+
+### Edge cases and failure modes
+
+Renames are a real migration hazard: Vertex AI / Agent Engine names map onto Agent Runtime, Sessions and Memory Bank, while API resources and IAM permissions may retain older identifiers — pin SDK versions and test IAM after upgrades, since broad roles have had session/memory permissions removed in favour of specific roles. Memory extraction is a model call with its own failure modes: it can store hallucinated preferences, sensitive facts without consent, or stale facts that later override correct user statements; provide inspection, TTL and deletion, and scope memories per user and agent. Sub-agent delegation multiplies tool-permission surface — the root agent's identity and each tool's required scopes must be audited as a graph, not per agent. Grounded search over enterprise corpora inherits ACL sync lag from source systems, so revocation testing matters as much here as in any RAG stack.
+
+### Decision rules
+
+- If median $m$ is under ~5 turns, then skip long-term memory; if sessions are long or recurring per user, then Memory Bank with measured $r$ and $q$ earns its cost.
+- If a tool touches user-scoped data, then require delegated user identity so data-layer ACLs apply; service identity only for genuinely shared resources.
+- If memory precision $q$ on evals falls below ~0.8, then reduce $k$, tighten extraction, or require confirmation before storing — do not compensate with a bigger context window.
+- If upgrading SDKs across the Vertex AI → Gemini Enterprise rename, then re-run IAM and session/memory integration tests before rollout, not after.
+
+### Sources
+
+- [Google Cloud — Gemini Enterprise Agent Platform, agents overview](https://cloud.google.com/gemini-enterprise-agent-platform/agents)
+- [Google Cloud — Use Memory Bank with ADK](https://cloud.google.com/gemini-enterprise-agent-platform/scale/memory-bank/use-with-adk)
+
 ## Cheat sheet
 
 - Evolution of Vertex AI; agent is the deployable unit.

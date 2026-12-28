@@ -95,6 +95,25 @@ Hypothetical: prompts average 6k tokens, outputs 400 tokens, KV 128 KB/token. KV
 
 **Q5. Does it help TTFT?** Model answer: not inherently — transfer and extra queueing add to TTFT; it protects ITL and lets prefill scale independently, which can stabilise TTFT under load.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Disaggregation separates compute-heavy prefill from bandwidth-heavy decode so each pool can be sized and scheduled for its own bottleneck, at the price of transferring KV state between them. Pool sizing follows Little's law and GPU-seconds, not request counts. If requests arrive at rate $\lambda$ and prefill consumes $g_p$ GPU-seconds per request, the prefill pool needs at least $\lambda g_p$ GPUs before headroom. Decode occupancy depends on output length and batching: a request generating $O$ tokens at step time $t$ in a batch of $B$ consumes roughly $Ot/B$ GPU-seconds. Aggregate transfer demand is $\lambda$ multiplied by prompt tokens and KV bytes per token, which often becomes the hidden constraint that decides whether the architecture is viable at all.
+
+$$N_{\text{prefill}}\gtrsim\lambda g_p,\qquad g_{\text{decode}}\approx\frac{O\cdot t_{\text{step}}}{B},\qquad W_{\text{KV}}=\lambda\cdot P\cdot2LHdb$$
+
+**Second hypothetical (distinct from the worked example).** Suppose traffic is 20 requests/s, prompts average 4,000 tokens, outputs average 250 tokens, and KV footprint is 96 KiB per token. Each request transfers about 384 MiB of KV, so aggregate demand is roughly 7.5 GiB/s, about 64 Gbit/s before protocol overhead and imbalance. If prefill takes 0.12 GPU-seconds per request, the prefill pool needs at least 2.4 GPUs, so three to four with headroom. If decode step time is 30 ms at batch 64, decode consumes $250\cdot0.03/64\approx0.117$ GPU-seconds per request, a similar pool size. Sensitivity is asymmetric: doubling prompt length doubles transfer demand and roughly doubles prefill work, while doubling output length leaves transfer unchanged but doubles decode occupancy. A pool ratio tuned for chat can therefore be badly wrong for summarisation or code generation.
+
+Multimodal encode adds a third phase with its own profile: vision or audio encoders may be compute-heavy, bursty and sensitive to image resolution, and their embeddings must move to the language-model pool. Failure handling is harder than in a colocated engine because a request can complete prefill, fail during transfer, and need either retry with duplicate work or fallback to local execution. Backpressure must propagate from decode to prefill, otherwise prefill GPUs produce KV faster than decode can consume it and buffers become a memory leak with good branding. Prefix-cache locality can also be lost when the router sends a session to a prefill replica that does not hold its history. At small scale, extra pools strand capacity: one idle prefill GPU cannot help a decode surge.
+
+Disaggregate only when interference is measured, not imagined. If colocated chunked prefill already meets time-to-first-token and inter-token SLOs at target load, then keep the simpler system. If prompt lengths are long, outputs are substantial, and p99 inter-token latency breaches mainly during prefill bursts, then pilot separate pools. If aggregate KV transfer demand exceeds about half of sustained interconnect capacity, then upgrade placement or bandwidth before scaling request rate. If the prompt-to-output ratio shifts by more than roughly twofold between traffic classes, then route classes to differently sized pool pairs. If encode work exceeds about a quarter of end-to-end GPU-seconds for multimodal traffic, then size and schedule encoders explicitly rather than hiding them inside prefill capacity.
+
+Goodput is the honest objective for disaggregation. Count requests that meet both time-to-first-token and inter-token targets per GPU, because a design can raise raw throughput by favouring short prompts while starving the long-context users who motivated the split. Placement matters as much as pool ratio: prefill and decode replicas paired within fast interconnect reach behave differently from pairs crossing a congested fabric, so the router should treat transfer path as part of capacity. Failure drills should kill a decode replica mid-generation and a prefill replica mid-transfer, verifying that retries do not duplicate user-visible tokens or leak KV buffers.
+
+### Sources
+
+- [DistServe: disaggregating prefill and decoding (arXiv:2401.09670)](https://arxiv.org/abs/2401.09670)
+- [Splitwise: phase splitting for LLM inference (arXiv:2311.18677)](https://arxiv.org/abs/2311.18677)
+
 ## Cheat sheet
 
 - Separate pools for compute-bound prefill and bandwidth-bound decode; KV moves between them.

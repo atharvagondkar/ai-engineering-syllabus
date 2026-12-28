@@ -63,6 +63,28 @@ Overlapping tools with near-identical descriptions, guaranteeing selection error
 **Q: Why output schemas?** A: Structured content enables reliable chaining, host rendering and validation instead of prose parsing.
 **Q: How do you version tool changes?** A: Tool-list diffs in CI, selection evals re-run, staged rollout, host notification of breaking schema changes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Tool selection is a classification problem, and its difficulty scales combinatorially. With $T$ tools in the catalogue, there are $\binom{T}{2}$ pairs that could be confused with each other; doubling the catalogue roughly quadruples the confusion surface while only doubling the token cost of definitions. That is why description quality matters more as servers accumulate: each description must discriminate its tool from its nearest neighbours, not merely describe it in isolation. The highest-value sentence in a description is usually the negative one — "not for product documentation; use `search_product_docs` instead" — because it directly attacks the dominant confusion pair. Evals should therefore report a confusion matrix, not just top-line accuracy, so authors can see which pair to disambiguate next:
+
+$$
+\text{confusion pairs}=\binom{T}{2}=\frac{T(T-1)}{2}, \qquad \text{definition cost per turn}=T\times d\ \text{tokens}
+$$
+
+Schema design has a similar measurable structure. Every required field is a chance for the model to omit or hallucinate a value; every free-text field where an enum would do is a chance for a near-miss string the server must reject. Constraining inputs — enums, patterns, numeric bounds, defaults for the common case — converts model errors into either impossible or recoverable. Output design completes the contract: structured content with stable identifiers lets the next step chain without re-parsing prose, and error messages that name the offending argument and the acceptable range turn a failed call into a corrected retry instead of a loop.
+
+Consider a hypothetical operations server grown to $T=48$ tools averaging $d=160$ definition tokens: the catalogue costs 7,680 tokens per turn and presents $\binom{48}{2}=1{,}128$ confusion pairs. An eval of 300 tasks shows 88% selection accuracy, with most errors concentrated in three pairs. Sensitivity check: merging or retiring 12 rarely used tools cuts the catalogue to 36 tools, definition cost to 5,760 tokens, and confusion pairs to 630 — a 44% reduction in confusion surface from a 25% reduction in tools. Alternatively, rewriting just the six descriptions involved in the top confusion pairs, adding explicit not-when boundaries, might lift accuracy several points at zero token cost. The quantitative lesson is to spend effort where the confusion matrix points, and to treat tool count itself as a cost centre with quadratic side effects.
+
+Edge cases: annotations that lie, whether through sloppiness or malice, poison host policy — a destructive tool marked read-only may be auto-approved, so hosts should treat annotations from untrusted servers as claims to verify, and servers must enforce safety regardless of their own hints. Schemas with `additionalProperties` left open invite the model to invent parameters that are silently ignored, masking misunderstandings. Defaults that differ between description text and server behaviour teach the model wrong expectations. Renaming a tool breaks prompts, evals and user habits simultaneously; treat renames as breaking API changes with a deprecation window. Very long descriptions crowd out siblings and can contain instructions that manipulate the model beyond the tool's purpose, which is tool poisoning by the author.
+
+Decision rules: if two tools are confused in more than about 2% of eval tasks, then rewrite both descriptions with mutual boundaries or merge the tools. If a field has fewer than roughly twenty legitimate values, then make it an enum. If a tool is destructive or irreversible, then annotate it honestly and require host approval, whatever the selection evals say. If catalogue definitions exceed about 10% of the context window, then prune, merge or load tools per task. If a schema or description changes, then diff the tool list in CI and re-run selection evals before release, including for supposedly cosmetic edits.
+
+Finally, treat tool definitions as published API documentation for two audiences at once: the model selecting among them today, and the human reviewer deciding whether the server's capabilities are acceptable. A description that is precise enough for the model is usually precise enough for the reviewer, and vagueness that frustrates one should alarm the other. Publishing the same definitions in developer docs keeps both audiences reading a single contract instead of drifting copies.
+
+### Sources
+- [MCP specification: Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
+- [JSON Schema Validation specification](https://json-schema.org/draft/2020-12/json-schema-validation)
+
 ## Cheat sheet
 - Names verb-noun and distinct; descriptions state boundaries vs siblings.
 - Enums, defaults, constraints and examples in input schemas; validate server-side.

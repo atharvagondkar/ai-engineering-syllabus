@@ -100,6 +100,27 @@ Hypothetical: a bank requires the agent platform inside its Azure subscription, 
 
 **Q5. Who operates what?** Explicit RACI: patching, on-call, incident bridge, capacity, model updates; ambiguity here becomes the first incident's second problem.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The governing quantity inside a customer boundary is not build speed but time-to-value, because approvals run on the customer's calendar rather than yours. Decompose it as discovery, then the longer of build and security approval if they genuinely run in parallel, then cutover: with $T_b$ for build weeks and $T_s$ for security-review weeks, parallelism is worth exactly $\min(T_b,T_s)$ weeks compared with serial working, which is why evidence packs started in week one are worth more than extra engineers added in week five.
+
+$$T_{\mathrm{value}} = T_{\mathrm{discover}} + \max(T_b, T_s) + T_{\mathrm{cutover}}$$
+
+A second cost hides in egress. If the design assumes vendor-side telemetry, package registries, model endpoints and licence checks, each denied flow needs a substitute: mirrored images, an allowlisted proxy, private endpoints, or signed offline bundles. Count denied flows $k$ and price each substitute at roughly half to two engineer-weeks including the customer's change process; a design with six denied flows therefore carries three to twelve weeks of hidden work before any feature code matters. Mapping every outbound dependency in the first architecture session converts that surprise into a priced line item the sponsor can trade against scope.
+
+**Second hypothetical.** Suppose, hypothetically, a pharmaceutical firm wants a literature-triage agent inside its AWS account, with no internet egress and data pinned to one region. Discovery takes one week, build five weeks, security approval eight weeks, cutover one week. Run serially that is fifteen weeks; run in parallel it is $1+\max(5,8)+1=10$ weeks, and the critical path is the approval, not the code. Sensitivity check: if approval slips to twelve weeks because a new sub-processor review is triggered, parallel delivery becomes fourteen weeks and adding two engineers to compress build from five weeks to three changes nothing at all, whereas pre-answering the sub-processor question in week one protects four weeks. Conversely, if approval were only four weeks, build becomes critical and staffing helps again. The derivation tells you where effort pays before you spend it.
+
+Edge cases are usually mundane and therefore missed. Private DNS zones can resolve a model hostname to a public address from one subnet and a private address from another, producing intermittent failures that look like model flakiness. Customer-managed keys rotate or get disabled by an over-broad policy, and every encrypted artefact becomes unreadable at once. SAML clock skew of a few minutes breaks federated login only for the service account nobody tested. The approved-services list may exclude the vector database your reference architecture assumes, or permit it only in a region where the chosen model is unavailable. Air-gapped installs break the quiet assumption that you can pull a hotfix image during an incident, so rollback artefacts must be staged inside the boundary before go-live, not fetched during the outage.
+
+Decision rules follow from the arithmetic. If egress is zero, then design for signed, versioned, offline-deliverable bundles from day one and rehearse an upgrade before launch. If $T_s > T_b + 2$ weeks, then staff the evidence pack before staffing features, and put the customer's security reviewer on the weekly cadence. If a required service is not on the approved list, then either substitute an approved equivalent or start the exception process immediately; never build on the assumption the exception lands. If model availability and data residency regions do not overlap, then escalate to a topology decision (self-hosted weights, regional exception, or reduced data scope) before writing integration code. If you cannot rehearse rollback inside the boundary, then you are not ready for production traffic, whatever the demo shows.
+
+A useful rehearsal is the cold-start test: from a clean account or namespace, using only artefacts already inside the boundary and the written runbook, can the customer's operator install, configure identity, connect the model endpoint and process one real document end to end? Time it. If that exercise needs a vendor laptop, an undocumented allowlist entry or a package pulled from the public internet, the deployment is not yet inside the customer's environment in any operationally meaningful sense, whatever the architecture diagram claims.
+
+### Sources
+
+- [AWS PrivateLink documentation](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html)
+- [Palantir Sovereign AI OS reference architecture](https://www.palantir.com/sovereignaios)
+
 ## Cheat sheet
 
 - Constraint inventory first: network/egress, identity, approved services, keys, logging, change control.

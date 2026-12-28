@@ -96,6 +96,27 @@ Hypothetical: discovery for a support-operations deployment. Sponsors believe ag
 
 **Q5. What artefacts end discovery?** Workflow map, quantified pain ranking, data/systems inventory with access paths, constraints log, and pilot scope candidates with success metrics.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Discovery is measurement under a small-sample budget, and its precision can be computed before anyone shadows a user. Estimating the share of time spent on an activity within margin $e$ at 95% confidence needs roughly
+
+$$n \approx \frac{1.96^2\,p(1-p)}{e^2}$$
+
+independent observations; for $p$ near 0.3 and $e=0.05$, that is about 323 timed observations, far more than two days of shadowing usually yields — which is why qualitative shadowing must be triangulated with system logs that already count queue waits, touches and rework. Agreement between two observers coding the same workflow should be checked with Cohen's kappa, $\kappa=(p_o-p_e)/(1-p_e)$; below about 0.6 the activity taxonomy itself is ambiguous and time shares built on it are fiction. The economic filter is equally explicit: an activity is worth automating only if volume times minutes times error cost exceeds build and change-management cost, and the binding constraint is often approval latency rather than task time, which no model accelerates.
+
+Second hypothetical: discovery at a procurement team whose leaders believe buyers spend most time drafting purchase orders. Logging 410 timed observations across three weeks, corroborated by ERP timestamps, shows drafting at 14% of cycle time, while chasing supplier confirmations takes 31%, resolving invoice mismatches 24%, and waiting on budget approvals 19% of elapsed time. The pilot therefore targets confirmation chasing and mismatch explanation, with success measured as purchase-order cycle time rather than drafting speed. Sensitivity: if the observation sample had covered only month-end week, mismatch share would read near 38% and the team would over-build for a seasonal peak; stratifying observations across the calendar cycle protects the estimate. If kappa between the two observers coding mismatch subtypes is only 0.45, the taxonomy is merged before any sizing claim is made.
+
+Edge cases are social as much as statistical. Users perform differently while shadowed, and senior operators' shortcuts may be policy violations the agent must not learn. Sponsors describe the official process; the real process lives in spreadsheets and chat threads that discovery must surface without shaming their owners. Pain expressed loudest in interviews is often low-volume, while high-volume drudgery is normalised and unreported. Data access promised in kickoff may take weeks of security review, so discovery should sequence work that needs no production data first. Finally, a workflow map without exception paths is a demo script: the 15% of cases that break the happy path usually carry most of the cost and risk.
+
+Decision rules: if timed observations number under about 100, report shares as ranges and lean on system logs before committing scope. If observer kappa is below 0.6, fix the taxonomy and re-code rather than averaging disagreements. If waiting time exceeds hands-on time, target the approval or handoff design before automating the task itself. If an activity's volume-times-minutes product cannot repay build cost within two quarters, deprioritise it however painful interviews say it is. If exception cases exceed roughly a fifth of volume, map them as first-class paths in the pilot design.
+
+Interview technique affects measurement quality: asking operators to walk through the last concrete case, rather than describing the process in general, surfaces exceptions and workarounds that abstract questions miss. Artefact collection — screenshots, spreadsheets, ticket exports — anchors the workflow map in evidence that sponsors cannot reinterpret later. Discovery should also inventory decision rights: who may approve, override or stop the process, because an agent design that ignores those rights will be routed around. A short written playback to operators, correcting the map before sponsors see it, both improves accuracy and builds the trust the pilot will later spend. The deliverable is not a diagram but a ranked, costed list of intervention points with the evidence behind each.
+
+### Sources
+
+- [OpenAI — forward deployed engineering for enterprise AI](https://openai.com/business/forward-deployed-engineering/)
+- [Anthropic — building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
 ## Cheat sheet
 
 - Layers: sponsor, manager, user (shadowing), data/systems; triangulate claims against data.

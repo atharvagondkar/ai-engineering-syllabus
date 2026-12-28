@@ -94,6 +94,41 @@ Argument correctness deserves finer decomposition than a single pass rate. Categ
 
 **Q: Mock vs real tools in CI?** A: Mocks for deterministic gating; periodic sandbox runs to catch schema/behaviour drift. Never gate releases on flaky live dependencies.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Decomposing tool-call accuracy so fixes have addresses
+
+A tool call succeeds only if selection, arguments and sequencing all hold, so overall accuracy factorises approximately as
+
+$$
+P(\text{correct call}) \approx P(\text{right tool}) \times P(\text{valid args}\mid\text{tool}) \times P(\text{right values}\mid\text{valid}),
+$$
+
+with a further factor for calling at the right time and stopping afterwards. Each factor has a different owner: selection errors implicate tool descriptions and routing; schema-invalid arguments implicate constrained decoding or schema design; valid-but-wrong values implicate reasoning and grounding in conversation state; sequencing errors implicate planning. Reporting one blended number hides which lever to pull. The factorisation also sets expectations: three stages at 97% each compound to $0.97^3\approx0.91$, so a "91% tool accuracy" system may have no single bad stage, just multiplication. Conversely, exact-match argument scoring understates quality when multiple argument sets are acceptable (default parameters omitted versus explicit), while execution-based scoring — run the call, compare resulting state — credits equivalent calls but requires a sandbox and can mask dangerous-but-lucky calls that happened to land safely.
+
+Abstention deserves its own term: on requests needing no tool, the correct behaviour is not calling. Measure false-call rate separately, because systems tuned for recall on tool-needed cases often hallucinate calls on chit-chat or unanswerable requests.
+
+### A second quantified example (hypothetical)
+
+Imagine, hypothetically, evaluating a CRM assistant over 1,200 scripted tasks. Right-tool selection is 94%, schema-valid arguments given the right tool 96%, correct values given valid arguments 89%, giving overall $\approx0.94\times0.96\times0.89\approx0.80$. Error analysis shows value errors concentrate in date ranges (31% of value errors) and account identifiers copied from earlier turns (24%). Adding a date-normalisation helper and requiring identifier echo-back from a lookup call lifts value accuracy to 94% in this scenario, moving overall to about $0.94\times0.96\times0.94\approx0.85$ — five points from two targeted fixes, more than a model upgrade was projected to give. Sensitivity check: exact-match scoring counted 4% of calls wrong that execution scoring showed equivalent (omitted defaults), so true functional accuracy is nearer 84% before fixes; but execution scoring also passed 1.5% of calls that mutated the wrong record and coincidentally matched expected state on checked fields, so neither scorer alone is trustworthy for write operations. Report both, and adjudicate disagreements manually.
+
+### Edge cases and failure modes
+
+Tool descriptions that overlap ("search_orders" versus "get_order") create irreducible selection ambiguity no model can resolve; the eval is then measuring API design. Versioned tools change schemas under a frozen eval set. Parallel calls with hidden dependencies race each other. Error recovery — retrying with corrected arguments after a 400 response — is invisible to single-turn evals yet decides real task success. Adversarial tool outputs (a retrieved record containing instructions) test whether the model treats tool results as data or commands. Long tool catalogues degrade selection as distractors multiply, so evals with five tools do not predict behaviour with eighty.
+
+### Decision rules
+
+- If selection accuracy trails argument accuracy by 5+ points, then rewrite tool names and descriptions before changing the model.
+- If schema-invalid arguments exceed about 2%, then enforce constrained decoding or server-side validation with model-visible errors.
+- If exact-match and execution scores differ by over 3 points, then adjudicate disagreements; one scorer is mismeasuring equivalence or safety.
+- If false-call rate on no-tool requests exceeds roughly 3%, then add explicit abstention cases and a no-call option to training or prompts.
+- If write operations are involved, then require state-diff verification beyond the fields the task checks, because lucky mutations are failures.
+
+### Sources
+
+- [Gorilla: Large Language Model Connected with Massive APIs](https://arxiv.org/abs/2305.15334)
+- [ToolLLM: Facilitating Large Language Models to Master 16000+ Real-world APIs](https://arxiv.org/abs/2307.16789)
+
 ## Cheat sheet
 
 - Measure selection, arguments (per-field), necessity, sequencing, recovery.

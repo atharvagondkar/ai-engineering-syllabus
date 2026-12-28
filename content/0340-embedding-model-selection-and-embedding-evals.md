@@ -98,6 +98,26 @@ Query-side caching and batching also belong in the cost model: repeated or near-
 
 **Q5. How do you build the eval set?** Real queries, judged relevant passages, hard negatives, language/type segments; refresh as distribution shifts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Recall is a set-overlap statistic, not a probability that an answer is right. For query $q$ with relevant set $R_q$ and retrieved set $S_k$ of size $k$, $\mathrm{Recall@k}=|R_q\cap S_k|/|R_q|$, whereas precision divides by $k$ and MRR uses only the first relevant rank. When $|R_q|$ is one, each query scores 0 or 1, so averaging 200 queries gives standard error near $\sqrt{p(1-p)/200}$, about 3.5 points at $p=0.5$. Model gaps below roughly two standard errors are noise unless queries are paired and a paired test is used. Graded relevance needs nDCG, whose discount makes rank 1 worth far more than rank 10:
+
+$$\mathrm{nDCG@k}=\frac{\sum_{i=1}^{k}(2^{rel_i}-1)/\log_2(i+1)}{\sum_{i=1}^{k}(2^{rel_i^*}-1)/\log_2(i+1)}$$
+
+where $rel_i^*$ is the ideal ordering. Storage and scan bandwidth scale as $Ndb$ for $N$ chunks, dimension $d$ and $b$ bytes, so doubling $d$ doubles memory even if recall gains one point. Matryoshka truncation changes $d$ after encoding; ordinary truncation does not, because coordinates were not ordered by importance during training. Query encoding cost also matters at high QPS: a model twice as slow to embed queries can dominate p95 even with a smaller index.
+
+**Second hypothetical (labelled, distinct):** a legal corpus has 400 judged queries, 25% code-heavy. Model X scores recall@10 0.88 overall and 0.70 on codes, implying 0.94 elsewhere; model Y scores 0.86 overall and 0.84 on codes, implying about 0.87 elsewhere. If code queries rise to 50% of traffic, X falls to $0.5(0.94)+0.5(0.70)=0.82$ while Y becomes $0.5(0.87)+0.5(0.84)=0.855$, reversing the ranking without either model changing. Sensitivity: at 800 queries the standard error shrinks by $\sqrt{2}$ versus 400, so a 1.5-point paired gap may become actionable; at 100 queries it should not trigger costly re-embedding. Weighting segments by revenue or risk rather than traffic can reverse the choice again, so weights must be declared before seeing results.
+
+Edge cases include near-duplicate gold passages inflating recall, answers spanning two chunks so neither alone is judged relevant, and instruction prefixes applied at indexing but not query time. Long passages can win by containing more terms while diluting the exact clause, and multilingual tokenisation may truncate a passage earlier than its English twin. Identifier-heavy text often needs lexical retrieval because embeddings smooth over digits that carry all the meaning. Score distributions also shift with corpus growth, so a fixed similarity threshold calibrated on 10,000 chunks misbehaves at ten million.
+
+Decision rules: if the paired recall@10 gap is under 2 points and its interval crosses zero, then choose on cost, latency and licence. If any segment above 15% of traffic trails the aggregate by over 8 points, then require a segment fix or hybrid retrieval before launch. If halving dimension loses under 0.5 points, then adopt the smaller index and spend saved memory on rescoring. If exact identifiers drive failures, then add BM25 or grep instead of a larger embedding model. If re-embedding cost exceeds a month of serving savings, then defer migration to a scheduled rebuild.
+
+A subtler derivation concerns pooling judgements. If assessors label only pooled top results from candidate systems, unpooled relevant passages are treated as irrelevant, biasing recall against a new model that finds different material. Pool depth should cover every candidate's top $k$, and residual unjudged rate should be reported beside recall. Likewise, chunking is a confounder: changing chunk size changes $|R_q|$ and gold mapping, so model bake-offs must freeze chunking, index parameters and $k$, or attribute gains to the pipeline rather than the encoder. Finally, normalisation interacts with quantisation: int8 codes of unit vectors preserve cosine ranking better than codes of vectors with wide magnitude spread, so evaluate the exact stored representation, not the float original. A model winning in float32 can lose after binary quantisation if its information is spread thinly across coordinates rather than concentrated in signs. Report the full operating point — dimension, precision, index, latency and segment scores — because that bundle, not the model name, is what production actually runs.
+
+### Sources
+- [MTEB: Massive Text Embedding Benchmark](https://arxiv.org/abs/2210.07316)
+- [Matryoshka Representation Learning](https://arxiv.org/abs/2205.13147)
+
 ## Cheat sheet
 
 - Evaluate on your corpus/queries; leaderboards are hints, not verdicts.

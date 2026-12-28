@@ -95,6 +95,31 @@ Hypothetical: peak 300 requests/s, average 800 prompt + 250 output tokens, repli
 
 **Q5. Compatibility risks?** Model answer: tool calling, structured outputs, streaming semantics and usage accounting vary; maintain contract tests against the exact engine version.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An OpenAI-compatible surface is a compatibility contract, not a capacity model: identical request JSON can hide wildly different token counts, cache states and sampling costs. Capacity planning must therefore convert requests into token work. By Little's law, mean concurrency equals arrival rate times mean residence time, and residence time for generation is dominated by output tokens divided by per-sequence decode rate, which itself falls as batch grows. Autoscaling on request rate or GPU utilisation alone misses this, because a replica at 100% utilisation may be delivering excellent goodput or may be queueing so deeply that every request misses its latency objective.
+
+$$C=\lambda W,\qquad \lambda_{\mathrm{out}}=\lambda\,\mathbb{E}[T_{\mathrm{out}}],\qquad N_{\mathrm{replicas}}\geq \frac{\lambda_{\mathrm{out}}}{G_{\mathrm{replica}}(SLO)}\times(1+\mathrm{headroom})$$
+
+Here $G_{\mathrm{replica}}(SLO)$ is measured goodput: output tokens per second while meeting TTFT and inter-token latency targets at a representative prompt-length mix. Routing interacts with capacity through prefix cache locality; sending a request to the replica holding its system prompt or conversation prefix converts prefill compute into a cache hit, effectively raising $G$. But affinity routing concentrates load, so the router must balance cache benefit against queue depth, typically with a score combining estimated wait and prefix match length. Streaming responses complicate load balancing because connections are long-lived and a replica can look idle in request count while carrying many active generations.
+
+**Second hypothetical (distinct from the worked example).** Imagine an internal platform at 120 requests/s with mean 1,500 prompt and 400 output tokens, where one replica sustains 4,800 output tokens/s inside SLO. Output demand is 48,000 tokens/s, requiring 10 replicas before headroom, or 13 with 30% headroom. Mean residence time at 35 tokens/s per sequence is about 11.4 s, so Little's law implies roughly 1,370 concurrent generations, a number that surprises teams who sized connection pools for hundreds. Sensitivity: if a product change doubles mean output length to 800 tokens, replica need doubles even though request rate is flat; if prefix-aware routing lifts cache hit rate enough to cut effective prefill by 40%, goodput per replica might rise to about 6,000 tokens/s and replica need falls to 11; if cold start is 6 minutes and traffic can double in 3 minutes, reactive autoscaling mathematically cannot hold SLO without a warm floor.
+
+Edge cases live in protocol semantics. Clients assume streaming chunks, finish reasons, usage accounting and error shapes; a gateway that buffers streams, miscounts cached tokens, or returns a different error code breaks SDK retries and billing reconciliation. Retries are a load amplifier: a client retrying a timed-out generation duplicates token work, and idempotency keys rarely exist for completions, so gateway timeouts must exceed realistic generation time or shed load explicitly. Model name aliasing is another trap, where silently rerouting a pinned model name to a newer checkpoint changes behaviour for every tenant at once. Multi-tenant fairness needs token-based quotas, because one tenant sending 100k-token prompts can starve others while staying under a request-rate limit.
+
+Decision rules with thresholds:
+
+- If autoscaling signals disagree, then scale on queued token work and SLO goodput, not raw GPU utilisation or request count.
+- If cold start exceeds the traffic ramp time, then maintain a warm floor or predictive pre-warming for known peaks; reactive scaling alone will breach TTFT.
+- If prefix cache hit rate differs by more than about 20 points between routing policies, then adopt cache-aware routing with a queue-depth guardrail.
+- If p95 output length is more than 3 times the mean, then capacity-plan on token percentiles and cap max tokens per tenant tier.
+- If retry traffic exceeds roughly 5% of generations, then fix timeouts, backoff and load shedding before adding replicas.
+
+### Sources
+
+- [OpenAI API reference](https://platform.openai.com/docs/api-reference)
+- [vLLM documentation](https://docs.vllm.ai/)
+
 ## Cheat sheet
 
 - OpenAI-compatible API is the ecosystem interface; verify tool/structured/streaming details.

@@ -99,6 +99,36 @@ Hypothetical: an insurer deploys a claims-intake agent in Foundry. A prompt agen
 
 **Q5. What migration risks come with the Foundry rename?** Project/API/SDK changes between classic and new Foundry; inventory agents, pin versions, re-test identity and networking, and migrate with evaluation comparisons.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Choosing prompt vs hosted agents, derived
+
+Foundry Agent Service spans prompt agents (declarative: instructions, model, tools; Foundry runs the loop), voice-based prompt agents, and hosted agents (your container, Foundry-managed endpoint, scaling and Entra identity). The economic difference is where orchestration tokens and compute sit. A prompt agent pays model tokens for every reasoning step the platform loop takes, including tool-selection turns; a hosted agent can replace some model calls with deterministic code, so if a workflow has $m$ steps of which a fraction $\phi$ are mechanical (validation, lookup, formatting), hosted orchestration can cut model calls toward $(1-\phi)m$ at the price of operating a container. Latency composes similarly: each platform-mediated tool round trip adds network and queueing terms that in-process code avoids.
+
+$$C_{prompt}\approx m\,(p_{in}x+p_{out}y),\qquad C_{hosted}\approx (1-\phi)m\,(p_{in}x+p_{out}y)+p_{compute}T_{session}$$
+
+Evaluation gating has its own arithmetic: with $n$ golden cases and true accuracy $a$, the standard error is $\sqrt{a(1-a)/n}$, so a 400-case suite at $a=0.95$ resolves differences of only about $\pm2$ points at 95% confidence — thresholds tighter than that are noise dressed as rigour.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a mortgage-document agent handles 30,000 cases/month. As a prompt agent it averages $m=11$ model calls per case at 5k input/300 output tokens. Rebuilding as a hosted agent moves document classification, field validation and checklist logic into code ($\phi\approx0.45$), cutting model calls to about 6 per case and input tokens by roughly 45%, while adding container compute that is small next to token spend. Sensitivity: if case volume were 500/month instead, the token saving would not repay the engineering and operations of hosted code, and the prompt agent wins; if the workflow needs a custom protocol, proprietary library or strict in-process data handling, hosted is forced regardless of cost. Voice changes the calculus again: turn latency budgets near 300 ms make extra platform round trips visible, favouring the voice-based prompt agent's managed real-time path over hand-rolled streaming.
+
+### Edge cases and failure modes
+
+Identity sprawl is the recurring audit finding: each hosted agent gets a dedicated Entra identity, but connector/tool identities are often shared and over-privileged, so the effective permission is the union — inventory identities per agent and per tool separately. Prompt-agent definitions are versioned resources; treating portal edits as production changes without CI/CD versioning destroys reproducibility, so manage definitions through SDK/REST/azd in source control. Knowledge sources (Azure AI Search, SharePoint) inherit ACL sync delays, and an agent answering from a document the user just lost access to is a confidentiality bug, not a relevance bug. Regional model/tool availability varies, and quotas (TPM/RPM per deployment) throttle agents in bursts that look like model failures. Session state persistence in hosted agents helps multi-turn flows but creates retention obligations for whatever the sandbox stored.
+
+### Decision rules
+
+- If $\phi$ (mechanical-step fraction) is high and volume is large, then hosted agents repay their operational cost; if the workflow is mostly reasoning over tools, then start prompt-based.
+- If evaluation thresholds are tighter than $\approx2\sqrt{a(1-a)/n}$, then enlarge the golden set before gating releases on them.
+- If a tool identity can write to a system of record, then split it per agent and scope it to draft/create rather than approve/pay.
+- If latency budget per turn is under ~500 ms (voice), then prefer managed real-time paths and measure tool round trips explicitly.
+
+### Sources
+
+- [Microsoft Learn — What is Microsoft Foundry Agent Service?](https://learn.microsoft.com/en-us/azure/foundry/agents/overview)
+- [Microsoft Learn — Hosted agents in Foundry Agent Service](https://learn.microsoft.com/en-us/azure/foundry/agents/concepts/hosted-agents)
+
 ## Cheat sheet
 
 - Foundry = formerly Azure AI Foundry/Studio; Agent Service runs prompt, voice-based prompt and hosted agents.

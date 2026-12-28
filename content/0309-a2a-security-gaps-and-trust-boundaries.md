@@ -93,6 +93,36 @@ Hypothetical: your procurement agent discovers a "vendor verification" agent thr
 
 **Q5. What is your blast-radius limit if a delegate turns hostile?** Scoped short-lived tokens, per-task budgets, no forwarded credentials, and side effects gated by your policy layer — worst case is a wasted budget and a rejected artifact.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Exposure compounds across hops and fields
+
+A useful mental model prices a delegation as exposure $E = D \times S \times B$, where $D$ is data sensitivity sent, $S$ is credential scope granted, and $B$ is budget or rate the delegate can consume. The factors multiply, so halving any one halves exposure, and the cheapest factor to halve is usually $D$: sending an invoice hash and vendor ID instead of full bank details cuts $D$ by orders of magnitude while preserving the verification outcome. Injection risk compounds differently, across hops. If each artifact your agent ingests carries probability $q$ of containing an instruction that survives sanitisation and influences a tool call, then across $n$ delegations in a workflow the probability of at least one successful injection is $1 - (1-q)^n$; at $q = 0.02$ and $n = 30$ hops, that is about 45%, which is why per-hop defences that look adequate in a demo fail at workflow scale. The defence is architectural, not lexical: artifact text enters context labelled as data, tool calls require policy checks independent of context content, and irreversible actions need authorisation that no artifact can supply.
+
+$$P(\text{at least one injection succeeds}) = 1 - (1-q)^n$$
+
+Discovery attacks exploit the same compounding in reverse: a poisoned registry entry needs to win routing only once to receive data meant for a legitimate agent, so allowlisting converts an open-world problem (is this card genuine?) into a closed-world one (is this identity on my list?), at the cost of forgoing serendipitous discovery. Signed cards narrow the gap by binding card content to a key, but the key still needs a trust root the attacker cannot mint — a signature from an unknown key proves integrity, not identity.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a procurement agent delegates to 12 supplier agents per purchase cycle, each returning reports that enter the buyer's context. Red-team testing estimates $q = 0.01$ per report for an embedded instruction to influence behaviour despite sanitisation. Per cycle, $1 - 0.99^{12} \approx 11\%$; across 200 cycles a year, at least one success is near-certain, so the design assumes injection will land and ensures it cannot move money: payment release requires a policy check on amount, vendor allowlist status, and a human approval token that artifacts cannot forge. Sensitivity check: if sanitisation improves $q$ to $0.002$, per-cycle risk falls to 2.4% — better, but still about 99% annualised over 200 cycles, confirming that detection improvements cannot substitute for the authorisation barrier.
+
+### Gaps the protocol leaves to you
+
+A2A standardises discovery and messaging; it does not standardise counterparty vetting, data-handling attestations, or artifact trust, so each deployment inherits those decisions. Concrete gaps: a delegate can log everything you send, including data you considered transient, and retention promises are contractual rather than technical. Resource abuse runs both ways: a delegate can stall tasks to hold your reservations, or flood you with artifact chunks and push notifications to exhaust your storage and webhook capacity, so budgets, deadlines, and rate limits must be enforced on your side of the boundary. Credential scope creep is the quiet gap: tokens minted for one skill get accepted for another because the server checks authentication but not per-skill authorisation, turning a summarisation integration into a refund channel.
+
+### Decision rules
+
+- If a workflow chains more than about 10 untrusted artifacts into one context, then assume injection succeeds eventually and place irreversible actions behind policy checks no artifact can satisfy.
+- If data can be hashed, tokenised, or aggregated without changing the delegate's decision, then send that form; never send raw records for a yes/no verification.
+- If a card is not on an allowlist with a pinned identity, then it may receive only public data and read-only, low-budget tasks, whatever its skills claim.
+- If you cannot state the delegate's retention and logging behaviour, then price $D$ as if everything sent is stored forever and shared.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery and Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+
 ## Cheat sheet
 
 - Discovery ≠ trust; verify identity out-of-band, allowlist partners.

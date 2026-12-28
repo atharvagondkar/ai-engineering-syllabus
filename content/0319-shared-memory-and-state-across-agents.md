@@ -97,6 +97,28 @@ Retrieval quality decides whether shared memory helps or harms: retrieving irrel
 
 **Q5. How does forgetting work?** TTLs, supersession, and deletion workflows covering primary store, indexes and derived summaries, tested like any other feature.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Shared memory is a retrieval problem multiplied by a trust problem. An agent benefits only if a relevant memory is retrieved, is still true, and is permitted for this user and purpose. If retrieval recall is $R$, precision is $P$, and a fraction $\sigma$ of stored facts have gone stale, the probability that a surfaced memory actually helps is bounded by roughly $R(1-\sigma)$, while irrelevant or stale memories actively mislead because models tend to use provided context. Write policy matters as much as read policy: every low-value episode written dilutes future retrieval, so memory quality follows a signal-to-noise dynamic in which indiscriminate writing degrades the store it was meant to enrich.
+
+$$P(\text{helpful})\lesssim R\,(1-\sigma),\qquad \sigma\approx1-e^{-\lambda a},\qquad \text{precision}=\frac{\text{relevant retrieved}}{\text{all retrieved}}$$
+
+where $\lambda$ is the fact-change rate and $a$ memory age. Different fact classes need different half-lives: a customer's address, a stated preference, and a one-off mood should not share a retention rule. Provenance and write-time confidence let readers discount old or inferred memories instead of treating the store as ground truth.
+
+**Second hypothetical (distinct from the support/billing/sales example above).** A tutoring system shares memory across maths, physics, and chemistry agents: misconceptions, mastered topics, and preferred explanation style. In a hypothetical term, 1,200 memories are written per student cohort; retrieval returns five memories per session with 70% precision. If 15% of mastery records are stale because the student has since learned the topic, about $5\times0.7\times0.85\approx3$ surfaced memories per session are both relevant and current, while roughly one is relevant-but-stale and prompts redundant re-teaching. Sensitivity: adding a 45-day expiry and a "superseded by later assessment" link cuts staleness to 5%, raising useful memories to about 3.3 and halving redundant re-teaching. Conversely, writing every session transcript as memory drops precision to a hypothetical 45%, and useful memories fall despite the store containing more information.
+
+Edge cases: one user's memory leaks into another's session through a shared cache key; an inferred sensitive attribute is stored and later surfaced inappropriately; a poisoned or mistaken memory is repeatedly retrieved and reinforced because each use looks like confirmation; deletion requests remove the source record but not derived summaries or embeddings; and agents disagree about the same fact with no version order, so behaviour depends on retrieval luck. Consent scope is also an edge case — memory written for support may not be legitimate input to sales persuasion.
+
+Decision rules: if retrieval precision on sampled sessions is below 60%, then tighten write policy and ranking before adding memory volume. If a fact class has $\lambda a>0.2$ at typical retrieval age, then expire, revalidate, or label it stale in context. If a memory lacks provenance, author, and timestamp, then do not share it across agents. If deletion cannot reach derived summaries and embeddings, then do not write that data class to shared memory. If two agents hold conflicting versions, then resolve by source authority and recency explicitly, never by retrieval order.
+
+Write-time decisions should be auditable. For each memory, record who or what asserted it, whether it was stated, observed, or inferred, the consent scope, and the retention class, then sample writes weekly for accuracy the way one samples retrieval. Inferred memories deserve a lower default trust and, for sensitive classes, should not be written at all. Users also need a legible surface: what is remembered, why it was used in a given answer, and how to correct or delete it. Correction must propagate to summaries and embeddings, or the system will politely accept the correction and continue behaving from the old copy.
+
+Retention schedules should be reviewed with the same seriousness as access control, because every month of unnecessary storage is a month of unnecessary exposure and retrieval noise.
+
+### Sources
+- [Generative Agents: Interactive Simulacra of Human Behavior](https://arxiv.org/abs/2304.03442)
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+
 ## Cheat sheet
 
 - Share facts/artifacts/episodes; keep reasoning and secrets private.

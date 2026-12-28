@@ -89,6 +89,26 @@ Hypothetical toy graph: entities {Maya Chen, Northwind, Helios Labs, Priya Nair,
 
 **Q: How do you debug a wrong answer?** A: Check in order: was the fact extracted, was the query entity linked, did PPR rank the right passage in top-k, did the reader use it. Each stage needs its own logged artefact.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Personalized PageRank is a random walk with restart: follow an edge with probability $d$ or teleport to seed distribution $s$ with probability $1-d$. Its fixed point $r=(1-d)s+dP^Tr$, with $P$ row-normalised adjacency, expands over path lengths as $r=(1-d)\sum_{t\ge0}d^t(P^T)^ts$. A node $h$ hops away receives mass scaled near $d^h$ times branching dilution, so $d=0.5$ gives two-hop evidence roughly a quarter of seed-scale weight before degree effects, while $d=0.85$ reaches farther but lets hubs accumulate mass. Effective horizon is about $1/(1-d)$ steps. Passage scoring sums entity mass, so long passages mentioning many mediocre entities can outrank a short passage with the decisive one unless length normalisation is applied:
+
+$$r=(1-d)\sum_{t=0}^{\infty}d^t(P^T)^ts,\qquad \mathrm{score}(p)=\frac{\sum_{e\in p}r_e}{|p|^{\alpha}}$$
+
+LightRAG has different failure algebra: low-level and high-level results are unioned under a token budget, so if thematic relations consume fraction $f$, detail evidence receives only $1-f$; ranking within each level does not guarantee the right split across levels. Keyword extraction errors therefore become budget-allocation errors.
+
+**Second hypothetical (labelled, distinct):** a supply-chain graph has 2 million entities and average degree 6, hence about 12 million edges. Power iteration costs $O(|E|)$ per sweep; 20 sweeps are 240 million edge relaxations, feasible in optimised sparse code but wasteful per query without local push approximations that expand only where residual mass exceeds a threshold. Sensitivity: raising $d$ from 0.5 to 0.8 lengthens horizon from about 2 to 5 steps, improving three-hop recall while increasing hub contamination in skewed graphs; lowering synonymy threshold from 0.8 to 0.7 merges more aliases but can fuse distinct subsidiaries sharing a brand stem. Seeding with three entities instead of one dilutes each seed to $1/3$ under uniform $s$, which can bury the one chain that mattered.
+
+Edge cases include seed entities absent from the graph, pronouns hiding subjects during extraction, and reversed relation direction when directed edges are treated as undirected. LightRAG may emit a theme where a part number was needed. Incremental inserts create duplicate entities that split PPR mass between twins, and stale edges keep deleted relationships retrievable. Passage nodes in later HippoRAG variants help grounding but add another node type whose degree can distort diffusion.
+
+Decision rules: if questions need two or more hops and extraction recall exceeds 0.85, then PPR retrieval is worth graph cost. If questions mix themes and details with frequent updates, then dual-level LightRAG retrieval is the safer default. If top passages share one hub entity, then add degree penalisation or lower $d$ before adding passages. If seed-linking confidence is low, then fall back to vector retrieval rather than diffusing from a wrong entity. If passage lengths vary over about 5x, then tune $\alpha$ on labelled multi-hop questions.
+
+Local push algorithms make PPR practical at query time by maintaining residual mass and expanding only nodes whose residual exceeds a threshold $\epsilon$; work then scales with volume of the explored neighbourhood rather than whole graph, at approximation error controlled by $\epsilon$. This changes capacity planning: hub-heavy graphs still explode neighbourhoods, so degree caps or hub splitting may matter more than raw entity count. For LightRAG, profile update behaviour separately: incremental insertion avoids rebuilds, but repeated merges can accumulate description text until entity profiles bloat context; cap profile length and re-summarise periodically. Both systems should log the retrieval artefact — seed entities, PPR top nodes, or low- and high-level keywords — because answer errors are otherwise indistinguishable from generation errors. A useful ablation is oracle seeding: if supplying gold query entities fixes answers, invest in linking; if not, extraction or passage ranking is the bottleneck and better seeds will not save the design.
+
+### Sources
+- [LightRAG: Simple and Fast Retrieval-Augmented Generation](https://arxiv.org/abs/2410.05779)
+- [HippoRAG: Neurobiologically Inspired Long-Term Memory for Large Language Models](https://arxiv.org/abs/2405.14831)
+
 ## Cheat sheet
 
 - LightRAG: low-level (entities) + high-level (themes) keyword retrieval over an incrementally updatable graph.

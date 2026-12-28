@@ -98,6 +98,31 @@ Approval gates need staffing design, not just UI: who approves at 2 a.m., what q
 
 Sandbox snapshots add a recovery dimension: checkpointing the workspace before risky operations lets the agent experiment freely and roll back cleanly, which often matters more for productivity than raw isolation strength.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An approval gate is an economic decision disguised as a safety feature. Let an action class carry probability $q$ of being harmful or wrong if executed unreviewed, expected loss $L$ when it is, and let review cost $C$ per gate once approver time and delay are honestly priced. Gating everything in the class costs $C$ per action and, if reviewers catch a fraction $d$ of bad actions, leaves residual expected loss $qL(1-d)$. The gate earns its keep only when $qLd > C$, which rearranges into a threshold on expected loss rather than on any single field like amount:
+
+$$\text{gate iff } qL > \frac{C}{d}, \qquad \text{equivalently } L > \frac{C}{qd}.$$
+
+This explains why amount thresholds alone misfire: a large but routine, reversible, well-tested transfer may have tiny $q$, while a small irreversible deletion aimed at a production bucket has modest $L$ in currency and enormous $L$ in recovery time. Sandbox layering follows a parallel multiplication. If filesystem scoping, egress denial, and credential absence each independently stop a fraction of escape paths, the residual exposure is the product of the individual miss rates — but only under independence. A single misconfigured identity that grants both network egress and credential access collapses the product back to one layer, which is why isolation audits should hunt for correlated failures rather than counting controls.
+
+Second, hypothetical example: an agent tidying a data lake proposes deleting stale partitions. Review costs about 6 dollars of engineer time and delay per gate ($C=6$), reviewers catch $d=0.9$ of bad deletions, and history suggests $q=0.01$ of proposals target a partition that is actually needed, with recovery loss $L=\$4{,}000$. Then $qLd = 0.01 \times 4000 \times 0.9 = \$36$ saved per gate against \$6 spent, so gating clearly pays. Sensitivity check: if better dry-run diffs cut $q$ to $0.001$, the saving falls to \$3.60 per gate, below the 6-dollar cost, and the right move flips — auto-approve deletions that pass the dry-run checks, keep gates for partitions younger than 90 days where $q$ remains higher, and spend the saved approver attention on sampling audits. The threshold formula also shows why improving proposal quality ($q$) and improving reviewer catch rate ($d$) are substitutes for gating volume.
+
+Edge cases: approval requests that bundle many actions into one click defeat review, because the approver cannot partially accept; split bundles so each irreversible item is individually decidable. Time-of-check versus time-of-use gaps let an approved action execute against changed state — the file approved for deletion is replaced before execution — so approval should bind to a hash of parameters and target state, rechecked at execution. Sandboxes leak through side channels nobody listed: DNS queries encoding data in subdomains, package-registry uploads, timing channels, and error messages that echo secrets into logs outside the boundary. Permissions granted to a tool rather than to an action class quietly widen when a new tool version adds capabilities under the same name.
+
+Decision rules with thresholds:
+
+- If $qL$ for an action class, estimated from incident and edit history, exceeds roughly ten times the review cost, then gate it; if it falls below review cost for two consecutive months, then demote it to sampled post-hoc audit.
+- If an action is irreversible and touches production data, then gate it regardless of amount, and bind approval to a parameter hash rechecked at execution.
+- If approval rate for a class exceeds 98% with near-zero edits over 200 decisions, then treat the gate as fatigue risk and either automate with tighter caps or investigate rubber-stamping.
+- If untrusted code or untrusted input drives execution, then require microVM-class isolation; containers suffice only when both code and inputs are trusted.
+- If egress is needed, then allowlist named domains with per-domain purpose; any wildcard egress rule requires the same review as a credential grant.
+
+### Sources
+
+- [gVisor documentation](https://gvisor.dev/docs/)
+- [Firecracker microVM project](https://github.com/firecracker-microvm/firecracker)
+
 ## Cheat sheet
 
 - Model proposes; deterministic policy + sandbox dispose.

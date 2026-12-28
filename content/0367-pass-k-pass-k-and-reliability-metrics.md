@@ -89,6 +89,25 @@ Reliability metrics also interact with system design choices that change the mea
 
 **Q: How many repeats for credible estimates?** A: Enough that confidence intervals on pass^k are narrower than decision-relevant differences; typically n=8–20 per task for agent suites, fewer tasks with more repeats if reliability is the question.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Pass@k and pass^k are expectations over tasks of two different events, and confusing their estimators creates a subtle finite-sample bias. Run one task $n$ times and observe $c$ successes. Drawing $k$ distinct runs without replacement, the probability that none succeeds is the number of all-failure subsets divided by all subsets, while the probability that every drawn run succeeds is the number of all-success subsets divided by all subsets. Hence the unbiased per-task estimators use hypergeometric ratios rather than plugging $\hat p=c/n$ into $1-(1-\hat p)^k$ or $\hat p^k$. The plug-in versions are biased because a nonlinear function of an estimate is not an unbiased estimate of that function; Jensen's inequality already warns that curvature matters, and the bias is worst when $n$ is barely above $k$ or when $c$ is near zero or $n$. Averaging must also happen per task first. Pooling all trials across easy and impossible tasks destroys the heterogeneity that reliability analysis exists to expose, since $E[p_i^k]$ is generally far from $(E[p_i])^k$ when task difficulties differ.
+
+$$\widehat{\mathrm{pass@k}}=1-\frac{\binom{n-c}{k}}{\binom{n}{k}},\qquad \widehat{\mathrm{pass}^k}=\frac{\binom{c}{k}}{\binom{n}{k}}$$
+
+Take a second hypothetical, distinct from invoice processing: a database-migration agent is tried $n=20$ times on one schema-change task and succeeds $c=14$ times. For $k=5$, pass@5 is $1-\binom{6}{5}/\binom{20}{5}=1-6/15504\approx0.9996$, while pass^5 is $\binom{14}{5}/\binom{20}{5}=2002/15504\approx0.129$. The plug-in reliability estimate $0.7^5=0.168$ overstates consistency by about thirty percent relative to the unbiased value. Sensitivity is asymmetric: one additional success, $c=15$, lifts pass^5 to $\binom{15}{5}/15504\approx0.194$, a fifty percent relative jump, whereas pass@5 barely moves because it was already saturated. That asymmetry is operationally important. Capability metrics saturate and hide remaining variance; reliability metrics remain sensitive precisely in the regime where unattended deployment is being debated.
+
+Several edge cases invalidate the independence story behind both formulas. Retries that share a cached plan, a warm sandbox or the same retrieved documents are positively correlated, so effective sample size is smaller than $n$. A verifier used for best-of-k selection may prefer fluent wrong answers, making pass@k measure selector failure rather than generation coverage. When $c<k$, pass^k is exactly zero for that task, which is correct for the estimator but should not be read as proof that $k$ consecutive successes are impossible in production. Conversely, tasks never attempted because the harness crashed are missing not at random and must count as failures or be modelled explicitly.
+
+Use decision rules tied to exposure. If users receive one attempt and errors are costly, then gate on pass^4 or pass^8 with a lower confidence bound, not on mean success. If a trustworthy verifier can choose among attempts, then pass@k is relevant only after subtracting verifier false-accept cost. If $n<2k$, then collect more trials before comparing systems, because estimator variance dominates. If pass@k is above $0.98$ while pass^k is below $0.50$, then invest in variance reduction, disambiguation and guardrails rather than more raw capability. If per-task $c$ is bimodal at zero and $n$, then fix missing capabilities before tuning sampling temperature.
+
+Reporting should include the distribution behind the headline numbers, because two systems with identical pass^k can fail in opposite ways. One may have many tasks near fifty percent success, suggesting ambiguity or variance that clarification and self-checking can fix, while another may have a block of always-failing tasks indicating missing tools or permissions. Cost per successful task belongs beside reliability, since raising $k$ through retries buys success with latency and spend, and a verifier's false-accept rate caps the value of best-of-k selection. Confidence intervals should be computed by resampling tasks rather than trials, preserving within-task correlation. Without that, repeated trials create an illusion of precision about a task population that was sampled only once.
+
+### Sources
+
+- [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374)
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+
 ## Cheat sheet
 
 - Pass@k = at least one success (capability); pass^k = all succeed (reliability).

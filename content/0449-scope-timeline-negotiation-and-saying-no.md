@@ -97,6 +97,27 @@ Hypothetical: mid-pilot, a sponsor asks to add two more document types and a sec
 
 **Q5. Executive pressure to launch before gates pass?** Present risk quantified, phased-launch alternatives, and consequences; escalate through steering with options, hold non-negotiables.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Scope negotiation is capacity arithmetic with a political wrapper. A team with velocity $v$ points per week and $w$ weeks remaining has capacity $C=vw$; any addition of $\Delta S$ points, plus its integration and evaluation overhead, either consumes buffer, displaces existing scope, or moves the date by roughly $\Delta S/v$ weeks. The triangle of scope, date and quality is not a metaphor: fixing two corners determines the third, and pretending otherwise merely chooses quality as the silent variable, which for AI systems means thinner evals and a launch that discovers its failure modes in front of users. Coordination overhead makes additions superlinear, because each new document type, department or integration multiplies the test matrix; a useful correction is to price an addition at its build cost times $1.2$ to $1.5$ when it touches shared evaluation or training surfaces.
+
+$$\Delta T \approx \frac{\Delta S \times (1+\text{overhead})}{v}, \qquad \text{utilisation}=\frac{\text{committed scope}}{vw}$$
+
+Utilisation above about $85\%$ leaves no absorption capacity for incidents, access delays or the customer's own review cycles, so plans at $100\%$ utilisation are not ambitious but fragile.
+
+**Second hypothetical.** Imagine, hypothetically, a hospital pilot adding discharge-summary drafting for two departments, with six weeks to a go/no-go review, velocity of ten points a week, and fifty-two points already committed, a utilisation near $87\%$. Mid-pilot, the sponsor asks to add a third department and a second language. The build is estimated at fourteen points, but the second language needs its own labelled eval set and clinician review, adding six points of overhead, so the true addition is twenty points, or two weeks at current velocity. Sensitivity check: if velocity drops $20\%$ because clinician reviewers are pulled into winter pressures, capacity falls to forty-eight points and even the original scope no longer fits, making the addition a three-week slip. The costed options write themselves: accept the addition and move go/no-go by two weeks, drop the planned analytics dashboard worth twelve points and add only the department, or defer both to phase two with the decision criteria agreed now.
+
+Edge cases test whether the arithmetic survives contact with organisations. Regulatory or safety scope is not negotiable in the same currency; a required audit log cannot be traded for a dashboard. The person asking may lack authority to move the date, so agreement in the room dissolves later unless the actual decision-maker signs the trade. Sunk cost distorts judgement when a half-built feature argues for its own completion despite weak pilot signal. Enthusiasm from a successful demo generates requests that feel small because the demo hid the evaluation, training and support load behind each addition. Conversely, a flat refusal without costed options teaches sponsors to route around the FDE.
+
+Use rules that make trades explicit. If utilisation already exceeds $85\%$, then any addition must displace at least $1.2$ times its own size in existing scope or move the date in writing. If the date is externally fixed, by a board meeting or regulatory deadline, then scope is the only variable and the cut list should be agreed before it is needed. If an addition touches evaluation, training or support, then price the overhead multiplier rather than the build alone. If the requester cannot authorise the corresponding date or scope change, then escalate the decision to whoever can, with the options costed. If quality gates would be the thing compressed, then say so plainly and quantify the launch risk, because that is the trade actually being proposed.
+
+Log every agreed trade in a decision record the sponsor has seen, including what was dropped, what date moved and what risk was accepted. Memory of corridor conversations diverges within weeks, and the record is what prevents the dropped feature from reappearing as an assumed commitment at the next steering group. It also protects the sponsor, who can show their own leadership that the change was a priced choice rather than vendor slippage discovered after the fact.
+
+### Sources
+
+- [OpenAI — Forward Deployed Engineer role](<https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/>)
+- [Palantir — Architecture Center](https://www.palantir.com/docs/foundry/architecture-center)
+
 ## Cheat sheet
 
 - Anchor on SOW: scope, non-goals, metrics, go/no-go date.

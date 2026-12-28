@@ -4,6 +4,9 @@
 <title>AI vs ML vs deep learning vs GenAI · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-vs-ml-vs-deep-learning-vs-genai">AI vs ML vs deep learning vs GenAI</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>AI vs ML vs deep learning vs GenAI</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 830 words · ~4 min read</div><article><h1 id="ai-vs-ml-vs-deep-learning-vs-genai">AI vs ML vs deep learning vs GenAI</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Artificial intelligence (AI) is the broad engineering goal: systems that perceive, reason, decide, or act toward an objective. Machine learning (ML) is a subset in which behaviour is fitted from data rather than fully hand-coded. Deep learning (DL) is ML using multi-layer neural networks that learn hierarchical representations. Generative AI (GenAI) is the subset — usually DL-based — that models a distribution and samples new artefacts: text, images, audio, code. The nesting is AI ⊃ ML ⊃ DL, with GenAI mostly inside DL but not identical to it: a discriminative image classifier is DL but not generative; a rule-based chess engine is AI but not ML.</p>
@@ -492,7 +495,24 @@
 <pre><code>P(x₁..x_T) = Π_t P(x_t | x_&lt;t)</code></pre>
 <p>Training maximises log-likelihood of observed tokens; generation samples token by token. Discriminative models estimate P(y|x) directly (logistic regression, BERT classifier); generative classifiers model P(x,y) or P(x|y)P(y) (naive Bayes, diffusion, LLM). Scale matters quantitatively: classical ML thrives on 10³–10⁶ tabular rows; DL typically needs 10⁵+ examples or pretraining; frontier GenAI pretraining uses 10¹²–10¹³ tokens. Inference cost also differs by orders of magnitude: a gradient-boosted tree scores in microseconds on CPU, an LLM call generating 500 tokens takes seconds and costs per token.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">AI systems</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Rule-based AI]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[ML: fitted from data]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[DL: learned features]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [GenAI: sampled output]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | AI systems            |
 +-----------------------+
             |
@@ -500,7 +520,7 @@
 +- [Rule-based AI]
 +- [ML: fitted from data]
 +- [DL: learned features]
-`- [GenAI: sampled output]</code></pre>
+`- [GenAI: sampled output]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a payments team must (a) block fraudulent transactions in 80 ms, (b) summarise dispute notes for agents. For (a), labelled history is plentiful, output is a score in [0,1], latency budget is tight: gradient boosting (ML, not DL, not GenAI) fits — say 2 ms scoring, AUC 0.96 offline. An LLM would add ~800 ms and non-determinism for no gain. For (b), output is free text of variable length with no fixed label set: GenAI is the only sensible choice, accepting ~2 s latency and per-token cost, mitigated by caching and a small model. Same company, same word "AI", opposite engineering. Misclassifying the problem type is the expensive error: using GenAI where a classifier suffices buys cost and variance; using rules where patterns shift buys brittleness.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -520,6 +540,18 @@
 <p><strong>Q3. Why does DL need more data?</strong> It must learn representations plus the task; more parameters, higher variance. Pretraining transfers representations, cutting labelled-data needs by orders of magnitude.</p>
 <p><strong>Q4. Discriminative vs generative — which for spam?</strong> Discriminative (P(spam|x)) usually wins on accuracy per compute; generative helps with scarce labels, synthetic data, or when you must also produce explanations.</p>
 <p><strong>Q5. What breaks first moving ML → GenAI in production?</strong> Evaluation: no single ground-truth label, so you need rubrics, sampled human review, and guardrails; then cost/latency budgeting per token.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The sharpest formal cut is not "neural versus not" but what probability object is estimated. A discriminative model estimates \(P(y\mid x)\) and is trained by conditional likelihood; a generative model estimates \(P(x,y)=P(y)P(x\mid y)\) or, for sequences, the joint \(P(x_1,\ldots,x_T)\). Bayes' rule connects them, \(P(y\mid x)=P(x\mid y)P(y)/P(x)\), yet the estimation burden differs: the discriminative route never models how inputs themselves are distributed, so it can ignore irrelevant variation in \(x\), while the generative route spends capacity on \(P(x)\) and is rewarded with sampling, imputation, and anomaly scores \(\log P(x)\). Classic analysis (Ng and Jordan) shows generative classifiers can reach their asymptotic error with far fewer examples when their assumptions hold, but that asymptote is usually worse; discriminative models need more data and then overtake. Deep learning changes where features come from: with \(h^{(l)}=\sigma(W^{(l)}h^{(l-1)}+b^{(l)})\), gradients \(\partial L/\partial W^{(l)}\) flow through every layer, so representation and decision boundary are optimised jointly rather than in separate pipeline stages. GenAI adds a sampling decision on top of a learned distribution. For an autoregressive model trained by maximum likelihood,</p>
+<div class="math-display">\[\mathcal{L}(\theta)=-\sum_{t=1}^{T}\log P_\theta(x_t\mid x_{&lt;t}),\qquad P_\theta(x_t=v\mid x_{&lt;t})=\frac{\exp(z_v/\tau)}{\sum_u \exp(z_u/\tau)}\]</div>
+<p>where temperature \(\tau\) reshapes the distribution at inference without retraining: \(\tau\to0\) approaches greedy argmax decoding, \(\tau=1\) samples the learned distribution, and \(\tau&gt;1\) flattens it toward uniform, raising entropy \(H=-\sum_v p_v\log p_v\) and therefore novelty and error together. This is why "the model said X" is incomplete without decoding parameters, and why a GenAI component cannot be regression-tested like a deterministic function.</p>
+<p>Hypothetical sensitivity analysis: a support operation handles 20,000 tickets/day and considers replacing a gradient-boosted intent classifier (2 ms, $0.00002/ticket, macro-F1 0.86) with an LLM prompted to emit one of 14 labels (900 ms median, 600 input and 5 output tokens). At a hypothetical $0.15 per million input tokens and $0.60 per million output tokens, LLM cost is about $20{,}000\times(600\times0.15+5\times0.60)/10^6\approx$1.86$/day — trivial. The real sensitivity is elsewhere: if label accuracy rises only to F1 0.88, misroutes fall by roughly $20{,}000\times0.02=400$/day, but p95 latency during provider congestion might reach 4 s, breaching a 2 s chat first-response budget, and a provider model update can shift label wording ("billing_refund" versus "refund") and silently break downstream routing unless outputs are constrained to an enum and schema-validated. Conversely, for drafting replies (open output, human sends), the same LLM at 400 output tokens costs about $4.86/day and saves agent minutes, so the economics flip entirely with output shape, not with model quality.</p>
+<p>Edge cases blur every boundary. An LLM constrained to label tokens is architecturally generative yet functionally discriminative, but its label probabilities are typically poorly calibrated compared with a trained classifier, so thresholding them as if they were \(P(y\mid x)\) misleads. A diffusion model is generative but not autoregressive; its failure mode is slow iterative denoising, not token drift. Rule-based systems can outperform ML where the rule is the definition (sanctions screening, tax slabs) and ML would only approximate a known exact function with error. Small tabular data (under roughly \(10^4\) rows, strong engineered features) routinely favours boosting over deep nets; raw pixels, audio, and text favour DL because hand features discard structure. Hybrid stacks are the norm: rules enforce hard constraints, ML scores risk, GenAI drafts text, and each layer needs its own evaluation.</p>
+<p>Decision rules: (1) If the output space is a fixed small label set or a number, and labelled data exist, start classical ML; require GenAI to beat it on a labelled holdout by a margin that pays for latency, cost, and variance. (2) If output is open-ended artefacts, use GenAI, but budget evaluation (rubrics, sampled human review) before building. (3) If correctness is definitional or audit requires exact reproducibility, rules lead and ML advises. (4) If latency budget is under ~50 ms or volume exceeds ~\(10^6\) calls/day, per-token generation needs explicit justification and caching. (5) Never let a generative component emit unconstrained values into a system expecting enums, amounts, or account identifiers; constrain, parse, and validate.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Brown et al., "Language Models are Few-Shot Learners" (GPT-3): https://arxiv.org/abs/2005.14165</li>
+<li>LeCun, Bengio and Hinton, "Deep Learning", Nature 2015: https://doi.org/10.1038/nature14539</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Nesting: AI ⊃ ML ⊃ DL; GenAI ≈ generative DL with open output space.</li>
@@ -529,7 +561,7 @@
 <li>Fluency ≠ truth; generation variance is a feature to budget, not a bug to ignore.</li>
 </ul></article><nav class='pager'><a href='index.html'>&larr; Home</a><a class='next' href='0002-supervised-unsupervised-reinforcement-learning.html'>Supervised/unsupervised/reinforcement learning &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

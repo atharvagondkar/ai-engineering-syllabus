@@ -96,6 +96,36 @@ Verify current limits/pricing per platform before committing designs.
 
 **Q5. Cold-start strategy?** Model answer: provisioned concurrency/min instances on SLO paths, slim packages, runtime choice, measure cold p95 contribution.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Cold-start budget, derived
+
+Treat a tool call as a latency budget, not a hope. If the agent framework allows $T_{tool}$ per tool and the downstream API needs $T_{down}$ at p95, the function platform may spend at most the remainder on queueing, init and handler code. Concurrency follows Little's law: with arrival rate $\lambda$ requests/second and mean duration $W$ seconds, mean in-flight executions are $L=\lambda W$, and provisioned/minimum instances must cover a high percentile of $L$, not its mean, because arrivals are Poisson-like and bursty.
+
+$$T_{init}^{max}=T_{tool}-T_{down}^{p95}-T_{handler}^{p95}-T_{margin},\qquad N_{warm}\approx \lambda W+z\sqrt{\lambda W}$$
+
+The square-root term is the burst allowance: at $\lambda W=100$, fluctuations of order $\sqrt{100}=10$ are routine, so provisioning exactly 100 warm slots still cold-starts regularly. Cost splits the same way: on-demand billing pays only for executed GB-seconds, while provisioned concurrency (Lambda), minimum instances (Cloud Functions/Cloud Run) or a Premium/always-ready plan (Azure) converts latency insurance into a fixed hourly charge, worthwhile only when cold starts actually breach the budget.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a `lookup_order` tool sees $\lambda=30$ req/s at peak, mean duration $W=0.25$ s, so $L=7.5$ concurrent executions; provisioning $N_{warm}=14$ covers roughly mean plus two square-root units. Warm p95 is 220 ms, cold init adds 700 ms, and the agent tool timeout is 1,500 ms with downstream p95 of 600 ms, leaving $T_{init}^{max}\approx500$ ms after margin — a cold start alone can therefore breach the budget even though averages look fine. Sensitivity: if a downstream slowdown doubles $W$ to 0.5 s, $L$ doubles to 15 and the same 14 warm slots saturate, so cold starts and throttling appear together precisely during the incident; if traffic instead falls to 3 req/s overnight, 14 always-warm slots are mostly idle spend and a schedule-based floor of 2 is cheaper with acceptable first-call latency.
+
+### Edge cases and failure modes
+
+Scale-out is not instantaneous on any cloud: a step from 0 to 500 concurrent invocations hits account/region concurrency quotas and per-function scaling rates, producing throttles that agents retry into a self-inflicted storm unless retries use jittered backoff and a concurrency cap per tool. VPC-attached functions can add networking setup to init on some configurations, and large container images or heavy ML imports inflate init far beyond the platform floor — measure init separately from handler time in logs. Synchronous payload limits (single-digit MB) silently break tools that return whole documents; return a signed object-store URL plus a summary instead. Finally, a function that times out after committing a side effect but before responding is indistinguishable from one that never ran, which is why the idempotency record must be written before, or atomically with, the side effect.
+
+### Decision rules
+
+- If $T_{init}^{p95} > T_{init}^{max}$ on a user-facing tool, then buy warm capacity (provisioned concurrency/min instances) sized by $N_{warm}$ above; if the tool is async or batch, then accept cold starts and spend nothing.
+- If mean duration exceeds roughly 5 minutes, payloads exceed a few MB, or the step needs a GPU/local model, then move it to containers/VMs and keep the function as a thin trigger.
+- If one tool's blast radius differs (payments vs read-only lookup), then split functions and IAM roles per tool even when a shared function would be cheaper.
+- If throttles appear while downstream latency is rising, then cap function concurrency to protect the downstream rather than raising quotas blindly.
+
+### Sources
+
+- [AWS Lambda — Understanding Lambda function scaling and concurrency](https://docs.aws.amazon.com/lambda/latest/dg/lambda-concurrency.html)
+- [Microsoft Learn — Azure Functions scale and hosting](https://learn.microsoft.com/en-us/azure/azure-functions/functions-scale)
+
 ## Cheat sheet
 
 - Functions = event glue and agent tools, not model hosting.

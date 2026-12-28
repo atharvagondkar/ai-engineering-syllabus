@@ -98,6 +98,27 @@ Hypothetical: an agent vendor audits portability layer by layer. Agent code runs
 
 **Q5. How does hybrid change the design?** Partition by data gravity and latency; keep hot paths local, sync asynchronously, and design for disconnected operation at the edge.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Portability is an insurance purchase and should be priced as one. Let $P$ be the annual premium of staying portable — abstraction layers, foregone managed services, duplicated testing — $M$ the migration cost if you must leave, and $q$ the annual probability of a forced or strongly motivated exit. Portability pays when
+
+$$P < q \cdot \Delta M + V_{\text{leverage}},$$
+
+where $\Delta M$ is how much portability reduces migration cost and $V_{\text{leverage}}$ is the negotiating value of a credible exit threat at renewal. Most teams overestimate $q$ for infrastructure and underestimate it for models: a model deprecation, pricing change or quality regression can force revalidation within a quarter, whereas a full cloud exit is rare. That asymmetry argues for deep portability at the model and data layers — prompts and evals in version control, documents in open formats, embeddings regenerable — and pragmatic lock-in where managed services buy reliability, such as identity, queues and observability. Egress fees enter $\Delta M$ linearly with data volume, but engineering revalidation, especially re-running eval suites against a new model and re-proving compliance evidence, usually dominates the bill.
+
+Second hypothetical: a vendor spends an estimated USD 180,000 a year maintaining cloud-agnostic deployment — abstraction work, dual-cloud CI, lowest-common-denominator storage choices. A forced exit without portability would cost USD 2.4 million in migration and revalidation; with it, USD 900,000, so $\Delta M$ is USD 1.5 million. Break-even requires $q$ above 12% a year before counting leverage, far above the team's honest estimate of 3%. Re-scoping portability to the model layer only — provider-agnostic gateway, portable evals, regenerable indexes — costs USD 40,000 a year and captures most of the realistic exit, which is a model swap rather than a cloud swap. Sensitivity: if a regulator signals data-residency rules that could force regional exit within two years, $q$ jumps and the full premium becomes rational; the decision hinges on that probability, not on engineering taste.
+
+Edge cases erode paper portability. Kubernetes manifests port cleanly while IAM policies, networking and managed database semantics do not, so the portable layer is the shallow one. A second cloud kept as a warm standby but never load-tested is a diagram, not an exit. Hybrid deployments split the difference and inherit both failure modes: latency to on-prem systems, identity federation complexity and data gravity pulling compute toward wherever the documents already live. Open-weight models reduce provider lock-in but introduce hardware lock-in through CUDA-specific optimisation. Contractual portability matters as much as technical: termination assistance, data-export formats and price-protection clauses are cheaper than any abstraction layer.
+
+Decision rules: if $q \cdot \Delta M$ is below the annual portability premium for two consecutive reviews, cut abstraction scope to the model and data layers. If a managed service saves more engineering time than its exit cost amortised over the contract term, adopt it and document the exit path. If the standby environment has not served production-like load within the quarter, do not claim it in customer or regulator conversations. If data volume makes egress exceed one month of cloud spend, negotiate export terms before signing growth commitments. If a single provider's model is load-bearing, maintain a evaluated fallback model even if it is never served.
+
+Negotiating leverage deserves quantification before renewal, not after: a documented, tested exit path changes discount conversations even if it is never used, and its value can be estimated as the expected concession multiplied by renewal probability. Data gravity usually decides the argument in practice, because moving compute is easy compared with moving petabytes and the compliance evidence attached to them. Hybrid patterns earn their complexity when latency, residency or existing on-prem investment genuinely binds; adopted as a hedge without a binding constraint, they pay multi-cloud costs for single-cloud benefits. The honest artefact is a one-page exit memo per major dependency, refreshed annually, stating migration cost, duration and the trigger that would start it.
+
+### Sources
+
+- [Kubernetes — concepts overview](https://kubernetes.io/docs/concepts/overview/)
+- [HashiCorp — Terraform introduction](https://developer.hashicorp.com/terraform/intro)
+
 ## Cheat sheet
 
 - Portable: containers/K8s, OTel, MCP/A2A, open formats (Parquet/Iceberg), prompts/evals in Git.

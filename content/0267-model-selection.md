@@ -60,6 +60,39 @@ Selecting on MMLU-style scores that do not resemble your task; contamination and
 **Q: How often do you re-evaluate?** A: On trigger events — new releases, price changes, drift alerts, task change — with the same golden set plus fresh production samples, shadow-mode first.
 **Q: Why might a smaller model beat a frontier model?** A: Fine-tuned on narrow in-distribution data it has less variance, faster responses, and no tendency to over-elaborate; capability beyond the task adds cost and failure surface.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Break-even volume and cascade expectations
+
+Self-hosting converts variable per-token pricing into fixed capacity cost plus a smaller variable component. If monthly fixed cost is $F$, API cost per task is $a$, and self-hosted variable cost per task is $v$, the break-even volume is $F/(a-v)$, provided quality and success rates are comparable. Below that volume, idle GPUs dominate; above it, utilisation turns fixed cost into an advantage. Peak-to-average traffic ratio matters because capacity must serve peaks or queue them, so average utilisation can look healthy while p95 latency fails every morning.
+
+$$
+N^{*}=\frac{F}{a-v}, \qquad E[C_{\mathrm{cascade}}]=(1-e)C_{\mathrm{small}}+e\left(C_{\mathrm{small}}+C_{\mathrm{large}}\right)
+$$
+
+In a cascade, $e$ is the escalation fraction. The small model is paid for every task, including escalated ones, unless routing happens before generation from cheap features. Expected quality similarly depends on which tasks escalate, not merely how many. A confidence score that escalates easy but unusual-looking cases while retaining confidently wrong cases produces poor economics and poor quality. Calibration of that confidence on the production distribution is therefore part of model selection. Licence, residency, and deletion guarantees are constraints rather than weighted preferences; a model failing them should not re-enter through a high quality score. Switching costs include prompt retuning, eval reruns, safety review, and operational runbooks, so a tiny benchmark lead rarely justifies migration by itself.
+
+### A second, quantified scenario
+
+Suppose a document-routing workload reaches 9 million tasks per month. An API option costs $0.011$ dollars per task at $93\%$ success. A self-hosted fleet costs $18{,}000$ dollars monthly in fixed GPU and platform expense, plus $0.002$ dollars variable cost per task. Break-even volume is $18{,}000/(0.011-0.002)=2$ million tasks monthly. At 9 million tasks, self-hosted unit cost is $18{,}000/9{,}000{,}000+0.002=0.004$ dollars per task, comfortably below the API. Sensitivity reverses at low volume: at 1 million tasks, unit cost becomes $0.020$ dollars, nearly double the API, before counting engineering time. A cascade changes the comparison again. If a small model costs $0.0015$ dollars, escalation to the API occurs for $18\%$ of tasks, and escalated tasks pay both models, expected cost is $0.0015+0.18(0.011)=0.00348$ dollars per task. If escalation drifts to $40\%$ after a document-format change, expected cost rises to $0.0059$ dollars, still cheap but with a very different margin and latency profile.
+
+### Selection errors that survive bake-offs
+
+Golden sets collected from last year's product can miss new modalities, languages, or adversarial behaviour. Prompt adaptation may be unequal: one candidate receives weeks of tuning while another is judged on a copied prompt. Output length differences distort cost and latency comparisons, particularly with reasoning models. Rate limits and regional capacity can make the winning API unavailable at peak. Open-weight models shift risk to patching, serving vulnerabilities, and hardware procurement. Small specialised models can fail abruptly outside their training distribution, whereas frontier models degrade more gracefully. Vendor roadmaps matter too: deprecated snapshots, changed safety filters, and revised pricing can invalidate a decision within a quarter. A model inventory with review triggers prevents the original bake-off from becoming permanent folklore.
+
+### Rules for making the choice defensible
+
+- If sustained volume is under half the calculated break-even point, then choose elastic APIs unless residency or licence constraints forbid them.
+- If escalation fraction exceeds $35\%$ in a cascade, then re-evaluate whether the small model is actually carrying the workload or merely adding a toll booth.
+- If two candidates differ by under two quality points on the golden set, then decide on cost per success, latency, operability, and slice failures.
+- If a critical slice trails the headline score by over five points, then require routing, fine-tuning, or human review for that slice before launch.
+- If provider pricing, snapshot availability, or safety behaviour changes, then rerun the frozen bake-off before renewing the selection.
+
+### Sources
+
+- [Llama 2: Open Foundation and Fine-Tuned Chat Models](https://arxiv.org/abs/2307.09288)
+- [Mistral 7B](https://arxiv.org/abs/2310.06825)
+
 ## Cheat sheet
 - Eliminate on residency, licence, modality, context, rate limits first; rank on quality second.
 - Metric: cost per successful task, p95 latency at real output length, slice-level quality.

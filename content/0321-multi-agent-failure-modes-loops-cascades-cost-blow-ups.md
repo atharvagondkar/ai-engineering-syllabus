@@ -94,6 +94,26 @@ Hypothetical: a research system where a supervisor spawns workers that may spawn
 
 **Q5. How do you test these failures?** Chaos injection: a worker that loops, one that always errors, one that is slow, one that returns confident nonsense; assert budget, latency and partial-result behaviour.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-agent failures compound because each agent is both a worker and a potential source of new work. If an agent spawns on average $\mu$ further agents or retries, total work follows a branching process: finite and modest when $\mu<1$, explosive when $\mu\ge1$. Error cascades have the same shape — if one bad output induces downstream agents to produce further bad outputs with reproduction number above one, correction at the end cannot keep up. Cost blow-ups are usually branching failures wearing a billing costume, which is why caps must bind on total descendants, total tokens, and wall-clock, not only on depth or per-agent steps.
+
+$$E[N]=\frac{1}{1-\mu}\ \ (\mu<1),\qquad C_{\text{total}}\approx c\cdot E[N],\qquad P(\text{no cascade})\approx\prod_i (1-\epsilon_i)$$
+
+At $\mu=0.8$, expected total agents per root is 5; at $\mu=0.95$ it is 20; at $\mu=1.05$ the process does not self-terminate and only an external budget stops it. Small changes in retry or spawn propensity near one therefore have outsized cost effects, and monitoring should estimate $\mu$ live rather than count agents after the fact.
+
+**Second hypothetical (distinct from the research-spawning example above).** A code-review system lets reviewer agents request additional specialist reviews. Initially each review spawns a follow-up with probability 0.35 and retries on tool failure with probability 0.2, giving $\mu\approx0.55$ and about 2.2 agent-runs per pull request at a hypothetical ₹140 each, or ₹308. A prompt change makes reviewers more "thorough": follow-up probability rises to 0.7 and retry to 0.25, so $\mu\approx0.95$ and expected runs jump to 20, or ₹2,800 per pull request, with latency dominated by chains of marginal reviews. Sensitivity: capping total descendants at six truncates the tail and brings expected cost to roughly ₹750 in this hypothetical, while a deduplication check that halves follow-ups on already-reviewed files restores $\mu$ near 0.6 without a hard cap. The prompt change looked like a quality improvement in isolation and was a branching-process change in system terms.
+
+Edge cases: two agents politely wait for each other, deadlocking without consuming budget, so cost alarms stay silent; a retry storm synchronises after an outage and overwhelms a recovering tool; partial failures leave side effects (tickets created, messages sent) that a rerun duplicates; a summariser compresses away the one warning that would have stopped the cascade; and cost caps kill a run mid-transaction, leaving state worse than either completing or not starting. Observability itself can fail when logs record each agent locally but no trace joins parent to descendants.
+
+Decision rules: if live-estimated $\mu$ exceeds 0.85, then freeze spawning and require coordinator approval for new agents. If total descendants, tokens, or wall-clock hit their caps, then stop with a partial-results report rather than silently truncating. If retries exceed two for the same tool error, then back off exponentially and mark the source unavailable. If an agent's output triggers side effects, then require idempotency keys before any retry is permitted. If cost per resolved task rises 30% week over week without quality gain, then audit spawn and retry propensities before touching model choice.
+
+Blast-radius controls should be designed before the first incident. Give every run a global budget envelope covering tokens, tool calls, spawned agents, and side-effecting actions, enforced outside the agents themselves so a confused agent cannot negotiate with its own limit. Circuit breakers per tool and per downstream service stop retry storms from converting a partial outage into a total one. Kill switches need rehearsal: an operator should be able to halt spawning while letting in-flight work reach a safe checkpoint, and to quarantine a misbehaving agent version without stopping the whole system. If these controls have never been exercised in a game day, assume they will not work during a real cascade.
+
+### Sources
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+
 ## Cheat sheet
 
 - Bound everything: depth, fan-out, steps, spend, time, retries.

@@ -90,6 +90,25 @@ Annotator sourcing is a strategic choice with quality consequences. Domain exper
 
 **Q: LLM pre-labelling with human correction?** A: Efficient for bulk work if humans genuinely review; risk is anchoring on model labels. Measure correction rates and agreement versus human-only samples.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Cohen's kappa corrects observed agreement for the agreement expected from each rater's marginal label frequencies. If raters agree on proportion $p_o$ of items and chance agreement computed from their marginals is $p_e$, then $\kappa=(p_o-p_e)/(1-p_e)$. The denominator is the headroom above chance, so kappa asks how much of the achievable beyond-chance agreement was actually achieved. This correction creates the well-known prevalence paradox: when one class dominates, $p_e$ is already high, and even impressive raw agreement can yield a modest kappa. The paradox is not a defect to hide but a signal to report class prevalence, per-class agreement and the confusion matrix beside kappa. Two annotation programmes can share $\kappa=0.70$ for entirely different reasons, one from genuine ambiguity in a balanced task and another from rare-class disagreement in an imbalanced task, and they need different fixes. Weighted kappa extends the idea to ordinal labels by penalising distant disagreements more than adjacent ones, while Krippendorff's alpha handles missing labels and multiple raters more naturally.
+
+$$\kappa=\frac{p_o-p_e}{1-p_e},\qquad p_e=\sum_j \hat p_{1j}\hat p_{2j}$$
+
+Take a second hypothetical, distinct from support-answer labelling: two clinicians flag discharge summaries for medication errors, a condition present in five percent of records. They agree on $94\%$ of 2,000 summaries, which sounds excellent, but their marginals imply chance agreement near $p_e=0.905$, giving $\kappa=(0.94-0.905)/(1-0.905)\approx0.37$. Sensitivity analysis shows why raw agreement misleads: if prevalence rises to twenty percent with the same sensitivity and specificity, kappa climbs markedly even though rater behaviour has not improved. Conversely, enriching the sample with likely errors to study the rare class changes prevalence and therefore kappa, so enriched and naturalistic samples must never be compared as if kappa were prevalence-free. The operationally decisive numbers are recall on the error class and disagreement volume needing adjudication, not a single coefficient.
+
+Edge cases include raters who collude implicitly by sharing heuristics, guidelines that drift mid-batch, and gold seeds that are easier than production items, flattering quality estimates. Annotator fatigue creates time-correlated errors, so agreement averaged over a shift can hide a bad final hour. Adjudicators can anchor on the first label shown, converting disagreement resolution into ratification. For subjective tasks, forcing consensus may erase legitimate plurality; the label distribution itself can be the ground truth for preference or toxicity judgements.
+
+Decision rules should combine coefficients with operations. If $\kappa<0.60$ on a pilot, then revise guidelines and examples before scaling, because the task definition is not yet stable. If raw agreement exceeds $0.90$ but kappa is low under extreme prevalence, then inspect per-class recall before declaring failure. If a rater's gold-seed accuracy falls more than ten points below their baseline, then pause and relabel work since the last good checkpoint. If disagreement concentrates in one label pair above fifteen percent of items, then split or redefine that category. If adjudication overturns one rater far more often than others, then retrain that rater rather than averaging their labels away.
+
+Throughput planning should budget for disagreement rather than treating it as waste. If dual labelling covers twenty percent of items and disagreement runs at fifteen percent, adjudication volume is three percent of production, which needs senior annotator capacity reserved in advance. Guideline changes mid-project create label-version strata that must be recorded per item, or later agreement statistics mix two definitions of the task. Training should use worked borderline examples, not only clear cases, because borderline judgement is where raters diverge. Finally, annotator wellbeing and pacing are quality variables: rushed or distressing queues produce correlated errors that no coefficient can repair after the fact, so workload limits belong in the operations design.
+
+### Sources
+
+- [Arize Phoenix documentation](https://arize.com/docs/phoenix)
+- [Langfuse documentation](https://langfuse.com/docs)
+
 ## Cheat sheet
 
 - Kappa = (observed − chance)/(1 − chance); report raw + per-class agreement too.

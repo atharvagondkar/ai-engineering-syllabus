@@ -66,6 +66,28 @@ One shared client/connection multiplexing servers, breaking isolation. Merging t
 **Q: How do you contain a misbehaving server?** A: Timeouts, circuit breakers, scoped credentials, result sanitisation, tool allowlists, and disabling that client without killing the host.
 **Q: How do tool name collisions get handled?** A: Host-side namespacing per server and routing by qualified name to the owning client.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Routing is where the host/client/server split becomes measurable. When a host merges tool catalogues from $S$ servers, each advertising $T_i$ tools whose definitions average $d$ tokens, the model pays a context tax on every single turn before doing any work:
+
+$$
+C_{\text{catalogue}}=\sum_{i=1}^{S} T_i \cdot d, \qquad P(\text{all required servers up})=\prod_{i\in R} a_i
+$$
+
+The second expression governs reliability. A workflow that needs $R$ servers simultaneously inherits the product of their availabilities, so six servers at 99% each give only about 94% end-to-end success if every call is mandatory — a number that surprises teams who budgeted each integration independently. The architectural responses follow from the algebra: make servers optional where possible (degrade to a subset of tools), cache discovery results so a restart does not re-pay negotiation, and load tool definitions lazily or filter them per task so the catalogue tax shrinks. Namespacing is the correctness counterpart: the host, not the server, owns the qualified name the model sees, and the routing table maps that name to exactly one client. If two servers both expose `search`, the model must see `docs.search` and `tickets.search`; anything else invites a call to be delivered to whichever client registered last, with the wrong credentials attached.
+
+A hypothetical research assistant connects six servers averaging 14 tools each, definitions averaging 180 tokens. The catalogue alone costs $6 \times 14 \times 180 = 15{,}120$ tokens per turn; over a 25-turn session with the catalogue resent each time, that is roughly 378,000 input tokens spent describing tools, most never invoked. Filtering to the three servers relevant to the current task halves the tax. Sensitivity check: if tool descriptions grow to 320 tokens because authors add examples and caveats, the same six servers cost 26,880 tokens per turn, and at that point description discipline matters more than model choice for cost. Availability sensitivity is sharper still: dropping one server from 99% to 95% while others stay at 99% pulls the all-required product from 94.1% to about 90.3%, so the least reliable mandatory server deserves the engineering attention, not the average.
+
+Edge cases live at the seams. A server that reconnects with a changed tool list must be diffed against the approved snapshot before its tools re-enter the catalogue, otherwise an update silently expands capability. Capability negotiation can lie in both directions: a client declaring elicitation it never renders will hang servers that trust the declaration, while a server advertising tools it cannot execute under current credentials produces model plans that fail at call time. Result sizes are another seam — a single tool returning a megabyte of text can evict the conversation, so hosts need truncation with an explicit marker the model can reason about, plus pagination parameters pushed back to the server. Shutdown ordering matters too: killing clients while calls are in flight should mark those calls unknown-outcome rather than failed, because a non-idempotent tool may have committed.
+
+Rules of thumb with teeth: if the merged catalogue exceeds roughly 15% of the context window, then filter per task or load definitions on demand. If a workflow requires more than three servers at under 99.5% availability each, then design a degraded mode before launch. If a reconnected server's tool list differs from the approved snapshot in names, descriptions or schemas, then quarantine the changed tools pending review. If a tool result exceeds a set token budget, then truncate with provenance and offer a follow-up call rather than flooding context. If any client shares credentials, connection or context partition with another, then treat the isolation model as broken and fix it before adding features.
+
+Hosts also owe users a legible mental model of this machinery: which servers are connected, which tools each contributed, and which server produced a given result. Surfacing that provenance in the interface is not decoration; it is how a user spots that an answer came from an untrusted community server rather than the vetted internal one. Debugging benefits identically, since a trace that names the client, qualified tool and latency per call turns a vague agent failure into a specific integration fault.
+
+### Sources
+- [MCP specification: Architecture](https://modelcontextprotocol.io/specification/2025-06-18/architecture)
+- [JSON-RPC 2.0 specification](https://www.jsonrpc.org/specification)
+
 ## Cheat sheet
 - Host owns model, context, consent, policy; one client per server, always.
 - Negotiate capabilities, discover primitives, filter by allowlist before model sees them.

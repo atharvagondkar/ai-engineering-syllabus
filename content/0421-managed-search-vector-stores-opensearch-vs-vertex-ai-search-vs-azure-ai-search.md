@@ -99,6 +99,36 @@ Self-hosted vector DBs win on unit cost at large scale and full control; managed
 
 **Q5. What do you measure before launch?** Recall@k and MRR on golden queries, groundedness/faithfulness of answers, ACL leakage tests, p95 latency, freshness lag, and cost per 1,000 queries.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Index memory and recall, derived
+
+A vector index trades memory for recall and latency. Raw vectors cost $N d b$ bytes for $N$ chunks of dimension $d$ at $b$ bytes; an HNSW graph adds roughly $N \cdot M \cdot 8$–$16$ bytes of neighbour links for degree $M$, plus the stored fields and inverted index for BM25. Scalar quantisation to int8 cuts vector bytes by $4\times$ versus FP32 with small recall loss; binary quantisation cuts $32\times$ but needs rescoring with full vectors to recover ranking quality. Recall itself is a curve in the search effort parameter ($ef$ in HNSW): doubling $ef$ typically buys a few points of recall@k at near-linear latency cost, so tune $ef$ against a labelled set rather than copying defaults.
+
+$$M_{index}\approx N d b + N M c_{link} + M_{text},\qquad \text{recall@}k=\frac{|\text{retrieved}_k \cap \text{relevant}|}{|\text{relevant}|}$$
+
+Hybrid fusion by reciprocal rank, $\text{RRF}(x)=\sum_i 1/(k_0+\text{rank}_i(x))$ with $k_0\approx60$, avoids calibrating BM25 and cosine scores onto one scale. Filtered search is the hidden term: with ACL selectivity $s$ (fraction of chunks a user may see), post-filtering a top-$k$ list returns only $k s$ usable hits on average, so either pre-filter inside the graph traversal or over-fetch by $1/s$.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a legal assistant indexes 40 million chunks at $d=768$. FP32 vectors alone are $40\times10^6\cdot768\cdot4\approx123$ GB; int8 quantisation brings that to about 31 GB, and with $M=16$ graph links plus text fields the index fits roughly 60–70 GB, i.e. a small cluster rather than a large one. ACL selectivity for a typical matter team is $s=0.02$, so post-filtering top-100 yields about 2 permitted chunks — useless; the design must filter during traversal or partition indexes by matter. Sensitivity: halving chunk size doubles $N$ and index memory while improving precision per chunk but hurting context completeness; raising $d$ to 3072 quadruples vector memory for, in this hypothetical, +0.01 recall — quantisation plus reranking is the better spend until recall@10 on the golden set, not dimension count, says otherwise.
+
+### Edge cases and failure modes
+
+Embedding-model upgrades invalidate the whole index: old and new vectors live in different spaces, so plan dual-index migration with alias cutover and budget a full re-embed. Deletions and ACL changes propagate slowly through connectors; a revoked document that remains retrievable is a security incident, so test revocation latency explicitly. Near-duplicate chunks crowd the top-$k$ with one document's paragraphs; deduplicate or cap per-document hits. Managed services differ in what is tunable — shard count, $ef$, quantisation, filter semantics — and in whether vectors can be exported, which determines exit cost. Finally, freshness SLAs fail at the connector, not the index: polling intervals, change-feed limits and backfill throttling set the real lag.
+
+### Decision rules
+
+- If $s < 0.1$ for typical users, then require in-traversal filtering or per-tenant indexes; post-filtering will starve recall.
+- If index memory exceeds one node's RAM at FP32, then quantise to int8 with rescoring before adding nodes; measure recall@k delta on labelled queries.
+- If hybrid RRF does not beat the better single retriever by at least ~0.03 recall@10 on your golden set, then simplify to that retriever and spend latency on reranking.
+- If re-embedding the corpus would take longer than your change window, then keep raw text plus chunk metadata exportable so migration is a batch job, not a rescue.
+
+### Sources
+
+- [Microsoft Learn — Vector search overview (Azure AI Search)](https://learn.microsoft.com/en-au/azure/search/vector-search-overview)
+- [AWS — k-NN search in Amazon OpenSearch Service](https://docs.aws.amazon.com/opensearch-service/latest/developerguide/knn.html)
+
 ## Cheat sheet
 
 - Hybrid = BM25 + vector, fused by RRF: score = sum 1/(60 + rank); rerank top 50–200 if latency allows.

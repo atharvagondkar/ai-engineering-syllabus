@@ -94,6 +94,31 @@ Hypothetical: support product with chat (multimodal, screenshots), retrieval emb
 
 **Q5. Model upgrade for embeddings?** Model answer: new index version, dual-write/re-embed, evaluate retrieval quality, cut over atomically; never mix vector spaces.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Pooling workloads invert the usual LLM serving shape: there is no autoregressive decode, so cost is one prefill-like forward pass whose output is a fixed-size vector, and throughput is governed by total input tokens rather than by steps. For a transformer encoder or decoder used as an embedder, attention cost grows quadratically with sequence length while projection cost grows linearly, so padding waste and length bucketing dominate efficiency at short lengths. Multimodal inputs add a token-multiplier: an image becomes a grid of patch tokens, often hundreds to thousands, so a request that looks short in characters can be long in compute. The serving unit to budget is therefore tokens per second at a stated length distribution, not requests per second.
+
+$$T_{\mathrm{forward}}\approx L\left(c_1 S d^2 + c_2 S^2 d\right),\qquad \mathrm{padding\ waste}=1-\frac{\sum_i S_i}{B\,S_{\max}}$$
+
+Mean pooling, last-token pooling and CLS pooling also impose different correctness constraints: causal models need the final token to have seen the whole input, bidirectional encoders can average, and mixing the two conventions between indexing and query time silently destroys retrieval quality. Embedding dimensionality trades index memory against recall; storing $N$ vectors of dimension $d$ in FP16 costs $2Nd$ bytes before index overhead, and quantising to int8 or binary codes cuts memory while shifting the recall curve. Rerankers are cross-encoders, so their cost multiplies by candidate count and cannot reuse document embeddings.
+
+**Second hypothetical (distinct from the worked example).** Suppose a catalogue search service embeds 40 queries per second, each query carrying one product image at 784 image tokens plus 30 text tokens, and reranks 30 candidates of 220 tokens each. Query embedding alone consumes $40\times814\approx32{,}600$ tokens/s of forward compute, while reranking consumes $40\times30\times220=264{,}000$ tokens/s, eight times more, despite reranking being described as a small post-processing step. Sensitivity: halving image resolution quarters patch tokens to about 196, cutting embedding load by roughly 70% but possibly losing fine print legibility; cutting candidates from 30 to 10 reduces rerank cost by two-thirds with usually modest recall loss; batching queries by similar length removes padding waste that, with $S_{\max}$ three times the mean, would otherwise waste about two-thirds of every batch.
+
+Edge cases are dominated by silent quality failures rather than crashes. Truncating long documents at the token limit discards the tail where specifications or prices may live, so chunking strategy is a relevance decision, not a preprocessing detail. Normalisation must match the index metric: cosine similarity on unnormalised vectors, or dot product after normalisation during training, produces plausible but wrong rankings. Model version skew between document embeddings and query embeddings is catastrophic yet invisible in latency dashboards, so index generations must be versioned and swapped atomically. Image preprocessing differences, colour space, aspect-ratio handling and tile overlap similarly shift embeddings without any error. Finally, pooling endpoints are easy to abuse for bulk scraping because one request can carry many inputs; per-request input caps and token-based rate limits are required.
+
+Decision rules with thresholds:
+
+- If padding waste exceeds about 25%, then sort or bucket by length and use token-based batching before adding GPUs.
+- If reranking consumes more than half of retrieval compute, then reduce candidate count, distil the reranker, or cache candidate scores for repeated queries.
+- If image tokens exceed roughly 70% of multimodal prefill, then evaluate resolution caps or patch merging against task accuracy, not latency alone.
+- If embedding model or preprocessing changes, then re-embed the corpus into a new index generation; never mix generations in one index.
+- If bulk backfill shares replicas with online queries, then enforce a token quota so backfill cannot breach online p95 latency.
+
+### Sources
+
+- [Learning Transferable Visual Models From Natural Language Supervision (CLIP)](https://arxiv.org/abs/2103.00020)
+- [Sigmoid Loss for Language Image Pre-Training (SigLIP)](https://arxiv.org/abs/2303.15343)
+
 ## Cheat sheet
 
 - Count image/audio tokens in prefill and KV budgets.

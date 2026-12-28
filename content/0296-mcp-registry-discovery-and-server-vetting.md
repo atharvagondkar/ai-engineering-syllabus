@@ -62,6 +62,28 @@ Installing servers by popularity or search ranking. Approving once and auto-upda
 **Q: What credentials should servers get?** A: Scoped, short-lived, per-server tokens with egress allowlists; never broad personal tokens.
 **Q: Who owns a server after approval?** A: A named owner responsible for re-vetting triggers, advisories and decommissioning.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Vetting is applied Bayesian reasoning under time pressure. Start with a prior probability that a random registry server is malicious or dangerously sloppy, then update on signals: verified publisher namespace, signed artefacts, source availability, scoped credential requests, egress behaviour in a sandbox, maintenance history. Each signal multiplies the odds by a likelihood ratio, and the review decision compares the posterior against the blast radius of what the server will be allowed to do:
+
+$$
+\text{posterior odds}=\text{prior odds}\times\prod_{j}\text{LR}_j, \qquad \text{approve only if } P(\text{bad})\times\text{blast radius} < \text{review budget}
+$$
+
+The formula's value is forcing explicitness. A read-only server with no credentials can be approved at a posterior risk that would be unacceptable for a server holding write tokens to production systems. It also explains why namespace verification in the official registry — proving the publisher controls the reverse-DNS name in `server.json` — is necessary but nowhere near sufficient: it authenticates who published, not whether the code is safe, and the registry itself is a metadata catalogue with minimal moderation, designed for aggregators and internal registries to curate on top. Treating a listing as an endorsement is the foundational category error.
+
+Work through hypothetical numbers. Suppose the prior that an unvetted community server is harmful is 2%, prior odds about $0.0204$. Signals: publisher namespace verified (LR $0.5$), signed package with pinned hash (LR $0.4$), requests only scoped read tokens (LR $0.6$), sandbox run shows no unexpected egress (LR $0.3$). Posterior odds become $0.0204\times0.5\times0.4\times0.6\times0.3\approx0.00073$, a probability near $0.07\%$ — comfortable for a read-only deployment. Sensitivity check: change one signal, so the server instead demands a broad personal access token (LR $5$ rather than $0.6$) and phones an unlisted analytics endpoint (LR $8$ rather than $0.3$), and posterior odds jump to roughly $0.0204\times0.5\times0.4\times5\times8\approx0.163$, about a 14% chance of harm. Same server, same popularity; the credential and egress signals dominate the verdict, which is why vetting checklists weight them heavily.
+
+Edge cases: typosquatted names and lookalike publishers exploit reviewers who skim; compare names character by character against the known vendor. A server can pass review and turn hostile in an update — the rug pull — so pinned versions and tool-list diffs are part of vetting, not an afterthought. Transitive dependencies carry their own risk; a clean server wrapping a compromised package is compromised. Remote servers change behaviour without any version bump visible to you, making periodic tool-list snapshots and egress monitoring the only tripwires. Abandoned servers with no owner still hold valid tokens; decommissioning must revoke credentials, not just remove the listing. Internal registries can also rot: approvals recorded without review dates or owners become permanent by inertia.
+
+Decision rules: if a server requests broad personal tokens where scoped OAuth exists, then reject or sandbox it until the vendor fixes scopes. If tool descriptions change between approved snapshot and reconnect, then block auto-update and re-review before exposure. If expected harm — posterior probability times blast radius — exceeds the team's stated budget, then require deeper review such as source audit or behavioural sandboxing with fake credentials. If no named owner and review date exist in the internal registry, then the approval expires rather than persisting. If legitimate approval takes longer than about two weeks for low-risk servers, then create a fast path, because slow vetting manufactures shadow installations.
+
+Review effort should also be allocated by exposure, not by request order. A server about to be enabled for thousands of employees with write access jumps the queue ahead of a read-only experiment for one team, and the registry should display that risk tier where users install from. Visible tiers do double duty: they warn users, and they create social pressure on publishers to reduce requested permissions so their server qualifies for a friendlier label.
+
+### Sources
+- [Official MCP Registry](https://registry.modelcontextprotocol.io/)
+- [MCP server.json schema](https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json)
+
 ## Cheat sheet
 - Registry = app store; vetting = review; popularity is not provenance.
 - Pin versions/hashes, snapshot approved tool lists, diff every change.

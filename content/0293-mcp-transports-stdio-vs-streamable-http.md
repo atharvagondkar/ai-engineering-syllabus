@@ -62,6 +62,28 @@ Logging to stdout in stdio servers, corrupting JSON-RPC framing. Treating local 
 **Q: What breaks behind proxies?** A: SSE buffering, idle timeouts, header stripping; configure streaming, heartbeats and test through the real path.
 **Q: How does auth differ?** A: Stdio inherits local user trust and env credentials; HTTP requires OAuth bearer tokens with audience/scope validation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Transport overheads are quantifiable, and they differ enough to drive design. Over stdio, messages are newline-delimited JSON on pipes: framing cost is negligible, but binary payloads must be base64-encoded, inflating size by a factor of $4/3$, and a single slow consumer blocks the pipe for every subsequent message because there is exactly one stream in each direction. Over Streamable HTTP, each request pays connection and header overhead unless keep-alive is used, while server-initiated messages ride SSE streams that hold a file descriptor and a load-balancer slot per connected client for as long as they stay open. Heartbeats keep those streams alive through proxies, and their aggregate bandwidth is simple multiplication:
+
+$$
+B_{\text{heartbeat}}=\frac{N_{\text{clients}}\times s_{\text{beat}}}{t_{\text{interval}}}, \qquad \text{base64 size}=\left\lceil\frac{n}{3}\right\rceil\times 4
+$$
+
+The operational consequence is that HTTP MCP servers are connection-heavy in a way request-rate metrics hide. Ten thousand idle clients with open GET streams are ten thousand sockets, TLS sessions and proxy entries producing almost no requests; capacity planning must count concurrent streams, not just calls per second. Stateless request handling helps replicas share load, but it does not remove the stream-holding cost for notifications — that cost moves to whichever replica terminates the connection, and deploys must drain streams gracefully or clients see mass disconnects and reconnect storms.
+
+Hypothetically, a remote server supports 8,000 concurrent clients, each holding an SSE stream with a 15-second heartbeat of about 40 bytes including framing. Aggregate heartbeat traffic is $8000\times40/15\approx21$ KB/s — negligible bandwidth, but 8,000 file descriptors and proxy connections are not negligible, and a load balancer with a 60-second idle timeout will kill streams whose heartbeats are spaced wider than that. Sensitivity check: tightening heartbeats to 5 seconds triples traffic to roughly 64 KB/s, still trivial, while surviving a 30-second proxy timeout; the real cost of frequent heartbeats is wakeups and log noise, not bytes. On the stdio side, a tool returning a 3 MB screenshot pays base64 inflation to 4 MB through the pipe, and if the host reads slowly, the server's next response waits behind it — head-of-line blocking that a resource URI pointing at stored content would avoid entirely.
+
+Edge cases worth rehearsing: a stdio server that prints a startup banner to stdout corrupts the first JSON-RPC frame and fails in ways that look like protocol incompatibility. Partial lines and very large single-line messages break naive buffered readers with fixed limits. HTTP clients behind corporate proxies may have SSE buffered into uselessness while ordinary POSTs work, so progress features fail only for some users. Resumability via event IDs requires the server to retain a replay buffer; without a bound, a reconnecting client can demand unbounded history. Authentication headers must never be logged by intermediaries, and session identifiers in URLs leak into access logs — headers only. Finally, a server that works over stdio with one client may have hidden global state that collapses under HTTP's many-client concurrency.
+
+Rules: if the server is local and single-user, then stdio, with stderr reserved for logs and the command treated as code execution. If clients are remote or numerous, then Streamable HTTP with OAuth, heartbeats comfortably under the shortest proxy idle timeout, and stream counts in capacity dashboards. If payloads routinely exceed a few hundred kilobytes of binary, then return references (resource URIs, signed URLs) instead of inline base64. If notifications matter, then implement event-ID resumability with a bounded replay window and test reconnect after laptop sleep. If tool logic contains transport assumptions, then refactor until the same implementation passes tests over both transports.
+
+Testing should mirror these differences deliberately: kill the subprocess mid-call, sever the HTTP stream during a notification burst, put a buffering proxy in the path, and sleep the client laptop through a long tool execution. Each transport fails in its own accent, and discovering that accent in production means users experience it as random agent unreliability. A small chaos checklist per transport, run before releases, is cheaper than the support burden of unexplained disconnects.
+
+### Sources
+- [MCP specification: Transports](https://modelcontextprotocol.io/specification/2025-06-18/basic/transports)
+- [WHATWG HTML: Server-Sent Events](https://html.spec.whatwg.org/multipage/server-sent-events.html)
+
 ## Cheat sheet
 - Stdio: subprocess, newline JSON-RPC, stderr for logs, local trust = code execution.
 - Streamable HTTP: single endpoint, POST + JSON/SSE, OAuth, multi-client.

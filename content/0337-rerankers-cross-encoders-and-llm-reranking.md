@@ -96,6 +96,31 @@ Reranker training data quality mirrors embedding evaluation: pairs mined from cl
 
 **Q5. How do you evaluate reranking?** nDCG@k/precision@k on labelled queries plus downstream faithfulness, with latency p95 reported alongside.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Cross-encoder cost is governed by joint sequence length. Scoring one query–passage pair runs a transformer over $L = |q| + |d|$ tokens, and self-attention work grows roughly with $L^2$ per layer, so reranking $N$ candidates costs on the order of $N \cdot L^2$ attention operations before batching efficiencies. Doubling passage length therefore quadruples the attention term, while doubling candidate depth merely doubles total cost — an asymmetry that makes passage truncation and candidate depth very different knobs. The quality side has a hard ceiling: if retrieval recall at depth $N$ is $R_N$, no reranker can place a sufficient chunk in the final top-$k$ more often than $R_N$, and realised precision approaches that ceiling only as the reranker approaches oracle ordering:
+
+$$\text{cost} \;\propto\; N \cdot (|q|+|d|)^2, \qquad P(\text{sufficient in top-}k) \le R_N.$$
+
+Batching changes wall-clock more than arithmetic: scoring 50 pairs as one padded batch on a GPU may take barely longer than scoring 10, until memory or padding waste dominates, so latency must be measured at production batch shapes rather than extrapolated from single-pair benchmarks. LLM rerankers replace this compute profile with token pricing — listwise prompts pay input tokens for every candidate plus output tokens for the ranking — and add position bias that cross-encoders, scoring pairs independently, do not have.
+
+Second, hypothetical example: a clinical-guideline search retrieves $N=80$ candidates of about 220 tokens each against 30-token queries, so $L \approx 250$ and the attention term per pair scales as $250^2 = 62{,}500$ units, or five million units per query across candidates. Measured p95 reranking latency is 310 ms batched, precision@5 rises from 61% to 84%, and recall@80 is 93%, so headroom remains. Sensitivity check: switching to 500-token passages to give the reranker more context makes $L \approx 530$ and the attention term $(530/250)^2 \approx 4.5$ times larger; if latency follows even half that ratio, p95 exceeds 700 ms for a precision gain the team measures at one point. Truncating passages to the most query-relevant 200-token window before scoring recovers most of the speed, illustrating that reranker input shaping often matters more than reranker model size.
+
+Edge cases: candidates that are near-duplicates of each other crowd the final top-$k$ after reranking just as before, so diversification or deduplication must accompany rescoring. A reranker trained on one relevance convention — topical similarity, say — misorders candidates when the product needs answer-bearing passages, a mismatch no threshold fixes. Score distributions drift as the corpus changes, breaking absolute cutoffs that once separated relevant from irrelevant. Listwise LLM reranking can be gamed by passages containing instructional text, since the judge reads candidate content as context. Timeout fallbacks that silently use retrieval order create a bimodal quality distribution that averages conceal; fallback rate belongs in the latency dashboard.
+
+Decision rules with thresholds:
+
+- If recall at candidate depth $R_N$ is below about 0.85, then fix retrieval or deepen $N$ before tuning the reranker.
+- If doubling $N$ adds under one point of precision@k, then freeze depth and spend the latency elsewhere.
+- If reranker p95 exceeds roughly 400 ms in an interactive product, then shrink passages, batch harder, or drop to a smaller cross-encoder before accepting the cost.
+- If an LLM reranker beats the cross-encoder by under three points on constraint-heavy queries, then restrict it to those queries or remove it.
+- If fallback-to-retrieval-order fires on more than 1% of queries, then alert on it as a quality incident, not merely an infrastructure event.
+
+### Sources
+
+- [Passage Re-ranking with BERT](https://arxiv.org/abs/1904.08375)
+- [Is ChatGPT Good at Search? Investigating Large Language Models as Re-Ranking Agents](https://arxiv.org/abs/2304.09542)
+
 ## Cheat sheet
 
 - Retrieve wide for recall, rerank narrow for precision.

@@ -92,6 +92,31 @@ Hypothetical: 70B model, FP8 weights 70 GB, KV and overhead need 40 GB at target
 
 **Q5. How does quantisation change the plan?** Model answer: smaller weights may eliminate sharding entirely, enabling DP replicas — usually better latency, fault isolation and scaling than a sharded giant.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Tensor parallelism pays for sharding with a collective whose cost is set by message size, not by how much arithmetic each rank saved. For a decode step with batch $B$, hidden width $h$, $L$ layers and $b$ bytes per element, a Megatron-style block normally needs two all-reduces, after attention output projection and after the MLP down-projection. A ring all-reduce over $N$ ranks moves approximately $2(N-1)/N$ times the tensor size per rank, so the per-rank traffic is not divided by $N$ even though the weights are. That asymmetry is the whole design problem: weight memory falls as $1/N$, activation communication stays roughly constant, and collective latency grows with rank count and topology.
+
+$$V_{\mathrm{rank}}\approx 2\ \mathrm{collectives}\times L\times \frac{2(N-1)}{N}\times B h b,\qquad t_{\mathrm{comm}}\approx \frac{V_{\mathrm{rank}}}{W_{\mathrm{eff}}}+2L\alpha(N)$$
+
+Here $W_{\mathrm{eff}}$ is achieved collective bandwidth and $\alpha(N)$ is per-collective latency, including synchronisation waiting for the slowest rank. Pipeline parallelism instead moves one activation tensor per micro-batch boundary, $B_{\mathrm{micro}}hb$ bytes, but serialises stages; expert parallelism moves dispatched tokens in all-to-all; context parallelism exchanges key/value blocks or partial attention outputs whose size grows with the local sequence shard. Data parallelism moves nothing during a request, which is why it wins whenever a replica fits and its single-replica latency already meets the service objective.
+
+**Second hypothetical (distinct from the worked example).** Consider a 32-layer model with $h=4096$, BF16 activations, decode batch $B=64$, and TP$=8$. One all-reduce tensor is $64\times4096\times2=512$ KiB; ring traffic per rank is about $2\times7/8\times512\approx896$ KiB, and 64 collectives per token step give roughly 56 MiB per rank per step. At an achieved 200 GB/s that is about 0.28 ms of bandwidth time, but if each collective adds 8 microseconds of latency and straggler wait, latency alone contributes $64\times8=512$ microseconds, exceeding the bandwidth term. Sensitivity is therefore inverted versus intuition: doubling batch doubles bytes yet leaves latency fixed, so large-batch prefill tolerates TP far better than small-batch decode; doubling layers doubles both terms; moving the same TP group from NVLink to a 25 GB/s fabric multiplies only the bandwidth term by eight, turning 0.28 ms into about 2.2 ms before latency.
+
+Edge cases follow from indivisibility and imbalance. KV heads may not divide by TP degree, forcing replication or uneven shards; vocabulary parallelism creates an all-gather at sampling; pipeline stages with embedding or LM-head layers are heavier than middle stages, so equal layer counts are not equal time. A single slow rank, thermal throttle, or noisy neighbour delays every collective, making tail latency a property of the maximum rank rather than the mean. Context parallelism can also be defeated by attention sinks and by prefill kernels that need global softmax statistics, while expert parallelism fails when routing concentrates tokens on few devices. Finally, shrinking per-GPU weights can increase total KV capacity yet lower goodput if collectives consume the decode step.
+
+Decision rules with thresholds:
+
+- If weights plus target KV fit with at least 15% memory headroom on one GPU, then prefer DP replicas and spend effort on routing, not TP.
+- If TP is required, then keep the group inside one NVLink domain; if estimated $t_{\mathrm{comm}}$ exceeds 20% of the decode step, reduce TP, quantise, or enlarge batch before crossing nodes.
+- If the model spans nodes, then prefer PP across nodes and TP within nodes, provided micro-batch count keeps the pipeline bubble below about 10%.
+- If MoE routing skew makes the hottest expert device exceed 1.3 times mean expert load, then fix placement or replication before adding EP ranks.
+- If context length, not weights, exhausts memory, then evaluate CP or KV compression; if prompt length is under roughly 32k and KV fits, CP complexity is rarely repaid.
+
+### Sources
+
+- [Megatron-LM: Training Multi-Billion Parameter Language Models Using Model Parallelism](https://arxiv.org/abs/1909.08053)
+- [Ring Attention with Blockwise Transformers for Near-Infinite Context](https://arxiv.org/abs/2310.01889)
+
 ## Cheat sheet
 
 - DP first if it fits; TP within NVLink node; PP across nodes; EP for MoE; CP for extreme context.

@@ -91,6 +91,41 @@ Scale also introduces governance questions that small sets dodge. Who may add ca
 
 **Q: Synthetic cases — yes or no?** A: Yes for coverage gaps and adversarial breadth, tagged by source, human-audited on a sample, and never allowed to dominate the set or replace production cases.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Sizing slices, and why label noise caps everything
+
+A golden set is a measurement instrument, and its resolution is set per slice, not overall. To estimate a slice pass rate within $\pm e$ at 95% confidence in the worst case ($p=0.5$) needs
+
+$$
+n_{\text{slice}} \approx \frac{1.96^{2}\times0.25}{e^{2}} \approx \frac{0.96}{e^{2}},
+$$
+
+so $\pm5$ points needs about 384 cases per slice and $\pm10$ points needs about 96. A 2,000-case set split across 20 intent slices gives 100 per slice — enough to spot catastrophes, not to rank close models per slice. Teams that report per-slice deltas of 3 points on 100 cases are reading noise. The remedy is tiering: a large cheap set for aggregate gating, plus deliberately oversampled critical slices where decisions actually hinge.
+
+Label noise imposes a second cap. If gold labels are wrong with rate $\eta$, a perfect system scores at most $1-\eta$, and measured differences between systems shrink by roughly a factor $(1-2\eta)$ under symmetric noise. At $\eta=0.08$, a true 5-point gap appears as about 4.2 points, and chasing the last points of "improvement" means fitting annotator mistakes. Estimating $\eta$ via double-labelling a sample and adjudicating disagreements is therefore not bureaucracy; it tells you when to stop optimising against the set. Inter-annotator agreement (Cohen's $\kappa$) below about 0.6 usually signals rubric ambiguity rather than annotator carelessness, and the fix is rewriting the labelling guide with the disagreed examples, then relabelling.
+
+### A second quantified example (hypothetical)
+
+Imagine, hypothetically, curating 3,000 cases for a claims assistant from production logs. Stratified sampling by intent and outcome yields 22 slices; the rarest critical slice, suspected fraud referrals, is 1.5% of traffic, so proportional sampling gives only 45 cases — a $\pm15$-point margin, useless for gating. Oversampling that slice to 300 cases (and weighting aggregate scores back to traffic proportions) gives roughly $\pm5.7$ points worst case. Double-labelling 400 random cases finds 7% disagreement, adjudication shows the guide was ambiguous on "partially covered" claims; after guide revision and relabelling, disagreement falls to 3%. Sensitivity check: if oversampled slices are not reweighted in the aggregate, the headline score overstates fraud-referral difficulty and a model improving common intents looks worse than it is; if they are reweighted, slice scores must still be reported raw alongside, or the critical slice disappears into the average it was oversampled to escape.
+
+### Edge cases and failure modes
+
+Sampling only from successful production sessions bakes in survivorship bias; failures that users abandon leave thin logs. PII and consent constraints can silently remove exactly the sensitive slices you most need. Near-duplicate cases from templated traffic inflate effective sample size on paper while adding little information — deduplicate by semantic similarity. Temporal drift makes last year's golden set a museum: product, policy and user language move. Annotator drift is subtler: the same team labels differently in month six than month one unless calibration sets are re-scored. Finally, golden answers written by experts may be unachievable from the retrieved evidence alone, punishing systems for missing information no system could access.
+
+### Decision rules
+
+- If a slice drives release decisions, then size it to at least about 100 cases for catastrophe detection and 350+ for ranking close models.
+- If double-labelling disagreement exceeds 5%, then fix the guide and relabel before using the set to compare models within that margin.
+- If critical slices are under 5% of traffic, then oversample them and report raw slice scores plus traffic-weighted aggregates.
+- If more than roughly a fifth of cases predate the last major product or policy change, then refresh from recent production before the next gate.
+- If deduplication removes over 15% of cases, then your effective sample size was overstated; resize slices using post-dedup counts.
+
+### Sources
+
+- [Datasheets for Datasets](https://arxiv.org/abs/1803.09010)
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+
 ## Cheat sheet
 
 - Golden set = versioned cases + expected behaviour + slice metadata; changes are code changes.

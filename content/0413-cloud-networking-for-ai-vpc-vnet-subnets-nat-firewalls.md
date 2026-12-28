@@ -93,6 +93,39 @@ Hypothetical private RAG service: public ALB+WAF → API gateway (auth, quotas) 
 
 **Q5. Prove segmentation?** Model answer: reachability analysis, automated rule tests in CI, flow-log review, penetration test from compromised-pod assumption.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: CIDR sizing and NAT port exhaustion
+
+A subnet with prefix length $p$ holds $2^{32-p}$ IPv4 addresses, minus cloud-reserved addresses (five per AWS subnet). Kubernetes multiplies demand: nodes times pods per node, because each pod typically consumes a VPC IP. A /24 offers 251 usable addresses; 20 nodes running 30 pods each need 600, so the subnet exhausts during scale-out, not at steady state — sizing must use peak pod count plus surge during rolling deploys, when old and new pods coexist. NAT gateways have the analogous finite resource: about 65,536 ports per destination tuple per public IP. An agent fleet opening many short connections to one model API endpoint through one NAT gateway consumes a port per concurrent connection, held through TIME_WAIT, so exhaustion appears as intermittent connection failures to that single destination while everything else works.
+
+$$\text{usable IPs} = 2^{32-p} - \text{reserved}, \qquad \text{demand} = \text{nodes}_{\text{peak}} \times \text{pods/node} \times (1+\text{surge})$$
+
+$$\text{NAT capacity per destination} \approx 65{,}536\ \text{ports} \times \text{public IPs}, \quad \text{consumption} = \text{conn/s} \times \text{hold seconds}$$
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): an agent platform runs 60 pods, each opening connections to a single external tool API at 20 connections per second with 60-second port hold including TIME_WAIT. Consumption is $60\times20\times60=72{,}000$ ports against one NAT gateway's roughly 65,536 per destination — exhaustion, despite modest bandwidth. Sensitivity: connection reuse (keep-alive pooling) cutting new connections to 2 per second per pod drops consumption to 7,200 ports, a tenfold margin with no infrastructure change. Adding a second NAT public IP only doubles capacity to about 131,000 and leaves the design fragile to traffic doubling. The durable fix order is pooling first, private endpoints to remove NAT from the path second, more NAT IPs last. The same fleet in a /23 (507 usable IPs) with 60 nodes at 30 pods would need 1,800 pod IPs, so subnet sizing fails before NAT does — both calculations belong in the same design review.
+
+### Edge cases and failure signatures
+
+Security-group rules referencing other security groups break silently across VPC peering or account boundaries where references are unsupported. Egress allow-listing by IP instead of FQDN fails when SaaS endpoints rotate addresses, pressuring teams to open 0.0.0.0/0. DNS resolution returning public addresses for services that have private endpoints, because private zones were linked to some VPCs but not the new one. Flow logs enabled after an incident rather than before, leaving the exfiltration question unanswerable. IPv6 dual-stack paths bypassing IPv4-only firewall assumptions.
+
+### Decision rules
+
+- If peak pod IP demand exceeds ~60% of usable subnet addresses, then enlarge or add subnets before launch; IP exhaustion cannot be fixed quickly mid-incident.
+- If NAT port consumption to any single destination exceeds ~50% of capacity at peak, then implement connection pooling and add NAT IPs or private endpoints.
+- If egress rules name IP addresses for SaaS tools, then replace with FQDN-aware firewall/proxy rules or expect breakage-driven over-opening.
+- If a tier has no business receiving internet traffic, then it gets no public IPs and no inbound route — verify with reachability tests in CI, not diagrams.
+- If flow logs are not shipping to the security account, then network forensics capability is assumed absent in incident planning.
+
+Address planning should reserve contiguous blocks per environment and region with room to double, because renumbering a live VPC is effectively a rebuild. Document which blocks are allocated, which are reserved for peering or hybrid routes, and which must never overlap on-premises ranges; overlapping CIDRs discovered during a Direct Connect or peering project are a classic schedule-killer that a one-page IPAM register prevents entirely.
+
+### Sources
+
+- [AWS VPC — NAT gateways](https://docs.aws.amazon.com/vpc/latest/userguide/vpc-nat-gateway.html)
+- [Azure Virtual Network — overview](https://learn.microsoft.com/en-us/azure/virtual-network/virtual-networks-overview)
+
 ## Cheat sheet
 
 - Public only at edge; app/data tiers private across AZs.

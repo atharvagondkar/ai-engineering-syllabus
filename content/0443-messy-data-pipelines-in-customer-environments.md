@@ -98,6 +98,29 @@ Hypothetical: a pilot ingests 1.4 million documents from SharePoint, a file shar
 
 **Q5. How do you prove data quality is improving?** Per-source metrics: parse success, duplicate rate, quarantine rate, ACL coverage, freshness lag — trended and reviewed with data owners.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Data defects tax evaluation twice: they degrade the system and corrupt the measurement of the system. If a fraction $d$ of golden-set labels or source documents are defective — wrong, stale, duplicated or mispermissioned — and the agent answers defective items essentially at chance level $g$, observed accuracy is
+
+$$A_{\text{obs}} = (1-d)\,A_{\text{true}} + d\,g, \qquad A_{\text{true}} = \frac{A_{\text{obs}} - d\,g}{1-d}.$$
+
+With $d=0.12$ and $g=0.25$, an observed 80% implies true accuracy near 87.5%, while a perfect agent would still score only 91% — teams that ignore the defect rate chase the last points by overfitting to broken labels. Duplicates distort differently: near-duplicate documents inflate retrieval confidence, crowd distinct sources out of the top-$k$ and make citation counts look like corroboration when they are one document wearing several filenames. Staleness acts as label noise with a direction, systematically favouring superseded policy, which is worse than random noise because the agent learns the wrong answer confidently.
+
+Second hypothetical: a maintenance-knowledge pilot ingests 260,000 manuals, work orders and scanned bulletins. Profiling finds 14% near-duplicates, 9% superseded revisions still marked current, and OCR character error near 4% on scanned pages. Before cleaning, retrieval eval shows 74% answer accuracy; after deduplication, revision filtering and OCR confidence gating, the same model scores 86%, with no model change at all. Sensitivity: if the defect fraction is really 18% rather than the sampled 12% — plausible if one plant's archive was under-sampled — the corrected true accuracy of the cleaned system rises further, but so does the risk that an unprofiled segment carries permission defects, which accuracy maths does not capture at all.
+
+Edge cases are where customer data bites. ACLs that exist in the source system but do not survive export turn a search index into a confidentiality incident. Personal data embedded in free-text fields evades column-level classification. Encodings, date formats and units vary by site and decade, so a torque value in newton-metres and one in foot-pounds merge into plausible nonsense. Deleted records reappear from backups or downstream extracts. Join keys are reused after system migrations, silently attaching histories to the wrong assets. Sampling for profiling misses rare but critical strata — the one folder of safety bulletins among a million routine documents.
+
+Decision rules: if measured defect rate $d$ makes the eval ceiling $(1-d)+dg$ fall below the launch target, clean data before tuning the model. If any document lacks a resolvable ACL, exclude it from indexing until ownership is assigned, whatever the sponsor's timeline. If duplicate share exceeds about 10%, deduplicate before measuring retrieval quality, or the metric is uninterpretable. If OCR confidence falls below the agreed threshold, quarantine pages for review rather than indexing guesses. If profiling samples are not stratified by source, site and age, treat defect estimates as lower bounds and re-profile before launch decisions.
+
+Pipeline observability should report defect rates as first-class metrics per source — duplicate share, quarantine rate, ACL failures, OCR confidence distribution — trended over time, because a silent change in an upstream export is otherwise discovered through answer quality weeks later. Lineage from indexed chunk back to source document, revision and extraction settings makes every answer auditable and every cleaning rule reversible. Incremental ingestion needs tombstone handling so deletions and supersessions propagate at the same speed as additions. Human review queues for quarantined material need sampling and feedback into rules, or they become a growing landfill that quietly caps coverage. Cleaning is therefore an operating process with owners and budgets, not a one-off pre-launch project.
+
+Coverage reporting completes the picture: the share of the corpus actually indexed, by source and age, should be stated beside every quality claim, because an agent that answers brilliantly over 60% of the archive and silently misses the rest has a coverage defect, not a quality success.
+
+### Sources
+
+- [dbt — documentation introduction](https://docs.getdbt.com/docs/introduction)
+- [Apache Airflow documentation](https://airflow.apache.org/docs/apache-airflow/stable/index.html)
+
 ## Cheat sheet
 
 - Stages: inventory → profile → extract/OCR → normalise/dedup → PII handling → quality gates/quarantine → incremental sync → lineage.

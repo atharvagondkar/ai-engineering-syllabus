@@ -95,6 +95,39 @@ Hypothetical: distilling a frontier teacher into an 8B student for support-ticke
 
 **Q5. Synthetic data quality gates?** Model answer: verifiers where possible, classifier/judge filters with human audit samples, dedup, difficulty/diversity metrics, label-accuracy estimation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: temperature, KL and what soft labels actually transfer
+
+Logit distillation matches temperature-softened distributions $p_i=\exp(z_i/T)/\sum_j\exp(z_j/T)$ between teacher and student. At $T=1$ the student mostly learns the teacher's argmax; as $T$ rises, probability mass spreads to runner-up classes, exposing similarity structure — which wrong answers the teacher considers plausible. The gradient of the KL term scales as $1/T^2$, so the standard recipe multiplies the soft loss by $T^2$ to keep its magnitude comparable across temperatures. Sequence-level distillation has no such knob: the student sees one sampled string, so teacher uncertainty is destroyed unless multiple samples or logprobs are retained. That information loss is quantifiable: a teacher distribution with entropy $H$ bits per token, collapsed to one sample, discards exactly the alternatives that would have taught calibration.
+
+$$\mathcal{L}= \alpha T^2\, D_{\mathrm{KL}}\!\left(p_{\text{teacher}}^{(T)}\,\|\,p_{\text{student}}^{(T)}\right) + (1-\alpha)\,\mathcal{L}_{\text{CE}}(y_{\text{hard}})$$
+
+Synthetic-data value compounds multiplicatively, not additively. If generation correctness is $c$, dedup keeps fraction $d$ of unique patterns, and distribution match to real traffic is $m$, effective examples scale roughly as $N \cdot c \cdot m$ with diversity capped by $dN$; doubling $N$ while $c$ falls from 0.95 to 0.80 can reduce effective data. Filtering is therefore a multiplication on quality, whereas generation is only an addition to volume.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): distilling a teacher into a student for invoice-field extraction, 200,000 synthetic invoices at a hypothetical \$0.02 generation cost each is \$4,000. A verifier rejects 12%, dedup removes a further 15% of survivors, leaving about 149,600 usable examples — effective cost \$0.027 per kept example, not \$0.02. Human audit of 500 kept examples finds 97% field accuracy, so roughly 4,500 wrong labels remain in training. Sensitivity: tightening the verifier to reject 25% raises kept-example cost to about \$0.031 but, if audit accuracy rises to 99.2%, wrong labels fall to roughly 1,000. If each wrong-label pattern costs more in downstream correction than the \$0.004/example premium, the stricter filter wins; if the student will be retrained monthly anyway, the cheaper, noisier set may be rational. The decision hinges on error cost, not on dataset size pride.
+
+### Edge cases and failure signatures
+
+Mode collapse in self-instruct generation: seeds from a narrow template produce thousands of paraphrases that pass dedup thresholds yet cover one behaviour. Teacher style leakage — the student reproduces the teacher's refusal phrasing, formatting tics or watermark-like patterns, which can breach terms or confuse users. Rare-slice starvation hides inside aggregate accuracy: 97% overall can coexist with 60% on the 2% of traffic that is handwritten, non-English or adversarial. Synthetic eval contamination is subtler than train contamination: near-duplicates of eval items generated from shared seeds inflate scores without any exact match. Finally, rationale traces can be post-hoc rationalisations; training on them teaches confident explanation of wrong answers.
+
+### Decision rules
+
+- If audit label accuracy is below ~95% on any slice exceeding 5% of traffic, then fix generation/verification for that slice before scaling volume.
+- If near-duplicate rate exceeds ~20%, then expand seed diversity; more samples from the same seeds buy almost no coverage.
+- If student–teacher disagreement on sampled production traffic rises week over week, then schedule re-distillation; the student is freezing stale behaviour.
+- If inference volume is under the break-even where generation plus training amortises within the model's useful life, then call the teacher (or a hosted small model) instead of distilling.
+- If licence terms for teacher outputs are ambiguous, then treat the dataset as unusable for training until cleared — provenance records must name teacher, version, date and filter chain per example.
+
+A practical sequencing note: freeze the golden human-labelled set and slice definitions before the first generation run, because changing slices mid-pipeline makes successive students incomparable. Version every dataset with its filter thresholds, not just its teacher, since a threshold change alone can shift label accuracy by more than a teacher upgrade, and reproducibility demands knowing which knob moved.
+
+### Sources
+
+- [Distilling the Knowledge in a Neural Network (arXiv:1503.02531)](https://arxiv.org/abs/1503.02531)
+- [Self-Instruct (arXiv:2212.10560)](https://arxiv.org/abs/2212.10560)
+
 ## Cheat sheet
 
 - Distil behaviour on your task distribution, not generic text.

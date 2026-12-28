@@ -96,6 +96,28 @@ A disciplined evaluation protocol: fix a labelled set of at least 50–100 repre
 
 **Q5. Where would you deploy a critic in production?** Fault-finding gates: security review of generated code, policy checks on drafts, citation verification — places where finding one defect pays for many calls.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Debate helps when agents bring partially independent evidence and harms when they mainly exchange confidence. Model each agent's log-odds for the correct answer as signal plus noise. If $n$ agents have pairwise error correlation $\rho$, the effective number of independent voices is far below $n$; averaging correlated opinions sharpens certainty without adding information. A judge who sees fluent consensus then mistakes agreement for evidence. Reflection has the same structure over time: a critic can correct slips it can detect, but repeated self-critique on a misconception produces increasingly polished wrong answers. The gain therefore depends on new information per round — retrieved evidence, tool results, a different decomposition — not on rounds as such.
+
+$$n_{\text{eff}}=\frac{n}{1+(n-1)\rho},\qquad \operatorname{Var}(\bar{x})=\frac{\sigma^2}{n}\bigl[1+(n-1)\rho\bigr]$$
+
+With $n=5$ and $\rho=0.6$, $n_{\text{eff}}\approx1.47$: five similar agents are barely one-and-a-half independent reasoners. Reducing correlation by diversifying sources, prompts, or models usually beats adding a sixth debater. Cost scales roughly linearly in agents and rounds, while accuracy gains saturate with $n_{\text{eff}}$, which is why debate is a targeted tool for high-value ambiguity rather than a default.
+
+**Second hypothetical (distinct from the reasoning-question example above).** A medical-triage drafting aid (clinician-reviewed) uses three critics: one checks red-flag symptoms, one checks medication interactions, one checks missing history. On 500 hypothetical vignettes, a single drafter misses a red flag in 9% and the specialised red-flag critic catches 70% of those misses, cutting misses to 2.7%, while adding false alarms on 4% of safe cases. Three generic debaters instead catch only 35% of misses because all anchor on the draft's framing, leaving 5.85%. Sensitivity: if the red-flag critic is shown the drafter's reassuring conclusion first and its catch rate falls to 45%, misses rise to about 5.0%, erasing most of the specialisation advantage. Blinding critics to the conclusion, and giving each a distinct checklist and data slice, is the measurable design choice.
+
+Edge cases include sycophantic convergence, where agents flip to the majority without new evidence; a confident wrong agent dominating through verbosity; critics inventing objections to appear useful, degrading correct answers; debate over a question with a checkable answer that nobody checks with a tool; and reflection loops that "fix" a correct calculation into an error. Judge bias toward the last speaker or the longest answer is another failure, as is leaking the expected answer into the critic prompt during evaluation, which inflates measured gains.
+
+Decision rules: if pairwise agreement on wrong answers exceeds 50%, then treat agents as one voice and diversify inputs before adding rounds. If a round adds no new evidence, tool output, or decomposition, then stop; cap debate at two rounds by default. If critic false-objection rate on known-correct answers exceeds 8%, then require critics to cite a checkable defect before any revision. If the answer is mechanically verifiable, then run the verifier instead of debating. If accuracy gain per doubling of cost is under 2 percentage points on a held-out set, then route only the hardest decile to debate.
+
+Evaluation design can easily flatter debate. Compare against equal-cost baselines — self-consistency, a larger single model, or retrieval — rather than against one cheap sample, and score the cases where debate changed the answer separately from those where it merely confirmed it. Track flip direction: correct-to-wrong flips are the signature of social pressure or critic overreach, while wrong-to-correct flips measure genuine correction. If flips are roughly symmetric, the panel is adding variance, not wisdom, whatever the headline accuracy says. Stratify by difficulty too, since debate that helps the hardest decile while harming easy questions should be routed selectively, not applied universally.
+
+In practice, route easy questions to a single model, reserve panels for genuinely ambiguous high-value cases, and re-measure the routing boundary whenever models change.
+
+### Sources
+- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)
+
 ## Cheat sheet
 
 - Critic needs criteria/tools/evidence asymmetry, else it applauds itself.

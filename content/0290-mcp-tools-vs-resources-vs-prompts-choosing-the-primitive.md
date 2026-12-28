@@ -59,6 +59,26 @@ Exposing side-effecting actions as resources to dodge approval UX. Making refere
 **Q: Can one capability be all three?** A: Yes — schema as resource, query as tool, report template as prompt; each serves a different controller.
 **Q: What breaks when primitives are mischosen?** A: Security gates bypassed, unreliable context, poor UX in hosts that surface each primitive differently.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Choosing between a resource and a tool for the same data is partly an economics problem. Pinning a resource of $R$ tokens into context costs $R$ on every turn, whether or not the model uses it. Exposing the same content behind a tool costs a small definition $d$ per turn plus $R$ only on turns where the model actually calls it, with call probability $p$ per conversation of $n$ turns. The resource wins on tokens when:
+
+$$
+nR < nd + pR \quad\Longleftrightarrow\quad n < \frac{pR}{R-d}
+$$
+
+For large $R$ relative to $d$, that threshold is close to $p$ itself — meaning a big document pinned across a long conversation almost never wins on cost alone. The real argument for resources is reliability, not thrift: content the model must not forget, such as policy text or a schema, should not depend on the model remembering to fetch it. Conversely, the argument for tools is selectivity: the model can request the three relevant rows instead of receiving the whole table. Prompts sit outside this trade-off entirely because their cost is paid once, deliberately, by a user who asked for that workflow; their design question is whether the template encodes expertise worth standardising, not whether the model might invoke it.
+
+Suppose, hypothetically, a compliance handbook section of $R=4{,}000$ tokens is relevant to refund conversations lasting $n=30$ turns, and a fetch tool's definition is $d=120$ tokens. Pinning costs $120{,}000$ token-turns; the tool costs $30 \times 120 + 4{,}000 = 13{,}600$ if called once, nearly nine times cheaper. Sensitivity check: shorten conversations to $n=3$ turns and pinning costs $12{,}000$ against the tool's $4{,}360$ — the tool still wins on tokens, so pinning must be justified by the failure it prevents. If forgetting the policy causes a wrong refund in even 2% of conversations and each error costs more than the token saving, the resource is correct despite the arithmetic. Flip $p$ instead: if the model only remembers to call the fetch tool in 70% of conversations that need it, the effective error rate is 30% of relevant cases, which no token saving justifies for regulated content. Measure $p$ in evals; do not assume it.
+
+Misclassification edge cases are instructive. A resource whose content changes minute to minute (a live dashboard) pinned at conversation start becomes stale authority — the model cites numbers that were true an hour ago; a tool call at decision time is fresher. A tool that returns the same large blob regardless of arguments is a resource wearing a tool's clothing, paying definition overhead for no selectivity. Prompts that embed volatile data or credentials in the template leak them into every invocation and every log. Resources with URI templates that accept arbitrary paths become a file-read primitive unless the server validates the resolved URI against an allowlist. And a prompt template with many optional arguments quietly becomes an API that users must learn, defeating its purpose as a one-click workflow.
+
+Decision rules: if content must be present for correctness and the model's fetch probability in evals is below about 98%, then make it a resource or inject it deterministically. If content is large, rarely needed and parameterisable, then make it a tool with filters and limits. If a human triggers the same multi-step workflow more than a few times a week with varying parameters, then package it as a prompt. If an operation has side effects, then it is a tool with approval gating, never a resource read or a prompt side effect. If data freshness matters at decision time, then prefer a tool call over a pinned snapshot, or attach timestamps the model is instructed to check.
+
+### Sources
+- [MCP specification: Tools](https://modelcontextprotocol.io/specification/2025-06-18/server/tools)
+- [MCP specification: Resources](https://modelcontextprotocol.io/specification/2025-06-18/server/resources)
+
 ## Cheat sheet
 - Model decides → tool; app/user selects data → resource; user triggers workflow → prompt.
 - Tools: schema, annotations, approval by risk. Resources: URI, MIME, access control.

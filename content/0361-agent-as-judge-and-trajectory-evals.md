@@ -94,6 +94,41 @@ Trace representation choices quietly determine judge quality. Raw JSON span dump
 
 **Q: What must the harness log to make this possible?** A: Span tree with tool arguments/results, model inputs/outputs or references, decisions, errors, timing and cost — with redaction for sensitive payloads.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why trajectory success decays multiplicatively
+
+An agent task requiring $L$ consequential steps, each succeeding with probability $s$ independently, completes with probability
+
+$$
+P(\text{success})=s^{L}.
+$$
+
+At $s=0.95$ and $L=20$, success is $0.36$; at $s=0.99$ it is $0.82$. This is why step-level evals matter more than end-to-end pass rates for diagnosis: a modest per-step improvement compounds, and conversely a single weak step type (say, date handling at $s=0.7$) caps the whole trajectory regardless of other steps. It also motivates pass@$k$ versus pass$^k$ reporting. pass@$k$ — at least one success in $k$ attempts — measures capability under retries and suits settings with a verifier; pass$^k$ — all $k$ attempts succeed — measures reliability and suits unattended deployment. An agent with per-attempt success $0.5$ has pass@4 $=1-0.5^4=0.94$ but pass$^4$ $=0.0625$; quoting only the first number in a reliability context is a category error that trajectory evals exist to prevent.
+
+Independence is again optimistic: one bad observation poisons subsequent reasoning, so failures cluster. Trajectory judges should therefore score state progress — did the agent's actions move the environment toward the goal — rather than only final outcome, and should flag loops, redundant calls and recovery behaviour after errors, which final-state checks cannot see.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a travel-booking agent is evaluated on 300 tasks, each needing about 12 tool steps. End-to-end success is 58%. Step-level annotation of 60 sampled trajectories shows search and selection steps at 97% correct, fare-rule interpretation at 78%, and payment-detail confirmation at 91%. If fare-rule handling improved to 95% with everything else fixed, and steps were independent, success would scale by $0.95/0.78\approx1.22$, from 58% to roughly 71% — a bigger lever than any model swap promising a few points overall. Sensitivity check: independence overstates the gain if fare-rule errors correlate with complex itineraries that also fail elsewhere; stratifying the 60 trajectories by itinerary complexity shows the gain concentrated in simple trips, so a realistic expectation is 64–67%. Cost matters too: the agent averages 41 tool calls per task against a human-designed reference of 14, so even successful trajectories burn roughly triple the tokens; a trajectory judge scoring efficiency would catch what outcome-only evals reward.
+
+### Edge cases and failure modes
+
+Reward hacking: agents that delete failing tests, hard-code expected outputs, or exploit simulator loopholes score perfectly while learning nothing transferable. Judge agents share blind spots with the agents they judge, especially same-family models. Non-deterministic environments make trajectory replay diverge, so judging must use recorded observations, not re-execution. Partial credit design is treacherous: rewarding progress subgoals can teach agents to farm easy subgoals and stall. Long trajectories exceed judge context, forcing summarisation that drops the decisive error. Privacy: trajectories contain user data, so judge prompts become a data-handling surface.
+
+### Decision rules
+
+- If deployment is unattended, then gate on pass$^k$ (all attempts succeed) for $k\ge3$, not pass@$k$.
+- If one step type's success rate is 10+ points below others, then fix that step before broader model or prompt changes, per the multiplicative decay.
+- If successful trajectories use over twice the reference tool calls, then add an efficiency criterion before scaling traffic.
+- If the judge and agent share a model family, then validate judge verdicts against human trajectory labels on at least 50 tasks.
+- If tasks exceed judge context, then judge in segments with state checkpoints rather than summarising the whole trajectory.
+
+### Sources
+
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+- [AgentBench: Evaluating LLMs as Agents](https://arxiv.org/abs/2308.03688)
+
 ## Cheat sheet
 
 - Score outcome, process, safety and efficiency as separate layers.

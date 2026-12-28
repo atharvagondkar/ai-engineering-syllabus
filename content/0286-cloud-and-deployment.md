@@ -59,6 +59,26 @@ Secrets in images, env files in repos, or over-privileged service accounts. Eval
 **Q: How do you handle GPU cold starts?** A: Warm pools, pre-pulled images/weights, readiness gates, queueing with deadlines, capacity reservations for critical paths.
 **Q: How do you secure cloud AI workloads?** A: Least-privilege workload identity, secrets manager, private networking, separate accounts, signed images, audit logging.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Capacity for a self-hosted model is a queueing problem before it is a purchasing problem. Little's law relates mean concurrency $L$, arrival rate $\lambda$ and mean time in system $W$ as $L=\lambda W$, and it holds regardless of the arrival distribution provided the averages are taken over a stable window. For GPU serving, $W$ must include queue wait plus generation time, not just time-to-first-token, because a request occupies KV-cache space from admission until its final token. If one replica can batch $B$ sequences while keeping p95 latency inside budget, and you refuse to plan above utilisation $\rho_{\max}$ (headroom for bursts and replica loss), the replica count follows directly:
+
+$$
+N=\left\lceil \frac{\lambda W}{B\,\rho_{\max}} \right\rceil, \qquad \text{warm pool} \ge N_{\text{peak}}-\lambda_{\text{scale}}\,t_{\text{cold}}
+$$
+
+The second expression is the part teams forget: autoscaling only helps if new capacity arrives before the queue does. If replicas appear at rate $\lambda_{\text{scale}}$ per minute and a cold start (image pull, weight download, graph capture, warmup) takes $t_{\text{cold}}$ minutes, then during a step-change in traffic you must already be running the difference. Pre-pulled weights on local NVMe, snapshot restore and readiness probes that only pass after a real generation all shrink $t_{\text{cold}}$; none of them shrink it to zero, which is why latency-critical paths keep a warm floor even when scale-to-zero looks cheaper on a spreadsheet.
+
+Consider a hypothetical internal summarisation service, separate from any earlier example: peak $\lambda=9$ requests/s, mean $W=2.4$ s, comfortable batch $B=8$, $\rho_{\max}=0.7$. Then $L=21.6$ concurrent sequences and $N=\lceil 21.6/5.6\rceil=4$ replicas. Sensitivity check: a prompt change that lengthens outputs pushes $W$ to $3.6$ s, so $L=32.4$ and $N$ rises to $6$ — a 50% longer generation silently demands 50% more fleet, and a canary that only watches error rate will miss it until queues form. Conversely, halving output length through a tighter summary format drops $N$ to $2$, which is often a cheaper optimisation than any instance-type change. The same arithmetic sizes the canary itself: detecting an escalation-rate rise from 6% to 8% at 80% power needs roughly $n\approx 2{,}550$ conversations per arm, so a 5% canary on 20,000 daily conversations reaches a verdict in about 2.6 days, not in an afternoon.
+
+Edge cases cluster around state that does not roll back with the container. A retrieval index rebuilt in place, a feature flag flipped outside the release bundle, or a provider-side model alias quietly repointed can all make the "previous version" behave differently after rollback. Spot capacity can be reclaimed simultaneously across zones during a regional event, so checkpointed batch jobs need idempotent writes, not just retries. Eval gates have a subtler failure: a golden set refreshed from production traffic can leak the very distribution shift it should detect, and a threshold set on aggregate score hides slice regressions, as billing-only failures demonstrate. Finally, secrets injected as environment variables leak into crash dumps and child processes; mounted files with short-lived workload tokens narrow that exposure.
+
+Decision rules worth encoding in the pipeline: if $t_{\text{cold}}$ exceeds the queue-wait budget at p95, then keep a warm pool sized by the formula above rather than trusting autoscaling. If a canary slice with at least 300 observations regresses by more than 2 points on task success, then roll back automatically without waiting for aggregate significance. If eval score improves but cost per successful task rises over 15%, then require human approval, because quality bought at unbounded token spend is a pricing change in disguise. If a change touches prompt, model, index and guardrails simultaneously, then split it, since attribution after an incident is otherwise guesswork. If rollback has not been rehearsed within 30 days, then treat the next deploy as high-risk and halve its canary steps.
+
+### Sources
+- [Kubernetes Horizontal Pod Autoscaling](https://kubernetes.io/docs/tasks/run-application/horizontal-pod-autoscale/)
+- [Google Cloud Run documentation](https://cloud.google.com/run/docs)
+
 ## Cheat sheet
 - Release bundle: code + prompt + model + index + guardrails, versioned together.
 - CI gates: tests, evals, scans; delivery: shadow → canary → phased, auto-rollback.

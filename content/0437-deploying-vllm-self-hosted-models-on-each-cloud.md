@@ -97,6 +97,27 @@ Hypothetical: a workload sustains 9,000 output tokens/second average, 16,000 pea
 
 **Q5. What breaks first in production?** KV-cache memory under long contexts, cold-start lag during spikes, and quality drift after engine/model upgrades without eval gates.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Sizing vLLM replicas is Little's law plus a memory budget. Concurrency $L$, arrival rate $\lambda$ and response time $W$ obey $L=\lambda W$; if requests arrive at 40 per second and each generation takes 6 seconds at the latency SLO, about 240 sequences are concurrently resident, and their KV cache must fit beside the weights. Per-token KV memory for a transformer is approximately
+
+$$M_{\text{KV/token}} = 2 \times n_{\text{layers}} \times n_{\text{kv-heads}} \times d_{\text{head}} \times \text{bytes},$$
+
+so a hypothetical 40-layer model with 8 KV heads, head dimension 128 and FP8 cache uses about 82 KB per token; 240 sequences averaging 3,000 cached tokens need roughly 59 GB of KV space, which may exceed what remains on an 80 GB card after weights and activations. That is why long-context workloads become memory-bound before they become compute-bound, and why prefix caching, chunked prefill and quantised KV change replica counts more than raw FLOPS marketing. Throughput per replica must be measured at your token mix: prefill-heavy document workloads and decode-heavy chat workloads stress different resources, and a benchmark with 128-token prompts says little about either.
+
+Second hypothetical: a 14B coding-assistant model in FP8 serves 25 requests per second peak with 4.5-second generations, implying about 113 concurrent sequences. One replica sustains a measured 1,900 output tokens per second at the SLO against peak demand of 5,200, so three replicas cover peak and two cover the 3,100-token average. On hypothetical USD 1.90 GPU-hours, running three replicas around the clock costs about USD 137 daily; autoscaling between two and three with queue-depth triggers averages USD 112. Sensitivity: if average context grows from 6k to 16k tokens as repositories are indexed more deeply, KV pressure cuts per-replica throughput to an assumed 1,250 tokens per second, peak needs five replicas, and the self-hosting advantage over a managed API narrows by roughly 60% — context growth, not request growth, is the cost driver to forecast.
+
+Edge cases differ by cloud in operationally important ways. GPU capacity is regional and quota-gated, so an autoscaling policy that works in one region may pend indefinitely in another during a capacity crunch; reservations and multi-zone node pools are the mitigation, not hope. Cold starts include image pull, weight download and CUDA graph capture, stretching to minutes unless weights are pre-pulled or snapshotted. Spot or preemptible GPUs suit batch embedding jobs but cause latency cliffs for interactive serving when reclaimed mid-generation. Engine upgrades change numerics and occasionally quality, so vLLM version bumps deserve the same eval gate as model swaps. Tensor parallelism across nodes adds network sensitivity that single-node replicas avoid.
+
+Decision rules: if KV memory at target concurrency exceeds 70% of device memory after weights, reduce max context, quantise cache or add replicas before tuning batch sizes. If autoscaling signals use CPU rather than queue depth or time-to-first-token, replace them; GPU serving saturates silently on CPU metrics. If cold start exceeds the latency SLO budget, keep a warm minimum replica count and pre-pull weights. If a region cannot guarantee GPU capacity for peak plus one node failure, split across zones or clouds. If an engine or model upgrade has not passed the eval gate, canary it on one replica before fleet rollout.
+
+Quantisation choices belong in the same sizing conversation: FP8 weights roughly halve memory versus BF16 and often raise throughput, but quality deltas are workload-specific and must pass the eval gate, especially for code and multilingual traffic. Speculative decoding can cut latency for predictable outputs while adding a draft model's memory footprint, trading the resource that long-context workloads are shortest on. Across clouds, the practical differences are GPU generations available per region, interconnect for tensor parallelism, and how quickly quota increases are granted; the vLLM configuration itself ports almost unchanged. Benchmarking on the target cloud with production-like prompts, rather than trusting published tokens-per-second, is what separates a sizing estimate from a capacity plan.
+
+### Sources
+
+- [vLLM documentation — quickstart](https://docs.vllm.ai/en/latest/getting_started/quickstart.html)
+- [vLLM documentation — OpenAI-compatible server](https://docs.vllm.ai/en/latest/serving/openai_compatible_server.html)
+
 ## Cheat sheet
 
 - vLLM: PagedAttention, continuous batching, OpenAI-compatible API; you operate GPUs and reliability.

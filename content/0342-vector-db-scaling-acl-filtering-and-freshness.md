@@ -95,6 +95,28 @@ Hypothetical: enterprise search over 80M chunks, 400 tenants. Per-tenant indexes
 
 **Q5. When rebuild the index?** Embedding model change, fragmentation degrading recall/latency, or major parameter change — blue-green swap with eval validation before cutover.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Selectivity decides whether filtering is a nuisance or a recall catastrophe. If a user may see fraction $s$ of the corpus and post-filtering keeps each of $k$ retrieved chunks independently with probability $s$, expected survivors are $ks$ and emptiness probability is $(1-s)^k$. For $s=0.01$ and $k=50$, expectation is 0.5 chunks and emptiness about 60%; oversampling to 500 yields only about five expected survivors while forbidden candidates enter the pipeline. Pre-filtering changes the searched set itself; cost depends on whether the index traverses only admitted nodes or scans a posting list of size $sN$. Sharding adds merge and tail effects: $S$ shards each returning $k$ means sorting $Sk$ candidates, trivial beside search, but response latency is the maximum shard latency, so p95 worsens as $S$ grows even at fixed per-shard p95. Replication helps reads but multiplies delete propagation work.
+
+Freshness lag $L$ between source change and searchable state gives expected stale answers per day near query rate times probability a query touches changed content times $L$ in days:
+
+$$\mathbb{E}[\text{stale/day}]\approx Q\cdot p_{\text{changed}}\cdot L,\qquad P(\text{empty post-filter})=(1-s)^k$$
+
+Revocation is not averaged this way: one forbidden chunk is an incident, so ACL lag needs a hard bound, not an expectation. Tombstone fraction similarly degrades graph search because traversal wastes visits on dead nodes.
+
+**Second hypothetical (labelled, distinct):** a bank holds 30 million chunks across 2,000 branches; a typical adviser sees 0.4% ($s=0.004$). Post-filtering top 100 gives 0.4 expected chunks, so the prototype looks broken. Partitioning by region into 20 shards raises within-shard selectivity to 8%, and filter-aware search then returns full top-10 reliably. Sensitivity: if a merger doubles tenants per shard, $s$ halves and post-filter oversampling must double for the same yield, whereas pre-filter cost grows mainly with admitted posting-list size. If daily churn rises from 0.2% to 3%, nightly compaction stops being cosmetic and fragmentation begins taxing recall and p95. Adding replicas for read scale triples delete fan-out, so freshness SLA must be measured at the slowest replica, not the primary.
+
+Edge cases include group membership cached longer than the ACL itself, chunk ACLs copied before reclassification, tombstones honoured by the vector index but not the keyword index, and replicas serving deletes at different times. Counts, autocomplete and citation titles can leak existence even when chunk text is filtered. Hot tenants skew shard load, and merging per-shard scores is invalid if shards use different embedding versions or normalisation.
+
+Decision rules: if typical $s<0.05$, then pre-filtering or partitioning is mandatory and post-filtering is only a backstop. If a tenant exceeds roughly 20% of corpus or query load, then give it dedicated shards. If revocation SLA is under 15 minutes, then check an ACL version at query time rather than relying on reindexing. If tombstoned entries exceed about 20% of an index, then compact or rebuild blue-green. If any leakage query returns forbidden text, titles or counts, then block release regardless of recall gains.
+
+Consistency semantics deserve explicit choice. Read-your-writes matters when a user uploads a document and immediately asks about it; without session stickiness or version checks, a lagging replica answers as if the upload never happened. Bounded staleness can be expressed as a version watermark: queries carry the minimum index version they must observe, and routers wait or redirect until a replica reaches it. ACL changes have the same structure but stricter stakes, so permission version should travel with the request and be compared against chunk ACL version inside the search layer. Shard rebalancing during growth must preserve these guarantees while data moves, which argues for dual-read or shadow-index cutovers rather than in-place migration. Capacity tests should include the largest tenant, the most selective ACL and a delete-heavy workload simultaneously, because each stresses a different subsystem and failures compound: hot shards slow replication, slow replication widens freshness lag, and lag turns revocation into exposure.
+
+### Sources
+- [Efficient and robust approximate nearest neighbor search using Hierarchical Navigable Small World graphs](https://arxiv.org/abs/1603.09320)
+- [DiskANN: Fast Accurate Billion-point Nearest Neighbor Search on a Single Node](https://proceedings.neurips.cc/paper/2019/hash/09853c7fb1d3f8ee67a61b6bf4a7f8e6-Abstract.html)
+
 ## Cheat sheet
 
 - ACL filtering inside search; post-filter is backstop, never the control.

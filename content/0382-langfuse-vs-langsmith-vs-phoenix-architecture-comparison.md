@@ -99,6 +99,25 @@ Verify current feature and pricing details before procurement; these platforms c
 
 **Q5. LangChain shop — is LangSmith automatic?** Model answer: often fastest, but still check data residency, per-event cost at agent span counts, and export/migration path. Convenience now versus switching cost later.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Compare these platforms as data systems with different centres of gravity, not as feature checklists. The ingest unit is usually the span or event, so monthly volume is requests multiplied by spans per request and by the fraction retained after sampling. Storage then multiplies by retention and replication, while query cost grows with the cardinality of dimensions such as user, session, prompt version and tool name. A useful total-cost model separates variable platform charges from fixed operating labour: SaaS converts volume into a bill, self-hosting converts it into infrastructure plus upgrades, backups, access control and on-call ownership. Break-even volume is where the per-event charge equals that fixed monthly burden, and it moves whenever instrumentation adds spans.
+
+$$E_{\text{month}}=R\cdot s\cdot p,\qquad C_{\text{SaaS}}\approx E\cdot c_{\text{event}},\qquad E_{\text{break-even}}\approx\frac{C_{\text{infra}}+C_{\text{ops}}}{c_{\text{event}}}$$
+
+**Second hypothetical (distinct from the worked example).** Imagine 5 million requests per month, 18 spans each, and sampling that retains all errors plus enough successes to keep 25% of events overall. Ingest is $5\text{M}\cdot18\cdot0.25=22.5$ million events monthly. At a purely hypothetical $2 per 100,000 events, the variable charge is $450; at $10 per 100,000 it is $2,250, before seats or retention add-ons. If self-hosting costs $1,800 in infrastructure plus 0.15 of an engineer-month valued at $3,000, the fixed burden is $4,800, so SaaS wins on arithmetic until volume or unit price rises several-fold. Sensitivity is dominated by span discipline: instrumenting every retrieval chunk and agent retry can push $s$ from 18 to 40, more than doubling events without any user growth, while cutting success sampling from 25% to 5% can make an apparently expensive platform cheap and still preserve error traces.
+
+Architecturally, Langfuse is often chosen when prompts, scores, datasets and traces should live in one open, self-hostable system; LangSmith is strongest when the application already lives in LangChain or LangGraph and the team wants managed evaluation and annotation workflows with minimal platform work; Phoenix appeals when OpenTelemetry/OpenInference ingestion, local or self-hosted operation and framework neutrality matter most. Those are tendencies, not laws, and each product changes quickly. Edge cases include semantic-convention mismatches that make the same span appear as a generic function in one system and a retriever in another, dataset exports that lose score provenance, and prompt-management features quietly becoming a production dependency. Data residency can veto an otherwise winning SaaS, while a self-hosted deployment without tested restore is merely a slower way to lose traces. Multi-tenant products must also check project isolation, API-key scoping and whether end-user identifiers leak into shared dashboards.
+
+Decide with gates before scores. If regulated content cannot leave your cloud, then eliminate managed options that cannot meet residency and retention terms, regardless of interface quality. If the team has no platform owner and needs annotation queues this week, then prefer the managed product that matches your framework. If traces already arrive as OpenTelemetry from several languages, then weight Phoenix or Langfuse ingestion and export fidelity above framework-specific conveniences. If forecast retained events exceed break-even for two consecutive quarters and you have Kubernetes operations capacity, then pilot self-hosting with production-shaped load. If a two-week pilot cannot reproduce one incident, one eval dataset and one prompt rollback end to end, then do not migrate on the strength of a sales comparison table.
+
+Run the pilot as a bake-off on identical instrumentation rather than three separate demos. Emit the same traces to each candidate for two weeks, then score time to answer five questions: which prompt version caused a quality dip, which tool call dominates latency, what a session cost, which dataset case regressed, and how a trace is exported for an incident report. Measure ingestion lag, query latency at production cardinality and the effort to add a custom score. Also test exit costs early: export traces, prompts, datasets and annotations in open formats, because a platform that cannot be left will eventually price like it knows that.
+
+### Sources
+
+- [Langfuse documentation](https://langfuse.com/docs)
+- [Arize Phoenix documentation](https://arize.com/docs/phoenix)
+
 ## Cheat sheet
 
 - Core model everywhere: trace → spans/observations → scores; datasets and prompts alongside.

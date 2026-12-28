@@ -95,6 +95,38 @@ Hypothetical: a travel-planning agent calls a payments agent. The card declares 
 
 **Q5. Where does authorization logic live?** Server-side, deterministic code in front of skill execution — never in the model's prompt, because a jailbroken model must not be able to talk its way past a scope check.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Three checks, three different failure probabilities
+
+Transport identity, in-task authorisation, and per-skill permission are often collapsed into "the token was valid", but they fail independently. A bearer token with lifetime $\tau$ presented on a task that pauses for human consent with wait $W$ will have expired on resume with probability $P(W > \tau)$; if consent waits are exponential with mean $\mu = 20$ minutes and $\tau = 15$ minutes, that probability is $e^{-15/20} \approx 47\%$, so nearly half of resumed tasks would fail authentication unless the design refreshes credentials or separates the pause credential from the transport token. This arithmetic is why auth-required exists as a state rather than an error: the task must survive longer than any single credential, and the credential supplied on resume should be scoped to the pending action — this payment, this amount, this account — not a general-purpose token whose theft value extends beyond the task.
+
+Scope design is a lattice problem. If skills require scope sets $S_1, \dots, S_k$ and callers receive the union for convenience, a compromised caller inherits every skill; least privilege means each token carries the minimal set for the intended call, and step-up authorisation mints a narrow, short-lived grant when execution crosses from read to write. The blast radius of a leaked token is roughly proportional to (scope breadth) $\times$ (remaining lifetime) $\times$ (rate limit), so halving lifetime and halving scope are interchangeable on paper but not operationally: short lifetimes are enforced by the issuer, while narrow scopes depend on every server checking them per skill rather than once at the door.
+
+$$ \text{exposure} \;\propto\; |\text{scopes}| \times \tau \times \text{rate limit} $$
+
+
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a clinical-trials agent must obtain participant consent before releasing lab results to a sponsor agent. Consent waits average 3 hours; transport tokens live 30 minutes. Without an auth-required pause, the sponsor would hold a task open across roughly six token refreshes, each refresh a chance to drop the workflow; with the pause, the task parks durably and resumes when consent lands. Of 1,200 hypothetical tasks, 4% never receive consent within the 72-hour TTL and expire cleanly, releasing their data reservations. Sensitivity check: if the consent credential were a general `records:read` token valid 24 hours instead of a single-release grant valid 10 minutes, a leaked credential's exposure window grows $144\times$ in lifetime alone, and its scope covers every participant rather than one release — the product of those two factors is the difference between an incident and a breach notification.
+
+### Edge cases at the auth boundary
+
+Confused-deputy attacks arise when the remote agent uses its own powerful credentials to act on a caller's behalf without checking that the caller was entitled to ask — the agent becomes a laundering service for authorisation. Consent phishing is the human version: an auth-required prompt that does not bind the approval screen to the exact amount, recipient, and task lets a malicious caller obtain approval for one action and execute another, which is why the executed parameters must be re-checked against approved parameters server-side. Audience confusion — a token minted for agent A replayed at agent B — is prevented only if every server validates the `aud` claim against its own identity.
+
+### Decision rules
+
+- If $P(W > \tau)$ for expected consent waits exceeds a few percent, then park in auth-required and re-credential on resume; do not stretch token lifetimes to cover human latency.
+- If a skill writes, pays, or deletes, then require step-up authorisation scoped to the specific action parameters, and re-verify those parameters at execution.
+- If a token's audience does not name your agent, then reject it even when signature and expiry are valid.
+- If callers are services rather than browsers, then bind tokens to mTLS client certificates so a leaked bearer token has no replay value elsewhere.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A Protocol — Agent Discovery and Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+
 ## Cheat sheet
 
 - Three layers: transport identity → in-task auth-required pause → per-skill authorization.

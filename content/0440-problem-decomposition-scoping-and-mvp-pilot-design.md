@@ -99,6 +99,27 @@ Hypothetical: a bank asks for "AI for loan operations". Decomposition finds four
 
 **Q5. Pilot misses thresholds. What now?** Honour the go/no-go: diagnose whether failure is model quality, data, workflow fit, or adoption; pivot scope or stop, with evidence documented either way.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A pilot is an experiment whose success metric needs statistical power, and underpowered pilots are the commonest reason good deployments die in committee. For a paired before/after measure with difference standard deviation $\sigma_d$ and a minimum effect worth detecting $\delta$, the required pairs are
+
+$$n \approx \frac{(z_{1-\alpha/2}+z_{1-\beta})^2\,\sigma_d^2}{\delta^2}.$$
+
+If handling time has $\sigma_d=18$ minutes and the pilot must prove a 5-minute saving at 80% power, $n\approx7.84 \times 324/25 \approx 102$ paired tasks — trivially available in most operations. But if the metric is a rare outcome, such as error rate falling from 3% to 2%, the same formula on proportions demands roughly 3,800 tasks per arm, and a four-week pilot with 600 tasks cannot prove it whatever the demo shows. Decomposition should therefore prefer sub-tasks whose value metric is frequent, measurable within the pilot window and attributable to the agent rather than to seasonal volume shifts. Scoring candidate sub-tasks by pain times fit is useful only if fit includes measurability and error reversibility, not just model capability.
+
+Second hypothetical: an HR team wants AI across onboarding. Decomposition finds document chasing, policy question answering, equipment provisioning and manager-task nudging. Document chasing wins: 1,200 hires quarterly, coordinators spend a measured 55 minutes per hire chasing forms, and completion time is already timestamped. The pilot covers two regions for six weeks with success defined as median chase time down 40% and form-error rate no worse than baseline. With $\sigma_d$ of 30 minutes and $\delta$ of 22 minutes, only about 15 paired hires are needed for the time metric, so the binding constraint becomes the error-rate guardrail, monitored on all pilot hires rather than powered formally. Sensitivity: if hire volume halves in a hiring freeze, the pilot window stretches or regions merge; pre-agreeing that contingency prevents a silent underpowered readout.
+
+Edge cases cluster around scope. A pilot scoped to the easiest segment proves nothing about the segment that carries cost. Non-goals left implicit — no auto-write to the HRIS, no candidate-facing messages — get violated by enthusiastic users and create the incident that kills the programme. Success criteria renegotiated after results arrive convert the pilot into advocacy. Baseline measurement skipped to save a week makes every later claim contestable. Pilots also fail by succeeding in a sandbox: integrations mocked, data curated and approvers hand-picked, so production launch re-opens every question the pilot was meant to close.
+
+Decision rules: if the primary metric cannot reach 80% power within the pilot window at realistic volume, change the metric to a frequent proxy or extend scope before building. If a sub-task's errors are irreversible or customer-visible without review, exclude it from the first pilot regardless of pain score. If baseline data does not exist, spend the first pilot week instrumenting rather than modelling. If success thresholds are not signed by the sponsor before launch, treat the pilot as a demo and price expectations accordingly. If pilot conditions differ from production in data, integrations or approvers, list each difference as an explicit launch risk with an owner.
+
+Decomposition quality shows in the interfaces between sub-tasks: each pilot slice should have a verifiable input, a checkable output and a named human who remains accountable, so that success and failure are attributable. Sequencing matters as much as selection — a first pilot that builds reusable integration and eval assets makes the second pilot cheaper, which belongs in the scoring. Time-boxing with a pre-agreed decision date prevents pilots from drifting into unowned production systems. The exit criteria deserve the same care as entry criteria: what happens to users, data and integrations if the pilot stops, and who communicates that. A pilot that cannot be stopped cleanly was never really a pilot.
+
+### Sources
+
+- [OpenAI — what FDE means at OpenAI](https://openai.com/index/forward-deployed-engineering-means/)
+- [Anthropic — building effective agents](https://www.anthropic.com/engineering/building-effective-agents)
+
 ## Cheat sheet
 
 - Decompose by workflow step; score pain x AI fit x error cost.

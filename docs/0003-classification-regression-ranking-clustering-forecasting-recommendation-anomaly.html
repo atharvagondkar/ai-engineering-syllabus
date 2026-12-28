@@ -4,6 +4,9 @@
 <title>Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="classification-regression-ranking-clustering-forecasting-recommendation-anomaly-detection">Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,624 words · ~8 min read</div><article><h1 id="classification-regression-ranking-clustering-forecasting-recommendation-anomaly-detection">Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>These are problem shapes, distinguished by output type and evaluation. Classification assigns discrete labels; regression predicts a continuous quantity; ranking orders items by relevance; clustering groups unlabelled points; forecasting predicts future values of a time series; recommendation ranks items per user from implicit/explicit feedback; anomaly detection flags points that deviate from learned normality. Framing a business problem into the right shape — often reframing it — is half the engineering.</p>
@@ -494,7 +497,24 @@ Forecasting: MAPE/sMAPE, coverage of prediction intervals
 Recommendation: Recall@k, NDCG@k, hit rate, diversity
 Anomaly: precision@k (alert budget), recall at fixed FPR</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Business decision</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Classify / regress]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Rank / recommend]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Cluster / detect anomaly]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Forecast over time]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Business decision        |
 +--------------------------+
               |
@@ -502,7 +522,7 @@ Anomaly: precision@k (alert budget), recall at fixed FPR</code></pre>
 +- [Classify / regress]
 +- [Rank / recommend]
 +- [Cluster / detect anomaly]
-`- [Forecast over time]</code></pre>
+`- [Forecast over time]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support-ticket triage. Classification of category (12 classes, macro-F1 0.81) routes tickets. Regression on resolution hours (MAE 3.2 h) sets SLA expectations. Ranking tickets by predicted churn risk × account value decides the morning queue — NDCG@50 matters, not global accuracy. Clustering ticket text embeddings surfaces a new outage theme before labels exist. Forecasting ticket volume by hour (MAPE 11%) staffs the rota. Recommending help articles per user deflects contacts. Anomaly detection flags a 6σ spike in password-reset tickets signalling possible attack. One dataset, seven shapes; a strong engineer picks per decision, not per dataset.</p>
 <p>Reframing between shapes is a senior-level move. Predicting churn as classification yields a probability; predicting expected revenue retained if you intervene is regression; ordering customers by uplift — the difference intervention makes — is ranking/causal estimation and usually the decision-relevant quantity, because contacting a certain churner who cannot be saved wastes budget. Similarly, fraud alerting is classification in training but ranking in operations, since analyst capacity fixes k. Forecasting can be reframed as regression with lag/calendar features, gaining feature richness at the cost of recursive multi-step error accumulation; direct multi-horizon models (one model per horizon) avoid recursion but multiply maintenance. Anomaly detection can be reframed as classification once enough confirmed anomalies are labelled, and usually should be, because supervised models exploit label information unsupervised scores ignore. Recommendation is ranking with a retrieval stage: scoring millions of items per request is infeasible, so approximate nearest-neighbour retrieval over embeddings produces hundreds of candidates, then a richer ranker orders tens. Evaluation must match the consumed output: a recommender judged by global AUC but consumed as top-10 should be judged by Recall@10/NDCG@10, and a forecaster feeding staffing decisions should be judged by cost-weighted error, where under-forecasting a peak costs more than over-forecasting a trough.</p>
@@ -524,6 +544,18 @@ Anomaly: precision@k (alert budget), recall at fixed FPR</code></pre>
 <p><strong>Q3. Forecast validation?</strong> Rolling-origin/backtesting splits only; never shuffle time. Report interval coverage, not just point error.</p>
 <p><strong>Q4. Recommendation cold start?</strong> Content features, popularity priors, onboarding signals, exploration (bandits); two-tower models let new items enter via content tower.</p>
 <p><strong>Q5. Regression or classification for credit limit?</strong> Often classification for default risk plus regression for exposure/loss; combine as expected loss = PD × LGD × EAD.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Problem shape is really a choice of loss, and each loss has a known population minimiser that tells you what the model will actually estimate. Squared error is minimised by the conditional mean \(\mathbb{E}[y\mid x]\); absolute error by the conditional median; pinball loss \(\rho_\tau(u)=u(\tau-\mathbf{1}\{u&lt;0\})\) by the conditional \(\tau\)-quantile, which is why quantile regression can price a 90th-percentile loss rather than an average. Cross-entropy is minimised when predicted probabilities equal true conditional probabilities, so a well-trained classifier estimates \(P(y\mid x)\), not merely a label. Ranking losses optimise order: LambdaRank weights pairwise logistic gradients by \(|\Delta\text{NDCG}|\) from swapping the pair, concentrating learning on swaps near the top where</p>
+<div class="math-display">\[\text{NDCG@}k=\frac{1}{\text{IDCG@}k}\sum_{i=1}^{k}\frac{2^{rel_i}-1}{\log_2(i+1)}\]</div>
+<p>so moving a relevant item from rank 2 to rank 1 matters far more than from rank 52 to 51. Matrix factorisation for recommendation minimises \(\sum_{(u,i)\in\mathcal{O}}(r_{ui}-p_u^\top q_i)^2+\lambda(\lVert p_u\rVert^2+\lVert q_i\rVert^2)\) over observed entries only; the regulariser and the implicit-feedback weighting decide whether popularity swamps personalisation. Forecasting adds time structure: a model \(y_t=f(y_{t-1},\ldots,y_{t-p},\text{calendar}_t)+\varepsilon_t\) validated on shuffled data leaks future information through autocorrelated residuals, so rolling-origin evaluation is not a preference but a correctness requirement. Anomaly scores estimate rarity, \(s(x)=-\log p(x)\) or a surrogate such as isolation depth; rarity and badness coincide only when the business says so.</p>
+<p>Hypothetical sensitivity analysis: an operations team can review 200 alerts/day from 2 million daily events with 0.05% true anomalies (1,000/day). A detector with ROC-AUC 0.97 might place 90 true anomalies in its top 200, giving precision@200 of 45% and recall of 9%. A second detector with lower ROC-AUC 0.95 but better top-of-list ordering places 130 in the top 200: precision@200 65%, recall 13%, and 40 extra genuine incidents found daily with identical staffing. If review capacity doubles to 400, the first detector might reach 150 true positives (precision 37.5%) while the second reaches 210 (52.5%); ranking quality at the consumed depth, not global AUC, determines value at every capacity point. The same sensitivity logic applies to recommendation Recall@10 versus Recall@100 and to forecast staffing, where under-forecasting a peak by 10% may cost overtime at 1.5× wages while over-forecasting costs idle time at 1×, arguing for a \(\tau\approx0.6\) quantile forecast rather than the mean.</p>
+<p>Edge cases arise when shapes are forced. Clustering high-dimensional embeddings with Euclidean k-means often finds one giant cluster and outliers, because distances concentrate; cosine geometry or density methods behave differently. Regression on zero-inflated money targets (most users spend nothing, a few spend heavily) fits the mean badly for both groups; a two-part model — classification for any spend, regression for amount given spend — usually dominates. Classification thresholds applied to ranking problems waste the ordering information inside the flagged set. Recommendation trained purely on clicks learns position bias: items shown first get clicked, then ranked first again, a feedback loop that no offline AUC will reveal. Forecasting a series with a structural break (new product launch, policy change) using pre-break lags produces confident, wrong intervals.</p>
+<p>Decision rules: (1) Name the consumed output first — label, number, ordered list, groups, future path, per-user list, or alert queue — and let it dictate loss and metric. (2) Evaluate at the operating depth or capacity (\(k\) alerts, top-10, 90th percentile), never only globally. (3) If labelled anomalies exceed a few thousand, reframe anomaly detection as classification and keep the unsupervised score as a feature. (4) If the decision is whom to treat, rank by expected uplift or expected value, not by raw risk probability. (5) For any time-indexed target, time-ordered validation and interval coverage are mandatory sign-off criteria.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>scikit-learn, "Metrics and scoring: quantifying the quality of predictions": https://scikit-learn.org/stable/modules/model_evaluation.html</li>
+<li>Hyndman and Athanasopoulos, "Forecasting: Principles and Practice", 3rd edition: https://otexts.com/fpp3/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Shape = output type + loss + metric + operational decision. Reframe deliberately.</li>
@@ -533,7 +565,7 @@ Anomaly: precision@k (alert budget), recall at fixed FPR</code></pre>
 <li>Expected loss decomposition (PD×LGD×EAD) beats one blended score for decisions.</li>
 </ul></article><nav class='pager'><a href='0002-supervised-unsupervised-reinforcement-learning.html'>&larr; Supervised/unsupervised/reinforcement learning</a><a class='next' href='0004-training-validation-test-overfitting-underfitting-bias-variance.html'>Training/validation/test, overfitting/underfitting, bias–variance &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

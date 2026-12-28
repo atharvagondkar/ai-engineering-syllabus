@@ -99,6 +99,36 @@ Hypothetical: a support copilot serves Indian and EU customers. Design: two inde
 
 **Q5. What is sovereignty beyond residency?** Protection from foreign legal compulsion: operator access controls, local personnel, customer-held keys, and sovereign cloud constructs — location alone does not settle it.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Latency and egress cost of regional pinning, derived
+
+Residency converts a global system into $k$ regional stacks, and the costs are quantifiable. Latency to a region is bounded below by propagation: light in fibre covers roughly 200 km/ms, so a user $d$ km from the pinned region pays at least $2d/200$ ms of round-trip propagation before queueing, TLS and model time. Capacity also fragments: splitting traffic $\lambda$ across regions forfeits statistical multiplexing, since each stack must provision for its own peak $\lambda_i^{peak}$ rather than the pooled peak, and peaks rarely align. Cross-region data movement, where lawful at all, is billed as egress per GB and, more importantly, creates a second copy that must satisfy the stricter of the two regimes.
+
+$$T_{RTT}\ge \frac{2d}{200\ \text{km/ms}}+T_{queue}+T_{model},\qquad C_{pinned}=\sum_{i=1}^{k} C(\lambda_i^{peak}) \ge C\!\left(\sum_i \lambda_i^{peak}\right)$$
+
+The inequality is the sovereignty tax in one line: duplicated fixed costs (indexes, minimum fleets, on-call, eval sets per region) plus lost pooling. Model availability compounds it — if the preferred model is absent in-region, quality delta $\Delta Q$ must be measured per region, because a single global quality number hides the jurisdiction where users get the weaker system.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a health-adjacent copilot must keep data in-country for three markets, each peaking at 40 req/s but at different local hours. A pooled global stack would peak near 70 req/s; three pinned stacks provision for $3\times40=120$ req/s of peak, about 70% more peak capacity, plus three vector indexes and three KMS hierarchies. A user 3,000 km from their pinned region pays at least 30 ms propagation RTT versus 8 ms to a nearer foreign region — acceptable inside a 2 s budget, but the same pinning for a voice agent with a 300 ms turn budget could consume a tenth of it before the model speaks. Sensitivity: if one market grows to 80% of traffic, fragmentation cost shrinks toward the fixed duplication only; if instead a regulator extends residency to derived data (embeddings, eval logs, support tickets), previously exempt flows become violations, so the data inventory — not the serving path — is where designs usually fail audit.
+
+### Edge cases and failure modes
+
+The leaks are peripheral: observability pipelines shipping traces (with prompts) to a global vendor, crash dumps, feature-flag/analytics SDKs, model-provider abuse-monitoring retention, and support engineers in another jurisdiction opening a ticket containing customer text. Embeddings are personal data when they can be linked back to a person or document; treating them as anonymous because they are floats is a recurring audit finding. Failover is the sharpest trap: an automated cross-region failover that is correct engineering elsewhere is a residency breach here, so failover targets must be pre-approved in-boundary regions and tested. Sovereignty goes beyond location — operator access under foreign legal compulsion, key custody (customer-held/external keys), and local personnel requirements can each be decisive even when bytes never move.
+
+### Decision rules
+
+- If a flow carries prompts, documents, embeddings or logs with user content, then treat it as in-scope for residency until a documented assessment says otherwise.
+- If in-region model quality trails the global model by more than your agreed $\Delta Q$ threshold on regional evals, then escalate (dedicated deployment, feature split, human review) rather than silently shipping the gap.
+- If failover would cross the boundary, then disable automatic failover for that stack and accept downtime over breach, unless the contract explicitly prices the opposite.
+- If fixed duplication cost exceeds roughly 25% of serving cost, then re-examine which components truly need pinning versus which can be global with metadata only.
+
+### Sources
+
+- [AWS Organizations — Service control policies](https://docs.aws.amazon.com/organizations/latest/userguide/orgs_manage_policies_scps.html)
+- [Google Cloud — Organization policy: resource locations](https://cloud.google.com/resource-manager/docs/organization-policy/defining-locations)
+
 ## Cheat sheet
 
 - Inventory all flows: stores, replicas, backups, indexes, endpoints, logs, support access.

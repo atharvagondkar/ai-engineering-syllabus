@@ -96,6 +96,36 @@ Hypothetical: a user asks an expenses agent to "file last week's travel claim." 
 
 **Q5. How do you test multi-turn flows?** Scripted pause → delay → resume, resume by wrong caller (must fail), duplicate follow-up (idempotent), and expiry after TTL.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Clarification as value of information
+
+Pausing to ask is justified when the expected cost of acting on a guess exceeds the cost of the round trip. If the agent's belief over interpretations has top probability $p$, acting now errs with probability $1-p$ at cost $L$; asking costs one turn — user attention, latency, abandonment risk $a$ — and resolves the ambiguity with probability $r$. Ask when
+
+$$(1-p)L \;>\; \text{turn cost} + a \cdot V,$$
+
+where $V$ is the value of completing the task at all. This framing explains why the same ambiguity deserves a question for a payment ("which account?") and a silent default for a summary ("brief or detailed?"): $L$ differs by orders of magnitude while turn cost is similar. It also disciplines question design. A question whose answers barely change the action has low information value however uncertain the agent feels; a question that splits the interpretation space into action-distinct branches is valuable even at moderate uncertainty. Batching questions trades turn count against answer quality: each additional field in a single pause raises abandonment and partial-answer rates, so expected rounds is not simply minimised by asking everything at once. If each pause independently risks abandonment $a = 0.08$, a flow needing three sequential pauses completes with probability $(1-a)^3 \approx 78\%$, while one batched pause with abandonment $0.15$ completes 85% of the time but may collect noisier answers — the optimum depends on which effect your users exhibit, and it is measurable.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a travel-booking agent pauses on 30% of 5,000 daily tasks to ask about dates, airports, or fare class; median answer time is 40 minutes, but 10% of answers take over a day. Parked inventory averages $5{,}000 \times 0.30 \times (0.9 \times 0.7\text{h} + 0.1 \times 30\text{h}) / 24 \approx 227$ tasks at any moment — trivial storage, but the day-plus tail holds fare quotes that expire after 6 hours, so those resumes must re-price and sometimes re-ask. Sensitivity check: if a redesign asks one batched question instead of up to three sequential ones, pauses per task fall from 0.42 to 0.30 and abandonment per pause rises from 6% to 9%; completion rises from roughly $(0.94)^{0.42}$-adjusted levels to a net gain of about 2 percentage points, but wrong-answer rates on the third field climb from 3% to 11%, shifting cost into rework. If instead the agent guesses when $p > 0.85$ and states its assumption, pauses drop by a third with error cost concentrated in cheap-to-fix fields — the better lever when $L$ is small.
+
+### Failure modes in paused conversations
+
+Clarification loops are the visible failure: the agent asks, the answer does not reduce uncertainty (the user replies "the usual one"), and it asks again, burning the round budget. Progress checks — did this answer change any field the plan depends on? — detect loops that round counts alone miss. Stale-context resumes are subtler: the world changed during the pause (prices, availability, the user's own earlier instruction superseded in another channel), and resuming the frozen plan produces a correct execution of an obsolete intent; revalidation of volatile fields on resume is the fix. Duplicate follow-ups from retried clients can apply an answer twice — booking two seats for one confirmation — unless idempotency keys make resume exactly-once.
+
+### Decision rules
+
+- If $(1-p)L$ is below the measured cost of a turn, then act on the best interpretation and state the assumption in the artifact.
+- If a pause is needed, then ask the single question whose answers lead to different actions; defer questions whose answers do not change the next step.
+- If two consecutive answers change no plan-relevant field, then stop asking: proceed with a stated assumption, return partial results, or hand to a human.
+- If the pause can outlive the validity of quotes, locks, or permissions it holds, then revalidate those on resume and set TTL no longer than their validity.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A project repository](https://github.com/a2aproject/A2A)
+
 ## Cheat sheet
 
 - Pause, do not fail: `TASK_STATE_INPUT_REQUIRED` + follow-up on same taskId.

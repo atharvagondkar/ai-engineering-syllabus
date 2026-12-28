@@ -97,6 +97,31 @@ Tool versioning belongs to the runtime too: when a tool's schema or behaviour ch
 
 **Q5. How do you prevent duplicate side effects?** Idempotency keys per logical operation, deduplication store, and no blind retries on side-effecting tools.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Retries should be priced, not sprinkled. Suppose one attempt at an idempotent tool takes a roughly fixed $a$ seconds when it answers, fails transiently with probability $p$ independently each time, and the runtime allows at most $m$ attempts with backoff waits $b_1,\dots,b_{m-1}$ between them. The probability of eventual success is $1-p^m$, because failure requires every attempt to fail, and the expected number of attempts is $(1-p^m)/(1-p)$. Expected wall-clock time therefore combines attempt time weighted by how often each attempt is reached with backoff paid only after a failure:
+
+$$E[T] = a\frac{1-p^m}{1-p} + \sum_{j=1}^{m-1} p^j b_j, \qquad P(\text{success}) = 1-p^m.$$
+
+The second term is the part teams forget: backoff is cheap exactly when failures are rare, and dominates precisely during an outage, when $p$ approaches one and every caller simultaneously waits, retries, and re-hammers the recovering dependency. Full jitter, drawing each wait uniformly from $[0, b_j]$ rather than sleeping exactly $b_j$, halves the mean wait and, more importantly, decorrelates the retry instants of thousands of clients that failed together. Timeouts interact with the same arithmetic: a timeout set below the tool's genuine p99 converts slow successes into manufactured failures, raising the effective $p$ and triggering retries that add load, which slows the tool further — a self-reinforcing loop that looks, in dashboards, like a dependency outage the runtime itself caused.
+
+Second, hypothetical example: a warehouse-inventory lookup answers in $a=0.4$ s, fails transiently with $p=0.2$, and gets $m=3$ attempts with backoffs of $0.2$ s and $0.4$ s. Success probability is $1-0.008=99.2\%$; expected attempts are $1.24$; expected time is $0.4(1.24)+0.2(0.2)+0.04(0.4)=0.552$ s, barely above the single-attempt latency, so three attempts are nearly free insurance. Sensitivity check: raise $p$ to $0.5$, as during a partial outage, and success falls to $87.5\%$ while expected time climbs to $0.4(1.75)+0.5(0.2)+0.25(0.4)=0.9$ s — and that average hides the $12.5\%$ of calls burning the full $1.8$ s before failing. At that failure rate a circuit breaker that fails fast after, say, 20 failures in 10 seconds protects both latency and the dependency better than a fourth attempt, which would buy only $6.25$ extra points of success at full backoff cost.
+
+Edge cases cluster around ambiguity about whether the first attempt happened. A timeout after the server committed but before the response arrived is indistinguishable from a timeout before execution, so retry safety is a property of the operation's idempotency key, not of the error code. Partial results are another trap: a paginated API returning page one and then erroring must not be shaped as a complete list, because the model will reason over a silently truncated universe. Clock skew breaks signed requests and expiry checks in ways that masquerade as transient auth failures, and retrying them just repeats the skew. Result shaping has its own failure: truncating to the first $N$ rows biases toward whatever ordering the API defaulted to, so counts, ordering keys, and aggregate statistics should accompany any cap.
+
+Decision rules with thresholds:
+
+- If a tool lacks an idempotency key or a naturally idempotent verb, then set retries to zero regardless of how transient its errors look.
+- If measured transient failure $p<0.05$, then allow up to 3 attempts; if $p>0.3$ sustained over 5 minutes, then open a circuit breaker instead of adding attempts.
+- If a tool's p99 latency exceeds half the remaining step budget, then shorten the timeout and return a structured partial-failure error rather than letting one call consume the run.
+- If a shaped result would exceed roughly 2,000 tokens, then cap items, attach totals and an artifact reference, and state the ordering used.
+- If the same argument-validation error repeats twice, then stop the loop and surface the schema mismatch instead of paying for a third identical rejection.
+
+### Sources
+
+- [AWS Architecture Blog, Exponential Backoff and Jitter](https://aws.amazon.com/blogs/architecture/exponential-backoff-and-jitter/)
+- [Toolformer: Language Models Can Teach Themselves to Use Tools](https://arxiv.org/abs/2302.04761)
+
 ## Cheat sheet
 
 - Validate args pre-execution; errors structured with hints.

@@ -92,6 +92,31 @@ Hypothetical: invoice extraction, schema with 14 fields, enums for currency/tax 
 
 **Q5. What still needs validation?** Model answer: semantic checks — referential integrity, arithmetic, ranges, business rules — plus refusal/empty cases the schema may not represent.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Grammar-constrained decoding works by intersecting the model's next-token distribution with the set of tokens that can legally continue the partial output. A finite-state machine or pushdown automaton tracks the parse state; at each step the engine computes an allowed-token mask over vocabulary $V$, sets disallowed logits to negative infinity, and samples from the renormalised remainder. The cost therefore has two parts: advancing the automaton and materialising or applying a mask of size $|V|$ for every sequence in the batch. Precomputing transitions per state helps only when many sequences share states, which is true for fixed JSON keys but false once free-text string values diverge.
+
+$$T_{\mathrm{mask}}\approx B\left(c_{\mathrm{state}}+c_{\mathrm{apply}}|V|\right),\qquad p'(x)=\frac{p(x)\,\mathbb{1}[x\in A(s)]}{\sum_{y\in A(s)}p(y)}$$
+
+The denominator exposes a subtle quality effect: when the model places little probability mass on the allowed set $A(s)$, renormalisation amplifies unlikely tokens, producing valid but semantically poor output. Constraint guarantees syntax, not truth. Mask application is also memory-bandwidth work on logits that sampling already touches, so a fused kernel that applies the mask while computing top-k or softmax can make overhead small; a separate CPU round-trip per step, by contrast, serialises the batch and destroys overlap. Token healing and trie-based vocabularies matter because token boundaries rarely align with grammar boundaries, especially for numbers, escapes and multi-byte characters.
+
+**Second hypothetical (distinct from the worked example).** Take batch $B=128$, vocabulary 151k, and a bitmask of one bit per token: each mask is about 19 KB, so the batch carries roughly 2.4 MB of mask data per step, trivial for HBM but expensive if built on CPU and copied with synchronisation. If mask construction costs 30 microseconds per sequence on CPU, that is 3.84 ms serial work against a hypothetical 25 ms decode step, about 15% overhead, before transfer. Sensitivity: caching masks by automaton state helps when 128 sequences share a handful of states at structural positions, collapsing cost by an order of magnitude, but during long free-text values each sequence sits in a distinct state and cache hit rate falls toward zero; conversely, restricting generation to an enum of 8 values makes the allowed set tiny, yet a naive full-vocabulary mask still pays $|V|$ unless the implementation uses sparse allowed lists.
+
+Edge cases concentrate at boundaries. Grammars that permit unbounded whitespace, deeply nested arrays, or arbitrary string escapes can blow up state counts and compilation time, and a user-supplied schema becomes a denial-of-service surface unless size, depth and compile time are capped. Byte-level tokenizers can split a required literal across tokens in several ways, so the automaton must accept every tokenisation, not one canonical spelling. End-of-sequence handling is another trap: if EOS is masked until the structure closes, a model that wants to stop may ramble inside a string field until the token budget ends, yielding truncated invalid output despite constraints. Finally, constrained decoding can hide prompt or schema design errors by forcing plausible-looking values where an unconstrained model would have refused or asked for clarification.
+
+Decision rules with thresholds:
+
+- If parse failure or retry cost exceeds about 1% of requests, then constrained decoding usually pays for itself; below that, validate-and-retry may be simpler.
+- If mask overhead exceeds 10% of decode step time at production batch, then require fused GPU masking, state caching, or sparse allowed sets before rollout.
+- If schemas are user-supplied, then cap schema size and nesting, cache by schema hash, and time-box grammar compilation with a safe fallback.
+- If a field is genuinely free text, then leave it unconstrained inside the structure rather than forcing a regex that distorts content.
+- If allowed-set probability mass is routinely tiny in logs, then fix the prompt, schema or fine-tune; the grammar is fighting the model.
+
+### Sources
+
+- [Outlines: structured text generation library](https://github.com/dottxt-ai/outlines)
+- [Guidance: guidance language for controlling LLMs](https://github.com/guidance-ai/guidance)
+
 ## Cheat sheet
 
 - Grammar automaton + per-step logit mask = syntactic guarantee.

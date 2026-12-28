@@ -4,6 +4,9 @@
 <title>Supervised/unsupervised/reinforcement learning · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="supervised-unsupervised-reinforcement-learning">Supervised/unsupervised/reinforcement learning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Supervised/unsupervised/reinforcement learning</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,647 words · ~8 min read</div><article><h1 id="supervised-unsupervised-reinforcement-learning">Supervised/unsupervised/reinforcement learning</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Supervised learning fits f(x)→y from labelled pairs (x_i, y_i). Unsupervised learning finds structure in unlabelled x alone: clusters, densities, low-dimensional representations. Reinforcement learning (RL) learns a policy π(a|s) from sequential interaction, maximising cumulative discounted reward. Self-supervised learning — predicting masked tokens, next tokens, or augmented views — is the bridge: labels are manufactured from the data itself, which is how foundation models are pretrained.</p>
@@ -491,7 +494,24 @@
 Q(s,a) = E[ r + γ max_a' Q(s',a') ]   (Bellman optimality)</code></pre>
 <p>Policy-gradient methods (PPO, used in RLHF) update π directly using advantage estimates; value methods (Q-learning, DQN) learn Q. Key RL difficulties: exploration vs exploitation, credit assignment over long horizons, non-stationarity as the policy shifts the data distribution, and reward hacking — optimising the stated reward rather than the intended goal. Semi-supervised and weakly supervised variants mix small labelled sets with large unlabelled corpora via pseudo-labelling or consistency regularisation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Learning signal</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Supervised: labels]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Unsupervised: structure]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[RL: reward over time]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Self-supervised: data labels]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Learning signal              |
 +------------------------------+
                 |
@@ -499,7 +519,7 @@ Q(s,a) = E[ r + γ max_a' Q(s',a') ]   (Bellman optimality)</code></pre>
 +- [Supervised: labels]
 +- [Unsupervised: structure]
 +- [RL: reward over time]
-`- [Self-supervised: data labels]</code></pre>
+`- [Self-supervised: data labels]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a lender wants early-warning signals for default. Supervised: train on 200,000 loans with 12-month default labels; gradient boosting reaches AUC 0.78. Unsupervised: cluster 2M customers on transaction behaviour into 40 segments; two segments show 3× baseline delinquency and become features/review queues — useful, but cluster quality has no ground truth, so validation is downstream lift, not cluster purity. RL: dynamically choosing collections contact timing/channel is sequential with delayed reward (recovered amount minus contact cost); a contextual bandit — RL's single-step cousin — is usually the right scope, because full RL needs safe exploration on real customers, which is ethically and commercially constrained. Choosing bandit over full RL is the engineering judgement interviewers look for.</p>
 <p>Three engineering consequences follow from the signal source. First, data pipelines differ: supervised systems need label joins with maturity windows; unsupervised systems need representative sampling and scaling discipline; bandit/RL systems need action logging with propensities and context snapshots, because without them offline policy evaluation is impossible. Second, iteration speed differs: supervised error analysis can pinpoint failing slices within hours, unsupervised quality only reveals itself through downstream experiments over weeks, and RL improvements require either a trustworthy simulator or carefully bounded live exploration. Third, risk posture differs. A supervised model errs passively; an exploring policy actively tries actions on real users, so constraints, guardrails, and kill switches are part of the algorithm design, not operational afterthoughts. A useful hybrid pattern is supervised warm-start plus bandit refinement: train a model on historical outcomes to rank actions, then let a contextual bandit explore within a safe shortlist, logging every propensity. Another hybrid is unsupervised pretraining followed by supervised fine-tuning on a small labelled set — the standard recipe when labels are scarce but raw data is abundant, from medical imaging to transaction embeddings. Choosing among these is rarely about fashion; it is about which signal you can obtain honestly, at what delay, and with what downside when exploration or mislabelling goes wrong.</p>
@@ -520,6 +540,18 @@ Q(s,a) = E[ r + γ max_a' Q(s',a') ]   (Bellman optimality)</code></pre>
 <p><strong>Q3. How does RLHF use RL?</strong> Reward model trained from human preferences; policy optimised with PPO-style updates plus KL penalty to the reference model to prevent degeneration.</p>
 <p><strong>Q4. Biggest supervised-learning risk in credit?</strong> Selection bias in labels — outcomes observed only for approved applicants — plus label delay (12-month window) making recent data unusable or censored.</p>
 <p><strong>Q5. Evaluate a clustering?</strong> Stability under resampling, silhouette/Davies–Bouldin as sanity checks, but decisively: does acting on clusters improve a measured outcome?</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Each paradigm optimises a different functional, and the derivations expose their failure modes. Supervised learning minimises empirical risk \(\hat R(f)=\frac1n\sum_i L(f(x_i),y_i)\) as a proxy for population risk \(R(f)=\mathbb{E}_{(x,y)\sim\mathcal{D}}[L(f(x),y)]\); generalisation theory bounds the gap by model complexity over \(\sqrt{n}\), which is why label count and label quality, not architecture tweaks, usually dominate. Unsupervised objectives have no \(y\) to anchor them: k-means alternates assignment and centroid updates (Lloyd's algorithm), monotonically decreasing distortion \(J=\sum_i\lVert x_i-\mu_{c(i)}\rVert^2\) but converging only to a local optimum that depends on initialisation and feature scaling. RL optimises return under a policy, and its core recursion is a contraction: the Bellman optimality operator satisfies \(\lVert\mathcal{T}Q_1-\mathcal{T}Q_2\rVert_\infty\le\gamma\lVert Q_1-Q_2\rVert_\infty\), guaranteeing a unique fixed point \(Q^*\) when \(\gamma&lt;1\):</p>
+<div class="math-display">\[Q^*(s,a)=\mathbb{E}\left[r+\gamma\max_{a'}Q^*(s',a')\right],\qquad \nabla_\theta J(\theta)=\mathbb{E}_{\pi_\theta}\left[\sum_t \nabla_\theta\log\pi_\theta(a_t\mid s_t)\,A_t\right]\]</div>
+<p>The policy-gradient form shows why RL is high-variance: the gradient is an expectation over trajectories the current policy itself generates, so the data distribution moves as \(\theta\) moves, breaking the i.i.d. assumption supervised learning relies on. Advantage estimates \(A_t\) (return minus a value baseline) reduce variance without biasing the gradient, and PPO additionally clips the probability ratio \(\pi_\theta/\pi_{\theta_{old}}\) to keep updates inside a trust region. Self-supervised learning sits between: masking or next-token prediction converts unlabelled data into supervised pairs, inheriting supervised machinery while the "labels" are free but only as meaningful as the pretext task.</p>
+<p>Hypothetical sensitivity analysis: a collections team tests a contextual bandit choosing among 4 contact channels for 50,000 accounts/month, with reward = recovered amount minus contact cost. Pure exploitation of the historically best channel (SMS) yields a hypothetical mean reward of $11.20/account. An \(\varepsilon\)-greedy policy with \(\varepsilon=0.10\) explores 5,000 accounts/month on inferior channels averaging $7.50, an exploration cost near $5{,}000\times(11.20-7.50)=$18{,}500$/month. That cost is rational only if exploration identifies a better channel for a segment: if it finds that email beats SMS by $3 for 20% of accounts, the gain is $10{,}000\times3=$30{,}000$/month thereafter, paying back in under a month. Sensitivity to $\gamma$ is analogous in full RL: $\gamma=0.9$ values rewards about 10 steps out ($1/(1-\gamma)\(),\)\gamma=0.99$ about 100 steps, so mis-setting $\gamma$ silently redefines the business objective's horizon.</p>
+<p>Edge cases: unsupervised clusters can be perfectly stable yet commercially meaningless (clustering on customer ID parity would be stable). Supervised models inherit historical policy bias — repayment labels exist only for approved borrowers, so the model learns \(P(\text{default}\mid x,\text{approved})\), not \(P(\text{default}\mid x)\). RL reward hacking is structural, not a bug: maximising clicks, session length, or recovered amount without constraints on complaints, churn, or fairness will find the cheapest way to inflate the proxy. Offline RL from logged data suffers distribution shift when the new policy chooses actions the logger rarely took; importance weights \(\pi(a\mid s)/\mu(a\mid s)\) explode in variance. Semi-supervised pseudo-labelling can amplify its own errors, confidently labelling the majority class and erasing rare classes.</p>
+<p>Decision rules: (1) Labels available, decision one-shot, feedback not action-dependent → supervised; spend first on label quality. (2) No labels but a downstream decision exists → unsupervised for discovery, validated only by downstream lift in an experiment. (3) Actions affect future state or the value of information is real → bandit first; graduate to full RL only with a simulator or tightly bounded exploration, logged propensities, and guardrail metrics that can halt the policy. (4) If exploration on real users could cause harm, regulatory exposure, or irreversible loss, constrain the action set before optimising anything. (5) Always write the reward or label definition as a product specification and review it for gameability before training.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Sutton and Barto, "Reinforcement Learning: An Introduction", 2nd edition: http://incompleteideas.net/book/the-book-2nd.html</li>
+<li>Schulman et al., "Proximal Policy Optimization Algorithms": https://arxiv.org/abs/1707.06347</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Supervised: (x,y) pairs, empirical-risk minimisation. Unsupervised: structure in x. RL: π(a|s), maximise E[Σγᵗrₜ].</li>
@@ -529,7 +561,7 @@ Q(s,a) = E[ r + γ max_a' Q(s',a') ]   (Bellman optimality)</code></pre>
 <li>No ground truth → validate unsupervised work downstream, never by eyeballing clusters.</li>
 </ul></article><nav class='pager'><a href='0001-ai-vs-ml-vs-deep-learning-vs-genai.html'>&larr; AI vs ML vs deep learning vs GenAI</a><a class='next' href='0003-classification-regression-ranking-clustering-forecasting-recommendation-anomaly.html'>Classification, regression, ranking, clustering, forecasting, recommendation, anomaly detection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

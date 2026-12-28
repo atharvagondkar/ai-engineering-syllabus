@@ -96,6 +96,31 @@ Hypothetical comparison at 128k context, 60 layers, hidden 5,120, FP8 KV. MHA wi
 
 **Q5. Why does decode slow as context grows?** Model answer: each step reads entire KV cache; bandwidth-bound attention cost scales linearly with context per token.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi-head latent attention compresses the KV cache by caching a low-dimensional latent vector per token instead of separate keys and values for every head, then up-projecting during attention. The compression ratio against multi-head attention is set by comparing $2 n_h d_h$ cached elements per layer with the latent dimension plus any decoupled rotary key component. Sparse attention attacks the other term: even with a small cache, attending over $S$ cached positions costs compute and memory reads linear in $S$ per generated token, so selecting a subset of blocks or tokens caps decode cost while risking missing the one distant token that matters.
+
+$$M_{\mathrm{MHA/token}}=2L n_h d_h b,\qquad M_{\mathrm{MLA/token}}=L(d_c+d_r)b,\qquad \mathrm{ratio}=\frac{2 n_h d_h}{d_c+d_r}$$
+
+With $n_h=64$ heads, $d_h=128$, latent $d_c=512$ and rotary part $d_r=64$, the ratio is $16384/576\approx28$x per layer before dtype choices, which is why MLA models can sustain far more concurrent long-context sessions. The catch is compute: absorbing up-projections into query and output paths avoids materialising full keys and values, but naive implementations that decompress the cache each step give back the bandwidth saving. Sparse methods add an indexer or block-scoring pass whose own cost must stay well below the attention work it saves, and whose recall determines quality.
+
+**Second hypothetical (distinct from the worked example).** Consider 61 layers, MLA cache of 576 BF16 elements per layer per token, giving about 70 KB per token. A 200k-token legal document session then occupies roughly 14 GB of KV cache; on a GPU with 50 GB free for cache after weights, only three such sessions fit concurrently, even though each individual request looks feasible. Sensitivity: quantising cache to FP8 halves occupancy to about 7 GB and doubles sessions to seven, if quality holds; if typical sessions are 40k tokens rather than 200k, occupancy falls to 2.8 GB and concurrency rises to about 17; adding sparse attention that reads only 8k selected positions per decode step cuts attention reads by roughly 25x at 200k length, but does nothing for cache capacity, so admission control still binds first.
+
+Edge cases follow from what compression and sparsity discard. Latent compression is learned, so distribution shift or aggressive cache quantisation can degrade exact retrieval before perplexity moves. Sparse selection can miss rare but decisive tokens, such as a single negation or a defined term, and needle tests with one planted fact may overstate robustness versus multi-hop reasoning over many scattered facts. Long-context serving also suffers prefill spikes: one 200k prompt can monopolise compute for many seconds unless chunked prefill interleaves decode, and prefix cache reuse for shared documents changes effective cost dramatically. Positional extrapolation beyond trained length, attention sink handling and sliding-window interactions each create failure modes that only appear at the lengths being marketed.
+
+Decision rules with thresholds:
+
+- If KV cache per session at p95 context exceeds about a quarter of free HBM, then concurrency, pricing and admission must be designed around cache occupancy explicitly.
+- If decode attention reads dominate step time at target length, then evaluate sparse attention by retrieval recall at that length, not by kernel speed alone.
+- If cache quantisation saves memory but drops exact-retrieval accuracy beyond the agreed gate, then keep higher-precision cache and reduce advertised context or concurrency.
+- If shared documents are common, then prefix caching and session affinity may beat architectural changes; measure hit rate first.
+- If p99 prompt length is under 32k in production, then do not pay long-context complexity costs for a headline context window users do not exercise.
+
+### Sources
+
+- [DeepSeek-V2: A Strong, Economical, and Efficient Mixture-of-Experts Language Model](https://arxiv.org/abs/2405.04434)
+- [Native Sparse Attention: Hardware-Aligned and Natively Trainable Sparse Attention](https://arxiv.org/abs/2502.11089)
+
 ## Cheat sheet
 
 - KV/token formulas decide long-context feasibility; compute before promising.

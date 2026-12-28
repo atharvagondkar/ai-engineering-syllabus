@@ -93,6 +93,26 @@ Operationally, hierarchy needs the same machinery as any distributed system: nod
 
 **Q5. How does failure propagate?** Cancellation and budget exhaustion cascade down; partial reports cascade up with gaps labelled, so the root can decide rather than hang.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Hierarchy is a compression scheme: each manager summarises children so the root sees a tractable picture. Compression loses detail, and errors compound multiplicatively down the tree. If each level transmits a subtask correctly with probability $q$ and the tree has depth $d$, a leaf's work is correctly specified, executed, and reported with probability near $q^{2d}$ once both downward delegation and upward summarisation are counted. Branching factor $b$ controls the other side: total agents grow as $(b^{d+1}-1)/(b-1)$, so shallow-wide trees explode in coordination while deep-narrow trees explode in distortion. The design problem is choosing depth and span so that neither dominates, and giving managers budgets that make the trade-off explicit.
+
+$$P(\text{faithful leaf})\approx q^{2d},\qquad N=\frac{b^{d+1}-1}{b-1},\qquad C_{\text{root}}\approx b\cdot s$$
+
+where $s$ is summary length per child. With $q=0.95$ and $d=3$, faithful transmission is about $0.95^6\approx0.74$ before leaf execution error. That arithmetic argues for verification at merge points, direct leaf-to-root evidence links for high-stakes claims, and keeping depth at two unless the task genuinely decomposes further.
+
+**Second hypothetical (distinct from the due-diligence example above).** A market-entry research system uses a root, three regional managers, and four leaf researchers each — 16 agents. Leaves each spend a hypothetical ₹350, managers ₹500 synthesising, root ₹700. Total is $12\times350+3\times500+700=₹6{,}400$. If leaf reports average 1,200 tokens, each manager reads 4,800 tokens of reports plus instructions, which is manageable; doubling leaves per manager to eight raises manager input to 9,600 tokens and, in this hypothetical, summary omission of caveats rises from 6% to 14%. Sensitivity: adding a fourth management layer to "organise" the eight leaves cuts span but, at $q=0.95$, drops faithful transmission from about 0.81 to 0.74. The cheaper fix is structured leaf reports with mandatory caveat and evidence fields, keeping depth at two.
+
+Edge cases: a manager re-decomposes work its sibling already did because scopes overlap at the boundary; a leaf discovers the root's premise is wrong but has no channel except through the manager who wrote the plan; budgets are allocated equally while one branch contains all the difficulty; a manager smooths disagreement among leaves into false consensus; and failure of one manager orphans its whole subtree while the root waits. Latency also compounds: the critical path is the slowest leaf plus every synthesis layer above it, so mean leaf speed is the wrong planning number.
+
+Decision rules: if depth would exceed two management layers, then require evidence that $q$ per level is at least 0.97 or add merge-point verification. If a manager has more than six direct reports producing prose, then switch leaves to structured reports or split the span. If sibling scopes overlap on more than about 10% of sampled subtasks, then redraw boundaries at the parent before spawning. If one branch consumes over 50% of budget, then reallocate dynamically rather than by initial equal shares. If leaf caveats disappear in summaries above a 5% audit rate, then pass caveats verbatim alongside summaries.
+
+Manager quality is the hidden variable in hierarchical designs. A manager must decompose without overlap, allocate budget by expected difficulty, detect when a leaf is stuck, and merge partial results while preserving disagreement. Those are distinct skills, and a strong leaf model does not automatically possess them. Evaluate managers directly with synthetic subtask sets where coverage, duplication, and caveat preservation can be scored. Also give leaves a structured escalation path for premise errors — a flag the root sees unfiltered — because the most valuable leaf finding is often that the assignment itself is wrong, and that message is the one most likely to be softened in summarisation.
+
+### Sources
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)
+- [CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society](https://arxiv.org/abs/2303.17760)
+
 ## Cheat sheet
 
 - Tree of supervisors; budgets down, structured reports up.

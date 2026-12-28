@@ -93,6 +93,31 @@ Popup and consent-dialog handling deserves explicit harness support: cookie bann
 
 **Q5. What bounds the blast radius?** Domain allowlists, step budgets, approval gates for submissions/purchases, download controls and full action logging.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Browser tasks fail multiplicatively. If each step — grounding the right element, entering the right value, navigating correctly — succeeds independently with probability $1-e$, a task of $n$ steps succeeds with probability $(1-e)^n$. Small per-step error rates that look acceptable in a demo compound brutally over realistic form lengths, which is why verification, not raw model cleverness, is the harness lever: if post-action checks catch a fraction $d$ of step errors and recovery then succeeds, the effective error per step falls to roughly $e(1-d)$, and task success becomes:
+
+$$P(\text{task}) \approx (1-e)^n \quad\text{unverified}, \qquad P(\text{task}) \approx \bigl(1-e(1-d)\bigr)^n \quad\text{verified}.$$
+
+Grounding mode shifts $e$ itself. Accessibility-tree references resolve to exact elements, so errors concentrate in choosing among similar controls; coordinate grounding adds a spatial error term that grows as elements shrink and crowd, since a fixed pixel uncertainty covers more distinct targets. Token economics push the other way: screenshots cost image tokens every step, while a pruned accessibility tree costs text tokens proportional to interactive elements, so hybrid capture — tree every step, screenshot at verification points and visual ambiguities — buys most of the reliability at a fraction of the always-screenshot bill.
+
+Second, hypothetical example: an agent enters applications into a university admissions portal, a 40-step flow with per-step error $e=0.02$. Unverified success is $0.98^{40} \approx 44.6\%$, a coin flip despite each step looking 98% reliable. Adding expected-effect verification that catches $d=0.8$ of errors cuts effective error to $0.004$, lifting success to $0.996^{40} \approx 85.2\%$ without changing the model at all. Sensitivity check: extend the flow to 80 steps — a second programme application in the same session — and verified success falls to about $72.6\%$, while unverified collapses near $19.9\%$. The sensitivity lesson is that step count is a risk budget: splitting long flows into checkpointed sub-tasks with saved state, so a failure restarts a segment rather than the whole application, converts the exponent from total steps to segment length, often the cheapest reliability available.
+
+Edge cases: pages that re-render between capture and click invalidate element references, so the harness should re-resolve and confirm identity — label, role, surrounding text — immediately before acting. Locale-formatted numbers and dates silently reformat on entry, turning a correct value into a wrong one that only read-back verification catches. Infinite-scroll lists and virtualised tables hide elements that exist logically but not in the captured tree, requiring scroll-and-recapture strategies rather than declarations of absence. Session expiry mid-task can redirect to a login page that superficially resembles the expected form. Downloads and uploads cross the trust boundary in both directions: an uploaded file may carry instructions, and a downloaded one may carry malware or injected text the agent later reads as fact.
+
+Decision rules with thresholds:
+
+- If a flow exceeds roughly 25 steps, then checkpoint sub-tasks with resumable state instead of running one unbroken sequence.
+- If per-step error measured on a seeded test portal exceeds 1%, then verification with recovery is mandatory before production traffic.
+- If an element is smaller than about 24 pixels in either dimension or neighbours sit within a few pixels, then require tree-based grounding or zoomed screenshot confirmation rather than raw coordinates.
+- If a submission is irreversible or moves money, then gate it for human approval with a screenshot of the final state attached.
+- If the same page state repeats three times without progress, then stop, capture diagnostics, and escalate rather than burning the step budget.
+
+### Sources
+
+- [OSWorld: Benchmarking Multimodal Agents for Open-Ended Tasks](https://arxiv.org/abs/2404.07972)
+- [WebArena: A Realistic Web Environment for Building Autonomous Agents](https://arxiv.org/abs/2307.13854)
+
 ## Cheat sheet
 
 - Ground via accessibility tree; verify visually where it matters.

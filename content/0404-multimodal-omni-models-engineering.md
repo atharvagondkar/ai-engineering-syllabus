@@ -96,6 +96,31 @@ Hypothetical realtime voice agent: endpointing 300 ms after speech ends, encoder
 
 **Q5. Multimodal safety/eval?** Model answer: injection via image/audio text, subgroup ASR quality, hallucination grounding tests, transcript audit trails.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Omni models unify modalities by converting each into token streams with very different rates, and serving cost is set by the sum of those rates over time. Text arrives sparsely, images become hundreds or thousands of patch tokens at once, audio becomes a steady stream of frames or codec tokens, and video multiplies image cost by frame rate. A minute of video at one sampled frame per second with 256 tokens per frame is already about 15k visual tokens before audio, so context budget and prefill compute are consumed by sampling policy choices, not by user intent. Output side symmetry matters too: speech generation adds a second autoregressive stream whose tokens must stay ahead of playback.
+
+$$T_{\mathrm{total}}=T_{\mathrm{text}}+f_{\mathrm{img}}N_{\mathrm{patch}}+r_{\mathrm{audio}}D+r_{\mathrm{video}}D,\qquad \mathrm{RTF}=\frac{\mathrm{compute\ time}}{\mathrm{audio\ duration}}$$
+
+Real-time factor below 1 is necessary but not sufficient for conversation; latency to first audio, jitter buffer depth and barge-in handling determine perceived quality. Architectures such as thinker-talker designs separate semantic reasoning from speech rendering so text and audio generation do not interfere, but they add a synchronisation contract between streams. Modality encoders also create a prefill profile unlike text: vision towers batch poorly across variable resolutions, audio encoders stream in chunks, and the language model cannot start until enough multimodal tokens are ready, unless partial-prefill overlap is engineered.
+
+**Second hypothetical (distinct from the worked example).** Consider a meeting assistant ingesting one hour of video with frames sampled every 2 seconds at 196 tokens each, plus audio at 12.5 tokens per second. Visual tokens total $1800\times196=352{,}800$ and audio tokens total 45,000, far beyond a 128k context, forcing summarisation, retrieval over segments, or aggressive token merging before the language model sees anything. Sensitivity: sampling every 10 seconds cuts visual tokens to about 70,560, fitting context with room for reasoning but risking missed slide changes or gestures; merging patches 4x has a similar effect with different quality loss; processing only diarised speech segments and keyframes detected by scene change can cut input by an order of magnitude, shifting cost into preprocessing pipelines whose errors then bound answer quality.
+
+Edge cases are cross-modal consistency failures. The model may answer from audio while ignoring contradictory on-screen text, misalign timestamps between speech and video, or hallucinate visual details at low resolution that higher resolution would refute. Streaming speech can drift from the text answer, pronounce numbers differently, or continue speaking after interruption if cancellation does not propagate to the talker and audio buffer. Privacy and consent risks expand because microphones and cameras capture bystanders, and retention policy for raw media differs from text logs. Evaluation must slice by modality combination, since strong text scores can hide weak audio reasoning, and latency must be measured as time to first meaningful audio under network jitter, not model TTFT alone.
+
+Decision rules with thresholds:
+
+- If multimodal tokens exceed roughly half the context budget for typical inputs, then invest in sampling, merging or segment retrieval before larger context windows.
+- If conversational latency target is under about 700 ms to first audio, then stream encoders, overlap partial prefill, and keep a fast first-response path.
+- If speech output is required, then test barge-in cancellation and text-audio consistency explicitly; do not treat TTS as an afterthought.
+- If one modality dominates errors in sliced evaluation, then route that modality to a specialist model or higher-resolution path rather than scaling the omni model uniformly.
+- If raw audio or video retention is not consented, then process transiently, store transcripts or embeddings only, and enforce that boundary in the serving layer.
+
+### Sources
+
+- [Qwen2.5-Omni Technical Report](https://arxiv.org/abs/2503.20215)
+- [Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)](https://arxiv.org/abs/2212.04356)
+
 ## Cheat sheet
 
 - Count encoder tokens (image/audio/video) in prefill, KV and cost.

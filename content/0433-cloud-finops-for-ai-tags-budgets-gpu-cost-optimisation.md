@@ -95,6 +95,27 @@ Hypothetical: an AI support product spends $86,000/month. Attribution by feature
 
 **Q5. How do you prove savings did not hurt quality?** Canary the change with quality/escalation guardrails and report cost per successful outcome before and after.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The central FinOps quantity for self-hosted inference is cost per token as a function of utilisation. A GPU node costing $c$ per hour that sustains $r$ tokens per second at the latency SLO, but is busy only a fraction $u$ of the time, delivers $3600\,r\,u$ useful tokens hourly, so
+
+$$\text{cost per 1k tokens} = \frac{1000\,c}{3600\,r\,u}, \qquad u^{*} = \frac{c}{3600\,r\,p_{\text{api}}},$$
+
+where $u^{*}$ is the break-even utilisation against an API price $p_{\text{api}}$ per token. Take $c=\text{USD }3.60$ per GPU-hour, $r=2{,}500$ tokens per second and an API alternative at USD 2.00 per million tokens: break-even utilisation is $3.60/(3600 \times 2500 \times 2\times10^{-6}) = 0.20$. Below 20% average utilisation the API is cheaper before counting engineering time; at 35% utilisation self-hosting costs about USD 1.14 per million tokens, and at 70% about USD 0.57. The $1/u$ shape means the first utilisation points matter most: moving from 10% to 20% halves unit cost, while 60% to 70% gains only about 14%. Tagging discipline enters the same equation through attribution error: untagged shared clusters get allocated by guesswork, and a feature that looks profitable at allocated cost may be the one driving peak capacity, which is what actually sets $u$.
+
+Second hypothetical: an insurer runs document extraction on four reserved GPUs at USD 2.40 per GPU-hour effective after commitment discounts, sustaining 1,800 tokens per second each. Weekday business-hours load averages 55% utilisation, but nights and weekends idle at 4%, dragging the weekly average to roughly 24% and unit cost to about USD 1.54 per million tokens. Shifting deferrable extraction to a nightly batch queue and releasing two GPUs outside business hours lifts average utilisation to 48% and cuts unit cost near USD 0.77, with no model change. Sensitivity: if throughput at the latency SLO is really 1,200 rather than 1,800 tokens per second — common when document pages are long and prefill-heavy — break-even utilisation rises by half and the batching win shrinks to roughly USD 1.16 per million, still worthwhile but no longer a headline saving.
+
+Edge cases hide in billing mechanics. Committed-use discounts reward steady baselines but punish a workload that migrates models quarterly, stranding commitments on the wrong instance family. Spot capacity is cheap until preemption during a month-end peak forces on-demand fallback at the worst moment. Token counts are not comparable across tokenisers, so a cheaper per-token model with a verbose tokeniser can cost more per task. Cached-input pricing makes prompt architecture a FinOps lever: a stable system prompt placed first earns cache discounts, while per-request timestamps injected at the top destroy prefix reuse. Egress and cross-region replication for multi-region serving quietly add a per-token tax that unit-cost dashboards often omit.
+
+Decision rules: if sustained utilisation over a rolling 28 days sits below $u^{*}$ plus a safety margin for operations labour, prefer API or serverless endpoints. If peak-to-average ratio exceeds about 3, split the fleet into a committed baseline near the 40th percentile of demand and elastic capacity for peaks. If a feature cannot be tagged at request level, cap its budget by allocation and review monthly rather than pretending precision. If batch-eligible work exceeds 30% of tokens, route it to batch pricing or off-peak queues before negotiating discounts. If cost per successful task rises while cost per token falls, investigate retries and quality, not prices.
+
+Forecasting deserves the same rigour as attribution: unit cost multiplied by projected successful tasks, with sensitivity bands for token growth per task, beats extrapolating last month's bill. Agent loops make tokens per task a random variable with a long tail, so budgets should be set on cost per successful task at the p90 of loop length, not the mean, or a small share of runaway tasks will consume the headroom. Anomaly detection on daily spend by feature catches the forgotten cluster and the retry storm within a day; without it, both are discovered at invoice time, weeks after the money left. Chargeback need not be perfect to be effective — showback that ranks features by unit-cost trend changes behaviour even when shared-cost allocation remains approximate.
+
+### Sources
+
+- [FinOps Foundation — framework](https://www.finops.org/framework/)
+- [AWS Cost Management documentation](https://docs.aws.amazon.com/cost-management/latest/userguide/what-is-costmanagement.html)
+
 ## Cheat sheet
 
 - Attribute by tags + usage records; unit metric = cost per completed task/outcome.

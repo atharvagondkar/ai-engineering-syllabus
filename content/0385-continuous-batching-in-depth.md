@@ -94,6 +94,25 @@ Hypothetical: batch cap 64, outputs averaging 200 tokens, step time 25 ms at ful
 
 **Q5. What metrics prove it works?** Model answer: batch-size distribution, tokens/s, TTFT/ITL percentiles, queue time, preemption count, and SLO goodput before/after at equal traffic mix.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Continuous batching reschedules at iteration granularity: finished sequences leave after a decode step and waiting requests join without waiting for the slowest member of a fixed batch. The throughput identity is simple but often misread. With $B$ active sequences and step time $t(B)$, output throughput is $B/t(B)$ tokens per second, while each individual user experiences inter-token latency near $t(B)$. Batching helps because decode is frequently memory-bandwidth bound: model weights are read once per step and amortised across $B$ tokens, whereas each sequence still reads its own growing KV cache. As $B$ or context length rises, KV traffic and attention work eventually dominate, step time grows faster, and marginal throughput per unit of added latency collapses.
+
+$$\text{throughput}(B)=\frac{B}{t(B)},\qquad \text{ITL}\approx t(B),\qquad \text{weight bytes per output token}\approx\frac{W}{B}$$
+
+**Second hypothetical (distinct from the worked example).** Suppose measured step times on one replica are 18 ms at $B=16$, 22 ms at $B=32$, 31 ms at $B=64$ and 48 ms at $B=128$. Throughput is then about 889, 1,455, 2,065 and 2,667 tokens/s respectively. Moving from 32 to 64 gains 42% throughput but worsens inter-token latency from 22 to 31 ms; moving from 64 to 128 gains only 29% while latency rises another 55%. If the product SLO is 40 ms inter-token latency, $B=128$ is not a valid operating point despite its higher token rate. Sensitivity to context is decisive: at 1k context the KV read per step may be modest, but at 32k context each sequence's attention traffic can make $t(B)$ grow almost linearly, so the same batch cap that was efficient for chat becomes a latency trap for document workloads.
+
+The failure mode is admission without regard to residence time. A long-output request occupies a slot and KV blocks for hundreds of steps; many such requests can crowd out short interactive traffic even though no static-batch straggler exists. Prefill of newly admitted requests interferes with decode unless chunked or budgeted, creating periodic latency spikes that average throughput hides. Fairness also matters: first-come scheduling can let a tenant flooding long prompts monopolise the replica, while shortest-job policies need output-length predictions that users can game. Preemption under KV pressure converts apparent concurrency into repeated work. Finally, batching cannot fix a single-user latency problem when arrival rate is low; an empty replica still pays full weight-read time for one token.
+
+Set batch limits from the knee of the measured curve. If doubling $B$ raises throughput by less than about 15% while inter-token latency rises by more than 25%, then stay at the lower cap for latency-sensitive traffic. If p99 inter-token latency is below half the SLO and queues are growing, then raise concurrency or token budget until one constraint binds. If average context length doubles, then re-measure $t(B)$ before assuming the old cap still fits. If long-output jobs exceed roughly a third of occupied slot-time, then consider separate pools or weighted fair scheduling. If preemption or KV utilisation above about 95% appears, then reduce admission even if GPU compute utilisation looks low, because memory is the real batch limit.
+
+Arrival pattern matters as much as batch cap. Under steady load, continuous batching keeps slots full and smooths output; under bursty load, the queue alternates between empty and saturated, and tail latency is set by burst absorption rather than average throughput. Autoscaling that reacts after a minute cannot rescue a thirty-second burst, so admission control, request deadlines and graceful degradation decide user experience. Report goodput — requests meeting latency SLOs per GPU-hour — alongside raw tokens/s, because a configuration can raise token throughput by admitting more long jobs while reducing the number of users actually served within target. That distinction is the difference between a benchmark and a service.
+
+### Sources
+
+- [Orca: iteration-level scheduling (OSDI 2022)](https://www.usenix.org/conference/osdi22/presentation/yu)
+- [vLLM V1 user guide](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+
 ## Cheat sheet
 
 - Admit/retire per decode step; never wait for the longest sequence.

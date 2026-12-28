@@ -60,6 +60,35 @@ Quoting perplexity while your product needs exact JSON or arithmetic, where quan
 **Q: When is FP8 preferable to INT4?** A: When hardware supports it natively and quality/activation handling matter more than maximum compression; INT4 wins on memory-constrained or edge targets.
 **Q: What else can be quantised besides weights?** A: Activations and KV cache; KV quantisation buys context length and concurrency at some attention-quality risk.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why group size controls the error, not just bit-width
+
+Consider one weight $w$ inside a group sharing scale $s$. Rounding to the nearest grid point gives an error $e = \hat{w} - w$ bounded by $|e| \le s/2$, and if errors are roughly uniform on that interval their variance is $s^2/12$. The scale itself is set by the group's range, so a single outlier stretches $s$ and coarsens the grid for every other member. That is the entire argument for group-wise quantisation: shrinking the group from a whole row to 128 or 64 weights shrinks the range each scale must cover, at the price of storing more scales. For a layer with $N$ weights, group size $g$ and 16-bit scales, overhead is $2N/g$ bytes, which at $g = 64$ adds $0.25$ bits per weight on top of the nominal width. GPTQ goes further than rounding: it quantises one column at a time and pushes the resulting error into the still-unquantised columns, weighted by the inverse Hessian $H^{-1}$ of the layer's calibration activations, so the compensation lands where the loss surface is flattest:
+
+$$
+\min_{\hat{W}} \; \lVert W X - \hat{W} X \rVert_F^2, \qquad \delta_F = -\frac{w_q - \mathrm{quant}(w_q)}{[H^{-1}]_{qq}} \cdot (H^{-1})_{:,q}
+$$
+
+AWQ attacks the same objective from the other side, scaling up the roughly 1% of channels whose activations are large before rounding, because error in those channels is multiplied by big activations in the product $WX$.
+
+### A second sizing exercise, with sensitivity
+
+Suppose a 32B model must serve chat on one 40 GB card, leaving 6 GB for KV cache and runtime, so weights may occupy at most 34 GB. At 4 bits with group 128, effective width is about $4 + 16/128 = 4.125$ bits per weight plus zero-points, giving roughly $32 \times 10^9 \times 4.25 / 8 \approx 17$ GB — comfortable. INT8 would need about 34 GB before overhead, which already breaches the budget once scales and fragmentation are counted. Now vary one input: double the context-driven KV reservation from 6 GB to 12 GB, and the weight budget falls to 28 GB. INT4 still fits with 11 GB spare, but the spare memory now buys concurrency instead: at, say, 0.35 GB of FP8 KV cache per concurrent 8k-context request, that headroom supports roughly 31 extra simultaneous requests. Conversely, if the model were 32B but the card only 24 GB, INT4 at 17 GB leaves 7 GB, and halving group size to 64 for quality would cost only about 1 GB more — cheap insurance. The sensitivity lesson is that memory headroom, not headline bit-width, is the variable that converts into either quality or throughput.
+
+### Where the approximation bites
+
+Three edge cases recur. First, activation outliers: a few channels with magnitudes 50–100× the median make naive INT8 activation quantisation collapse, which is why weight-only schemes dominate and FP8 uses per-tensor or block scaling. Second, small models degrade faster than large ones at 4 bits because they have less redundancy; a 3B model at Q4 can lose several points where a 70B model loses fractions. Third, long-context retrieval is disproportionately fragile — needle-in-haystack accuracy can fall while perplexity barely moves, because rare attention pathways rely on precisely the weights rounding disturbs. Calibration mismatch is a fourth: calibrating on English web text then serving code or Hindi silently misallocates protection.
+
+### Decision rules
+
+If the model fits in FP8 or INT8 on hardware you already own, then prefer that over INT4; the quality risk is near zero and kernels are mature. If INT4 is required to fit, then keep embeddings and the output head at 8 or 16 bits and use group size 64 rather than 128 when the extra ~6% memory is affordable. If your golden set shows any exact-match slice (arithmetic, extraction, code) dropping more than 2 percentage points versus the bf16 reference, then route that slice to a higher-precision deployment instead of accepting a blended average. If decode throughput improves by less than 1.3× after quantising, then suspect a fallback kernel and profile before blaming the format. If calibration data cannot match production language and length, then choose AWQ-style activation-aware scaling with whatever representative traffic you can legally sample, and re-validate monthly.
+
+### Sources
+
+- GPTQ: Accurate Post-Training Quantization for Generative Pre-trained Transformers — https://arxiv.org/abs/2210.17323
+- AWQ: Activation-aware Weight Quantization for LLM Compression and Acceleration — https://arxiv.org/abs/2306.00978
+
 ## Cheat sheet
 - Memory approx params x bits/8 + overhead; 70B: 140 GB bf16, ~38 GB INT4.
 - Group-wise scales (64–128 weights) tame outliers.

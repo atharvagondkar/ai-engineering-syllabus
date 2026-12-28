@@ -63,6 +63,38 @@ Clients handling only completed/failed and hanging on input-required. Terminal t
 **Q: Rejected vs failed?** A: Rejected means declined before execution (skill/policy/capacity); failed means execution began and errored.
 **Q: How do you prevent duplicate tasks?** A: Client idempotency identifiers, server-side deduplication returning the existing task.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### The lifecycle as an absorbing Markov chain
+
+Model a task as a Markov chain over the non-terminal states {submitted, working, input-required, auth-required} with absorbing states {completed, failed, canceled, rejected}. Let $Q$ be the transition submatrix among transient states; the fundamental matrix $N = (I - Q)^{-1}$ gives expected visit counts, so expected steps to absorption from state $i$ is the row sum $\sum_j N_{ij}$, and absorption probabilities come from $B = NR$ where $R$ holds transitions into terminal states. This is not formalism for its own sake: it converts observed transition frequencies into forecasts. If each working period ends in input-required with probability $p = 0.25$ and otherwise completes or fails, the number of pauses is geometric with mean $p/(1-p) = 0.33$ pauses per task, and $P(\text{at least 3 pauses}) = p^3 \approx 1.6\%$. Capacity planning for the humans answering those pauses should use the tail, not the mean, because a 1.6% triple-pause rate across 10,000 daily tasks is 160 stuck conversations needing attention.
+
+Wall-clock time decomposes differently from step count. With mean working time $w$, mean human response latency $h$, and pause probability $p$ per cycle,
+
+$$E[T] = \frac{w + p h}{1 - p},$$
+
+so when $h$ is measured in hours and $w$ in seconds, total latency is dominated by the $ph/(1-p)$ term and optimising model speed is nearly pointless until pause rate or response latency falls.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: an insurance claims agent handles 4,000 tasks/day. Telemetry shows 62% complete without pausing, 28% pause once for documents, 8% pause twice, and 2% pause three or more times; mean working time is 45 seconds per cycle and median claimant response is 5 hours. Expected pauses per task are about $0.28 + 0.16 + 0.06 = 0.50$, so roughly 2,000 pause events/day need claimant action, and mean end-to-end time is dominated by $0.5 \times 5\text{h} \approx 2.5$ hours of waiting against under two minutes of compute. Sensitivity check: if better upfront document checklists cut the first-pause probability from 38% to 20% while conditional repeat-pause behaviour stays fixed, expected pauses fall to about 0.26 per task and mean waiting roughly halves to 1.3 hours — a larger win than any plausible inference speedup, which could save at most 90 seconds.
+
+### Edge cases in state handling
+
+Cancel racing completion is the classic race: a client cancels while the agent is writing the final artifact, and both sides must converge on one terminal state — the server's persisted transition order is the arbiter, and clients should treat the fetched task, not their cancel request, as truth. Rejected versus failed matters for retry logic: rejection (unsupported skill, policy, capacity) will usually recur on identical resubmission, whereas a transient failure may succeed, so collapsing them into one error state causes either futile retries or abandoned recoverable work. Tasks also leak: without TTLs on interrupted states, abandoned input-required tasks accumulate history and artifacts indefinitely, and ListTasks becomes an unbounded audit liability. Finally, a task that reports working forever after a worker crash is worse than a failed one, because clients wait instead of retrying; heartbeat-based reaping into failed is part of lifecycle correctness.
+
+### Decision rules
+
+- If $p h$ exceeds $10w$ in your telemetry, then invest in pause reduction and response UX before model latency; the arithmetic leaves no other lever.
+- If a task sits in input-required or auth-required beyond its TTL (hours for interactive, days for batch), then expire it to a defined terminal state and release any reservations it holds.
+- If the terminal state is rejected, then do not auto-retry without changing the request; if failed with a retryable cause, then retry with backoff and the same idempotency key.
+- If cancel and completion race, then return the persisted terminal state and make artifact visibility follow that state, not the client's expectation.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A project repository](https://github.com/a2aproject/A2A)
+
 ## Cheat sheet
 - States: SUBMITTED, WORKING, INPUT_REQUIRED, AUTH_REQUIRED, COMPLETED, FAILED, CANCELED, REJECTED.
 - Interrupted states resume; terminal states never restart — new linked task instead.

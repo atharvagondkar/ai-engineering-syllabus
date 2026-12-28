@@ -65,6 +65,28 @@ Trusting client-declared capabilities or identity in `_meta` for authorisation. 
 **Q: What is server/discover for?** A: Advertising versions, capabilities and identity so hosts configure policy/UI before invoking tools.
 **Q: How do long-running tasks fit statelessness?** A: Durable task handles polled or notified separately, keeping individual requests short.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Statelessness trades bytes for balance. Carrying protocol version, capabilities and client identity in every request's `_meta` adds a fixed overhead per call, while session affinity imposes a load-imbalance cost that grows with variance in session lengths. The overhead side is easy to price: at $m$ bytes of metadata per request and $R$ requests per day, daily overhead is $mR$, almost always trivial next to tool payloads. The imbalance side is the real argument. With sticky sessions, load per replica is a sum of whole sessions, so a few heavy users pinned to one replica create hot spots that autoscaling cannot fix without breaking their sessions. Stateless routing turns load into a sum of individual requests, which the law of large numbers smooths across replicas:
+
+$$
+\text{overhead}=mR, \qquad \text{coefficient of variation of replica load}\approx\frac{1}{\sqrt{\text{requests per replica}}}
+$$
+
+Version negotiation becomes a small state machine rather than a handshake. The client states its version per request; the server either accepts or replies with an unsupported-version error listing what it does accept; the client retries once with a mutually supported version and caches that choice per server. The failure mode to avoid is a retry loop that resends the same version, or a client that silently downgrades below a version where a security fix landed. Discovery responses should be cached with a TTL and invalidated on version errors, because a server fleet mid-deploy may legitimately answer discovery differently from different replicas — clients must tolerate that inconsistency during rollout windows rather than treating it as corruption.
+
+Put numbers on a hypothetical gateway: `_meta` adds about 420 bytes per request across 2 million requests a day, roughly 840 MB daily — noticeable in logs if you record full envelopes, negligible on the wire. Sensitivity check: if a client stuffs a 4 KB capability blob and tracing context into `_meta`, overhead balloons to 8 GB a day and log storage becomes the actual cost driver, which argues for keeping `_meta` lean and sampling envelope logs. On the balance side, 12 replicas each handling about 166,000 requests a day have load variation near $1/\sqrt{166000}\approx0.25\%$ under stateless routing, versus session pinning where a single enterprise tenant's long sessions could skew a replica by double-digit percentages. That contrast, not the byte count, is the engineering case.
+
+Edge cases: capability claims in `_meta` are assertions, not proof — a client may declare elicitation support and then never render the form, so servers need timeouts and graceful degradation per request. Authorisation must never be inferred from client identity fields; tokens decide access, `_meta` only describes protocol dialect. Mixed-version fleets need overlapping support ranges, or a rolling deploy creates a window where some replicas reject clients that others accept, producing flaky errors that look like client bugs. Long-running work must not smuggle session state back in through in-memory task registries; task handles belong in shared durable storage. Discovery caching without invalidation can pin a client to yesterday's capability set after a server upgrade adds tools it should see.
+
+Decision rules: if requests can be served by any replica, then keep them stateless and hunt down hidden in-memory state with load-balancer tests, not code review alone. If `_meta` exceeds roughly 1 KB, then audit what is being carried and move bulk context elsewhere. If a version error arrives, then retry exactly once with a listed supported version and surface incompatibility clearly after that. If a deploy changes supported versions, then overlap ranges across the fleet and watch version-distribution metrics before dropping the old one. If a capability is declared but unexercised or failing, then degrade that feature for the client rather than failing whole calls.
+
+Client implementers should also decide how discovery results are shared across servers and users: caching per server endpoint is safe, but caching entitlements or capability-dependent UI decisions across principals leaks one user's view into another's session. The stateless design removes server-side session bugs while making client-side cache discipline the new place where cross-user contamination can sneak in, so cache keys deserve the same review attention once given to session stores.
+
+### Sources
+- [MCP specification: Lifecycle](https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle)
+- [JSON-RPC 2.0 specification](https://www.jsonrpc.org/specification)
+
 ## Cheat sheet
 - Per-request `_meta`: version + capabilities on every call; validate, never trust.
 - `server/discover` advertises versions/capabilities; cache with TTL.

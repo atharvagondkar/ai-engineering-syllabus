@@ -93,6 +93,25 @@ Hypothetical model: 32 layers, 8 KV heads (grouped-query attention), head_dim 12
 
 **Q5. How does PagedAttention relate to prefix caching?** Model answer: paging is the mechanism; automatic prefix caching hashes full blocks so new requests reuse existing physical blocks for matching prefixes instead of recomputing prefill.
 
+## Deep dive — derivations, edge cases and decision rules
+
+PagedAttention separates a sequence's logical token positions from the physical blocks holding their keys and values. For $L$ layers, $H$ key-value heads, head dimension $d$ and $b$ bytes per element, each token stores one key and one value vector per layer, hence $2LHdb$ bytes. Grouped-query attention reduces $H$ below the query-head count, which is why two models with equal parameter counts can have very different cache footprints. With block size $B$ tokens, a sequence of length $n$ needs $\lceil n/B\rceil$ blocks. The waste is only in the final block: if $n \bmod B$ is roughly uniform, expected internal fragmentation is about $(B-1)/2$ tokens per sequence, replacing the external fragmentation and over-reservation of contiguous allocation.
+
+$$\text{KV bytes/token}=2\cdot L\cdot H\cdot d\cdot b,\qquad \text{blocks}=\left\lceil\frac{n}{B}\right\rceil,\qquad \mathbb{E}[\text{waste}]\approx\frac{B-1}{2}\text{ tokens}$$
+
+**Second hypothetical (distinct from the worked example).** Take $L=48$, $H=8$, $d=128$ and FP8 cache storage with $b=1$. Each token needs $2\cdot48\cdot8\cdot128=98{,}304$ bytes, or 96 KiB. A 16-token block therefore occupies 1.5 MiB. A 3,000-token sequence uses $\lceil3000/16\rceil=188$ blocks, allocating capacity for 3,008 tokens and wasting 8 tokens, about 768 KiB. If 40 GiB is available for KV, it holds roughly $40\cdot1024^3/98{,}304\approx436{,}900$ tokens before metadata and reserved blocks. Sensitivity is stark: multi-head attention with $H=32$ quadruples the per-token cost to 384 KiB and quarters token capacity, while BF16 cache doubles the FP8 figure. Raising $B$ to 64 cuts block-table and scheduling overhead but raises expected tail waste to about 31.5 tokens per sequence, which matters when thousands of short chats share the pool.
+
+Sharing introduces reference counting and copy-on-write. A shared prefix block must not be mutated when one sequence appends into a partially filled block; the engine copies that block or ensures appends only occur in private blocks. Preemption is the pressure valve when blocks run out: recomputing a victim sequence wastes prefill work, while swapping its blocks to CPU consumes bandwidth and host memory. Sliding-window attention, hybrid recurrent layers and multi-head latent attention break the simple formula in different ways, because not every layer retains a full per-token key and value. Hash-based prefix reuse also needs model, adapter and tenant separation; a block that is numerically identical but produced under a different LoRA or cache salt is not interchangeable.
+
+Choose block size from sequence-length distribution, not folklore. If most sequences are under a few hundred tokens and concurrency is high, then smaller blocks usually win despite more metadata. If prompts are many thousands of tokens and prefix sharing is common, then larger blocks can improve kernel and transfer efficiency while tail waste becomes proportionally trivial. If KV capacity, computed from $2LHdb$, cannot hold the target concurrency at p95 context length, then reduce cache precision, use grouped-query or latent-attention models, or add replicas before raising admission limits. If preemptions exceed roughly 1% of completed requests, then treat the system as over-admitted: lower maximum sequences or token budget rather than celebrating nominal batch size. If shared-prefix hit rate is high, then protect reference-counted blocks from eviction policy mistakes, because freeing one popular system-prompt block can trigger a recomputation storm.
+
+Block management also shapes kernel efficiency. Attention kernels iterate over block tables, gathering keys and values from non-contiguous memory; larger blocks improve locality and reduce table size, while smaller blocks improve sharing granularity and reduce tail waste. The optimum is therefore workload-dependent and hardware-dependent, not a universal constant. Watch two counters together: allocated blocks and actually occupied token slots. Their ratio is the real fragmentation measure, and it should be reported by sequence-length cohort, because a fleet of short requests can look fragmented while long-context traffic uses blocks almost perfectly. When occupancy falls, the remedy may be admission of more short requests rather than a block-size change.
+
+### Sources
+
+- [PagedAttention / vLLM paper (arXiv:2309.06180)](https://arxiv.org/abs/2309.06180)
+- [vLLM documentation](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+
 ## Cheat sheet
 
 - KV/token = `2 x layers x kv_heads x head_dim x dtype_bytes`.

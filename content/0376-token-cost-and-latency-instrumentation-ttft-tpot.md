@@ -91,6 +91,25 @@ Hypothetical: support assistant, 200k calls/day. Instrumentation reveals: input 
 
 **Q: What do you store raw vs aggregated?** A: Raw token counts and timestamps on spans (sampled retention), aggregated histograms long-term; recompute cost from raw counts when prices change.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Streaming latency decomposes into time to first token, dominated by queueing and prefill over the input context, and time per output token during decoding. For an output of $L$ tokens, total generation time is approximately $\mathrm{TTFT}+(L-1)\times\mathrm{TPOT}$, so the two terms dominate in different regimes: short answers feel TTFT, long answers feel TPOT. Prefill compute grows with input length and attention cost grows superlinearly without optimisations, which is why trimming retrieved context often cuts TTFT more than switching decoders. Throughput per request is the reciprocal of TPOT only for a single stream; under continuous batching, aggregate tokens per second rises with batch size while per-request TPOT worsens, so provider throughput claims and user-perceived speed can move in opposite directions. Cost per successful task, total spend divided by successes, is the economically meaningful denominator, because a cheaper model that fails and retries can cost more per resolved task than an expensive model that succeeds once.
+
+$$T_{\text{total}}\approx \mathrm{TTFT}+(L-1)\,\mathrm{TPOT},\qquad \text{cost per success}=\frac{\sum \text{call costs}}{\#\text{successful tasks}}$$
+
+Consider a second hypothetical, distinct from the support assistant: a contract-drafting tool generates 1,800-token clauses with TTFT of 0.9 seconds and TPOT of 22 milliseconds. Total time is about $0.9+1799\times0.022\approx40.5$ seconds, so halving TTFT saves under half a second while reducing TPOT to 15 milliseconds saves roughly 12.6 seconds. Sensitivity flips for a classification endpoint returning 12 tokens: total time near $0.9+11\times0.022\approx1.14$ seconds is dominated by TTFT, and context trimming beats decoder tuning. Cost sensitivity shows the same regime dependence. If a premium model costs three times more per call but raises first-attempt success from seventy to ninety-five percent, cost per success improves despite the price, because retries, human review and abandonment are priced into the denominator rather than hidden.
+
+Edge cases include reasoning tokens that are billed and timed but never shown, making TPOT computed on visible tokens misleading. Cache hits reduce both cost and prefill latency, but only when stable prefixes are actually reused; timestamps or user names early in the prompt destroy reuse. Streaming clients that buffer tokens render a fast TTFT invisible. Tool and retrieval time inside agent runs can dwarf model latency while model dashboards look healthy. Tokeniser differences mean the same text has different token counts across providers, so per-token prices are not directly comparable without normalising by task.
+
+Decision rules follow the decomposition. If output length is typically under fifty tokens, then optimise TTFT through context size, caching and queueing first. If outputs exceed five hundred tokens, then TPOT and total duration SLOs matter more than first-token bragging. If cache hit rate is below thirty percent on repetitive prompts, then restructure prompt prefixes before renegotiating prices. If a model change raises call cost but lowers cost per successful task by ten percent or more, then adopt it for that workload. If reasoning tokens exceed visible output tokens, then report and cap reasoning effort separately by intent.
+
+Instrumentation accuracy deserves periodic audit against provider invoices and client-side timings. Token counts recorded on spans should reconcile with billed usage within a small tolerance, and discrepancies usually reveal double instrumentation, missing retries or cache accounting differences. Client-measured TTFT includes network and rendering delays that server metrics miss, so both views are needed before blaming the model. Per-tenant and per-feature cost attribution requires identity attributes on spans joined carefully to pricing tables that change over time, with historical prices preserved for trend analysis. Without that reconciliation loop, cost dashboards drift into plausible fiction while finance reports the truth a month later.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [Langfuse documentation](https://langfuse.com/docs)
+
 ## Cheat sheet
 
 - Capture provider usage: fresh/cached input, output, reasoning tokens; served model.

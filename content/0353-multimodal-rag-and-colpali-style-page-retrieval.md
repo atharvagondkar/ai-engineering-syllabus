@@ -91,6 +91,41 @@ Operationally, page-image retrieval changes indexing economics rather than remov
 
 **Q: How do you evaluate end-to-end?** A: Page recall@k against gold pages, answer accuracy with numeric tolerance, citation correctness (right page/region), split by document type — tables, charts, forms, prose.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Late-interaction cost is a product, not a sum
+
+ColPali inherits ColBERT's MaxSim operator but replaces wordpieces with image patches, and that substitution changes the scaling law. For a query with $n_q$ token vectors and a page with $n_p$ patch vectors of dimension $d$, scoring one page costs $n_q n_p$ dot products, each of length $d$. Exhaustive scoring over $N$ pages is therefore
+
+$$
+C_{\text{exhaustive}} = N \cdot n_q \cdot n_p \cdot d \quad \text{multiply-adds},
+$$
+
+whereas a single-vector bi-encoder costs only $N d$. With $n_q=32$, $n_p=1024$, the late-interaction multiplier is $32\times1024=32{,}768$ times more arithmetic per page before any approximate indexing. This is why production ColPali systems almost never score every page with MaxSim: they prune first with a pooled page vector, a binary-quantised patch index, or an inverted index over patch clusters, then apply exact MaxSim to perhaps 100–500 candidates. The derivation also explains the storage asymmetry. Pooling patches by a factor $r$ divides both storage and scoring cost by $r$, but it averages neighbouring patches, so a small table cell merged with its header may no longer produce a sharp maximum for the token "revenue". Quantisation behaves differently: binary codes keep all $n_p$ positions but approximate each dot product, preserving localisation while introducing ranking noise roughly proportional to the quantisation error per patch.
+
+A second effect is query-length bias. MaxSim sums one maximum per query token, so longer queries mechanically score higher, and filler or repeated tokens can each find some patch to match. Scores rank pages within a query but are not calibrated across queries, so global MaxSim thresholds are unsound.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a lender indexes 400,000 scanned loan files averaging 6 pages, giving $N=2.4$ million pages, and serves 20 queries per second. Exact MaxSim at $n_q=24$, $n_p=1024$, $d=128$ costs $2.4\times10^6 \times 24 \times 1024 \times 128 \approx 7.5\times10^{12}$ multiply-adds per query — plainly infeasible. A two-stage design instead retrieves 300 candidates with a pooled single vector per page ($2.4\times10^6 \times 128 \approx 3.1\times10^8$ operations, trivial for an ANN index) and reranks those 300 with exact MaxSim: $300 \times 24 \times 1024 \times 128 \approx 9.4\times10^8$ operations, feasible on one GPU in milliseconds. Storage at fp16 is $2.4\times10^6 \times 1024 \times 128 \times 2$ bytes $\approx 629$ GB; binary quantisation cuts this to about 39 GB. Sensitivity check: if candidate recall at 300 is only 92% while exact search would give 97% recall@5, the cheap first stage silently caps end quality at 92% no matter how good the reranker is, so candidate depth must be validated against exact MaxSim on a sampled subset, not assumed. Doubling candidates to 600 doubles rerank cost but typically buys back most of that gap.
+
+### Edge cases and failure modes
+
+Rotated, skewed or low-contrast scans degrade patch embeddings more than OCR with deskewing, because the vision encoder was trained mostly on upright pages. Dense financial tables with 8-point footnotes may fall below patch resolution, so the retrieved page is right while the generator still misreads the number — retrieval success masking reading failure. Multi-page tables split across pages break the page-as-unit assumption: neither page alone contains header plus rows. Handwritten annotations, stamps and signatures can dominate patch similarity for queries containing words like "approved". Finally, near-duplicate pages (monthly statements differing only in figures) produce almost identical patch sets, and MaxSim may rank the wrong month first because layout matches perfectly while the discriminating digits occupy few patches.
+
+### Decision rules
+
+- If documents are born-digital prose and exact identifiers matter, then keep text retrieval primary and add page retrieval only for figures and tables.
+- If first-stage candidate recall measured against exact MaxSim is below 98% of exact recall@k, then deepen candidates or improve pooling before tuning the generator.
+- If storage exceeds roughly 100 GB per million pages after quantisation, then tier cold pages to pooled vectors and re-embed on demand.
+- If numeric answers from tables are wrong while page recall is high, then raise render resolution or crop retrieved regions rather than changing the retriever.
+- If queries are short keyword strings, then hybridise with BM25 over OCR text, because MaxSim has too few tokens to localise reliably.
+
+### Sources
+
+- [ColPali: Efficient Document Retrieval with Vision Language Models](https://arxiv.org/abs/2407.01449)
+- [ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction over BERT](https://arxiv.org/abs/2004.12832)
+
 ## Cheat sheet
 
 - ColPali: page image → patch vectors; query tokens → MaxSim late interaction; no OCR/chunking.

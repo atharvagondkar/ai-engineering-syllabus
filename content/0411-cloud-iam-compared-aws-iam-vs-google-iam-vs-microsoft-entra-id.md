@@ -94,6 +94,39 @@ Hypothetical least-privilege agent: reads documents from one bucket prefix, call
 
 **Q5. Biggest IAM anti-patterns?** Model answer: static keys, wildcards, primitive roles, self-modifying agents, unreviewed standing access.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: policy evaluation as set algebra, and where the three clouds diverge
+
+AWS evaluation is an explicit-deny-wins intersection: an action is allowed only if some identity or resource policy allows it, no policy explicitly denies it, and permission boundaries, SCPs and session policies all permit it. Google IAM is primarily additive allow-bindings inherited down the hierarchy, with deny policies and org-policy constraints as the subtractive layer; the practical consequence is that a grant at folder level silently reaches every project beneath it, including projects created later. Azure RBAC is also additive role assignments at scopes, with Azure Policy and deny assignments as separate mechanisms, so removing access means finding every assignment path, not flipping one deny. Formally, in all three, effective permission is a union of grants minus denies, intersected with ceilings — but which term is easiest to audit differs, and auditability is the operational property that matters.
+
+$$\text{allowed} \iff \left(\bigcup_i \text{grant}_i\right) \cap \left(\bigcap_j \text{ceiling}_j\right) \setminus \left(\bigcup_k \text{deny}_k\right) \ni \text{action}$$
+
+Privilege-escalation paths are graph reachability: permissions like passing a role, creating credentials, or modifying policies are edges from a low-privilege node to a higher one. The security question is never just what a role can do directly, but what it can reach in two or three hops — an agent role that can create a new role with a boundary it controls is effectively admin with extra steps.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): an audit finds 300 workload roles; 12% have a wildcard resource on a data action, and 5% can pass or create roles. Assume, hypothetically, each over-privileged role independently has a 0.5% annual probability of being the entry point in an incident costing \$400,000. Expected annual loss from the 36 wildcard roles is roughly $36 \times 0.005 \times \$400{,}000 = \$72{,}000$; from the 15 escalation-capable roles, if their incident cost is triple because reach is account-wide, about \$90,000. Sensitivity: halving role count by consolidating duplicate roles barely changes risk if the survivors keep wildcards, whereas scoping resources on the same 36 roles cuts the first term toward zero. Remediation order follows expected-loss reduction per engineering hour: escalation edges first, wildcard data access second, cosmetic policy cleanup last.
+
+### Edge cases and failure signatures
+
+Condition keys that look restrictive but evaluate permissively when the key is absent from the request context. Resource policies granting cross-account access that identity-side reviews never see. Service-account impersonation chains in Google Cloud where each hop is legitimate and the composition is admin. Entra ID group memberships inherited through nested groups, so RBAC review shows a group name while membership quietly grew. Temporary credentials cached by agent frameworks beyond their intended session, surviving revocation of the underlying role assignment until expiry.
+
+### Decision rules
+
+- If a role can create/modify roles, pass roles, or mint credentials, then classify it as privileged regardless of its direct data permissions, and require boundaries it cannot edit.
+- If a grant is made above project/subscription level, then enumerate current and future inheritors; prefer the lowest scope that works.
+- If wildcard resources appear on data actions in production, then treat as a finding with an owner and date, not a style issue.
+- If credential lifetime exceeds task duration materially, then shorten sessions before adding monitoring; expiry is the cheapest revocation.
+- If negative tests (attempt other tenant, other bucket, denied action) are not in CI, then least-privilege claims are unverified assertions.
+
+Access reviews close the loop that policy authoring opens: periodically list who and what can reach production data, including group-derived and resource-policy paths, and require owners to re-justify or lose grants. Automated unused-permission analysis helps, because permissions never exercised in ninety days are usually safe to remove, whereas permissions exercised daily by an agent deserve scoping attention rather than removal.
+
+### Sources
+
+- [AWS IAM — policy evaluation logic](https://docs.aws.amazon.com/IAM/latest/UserGuide/reference_policies_evaluation-logic.html)
+- [Google Cloud IAM — overview](https://cloud.google.com/iam/docs/overview)
+
 ## Cheat sheet
 
 - Temporary, scoped, platform-issued workload credentials; no static keys.

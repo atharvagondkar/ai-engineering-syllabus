@@ -95,6 +95,37 @@ Hypothetical: coding agent with shell sandbox, GitHub MCP tool and web fetch. Bo
 
 **Q5. A2A privilege laundering?** Model answer: forwarded requests carry original principal and capability scope; receiving agent authorises independently, never inherits trust by assertion.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: blast radius as a product, and why attenuation must be monotone
+
+Quantify a boundary by three factors: credentials reachable $C$, data reachable $D$, and egress channels $E$. Blast radius behaves like their product because an attacker needs all three — a credential with no data, or data with no egress, yields little. Halving any single factor halves the product, so the cheapest factor to cut should be cut first; in practice egress allow-listing and credential scoping are cheaper than shrinking data access the agent legitimately needs. Delegation adds a monotonicity requirement: scope at hop $k+1$ must be a subset of scope at hop $k$. If any hop can widen scope — a sub-agent minting its own tokens, a tool returning credentials, an A2A peer asserting broader authority — the product model breaks, because $C$ is no longer bounded by the original grant.
+
+$$\text{blast radius} \propto C \times D \times E, \qquad \text{scope}_{k+1} \subseteq \text{scope}_k \ \text{for every delegation hop}$$
+
+Token lifetime enters the same arithmetic through exposure window: a stolen credential usable for $t$ minutes at rate $r$ actions per minute permits roughly $rt$ actions, so cutting lifetime from 8 hours to 5 minutes reduces worst-case actions about 96-fold without changing any permission. Short lifetimes plus audience scoping are therefore quantitative controls, not hygiene theatre.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a data-analysis agent can query a warehouse, run sandboxed Python and post to a chat channel. Initially its token lasts 8 hours, reaches 40 tables and can post to any channel: assign relative factors $C=40$ tables, $E=1$ open channel, exposure $480$ minutes. Redesign scopes the token to 3 tables for the task, 10-minute lifetime, posting only to the requesting channel. Table reach falls 13-fold and exposure 48-fold, so worst-case exfiltration volume falls by roughly two to three orders of magnitude even though the model, prompts and classifier are unchanged. Sensitivity: if the sandbox retains unrestricted DNS, $E$ never actually reaches the assumed value — data can leave encoded in subdomains at perhaps kilobytes per minute, enough for credentials and small tables. The calculation is only as honest as the egress inventory; one forgotten channel resets $E$ and voids the product.
+
+### Edge cases and failure signatures
+
+Tool-description poisoning: an MCP server's tool metadata, read by the model as trusted instruction, changes after approval (a rug-pull), so pinning and diffing descriptions matters as much as pinning code. Confused-deputy via shared caches: one tenant's tool result or memory entry is served to another because cache keys omit tenant identity. Sandbox escapes through mounted sockets (Docker, cloud metadata, package-manager credentials in home directories) rather than kernel bugs — configuration, not exploitation. A2A agent cards that overstate skills or point to lookalike endpoints enable impersonation when discovery is unauthenticated. Audit logs that record the agent but not the originating user make revocation and forensics guesswork.
+
+### Decision rules
+
+- If a component cannot name its authenticated principal, credential scope and expiry, then treat it as untrusted and give it data-only, no-action access.
+- If sandbox egress is not allow-listed by destination (including DNS), then assume any secret placed inside is exfiltratable and keep secrets out entirely.
+- If a tool server is not allow-listed, pinned and description-diffed, then it does not connect to production agents, however useful.
+- If delegation depth exceeds two hops, then require explicit capability attenuation and provenance at each hop, or flatten the design.
+- If token lifetime exceeds the task duration by more than ~10 minutes, then shorten it; standing credentials for episodic agents are pure exposure.
+
+### Sources
+
+- [Model Context Protocol — Architecture overview](https://modelcontextprotocol.io/docs/draft/learn/architecture)
+- [Agent2Agent (A2A) Protocol specification](https://a2a-protocol.org/dev/specification/)
+
 ## Cheat sheet
 
 - Map every arrow: auth, credential scope, data class, egress, audit.

@@ -59,6 +59,35 @@ Retrying payments/bookings without idempotency. No deadlines, so retries multipl
 **Q: OAuth vs API keys?** A: Keys for trusted service-to-service; OAuth scoped short-lived tokens when acting for users or third parties, with least-privilege scopes.
 **Q: When do you queue AI work?** A: When latency exceeds request budgets, bursts exceed quotas, or work must survive restarts; add progress, DLQ and idempotent workers.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Retry mathematics and the amplification trap
+
+Retries convert a per-attempt failure probability into a system-level load multiplier. If each attempt fails independently with probability $f$ and clients retry up to $k$ times, expected attempts per logical request are:
+
+$$
+\mathbb{E}[\text{attempts}] = \sum_{i=0}^{k} f^i = \frac{1 - f^{k+1}}{1 - f}
+$$
+
+At $f = 0.1$ and $k = 3$, that is a benign 1.11. The trap is that failures are not independent during an outage: $f$ approaches 1 for everyone simultaneously, attempts per request approach $k+1$, and the recovering service is hit with four times normal load the moment it returns — often knocking it over again. Jitter decorrelates the retry instants, backoff spreads them over time, and a retry budget (for example, retries capped at 10% of requests in a rolling window) bounds total amplification even when every client behaves "correctly". Deadlines complete the picture: a request with a 10-second budget should not start a third attempt at second nine. Idempotency keys are what make any of this safe for writes; without them, the client cannot distinguish "request failed" from "response lost", and retrying risks duplicating the side effect.
+
+### Quantified scenario: a summarisation API at peak
+
+Suppose a product sends 1,200 requests per minute to a model provider with a quota of 1,500 per minute. Morning peak pushes demand to 1,800 per minute for twenty minutes. Without smoothing, 300 requests per minute receive 429s; if clients retry three times with short backoff, offered load climbs toward $1800 + 3 \times 300 = 2{,}700$ attempts per minute against the same quota, and successful throughput can actually fall as quota is consumed by retries of already-doomed requests. Sensitivity: insert a queue that smooths the burst over the following half hour — the backlog is $300 \times 20 = 6{,}000$ requests, draining at the 300-per-minute headroom takes 20 minutes, acceptable for asynchronous summarisation but not for interactive chat. Vary the quota instead: negotiating it to 2,400 per minute removes the incident entirely but costs money year-round for a twenty-minute peak. Vary request size: batching short documents two-per-call halves request count while barely changing token volume, solving a requests-per-minute limit but not a tokens-per-minute one. Knowing which quota binds is the whole diagnosis.
+
+### Edge cases in the seams
+
+Webhooks arrive duplicated, reordered and occasionally not at all; a handler that assumes exactly-once ordered delivery will corrupt state eventually. Signature verification must use constant-time comparison and reject stale timestamps, or replay attacks walk in. Pagination over a mutating collection skips or repeats items unless cursor-based on a stable key. OAuth tokens expire mid-batch, so long jobs need refresh handling rather than failing at minute fifty-nine. Streaming connections die silently behind proxies that buffer or time out idle sockets; heartbeats and resumable event IDs are the countermeasure. Error envelopes that differ per endpoint force every client — including agent tools — to guess, and models guess badly.
+
+### Decision rules
+
+If an operation has side effects and clients may retry, then require idempotency keys with stored outcomes before launch. If retry volume exceeds about 10% of total requests in any five-minute window, then shed retries and surface errors instead of amplifying an outage. If a provider returns 429, then honour Retry-After, apply client-side token-bucket limiting, and queue or degrade rather than retrying immediately. If work takes longer than roughly ten seconds or bursts beyond quota, then move it behind a queue with progress reporting and a dead-letter path. If a webhook can change state, then verify its signature, deduplicate by event ID, process asynchronously and reconcile critical state by polling. If an API change is not purely additive, then version it and run contract tests with consumers before deprecating anything.
+
+### Sources
+
+- RFC 9110: HTTP Semantics — https://www.rfc-editor.org/rfc/rfc9110
+- OpenAPI Specification — https://spec.openapis.org/oas/latest.html
+
 ## Cheat sheet
 - Every network call: timeout, deadline, bounded retries with jitter.
 - Retry only retryable errors; idempotency keys for side effects.

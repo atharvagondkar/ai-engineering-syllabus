@@ -97,6 +97,27 @@ Hypothetical: week-4 pilot update for a support-agent deployment with mixed resu
 
 **Q5. Sponsor disengaged. What do you do?** Shorten to decisions and outcomes, tie to their stated priorities, use champions' results, and escalate blockers with options rather than complaints.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Executive reporting is a forecasting exercise disguised as a status update. The sponsor needs three numbers: where the metric is, where it will land at the current rate, and what decision changes that landing point. Forecast landing as current achievement plus remaining capacity multiplied by observed delivery rate, and attach uncertainty that widens with the number of external dependencies. A red-amber-green status should be derived from that forecast rather than from mood: green when the forecast meets target, amber when it lands within an agreed tolerance, red when it misses even under optimistic assumptions. Demos carry their own arithmetic. If a single live case succeeds with probability $p$, a three-case demo succeeds cleanly with probability $p^3$; at $p=0.91$ that is about $75\%$, meaning one demo in four contains a visible failure you should be ready to narrate rather than fear.
+
+$$P(\text{clean demo of }k\text{ cases})=p^k, \qquad \text{Forecast}=\text{actual}+\text{remaining}\times\text{rate}$$
+
+The decision deadline is also derivable: it is the milestone date minus the lead time of the longest dependency the decision unlocks, which is why asking for access approval in the meeting where it is already late converts a manageable risk into a certain slip.
+
+**Second hypothetical.** Suppose, hypothetically, an insurer's steering group reviews a claims-intake pilot at week six of ten, targeting $70\%$ straight-through processing. Current performance is $52\%$ on the pilot cohort, improving by roughly three percentage points a week as document types are tuned. A naive forecast gives $52+4\times3=64\%$ at week ten, inside an amber tolerance of five points below target only if the improvement rate holds. Sensitivity check: if the rate halves to $1.5$ points a week because the remaining document types are the messy handwritten ones, the forecast falls to $58\%$ and the honest status is red today, while there is still time to narrow scope to printed documents and protect the date. Presenting both rates, and naming which document mix drives the difference, lets executives choose scope rather than discover the miss at week ten.
+
+Edge cases undermine otherwise sound updates. The sponsor who can decide may be absent, and a room full of delegates will happily note risks they cannot retire. Cherry-picked demo cases are detected quickly by operators in the room and cost more credibility than an honest failure explained well. Metrics get gamed once they become targets: handling time falls because agents close tickets prematurely, and the executive chart improves while customer outcomes rot. Averaging hides the story, since a healthy mean can combine one excellent site with one failing site that needs a different intervention. Finally, reporting only vendor-side milestones, such as features shipped, while the customer's dependency slips, produces a green report and a missed launch.
+
+Apply thresholds consistently. If the forecast lands below $90\%$ of target, then report amber with a named recovery lever; below $80\%$, report red and bring scope options. If a decision's lead time means it must be taken this week to protect the milestone, then put the decision, its options and its consequences on the first slide, not in an appendix. If demo success probability per case is below about $0.9$, then rehearse failure narration and keep a recorded fallback, while still showing at least one unscripted case. If a metric improves while its paired quality metric worsens for two consecutive periods, then flag gaming explicitly. If no decision is needed and the forecast is green, then shorten the meeting; executive attention is a budget too.
+
+Prepare for the questions behind the questions. When an executive asks whether the pilot is on track, they usually mean whether to keep funding it, expand it or quietly kill it, and the answer should address that decision directly. Bringing the cost of delay, the cost of expansion and the evidence that would change your own recommendation shows the update is a decision aid rather than a defence brief, and it invites the sponsor to co-own the trade-offs.
+
+### Sources
+
+- [Palantir — Integrated platforms: AIP, Foundry, and Apollo](https://www.palantir.com/docs/foundry/architecture-center/platforms)
+- [Anthropic — Forward Deployed Engineer role](https://job-boards.greenhouse.io/anthropic/jobs/5302966008)
+
 ## Cheat sheet
 
 - Lead with outcome metric versus baseline/target; activity is supporting detail.

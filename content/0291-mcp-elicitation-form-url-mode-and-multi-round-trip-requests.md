@@ -59,6 +59,26 @@ Requesting secrets in form fields, exposing them to host logs and model context.
 **Q: How do multi round-trip requests maintain state?** A: Server-side task state keyed to the session/task, each elicitation resuming the paused operation with validated inputs.
 **Q: What are the phishing risks?** A: Malicious servers eliciting credentials or redirecting to lookalike pages; hosts display server identity, forbid secret fields, and users complete sensitive flows only via URL mode.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Multi round-trip elicitation is a chain of consent events, and chains multiply failure. If each round is accepted with probability $p_i$ — the user understands the ask, trusts the requesting server, and bothers to complete it — then end-to-end completion is the product $\prod p_i$, not the average. This is why elicitation design is mostly about reducing rounds and fields: every additional question taxes completion multiplicatively, while a single well-composed form taxes it once. The same multiplication explains why confirmation rounds should be reserved for genuinely consequential actions; a confirmation on a trivial step spends user trust that a later, important confirmation will need.
+
+$$
+P(\text{complete})=\prod_{i=1}^{k} p_i, \qquad \text{fields per form} \le 7 \text{ before abandonment climbs steeply}
+$$
+
+State handling is the mechanism underneath. In the stateless pattern, the server returns an input-required result carrying the questions plus opaque request state; the client retries the original call with the answers attached. That state token is a capability: whoever presents it resumes the task, so it must be unguessable, bound to the principal, short-lived, and ideally signed or server-side stored so a client cannot tamper with amounts, recipients or prior answers embedded in it. Idempotency matters on retry — if the client's retry is duplicated by a network hiccup, the server must recognise the same round rather than booking twice. Form schemas deserve the same suspicion as any API input: the host renders them, but a malicious or buggy host can return values outside the schema, so server-side validation against `requestedSchema` is mandatory, and enum fields should be checked against the exact offered set.
+
+Hypothetically, a visa-application assistant elicits in four rounds: personal details, travel history, document uploads via URL mode, and a final fee confirmation. If each round completes at $p=0.92$, overall completion is $0.92^4 \approx 71.6\%$ — nearly three in ten users who started never finish, even though each individual step looks healthy in isolation. Sensitivity check: consolidating the first two rounds into one form ($k=3$) lifts completion to about $77.9\%$ at the same per-round rate, while letting per-round completion slip to $0.80$ through confusing field labels drops four-round completion to $41\%$. The lesson for instrumentation is to report funnel completion end-to-end, because per-round dashboards will each show green while the product bleeds users between rounds. Decline and cancel rates per round are diagnostic gold: a spike at the fee confirmation usually means price surprise, not form friction.
+
+Edge cases: a user accepts a form, then abandons the URL-mode payment tab — the server must expire the hold and release inventory rather than waiting forever. A host without elicitation capability receives a tool that requires it; the server should fail with a clear, actionable error, not loop. Schemas requesting fields the host renders poorly, such as deeply nested objects, produce garbage values that validation must catch. URL mode destinations that redirect through multiple domains train users to enter credentials anywhere; keep the domain stable and recognisable. Finally, elicitation fatigue is a security issue: users habituated to clicking accept on frequent low-stakes forms will accept a malicious server's form too, so hosts should visually distinguish requesting servers and reserve interruptive UX for meaningful asks.
+
+Rules: if a task needs more than three elicitation rounds, then redesign to batch fields or pre-fill from known context. If any field is a secret, payment detail or credential, then it goes through URL mode, with no exceptions for convenience. If request state cannot be bound to the principal and expired within minutes, then do not offer resumable elicitation for consequential actions. If decline or cancel arrives, then stop, release holds, and never re-ask the same question in the same task. If measured end-to-end completion falls below the product's funnel target, then cut rounds before polishing field labels.
+
+### Sources
+- [MCP specification: Elicitation](https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation)
+- [JSON Schema Core specification](https://json-schema.org/draft/2020-12/json-schema-core)
+
 ## Cheat sheet
 - Elicitation: server asks, host renders, user accepts/declines/cancels.
 - Form mode = schema-validated non-sensitive fields; URL mode = secrets/payment/auth.

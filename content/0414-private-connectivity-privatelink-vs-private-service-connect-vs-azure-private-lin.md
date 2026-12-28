@@ -96,6 +96,39 @@ Hypothetical: agent platform must prove a compromised agent cannot exfiltrate do
 
 **Q5. Cost control?** Model answer: consolidate endpoints, choose AZ footprint deliberately, gateway endpoints where free/cheaper, monitor data-processing charges.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: endpoint economics and the exfiltration-path count
+
+Private endpoints convert a security property into a per-unit cost: roughly endpoint-hours times AZs times services, plus per-GB processing. The sprawl term is multiplicative — 20 services across 3 AZs in 10 accounts is 600 endpoints before data charges — which is why centralised endpoint VPCs with sharing patterns exist, trading a network hop for endpoint count. Security value is better modelled as path elimination: enumerate exfiltration paths (public API reachable, cross-account copy allowed, egress to arbitrary internet, DNS tunnelling) and count how many remain open. Each control closes specific paths; a private endpoint alone closes none if the public endpoint stays reachable and credentials remain valid from anywhere. The composition — endpoint plus resource policy conditioned on source endpoint plus denied public path — is what reduces the count to zero.
+
+$$\text{endpoint cost} \approx \text{services}\times\text{AZs}\times\text{accounts}\times\text{hourly} + \text{GB}\times\text{processing}, \qquad \text{risk} \propto \#\{\text{open exfiltration paths}\}$$
+
+Latency and bandwidth also change: interface endpoints add an AZ-local hop that is usually negligible, but cross-AZ endpoint usage (consuming an endpoint in another AZ during failover) adds data-transfer cost and latency exactly when the system is degraded, so per-AZ endpoints are an availability decision disguised as a cost line.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a platform in 8 accounts uses 12 managed services privately across 3 AZs: $8\times12\times3=288$ interface endpoints. At a purely hypothetical \$0.01 per endpoint-hour, that is about \$2.88/hour or \$2,100 monthly before data processing; at 40 TB monthly through endpoints at a hypothetical \$0.01/GB, processing adds about \$400. Centralising endpoints into a shared network account consumed cross-account could cut endpoint count toward 36, saving roughly \$1,800 monthly, at the price of hub dependency and more complex DNS. Sensitivity: if data volume grows tenfold to 400 TB, processing (\$4,000) dominates endpoint-hours and the centralisation saving shrinks proportionally; if accounts grow to 30 with the same services, endpoint-hours triple and centralisation becomes urgent. Which term dominates decides the architecture, and both terms must be estimated before choosing.
+
+### Edge cases and failure signatures
+
+Endpoint policies defaulting to full access, so the private path is private but unrestricted — any principal in the VPC can reach any resource through it. Private DNS zones associated with the hub VPC but not spokes, causing silent public-path fallback in exactly the accounts nobody tested. VPC Service Controls perimeters breaking legitimate cross-project pipelines that were never dry-run, pressuring teams to widen perimeters until they are decorative. Gateway endpoints (route-table based) confused with interface endpoints in security reviews, with different policy and DNS behaviour. Third-party SaaS private connectivity requiring the vendor to publish a service, which smaller vendors may not support, forcing a documented public-path exception.
+
+### Decision rules
+
+- If the public endpoint remains reachable with valid credentials, then private endpoints are a latency feature, not a security control — close or condition the public path.
+- If endpoint count (services × AZs × accounts) exceeds a few hundred, then evaluate centralised/shared endpoints before sprawl sets the bill.
+- If DNS resolution to private addresses is not tested from every consuming VPC/account, then assume some traffic uses public paths.
+- If a perimeter or endpoint policy has never run in dry-run/audit mode against real pipelines, then expect breakage and schedule the widening conversation in advance.
+- If red-team tests from a workload cannot demonstrate failed exfiltration attempts, then the design is unproven regardless of endpoint inventory.
+
+Cost governance for endpoints works best as a monthly inventory diff: new endpoints, endpoints with zero traffic, and endpoints in accounts scheduled for closure. Zero-traffic endpoints usually indicate a service that moved or a DNS path that never worked, both worth investigating rather than merely deleting, since the second case means traffic has been taking a public path the design assumed was closed.
+
+### Sources
+
+- [AWS PrivateLink — what is PrivateLink](https://docs.aws.amazon.com/vpc/latest/privatelink/what-is-privatelink.html)
+- [Google Cloud — Private Service Connect](https://cloud.google.com/vpc/docs/private-service-connect)
+
 ## Cheat sheet
 
 - Private endpoints put managed services on private IPs; deny public paths too.

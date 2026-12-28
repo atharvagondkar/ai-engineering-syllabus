@@ -94,6 +94,28 @@ Latency deserves explicit treatment: parallel voters cost the slowest voter's la
 
 **Q5. Consensus rounds or one-shot vote?** One-shot preserves independence; rounds help only when revisions must cite evidence, otherwise herding dominates.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Condorcet's jury theorem is the optimistic core of voting: if each of $n$ independent voters is correct with probability $p>1/2$, majority accuracy rises toward one as $n$ grows. The same formula is a warning when $p<1/2$ or errors correlate, because the majority then converges on the wrong answer with impressive confidence. Weighted voting generalises this by giving voter $i$ weight proportional to log-odds of competence, which is optimal only when competences are known and errors independent. In agent systems neither holds exactly, so the practical work is estimating per-class competence and correlation from labelled samples, then choosing quorum rules that trade coverage against precision.
+
+$$P(\text{majority correct})=\sum_{k>\frac{n}{2}}\binom{n}{k}p^k(1-p)^{n-k},\qquad w_i=\log\frac{p_i}{1-p_i}$$
+
+For $p=0.7$, majority accuracy is 0.784 at $n=3$, 0.837 at $n=5$, and about 0.901 at $n=9$ — real but diminishing, while cost grows linearly. If correlation makes the effective $n$ closer to two, those gains largely vanish. Consensus protocols add a second question beyond accuracy: whether agreement is required before acting, which converts disagreement into escalation rather than a forced answer.
+
+**Second hypothetical (distinct from the ticket-classification example above).** A content-moderation assistant votes on whether posts violate policy, with three model voters at 82%, 78%, and 74% accuracy on a labelled set. Naive majority, if independent, would be roughly 87–88% accurate. In this hypothetical their errors correlate strongly on sarcasm and reclaimed slurs, so measured majority accuracy is only 84.5%. A quorum rule — auto-action only on unanimous votes, human review otherwise — covers 68% of posts at 96% precision on actions, sending 32% to reviewers. Sensitivity: adding two more similar voters raises majority accuracy only to about 85.5% but raises cost 67%, whereas replacing one voter with a specialised classifier trained on the correlated error classes lifts majority accuracy to 88% at the same voter count. Diversity targeted at shared failure modes beats headcount.
+
+Edge cases: voters share a retrieved document that is wrong, so consensus certifies a common-source error; the ballot options omit the correct answer, making voting a choice among errors; tie-breaking silently defaults to the first agent; strategic or sycophantic agents vote with the emerging majority in sequential protocols; and consensus is demanded on a question that is actually a value judgement, laundering a policy choice into apparent objectivity. Quorum systems also fail when abstention is not allowed and uncertain voters guess, diluting the signal that uncertainty itself carried.
+
+Decision rules: if estimated $p\le0.55$ for a voter class, then exclude or down-weight that voter rather than adding more like it. If wrong-answer agreement exceeds 50%, then treat the panel as effectively one voter and invest in diversity. If action is irreversible, then require unanimity or a supermajority plus human review on disagreement. If majority margin is one vote on high-stakes items, then escalate instead of acting. If adding voters improves held-out accuracy by under 1 point per 50% cost increase, then stop expanding the panel.
+
+Protocol choice shapes what consensus means. Simultaneous independent ballots preserve diversity; sequential discussion lets agents share evidence but invites herding, so a hybrid — independent first vote, evidence exchange, then final vote — often captures both. Record dissent explicitly rather than storing only the outcome, because a 3–2 decision and a 5–0 decision should not trigger the same downstream confidence. Calibration matters as well: if unanimous panels are right 96% of the time and bare majorities 78%, routing thresholds should use those measured numbers. Consensus is a measurement instrument, and like any instrument it needs calibration data before its readings drive automation.
+
+Where voters are models, pin versions during evaluation; a silent model upgrade changes competence and correlation, invalidating thresholds calibrated on the previous panel.
+
+### Sources
+- [CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society](https://arxiv.org/abs/2303.17760)
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)
+
 ## Cheat sheet
 
 - Voting gains ∝ error independence; correlation kills the maths.

@@ -93,6 +93,41 @@ Hypothetical: airline rebooking agent. Suite of 120 tasks: missed connections, f
 
 **Q: Simulation vs production shadow testing?** A: Simulation first for breadth and safety; shadow/canary later for fidelity on real distribution. They answer different questions and compose in sequence.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Fidelity is a bias-variance trade, and bias does not average out
+
+Simulation gives unlimited, cheap, repeatable episodes, but every estimate inherits simulator bias. If a synthetic user succeeds with probability $\hat{p}_{\text{sim}}$ and real users with $p_{\text{real}}$, the error decomposes into variance, which shrinks with episode count $n$, and bias $b=\hat{p}_{\text{sim}}-p_{\text{real}}$, which does not:
+
+$$
+\text{MSE} = b^{2} + \frac{p(1-p)}{n}.
+$$
+
+Running 100,000 simulated episodes drives the second term to zero and leaves you precisely wrong by $b$. The practical consequence: simulation is excellent for comparisons when bias is roughly constant across variants (ranking, regression detection, rare-scenario coverage) and dangerous for absolute claims ("users will succeed 92% of the time"). Estimating $b$ requires anchoring: run the same tasks with a modest real-user sample, measure the gap per task category, and report simulated results with that calibration attached. Bias is rarely uniform — synthetic users are typically too patient, too articulate, too consistent and too forgiving of confusing prompts, so bias grows exactly where real usability problems live.
+
+Persona diversity has a similar trap: sampling personas from a language model's imagination reproduces stereotypes and misses the long tail of real behaviour — typos, interruptions, goal changes mid-task, contradictory instructions, and users who paste entire emails instead of answering questions.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a simulated-user harness evaluates two onboarding flows over 5,000 episodes each: flow A completes 88%, flow B 84%, a 4-point gap with standard error under 1 point. A real-user pilot of 240 users per flow finds A at 71% and B at 70% — bias of about $+17$ and $+14$ points respectively, and a real gap of 1 point that the pilot cannot resolve (standard error roughly 4 points). Sensitivity check: if bias were identical across flows, the simulated ranking and gap would transfer; here bias differs by 3 points because flow A's extra clarification questions delight synthetic users, who always answer fully, while real users abandon. The simulation correctly flagged that A is not worse and cheaply covered rare paths, but shipping A on a claimed 4-point gain would be unfounded. The right use was ranking-plus-coverage, followed by a powered real test only if the decision justified its cost.
+
+### Edge cases and failure modes
+
+Simulator and agent sharing a model family creates collusion: the synthetic user understands the agent's phrasing because both think alike. Simulated environments with deterministic tools miss latency, partial failures and stale data. Users who try to break the system — jailbreaks, social engineering, nonsense inputs — are underrepresented unless explicitly modelled. Optimising against a fixed simulator overfits to its quirks, Goodhart-style, especially across many iteration cycles. Synthetic users rarely exhibit accessibility needs, low literacy or second-language patterns unless deliberately and carefully constructed, and caricatured versions can mislead more than omission.
+
+### Decision rules
+
+- If you have no real-user anchor sample, then report simulated results as rankings and regression signals only, never absolute success rates.
+- If measured simulator bias differs by more than about 2 points between variants, then do not transfer the simulated gap to a ship decision.
+- If a flow's simulated advantage comes from interactions synthetic users handle unrealistically well (long clarifications, perfect recall), then require real-user confirmation.
+- If iterating against one simulator for many cycles, then hold out fresh personas and scenario generators to detect overfitting.
+- If rare but critical paths (fraud, distress, accessibility) matter, then use simulation for coverage of those paths even while distrusting its averages.
+
+### Sources
+
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+- [WebArena: A Realistic Web Environment for Building Autonomous Agents](https://arxiv.org/abs/2307.13854)
+
 ## Cheat sheet
 
 - Stateful mock environment + persona user simulator + programmatic state checks.

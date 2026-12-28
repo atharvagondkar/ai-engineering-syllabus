@@ -97,6 +97,31 @@ Multilingual corpora stress every signal differently: BM25 tokenisation and stem
 
 **Q5. How do you tune the mix?** Per-signal recall/nDCG, fusion ablation, latency accounting — on your corpus and query distribution, not public benchmarks.
 
+## Deep dive — derivations, edge cases and decision rules
+
+BM25's term-frequency saturation is the reason lexical search resists keyword stuffing. For a term occurring $tf$ times in a document, the frequency component $tf(k_1+1)/(tf + k_1(1-b+b|d|/\overline{|d|}))$ rises steeply for the first few occurrences and then flattens toward the asymptote $k_1+1$: going from one occurrence to two matters far more than going from ten to twenty. Length normalisation through $b$ prevents long documents from winning merely by containing everything. Reciprocal rank fusion then combines signals without calibrating their incompatible score scales. A document ranked $r_i$ by signal $i$ receives:
+
+$$\text{RRF}(d) = \sum_i \frac{1}{k + r_i(d)}, \qquad k \approx 60.$$
+
+The constant $k$ controls how much top ranks dominate: small $k$ makes rank 1 vastly outweigh rank 10, large $k$ flattens differences so that appearing moderately in several lists beats topping one. With $k=60$, ranks 1 and 10 contribute $1/61 \approx 0.0164$ and $1/70 \approx 0.0143$, a ratio of only $1.15$; consensus across signals therefore beats a single signal's enthusiasm, which is exactly the robustness hybrid retrieval wants when one signal is confidently wrong about an exact code or a paraphrase.
+
+Second, hypothetical example: searching pharmacovigilance reports, a query naming a specific drug code plus a symptom description ranks the correct report 1st by BM25 (code match) but 40th by dense retrieval, while a semantically similar report about a different drug ranks 3rd dense and 25th by BM25. RRF with $k=60$ scores the correct report $1/61 + 1/100 = 0.0264$ against the decoy's $1/63 + 1/85 = 0.0276$ — the decoy wins, because consensus rewards being decent everywhere. Sensitivity check: lowering $k$ to $10$ gives the correct report $1/11 + 1/50 = 0.111$ and the decoy $1/13 + 1/35 = 0.106$, flipping the order by trusting top ranks more. Neither constant is universally right; corpora where exact identifiers are decisive want smaller $k$ or a lexical boost, while paraphrase-heavy corpora want the consensus behaviour of larger $k$, and the choice belongs on the labelled eval set rather than in a default copied from a blog post.
+
+Edge cases: documents absent from a signal's returned list receive no contribution from it, so truncating each signal at top-50 silently caps fusion quality for documents one signal ranks 51st. Score-based fusion breaks when BM25 statistics shift after a corpus update, rescaling one signal against the others without any code change. Learned sparse models can expand a query term into vocabulary the corpus uses differently, importing false friends. ColBERT-style late interaction multiplies index size by average tokens per chunk, and its MaxSim score favours documents containing one excellent match per query token, which boilerplate-heavy documents can game. Multilingual text breaks tokenisation assumptions inside BM25 while dense models degrade more gracefully, skewing fusion by language.
+
+Decision rules with thresholds:
+
+- If queries contain codes, identifiers, or rare names in more than about 10% of traffic, then lexical retrieval is non-negotiable and dense-only designs are rejected outright.
+- If fused recall@10 does not beat the best single signal by at least three points on labelled queries, then simplify to that signal plus a reranker.
+- If exact-match precision matters more than paraphrase recall, then tune RRF $k$ downward from 60 and validate; if consensus errors dominate, tune upward.
+- If ColBERT index size would exceed roughly five times the dense index for under two points of nDCG gain, then restrict late interaction to reranking candidates.
+- If per-language recall differs by more than five points, then tune fusion weights per language segment instead of globally.
+
+### Sources
+
+- [SPLADE: Sparse Lexical and Expansion Model for First Stage Ranking](https://arxiv.org/abs/2107.05720)
+- [ColBERT: Efficient and Effective Passage Search via Contextualized Late Interaction](https://arxiv.org/abs/2004.12832)
+
 ## Cheat sheet
 
 - BM25 exact, dense semantic, SPLADE expanded-sparse, ColBERT token-level.

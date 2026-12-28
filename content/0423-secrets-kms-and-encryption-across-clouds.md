@@ -94,6 +94,36 @@ Hypothetical: a RAG store holds documents for 200 enterprise tenants in object s
 
 **Q5. How do per-tenant keys help deletion requests?** Destroying a tenant's key material crypto-shreds all ciphertext wrapped under it, including backups, with KMS audit logs as proof.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Envelope encryption, derived
+
+Envelope encryption exists because KMS/HSM operations are slow, rate-limited and billed per call, while bulk data needs fast local ciphers. A random data-encryption key (DEK) encrypts the payload with AES-GCM locally; only the DEK — tens of bytes — is wrapped by the key-encryption key (KEK) inside KMS, Cloud KMS or Key Vault. If a service handles $R$ objects/second and caches each unwrapped DEK for $t$ seconds across $n$ instances, KMS call rate falls from $R$ to roughly $n/t$ per key, decoupling throughput from KMS quotas. The security bound is set by nonce uniqueness: with random 96-bit GCM nonces, collision probability after $q$ messages under one DEK is about $q^2/2^{97}$, negligible until $q$ approaches $2^{32}$, which caps how much data one DEK should encrypt.
+
+$$C=\text{AES-GCM}_{DEK}(P),\quad W=\text{Wrap}_{KEK}(DEK),\quad \Pr[\text{nonce collision}]\approx\frac{q^2}{2^{97}},\quad \text{KMS rate}\approx\frac{n}{t}$$
+
+Encryption context / additional authenticated data binds the wrapped DEK to tenant, purpose and object id, so transplanting ciphertext between tenants fails authentication rather than decrypting. Key rotation then becomes cheap: rotating the KEK re-wraps DEKs (small) instead of re-encrypting data (large), and crypto-shredding a tenant means destroying its KEK/DEKs, rendering all copies — including backups — unreadable, provided no plaintext DEK cache outlives the destruction.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: an agent platform encrypts 5,000 session transcripts/second across 200 instances, each transcript 20 KB. Calling KMS per transcript is 5,000 calls/s — near typical per-key quotas and adding milliseconds each. With per-instance DEK caching at $t=300$ s, KMS calls fall to $200/300\approx0.7$/s, and each DEK encrypts about $25\times300=7{,}500$ transcripts, far below nonce-risk territory. Sensitivity: shortening cache life to 10 s for faster revocation raises KMS load to 20 calls/s (still fine) but widens the window in which a compromised instance holds usable DEKs only modestly; the real exposure is instance compromise itself, which yields whatever DEKs are cached, so per-tenant DEKs bound the blast radius better than shorter TTLs. If transcripts grew to 5 MB, local AES cost stays trivial while network and storage dominate — envelope design is insensitive to payload size, which is its point.
+
+### Edge cases and failure modes
+
+The classic failures are operational, not cryptographic: a KEK scheduled for deletion with data still wrapped under it; key policies that grant decrypt to an entire account or a broad service role; secrets pasted into prompts, logs or IaC state; and rotation that updates the secret store but not long-lived workers caching the old value. Cross-cloud designs must decide where the root of trust lives — external key stores and hold-your-own-key options add latency and an availability dependency: if the external KMS is down, decryption stops, so failover semantics need rehearsing. Agent-specific risk: tools that receive decrypted secrets in context can leak them through prompt injection, so inject credentials at the tool boundary (gateway/vault) and never into the model's context window. Audit logs of every decrypt call are the detection surface; alert on decrypt volume anomalies per principal.
+
+### Decision rules
+
+- If KMS call rate would exceed ~10% of quota or add >5% to p95 latency, then cache DEKs with a TTL matched to your revocation requirement.
+- If tenants require provable erasure or isolation, then per-tenant keys with crypto-shredding; if not, per-service keys with strong context binding suffice.
+- If a secret must reach a third-party API, then broker it through a gateway/vault so the model never sees it; if the model can see it, assume it can leak.
+- If key deletion is requested, then require an inventory proof that no wrapped DEKs remain, plus a waiting period with alarms on attempted use.
+
+### Sources
+
+- [AWS KMS — Concepts: envelope encryption and key hierarchy](https://docs.aws.amazon.com/kms/latest/developerguide/concepts.html)
+- [Microsoft Learn — Azure Key Vault overview](https://learn.microsoft.com/en-us/azure/key-vault/general/overview)
+
 ## Cheat sheet
 
 - Secrets: Secrets Manager / Secret Manager / Key Vault. Keys: KMS / Cloud KMS / Key Vault keys + Managed HSM.

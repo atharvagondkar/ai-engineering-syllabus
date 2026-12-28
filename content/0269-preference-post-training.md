@@ -58,6 +58,39 @@ Reward hacking: the model finds a loophole — length, flattery, formatting tric
 **Q: Why distil instead of just prompting the small model?** A: Distillation bakes teacher procedure into weights, cutting latency and per-request cost and improving format reliability beyond few-shot prompting.
 **Q: What makes preference data good?** A: On-policy, diverse prompts, clear quality gaps, consistent rubric, inter-rater agreement measured, hard negatives rather than obviously bad rejects.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### From KL-constrained reward to a pair loss
+
+Preference optimisation begins with a tension: increase expected reward while staying close to a reference policy. The KL penalty coefficient $\beta$ prices deviation from that reference. Solving the constrained objective gives an optimal policy whose log-ratio against the reference is proportional to reward, up to a prompt-dependent normalising term. DPO substitutes that relationship into a Bradley–Terry preference model, causing the normalising term to cancel between chosen and rejected responses for the same prompt.
+
+$$
+\pi^{*}(y\mid x)\propto \pi_{\mathrm{ref}}(y\mid x)\exp\left(\frac{r(x,y)}{\beta}\right), \qquad \mathcal{L}_{\mathrm{DPO}}=-\log \sigma\left(\beta \Delta_{\log}\right)
+$$
+
+Here $\Delta_{\log}$ is the chosen-minus-rejected difference in log-ratios against the reference. Small $\beta$ permits larger movement for a given reward signal but can also amplify noisy pairs; large $\beta$ anchors the policy and requires stronger evidence to move. GRPO takes a different route for verifiable tasks: sample a group, score each completion, and normalise rewards within the group to form advantages. That removes a separate value network, yet group composition becomes crucial. If every sample fails, advantages carry little signal; if every sample succeeds, there is nothing to prefer. Curriculum difficulty therefore controls gradient information.
+
+### A second, quantified scenario
+
+Suppose a preference pair has chosen log-ratio $0.18$ and rejected log-ratio $-0.12$, so $\Delta_{\log}=0.30$. With $\beta=0.1$, the DPO argument is $0.03$, sigmoid is about $0.5075$, and loss is roughly $0.678$. With $\beta=0.3$, the argument becomes $0.09$, sigmoid about $0.5225$, and loss about $0.649$. The gradient scale includes $\beta(1-\sigma(\beta\Delta_{\log}))$, approximately $0.049$ in the first case and $0.143$ in the second, so the larger beta produces a stronger update for this pair despite anchoring more tightly in the underlying objective. Sensitivity to label noise is equally important. If $20\%$ of pair labels are flipped at random, the expected signed margin is attenuated by a factor $1-2(0.20)=0.60$. A dataset of 24,000 noisy pairs may therefore teach less cleanly than 12,000 carefully adjudicated pairs, especially when flips concentrate on subtle safety or style distinctions rather than random easy cases.
+
+### Reward pathologies and stale taste
+
+Models can exploit length, confident formatting, flattery, or refusal patterns that correlate with annotator approval. Preference pairs collected from an older policy become off-policy as training proceeds; the current model may already avoid the rejected behaviour or may have developed new failure modes absent from the data. Verifiable rewards can be gamed through hard-coded test answers, brittle exact-match tricks, or code that passes visible tests while violating intent. Distillation inherits teacher blind spots and may breach teacher terms if outputs are used to train a competing student. Human preference itself can encode demographic, linguistic, or cultural bias. Optimising helpfulness without tracking over-refusal and sycophancy produces a model that feels agreeable while becoming less truthful. Evaluating with the same reward model or judge used for training closes the loop and manufactures progress.
+
+### Rules for stopping, mixing and validating
+
+- If reward or pair accuracy rises while untouched human ratings fall for two consecutive checkpoints, then stop and audit samples for hacking before training further.
+- If label agreement is below $\kappa=0.60$ on a preference criterion, then adjudicate or simplify the rubric before scaling pair collection.
+- If chosen responses are systematically longer than rejected ones by over $20\%$, then length-match or penalise verbosity and remeasure preference gains.
+- If GRPO groups are almost all successes or all failures, then adjust prompt difficulty so groups contain informative reward variance.
+- If KL drift, refusal rate, or response length moves outside preset bounds, then roll back to the prior checkpoint even when benchmark reward improves.
+
+### Sources
+
+- [Direct Preference Optimization: Your Language Model is Secretly a Reward Model](https://arxiv.org/abs/2305.18290)
+- [DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models](https://arxiv.org/abs/2402.03300)
+
 ## Cheat sheet
 - DPO loss uses log-ratios vs reference; beta 0.1–0.5 trades drift vs learning.
 - GRPO advantage is group-normalised reward; no value network needed.

@@ -89,6 +89,26 @@ Hypothetical: a 2,000-page regulatory handbook. Chunking at 200 tokens gives ~25
 
 **Q: Update strategy for a changing corpus?** A: Re-cluster incrementally is hard; practical approach is periodic rebuilds with versioned indexes, or branch-level regeneration for changed documents, accepting temporary inconsistency.
 
+## Deep dive — derivations, edge cases and decision rules
+
+RAPTOR builds a tree by clustering leaf chunks, summarising clusters, then clustering summaries recursively. If each summary node covers about $b$ children and there are $N$ leaves, node counts form a geometric series $N+N/b+N/b^2+\cdots\approx N\cdot b/(b-1)$, so total indexed nodes exceed leaves by factor $b/(b-1)$: at $b=5$, about 25% overhead; at $b=2$, double. Depth is about $\log_bN$, so 100,000 leaves with $b=10$ need roughly five levels including leaves, while $b=4$ needs about eight. Summarisation cost is dominated by the first level because total summary input tokens shrink geometrically if summaries are shorter than children. Retrieval can search all levels in one flattened index or traverse top-down; flattened search risks summary nodes crowding out leaf evidence because summaries match broad queries well:
+
+$$N_{\text{total}}\approx N\frac{b}{b-1},\qquad \text{depth}\approx\log_bN,\qquad \text{overhead}=\frac{1}{b-1}$$
+
+Soft clustering, where a chunk belongs to multiple clusters, raises node count and duplicates evidence but reduces boundary losses when a passage spans themes. Summary fidelity bounds upper-level recall: a fact omitted from every summary is invisible to thematic search even though its leaf exists.
+
+**Second hypothetical (labelled, distinct):** an annual-report corpus has 80,000 leaf chunks. With average cluster size $b=8$, expected summary nodes are about $80{,}000/7\approx11{,}400$, total nodes near 91,400, and depth about $\log_8 80{,}000\approx5.4$ levels. If each leaf averages 400 tokens and summaries 150, first-level summarisation reads 32 million tokens; later levels add comparatively little. Sensitivity: halving $b$ to 4 raises overhead from about 14% to 33% and depth to roughly eight levels, improving granularity but multiplying summary calls; raising $b$ to 20 cuts overhead to about 5% while forcing each summary to compress 20 children, increasing omission risk. Rebuilding after 5% document churn is not 5% work if clusters reshuffle globally, so incremental assignment to existing clusters matters.
+
+Edge cases include summaries hallucinating a unifying theme, numeric details averaged away, and contradictory leaves merged into false consensus. Queries needing exact wording should retrieve leaves, while thematic queries need upper nodes; one ranking over both must calibrate scores across levels. Cluster quality depends on embedding geometry, so near-duplicate boilerplate can form huge uninformative clusters.
+
+Decision rules: if questions span detail and corpus-wide themes over a stable corpus, then RAPTOR-style hierarchy earns its build cost. If exact figures dominate, then retrieve leaves and treat summaries as routing aids only. If $b$ below about 4, then check node overhead and summary-call cost before scaling. If churn is high, then assign new chunks to existing clusters and re-summarise only affected paths. If summary-node hits crowd out leaves in evaluation, then cap per-level results or search levels separately and merge.
+
+Cluster assignment quality can be measured before summarising anything: silhouette-style cohesion, cluster size distribution and the fraction of leaves in giant or singleton clusters predict whether summaries will be coherent. Oversized clusters should be split recursively regardless of level, because one summary over hundreds of leaves becomes a generic abstract that matches everything and informs nothing. Retrieval evaluation should stratify by question type — detail, thematic, comparative — since aggregate scores hide the exact trade RAPTOR is meant to win. Citation practice also changes by level: a summary node citation should expand to its source leaves for verification, otherwise users cannot check whether compression distorted a claim. Version summaries with their leaf sets so document updates invalidate precisely the affected ancestors; without lineage, freshness requires full rebuilds and the tree quietly becomes a snapshot of last quarter's corpus.
+
+### Sources
+- [RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval](https://arxiv.org/abs/2401.18059)
+- [From Local to Global: A Graph RAG Approach to Query-Focused Summarization](https://arxiv.org/abs/2404.16130)
+
 ## Cheat sheet
 
 - RAPTOR: chunk → embed → soft-cluster (GMM) → summarise → recurse; index all levels together.

@@ -94,6 +94,31 @@ Migration path matters as much as destination: advanced and modular components s
 
 **Q5. Naive RAG ever enough?** Small, clean corpora with well-matched queries and low stakes; measure before assuming either way.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Pipeline generations are best understood through a recall ceiling. Let $R_k$ be the probability that at least one chunk sufficient to answer appears in the retrieved top-$k$, and let $F$ be the probability the generator answers faithfully given sufficient context. End-to-end grounded success cannot exceed the product, and in practice sits below it because sufficient chunks can still be buried, contradicted, or truncated:
+
+$$P(\text{grounded answer}) \;\le\; R_k \times F.$$
+
+The inequality disciplines investment: when $R_5 = 0.62$, no prompt engineering that lifts $F$ from $0.9$ to $0.95$ can push success past about $59\%$, while hybrid retrieval lifting $R_5$ to $0.84$ raises the ceiling to roughly $76\%$ at the same $F$. Advanced RAG stages attack $R_k$ and the effective $F$ (cleaner context, citations); modular routing attacks a different term entirely, the fraction of queries that should enter retrieval at all. If a share $s$ of traffic is chit-chat, account lookup, or computation, forcing it through document search caps its success at whatever retrieval does to questions documents cannot answer, so routing gains scale with $s$ and are invisible on a purely factual eval set. Latency composes additively across serial stages while quality gains compose multiplicatively with diminishing returns, which is why each stage needs a marginal-utility-per-millisecond justification.
+
+Second, hypothetical example: a maintenance assistant over equipment manuals starts naive with $R_5=0.58$ and $F=0.88$, ceiling near $51\%$, observed grounded success $47\%$. Adding hybrid search and a reranker lifts $R_5$ to $0.83$ and, through cleaner context, $F$ to $0.92$; ceiling becomes $76\%$ and observed success $71\%$, at latency rising from 0.8 s to 1.5 s. Sensitivity check: doubling $k$ from 5 to 10 in the naive system raises $R_{10}$ only to $0.66$ while the extra near-duplicate chunks drag $F$ down to $0.84$ through distraction, giving a ceiling of $55\%$ — barely better, at higher token cost. The sensitivity contrast is the lesson: widening $k$ buys recall at the price of precision, whereas reranking buys precision at fixed $k$, and the product $R_k F$ reveals which purchase a given corpus actually needs before either is built.
+
+Edge cases: questions whose answer requires synthesising two chunks neither of which is individually sufficient break the single-chunk recall definition, so multi-hop evals need set-recall, not chunk-recall. Near-duplicate documents inflate $R_k$ while crowding out the one updated version, making freshness metadata part of retrieval quality. Access-controlled corpora create a silent ceiling: if ACL filtering removes the sufficient chunk for legitimate users, measured recall on an unrestricted eval set overstates production recall. Parametric knowledge lets the generator answer correctly despite retrieval failure, flattering end-to-end scores and masking a broken retriever until the corpus changes. Finally, abstention behaviour matters: a system that says it does not know when $R_k$ fails may be worth more than one with higher raw success and confident fabrication in the gap.
+
+Decision rules with thresholds:
+
+- If $R_k$ at the production $k$ is below roughly 0.8 on labelled queries, then invest in retrieval stages before any generator or prompt work.
+- If $R_k$ exceeds 0.9 but grounded success lags the $R_k F$ ceiling by more than ten points, then attack context assembly, ordering, and citation enforcement instead.
+- If more than about 15% of traffic is non-documental, then modular routing earns its complexity; below that, advanced linear RAG is usually enough.
+- If a proposed stage adds over 200 ms p95 latency, then require at least a two-point grounded-success gain on the labelled set to keep it.
+- If doubling $k$ improves $R_k$ by under three points, then stop widening and fund reranking or chunking fixes.
+
+### Sources
+
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+- [Retrieval-Augmented Generation for Large Language Models: A Survey](https://arxiv.org/abs/2312.10997)
+
 ## Cheat sheet
 
 - Naive = retrieve top-k, generate; the baseline to beat measurably.

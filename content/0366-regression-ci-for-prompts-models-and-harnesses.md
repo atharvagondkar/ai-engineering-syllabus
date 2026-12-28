@@ -97,6 +97,25 @@ Suite composition should mirror risk, not just traffic. Alongside the golden set
 
 **Q: When may a red gate be overridden?** A: Documented exception with owner, reason, compensating monitoring and expiry — never silently. Override rate itself is a health metric for the suite.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A regression gate is a hypothesis test disguised as a build step, so its false-alarm rate is a design parameter rather than an accident. Suppose a suite has $m$ independently gated slices, each tested at level $\alpha=0.05$ under no real change. The chance that at least one slice blocks a harmless merge is not five percent but grows with the number of opportunities to be unlucky. Pairing old and new outputs on identical cases removes case-difficulty variance, yet it does not remove multiplicity across slices, metrics, judges and repeated reruns. A team that reruns a red suite until it turns green has silently changed $\alpha$ again, because optional stopping selects favourable noise. The useful quantity is therefore the family-wise error for the whole gate, together with power against the smallest regression worth blocking, often called the minimum detectable effect. If the smoke tier contains only $n=80$ cases near $p=0.85$, its standard error is about four percentage points, so a two-point threshold mostly measures sampling weather. Tiering is justified only when each tier is honest about which effect sizes it can and cannot see.
+
+$$P(\text{at least one false block})=1-(1-\alpha)^m,\qquad \mathrm{SE}(\hat p)\approx\sqrt{\frac{p(1-p)}{n}}$$
+
+Consider a second, distinct hypothetical: a legal-drafting assistant gates 24 clause-type slices at $\alpha=0.05$ on every pull request. Even with perfect pairing inside each slice, the family-wise false-block probability is $1-0.95^{24}\approx71\%$, so most harmless prompt edits would stall. Bonferroni correction to $\alpha'=0.05/24\approx0.0021$ restores the family rate near five percent, but sensitivity falls: a slice with 120 cases and baseline $0.90$ now needs roughly an eleven-point drop before the corrected test reliably objects, whereas the uncorrected test reacts near seven points. The remedy is not to abandon correction but to separate blocking slices, perhaps four safety-critical clause types, from warning slices whose excursions create tickets and accumulate evidence nightly. Sensitivity analysis should be printed in the CI report: if halving the threshold doubles false blocks while catching only one extra point of true regression, the threshold is buying drama rather than safety.
+
+Edge cases concentrate where determinism is faked. Temperature zero still permits provider-side batching nondeterminism, tool results change underneath a supposedly frozen case, and a cached judge verdict can certify an output that the current rubric would fail. Golden cases leak into prompt examples, turning the suite into a memorisation test. A model alias silently resolves to a new snapshot, so the diff under review is empty while behaviour moves. Flaky-case quarantine can also become a graveyard: if quarantined cases are disproportionately hard, the headline score rises by exclusion rather than improvement, a form of selection bias that must be reported as coverage loss.
+
+Decision rules should be explicit. If a critical slice falls by more than its pre-registered margin and the paired interval excludes zero, then block regardless of aggregate score. If the aggregate moves within one standard error and no critical slice breaches, then pass with the interval shown rather than a naked delta. If more than two percent of cases are quarantined or judge-errored, then treat the run as invalid instead of green. If a provider snapshot identifier changes, then require the full tier even when no repository file changed. If rerunning is needed, then predefine at most two attempts and report both, never the best alone.
+
+Cost accounting completes the design, because a gate that developers route around protects nothing. Judge spend per merge equals cases multiplied by judge price, and smoke tiers exist to keep that product small enough for every commit while full tiers run where latency is tolerable. Caching verdicts for unchanged outputs, screening with deterministic checks before invoking a judge, and sampling slices proportional to risk all reduce spend without reducing detection where it matters. Report gate latency and cost beside quality deltas, and review monthly which blocked merges were true regressions. A suite whose blocks are mostly false alarms will be bypassed socially long before it is removed technically, so precision of the gate is itself a tracked metric with an owner.
+
+### Sources
+
+- [Langfuse documentation](https://langfuse.com/docs)
+- [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374)
+
 ## Cheat sheet
 
 - Tier suites by cost: smoke per commit, full pre-release, deep periodically.

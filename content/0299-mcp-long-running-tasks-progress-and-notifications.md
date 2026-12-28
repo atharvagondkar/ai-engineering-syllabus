@@ -63,6 +63,26 @@ Task state in server memory, orphaned by deploys and restarts. Guessable task ID
 **Q: What must cancellation guarantee?** A: Cooperative stop, cleanup of partial artefacts, honest status, and clarity about irreversible steps already taken.
 **Q: How should clients handle list-changed?** A: Re-run discovery, diff against approved snapshot, re-apply allowlists/policy, then expose to the model.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Polling and push notifications trade load against latency in a way that can be written down. If $N$ clients each poll a task every $\Delta$ seconds, the server absorbs $N/\Delta$ status requests per second, most returning "still working". The expected delay between completion and the client noticing is $\Delta/2$ with fixed-interval polling. Exponential backoff — start at $\Delta_0$, multiply by a factor each poll up to a cap — cuts request volume for long tasks while keeping early responsiveness, at the price of slower completion detection late in the task. Progress notifications invert the trade: near-zero detection delay and no wasted polls, but the server must maintain streams and throttle updates so a chatty task does not flood clients and proxies:
+
+$$
+\text{poll load}=\frac{N}{\Delta}, \qquad \mathbb{E}[\text{detection delay}]=\frac{\Delta}{2}, \qquad \Delta_k=\min\left(\Delta_0\cdot r^{k},\ \Delta_{\max}\right)
+$$
+
+Task durability is the other half of the mechanism. A task handle is only useful if the state behind it survives client restarts, server deploys and load-balancer hops, which means persisting status, progress, result location and ownership in a database rather than process memory. The handle itself is a bearer capability unless bound to a principal: unguessable identifiers (128 bits of randomness is a sane floor) plus an authorisation check on every poll, cancel and result fetch. Idempotency keys on submission close the duplicate-work hole, mapping a retried submission to the existing task instead of starting a second warehouse query. TTLs bound storage: results retained for a stated window, then expired with a clear error that tells the client to resubmit deliberately.
+
+Hypothetically, a reporting server runs 3,000 concurrent tasks whose clients poll every 5 seconds: that is 600 status requests per second, dwarfing the submission rate and mostly returning no change. Switching to backoff from 2 seconds doubling to a 60-second cap reduces steady-state polling for long tasks by roughly an order of magnitude, while average completion-detection delay rises toward 30 seconds for tasks finishing during a capped interval — acceptable for a 10-minute report, unacceptable for a 20-second job. Sensitivity check: if task count grows to 20,000 during a month-end spike, fixed 5-second polling means 4,000 requests per second of pure status traffic, enough to starve the workers doing the actual reports; the same spike under capped backoff stays near 350 requests per second. The design conclusion is to make poll interval adaptive to expected duration, advertise a suggested retry delay in status responses, and prefer notifications where the transport supports them.
+
+Edge cases: cancellation that acknowledges instantly while the underlying job keeps billing is worse than honest "cancelling" state with a completion signal. Input-required tasks that wait forever for an elicitation answer hold resources; expire them and surface the expiry. Progress percentages that go backwards or stall at 99% destroy user trust faster than no percentage at all — report stages when totals are unknown. List-changed notifications arriving mid-task must not yank tools the running task depends on; clients should diff and apply policy for new calls without breaking in-flight ones. Result retrieval after expiry, or by a different principal, must fail identically so existence of other users' tasks is not leaked.
+
+Rules: if expected runtime exceeds roughly half the gateway timeout, then return a task handle instead of holding the request. If concurrent tasks times poll rate would exceed about 10% of server request capacity, then enforce backoff or push notifications. If a submission can be retried by clients, then require an idempotency key and deduplicate on it. If cancellation cannot stop the underlying work, then say so in status and report actual termination when it happens. If task state is not in durable, principal-bound storage, then the feature is a demo, not a task system.
+
+### Sources
+- [MCP specification: Progress](https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/progress)
+- [MCP specification: Cancellation](https://modelcontextprotocol.io/specification/2025-06-18/basic/utilities/cancellation)
+
 ## Cheat sheet
 - Durable task handle: poll, cancel, retrieve after restart; state in a database.
 - Progress notifications throttled; input-required integrates elicitation.

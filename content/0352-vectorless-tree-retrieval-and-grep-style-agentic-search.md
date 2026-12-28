@@ -94,6 +94,26 @@ Hypothetical: maintenance manual, 600 pages, well-structured headings. Question:
 
 **Q: Security considerations?** A: File-access tools need path allowlists and per-user permissions enforced in the tool layer; an agent with unrestricted grep over a shared drive is a data-exfiltration surface.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Tree retrieval cost is governed by branching and beam width. If each level shows $B$ node summaries of $t$ tokens and depth is $D$, navigation context is about $DBt$ tokens before leaf reading; keeping beam $w$ branches multiplies shown children but reduces pruning error. If the correct branch is retained at each level with probability $p$, end-to-end navigation success is $p^D$, so $p=0.95$ over six levels gives only about 0.74, while beam search retaining top three can raise per-level retention sharply at linear token cost. Grep cost is rounds times returned match context; an unselective pattern matching fraction $s$ of $N$ lines returns $sN$ matches, so caps and count-first queries are essential. Literal search has perfect precision for the pattern asked and zero recall for synonyms not asked, inverting embedding search's error profile:
+
+$$P(\text{navigation success})\approx p^{D},\qquad \text{nav tokens}\approx D\cdot B\cdot t\cdot w,\qquad \text{grep matches}\approx sN$$
+
+Hybrid routing can be scored by query features: identifiers, quoted phrases and section references favour grep or tree; paraphrased conceptual questions favour vectors. Router error then becomes the ceiling for both paths.
+
+**Second hypothetical (labelled, distinct):** a 600-page equipment manual parses into a tree of depth 5 with average branching 9 and node summaries of 40 tokens. Single-path navigation shows about $5\times9\times40=1{,}800$ summary tokens plus leaf sections, far below stuffing the manual. If per-level correct-branch retention is 0.93, success is $0.93^5\approx0.70$; beam width three lifting retention to 0.985 gives about 0.93, at roughly triple navigation tokens. Sensitivity: poor OCR headings flatten the tree, raising branching at the top level and making first-choice errors likely; grep for a fault code succeeds in one round regardless of tree quality, while a symptom described in lay words may need several synonym rounds. At 50,000 documents, per-query LLM navigation over each tree is untenable without a corpus-level index to choose documents first.
+
+Edge cases include tables split across pages, cross-references pointing outside the chosen branch, appendices containing the operative exception, and scanned PDFs with no heading structure. Grep agents can exfiltrate through overly broad file access or follow injected instructions in documents. Match flooding and regex denial-of-service patterns need tool-side limits.
+
+Decision rules: if corpus is small, structured and identifier-heavy, then tree plus grep can beat building a vector index. If depth exceeds about five, then use beam width at least two or three and log branch choices. If a pattern returns over a few hundred matches, then require refinement before reading contexts. If questions are fuzzy across many documents, then add vector search for candidate generation. If file tools touch shared drives, then enforce path allowlists and per-user permissions in the tool layer.
+
+Parsing quality is the hidden index. Heading detection, table extraction, footnote handling and page-range accuracy determine whether tree navigation can succeed at all, so invest in document-understanding checks: compare parsed outline against the document's own table of contents where present, and flag documents whose tree is degenerate. Node summaries should include discriminating terms — entities, codes, dates — rather than generic prose, because the navigating model chooses branches by matching question vocabulary against summary vocabulary. For grep, return counts and file-level grouping before line contexts, letting the agent narrow scope cheaply; cap context lines per match and total matches per call in the tool itself. Hybrid systems should record which path answered, enabling per-path accuracy measurement and router tuning. When tree, grep and vector paths disagree, prefer the path whose evidence is verbatim and citable for factual claims, and treat summary-only evidence as a pointer to read, not as proof.
+
+### Sources
+- [PageIndex: vectorless, reasoning-based RAG](https://github.com/VectifyAI/PageIndex)
+- [RAPTOR: Recursive Abstractive Processing for Tree-Organized Retrieval](https://arxiv.org/abs/2401.18059)
+
 ## Cheat sheet
 
 - Tree retrieval: LLM navigates heading hierarchy to leaf sections; PageIndex-style.

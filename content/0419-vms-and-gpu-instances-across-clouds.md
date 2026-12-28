@@ -98,6 +98,36 @@ Hypothetical: an inference service for a 32B-parameter model in FP8 needs roughl
 
 **Q5. How do quotas shape architecture?** They force multi-region or multi-family designs and early capacity planning; treat quota headroom as a monitored resource like CPU.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### GPU memory fit, derived
+
+Whether a model fits a GPU is arithmetic before it is procurement. Weights cost $P \times b$ bytes for $P$ parameters at $b$ bytes each (2 for FP16/BF16, 1 for FP8/INT8, 0.5 for INT4). The KV cache usually dominates at long context: per token it stores key and value vectors for every layer, so with $n_l$ layers, hidden size $d$, grouped-query factor $g$ (KV heads relative to query heads) and $b_{kv}$ bytes, cache per token is $2 n_l d g b_{kv}$. Activations, CUDA context, fragmentation and the serving framework's workspace need a further reserve, conventionally 10–20% of device memory.
+
+$$M_{total}=P b + B \cdot S \cdot 2 n_l d g b_{kv} + M_{overhead} \le \eta M_{GPU},\qquad \eta\approx0.85$$
+
+Here $B$ is concurrent sequences and $S$ context length; note $B \cdot S$ is the real capacity variable, so doubling context halves concurrency at fixed memory. Throughput then follows from decode being memory-bandwidth-bound: each decode step streams the weights once, so tokens/second $\approx$ HBM bandwidth divided by weight bytes, multiplied by batch efficiency — which is why quantisation speeds decode roughly in proportion to bytes saved, while prefill remains compute-bound in FLOPs.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a 70B model in FP8 needs about 70 GB of weights, already near an 80 GB H100 before any KV cache, so one GPU per replica is infeasible once overhead and cache are added; tensor-parallel across 2×H100 leaves roughly 45 GB per GPU for cache and overhead. Suppose $n_l=80$, $d=8192$, $g=1/8$, $b_{kv}=1$ byte (FP8 cache): cache per token is $2\cdot80\cdot8192/8=160$ KB, so 90 GB of aggregate cache holds about 560k tokens — e.g. 28 concurrent sequences at 20k context, or 140 at 4k. Sensitivity: switching the cache to FP16 halves those sequence counts; moving weights to INT4 (35 GB) would fit one H100 but leaves only ~30 GB of cache and risks quality on reasoning-heavy traffic, so the decision hinges on measured context-length distribution, not parameter count alone.
+
+### Edge cases and failure modes
+
+Quota, not price, is the usual binding constraint: new accounts often have zero GPU quota in the desired region, and capacity reservations/committed-use discounts require lead time. Spot/preemptible GPUs can be reclaimed with short notice, and a tensor-parallel replica dies if any one GPU is lost, so preemption probability compounds across the group. Host bottlenecks bite quietly — insufficient CPU, RAM or NVMe for weight loading stretches cold start to minutes, and PCIe (non-NVLink) interconnect throttles tensor parallelism. Driver/CUDA/framework version skew across clouds breaks the same container image that ran elsewhere; pin and smoke-test per cloud. MIG partitions help small models but cap memory per slice, reintroducing the fit problem at slice granularity.
+
+### Decision rules
+
+- If $M_{total} > 0.85 M_{GPU}$ at your p95 $B \cdot S$, then quantise, shard, or step up a GPU class — do not rely on swap/offload for interactive latency.
+- If utilisation of a reserved GPU would stay below roughly 40% over the commitment term, then prefer on-demand/spot or a managed endpoint; above ~60% sustained, commitments usually win.
+- If the workload is checkpointable and restart cost is under ~5% of job length, then spot is rational; if it is synchronous serving without spare replicas, then it is not.
+- If cold start (image pull + weight load) exceeds your scale-out SLO, then pre-pull images and cache weights on local NVMe, or keep a warm minimum fleet.
+
+### Sources
+
+- [Google Cloud — GPU machine types (Compute Engine)](https://docs.cloud.google.com/compute/docs/gpus)
+- [AWS — Accelerated computing instances (Amazon EC2)](https://docs.aws.amazon.com/AWSEC2/latest/UserGuide/accelerated-computing-instances.html)
+
 ## Cheat sheet
 
 - EC2 = AWS, Compute Engine = Google, Azure VMs = Microsoft; GPU families: P/G (AWS), A/G + TPU (Google), ND/NC/NV (Azure).

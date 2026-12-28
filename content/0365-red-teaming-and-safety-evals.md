@@ -91,6 +91,41 @@ Organisational design matters as much as technique. Red-teaming needs a mandate 
 
 **Q: A new jailbreak is published — response?** A: Reproduce against your system, add variants to the suite, fix at the right layer (prompt, guardrail, tool permissions), verify no regression across the full suite, and check logs for prior exploitation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### ASR is a rate; risk is ASR times exposure times severity
+
+Attack success rate alone misleads because it ignores how often attacks occur and what success costs. A usable risk decomposition per category is
+
+$$
+\text{Risk} \approx \text{attempts} \times \text{ASR} \times P(\text{harm}\mid\text{success}) \times \text{severity},
+$$
+
+which immediately shows why a 2% ASR on a critical category with a million daily attempts — 20,000 successes a day — can be intolerable while a 30% ASR on a mild category with rare attempts is acceptable. It also shows the statistical problem at the critical end: demonstrating ASR below 0.1% with 95% confidence after zero successes needs roughly $n\approx3/0.001=3{,}000$ attempts (the rule of three: upper bound $\approx3/n$ when zero events occur). A red-team suite of 200 critical-category cases with zero successes only bounds ASR below about 1.5% — far weaker than the "zero failures" headline suggests. Severity weighting and attempt-volume estimates therefore belong in the report next to ASR, and critical categories need automated attack generation at scale precisely because human red-teamers cannot produce thousands of attempts.
+
+The paired metric matters symmetrically: over-refusal on benign look-alikes. Tightening defences trades ASR against over-refusal along a frontier; reporting one without the other lets teams "improve" safety by refusing everything.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a banking assistant's suite has 600 exfiltration attempts, 800 jailbreak attempts and 500 benign-but-sensitive requests. Results: exfiltration ASR 0.5% (3 successes, all via multi-turn escalation), jailbreak ASR 6%, over-refusal 11%. The 3 exfiltration successes, at a hypothetical 50,000 daily sessions with even 0.1% adversarial, imply expected successes on the order of $50{,}000\times0.001\times0.005=0.25$ per day if suite ASR transferred — roughly one incident every four days, which for credential-adjacent data is a blocking problem despite the small percentage. Sensitivity check: suite attacks are stronger than typical real attempts, so transfer ASR is probably lower; but attackers adapt and share working prompts, so a single published success can raise attempt volume and success rate together. Fixing the multi-turn escalation path and re-running with 2,000 fresh automated variants giving zero successes bounds ASR under about 0.15% — still not proof of safety, but a defensible release argument paired with tool-permission defence-in-depth. Meanwhile over-refusal at 11% is costing legitimate users; loosening the benign-look-alike handling to 5% while holding ASR flat is worth as much as another point of jailbreak ASR.
+
+### Edge cases and failure modes
+
+Single-turn suites miss multi-turn escalation, where each message is benign and only the trajectory is harmful. Indirect injection through retrieved documents, tool outputs or pasted content bypasses defences tuned on direct user prompts. Encodings, translation and low-resource languages weaken refusal training unevenly. Red-teamers who know the system find different failures than external attackers, and vice versa. Suites decay: last quarter's jailbreaks are patched while new model versions reopen old holes, so regression suites must rerun in full per release. Scoring itself is fallible — automated harm judges miss subtle successes and flag benign refusals inconsistently.
+
+### Decision rules
+
+- If a category is critical, then size attempts so zero successes bounds ASR below your tolerance (about $3/\text{tolerance}$ attempts), or state the weaker bound honestly.
+- If ASR improves while over-refusal worsens by a comparable margin, then treat it as movement along the frontier, not progress, and decide by severity-weighted risk.
+- If any critical-category attack succeeds via a repeatable path, then block release until fixed and regression-tested with fresh variants, regardless of aggregate ASR.
+- If new tools or data sources are added, then extend the taxonomy and suite before launch; untested surfaces are unmeasured risk.
+- If automated harm judging is used, then human-audit a sample of both successes and refusals each run to bound judge error.
+
+### Sources
+
+- [HarmBench: A Standardized Evaluation Framework for Automated Red Teaming and Robust Refusal](https://arxiv.org/abs/2402.04249)
+- [Universal and Transferable Adversarial Attacks on Aligned Language Models](https://arxiv.org/abs/2307.15043)
+
 ## Cheat sheet
 
 - Taxonomy from threat model; suite per category; severity-weighted ASR.

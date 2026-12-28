@@ -95,6 +95,26 @@ Hypothetical: 40,000 support tickets, ~500 tokens each, 20M tokens total. Chunki
 
 **Q: What breaks first at 10× corpus size?** A: Extraction cost and entity merging. Mitigations: smaller/cheaper extraction models, noun-phrase-first lazy indexing, and sampling-based community summarisation.
 
+## Deep dive — derivations, edge cases and decision rules
+
+GraphRAG economics separate fixed indexing from per-question map-reduce. With $C$ chunks, extraction cost $a$ tokens per chunk, $M_L$ community reports at level $L$ and $B$ reports per map batch, global search needs about $M_L/B$ map calls plus one reduce call. If reports average $t$ tokens, context processed per global question is near $M_Lt$ before reduction, independent of corpus size once reports exist. Lazy summarisation inverts this: index cost falls, but each question summarises $r$ relevant communities, so break-even query count $Q^*$ satisfies $Q^*rc_s\approx Mc_s$ for per-community summary cost $c_s$, giving $Q^*\approx M/r$ before caching. Leiden resolution controls community granularity; higher resolution yields more, smaller communities, raising $M_L$ and global-query cost while sharpening local themes. Lower resolution merges distinct topics into bland summaries:
+
+$$Q^*\approx\frac{M}{r},\qquad \text{global calls}\approx\left\lceil\frac{M_L}{B}\right\rceil+1,\qquad \text{index tokens}\approx aC+\sum_L M_Lt_L$$
+
+Extraction errors multiply along chains: at edge recall 0.9, a four-edge question survives with probability $0.9^4\approx0.66$ before retrieval or generation errors. Entity-resolution splits have the same effect by fragmenting one node into twins.
+
+**Second hypothetical (labelled, distinct):** a litigation corpus has 900 leaf communities and lazy global questions touch $r=45$ relevant ones, so break-even is about $900/45=20$ global questions per index version. At 5 questions monthly with weekly document additions, lazy wins decisively; at 300 monthly on a frozen corpus, precomputed summaries amortise and give steadier latency. Sensitivity: caching lazy summaries by community version moves break-even upward because repeats reuse work; doubling chunk size halves $C$ and extraction calls but can blur entities across topics and worsen coherence. Choosing a coarser Leiden level with 90 reports cuts map calls tenfold, yet each report must compress ten times more material, so thematic recall may fall even as cost improves.
+
+Edge cases include a dominant entity connecting everything into one giant community, summaries averaging away a minority but legally decisive view, and temporal corpora merging old and new facts into timeless claims. Global-search scoring can prefer fluent partial answers over correct sparse ones. Provenance must survive summarisation, otherwise a confident theme cannot be audited to source chunks. Prompt-injected text in documents can also plant entities and relations that later summaries repeat as findings.
+
+Decision rules: if under 10% of questions are corpus-wide or multi-hop, then start with vector or hybrid RAG and add graph only for that slice. If expected global questions per corpus version are below $M/r$, then prefer lazy summarisation with caching. If churn invalidates over about 10% of communities weekly, then avoid full re-summarisation. If every claim needs citations, then require entity-to-chunk provenance and local evidence, not community prose alone. If extraction edge recall on a labelled sample is under 0.85, then fix extraction before tuning Leiden resolution.
+
+Evaluation needs its own derivation because global questions lack gold passages. Rubric judging over comprehensiveness, diversity and empowerment can rank systems, but judge variance demands repeated scoring and paired prompts; a two-point rubric gap from one judge run is weak evidence. A cheaper sanity baseline is map-reduce directly over chunks at equal token budget: if GraphRAG does not beat that baseline on thematic questions, the graph machinery is not paying for itself. Local search, by contrast, can be evaluated with ordinary recall against gold chunks, separating extraction quality from summarisation quality. Track three artefacts independently — extracted graph precision and recall on a sample, community stability between rebuilds, and answer quality by question class — because a single end score cannot tell whether to fix extraction, Leiden parameters or the reduce prompt. Community stability matters operationally too: if small document additions reshuffle communities wholesale, summary caching and change review become impossible.
+
+### Sources
+- [From Local to Global: A Graph RAG Approach to Query-Focused Summarization](https://arxiv.org/abs/2404.16130)
+- [From Louvain to Leiden: guaranteeing well-connected communities](https://arxiv.org/abs/1810.08473)
+
 ## Cheat sheet
 
 - Pipeline: chunk → extract entities/relations → merge → Leiden communities → hierarchical summaries.

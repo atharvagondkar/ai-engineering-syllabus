@@ -91,6 +91,41 @@ A practical refinement is tiered verification by claim risk. Not every sentence 
 
 **Q: How do you report quality?** A: Unsupported-claim rate per answer and per claim type, citation precision/recall, abstention rate, and verifier accuracy against human labels — trended per release.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why claim-level precision multiplies against you
+
+Citation quality is usually reported per claim, but users experience it per answer. If an answer contains $m$ independently checkable claims and each is correctly supported with probability $p$, the probability that the whole answer is clean is
+
+$$
+P(\text{no unsupported claim}) = p^{m}.
+$$
+
+At $p=0.95$ and $m=12$, that is $0.95^{12}\approx0.54$: nearly half of answers contain at least one unsupported statement even though the headline metric reads "95% grounded". Inverting the relation gives the per-claim bar for a target answer-level rate $T$: $p \ge T^{1/m}$. For $T=0.9$ and $m=12$, $p\ge0.9913$. This derivation has a practical consequence many teams miss — shortening answers, or splitting one long answer into separately cited sections, raises answer-level trustworthiness without improving the model at all, because $m$ shrinks. It also shows why verifier recall matters asymmetrically. A verifier that flags unsupported claims with recall $r$ leaves residual unsupported rate $(1-r)(1-p)$ per claim; going from $r=0.8$ to $r=0.9$ halves residual errors, whereas improving generator grounding from $p=0.95$ to $0.96$ cuts them by only a fifth. Budget accordingly: verification is often the cheaper lever.
+
+The independence assumption is optimistic. Claims drawn from one misretrieved passage fail together, so real answer-level cleanliness is worse than $p^m$ when retrieval is the failure source, and better than $p^m$ when a single bad sentence generates several correlated claims that one fix removes. Measure both levels; report the gap as a diagnostic of correlated failure.
+
+### A second quantified example (hypothetical)
+
+Consider, hypothetically, a benefits assistant whose answers average 9 claims. Offline audit of 400 answers finds per-claim support precision of 0.93, citation correctness (the cited span actually entails the claim) of 0.88, and citation completeness (every claim has a citation) of 0.81. The binding constraint is completeness, not entailment: $1-0.81=19\%$ of claims are uncited, so even perfect entailment checking on cited claims leaves roughly $9\times0.19\approx1.7$ unverifiable claims per answer. Fixing completeness first — forcing a citation per sentence during generation — lifts completeness to 0.97 in this scenario, after which entailment becomes binding. Sensitivity check: if claim extraction itself misses 10% of claims (compound sentences split incorrectly), all three metrics are computed over a biased subset, typically the easier explicit claims, so true precision could be several points lower. Audit the extractor against human claim segmentation on 100 answers before trusting the dashboard; a 90% extractor recall caps every downstream number's credibility.
+
+### Edge cases and failure modes
+
+Negation and modality are classic entailment traps: "the drug is not approved for children" does not support "the drug is approved for adults" without further evidence, yet lexical overlap is high. Numeric claims fail by unit, date or population mismatch — correct number, wrong year. Citations can be correct but useless when the cited span is an entire page, forcing the user to hunt; span length belongs in the metric. Translated or paraphrased sources break string-matching verifiers. Finally, abstention gaming: a model that cites everything and asserts little scores beautifully while answering nothing, so grounding must be paired with answer usefulness or coverage.
+
+### Decision rules
+
+- If $p^m$ at your typical claim count $m$ falls below your answer-level trust target, then shorten answers or add verification before prompt-tweaking the generator.
+- If citation completeness is below entailment precision, then fix generation-time citation forcing first; verifying a subset cannot certify the rest.
+- If verifier recall on injected unsupported claims is under 85%, then do not present citations as a safety feature in regulated domains.
+- If median cited-span length exceeds about 120 words, then require span-level localisation, because page-level citations do not let users check claims quickly.
+- If numeric claims exceed roughly a quarter of claims, then add deterministic number-and-unit matching alongside entailment judging.
+
+### Sources
+
+- [Enabling Large Language Models to Generate Text with Citations (ALCE)](https://arxiv.org/abs/2305.14627)
+- [RAGAS: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217)
+
 ## Cheat sheet
 
 - Decompose answers into atomic claims; verify each against its cited span.

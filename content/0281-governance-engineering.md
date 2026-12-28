@@ -58,6 +58,35 @@ Inventory that misses shadow AI adopted by teams directly. Risk tiering by model
 **Q: How do you handle a material model change?** A: Re-run evidence, re-approve at the tier's level, staged rollout, compare monitoring against pre-change baselines.
 **Q: What does good human oversight look like?** A: Approvers with context, time and authority, meaningful override rates monitored, and accountability assigned to a named owner.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Risk tiering as a control-allocation problem
+
+Governance budgets — reviewer hours, eval effort, legal attention — are finite, so tiering is really an allocation mechanism: spend scrutiny where expected harm is highest. A usable scoring sketch multiplies four factors, each rated for the use case rather than the model:
+
+$$
+\text{risk} \approx \text{impact per decision} \times \text{decisions per period} \times \text{autonomy} \times \text{irreversibility}
+$$
+
+The multiplicative form matters because a single near-zero factor collapses the total: a fully reversible internal drafting tool with a human approving every output needs light controls even at huge volume, while a low-volume tool that autonomously denies credit needs heavy ones. Additive scorecards, by contrast, let high volume compensate for low impact and drag trivial tools into heavyweight review, which teaches teams to route around governance. Tier boundaries should therefore be set by the worst factor, not the average: any use case touching credit, hiring, health, biometrics or children's data starts at the top tier regardless of how benign the demo looks. Re-tiering triggers — new autonomy, new data class, tenfold volume growth, model swap — matter as much as the initial classification, because systems drift upward in risk one small feature at a time.
+
+### Numbers: governing a portfolio of use cases
+
+Imagine a company with 140 registered AI use cases: 95 low tier, 35 medium, 10 high. If review effort is 2 hours for low, 16 for medium and 80 for high (impact assessment, fairness eval, legal sign-off), initial governance load is $95 \times 2 + 35 \times 16 + 10 \times 80 = 1{,}550$ hours. Sensitivity: suppose shadow-AI discovery finds 60 unregistered tools, mostly low tier but including 3 high-tier ones a team adopted directly. Load rises by roughly $50 \times 2 + 7 \times 16 + 3 \times 80 = 452$ hours — a 29% increase driven disproportionately by the three high-tier surprises. Vary a different input: automate evidence collection so medium reviews drop from 16 to 9 hours and high from 80 to 55. Total load falls to $190 + 315 + 550 = 1{,}055$ hours, saving about a quarter of a person-year annually. The sensitivity message for leadership is that discovery and automation dominate headcount arguments; hiring more reviewers is the least effective lever.
+
+### Failure modes in the machinery itself
+
+Approval gates decay into rubber stamps when approvers lack time, context or the authority to say no — monitor override and rejection rates; a gate that never blocks anything is measuring nothing. Evidence packs go stale silently when they describe a model version no longer deployed. Inventories rot when registration is voluntary and unrewarded, while procurement and expense data would reveal the shadow tools nobody declared. Incident playbooks fail at the seams: quality collapse is detected by users on social media before dashboards fire, and regulatory notification clocks start before legal is looped in. Disclosure duties are implemented as a banner nobody reads, while the consequential decision path offers no appeal route. Each failure is a control that exists on paper and not in the pipeline.
+
+### Decision rules
+
+If a use case can affect access to credit, work, housing, healthcare or education, then classify it high tier by default and require fairness evaluation plus human oversight design before pilot. If eval evidence does not name the exact model, prompt and config versions deployed, then block promotion until it does. If approvals have no expiry, then set review dates of at most twelve months, shorter for high tier, and re-trigger on material change. If a gate's rejection rate is zero over a quarter, then audit whether it can actually block, and give approvers the time and information to use it. If inventory coverage cannot be cross-checked against procurement, SSO and API-key records, then assume shadow AI exists and go looking. If an incident involves personal data or consequential decisions, then start the regulatory notification clock immediately and let legal stand it down, not the reverse.
+
+### Sources
+
+- NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework
+- Regulation (EU) 2024/1689 (EU AI Act), EUR-Lex — https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R1689
+
 ## Cheat sheet
 - Inventory every use case with owner, data, autonomy, risk tier.
 - Tier by use-case impact; controls and evidence scale with tier.

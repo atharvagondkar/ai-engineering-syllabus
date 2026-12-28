@@ -95,6 +95,36 @@ Hypothetical: your IDE assistant speaks only MCP, but the compliance-checking ag
 
 **Q5. Who owns auth in the wrapper?** The wrapper authenticates to the A2A agent with its own scoped credentials and authorises MCP callers separately; credentials do not pass through.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### The impedance mismatch, quantified
+
+A tool call is synchronous with a host timeout $T$; an A2A task has a duration distribution. If task duration is roughly exponential with mean $\mu$, a blocking wrapper succeeds with probability $P(D \le T) = 1 - e^{-T/\mu}$. With $\mu = 4$ minutes and a host timeout of 60 seconds, that is $1 - e^{-0.25} \approx 22\%$ — four of five calls time out, and if the host model retries each timeout, expected duplicate tasks per request follow a geometric pattern that can triple load on the remote agent while producing no usable result. The wrapper's design space is therefore determined by the ratio $T/\mu$: block only when $T$ comfortably exceeds typical duration, otherwise return a handle immediately and expose polling or callback tools. Polling interval choice repeats the earlier trade in miniature: polling every $\Delta$ detects completion with mean delay $\Delta/2$ and costs $\mu/\Delta$ calls, each consuming host context tokens — a cost unique to this composition, because every poll result enters the model's context window. Ten polls returning verbose status JSON can cost more tokens than the final artifact, so poll responses should be terse by design: state, progress hint, and nothing else until terminal.
+
+$$P(\text{blocking wrapper succeeds}) = 1 - e^{-T/\mu}, \qquad \text{poll context cost} \approx \frac{\mu}{\Delta} \times \text{tokens per poll}.$$
+
+Pauses are the second mismatch. Input-required and auth-required have no tool-call analogue; the wrapper must either fail the call with a structured "needs input" result the host model can relay to the user, or hold the task and accept the answer through a companion tool.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a data-analysis agent taking 30 seconds to 6 minutes (mean 2.5 minutes) is wrapped for an MCP host with a 45-second tool timeout. Blocking succeeds only $1 - e^{-45/150} \approx 26\%$ of the time. The handle design returns in under a second; the host polls every 20 seconds, averaging about 7 polls per task. At 60 tokens per terse poll response, polling costs roughly 420 context tokens — acceptable — but the first implementation returned full task history at 900 tokens per poll, costing 6,300 tokens and crowding out the analysis itself. Sensitivity check: if a faster model cuts mean duration to 35 seconds, blocking success rises to $1 - e^{-45/35} \approx 72\%$, still leaving a quarter of calls timing out and retrying; only when mean duration falls under about 12 seconds does blocking exceed 97% success and the handle machinery become unnecessary. The decision is thus a measurement of $\mu$ against $T$, revisited whenever the remote agent's speed changes.
+
+### Wrapper failure modes
+
+Duplicate tasks from host retries are the signature bug: without an idempotency key derived from the tool-call ID, every timeout spawns a fresh remote task, and side-effecting agents (sending email, issuing refunds) execute multiple times. Orphaned tasks are the dual: the host conversation ends, nobody polls again, and the remote task runs to completion consuming budget with no consumer — wrappers need cancellation on abandonment or a TTL the remote agent enforces. Error flattening — every failure becoming "tool error" — destroys the retryable-versus-terminal distinction the host needs.
+
+### Decision rules
+
+- If $1 - e^{-T/\mu} < 0.95$ for measured task durations, then return a handle immediately; never block a tool call on a task distribution that mostly outlives the timeout.
+- If the host may retry, then derive the A2A idempotency key from the tool-call ID so retries converge on one task.
+- If poll responses exceed about 100 tokens, then trim them to state plus progress; context is the scarcest resource in this composition.
+- If the remote agent can pause for input or auth, then expose a companion answer tool and structured pause results; do not fail the task for a designed pause.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [Model Context Protocol — Architecture](https://modelcontextprotocol.io/specification/draft/architecture)
+
 ## Cheat sheet
 
 - Wrapper = impedance matching: sync tool call ↔ async task lifecycle.

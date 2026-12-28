@@ -4,6 +4,9 @@
 <title>Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboost-lightgbm-at-engineering-depth">Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,516 words · ~8 min read</div><article><h1 id="linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboost-lightgbm-at-engineering-depth">Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Logistic regression models log-odds as a linear function of features. Decision trees recursively split feature space to minimise impurity. Random forests average many decorrelated trees trained on bootstrap samples. Gradient boosting (XGBoost, LightGBM, CatBoost) builds trees sequentially, each fitting residuals/gradients of the loss, with shrinkage and regularisation. Together they remain the default toolkit for tabular product ML.</p>
@@ -492,7 +495,24 @@ Boosting: F_m(x) = F_{m−1}(x) + ν·h_m(x),  h_m fits −∂L/∂F (pseudo-res
 XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalty)</code></pre>
 <p>Engineering knobs: max_depth (3–8 typical), learning_rate (0.01–0.1) × n_estimators with early stopping, subsample/colsample for decorrelation, min_child_weight/min_data_in_leaf, L1/L2 penalties, histogram binning (LightGBM) for speed on millions of rows, native categorical handling (LightGBM/CatBoost) vs one-hot/target encoding. Monotonic constraints encode domain knowledge (higher utilisation → higher risk) and improve trust/robustness. Calibration after boosting via Platt/isotonic. Interpretability: coefficients/odds ratios for logistic; SHAP values and partial-dependence for trees; reason codes from top SHAP contributors for adverse-action style explanations.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tabular features</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Linear/logistic: w.x]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Tree: recursive splits]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[Forest: bagged trees]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Boosting: sequential trees]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Tabular features           |
 +----------------------------+
                |
@@ -500,7 +520,7 @@ XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalt
 +- [Linear/logistic: w.x]
 +- [Tree: recursive splits]
 +- [Forest: bagged trees]
-`- [Boosting: sequential trees]</code></pre>
+`- [Boosting: sequential trees]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: credit-default model, 400k rows, 60 features. Logistic regression (standardised, one-hot): AUC 0.761, well calibrated (ECE 0.008), trains in seconds, coefficients auditable. Random forest (500 trees, depth 12): AUC 0.779, slower scoring, probabilities compressed toward middle. LightGBM (lr 0.05, depth 6, 900 trees early-stopped, min_leaf 100, monotonic constraints on utilisation/income): AUC 0.798, PR-AUC 0.41 vs logistic 0.34. After isotonic calibration ECE 0.006. Scoring latency 1.8 ms/row CPU — acceptable. Decision: LightGBM champion, logistic challenger/fallback for explainability reviews. Gain translated: at constant 80% approval, bad rate falls 3.1%→2.7%, worth roughly 0.4% × approved volume × average loss — the number that justifies added complexity.</p>
 <p>Production engineering separates these models further. Logistic regression coefficients can be hard-coded into a scorecard, versioned, and explained line by line; boosted ensembles need model artefacts (ONNX/Treelite compilation for low-latency serving), feature-order contracts, and regression tests on golden input rows to catch silent feature misalignment — a classic incident where training and serving feature order diverge. Hyperparameter search should be budgeted: random search over 30–60 configurations with time-based CV usually finds most of the gain; exhaustive grids waste compute. Class-imbalance handling via scale_pos_weight or sampling changes the effective prior, so probabilities must be recalibrated on a naturally distributed holdout before use in expected-loss maths. Feature-importance stability across CV folds is a useful robustness check: if top features shuffle wildly between folds, suspect leakage, collinearity, or insufficient data before trusting explanations built on them.</p>
@@ -520,6 +540,18 @@ XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalt
 <p><strong>Q3. Explain a boosted decision to a regulator/customer?</strong> SHAP-based reason codes, monotonic constraints, partial dependence; keep logistic challenger for comparison.</p>
 <p><strong>Q4. Handle missing values?</strong> Trees learn default split direction (XGBoost/LightGBM); logistic needs imputation + missingness indicators — missingness itself is often predictive.</p>
 <p><strong>Q5. When logistic over boosting?</strong> Small data, strict explainability/calibration needs, linear true boundary, extreme latency/simplicity, or as stable fallback.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Logistic regression is maximum likelihood for a Bernoulli outcome, and its geometry explains both calibration and fragility. With \(p_i=\sigma(w^\top x_i+b)\), the log-likelihood gradient is \(\nabla_w \ell=\sum_i (y_i-p_i)x_i\), so at the optimum the residuals are orthogonal to every feature — in particular \(\sum_i(y_i-p_i)=0\), meaning average predicted probability equals observed prevalence on training data, a calibration anchor trees lack. The Hessian \(-\sum_i p_i(1-p_i)x_ix_i^\top\) is negative semidefinite, so the objective is concave and optimisation is reliable; adding \(\lambda\lVert w\rVert^2\) shrinks coefficients and is why feature scaling matters before penalisation. Gradient boosting is functional gradient descent: at round \(m\), fit tree \(h_m\) to pseudo-residuals \(r_i=-\partial L(y_i,F_{m-1}(x_i))/\partial F\), then \(F_m=F_{m-1}+\nu h_m\). XGBoost refines this with a second-order Taylor expansion of the loss. For leaf \(j\) with gradient sum \(G_j=\sum_{i\in j}g_i\) and Hessian sum \(H_j=\sum_{i\in j}h_i\), the regularised objective over leaf weight \(w_j\) is \(G_jw_j+\tfrac12(H_j+\lambda)w_j^2+\gamma\), minimised at</p>
+<div class="math-display">\[w_j^*=-\frac{G_j}{H_j+\lambda},\qquad \text{Gain}=\frac12\left[\frac{G_L^2}{H_L+\lambda}+\frac{G_R^2}{H_R+\lambda}-\frac{(G_L+G_R)^2}{H_L+H_R+\lambda}\right]-\gamma\]</div>
+<p>so \(\lambda\) shrinks leaf weights where Hessian mass (effective sample size, since \(h_i=p_i(1-p_i)\) for log-loss) is small, and \(\gamma\) is the minimum gain a split must earn. Random forests attack variance instead: averaging \(B\) trees with pairwise correlation \(\rho\) and individual variance \(\sigma^2\) gives ensemble variance \(\rho\sigma^2+(1-\rho)\sigma^2/B\), which is why decorrelating trees via bootstrap and feature subsampling (lowering \(\rho\)) matters more than adding trees beyond a few hundred.</p>
+<p>Hypothetical sensitivity analysis: a credit model tunes LightGBM. Hypothetically, depth 6 with learning rate 0.05 and 900 trees gives validation AUC 0.798; depth 8 with rate 0.03 and 1,600 trees gives 0.801 but doubles scoring latency and concentrates SHAP importance in fewer features, raising fragility to one upstream field breaking. Depth 4, rate 0.05, 700 trees gives 0.794 with visibly better calibration (ECE 0.004 versus 0.011) and more stable reason codes. Sensitivity to min_data_in_leaf is sharper: dropping it from 100 to 20 lifts training AUC by 0.02 while validation falls 0.006 — memorised leaf noise. The decision-relevant sensitivity is economic: at constant 80% approval, AUC 0.798 versus 0.794 might move bad rate from 2.70% to 2.74%, worth roughly \(0.0004\times\text{approved volume}\times\text{average loss}\); if that is small against latency and explainability costs, the shallower model wins.</p>
+<p>Edge cases: trees cannot extrapolate — a feature trending beyond its training range (inflation-driven amounts, growing account ages) receives the edge leaf's constant prediction, silently saturating risk estimates; logistic regression extrapolates linearly, which can be equally wrong in the opposite direction. Perfectly separable logistic data sends coefficients toward infinity without regularisation. High-cardinality one-hot features fragment tree splits; native categorical or target encoding with out-of-fold discipline is safer. Class-weighting (<code>scale_pos_weight</code>) shifts the effective prior and destroys probability meaning until recalibrated on natural-prevalence data. Monotonic constraints that encode wrong domain beliefs (assuming higher income always lowers risk within every segment) cap achievable performance.</p>
+<p>Decision rules: (1) Always train a regularised logistic baseline first; boosting must beat it on time-based validation by an economically meaningful margin. (2) Tune learning rate and tree count together with early stopping; search depth 3–8 and min-leaf over orders of magnitude, not fine grids. (3) Recalibrate boosted scores (Platt or isotonic) on a separate holdout before any expected-loss use. (4) Apply monotonic constraints only where domain logic is certain, and verify with partial-dependence plots. (5) Ship with golden-row regression tests pinning feature order, categorical mappings, and score outputs, so serving skew fails loudly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Chen and Guestrin, "XGBoost: A Scalable Tree Boosting System": https://arxiv.org/abs/1603.02754</li>
+<li>Ke et al., "LightGBM: A Highly Efficient Gradient Boosting Decision Tree", NeurIPS 2017: https://proceedings.neurips.cc/paper/2017/file/6449f44a102fde848669bdd9eb6b76fa-Paper.pdf</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Logistic: p=σ(w·x+b), calibrated, auditable. Trees: impurity-gain splits, interactions free.</li>
@@ -529,7 +561,7 @@ XGBoost objective adds Ω(h)=γT + ½λΣw_j²  (leaf count + leaf-weight penalt
 <li>Tabular default order: logistic baseline → LightGBM/XGBoost champion → calibrate → translate to cell economics.</li>
 </ul></article><nav class='pager'><a href='0008-confusion-matrices-in-fraud-credit-terms.html'>&larr; Confusion matrices in fraud/credit terms</a><a class='next' href='0010-embeddings-concept.html'>Embeddings concept &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

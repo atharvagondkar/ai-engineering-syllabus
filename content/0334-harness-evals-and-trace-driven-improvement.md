@@ -100,6 +100,31 @@ Cost attribution per harness component completes the picture: tokens spent on co
 
 **Q5. How often do you refresh eval cases?** Continuously from production traces; a suite frozen at launch measures a distribution that no longer exists.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Harness evals are statistics before they are dashboards. An observed success rate $\hat{p}$ over $n$ independent tasks carries standard error $\sqrt{\hat{p}(1-\hat{p})/n}$, so a suite of 200 tasks scoring 82% has a standard error near 2.7 points and a 95% interval roughly $\pm 5.3$ points — wide enough to swallow most claimed improvements. Comparing two harness variants on the same tasks is far more powerful than comparing independent runs, because task difficulty cancels: the paired difference depends only on tasks where the variants disagree. If variant B fixes $b$ tasks that A failed and breaks $c$ tasks that A passed, the estimated gain is $(b-c)/n$ with uncertainty driven by $b+c$, the discordant count, not by $n$ alone:
+
+$$\hat{p}_B - \hat{p}_A = \frac{b-c}{n}, \qquad SE \approx \frac{\sqrt{b+c}}{n}.$$
+
+This is the quantitative case for regression suites built from real traces: fixed tasks, paired comparisons, and discordant-pair analysis detect two-point harness effects that independent sampling would need thousands of tasks to resolve. False-green rate needs its own sampling design, since it hides inside reported successes; verifying a random sample of $m$ successes and finding $g$ false gives rate estimate $g/m$ with the same binomial uncertainty, and zero false greens in 100 samples still permits a true rate near 3%.
+
+Second, hypothetical example: a support agent's harness change is evaluated on 240 trace-derived tasks. The old harness passes 197, the new passes 211; discordant pairs are $b=21$ fixed and $c=7$ broken, so the gain is $14/240 \approx 5.8$ points with $SE \approx \sqrt{28}/240 \approx 2.2$ points — a real improvement, roughly 2.6 standard errors from zero. Sensitivity check: had the same headline rates come from two independent 240-task samples, the standard error of the difference would be about 3.6 points and the claim would be marginal; had the suite held only 80 tasks with proportionally fewer discordant pairs, $SE$ would exceed 3.8 points and the team could not distinguish the fix from noise. The sensitivity runs the other way too: because discordant pairs drive precision, adding easy tasks both variants pass inflates $n$ without sharpening the comparison, while adding hard, failure-adjacent tasks sharpens it quickly.
+
+Edge cases: eval tasks harvested from traces leak into prompts or skills during fixing, inflating scores without improving production behaviour; hold out a rotating slice never used for development. Non-determinism means a single run per task confounds harness effect with sampling luck, so borderline tasks deserve repeated trials and pass-rate-per-task scoring. Verifiers themselves err — an LLM judge with 90% agreement caps measurable quality and can favour verbose false-greens — so judge accuracy belongs on the scorecard beside agent accuracy. Cost and latency regressions hide behind success gains unless the gate checks all three. Finally, suites frozen at launch drift from production distribution as users adapt to the agent, so trace refresh is maintenance, not expansion.
+
+Decision rules with thresholds:
+
+- If a claimed improvement is under two paired standard errors, then report it as inconclusive and enlarge the discordant-rich portion of the suite rather than shipping on the headline.
+- If false-green rate in sampled successes exceeds roughly 2%, then prioritise verification fixes over capability work, because reported metrics are untrustworthy.
+- If a failure cluster exceeds about 10% of sampled failures, then it becomes the next harness fix and its traces become regression cases before the fix ships.
+- If eval tasks overlap material used to write prompts or skills, then quarantine them into a development set and judge releases on the held-out slice.
+- If a change improves success but raises cost per task by more than 20% or p95 latency by more than 30%, then require explicit sign-off rather than automatic promotion.
+
+### Sources
+
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+- [AgentBench: Evaluating LLMs as Agents](https://arxiv.org/abs/2308.03688)
+
 ## Cheat sheet
 
 - Scorecard: success, steps, recovery, false-green, cost, stop reasons.

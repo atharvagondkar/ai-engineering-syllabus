@@ -94,6 +94,25 @@ Hypothetical: a 32B model in BF16 needs 64 GB weights — one 80 GB GPU leaves l
 
 **Q5. When is GGUF the answer?** Model answer: CPU/edge/local deployment with llama.cpp, where its mixed-precision schemes and mmap loading beat GPU-oriented formats.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Quantisation trades numerical resolution for bytes moved and stored. For uniform $b$-bit quantisation over a range, the step size is $\Delta=(\max-\min)/(2^b-1)$; under the usual high-resolution approximation, rounding error is uniform on $[-\Delta/2,\Delta/2]$ with variance $\Delta^2/12$. Each added bit halves $\Delta$ and quarters mean-squared error, the familiar roughly 6 dB of signal-to-noise ratio per bit. Real formats differ in how they spend metadata: group-wise INT4 with a 16-bit scale per 128 weights costs $4+16/128=4.125$ bits per weight before zero-points, while block floating-point formats such as NVFP4 and MXFP4 attach shared exponents to small blocks so local dynamic range is preserved. FP8 keeps exponent range in every element, which helps activations and KV cache, whereas 4-bit weight formats rely on calibration, saliency protection or error compensation.
+
+$$\Delta=\frac{\max-\min}{2^b-1},\qquad \mathrm{MSE}\approx\frac{\Delta^2}{12},\qquad \text{effective bits/weight}=b+\frac{\text{scale bits}}{\text{group size}}$$
+
+**Second hypothetical (distinct from the worked example).** A 70B-parameter model needs about 140 GB for BF16 weights, 70 GB in FP8, and roughly $70\cdot4.125/8\approx36.1$ GB in group-128 INT4. If a GPU could sustain a hypothetical 2 TB/s purely reading weights for batch-one decode, the weight-only upper bounds are about 14, 29 and 55 tokens/s respectively, before KV reads, kernel inefficiency and sampling overhead. Sensitivity changes with batch size: at batch 32, weight reads amortise across sequences, compute and KV bandwidth matter more, and a format with slower dequantisation can lose despite smaller weights. Context length has the same effect through KV traffic; quantising weights while leaving a huge BF16 KV cache may disappoint on long-context serving, whereas FP8 KV can matter more than moving weights from FP8 to INT4.
+
+AWQ protects salient weight channels identified from activation magnitudes; GPTQ uses approximate second-order information to compensate remaining weights after rounding. Both depend on calibration data resembling deployment traffic, including languages, code, tables and tool-call syntax. NVFP4 and MXFP4 are attractive where hardware executes low-precision block formats natively; on older GPUs they may be dequantised into wider types and deliver memory savings without proportional speed. GGUF serves a different niche: CPU and edge inference with llama.cpp-style kernels, mixed-precision tensors and memory-mapped loading, rather than datacentre batch serving. Edge cases include outlier activations breaking per-tensor FP8 scales, structured-output validity degrading before perplexity moves, and long-context retrieval failing under aggressive KV quantisation while short benchmarks look unchanged.
+
+Choose by hardware path and measured task loss. If the GPU has native FP8 tensor cores and the model must serve high concurrency, then try FP8 weights and KV first as the low-risk baseline. If memory capacity is the binding constraint and calibration data are representative, then evaluate AWQ or GPTQ INT4 against FP8 on task accuracy, structured-output validity and long-context retrieval. If the deployment target is CPU, laptop or edge, then evaluate GGUF quantisation levels by tokens/s and perplexity on that device, not by GPU benchmarks. If a format loses more than your pre-set margin, for example 0.5 percentage points on the primary task or any material rise in invalid tool calls, then reject it regardless of memory savings. If kernels dequantise to BF16 on your hardware, then claim capacity benefits only and do not promise latency gains.
+
+Evaluation must separate weight, activation and KV quantisation, because their failure signatures differ. Weight-only INT4 mainly risks task accuracy; activation FP8 risks outlier-driven errors on unusual inputs; KV quantisation risks long-context fidelity while short tests stay clean. Change one axis at a time against the BF16 baseline, then combine the winners and retest, since errors compound. Report memory as a full budget — weights, scales, KV at target concurrency, activations and fragmentation — rather than weight size alone. A format that fits the model but leaves no room for the context length users need has not actually made the deployment feasible.
+
+### Sources
+
+- [AWQ: activation-aware weight quantisation (arXiv:2306.00978)](https://arxiv.org/abs/2306.00978)
+- [GPTQ: accurate post-training quantisation (arXiv:2210.17323)](https://arxiv.org/abs/2210.17323)
+
 ## Cheat sheet
 
 - Bytes/token-step drive decode: fewer bits → less bandwidth, more KV room.

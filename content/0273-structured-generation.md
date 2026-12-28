@@ -58,6 +58,35 @@ Treating schema-valid as correct and removing human checks on high-stakes fields
 **Q: What schema design rules do you follow?** A: Flat, enums over strings, nullable over forced invention, bounded lengths, additionalProperties false, order fields as the model should reason.
 **Q: How does this relate to tool calling?** A: Tool arguments are schema-constrained generation; add authorisation, idempotency and confirmation before executing side effects.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### What masking does to the distribution
+
+Constrained decoding replaces the model's distribution $P(t \mid \text{prefix})$ with a renormalised distribution over the grammar-legal subset $A$:
+
+$$
+P'(t) = \frac{P(t) \cdot \mathbb{1}[t \in A]}{\sum_{u \in A} P(u)}
+$$
+
+Two consequences follow that engineers often miss. First, probability mass is redistributed proportionally, so if the model wanted to emit an illegal token with 90% probability, the surviving 10% is scaled up — the output is legal but represents a path the model considered unlikely, which is exactly where semantic errors breed. Second, tokenisation fights grammar: a JSON key like `"currency"` may be a single token in one vocabulary and three in another, and a grammar engine must consider tokens that span structural boundaries, such as `", "` or `": 12`. Engines like XGrammar precompute, for each grammar state, which vocabulary tokens are admissible, using pushdown automata so the per-step cost stays near-constant instead of rescanning the vocabulary against a parser. The practical upshot is that constraint overhead is mostly a fixed setup cost per schema, amortised across requests, while the quality effect depends entirely on whether the schema's forced choices align with how the model would naturally reason.
+
+### A second example: insurance claim intake
+
+Consider extracting claim fields from 60,000 scanned forms a month, where a wrong payout amount costs far more than a wrong category label. Suppose unconstrained prompting yields 88% fully-correct records, schema-constrained decoding yields 93%, and adding a validator that checks the claimed amount against line items plus a repair retry reaches 96.5%, with 1.8% sent to humans. At a hypothetical \$4 handling cost per human-touched record, human review costs $60{,}000 \times 0.018 \times 4 = \$4{,}320$ monthly. Sensitivity: vary the validator's strictness so it flags twice as many records, 3.6% to humans, but catches errors that would otherwise cost an average \$55 in overpayment on 0.9% of records. Extra review costs another \$4,320, while avoided overpayment is $60{,}000 \times 0.009 \times 55 = \$29{,}700$ — stricter wins by a wide margin. Reverse the numbers, though, if the flagged errors are cosmetic: if average error cost were only \$3, avoided loss is \$1,620 against \$4,320 of review, and the looser validator is correct. Thresholds belong to the cost model, not to taste.
+
+### Edge cases that break naive schemas
+
+Recursive schemas (nested comments, expression trees) can exceed provider limits on depth or total grammar size, and some engines reject them outright. Very large enums — thousands of product SKUs — blow up grammar compilation and still force the model to pick from memory; retrieval of candidate values followed by a small enum works better. Optional fields interact badly with required reasoning: making `evidence` optional means the model skips it exactly on hard cases. Numbers are a quiet trap, since JSON Schema cannot express "amount equals sum of line items", so cross-field truth always needs post-validation. Finally, streaming consumers that act on partial JSON may execute a tool call whose later fields would have invalidated it.
+
+### Decision rules
+
+If a field's absence is legitimate in more than about 5% of inputs, then make it nullable and measure the null rate; a sudden drop signals hallucinated filling. If parse-or-schema validity is below 99.5% with prompting alone at your volume, then move to constrained decoding rather than adding retries. If repair retries exceed 10% of requests, then fix the schema or prompt instead of paying for a second call forever. If the schema has more than roughly 30 fields or nesting deeper than three levels, then split extraction into staged calls with smaller schemas. If an enum exceeds about 50 values, then retrieve candidates first and constrain to that shortlist. If a downstream action is irreversible, then require semantic validation plus authorisation checks even when schema validity is guaranteed, because validity says nothing about truth.
+
+### Sources
+
+- XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models — https://arxiv.org/abs/2411.15100
+- JSON Schema 2020-12 Core Specification — https://json-schema.org/draft/2020-12/json-schema-core
+
 ## Cheat sheet
 - Validity layers: syntax → schema → semantics → authorisation; test each separately.
 - Constrained decoding masks tokens to grammar-legal continuations each step.

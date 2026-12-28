@@ -63,6 +63,28 @@ Gateway as unmonitored single point of failure for all agent work. Tool filterin
 **Q: How do backends trust the gateway?** A: Verified identity assertions/mTLS and scoped exchanged tokens; backends still enforce their own authorisation.
 **Q: Gateway down — then what?** A: HA replicas, health-based routing, and an explicit, governed degraded mode rather than silent direct connections.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A gateway is a queue in front of queues, and its latency behaviour follows the usual nonlinear law. If policy evaluation, authorisation and logging take mean service time $1/\mu$ per call and calls arrive at rate $\lambda$, utilisation is $\rho=\lambda/\mu$, and mean time in the gateway grows like $1/(\mu-\lambda)$ in the simplest model. The practical reading: at 50% utilisation the gateway adds about twice its raw service time; at 90% it adds roughly ten times. Headroom is therefore not waste but the difference between a 10 ms policy check and a 100 ms one, and it must be provisioned for agent fan-out peaks — one user prompt can trigger dozens of tool calls in seconds — rather than average request rates:
+
+$$
+W_{\text{gateway}}\approx\frac{1}{\mu-\lambda}=\frac{1/\mu}{1-\rho}, \qquad \rho=\frac{\lambda}{\mu}
+$$
+
+Tool filtering deserves a similarly quantitative framing. Presenting a principal with only entitled tools shrinks the catalogue the model must reason over, which reduces both token cost and the chance of selecting a wrong or forbidden tool. If a company runs 15 servers averaging 12 tools, an unfiltered catalogue is 180 tools; filtering to a team's 4 relevant servers leaves 48. Fewer, relevant options measurably improve selection accuracy, so the gateway's security control doubles as a quality control. The catch is that filtering is presentation, not enforcement: the gateway must re-authorise every `tools/call`, because a model (or an attacker who can craft requests) may invoke a tool that was never listed.
+
+Hypothetically, a gateway replica evaluates policy in 8 ms mean service time, so $\mu=125$ calls/s. At peak $\lambda=100$ calls/s, $\rho=0.8$ and mean gateway time is about $8/(1-0.8)=40$ ms, with p95 considerably worse. Sensitivity check: a policy change that adds a synchronous DLP scan raising service time to 12 ms drops $\mu$ to about 83 calls/s, below the 100 calls/s arrival rate — the queue becomes unstable and latency grows without bound until load sheds. The fix is architectural: cache entitlements with short TTLs, run DLP asynchronously on responses where policy allows, and scale replicas so peak $\rho$ stays under roughly 0.7. Note how a seemingly small 4 ms policy addition crosses a stability cliff; gateway changes need load testing at fan-out-shaped traffic, not unit tests alone.
+
+Edge cases concentrate in identity and failure handling. Backend servers that trust gateway-asserted identity without verifying signatures or mTLS will accept forged assertions from anything that can reach them, so backends must authenticate the gateway and still enforce their own authorisation. Audit logs that record full tool arguments become a concentrated store of secrets and personal data; redact by field and restrict access. A gateway outage that silently falls back to direct host-to-server connections converts an availability incident into a security incident. Policy rollouts can deny legitimate work fleet-wide, so stage them with denial-rate alarms and instant rollback. Namespacing must survive incidents: when a tool misbehaves, responders need to know which backend owns it from the qualified name alone.
+
+Rules: if peak utilisation per replica would exceed about 0.7, then add replicas or make policy checks cheaper before launch. If a tool is filtered from a principal's list, then still re-authorise at call time; presentation is never the control. If backend credentials can be held centrally, then they must be, with rotation that does not touch laptops. If gateway latency p95 exceeds the agreed budget (say 50 ms added), then profile policy and logging before blaming backends. If the gateway is down, then fail closed or enter an explicitly governed degraded mode — never improvise direct connections.
+
+Observability must distinguish gateway faults from backend faults, or every incident becomes an argument. Tagging spans and logs with the stage that rejected or delayed a call — authentication, entitlement, policy, routing, backend execution — lets on-call engineers see whether denials spike because of a bad policy push or a dying backend. That distinction also protects the gateway's reputation with product teams, who otherwise blame the visible intermediary for every upstream failure.
+
+### Sources
+- [MCP specification: Security Best Practices](https://modelcontextprotocol.io/specification/2025-06-18/basic/security_best_practices)
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
+
 ## Cheat sheet
 - Gateway: auth, entitlements, filtered namespaced tools, policy, audit, routing.
 - Re-authorise on every tools/call; filtering alone is not enforcement.

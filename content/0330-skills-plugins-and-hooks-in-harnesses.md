@@ -91,6 +91,31 @@ Hypothetical: a finance agent with 30 skills (reconciliation, tax filing, audit 
 
 **Q5. What belongs in a hook?** Blocking dangerous commands, redacting secrets, enforcing budgets/policy, audit logging — deterministic checks at lifecycle points.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Progressive disclosure is a bet on trigger accuracy, and the bet can be priced. Suppose a harness offers $N$ skills whose index entries cost $d$ tokens each, whose full bodies average $s$ tokens, and a task genuinely needs $k$ of them. Loading everything costs $Ns$ on every task; disclosure costs $Nd + ks$ when triggering is perfect. The saving, $(N-k)s - Nd$, is large precisely when the catalogue is broad and each task is narrow. Imperfect triggering taxes both sides: a false trigger wastes $s$ tokens and may actively mislead, while a missed trigger costs whatever quality the skill would have added, which is usually the larger term. If trigger recall is $r$ and the skill's absence raises task failure probability by $\Delta$, the expected failure cost per relevant task is $(1-r)\Delta$, a quantity that should be measured on labelled tasks rather than assumed from description quality:
+
+$$\text{disclosure cost} \approx Nd + ks + f s, \qquad \text{miss risk} = (1-r)\Delta,$$
+
+where $f$ is the expected number of false triggers. Hooks obey different arithmetic: they run serially on the critical path, so $h$ hooks averaging $t$ milliseconds add $ht$ to every tool call, and a hook that itself calls a model converts a deterministic guard into a probabilistic, latency-bearing one — sometimes justified, never free.
+
+Second, hypothetical example: a contract-review agent carries 80 skills averaging $s=1{,}800$ tokens with $d=45$-token index entries, and a typical matter triggers $k=3$. Full loading would cost 144k tokens per task; disclosure costs $80 \times 45 + 3 \times 1{,}800 = 9{,}000$ tokens, a sixteen-fold reduction that leaves room for the contracts themselves. Sensitivity check: let trigger recall fall to $r=0.8$ for the jurisdiction-specific skills, where absence raises the chance of a missed clause from 4% to 19%, so $\Delta=0.15$ and miss risk is $0.2 \times 0.15 = 3$ extra failures per hundred matters. At that point rewriting descriptions and adding trigger examples buys more than any token saving, and for the two highest-stakes jurisdictions, force-loading the skill regardless of trigger judgement is rational despite breaking the disclosure pattern. The same sensitivity logic caps hook budgets: ten hooks at 30 ms each add 300 ms to every call, noticeable across a forty-call matter.
+
+Edge cases: two skills with overlapping triggers can both load and contradict each other, leaving precedence to whichever text the model happens to weight; the harness needs explicit conflict resolution or merged skills. A skill whose bundled script writes outside the workspace turns a knowledge package into an unreviewed tool, so scripts deserve tool-level permissions. Hooks that mutate arguments silently make traces lie about what the model proposed, harming debugging; log both versions. Plugin updates that change only prose can still change behaviour as surely as code changes, and a marketplace rating is not a substitute for diffing the skill text. Finally, a hook with a fail-open timeout is a guard that disables itself under load, exactly when abuse is likeliest.
+
+Decision rules with thresholds:
+
+- If the catalogue exceeds about 20 skills or full loading would exceed 15% of the context window, then progressive disclosure is mandatory and trigger accuracy becomes a tracked metric.
+- If measured trigger recall for a high-stakes skill falls below 95% on labelled tasks, then force-load it for its task class until descriptions are fixed.
+- If a rule must hold under jailbreak or model confusion, then implement it as a hook; skill text may explain it but never carries it alone.
+- If total hook latency exceeds roughly 100 ms per tool call at p95, then profile and prune hooks before adding more.
+- If a plugin update changes skill text, scripts, or requested permissions, then require diff review and an eval pass before rollout, pinned to the previous version until then.
+
+### Sources
+
+- [Claude Code skills documentation](https://code.claude.com/docs/en/skills)
+- [Claude Code hooks documentation](https://code.claude.com/docs/en/hooks)
+
 ## Cheat sheet
 
 - Skills = packaged procedures, progressively disclosed.

@@ -106,6 +106,25 @@ Span design should anticipate the questions analysts will ask in aggregate. Empt
 
 **Q: Subagent tool calls?** A: Nested under the subagent's invoke span with propagated context and inherited version/tenant attributes, preserving the causal tree.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Retrieval and tool spans let failure be attributed across a pipeline whose stages multiply rather than add. If retrieval surfaces sufficient evidence with probability $r$, the model uses that evidence correctly with probability $g$ given retrieval, and tools execute correctly with probability $t$, then end-to-end success is bounded by roughly $r\times g\times t$ when stages are necessary and approximately independent. Improving generation cannot push success above the retrieval ceiling, which is why span-level stage metrics prevent misdirected tuning. Retrieval quality itself decomposes into recall at $k$, whether the needed document is in the returned set, and ranking quality, whether it sits high enough to survive context truncation and attention dilution. Raising $k$ increases recall with diminishing returns while adding tokens, latency and distractors, so the optimum is where marginal recall gain equals marginal cost and confusion. Tool spans add a different algebra: retries multiply calls, and idempotency determines whether a retry is harmless repetition or a duplicated side effect.
+
+$$P(\text{success})\lesssim r\cdot g\cdot t,\qquad \text{recall@}k=\frac{\#\text{relevant retrieved in top }k}{\#\text{relevant documents}}$$
+
+Consider a second hypothetical, distinct from the refund-deadline case: a clinical-guideline assistant answers $76\%$ correctly. Span analysis shows sufficient evidence retrieved in $88\%$ of traces, correct grounded generation given evidence in $92\%$, and successful calculator or dosage-tool execution in $97\%$, predicting about $0.88\times0.92\times0.97\approx78.5\%$, close to observed performance. Sensitivity analysis ranks interventions: lifting retrieval sufficiency from eighty-eight to ninety-four percent gains roughly five end-to-end points, while perfecting tool execution gains under two points. Raising top-$k$ from five to twelve lifts recall by four points in offline replay but adds 2,800 context tokens per query and drops grounded generation by two points through distractor documents, netting almost nothing. A reranker that keeps $k$ at five while improving ranking captures most of the recall benefit without the token penalty, which the span data makes visible before any model change.
+
+Edge cases include ACL filters that correctly exclude documents the answer needed, making retrieval look weak when policy is the binding constraint, and stale index versions serving superseded documents with high similarity scores. Tool arguments can be valid JSON yet semantically wrong, such as swapped account identifiers, so schema validation passing is not correctness. Parallel tool calls may race on shared state. Retrieved text containing prompt injection turns a retrieval span into an attack surface, and the span should record source trust. Empty retrieval followed by a confident answer is a distinct failure class from wrong retrieval and should be counted separately.
+
+Decision rules assign the fix to the stage. If retrieval sufficiency is the lowest stage rate, then invest in chunking, hybrid search or reranking before prompt tuning. If recall@k rises with larger $k$ but grounded accuracy falls, then keep $k$ fixed and improve ranking. If tool error rate exceeds two percent for a mutating tool, then require idempotency keys and approval metadata on its spans. If empty-retrieval answers exceed one percent of traces, then add an abstention path. If ACL-filtered documents appear in failure reviews, then escalate as a permissions design issue rather than a ranking bug.
+
+Span payloads should balance reconstruction against privacy and size. Document identifiers, scores, effective dates and source collections usually suffice to diagnose retrieval without storing full text on every span, while tool spans need argument summaries that reveal semantic errors without leaking secrets. Recording the reranker's input and output order separately from initial retrieval shows which stage buried the right document. For mutating tools, before-and-after state references turn a span into an audit record. Linking retrieval spans to the model span that consumed them, through parentage or explicit references, prevents the common ambiguity of which evidence a given answer actually saw when several searches ran in parallel.
+
+### Sources
+
+- [OpenInference](https://github.com/Arize-ai/openinference)
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+
 ## Cheat sheet
 
 - Retrieval spans: source/version, query reference, filters/ACL scope, doc IDs + scores/ranks.

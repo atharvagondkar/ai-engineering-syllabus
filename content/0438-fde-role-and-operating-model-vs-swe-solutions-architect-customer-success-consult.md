@@ -102,6 +102,27 @@ Hypothetical: an FDE embeds with a logistics firm whose dispatchers manually re-
 
 **Q5. What makes the role hard?** Ambiguity, stakeholder politics, messy data and legacy systems, deadline pressure against quality gates, and context switching across engagements.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The FDE operating model can be priced as leverage: value created per embedded week, discounted by how much of the work generalises. For an engagement handling volume $V$ tasks weekly, saving $t$ minutes each at adoption rate $a$ and loaded labour cost $c$ per minute, gross weekly value is $V \cdot t \cdot a \cdot c$. Against it stand FDE cost and the opportunity cost of bespoke work that never becomes product. If a fraction $r$ of what is built is reusable for the next customer, the effective cost of the bespoke remainder is what the model must justify:
+
+$$\text{net leverage} = \frac{V \cdot t \cdot a \cdot c}{\text{FDE weekly cost} + (1-r)\cdot\text{build cost amortised}}.$$
+
+Healthy engagements show leverage well above one within a quarter and rising $r$ across engagements in the same vertical; a flat $r$ near zero signals a consultancy wearing FDE clothing, while $r$ near one with no customer-specific discovery signals a product team that should stop embedding. The role differs from adjacent functions in accountability: a solutions architect designs and hands over, customer success owns adoption of what exists, consulting sells hours against a statement of work, and a core SWE optimises for all customers at once. The FDE owns a measured outcome in one customer's production environment and feeds the generalisable residue back to product.
+
+Second hypothetical: an FDE pair embeds with a regional insurer processing 9,000 first-notice-of-loss calls weekly. The agent drafts claim summaries and retrieves policy clauses, saving a measured 11 minutes per call at 65% adjuster adoption; at a loaded USD 0.90 per minute, gross value is about USD 58,000 weekly against roughly USD 14,000 in FDE and inference costs. Of the build, the clause-retrieval and summarisation components generalise to other insurers, while the integration with a 20-year-old claims system does not, putting $r$ near 0.6. Sensitivity: if adoption stalls at 30% because adjusters distrust clause citations, weekly value falls to about USD 27,000 and leverage halves, which is why citation quality, not model choice, becomes the FDE's critical path.
+
+Edge cases define the role's failure modes. An FDE who becomes the customer's unpaid platform team never exits and blocks the next engagement. Success metrics chosen by the sponsor alone may reward deflection that harms end customers. Knowledge concentrated in one embedded engineer creates bus-factor risk on both sides; pairing with customer engineers and writing decision records is structural, not bureaucratic. The feedback loop to product fails when field learnings arrive as anecdotes rather than eval cases and reproducible failures. Commercial pressure to declare victory at demo time, before adoption data exists, converts the model into pre-sales theatre.
+
+Decision rules: if measured weekly value has not exceeded fully loaded engagement cost by week eight, re-scope or exit rather than extending on narrative. If reusable fraction $r$ stays below about 0.3 across three engagements in a vertical, escalate to product leadership — the gap is a missing platform capability. If adoption is below 40% while accuracy gates pass, treat it as a workflow and trust problem, not a model problem. If the customer cannot name an owner who will run the system after exit, delay launch until they can. If an FDE has been embedded beyond two quarters without a handover plan, rotate or convert the role explicitly.
+
+Staffing shape follows from the leverage maths: a small senior-heavy team outperforms a larger junior one in discovery-heavy work, because the scarce skill is deciding what to build inside an unfamiliar operation. Pairing each FDE with a customer engineer from week one converts handover from an event into a gradient, and the customer's engineer becomes the continuity the FDE cannot be. Internal product feedback should be scheduled like a deliverable — a written field report with eval cases and quantified gaps — or it evaporates into roadmap anecdotes. Compensation and promotion criteria must reward customer outcomes and reusable artefacts together; rewarding only billable presence manufactures the consultancy failure mode.
+
+### Sources
+
+- [OpenAI — what FDE means at OpenAI](https://openai.com/index/forward-deployed-engineering-means/)
+- [OpenAI — forward deployed engineering for enterprise AI](https://openai.com/business/forward-deployed-engineering/)
+
 ## Cheat sheet
 
 - FDE = embedded engineer owning discovery → build → eval → deploy → adoption; success is workflow impact.

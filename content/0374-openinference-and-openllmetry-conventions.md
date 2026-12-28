@@ -98,6 +98,25 @@ There is also a feature dimension beyond vocabulary. Phoenix-style tooling offer
 
 **Q: How do you verify mapping correctness?** A: Golden trace fixtures through the collector, asserting mapped attributes and aggregate equality (token totals, span counts) before/after.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Two convention ecosystems describing the same span create a mapping problem whose risk is measurable as attribute coverage. Define coverage for a target dashboard as the fraction of required attributes that the source instrumentation actually populates with compatible semantics, not merely compatible names. Token counts illustrate semantic mismatch: one convention may report prompt tokens including cached tokens while another reports them separately, so a naive rename preserves the field and corrupts the cost calculation. Span-kind mapping is many-to-one in places, since OpenInference distinguishes chain, agent and prompt construction while GenAI operations classify by model, tool, agent invocation or retrieval, and collapsing kinds loses distinctions that some views depend on. Translation in the collector centralises the mapping, turning $s$ services times $t$ target backends of pairwise adaptation into $s+t$ adapters around a canonical form. That hub arithmetic is the real argument for conventions: integration cost grows linearly rather than quadratically as frameworks and backends multiply.
+
+$$\text{coverage}=\frac{\#\text{required attributes populated compatibly}}{\#\text{required attributes}},\qquad \text{pairwise cost}=s\times t\ \text{vs}\ s+t$$
+
+Consider a second hypothetical, distinct from the LangChain and Phoenix migration: a bank runs nine AI services, five emitting OpenInference and four emitting OpenLLMetry-style attributes, feeding three backends for tracing, cost and audit. Pairwise translation would imply up to twenty-seven mappings to maintain, while a collector hub needs nine ingest mappings and three export mappings. Sensitivity analysis on coverage shows the trap: renaming achieves ninety-five percent field coverage, but semantic coverage for cost is only seventy percent because cache-token accounting differs across two providers. Fixing those two provider mappings matters more than adding the remaining five percent of cosmetic fields. A dual-emit period, where spans carry both convention sets for two weeks, lets dashboards be compared numerically; if token totals differ by more than one percent between views, the mapping, not the workload, is investigated first.
+
+Edge cases include auto-instrumentation versions that change attribute names on upgrade, nested spans where both framework and provider libraries instrument the same call and double-count tokens, and content attributes whose redaction rules differ between ecosystems. Evaluator and guardrail spans have no exact GenAI operation equivalent in some convention versions, forcing a documented custom mapping. Session and user identifiers may be present in one ecosystem and absent in another, breaking conversation reconstruction after migration. Sampling decisions made upstream cannot be undone by translation downstream.
+
+Decision rules favour measured migration. If semantic coverage for cost and latency attributes is below ninety percent, then do not cut dashboards over. If dual-emit totals diverge by more than one percent, then halt migration and reconcile token accounting. If a span kind has no target equivalent, then preserve it as a namespaced custom attribute rather than dropping it. If double instrumentation is detected through duplicate model spans with identical timing, then disable one instrumentor at the source. If a new service is added, then require canonical attributes at emission instead of adding another collector translation.
+
+Governance decides whether translation stays a bridge or becomes a permanent dialect. Naming a canonical convention for new services, while tolerating legacy emission behind collector mapping, gives migration a direction and a measurable endpoint. Contract tests should assert required attributes on spans from each instrumentor version before upgrades reach production, catching renames in CI rather than in dashboards. Documentation for each mapping should record semantic decisions, especially token accounting and content redaction, in the repository beside the transform. When a backend natively supports both ecosystems, that support should be verified with real traces rather than assumed from marketing, because partial rendering can hide exactly the spans needed during incidents.
+
+### Sources
+
+- [OpenInference](https://github.com/Arize-ai/openinference)
+- [OpenLLMetry](https://github.com/traceloop/openllmetry)
+
 ## Cheat sheet
 
 - OpenInference: span kinds (LLM/RETRIEVER/TOOL/AGENT...) + `llm.*` attributes, Phoenix ecosystem.

@@ -99,6 +99,25 @@ A related discipline is distinguishing exploratory from confirmatory analysis. S
 
 **Q: Judge scores vs human labels statistically?** A: Judge adds measurement error; calibrate agreement, and inflate intervals or audit-sample to account for it. Deterministic checks where possible remove this variance entirely.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Confidence interval width shrinks with the square root of sample size, which makes precision expensive and small effects genuinely hard to certify. For a proportion near $p$, the normal-approximation half-width is $z\sqrt{p(1-p)/n}$; halving the width requires four times as many cases, and moving from a three-point to a one-point half-width requires nine times as many. Pairing changes the variance rather than the arithmetic of hope. When the same cases are scored under two versions, only discordant pairs carry information about the difference in a McNemar view, and positive correlation between versions removes shared case difficulty. The variance of a paired difference can be written through the correlation $\rho$ between outcomes, so highly correlated versions need far fewer cases than independent samples. This is why a modest golden set can detect a prompt improvement while an unpaired online comparison with the same headcount cannot. It is also why reporting two separate intervals and eyeballing overlap is weaker than directly estimating the interval for the difference.
+
+$$w_{1/2}\approx z_{1-\alpha/2}\sqrt{\frac{p(1-p)}{n}},\qquad \mathrm{Var}(\hat p_1-\hat p_2)=\frac{\sigma_1^2+\sigma_2^2-2\rho\sigma_1\sigma_2}{n}$$
+
+Consider a second hypothetical: a summariser improves from $78\%$ to $80\%$ and leadership asks whether the gain is real. With $n=400$ unpaired cases per arm near $p=0.79$, each arm's standard error is about $2.0$ points and the difference has standard error near $2.9$ points, so a two-point gain is well inside noise. If the same 400 documents are paired and version outcomes correlate at $\rho=0.75$, the difference standard error falls to roughly $1.45$ points, making the result suggestive but still not decisive at ninety-five percent confidence. Sensitivity is stark: detecting a two-point effect with eighty percent power needs on the order of several thousand unpaired cases per arm, whereas pairing plus a larger discordant-pair count can bring the requirement into the high hundreds. Budget conversations should therefore start from the effect worth detecting, not from a round sample size.
+
+Edge cases include clustered cases, where fifty questions about one document are not fifty independent observations, and judge scores with ceiling effects that compress variance near the top of a rubric. Multiple slice comparisons manufacture apparent regressions; sequential peeking at dashboards inflates false positives; and nonstationary traffic means an interval estimated last month may not cover this month's population. Bootstrap intervals help with skewed metrics such as cost per success, but resampling must respect clusters and pairing or it will fabricate precision.
+
+Decision rules follow from the arithmetic. If the interval for the difference includes both a worthwhile gain and a worthwhile loss, then collect more paired cases instead of narrating the point estimate. If the minimum detectable effect exceeds the effect that would change the decision, then enlarge or pair the sample before running. If more than ten slices are tested, then apply a multiplicity correction or label slice findings exploratory. If cases are clustered by customer or document, then use cluster bootstrap. If a result is significant but smaller than the pre-registered practical margin, then do not ship on statistical significance alone.
+
+Pre-registration disciplines the analysis before results are known: primary metric, slices, margin and stopping rule written down in advance prevent the quiet selection of whichever comparison looks favourable afterwards. Bayesian intervals can express the probability that an effect exceeds a practical threshold directly, which often matches the shipping decision better than a p-value, but priors must be stated rather than smuggled in. Regression to the mean also haunts eval work, since a slice chosen because it looked worst in one run will usually improve on rerun without any intervention. Comparing against a concurrently measured baseline, rather than last week's number, protects against that illusion and against slow drift in judges, traffic or provider behaviour.
+
+### Sources
+
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+- [Evaluating Large Language Models Trained on Code](https://arxiv.org/abs/2107.03374)
+
 ## Cheat sheet
 
 - Scores are estimates: always interval, never naked point values.

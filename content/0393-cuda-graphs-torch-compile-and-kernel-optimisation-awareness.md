@@ -93,6 +93,31 @@ Hypothetical: 8B model, batch 8 decode, eager step 18 ms of which CPU launch/sch
 
 **Q5. Cold start budget?** Model answer: image pull + weight load + compile + graph capture + warmup; each stage measured, cached or pre-warmed according to autoscaling SLO.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Kernel-launch overhead is a fixed tax per operator, so its importance is determined by arithmetic intensity and batch size rather than by model size alone. If a decode step launches $K$ kernels, each costing $\ell$ seconds of CPU launch and scheduling time that is not overlapped, eager step time is approximately GPU busy time plus the exposed launch gap. CUDA graphs capture the kernel sequence once and replay it with one launch, removing most per-kernel CPU work, but they do not make the kernels themselves faster. Compilation through Inductor additionally fuses elementwise chains and may choose better matmul templates, reducing both $K$ and memory traffic; the two effects must be measured separately or gains get double-counted.
+
+$$T_{\mathrm{eager}}\approx T_{\mathrm{GPU}}+K\ell_{\mathrm{exposed}},\qquad \mathrm{speedup}_{\mathrm{graph}}\approx \frac{T_{\mathrm{GPU}}+K\ell_{\mathrm{exposed}}}{T_{\mathrm{GPU}}+\ell_{\mathrm{replay}}}$$
+
+For a memory-bound decode step, $T_{\mathrm{GPU}}$ is roughly weight bytes read divided by HBM bandwidth, nearly independent of small batch, whereas $K\ell$ is also fixed; hence graphs matter most at batch 1 to 16. As batch grows, matmuls become compute-bound, $T_{\mathrm{GPU}}$ rises, and the same absolute saving becomes a small percentage. Graph capture also pins static input and output buffers and often a private memory pool per captured shape, so capturing many batch sizes trades HBM that could hold KV cache for launch savings.
+
+**Second hypothetical (distinct from the worked example).** Suppose a 3B FP8 model reads about 3 GB of weights per decode step; at 2 TB/s effective HBM bandwidth the weight-streaming floor is 1.5 ms, and attention plus sampling bring GPU time to 2.2 ms. With 600 kernels and 4 microseconds exposed launch cost each, eager time is $2.2+2.4=4.6$ ms; graph replay at 0.05 ms gives about 2.25 ms, roughly a 2x inter-token latency improvement. Sensitivity: if fusion first cuts kernel count to 250, eager time falls to 3.2 ms and the graph gain shrinks to about 30%; if batch rises to 64 and GPU time becomes 9 ms, the same 2.4 ms launch tax is only about 21% of eager time; if the runtime already overlaps launches on another stream, exposed $\ell$ may be near zero and graphs add risk without benefit.
+
+Edge cases are mostly correctness and operability traps. Data-dependent control flow, dynamic shapes, CPU synchronisation inside the captured region, and allocations during capture either break capture or force graph breaks and recompiles. Padding to captured batch buckets wastes compute when request counts fall between buckets, and a bucket ladder that is too fine consumes memory and warmup time. Compiled kernels can regress on unseen shapes, change numerics through fusion and reduced-precision accumulation, or silently fall back for an unsupported operator, so a benchmark on one shape does not certify the fleet. Cold start is the other failure: autotuning and capture during scale-up can make a new replica miss its readiness deadline even while steady-state latency improves.
+
+Decision rules with thresholds:
+
+- If profiling shows GPU idle gaps above 15% of decode step time, then enable CUDA graphs for decode before buying larger GPUs.
+- If batch is routinely above 64 and idle gaps are under 5%, then prioritise fusion, quantisation and scheduling over graph capture.
+- If captured-shape memory would displace more than about 10% of KV capacity, then use a coarse bucket ladder such as powers of two and pad.
+- If compile plus capture exceeds the autoscaling readiness budget, then bake caches into the image, warm up offline, or serve eager until graphs are ready.
+- If a compiled build changes outputs beyond the agreed numeric tolerance on regression prompts, then block rollout regardless of speed.
+
+### Sources
+
+- [PyTorch documentation: torch.compile](https://docs.pytorch.org/docs/main/generated/torch.compile.html)
+- [NVIDIA CUDA C++ Programming Guide: CUDA Graphs](https://docs.nvidia.com/cuda/cuda-c-programming-guide/index.html#cuda-graphs)
+
 ## Cheat sheet
 
 - Graphs remove launch overhead; compile fuses ops; FlashAttention cuts HBM traffic.

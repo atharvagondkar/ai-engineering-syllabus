@@ -88,6 +88,26 @@ Hypothetical: "Did any vendor we onboarded in 2025 have a security incident befo
 
 **Q: How do you prevent runaway cost in production?** A: Per-request budgets in the harness, per-user rate limits, caching of retrieval results, and alerting on rounds-per-question distribution shifts.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Agentic retrieval is sequential decision-making: each round buys information at token and latency cost, so the rational stopping rule is marginal value. If round $r$ raises answer-success probability by $\Delta p_r$ and correctness is worth $V$, continue while $\Delta p_rV$ exceeds round cost $c_r$ including latency penalty. In practice $\Delta p_r$ is estimated from evidence coverage: fraction of sub-questions with supporting sources, contradiction count, and novelty of new passages. Novelty decays as retrieval repeats itself; if each round's new-relevant yield falls geometrically by factor $\rho$, total yield converges to $y_1/(1-\rho)$, so budgets beyond a few rounds buy little unless queries genuinely change direction. Cost variance matters as much as mean: with rounds $R$ random, p95 latency is driven by the tail of $R$, not average rounds:
+
+$$\text{continue iff }\Delta p_rV>c_r,\qquad \mathbb{E}[\text{cost}]=\mathbb{E}[R]\,c_{\text{round}}+c_{\text{synth}},\qquad Y_\infty=\frac{y_1}{1-\rho}$$
+
+Parallel sub-question retrieval cuts wall-clock but not tokens, and can retrieve contradictory evidence that synthesis must reconcile. Query deduplication by embedding similarity prevents the classic loop of paraphrasing the same search.
+
+**Second hypothetical (labelled, distinct):** a research assistant answers vendor due-diligence questions. Fixed RAG succeeds on 62% at 4k tokens; agentic rounds lift success to 74% at mean 2.6 rounds and 15k tokens, but p95 reaches 6 rounds, 41k tokens and 38 seconds. Capping at 4 rounds with an evidence-sufficiency check keeps success at 73% while cutting p95 tokens by about a third in this scenario. Sensitivity: if only 20% of questions are multi-hop, routing simple questions to fixed RAG preserves most gains at a fraction of fleet cost; if the corpus is thin, extra rounds mostly re-retrieve the same passages and $\rho$ approaches 1 for novelty decay, meaning stopping earlier loses nothing. Raising per-round $k$ from 5 to 20 increases context faster than coverage once precision drops.
+
+Edge cases include agents retrieving to confirm a wrong premise, tool errors interpreted as absence of evidence, and citations attached to passages that do not support the claim. Prompt injection in retrieved text can steer subsequent queries. Unbounded browsing turns a bounded product into an open-ended cost centre, and identical questions may take different paths, complicating regression testing.
+
+Decision rules: if a question is single-hop and fixed RAG recall is proven, then do not spend agent rounds. If sub-questions depend on earlier answers, then use agentic retrieval with explicit evidence state. If novelty of new passages falls under about 10% for two rounds, then stop and answer or abstain. If p95 cost exceeds budget, then cap rounds and parallelise independent sub-questions before cutting evidence quality. If sources contradict on a material fact, then retrieve specifically for adjudication rather than averaging claims.
+
+Trace design determines whether agentic RAG can improve. Log sub-questions, queries issued, sources returned, evidence accepted or rejected, and the stopping reason; then failure review can classify errors as planning, retrieval, sufficiency judgement or synthesis. Without that split, teams tune prompts blindly. Deterministic guardrails should bound the stochastic loop: maximum rounds, token and wall-clock budgets, allowed tools per user, and citation requirements enforced by checking that cited passages exist in retrieved evidence. Caching retrieval results by normalised query helps repeated sub-questions across users only where ACLs permit sharing. Model choice can be tiered — a cheaper model plans and reformulates, a stronger model synthesises — but measure whether planner errors, not synthesis, dominate before splitting. Finally, expose progress to users on long runs; a visible evidence-gathering state converts unavoidable latency into perceived diligence, while silent waiting reads as failure.
+
+### Sources
+- [Agentic Retrieval-Augmented Generation: A Survey on Agentic RAG](https://arxiv.org/abs/2501.09136)
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+
 ## Cheat sheet
 
 - Agent controls when/where/how to retrieve; harness enforces rounds, token and time budgets.

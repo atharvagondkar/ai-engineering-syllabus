@@ -102,6 +102,27 @@ Hypothetical take-home: "Build an agent that answers questions over these 200 su
 
 **Q5. Security threats to your system and defences?** Prompt injection, data leakage, tool authorisation, PII handling; layered controls outside the model.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Take-home and production deep-dive rounds reward the same quantity: demonstrated judgement per hour of effort. Score yourself against a plausible rubric, correctness and evaluation, system design, failure analysis, cost and latency awareness, and communication, then allocate preparation time to the weakest weighted component rather than the most enjoyable. Evaluation claims need sample-size arithmetic. Accuracy $\hat{p}$ on $n$ cases has standard error $\sqrt{\hat{p}(1-\hat{p})/n}$, so $87\%$ on sixty questions carries a standard error near $4.3\%$ and a confidence interval roughly eight points wide either way; presenting that honestly, with failure categories, signals more seniority than a bare $87\%$. Cost per task derives from token counts: input and output tokens times their prices, plus retrieval and tool calls, divided by successful tasks rather than attempted ones, because failures that retry are part of the real unit cost.
+
+$$\text{Cost per success}=\frac{\text{total spend including retries}}{\text{successful tasks}}, \qquad \mathrm{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}$$
+
+Latency deserves the same treatment: report percentiles and where time goes, retrieval, model generation, tool calls, rather than a single average that hides the tail users actually feel.
+
+**Second hypothetical.** Suppose, hypothetically, a take-home asks for an agent that drafts meeting actions from transcripts and files them into a task tracker. A strong submission processes forty sample transcripts, reports action-item recall of $82\%$ and precision of $88\%$ against human labels, and shows that most misses are implicit actions with no named owner. Cost works out at about $9{,}000$ input and $600$ output tokens per meeting, a few cents per meeting at typical API prices, with p95 latency of eleven seconds dominated by the model call. Sensitivity check: expanding the labelled set from forty to two hundred transcripts narrows the recall interval from roughly $\pm12$ points to $\pm5$, which may matter more to the rubric than adding a calendar integration. If the tracker write is irreversible, the design adds a confirmation step, and explaining that choice through error cost beats demonstrating autonomous filing.
+
+Edge cases separate production experience from tutorial experience. Overfitting prompts to the provided documents, then claiming general accuracy, collapses under one follow-up question. Retrieval that ignores access control leaks documents across users, a flaw interviewers probe deliberately. Refusal behaviour is usually untested, so out-of-scope questions get confident fabrications. Demo scripts that show only successes leave the failure analysis, often the highest-weighted rubric item, to improvisation. In the deep dive, candidates who cannot recall their own system's cost, latency percentiles or worst incident sound like passengers on their own project, while candidates who invent precise numbers they never measured risk a credibility collapse when probed.
+
+Apply allocation rules. If the take-home is time-boxed, then reserve at least a quarter of the time for evaluation, failure analysis and the README, because those sections carry disproportionate rubric weight. If your labelled set is under about fifty cases, then present intervals and categories rather than point claims. If the system takes irreversible actions, then build confirmation or undo before adding features. If you cannot state your past system's scale, unit cost, latency tail and worst failure from memory, then reconstruct them before the interview rather than hoping they are not asked. If a design choice has no named alternative you rejected, then prepare one, because the follow-up question is always why not the simpler thing.
+
+Keep a one-page production fact sheet for every system you might discuss: scale, latency percentiles, unit cost, eval design, worst incident, and the decision you would reverse. Reviewing it before the loop prevents the vague hand-waving that deep dives are designed to expose. Where numbers were never measured, write that down too and be ready to explain what you would instrument now, which converts a gap into evidence of growth.
+
+### Sources
+
+- [OpenAI — Interview guide](https://openai.com/interview-guide/)
+- [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+
 ## Cheat sheet
 
 - Take-home: narrow complete system + eval report + README with trade-offs/limitations.

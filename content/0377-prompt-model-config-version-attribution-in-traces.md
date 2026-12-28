@@ -95,6 +95,25 @@ Attribution also enables controlled experimentation on AI behaviour. When prompt
 
 **Q: Privacy limits?** A: Version IDs and hashes, not content. Rendered prompts with user data stay out of traces unless opt-in capture with redaction is justified.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Version attribution turns debugging into a stratification problem: a quality change is explained when conditioning on a version variable makes the change disappear within strata and concentrate between them. Formally, overall quality is a mixture $\sum_v w_v q_v$ over versions $v$ with traffic weights $w_v$ and per-version quality $q_v$. An overall drop can arise because a worse version gained traffic, because quality fell inside every version, or both, and Simpson's paradox warns that aggregate and per-version trends can even disagree in sign when weights shift. Content hashes are stronger than human version labels because they change whenever the artefact changes, including edits someone forgot to bump. The attribution set must include every input that can move behaviour: prompt hash, served model snapshot, sampling parameters, tool schema version, retrieval index version, feature flags and harness code revision. Missing one dimension does not merely leave a gap; it confounds the others, because the unrecorded change will be blamed on whichever recorded version happened to move at the same time.
+
+$$Q=\sum_v w_v q_v,\qquad \Delta Q=\sum_v \bar w_v\Delta q_v+\sum_v \bar q_v\Delta w_v$$
+
+Take a second hypothetical, distinct from the weekend index change: a shopping assistant's conversion-assist score falls from $84\%$ to $80\%$ during a gradual rollout. Stratifying by prompt hash shows the new prompt at $86\%$ on thirty percent of traffic and the old prompt at $83\%$ on seventy percent, which cannot explain an eighty percent aggregate, revealing that a third stratum exists. Adding tool-schema version exposes a checkout tool revision serving twenty-five percent of sessions at $64\%$ because a required field was renamed. Sensitivity analysis on traffic weights shows the aggregate is most responsive to the broken stratum's share: every ten-point increase in its traffic share costs about two aggregate points. Rolling back the tool schema, not the prompt, is the intervention the mixture decomposition points to, and the prompt rollout can continue.
+
+Edge cases include versions recorded at request start while configuration changes mid-run, canary assignments correlated with customer size so version effects confound segment effects, and hashes computed after templating so every user gets a unique prompt hash and stratification collapses. Provider-side model changes may not expose a snapshot identifier, leaving requested model constant while behaviour moves; divergence between requested and served identifiers, when available, is the only trace-level witness. Experiment frameworks that log assignment in a separate system require join keys on the trace or attribution arrives too late.
+
+Decision rules make attribution routine. If any behaviour-affecting artefact lacks a version or hash on traces, then treat that as an observability bug blocking rollout. If aggregate quality moves two points while per-version quality is stable, then investigate traffic-weight shifts before changing prompts. If a version stratum underperforms by more than five points on at least five hundred traces, then roll back or halt its rollout. If prompt hashes are unique per request, then hash the template before variable substitution. If served model diverges from requested on more than one percent of calls, then open a provider-change investigation with timestamps.
+
+Attribution data also enables safe experimentation, because every canary and A/B assignment recorded on traces allows quality, cost and latency to be compared within the same time window rather than across different traffic periods. Rollback decisions become evidence-based when the previous version's traces remain available for direct comparison. Audit requirements in regulated settings may demand reconstructing exactly which prompt, model and index produced a given answer months later, which only version stamps plus retained artefacts can satisfy. The discipline is cheap at emission time and impossible to retrofit, since unrecorded versions cannot be recovered from outputs alone once traffic has moved on.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [Langfuse documentation](https://langfuse.com/docs)
+
 ## Cheat sheet
 
 - Stamp prompt, served model, harness, index, tool schema, flags — immutably.

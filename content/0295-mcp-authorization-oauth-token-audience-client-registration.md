@@ -61,6 +61,28 @@ Validating signature but not audience — any token from the issuer works. One b
 **Q: Dynamic vs pre-registered clients?** A: Dynamic aids open ecosystems but needs redirect/scope constraints; enterprise deployments prefer pre-registration and approval.
 **Q: How should auth errors look?** A: 401 with WWW-Authenticate and resource metadata so clients can discover the authorization server and re-authenticate.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Token validation is a conjunction, and conjunctions fail at their weakest term. A request should be authorised only when signature, issuer, expiry, audience, scope and tenant policy all pass; an attacker needs just one term to be unchecked or checkable with data they control. Audience is the term most often skipped because same-issuer tokens look legitimate — the signature verifies, the user is real — yet the token was minted for a different resource, so accepting it converts every other application sharing that issuer into a credential source for your server. Resource indicators exist to make the intended audience explicit at issuance time, so the check at validation time is a string comparison rather than a guess:
+
+$$
+\text{allow}=\text{sig}\wedge\text{iss}\in\mathcal{I}\wedge\text{exp}>\text{now}\wedge\text{aud}=\text{this resource}\wedge\text{scope}\supseteq\text{tool requirement}
+$$
+
+Token lifetime sets the exposure window when one leaks. If tokens live $T$ minutes and theft is equally likely at any point in the lifetime, expected remaining validity is $T/2$, which is why short access tokens with rotating refresh tokens beat long-lived bearer tokens even when both are stored carefully. Validation cost also deserves a thought: verifying a signature locally against a cached JWKS is microseconds, while introspecting every token at the authorization server adds a network round trip and a dependency — the usual compromise is local validation for access tokens, with revocation handled by short lifetimes and a denylist for emergencies.
+
+Hypothetically, a remote MCP server issues 15-minute access tokens and sees 40,000 tool calls a day. Expected exposure from a single stolen token averages 7.5 minutes of validity. Sensitivity check: stretching lifetime to 8 hours for convenience raises expected exposure to 4 hours — a 32-fold increase in the window during which a leaked token from a log file or a compromised laptop remains useful — while saving users almost nothing if refresh rotation is implemented properly. Scope granularity has a similar quantitative flavour: one blanket `crm.all` scope means any compromised read-only integration can invoke write and delete tools, whereas splitting into read, write and destructive scopes confines a leaked read token to read tools. The cost of splitting is design effort in the scope taxonomy, paid once.
+
+Edge cases accumulate around registration and discovery. Dynamic client registration with arbitrary redirect URIs lets an attacker register a lookalike client and phish authorisation codes; constraining redirect URIs, requiring approval for sensitive scopes, or preferring pre-registered clients and client ID metadata documents closes that path. Discovery metadata fetched over plain HTTP, or from an attacker-influenced URL, can point clients at a rogue authorization server, so metadata endpoints need HTTPS and validation. Clock skew between issuer and server causes spurious expiry failures; allow a small leeway, tens of seconds, not minutes. Tokens appearing in URLs, tool arguments or logs must be treated as compromised, because each of those places is copied more widely than anyone expects. Finally, scope checks must run per tool call on the server: a host that filters its tool list is a UX convenience, not an authorisation boundary.
+
+Rules: if `aud` does not exactly match this server's resource identifier, then reject, however valid the signature looks. If a tool can destroy or exfiltrate, then it needs its own scope beyond read/write, plus host approval. If access tokens live longer than about an hour, then justify it against the $T/2$ exposure argument or shorten them. If a downstream API needs the user's authority, then use token exchange to mint a narrowly scoped token; never forward the client's. If dynamic registration is enabled, then constrain redirect URIs and sensitive scopes, and alert on registration spikes.
+
+Audit closes the loop that validation opens. Recording subject, client, tool, scope decision and audience for every call — without recording the token itself — lets reviewers answer who did what under which grant, and lets anomaly detection spot a client suddenly exercising scopes it never used before. Authorisation that cannot be reconstructed after an incident will be assumed, by regulators and customers alike, not to have existed at all.
+
+### Sources
+- [MCP specification: Authorization](https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization)
+- [RFC 8707: Resource Indicators for OAuth 2.0](https://www.rfc-editor.org/rfc/rfc8707)
+
 ## Cheat sheet
 - Validate signature, issuer, expiry, audience and scope on every request.
 - Resource indicators bind tokens to this MCP server specifically.

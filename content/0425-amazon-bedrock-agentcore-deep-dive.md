@@ -97,6 +97,36 @@ Hypothetical: a returns-processing agent for a retailer. The agent runs on Agent
 
 **Q5. What are the lock-in and exit considerations?** Agent code and MCP tools are portable; Memory contents, Cedar policies, and Identity wiring are AWS-specific. Keep prompts, evals, and tool contracts in your repo as the portable assets.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Session cost and tool-call budget, derived
+
+On AgentCore, the unit of isolation is the session (Runtime microVM), and the unit of cost is active session time plus model tokens plus tool invocations. A session making $m$ model calls with input/output tokens $(x_i,y_i)$ and $t$ tool calls costs the sum of token charges, runtime duration (including idle waiting on tools or humans, depending on billing of active versus idle time), memory operations and gateway requests. The design lever is context growth: if each turn appends $s$ tokens of history and the full history is resent, input tokens over $m$ turns grow quadratically, $\sum_{i=1}^{m} i s \approx s m^2/2$, so summarisation or Memory-based recall that caps resent context at $S_{cap}$ converts quadratic cost into linear.
+
+$$C_{session}=\sum_{i=1}^{m}(p_{in}x_i+p_{out}y_i)+p_{rt}T_{active}+t\,p_{gw},\qquad x_i\approx \min(i s,\,S_{cap})$$
+
+Policy evaluation (Cedar via Policy) and evaluations add a second budget: sampling fraction $f$ of sessions for online evaluation costs $f$ times judge-model spend, and its detection power for a regression of size $\delta$ in success rate scales with $\sqrt{fN}$ sessions — halving $f$ does not halve protection, it multiplies the standard error by $\sqrt{2}$.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a procurement agent runs 20,000 sessions/day, averaging $m=14$ model calls, 6k input and 400 output tokens per call uncapped. Input volume is $20{,}000\times14\times6{,}000=1.68$B tokens/day; capping resent context with Memory summaries at an effective 3k input tokens halves that to 0.84B, dwarfing runtime and gateway charges at any plausible token price. Sensitivity: if sessions lengthen to $m=30$ (multi-day approvals), uncapped quadratic growth makes input tokens per session roughly $4.6\times$ the $m=14$ case while capped growth is only $2.1\times$ — context discipline matters more as agents get more autonomous. If instead tool latency dominates and sessions idle-wait on enterprise APIs, runtime duration and timeout configuration become the cost and reliability lever, and asynchronous invocation with callbacks beats holding sessions open.
+
+### Edge cases and failure modes
+
+Identity is the sharp edge: the Runtime execution role is reachable by code in the session, so an over-broad role turns prompt injection into AWS API access; scope it to the minimum and let Identity's token vault broker third-party OAuth so refresh tokens never enter context. Gateway targets aggregate many tools behind one endpoint — a single gateway role shared across sensitive and benign targets caps nothing, so split gateways by sensitivity and put Cedar policy in front of consequential tools. Memory extraction can persist facts the user never consented to retain, and long-term records may not expire by default; set retention, namespace by actor, and provide deletion. Session isolation cuts both ways: state kept only in the microVM dies with it, so anything needed after resume belongs in Memory or your own store. Finally, Harness (managed loop) versus Runtime (bring your own code) is a control trade-off — verify current component names, regions and limits in the docs before committing, as this surface changes quickly.
+
+### Decision rules
+
+- If $m$ routinely exceeds ~10 turns, then cap resent context via summarisation/Memory and measure token cost per resolved session, not per call.
+- If a tool can move money, delete data or message customers, then gate it with policy (Cedar) plus human approval above a stated threshold; prompt instructions alone are not a control.
+- If evaluation sampling $fN$ gives a standard error larger than the regression you must catch, then raise $f$ or run a fixed golden set in CI before deploy.
+- If the agent needs custom orchestration, protocols or dependencies, then choose Runtime; if a managed loop with declared tools suffices, then Harness reduces code you operate.
+
+### Sources
+
+- [AWS — Amazon Bedrock AgentCore overview](https://docs.aws.amazon.com/bedrock-agentcore/latest/devguide/what-is-bedrock-agentcore.html)
+- [AWS — Amazon Bedrock AgentCore documentation](https://docs.aws.amazon.com/bedrock-agentcore/)
+
 ## Cheat sheet
 
 - Bedrock = models; AgentCore = agent runtime (Runtime, Memory, Gateway, Identity, Policy, Observability, Evaluations, Browser, Code Interpreter).

@@ -60,6 +60,35 @@ Label leakage through future information in features or target-derived fields. T
 **Q: How do you monitor data quality?** A: Contracts and checks on schema, freshness, completeness, distributions; quarantine and alert; quality metrics beside model metrics.
 **Q: How do deletes propagate?** A: Lineage-driven jobs purging warehouse, features, indexes, caches and backups, with verification queries.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Freshness, correctness and the as-of join
+
+Every feature value has two timestamps: when the event happened and when the value became known to your systems. Point-in-time correctness requires joining on the second. For a prediction at time $t$, the admissible feature set is:
+
+$$
+\{\, v : \text{known\_at}(v) \le t \,\}, \qquad \text{feature}(t) = \text{latest such } v \text{ by event time}
+$$
+
+Violating this — joining on event time alone — admits values that were corrected, backfilled or aggregated after the fact, and offline metrics inflate by exactly the value of that future information. The same two-timestamp discipline governs RAG corpora: a policy document effective next month but uploaded today must not answer today's questions, and a retracted document must stop answering immediately, which means the index needs validity intervals, not just ingestion times. Freshness SLAs then become measurable: define lag as the gap between source commit and queryable state, track its p95 per pipeline, and alert on the lag rather than on job success, because a pipeline can succeed daily while silently falling a day behind each run.
+
+### Numbers: a recommendations feature pipeline
+
+Suppose a retailer computes "purchases in last 30 days" for 8 million customers, refreshed hourly in batch, and also streams purchase events for real-time updates. Batch-only freshness means a purchase made just after a refresh is invisible for up to an hour; if 12% of sessions occur within an hour of a purchase, those recommendations ignore the strongest recent signal. Sensitivity: move the batch to every 15 minutes. Compute cost roughly quadruples — say from \$900 to \$3,400 monthly — while the stale-session share falls to about 3%. Streaming the feature instead costs a hypothetical \$5,000 monthly in platform and on-call overhead but cuts staleness to seconds. The right choice depends on measured lift: if fresh-signal sessions convert 0.4 percentage points better on 2 million monthly sessions at \$18 margin, the gain is about \$14,400 monthly, justifying streaming; if lift is 0.05 points, the gain is \$1,800 and even the 15-minute batch is hard to defend. Vary data volume rather than cadence and a different trap appears: re-embedding an entire 3-million-document corpus nightly at a hypothetical \$0.02 per thousand documents costs \$60 a night, while incremental embedding of the 0.5% that changed costs thirty cents — change detection pays for itself immediately.
+
+### Edge cases that corrupt quietly
+
+Late-arriving data rewrites history: yesterday's aggregates change today, and models trained on the old snapshot no longer match the warehouse. Schema changes that widen a type or rename a column break consumers silently when they coerce nulls instead of failing. Duplicate events from at-least-once delivery inflate counts unless deduplication keys are enforced at ingestion. Timezone and daylight-saving handling splits a "day" differently in training and serving. Deleted source records linger in feature stores and indexes whose delete path was never built. Backfills that overwrite partitions without notifying consumers change historical metrics and trigger false alarms — or mask real ones.
+
+### Decision rules
+
+If a feature cannot be computed identically offline and online from one definition, then do not ship it until the feature store owns both paths. If freshness lag p95 exceeds the SLA your product promises, then alert on lag and degrade gracefully — stale answers labelled as such beat confident wrong ones. If a pipeline change alters historical values, then version the dataset, notify consumers and keep the prior snapshot reproducible. If reprocessing cost dominates a pipeline's budget, then add change detection and incremental processing before scaling compute. If deletes cannot propagate to features, indexes and backups within your policy window, then stop ingesting personal data into that pipeline. If row counts, null rates or distributions step-change beyond agreed thresholds, then quarantine the partition and fail the run loudly rather than poisoning downstream models.
+
+### Sources
+
+- Apache Kafka Documentation — https://kafka.apache.org/documentation/
+- Feast Feature Store Documentation — https://docs.feast.dev/
+
 ## Cheat sheet
 - Raw landing immutable; transforms versioned, tested, lineage-tracked.
 - Point-in-time joins prevent leakage; shared definitions prevent skew.

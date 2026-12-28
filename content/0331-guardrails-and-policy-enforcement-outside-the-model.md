@@ -95,6 +95,31 @@ Guardrail decisions should be explainable to the user whose request was blocked:
 
 **Q5. How do you prove guardrails work?** Red-team suite where the model is induced to attempt violations; guardrail must block regardless. Track block rate and false-positive rate continuously.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Classifier guardrails live or die on base rates, and the arithmetic is unforgiving. Let attacks or violations occur in a fraction $\pi$ of inputs, and let a classifier catch a fraction $Se$ of them (sensitivity) while falsely flagging a fraction $F$ of legitimate inputs. Among flagged inputs, the share that are genuinely bad — the precision an operator actually experiences — is:
+
+$$P(\text{bad} \mid \text{flagged}) = \frac{\pi Se}{\pi Se + (1-\pi)F}.$$
+
+With $\pi=0.001$, $Se=0.96$, and $F=0.01$, precision is $0.00096/(0.00096+0.00999) \approx 8.8\%$: nine of ten blocks hit innocent users, even though the classifier sounds excellent in a vendor deck. Threshold choice should therefore minimise expected cost, $C_{FN}\,\pi(1-Se(t)) + C_{FP}\,(1-\pi)F(t)$, where the costs of a missed attack and a blocked customer differ by orders of magnitude across products. Deterministic rules escape this trade-off entirely for crisp boundaries — an amount either exceeds the cap or it does not — which is why pushing every decidable rule out of the classifier and into code shrinks the fuzzy residue the classifier must judge, improving its effective base rate and precision simultaneously.
+
+Second, hypothetical example: a travel-booking agent screens requests for fraud patterns before issuing tickets. Fraudulent attempts are $\pi=0.4\%$ of requests; the classifier at its current threshold has $Se=0.92$ and $F=0.006$. Per 100,000 requests there are 400 fraud attempts, of which 368 are caught and 32 slip through, while $0.006 \times 99{,}600 \approx 598$ legitimate travellers are flagged — precision near 38%, tolerable only because flagged bookings route to a quick human review rather than a hard refusal. Sensitivity check: if a marketing campaign doubles legitimate volume while fraud stays constant, $\pi$ halves to $0.2\%$ and precision drops to roughly 24% with no classifier change at all; the review queue grows while its yield falls. The correct response is threshold and routing adjustment driven by measured $\pi$, not complaints that the model got worse. Conversely, during a coordinated attack pushing $\pi$ to 5%, the same threshold yields precision above 88%, and temporarily hard-blocking becomes defensible.
+
+Edge cases: guardrails evaluated only on the final answer miss tool calls already executed, so the pre-execution checkpoint is the one that cannot be sampled or made asynchronous for side effects. Redaction that replaces a card number with a fixed token can leak through length or formatting if downstream systems echo the original; redact before logging, not merely before display. Policy rules expressed in two places — prompt and code — drift apart, and the model then cites the prompt version while code enforces another, producing confusing denials. Adversaries probe thresholds: repeated near-boundary attempts map the classifier, so rate-limiting and attempt logging are part of the guardrail, not an afterthought. Multilingual inputs often degrade classifier sensitivity unevenly, hiding a weaker perimeter behind an English-only average.
+
+Decision rules with thresholds:
+
+- If a boundary can be decided by comparing values, membership, or format, then implement it as a deterministic rule and remove it from classifier scope.
+- If flagged-set precision falls below roughly 20% at production base rates, then route flags to review or step-up verification instead of hard-blocking.
+- If a missed violation costs more than about fifty blocked legitimate users, then favour sensitivity and accept false positives; reverse the bias when blocking itself causes regulatory or safety harm.
+- If classifier sensitivity differs by more than five points across languages or user segments, then tune thresholds per segment or block launch for the weak segment.
+- If denial reasons cannot be stated without revealing detection logic attackers could exploit, then give a generic reason plus a legitimate appeal path, and log the specific rule internally.
+
+### Sources
+
+- [OWASP Top 10 for LLM Applications](https://owasp.org/www-project-top-10-for-large-language-model-applications/)
+- [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework)
+
 ## Cheat sheet
 
 - Model proposes; external policy disposes.

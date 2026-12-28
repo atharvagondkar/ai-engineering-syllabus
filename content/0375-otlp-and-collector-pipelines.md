@@ -95,6 +95,25 @@ Pipeline configuration deserves the same engineering rigour as application code:
 
 **Q: What telemetry about telemetry?** A: Collector self-metrics: received/refused/dropped spans, exporter queue and failures, processor latency. Alert on drops; silent loss is the worst failure.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A collector pipeline is a queueing system, and its stability condition is unforgiving: if arrival rate $\lambda$ exceeds service rate $\mu$ for a sustained period, queues grow until memory limits drop data. Batching trades latency for throughput by amortising per-request overhead, while the memory limiter protects the process by refusing or shedding load before the operating system kills it. Tail sampling improves evidence quality by deciding after seeing whether a trace contains errors, but it requires buffering spans until traces complete or a decision window expires, so memory cost scales with arrival rate multiplied by window length. Head sampling is cheaper and stateless yet discards failures at the same rate as successes. Processor ordering matters semantically: redaction must run before export to any backend, sampling before expensive transforms saves compute, and attribute translation before routing allows routes to key on canonical fields. Backpressure behaviour, whether exporters queue, drop or block receivers, determines whether a backend outage becomes an application outage.
+
+$$\rho=\frac{\lambda}{\mu}<1,\qquad M_{\text{tail}}\approx \lambda_{\text{spans}}\times W_{\text{decision}}\times \bar s_{\text{span}}$$
+
+Take a second hypothetical, distinct from the 40-million-span platform: a hospital summarisation service emits 6,000 spans per second averaging 2 kilobytes, with a thirty-second tail-sampling decision window. Buffered payload is roughly $6000\times30\times2$ kilobytes, about 360 megabytes before overhead, which fits a collector with two gigabytes but not one capped at 512 megabytes once queues and exporters are counted. Sensitivity is linear and therefore predictable: doubling traffic during clinic hours doubles buffer demand, while shortening the window to ten seconds cuts memory by two-thirds at the risk of deciding before late error spans arrive. If the trace backend slows so exporter service rate falls to eighty percent of arrival rate, the queue grows by 1,200 spans per second and a ten-minute outage accumulates over 700,000 spans, forcing a pre-planned shed policy rather than improvisation.
+
+Edge cases include poison spans with enormous attributes that stall batching, clock skew defeating tail-sampling trace assembly, and redaction transforms that miss content split across events. Collector upgrades can change processor defaults. Multi-tenancy in one pipeline risks one tenant's burst evicting another's error traces. Exporting to two backends with different retention and privacy rules from one pipeline can accidentally send raw content to the backend approved only for aggregates. Compression helps bandwidth but costs CPU exactly when the collector is busiest.
+
+Decision rules should be capacity-based. If sustained utilisation $\rho$ exceeds $0.7$ on any exporter, then scale collectors or reduce volume before adding features. If tail-sampling memory estimate exceeds half the collector limit, then shorten the window or shard by trace identifier. If a backend is down and queues exceed a set depth, then shed success traces before error traces according to a written policy. If redaction is required, then place it before every exporter and test it with synthetic secrets in CI. If span payload p99 exceeds ten times the median, then truncate or reference large attributes at emission.
+
+Operational maturity shows in how the collector itself is observed. Its own metrics for refused spans, queue depth, exporter failures and processor latency should alert before data loss becomes silent. Configuration should be versioned and tested with synthetic telemetry in CI, including redaction cases and sampling policies, because a pipeline change can blind every dashboard at once. Load testing should use realistic span sizes and burst patterns rather than average rates, since incidents correlate traffic spikes with the moments observability matters most. Capacity plans need headroom for the error storms that multiply span volume precisely when the system is failing, which is when dropping telemetry is most damaging.
+
+### Sources
+
+- [OpenTelemetry Collector documentation](https://opentelemetry.io/docs/collector/)
+- [OTLP specification](https://opentelemetry.io/docs/specs/otlp/)
+
 ## Cheat sheet
 
 - OTLP: gRPC 4317 / HTTP 4318; collector = receivers → processors → exporters.

@@ -57,6 +57,33 @@ Optimising model quality while response latency makes callers hang up. Endpointi
 **Q: How do you confirm critical data by voice?** A: Read back amounts/dates, spell names, use DTMF or SMS confirmation for high-stakes fields, log confirmations.
 **Q: What metrics define success?** A: Task completion, perceived response latency, interruption handling, ASR word error rate by slice, transfer rate, cost per completed task.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Endpointing is a statistical bet
+
+Every voice pipeline must decide, continuously, whether the caller has finished speaking. Model the decision as a threshold on trailing silence $s$: declare end-of-turn when silence exceeds $s$ and the partial transcript looks syntactically complete. Shortening $s$ cuts perceived latency one-for-one but raises the probability of interrupting a mid-sentence pause — a caller checking a calendar, spelling a name, or thinking. Lengthening $s$ feels sluggish yet rarely offends. The asymmetry matters: users forgive 300 ms of extra silence far more readily than being talked over, so the optimum sits later than a naive latency minimisation suggests. Semantic endpointing improves the bet by conditioning on content: "my appointment is on…" predicts continuation regardless of silence, while "that's all, thanks" predicts completion even with a short pause. Formally, the system estimates $P(\text{turn complete} \mid \text{silence}, \text{transcript})$ and fires when it crosses a threshold tuned against interruption rate, not against latency alone:
+
+$$
+\text{respond when } P(\text{complete} \mid s, \text{words}) > \tau, \quad \tau \approx 0.85\text{–}0.95 \text{ in practice}
+$$
+
+### Numbers: a pharmacy refill line
+
+Take a hypothetical refill service handling 12,000 calls a month, averaging 3.5 minutes. Telephony plus ASR, LLM and TTS together cost, say, \$0.11 per minute, so a completed call costs about \$0.39 against \$2.80 for a human agent. If task completion is 72%, blended cost per resolved request is roughly $(0.72 \times 0.39 + 0.28 \times (0.39 + 2.80)) / 1 \approx \$1.17$ per call once escalations are included. Sensitivity: vary endpointing aggressiveness so perceived latency drops 250 ms but interruptions rise, pushing completion down to 66%. Cost per call becomes $0.66 \times 0.39 + 0.34 \times 3.19 \approx \$1.34$ — the "faster" system is 15% more expensive per outcome, before counting caller frustration. Reverse the variation: adding a confirmation step for the medication name lengthens calls by 20 seconds (about \$0.04) but lifts completion to 76% by catching misheard drug names early; cost per call falls to roughly \$1.08. Latency work should therefore be justified through completion and escalation rates, never through milliseconds alone.
+
+### Edge cases the demo never shows
+
+Callers speak from cars, kitchens and call centres with televisions behind them; a second human voice in the room can trigger barge-in and truncate the agent mid-disclosure. Elderly callers pause longer and speak more quietly, so thresholds tuned on young testers systematically interrupt them. Code-switching mid-sentence — Hindi and English in one breath — breaks language identification that locks in after the first utterance. Numbers are the highest-stakes fragility: "fifteen" and "fifty" differ by one syllable and a factor of three in a dosage. Voicemail and answering machines will happily converse with your agent for minutes unless detection hangs up early. Finally, callers who realise they are speaking to a machine sometimes perform for it, issuing joke commands that must not reach tool calls.
+
+### Decision rules
+
+If interruption complaints or mid-sentence cutoffs exceed about 2% of turns, then lengthen the silence threshold or add semantic endpointing before touching model quality. If a field changes money, medication or identity, then confirm it by read-back or keypad entry regardless of ASR confidence. If ASR word error rate on real telephony audio exceeds roughly 12% for any major accent slice, then fix audio handling or switch engines for that slice rather than prompting around it. If a tool call will take longer than about 700 ms, then speak a brief filler that names the action, and never let silence exceed two seconds without an update. If barge-in occurs during a legally required disclosure, then restart or resume that disclosure; a truncated consent script is not consent. If completion rate falls while latency improves after a change, then revert — the metric hierarchy puts resolved calls above response speed.
+
+### Sources
+
+- Robust Speech Recognition via Large-Scale Weak Supervision (Whisper) — https://arxiv.org/abs/2212.04356
+- W3C WebRTC: Real-Time Communication Between Browsers — https://www.w3.org/TR/webrtc/
+
 ## Cheat sheet
 - Human turn gap ~200–500 ms; perceived response target under ~1 s.
 - Stream everything: partial ASR, token streaming, sentence-level TTS.

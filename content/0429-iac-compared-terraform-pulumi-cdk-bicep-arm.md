@@ -95,6 +95,36 @@ Hypothetical: a team writes a Terraform module `agent-stack` deploying, on one c
 
 **Q5. How portable is multi-cloud IaC really?** The workflow and module interfaces port; resource definitions mostly do not. Budget a rewrite per cloud and isolate cloud-specifics behind module boundaries.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Blast radius and change risk, derived
+
+IaC tools differ less in syntax than in state and blast radius. A plan/apply cycle touches $n$ resources; if each resource change carries independent failure probability $q$ (quota, naming collision, dependency ordering), the probability of a clean apply is $(1-q)^n\approx e^{-nq}$, so monolithic stacks with hundreds of resources fail applies routinely even when each change is safe. Splitting state by lifecycle and blast radius — network, data, application, per-tenant — keeps $n$ per apply small and lets teams change the agent service without planning the database. Drift accumulates at a rate proportional to manual console access; a nightly drift check converts unknown divergence into a reviewed diff, and its value is the mean time to detect, not the tool brand.
+
+$$\Pr[\text{clean apply}]\approx(1-q)^n,\qquad E[\text{rework}]\propto nq\times T_{rollback}$$
+
+Policy-as-code (OPA/Sentinel/Azure Policy/Organization policies) shifts checks left: a plan-time rejection costs minutes, the same violation found in audit costs a remediation project. The portability claim also quantifies: interface layers (variables, outputs, module boundaries) transfer across clouds, resource implementations largely do not, so multi-cloud IaC abstraction pays only when the same stack is genuinely deployed to multiple clouds repeatedly.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a platform team runs one Terraform state with $n=420$ resources for an agent platform; at $q=0.002$ per resource-change, clean-apply probability is $e^{-0.84}\approx43\%$, and applies take 25 minutes, so engineers batch changes and fear deploying. Splitting into six stacks averaging $n=70$ raises clean-apply probability per stack to about $87\%$ and cuts plan time to ~5 minutes, at the cost of cross-stack references that must be versioned. Sensitivity: if the team instead moves to Pulumi/CDK with the same monolithic state, nothing about $n$ or $q$ changes — language choice does not fix blast radius; conversely Bicep/ARM removes state-file management on Azure but ties the stack to one cloud, which is fine if the residency strategy already commits there. If tenant count grows to hundreds of isolated stacks, apply orchestration and state locking become the bottleneck and need automation, not more modules.
+
+### Edge cases and failure modes
+
+State files contain secrets in plaintext for many providers — encrypt, lock and access-control remote state like a credential store, and never commit it. Renaming a resource in code can plan as destroy-plus-recreate for stateful resources (databases, buckets, queues with messages); use moved/import blocks and review plans for deletions explicitly in CI. Provider version upgrades change defaults and force replacements; pin providers and upgrade deliberately with plan diffs. AI-specific resources add sharp edges: model deployments, vector indexes and agent identities have quotas and regional availability that plans cannot see until apply. Finally, IaC that provisions an agent but not its evals, dashboards, alarms and budget alerts ships an unobservable system — include observability in the module contract.
+
+### Decision rules
+
+- If a stack exceeds roughly 100–150 resources or applies regularly exceed ~10 minutes, then split state by lifecycle/blast radius before changing tools.
+- If a plan contains any destroy of a stateful resource, then require explicit human approval with the plan attached; never auto-apply destroys.
+- If the same stack truly deploys to two or more clouds at least quarterly, then a portable tool (Terraform/Pulumi) earns its abstraction; if single-cloud for the foreseeable future, then native tooling (Bicep/CDK) is defensible.
+- If manual console changes are possible in production, then run scheduled drift detection and treat unexplained drift as an incident signal.
+
+### Sources
+
+- [HashiCorp — Terraform state](https://developer.hashicorp.com/terraform/language/state)
+- [Microsoft Learn — Bicep overview](https://learn.microsoft.com/en-us/azure/azure-resource-manager/bicep/overview)
+
 ## Cheat sheet
 
 - Terraform (HCL, multi-cloud), Pulumi (real languages), CDK→CloudFormation, Bicep→ARM, Config Connector (GCP/K8s).

@@ -59,6 +59,35 @@ Guardrails only on user input while injection arrives via documents and tool out
 **Q: How do you stop the judge being injected?** A: Isolate untrusted content as data with delimiters, restrict judge tools to none, use structured verdict schemas, and combine with deterministic checks.
 **Q: What does red-teaming add beyond classifiers?** A: It finds bypass families before attackers do and converts them into regression tests; guardrails without adversarial testing decay silently.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Thresholds are cost decisions wearing statistical clothes
+
+A guardrail classifier emitting score $s$ for a category forces a choice of threshold $\tau$. The expected cost of that choice, given base rate $\pi$ of genuinely bad content, false-positive cost $C_{FP}$ and false-negative cost $C_{FN}$, is:
+
+$$
+\mathbb{E}[\text{cost}] = (1-\pi) \cdot \mathrm{FPR}(\tau) \cdot C_{FP} + \pi \cdot \mathrm{FNR}(\tau) \cdot C_{FN}
+$$
+
+The base-rate term is where intuition fails. In consumer chat, truly disallowed requests might be 0.1% of traffic, so even a classifier with 99% specificity blocks ten legitimate users for every genuine catch at that operating point. Teams then face pressure to loosen thresholds, trading rare severe misses against everyday friction. The honest way through is per-category economics: a missed credential leak and a missed mild profanity do not share a $C_{FN}$, so they must not share a threshold, an action or a review queue. Actions matter as much as thresholds — redact, warn, safe-complete and escalate each convert a binary error into a graded one, which is why mature stacks tune (threshold, action) pairs jointly on labelled data that mirrors production language mix.
+
+### Worked numbers: a children's homework helper
+
+Suppose 800,000 sessions a month, with genuinely unsafe requests at 0.15% (1,200 sessions). A classifier at one threshold catches 94% of unsafe requests (72 slip through) while false-blocking 0.6% of legitimate sessions (about 4,790). Parents complain about blocked algebra questions; safety review worries about the 72. Sensitivity: tighten the threshold so catch rate rises to 98% (24 slip) but false blocks rise to 1.8% (about 14,380 sessions). Whether that trade is right depends on harm severity per slip versus churn per false block — but note the asymmetry in visibility: false blocks generate tickets, slips generate headlines. A third option changes the shape rather than the threshold: route the uncertain band to a stronger judge model. If the band is 3% of traffic and the judge costs a hypothetical \$0.004 per check, that is \$96 monthly to adjudicate 24,000 sessions, potentially holding catch rate at 97% while cutting false blocks below 0.3%. Layering beats threshold agonising.
+
+### Where guardrails quietly fail
+
+Classifiers trained on English attacks miss the same request in transliteration, mixed scripts or heavy slang. Multi-turn escalation defeats per-message checks: each turn is innocuous, the trajectory is not, so session-level state must feed the policy. Encodings — base64, reversed text, leetspeak, spaced letters — slip past surface classifiers while the main model happily decodes them. Output guardrails that check only the final answer miss harmful content inside tool calls, code blocks or retrieved citations the model quotes. Streaming leaks the first tokens of a violation before a buffer fills. And a block message that names the violated rule is a free oracle for attackers probing the boundary.
+
+### Decision rules
+
+If false positives on legitimate traffic exceed roughly 1% for a category, then add a transform or escalate action for the uncertain band instead of loosening the block threshold blindly. If a category's miss cost is severe (credentials, self-harm, child safety), then accept higher false-positive rates and staff the review queue to match. If red-team bypass exceeds about 2% on a maintained suite, then treat guardrails as advisory and strengthen deterministic controls behind them. If traffic includes languages beyond your labelled evaluation set, then measure FPR and bypass per language before enabling blocking there. If the judge model reads untrusted content, then isolate it with no tools, structured verdicts and deterministic checks alongside. If streaming is enabled for high-risk categories, then buffer enough tokens to check before emission and state the latency cost explicitly.
+
+### Sources
+
+- Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations — https://arxiv.org/abs/2312.06674
+- Open Policy Agent Documentation — https://www.openpolicyagent.org/docs/latest/
+
 ## Cheat sheet
 - Enforce outside the model: input, output and tool-call checkpoints.
 - Layer deterministic validators, small classifiers, judges, policy-as-code.

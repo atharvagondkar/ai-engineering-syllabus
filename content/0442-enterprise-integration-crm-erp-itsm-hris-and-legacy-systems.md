@@ -99,6 +99,27 @@ Hypothetical: an agent reads Salesforce accounts and ServiceNow tickets to prepa
 
 **Q5. How do you make write-back safe?** Risk-tiered patterns: draft-and-approve, approve-to-execute, autonomous only within policy caps on reversible actions, all audited with before/after values.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Enterprise integration fails on arithmetic before it fails on technology: API quotas, retry amplification and fan-out per task. If an agent makes $k$ calls per task across systems, tasks arrive at rate $\lambda$, and each call fails transiently with probability $f$ and is retried until success, expected call volume is
+
+$$\text{calls/sec} = \frac{\lambda k}{1-f},$$
+
+so a modest 5% failure rate adds about 5.3% load, but a struggling downstream at 40% failure nearly doubles it — retries aimed at a rate-limited system manufacture the overload they suffer from. Quotas are usually shared across every integration in the org, so the agent's budget is the quota minus the month-end peak of everything else, not the headline number. Latency compounds similarly: $k$ sequential calls at p95 latency $\ell$ give a task latency near $k\ell$ in the tail, because the chance that at least one call is slow grows with $k$; parallelising independent reads and caching slowly changing reference data are latency architecture, not optimisation garnish. Write paths need idempotency keys and reconciliation, because exactly-once delivery across CRM, ERP and ITSM boundaries does not exist; the achievable guarantee is at-least-once plus deduplication.
+
+Second hypothetical: a purchase-order agent reads ERP vendor and budget data, checks ITSM change windows and writes draft orders, averaging 14 API calls per task across 3,000 tasks daily — about 42,000 calls, trivial in aggregate. But 70% of tasks arrive in a two-hour morning window, peaking near 4 calls per second against a shared ERP quota of 10 per second already 60% consumed by finance reporting. Caching vendor and budget reference data for 15 minutes removes 6 of the 14 calls, and coalescing duplicate reads within a task removes 2 more, cutting peak agent load to roughly 1.7 calls per second. Sensitivity: if ERP failure rates rise to 25% during a patch weekend and retries are unbounded, agent call volume inflates by a third precisely when quota headroom vanishes, so retry budgets must be capped per task.
+
+Edge cases are organisational. Sandbox instances drift from production customisations, so fields that exist in testing vanish or change meaning live. Service accounts accumulate privileges until the agent effectively holds admin rights nobody approved. HRIS and ERP data carry the strictest access rules yet are often requested first, inverting a sensible integration order. Legacy systems without APIs force screen-scraping or file drops whose failure mode is silent staleness. Time zones, fiscal calendars and currency rounding differ across systems, and agents confidently reconcile numbers that were never comparable. Change freezes and vendor upgrade cycles can revoke integration behaviour with a release note nobody routed to the AI team.
+
+Decision rules: if peak agent call rate exceeds about 30% of the shared quota headroom, cache, coalesce or schedule before launch. If a write cannot be made idempotent, route it through a staging object with human approval. If the integration user holds permissions broader than the agent's task requires, block launch until scoped. If a source system has no change feed, state the staleness bound in the agent's answers and design around it. If sandbox and production schemas have not been diffed within the quarter, treat integration tests as provisional.
+
+Integration architecture should assume vendor change: versioned tool contracts, contract tests against recorded responses and feature flags per integration let one system be disabled without taking the agent down. Data minimisation applies at the tool layer — return the fields the task needs, not the whole record — reducing both latency and the blast radius of a prompt-injection or logging mistake. Audit trails must join agent actions to source-system records, so that a disputed write can be reconstructed across both logs. Where middleware or an integration platform already exists, building on it inherits its connectors, monitoring and vendor relationships; bypassing it for speed usually re-creates it badly.
+
+### Sources
+
+- [Salesforce — API documentation](https://developer.salesforce.com/docs/apis)
+- [ServiceNow — developer documentation](https://developer.servicenow.com/)
+
 ## Cheat sheet
 
 - Systems: CRM/ERP/ITSM/HRIS + legacy; patterns ranked API > events > queues > ETL > UI automation.

@@ -98,6 +98,25 @@ Hypothetical: a document-QA service, 8k-token documents, follow-up questions min
 
 **Q5. What metrics decide success?** Model answer: per-tier hit rate (token-weighted), transfer latency p95, prefill tokens avoided, ITL impact during saves/loads, and cost per avoided prefill token.
 
+## Deep dive — derivations, edge cases and decision rules
+
+KV tiering is a bet that moving bytes is cheaper than recomputing tokens. A prefix of $P$ tokens occupies $P\cdot2LHdb$ bytes, using the same per-token footprint as GPU-resident cache. Reload time from a tier with effective bandwidth $W$ is roughly bytes divided by $W$, plus lookup and synchronisation latency. Recompute time is $P$ divided by achieved prefill tokens per second, which itself depends on batching and prefix hits. The break-even bandwidth is therefore cache bytes divided by recompute time. Admission should also include write cost: offloading a block that is never reused consumes interconnect bandwidth, host memory and eviction attention for zero return, so expected value depends on reuse probability.
+
+$$t_{\text{load}}\approx\frac{P\cdot2LHdb}{W}+t_{\text{lookup}},\qquad t_{\text{recompute}}\approx\frac{P}{R_{\text{prefill}}},\qquad W_{\text{break-even}}\approx\frac{P\cdot2LHdb}{t_{\text{recompute}}}$$
+
+**Second hypothetical (distinct from the worked example).** Consider a 12,000-token document prefix for a model whose KV footprint is 64 KiB per token. The prefix occupies about 768 MiB. Recomputing at a hypothetical 25,000 prefill tokens/s takes 480 ms. Loading from CPU memory over an effective 20 GB/s path takes roughly 38 ms; from NVMe at 3 GB/s, about 256 ms; from a remote tier at an effective 10 GB/s, about 77 ms. All three beat recomputation on latency, but they differ in interference with other traffic. Sensitivity turns on footprint: if KV per token were 256 KiB instead, the prefix would be about 3 GiB, NVMe loading would take roughly one second, and recomputation would win. FP8 KV storage halves bytes and can move a tier from useless to attractive without changing the storage hardware.
+
+Connectors add failure modes that a local cache does not have. Partial block transfer, version skew between writer and reader, stale blocks after a model update, and ambiguous ownership during replica failure can all produce incorrect reuse if metadata is trusted blindly. Pinned host memory used for staging reduces memory available to the operating system and other processes. Offload writes compete with decode for PCIe or network bandwidth, so an aggressive policy can slow active users to benefit hypothetical future ones. Security boundaries also move: KV blocks encode information about prompts, so a shared CPU or SSD tier needs the same tenant isolation, encryption and deletion discipline as the prompt store. Compression can help bandwidth but adds CPU work and may interact badly with already-quantised cache formats.
+
+Admit blocks by expected reuse, not by availability. If measured reuse probability for a class of prefixes is under about 10% and write bandwidth is contended, then skip offloading that class. If load time from a tier exceeds roughly half of recompute time at p95, then reserve that tier for very long prefixes where fixed lookup cost is amortised. If CPU-tier hit rate is high but GPU evictions keep rising, then enlarge host tier or route sessions to replicas holding their prefixes. If model, adapter or tokenizer version changes, then invalidate offloaded blocks by version key rather than hoping hashes collide safely. If offload traffic pushes interconnect utilisation above about 70% during peak, then rate-limit writes first, because protecting current decode latency matters more than speculative cache warmth.
+
+Observability must prove the tier earns its keep. Track offload writes, reload hits, bytes moved per hit, reload latency percentiles and the prefill tokens avoided. A tier with many writes and few hits is a bandwidth tax; a tier with high hits but slow reloads may still lose to recomputation once queueing is included. Attribute hits by prefix class — system prompt, document, conversation history — because each class has different reuse distance and privacy constraints. Conversation history often returns within minutes and suits CPU memory, while document prefixes may return after hours and justify SSD. One policy for all classes usually over-retains the wrong blocks.
+
+### Sources
+
+- [Mooncake: KVCache-centric disaggregated serving (arXiv:2407.00079)](https://arxiv.org/abs/2407.00079)
+- [vLLM — KV offloading usage guide](https://docs.vllm.ai/en/stable/features/kv_offloading_usage/)
+
 ## Cheat sheet
 
 - Tiering trades transfer latency for effective cache capacity.

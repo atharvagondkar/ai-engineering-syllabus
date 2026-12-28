@@ -61,6 +61,38 @@ Treating stream closure as success without fetching final task state. Assuming e
 **Q: What signals terminal state in v1.0 streaming?** A: Stream closure, confirmed by fetching the final task; no final flag on events.
 **Q: Delivery guarantees?** A: At-least-once push, ordered streaming with reconciliation; exactly-once via idempotent consumers.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Polling, streaming, and push have different cost curves
+
+Let a task run for duration $D$ and produce $k$ meaningful updates. Polling every $\Delta$ seconds costs $D/\Delta$ requests per task and detects completion with mean delay $\Delta/2$; halving detection delay doubles request volume, an unforgiving trade. Streaming over SSE costs one connection held for $D$ plus $k$ events, with near-zero detection delay, but the held connection consumes a file descriptor, load-balancer state, and proxy buffers for the whole duration — cheap for minutes, expensive for days, and impossible once the client process exits. Push notifications cost $k$ webhook POSTs (often just one, at terminal state) and survive client downtime, but each delivery needs retry logic, signature verification, and idempotent handling because the server cannot distinguish "webhook down" from "webhook slow".
+
+The crossover is derivable. If a request costs $r$ units and holding a connection costs $h$ units per second, polling costs $rD/\Delta$ while streaming costs $hD + kr$. For fixed acceptable delay $\Delta/2 \le L$, polling cost is at least $rD/(2L)$, growing linearly in $D$; streaming also grows linearly but with slope $h$, typically far smaller than $r/(2L)$ when $L$ is seconds. Push wins when $D$ is large and $k$ is small, because its cost is essentially independent of $D$:
+
+$$C_{\text{poll}} \approx \frac{rD}{2L}, \qquad C_{\text{stream}} \approx hD + kr, \qquad C_{\text{push}} \approx kr + \text{retry overhead}.$$
+
+
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a fleet-telemetry agent runs 20,000 concurrent analysis tasks averaging 12 minutes, each emitting about 8 status updates. Polling every 5 seconds generates $20{,}000/5 = 4{,}000$ requests/second, of which over 99% return an unchanged state; at 2 KB per response that is 8 MB/s of pure "not yet". Streaming holds 20,000 SSE connections and moves only $20{,}000 \times 8$ events over 12 minutes, about 222 events/second. Sensitivity check: if mean duration falls to 20 seconds (a faster model), polling at 5-second intervals costs only 4 requests per task and detection delay averages 2.5 seconds — acceptable for batch consumers, and the operational simplicity of polling may beat maintaining SSE through proxies. If duration instead stretches to 6 hours, streaming holds connections through deploys and laptop sleeps, and push plus a final fetch becomes the only sane default.
+
+### Where each channel fails
+
+SSE through buffering proxies is the silent killer: events are generated promptly but flushed in batches, so the client sees a frozen UI then a burst, and heartbeat comments are the usual fix because they force flushes and detect dead peers. Stream closure semantics matter in v1.0 — closure signals terminal or interrupted state, so a client that treats any close as success will celebrate tasks that actually paused for input; the safe pattern is close-then-fetch to confirm state. Push webhooks fail in the opposite direction: the server retries with backoff, the client's endpoint recovers and receives a burst of stale notifications out of order, and only task timestamps or state monotonicity prevent an old "working" event overwriting "completed". Finally, duplicate delivery is guaranteed eventually in all three channels; consumers keyed by task ID and artifact ID with idempotent application survive it, consumers appending blindly do not.
+
+### Decision rules
+
+- If expected $D$ is under about 30 seconds and no human watches, then poll with backoff or block; streaming infrastructure is not earning its keep.
+- If a human watches and updates arrive more often than every few seconds, then stream, with heartbeats at 15–30 seconds to defeat proxy buffering.
+- If $D$ can exceed the client's process lifetime, or the client is serverless/mobile, then register push for terminal and interrupted states and treat the webhook as a hint to fetch, not as truth.
+- If a stream closes or a webhook arrives, then fetch the task and reconcile by ID and timestamp before rendering or acting.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [A2A project repository](https://github.com/a2aproject/A2A)
+
 ## Cheat sheet
 - Streaming SSE for interactive updates; push webhooks for disconnected/long tasks.
 - v1.0: SendStreamingMessage, SubscribeToTask, StreamResponse; closure = terminal.

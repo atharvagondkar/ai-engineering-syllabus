@@ -95,6 +95,25 @@ Hypothetical: writing assistant with thumbs and edit tracking. After a prompt ch
 
 **Q: Retention policy?** A: Feedback-linked traces retained through triage and curation; aggregates long-term; payloads under standard sensitive-data retention.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Treat feedback as a sampled, self-selected measurement, not as a census of quality. Let $N$ be completed tasks in a window, $n$ the tasks receiving any explicit signal, and $x$ the negative signals. Two different rates answer different questions: the conditional negativity $p=x/n$ describes people who bothered to react, whereas the population burden $r=x/N$ estimates how often a served task provokes a complaint. Confusing them makes a user-interface change that merely makes the thumbs button more prominent look like a quality collapse, because $n$ rises while underlying failures stay fixed. For the conditional rate, sampling uncertainty is approximately $\sqrt{p(1-p)/n}$, so a slice with few reactions cannot support the same conclusion as the global stream even if its percentage looks dramatic.
+
+$$r=\frac{x}{N},\qquad \hat p=\frac{x}{n},\qquad \mathrm{SE}(\hat p)\approx\sqrt{\frac{\hat p(1-\hat p)}{n}},\qquad \text{negatives per 1,000 tasks}=1000r$$
+
+**Second hypothetical (distinct from the worked example).** Suppose a support copilot completes 400,000 tasks in a week, 0.8% receive feedback, and 12% of that feedback is negative. Then $n=3{,}200$, $x=384$, and the burden is $0.96$ negatives per 1,000 tasks. A billing slice with 20,000 tasks, 160 reactions and 32 negatives has $\hat p=20\%$, but its standard error is $\sqrt{0.2\cdot0.8/160}\approx3.2$ percentage points, giving a rough 95% interval of 13.8% to 26.2%. That is still separated from 12%, so investigation is warranted, yet ranking billing against another slice at 17% would be noise-chasing. Sensitivity is dominated by propensity: if a new prompt solicits feedback mainly after long answers, $n$ may double and $\hat p$ may fall without any model improvement, while $r$ can rise simply because more unhappy users were invited to speak. Always report $N$, $n$, $x$, coverage $n/N$, and the rate together, segmented by solicitation surface.
+
+Edge cases begin with identity and timing. A trace identifier returned to a browser is a capability if the feedback endpoint does not check that the caller owns that run; attackers can then poison another tenant's metrics or enumerate valid runs. Duplicate taps, retries, edited comments and a user changing thumbs-down to thumbs-up need an idempotency key and a last-write rule, otherwise one angry session becomes twenty failures. Late feedback is equally treacherous: a correction arriving after trace retention expires joins to nothing, while an edit made for personal style is not necessarily evidence that the original answer was wrong. Regeneration can mean “give me another variant”, abandonment can mean a phone call interrupted the task, and copy can precede pasting into a complaint. Free-text comments may contain credentials or personal data, so promotion into a golden set requires redaction and a check that the linked trace itself is legally retainable.
+
+Decision rules should combine magnitude, volume and corroboration. If a slice has $n<100$ reactions in the window, then aggregate it over a longer period and do not page on its percentage. If negatives per 1,000 tasks rise by at least 50% relative to a matched baseline, the confidence interval for $\hat p$ excludes that baseline, and coverage changed by less than 20%, then open a quality incident and pull linked traces. If coverage jumps first, then treat the movement as instrumentation change until a holdout surface confirms it. If explicit negatives cluster on traces sharing a prompt, retriever or tool version, then freeze that version's rollout before debating global averages. If comments allege safety, privacy or financial harm, then route single cases immediately regardless of rate, because severity is not diluted by a large denominator.
+
+A further refinement is to weight signals by diagnostic value rather than counting every click equally. A bare thumbs-down says something failed; an edit with a large normalised edit distance shows where; an escalation after three regenerations reveals effort already spent. A practical triage score can rank traces by severity, novelty of the failure cluster and slice importance, so reviewers see a representative queue instead of the loudest recent complaints. Track the conversion from feedback to confirmed defect: if hundreds of negatives produce almost no reproducible cases, the capture surface may be collecting taste, latency frustration or misunderstanding of the product boundary. That distinction decides whether the fix belongs in the model, the interface copy or the onboarding flow.
+
+### Sources
+
+- [Langfuse — evaluation scores attached to traces](https://langfuse.com/docs/evaluation/scores/overview)
+- [OpenTelemetry — semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
+
 ## Cheat sheet
 
 - Every feedback event carries trace ID; linked traces force-retained.

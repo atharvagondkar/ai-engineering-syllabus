@@ -94,6 +94,38 @@ Hypothetical: a support agent (A2A) delegates "resolve this billing dispute" to 
 
 **Q5. Can one MCP server serve several A2A agents?** Yes, with per-agent credentials and tenant isolation enforced in the server, not by trusting agents to filter.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Latency and budget arithmetic across the two layers
+
+Inside an A2A agent, MCP tool calls are usually the latency budget. If a task makes $m$ tool calls with latencies $t_1, \dots, t_m$, serial execution costs $\sum t_i$ while parallelising independent calls costs $\max t_i$ plus coordination; the catch is that independence is a semantic property the model must judge, and parallelising calls with hidden dependencies (the second query needs the first's ID) produces errors that cost a full retry round. Expected task latency is better modelled as model time plus tool time plus retry inflation: if each tool call fails transiently with probability $f$ and retries once, expected tool time multiplies by about $(1+f)$, and tail latency is set by the slowest of the parallel calls — with $m$ calls each having p95 latency $t_{95}$, the probability at least one exceeds $t_{95}$ is $1 - 0.95^m$, which for $m = 20$ is 64%. Fan-out therefore trades mean latency for tail latency, and per-tool timeouts with partial-result handling matter more as $m$ grows.
+
+Budget subdivision follows the same shape. The A2A task carries an overall cap on time and cost; internally that cap must be partitioned so one misbehaving MCP server cannot consume it all:
+
+$$B_{\text{task}} \;\ge\; B_{\text{model}} + \sum_{j} B_{\text{tool},j}, \qquad \text{stop when any } B_{\text{tool},j} \text{ is exhausted.}$$
+
+Credential separation is the security analogue of budget subdivision. The peer's A2A token authenticates the peer for specific skills; MCP credentials belong to the agent and scope each tool (read-only database, quote-only payments). Forwarding the peer token to tools collapses both layers into one confused deputy, while minting narrow, audience-bound tokens per tool keeps a compromised tool server from replaying credentials elsewhere.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a claims-triage agent (A2A) internally calls four MCP servers: policy lookup (120 ms p50), document OCR (900 ms), fraud scoring (350 ms), and a payments quoter (200 ms). Run serially, tool time is 1,570 ms p50; the three lookups that do not depend on OCR can run in parallel with it, cutting tool time to about 900 ms, the OCR critical path. Across 30,000 tasks/day, that 670 ms saving is 5.6 worker-hours daily. Sensitivity check: if OCR p95 is 4 seconds, the parallel design's p95 is still OCR-bound near 4 seconds, and adding a fifth parallel tool with p95 2 seconds barely moves the tail — but if OCR is replaced by a cached extraction for repeat documents, hit rate 60%, the critical path shifts to fraud scoring and the next optimisation target changes entirely.
+
+### Composition-specific failure modes
+
+Error translation is where composition leaks: an MCP tool error ("connection refused", a stack trace, a vendor-specific code) must become an A2A task outcome — retryable failure, input-required, or a partial artifact — without exposing internal topology to the peer. Retry storms cross layers when the peer retries the task while the agent retries tools, multiplying load by the product of both retry counts; idempotency keys at the A2A layer and bounded tool retries keep the product sane. Tool-result injection is the inward version of artifact injection: MCP servers return text the model reads, so a compromised or merely verbose tool can steer the agent, and tool outputs need the same data-not-instructions treatment as peer artifacts. Finally, approval gates inside the agent (a refunds tool that pauses for a human) must surface as A2A input-required with a question the peer can route, not as a silent internal wait that looks like a hung task.
+
+### Decision rules
+
+- If tool calls are semantically independent and $m \ge 3$, then parallelise them, but set per-tool timeouts from the tail arithmetic, not the median.
+- If one tool dominates the critical path, then optimise or cache that tool before touching model choice; Amdahl's law applies to agents too.
+- If a credential crosses from the A2A layer into an MCP call, then stop and mint a narrow, audience-bound replacement instead.
+- If a tool needs human approval, then translate the pause into input-required with a routable question and a TTL.
+
+### Sources
+
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+- [Model Context Protocol — Architecture](https://modelcontextprotocol.io/specification/draft/architecture)
+
 ## Cheat sheet
 
 - A2A = agent↔agent outcomes; MCP = agent↔tools operations.

@@ -93,6 +93,41 @@ Hypothetical: support copilot offline score 88% on 600 golden cases. Online, acc
 
 **Q: How big must the golden set be?** A: Big enough that the minimum detectable effect is smaller than changes you care about — compute from variance; hundreds of cases for coarse gates, thousands for 1-point decisions, or use paired comparisons to cut required size.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Power: how big an online delta can you even see?
+
+Offline evals fail by unrepresentativeness; online evals fail by noise. For a binary online metric with baseline rate $p$, detecting an absolute improvement $\delta$ at 80% power and 5% significance needs roughly, per arm,
+
+$$
+n \approx \frac{16\,p(1-p)}{\delta^{2}}.
+$$
+
+At $p=0.30$ (say, task completion) and $\delta=0.01$, $n\approx16\times0.21/0.0001=33{,}600$ sessions per arm. A product with 2,000 sessions daily needs about a month for that read, by which time the model, prompts and user mix have drifted. This arithmetic forces the loop design: offline evals must be sensitive enough to kill most bad changes, because online tests can only adjudicate large effects or accumulate over long windows. It also explains why offline–online correlation, not offline score alone, is the asset to manage. Track pairs of (offline delta, online delta) across releases; if the sign agreement is poor, your offline set measures the wrong thing and adding more cases of the same kind will not fix it. Variance reduction helps online: CUPED-style adjustment using pre-period covariates, and paired designs where the same user or task sees both variants, can cut required $n$ substantially when covariate correlation is high.
+
+Offline sample size has the same structure: a 500-case set with pass rate near 0.8 has standard error $\sqrt{0.8\times0.2/500}\approx0.018$, so release-to-release wiggles under about 3.5 points are indistinguishable from noise unless cases are paired across versions, which they should be — same cases, both models, McNemar-style analysis on discordant pairs.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a support copilot ships a new retriever. Offline, 800 golden cases improve from 71.0% to 74.5% pass, with 92 cases flipping fail-to-pass and 64 flipping pass-to-fail. The net gain is $28/800=3.5$ points, but McNemar's statistic is $(92-64)^2/(92+64)=5.03$, significant at roughly $p=0.025$ — real but modest, and 64 regressions hide inside the improvement. Online, deflection rate moves from 30.0% to 30.6% over 18,000 sessions per arm; the standard error of the difference is about $\sqrt{2\times0.21/18000}\approx0.0048$, so the 0.6-point move is well inside noise. Sensitivity check: had the team pre-registered "ship if offline gain exceeds 2 points with no critical-category regression", the decision is clean; without pre-registration, the ambiguous online number invites motivated reasoning. The 64 regressed cases, clustered by topic, turn out to matter more than either headline: they concentrate in billing disputes, a high-severity slice the aggregate dilutes.
+
+### Edge cases and failure modes
+
+Offline sets leak into training or prompt-tuning, inflating scores while online reality stalls. Online metrics get gamed by the system itself — shorter answers raise satisfaction clicks while resolution falls. Seasonality and marketing launches confound before/after comparisons that lack randomisation. Guardrail metrics (latency, cost, refusal rate) regress while the primary metric improves. Feedback loops: online thumbs-down data, used naively for training, over-represents angry users and easy-to-judge failures. Finally, eval-loop latency: if offline runs take a day, engineers stop running them and the loop exists only on slides.
+
+### Decision rules
+
+- If required online $n$ for your minimum meaningful $\delta$ exceeds two weeks of traffic, then gate on paired offline evals and use online only for guardrails and large effects.
+- If offline and online deltas have disagreed in sign on two of the last five releases, then rebuild offline cases from recent production failures before trusting either.
+- If a change regresses any critical slice by more than its pre-set tolerance, then block release regardless of aggregate gain.
+- If offline pass-rate deltas are under twice the paired standard error, then call it a tie and decide on cost, latency or simplicity.
+- If production failure sampling is not feeding new offline cases monthly, then treat the golden set as stale and discount its verdicts.
+
+### Sources
+
+- [τ-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains](https://arxiv.org/abs/2406.12045)
+- [SWE-bench: Can Language Models Resolve Real-World GitHub Issues?](https://arxiv.org/abs/2310.06770)
+
 ## Cheat sheet
 
 - Offline = controlled gate; online = reality detector; the loop converts failures into tests.

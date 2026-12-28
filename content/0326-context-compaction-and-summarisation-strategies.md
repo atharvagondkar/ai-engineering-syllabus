@@ -97,6 +97,26 @@ Compaction interacts with caching and cost in ways worth measuring: a compacted 
 
 **Q5. Compaction or sub-agent isolation?** Isolation prevents bloat entering the main context — preferable for bulky subtasks. Compaction manages bloat already present. Mature harnesses use both.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Compaction trades recall for room. If a history of $H$ tokens is compressed to $\alpha H$, the freed space is $(1-\alpha)H$, but the probability that any particular early detail survives depends on whether it was recognised as important before its importance was known. Repeated compaction compounds loss: after $m$ rounds, a detail that survives each round with probability $s$ remains with probability $s^m$, and summaries of summaries drift because qualifiers, negations, and exact values are the first casualties. Structured state extraction raises $s$ for checkable fields by copying them verbatim, while prose summarisation keeps narrative coherence at the price of precision.
+
+$$P(\text{detail survives }m\text{ rounds})=s^m,\qquad \text{effective window}\approx W-( \alpha H + P)$$
+
+where $W$ is the window and $P$ the preserved prefix. Triggering compaction at a fixed fill fraction is crude: the right trigger depends on growth rate per step and the cost of a cache-invalidating rewrite. Compact too late and the model reasons in a nearly full, distraction-heavy context; compact too often and each rewrite loses detail and breaks prefix caching.
+
+**Second hypothetical (distinct from the coding-refactor example above).** A research agent with a 128k window accumulates about 6k tokens per source it examines. Without compaction it can examine roughly 18 sources before history crowds out synthesis. Compacting at 70% fill with $\alpha=0.25$ reduces a 90k history to about 22.5k, freeing room for roughly 11 more sources per cycle. In this hypothetical, probe questions about early sources are answered correctly 88% after one compaction, 79% after two, and 68% after three when using prose summaries; structured extraction of claims, figures, and citations raises those figures to 94%, 90%, and 85%. Sensitivity: if sources are mostly redundant, aggressive compaction with $\alpha=0.15$ barely changes synthesis quality and saves about 30% of input tokens; if each source contains unique figures, the same ratio drops probe accuracy below 60% by the second round. The safe ratio is a property of redundancy in the material.
+
+Edge cases: compaction runs mid-reasoning and drops the hypothesis being tested; an unresolved error string is paraphrased so later search cannot match it; commitments made to the user ("I will check X") vanish from the summary; two entities with similar names merge into one; and the summary asserts a conclusion the evidence only suggested, which later steps treat as established. Adversarial content can also survive compaction preferentially if it is phrased as an instruction, while surrounding caveats are summarised away.
+
+Decision rules: if probe accuracy on early-context details falls below 85% after compaction, then move checkable fields to structured verbatim state. If compaction would be the third or later round, then prefer retrieval over the raw archive to further summarisation. If growth per step exceeds about 5% of the window, then trigger compaction at 60–70% fill rather than waiting for 90%. If a detail is an identifier, amount, date, negation, or open commitment, then preserve it verbatim outside the summary. If cache invalidation cost exceeds token savings at the current compaction frequency, then batch compaction at subtask boundaries.
+
+Compaction quality needs its own evaluation harness. Build probe sets from real long tasks: questions whose answers sit early, mid, and late in the history, including exact values, negations, and open commitments, then measure probe accuracy after each compaction round and ratio. Pair that with end-task success, since a summary can preserve trivia while losing the goal. Also compare against alternatives at equal token budget — retrieval over the raw archive, sliding window with pinned state, hierarchical summaries — because compaction is one point in a design space. Choose per workload; a support conversation and a research synthesis rarely share the same optimum.
+
+### Sources
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+- [Lost in the Middle: How Language Models Use Long Contexts](https://arxiv.org/abs/2307.03172)
+
 ## Cheat sheet
 
 - Trigger ~70% window; preserve instructions/IDs/commitments verbatim.

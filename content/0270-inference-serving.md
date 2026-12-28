@@ -59,6 +59,39 @@ Benchmarking throughput with tiny prompts and reporting numbers production promp
 **Q: When does speculative decoding not help?** A: Low draft acceptance (domain mismatch), large batches already saturating compute, or memory-constrained setups where draft model evicts KV cache.
 **Q: How do you capacity-plan?** A: From concurrent users, tokens/sec per user, context distribution and KV bytes/token; load test to SLO, add headroom, scale on queue/KV signals.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Concurrency, cache occupancy and draft acceptance
+
+Little's law links arrival rate, time in system, and average concurrency. In token serving, that concurrency determines how much KV cache must coexist and how large decode batches can become. Batching raises throughput because weight reads are shared, but each added sequence also adds attention work over its own cached context and competes for memory bandwidth. The optimum batch is therefore set by SLOs and cache capacity, not by the largest batch the engine accepts.
+
+$$
+L=\lambda W, \qquad M_{\mathrm{KV}}=L \cdot \bar{n}_{\mathrm{tokens}} \cdot b_{\mathrm{KV/token}}, \qquad E[\mathrm{tokens/pass}]=\frac{1-\alpha^{\gamma+1}}{1-\alpha}
+$$
+
+The final expression estimates speculative-decoding yield when a draft proposes $\gamma$ tokens and each is accepted independently with probability $\alpha$, including the bonus token from verification. Independence is optimistic when draft errors cluster by domain, yet the formula shows why acceptance rate dominates. Prefix caching has a similar conditional benefit: shared system prompts help only if tokenisation, ordering, and cache eviction preserve the shared prefix. Chunked prefill protects decode latency by slicing long prompts, but slicing too finely adds scheduling overhead and delays first token for the long request itself. Admission control is the safety valve when arrival rate temporarily exceeds service rate; without it, queues convert overload into universal timeout.
+
+### A second, quantified scenario
+
+Imagine a chat service receiving $\lambda=38$ requests per second, each spending an average $W=6.5$ seconds generating. Little's law gives average concurrency $L=38 \times 6.5=247$ sequences. If mean resident context is 2,800 tokens and KV storage is 96 KB per token, cache per sequence is about 269 MB and total KV occupancy is roughly $247 \times 269$ MB, or 66 GB. Sensitivity to context is immediate: doubling mean resident context to 5,600 tokens pushes KV demand toward 133 GB, forcing fewer concurrent sequences, more replicas, cache quantisation, or shorter context limits. Speculative decoding sensitivity is also sharp. With draft length $\gamma=4$ and acceptance $\alpha=0.62$, expected tokens per verification pass are $(1-0.62^5)/(1-0.62)\approx2.39$. If domain mismatch drops acceptance to $0.40$, expected yield falls to about $1.65$, and draft-model overhead may erase the gain, particularly at large batch sizes where the target model is already compute-saturated.
+
+### Serving failures behind healthy averages
+
+Averages hide head-of-line blocking from one enormous prefill, a tenant monopolising batch slots, or a small set of requests with extreme output length. Client disconnects can leave sequences generating into the void unless cancellation propagates into the engine. Autoscaling reacts slowly when model loading takes minutes, so queue-based scaling must anticipate rather than merely respond. Quantised models may fit memory yet lose quality on rare languages or structured outputs. Prefix caches can leak timing information across tenants and must respect isolation boundaries. Speculative decoding preserves the target distribution only when verification and sampling are implemented correctly; approximate acceptance rules change outputs. Finally, throughput benchmarks using short prompts and forced output lengths flatter engines that collapse under realistic context mixtures.
+
+### Rules for capacity and admission
+
+- If KV occupancy regularly exceeds $80\%$ of the memory reserved for cache, then cap concurrency or context before latency collapses through preemption.
+- If queue time exceeds execution time at p95, then add capacity or tighten admission rather than tuning decode kernels first.
+- If draft acceptance falls below $0.45$ on production-like traffic, then disable speculative decoding for that slice and reclaim its memory for KV cache.
+- If one tenant can consume over $25\%$ of batch slots, then enforce per-tenant fairness limits and separate interactive from batch traffic.
+- If model load time exceeds the autoscaling reaction window, then keep warm replicas for forecast peaks instead of scaling from zero.
+
+### Sources
+
+- [Efficient Memory Management for Large Language Model Serving with PagedAttention](https://arxiv.org/abs/2309.06180)
+- [Fast Inference from Transformers via Speculative Decoding](https://arxiv.org/abs/2211.17192)
+
 ## Cheat sheet
 - Prefill = parallel, compute-bound; decode = sequential, bandwidth-bound.
 - Continuous batching + paged KV are the two big utilisation wins.

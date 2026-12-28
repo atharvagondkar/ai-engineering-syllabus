@@ -60,6 +60,26 @@ Keeping deprecated paths indefinitely "just in case", retaining the risk. Migrat
 **Q: What changes in trust boundaries after migration?** A: Server operator owns model spend, data terms and filesystem enforcement; host mediates consent and tool approval only.
 **Q: When might host-orchestrated generation still be right?** A: When the host's context/model is the point — server returns structured data, host model reasons, tools remain deterministic.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Deprecation is a cost-transfer decision, and sampling shows why. Under sampling, a server's model spend lands on whichever host user happens to connect, so the server operator's marginal cost per request is near zero while the aggregate cost is real but invisible to them. That invisibility removes every incentive to economise: no reason to cache, truncate inputs, pick a smaller model or set `maxTokens` tightly. Moving the call into the server makes the operator's bill proportional to their design choices, which is precisely the feedback loop you want. The migration arithmetic is then straightforward — the server's new monthly model bill is calls times tokens times unit price, and it should be forecast before the switch, not discovered after.
+
+$$
+\text{monthly cost}=N_{\text{calls}}\times\left(T_{\text{in}}p_{\text{in}}+T_{\text{out}}p_{\text{out}}\right), \qquad \text{budget per tenant}=\frac{\text{monthly cost}}{\text{active tenants}}
+$$
+
+Roots had the mirror-image problem: enforcement by politeness. A host declaring roots tells a well-behaved server where to work, but the server process typically runs with the user's full filesystem permissions, so a buggy or malicious server can read outside the roots and the protocol provides no mechanism to stop it. Replacing roots with explicit parameters only helps if the server then enforces an allowlist itself — canonicalising paths, resolving symlinks before checking the prefix, and rejecting traversal — or runs inside an OS sandbox where the boundary is real. The general principle: a boundary that the constrained party can ignore is documentation, not security.
+
+Consider a hypothetical contract-review server migrating off sampling. It handles 35,000 documents a month; each summarisation sends about 6,000 input tokens and returns 400. At illustrative prices of \$0.50 per million input tokens and \$1.50 per million output, monthly cost is $35{,}000\times(0.003+0.0006)\approx\$126$ — trivial, which is exactly why owning the call is attractive: the operator gains model pinning, redaction and logs for pocket change. Sensitivity check: if documents grow tenfold to 60,000 input tokens, cost rises to about \$1,071 a month, and suddenly chunking, caching by document hash and a smaller extraction model become worthwhile engineering. Under sampling, that tenfold growth would have been billed silently to thousands of host users, none of whom could see or control it. The roots side has a similar sensitivity: an allowlist check that compares raw string prefixes passes `/workspace/../.ssh` style traversal, so the check must run on the canonicalised, symlink-resolved path or it is decorative.
+
+Migration edge cases: hosts that never implemented sampling capability detection will send errors your fallback must handle gracefully during the transition window. Direct provider calls introduce a new secret to protect — a key embedded in a distributed local server package is effectively public, so local servers should read the user's own key from environment or keychain, while remote servers use workload identity. Data-residency terms change when the server operator becomes the model customer; enterprise reviewers will ask whose subprocessors now see the data. Removing roots support can break hosts that relied on it to scope a server, so the replacement (explicit paths, resource URIs, config) needs documentation and a clear error when neither is provided. Logging deprecated-path usage is what turns a guessed removal date into an evidence-based one.
+
+Decision rules: if a server needs model inference, then it calls a provider directly with its own credentials, budgets and pinned model, full stop. If filesystem access is required, then enforce canonicalised allowlists server-side and test traversal and symlink escapes in CI. If deprecated-path usage is still above roughly 1% of sessions near the removal date, then extend dual support once, publicly, rather than breaking hosts silently. If the forecast model bill after migration exceeds the product's per-tenant margin, then add caching and input truncation before migrating, not after the first invoice. If a host genuinely owns the context and model choice, then invert the flow — server returns structured data, host reasons — instead of resurrecting sampling.
+
+### Sources
+- [MCP specification: Sampling](https://modelcontextprotocol.io/specification/2025-06-18/client/sampling)
+- [MCP specification: Roots](https://modelcontextprotocol.io/specification/2025-06-18/client/roots)
+
 ## Cheat sheet
 - Sampling → direct provider API with server's own key, budget, logging.
 - Roots → tool params/resource URIs + allowlists + sandbox enforcement.

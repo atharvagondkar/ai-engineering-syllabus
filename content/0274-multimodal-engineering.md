@@ -59,6 +59,35 @@ Downscaling destroying small text, then blaming the model. Asking for values abs
 **Q: What breaks in video understanding?** A: Temporal sampling gaps, audio-visual misalignment, long-video token cost; mitigate with scene detection, transcript alignment, hierarchical summarisation.
 **Q: How do you evaluate multimodal systems?** A: Stratified golden sets by quality/layout/modality, field-level and grounding metrics, hallucination rate, cost/latency per item.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Resolution is a token budget in disguise
+
+A vision encoder cuts an image into patches — commonly $14 \times 14$ or $16 \times 16$ pixels — then merges or projects them into visual tokens. For an image of width $W$ and height $H$ with patch size $p$ and a merge factor $m$, the token count scales as:
+
+$$
+N_{\text{vis}} \approx \frac{W \cdot H}{p^2 \cdot m}
+$$
+
+The quadratic term is the trap: doubling resolution in each dimension quadruples visual tokens, and attention cost over the combined sequence grows faster still. Legibility, meanwhile, depends on how many patches a character spans. A glyph 10 pixels tall inside a 14-pixel patch grid is sub-patch detail; the encoder may preserve some of it, but small-print tables and footnotes sit exactly in this danger zone. This is why cropping beats upscaling: cropping a region of interest to one quarter of the frame and rendering it at the same pixel dimensions multiplies effective resolution on that region by four in area terms, at unchanged token cost. Tiling strategies in production VLMs formalise this, but the engineer still chooses what gets tiled — a full-page tile grid wastes tokens on margins and logos while starving the dense table that carries the answer.
+
+### Worked numbers: reading utility bills
+
+Suppose a service extracts readings from 90,000 photographed meter bills monthly. Sending each full photo at high resolution costs a hypothetical 2,048 visual tokens and yields 94% field accuracy; a two-stage pipeline first runs a cheap detector to crop the meter window and the billing table, sending two crops totalling 768 tokens, and accuracy rises to 97% because digits are larger relative to patches. At a hypothetical blended price of \$3 per million input tokens, token cost falls from about \$553 to \$207 monthly, while errors drop from 5,400 to 2,700 records. Sensitivity check: vary photo quality so that 20% of submissions are blurry or skewed. Detector crops then misalign on perhaps a third of those, and pipeline accuracy on that slice falls to 85%, dragging overall accuracy to roughly $0.8 \times 97 + 0.2 \times 85 = 94.6\%$ — barely better than the naive approach, though still cheaper. The fix that sensitivity analysis points to is a quality gate: if blur or skew metrics fail, request a retake or route to humans, rather than spending more tokens on an unreadable image.
+
+### Failure modes beyond blur
+
+Charts mislead in a specific way: VLMs read axis labels and legends plausibly but interpolate bar heights poorly, so quantitative chart questions need data-table extraction or code-based measurement, not eyeballing. Handwriting and non-Latin scripts degrade unevenly across models, and an aggregate accuracy number hides a failing language slice. Screenshots introduce stale-state risk — the model describes the UI element that usually sits in a corner rather than the one rendered. Generated images bring their own edge: text rendered inside images is frequently misspelled, and editing models drift identity across iterations. Audio-visual inputs add synchronisation errors, where the transcript belongs to a different moment than the sampled frame being described.
+
+### Decision rules
+
+If the smallest text that matters spans fewer than about two patches at your chosen resolution, then crop or tile before considering a larger model. If visual tokens exceed roughly 60% of total input tokens on a text-heavy task, then test whether OCR text plus a low-resolution image matches accuracy at a fraction of the cost. If a field must be auditable, then require a bounding box and verify the box actually contains the returned value on a sampled basis; grounding accuracy below 95% means the citation feature is theatre. If absent-field hallucination exceeds 1% on your golden set, then add explicit null options and absent-field test cases before launch. If per-item cost is dominated by pages or frames nobody reads, then add a retrieval or scene-detection filter and measure recall of the filter separately. If users submit phone photos, then build the golden set from phone photos — clean scans will flatter every metric you report.
+
+### Sources
+
+- Learning Transferable Visual Models From Natural Language Supervision (CLIP) — https://arxiv.org/abs/2103.00020
+- Visual Instruction Tuning (LLaVA) — https://arxiv.org/abs/2304.08485
+
 ## Cheat sheet
 - Visual tokens scale with tiles/resolution; crop before you upscale model size.
 - OCR = exact text + boxes; VLM = layout + reasoning; validators = truth checks.

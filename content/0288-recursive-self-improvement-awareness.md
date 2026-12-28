@@ -59,6 +59,28 @@ Optimiser and verifier sharing the same model/judge, so blind spots align. Test-
 **Q: How do you govern agent-written artefacts?** A: Version, review, sandbox, eval-gate and rollback like human-written code; provenance recorded.
 **Q: When do you stop an improvement loop?** A: Gains plateau, guardrail regressions appear, verification cost exceeds benefit, or behaviour becomes hard to explain/audit.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The central statistical hazard of an improvement loop is selection bias: when an optimiser tries many candidates and keeps the best-scoring one, the winning score overstates true quality even if every individual evaluation is unbiased. If $K$ candidates have equal true quality and their measured scores carry independent noise with standard deviation $\sigma$, the expected maximum exceeds the truth by roughly $\sigma\sqrt{2\ln K}$. A loop that reports "we gained 3 points" after screening dozens of prompt variants may therefore have gained nothing but noise, and the next loop iteration builds on that phantom. The correction is structural, not rhetorical: select on one set, confirm on a hidden holdout the optimiser never sees, and expect shrinkage between the two numbers.
+
+$$
+\mathbb{E}\left[\max_{i\le K} \hat{q}_i\right]-q \approx \sigma\sqrt{2\ln K}, \qquad \text{promote only if } \hat{q}_{\text{holdout}}-\hat{q}_{\text{baseline}} > 2\,\sigma_{\text{holdout}}
+$$
+
+Self-distillation has an analogous compounding mechanism. If a teacher's outputs contain errors at rate $\epsilon$ and a verifier catches a fraction $v$ of them, the student's training data still carries error rate $\epsilon(1-v)$, and iterating the process without fresh ground truth can amplify systematic mistakes while shrinking output diversity — the model becomes confidently narrower. Verifier quality, not generation volume, bounds the gain, which is why executable checks (unit tests, schema validation, arithmetic) outperform another model's opinion as a filter wherever they exist.
+
+Hypothetical numbers make the bias concrete. A prompt-optimisation loop screens $K=64$ variants on an 800-case eval where score noise is $\sigma=1.2$ points. Expected selection bias is $1.2\sqrt{2\ln 64}\approx3.5$ points, so a reported winner at +4.0 points is consistent with a true gain near +0.5. The team confirms on a hidden 1,500-case holdout and sees +0.8 points, then promotes cautiously with a canary. Sensitivity check: doubling the candidate pool to $K=128$ only raises bias to about $3.7$ points — logarithmic growth means candidate count is not the main lever — whereas halving eval noise to $\sigma=0.6$ by quadrupling eval size cuts bias to roughly $1.7$ points. Money spent on evaluation quality therefore buys more trustworthy improvement than money spent generating more candidates, a conclusion most loop designs get backwards.
+
+Edge cases are where loops quietly turn adversarial. A judge model from the same family as the proposer shares blind spots, so both agree on fluent-but-wrong outputs. Trace mining ingests poisoned or atypical production traffic and teaches the system to optimise for attackers or for one loud customer. Agent-written skills accumulate without deprecation, until contradictory procedures compete and behaviour depends on retrieval luck. Cost is a failure mode too: an optimiser rewarded on quality alone will discover longer reasoning, more tool calls and bigger models, improving the metric while destroying unit economics. Provenance gaps complete the picture — if nobody can tell which behaviours were self-generated, incident response becomes archaeology.
+
+Operating rules: if the optimiser can see a test case, then that case is training data and must be retired from measurement. If holdout gain is under twice its standard error, then treat the change as unproven and either enlarge the holdout or reject it. If a candidate improves the headline metric while worsening any guardrail (cost, refund rate, refusal accuracy) beyond a pre-set bound, then reject it automatically rather than negotiating. If self-generated artefacts cannot be rolled back independently, then autonomy stays at proposal-only. If verification cost per accepted improvement exceeds the value of the measured gain for two consecutive cycles, then pause the loop and fix the verifier first.
+
+A register of active loops keeps this honest at organisational scale: each entry names the proposer, the verifier, the holdout owner, the autonomy level and the last measured holdout gain. Reviewing that register quarterly surfaces loops whose gains have plateaued, verifiers that have drifted into agreement with their proposers, and artefacts nobody owns. Improvement machinery deserves the same asset management as production services, because its failure mode is slow, confident degradation rather than a crash anyone notices.
+
+### Sources
+- [Self-Refine: Iterative Refinement with Self-Feedback](https://arxiv.org/abs/2303.17651)
+- [DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines](https://arxiv.org/abs/2310.03714)
+
 ## Cheat sheet
 - Propose → verify on hidden holdout → human gate → canary → monitor.
 - Proposer never verifies itself; optimiser never sees the test set.

@@ -4,6 +4,9 @@
 <title>Confusion matrices in fraud/credit terms · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="confusion-matrices-in-fraud-credit-terms">Confusion matrices in fraud/credit terms</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Confusion matrices in fraud/credit terms</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,567 words · ~8 min read</div><article><h1 id="confusion-matrices-in-fraud-credit-terms">Confusion matrices in fraud/credit terms</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A confusion matrix cross-tabulates predicted vs actual outcomes: true positives (TP), false positives (FP), false negatives (FN), true negatives (TN). In fraud: TP = fraud caught, FP = good customer blocked/challenged, FN = fraud approved, TN = good transaction approved. In credit: predicting default, TP = defaulter declined, FP = good borrower declined (lost revenue, fairness risk), FN = defaulter approved (credit loss), TN = good borrower approved.</p>
@@ -493,7 +496,24 @@ Fraud catch rate = TP/(TP+FN)  (= recall) ;  false-positive rate = FP/(FP+TN)
 Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)</code></pre>
 <p>Multi-action systems generalise the matrix: approve / step-up authentication / manual review / block — a 4×2 outcome table where step-up converts some FP friction into TP catches at a challenge cost. Swap-set analysis compares champion vs challenger by which applicants/transactions change decision and their observed outcomes. Because outcomes for declined/blocked cases are unobserved (selective labels), cell counts for FP in credit are partly estimated via reject inference or exploration approvals — state that uncertainty.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Transaction scored</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Above threshold? flag/review</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">TP caught | FP friction</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Below: approve</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">FN loss | TN clean</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Transaction scored           |
 +------------------------------+
                 |
@@ -517,9 +537,9 @@ Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)</code></pre>
 | FN loss | TN clean           |
 +------------------------------+
                 |
-              `-- fail / no: block, escalate, or roll back</code></pre>
+              `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: 100,000 loan applications/month, 6% would default. Current policy approves 78,000; among approved, 2,340 default (bad rate 3.0%). Matrix (predict default = decline): TP=3,660, FN=2,340, FP=18,340, TN=75,660. Precision 16.6%, recall 61%. Challenger model at same approval rate: FN falls to 1,950, TP rises to 4,050. At average loss per default $4,200 (LGD×EAD), monthly saving = 390×$4,200 ≈ $1.64M, with approval rate unchanged — a swap-set win. Alternatively hold bad rate constant and approve 2,800 more good borrowers (FP→TN): at $650 lifetime margin each, +$1.82M/month. Same model improvement, two business translations; leadership chooses growth vs loss reduction. Reporting only "AUC +0.02" would have hidden both.</p>
+<p>Hypothetical: 100,000 loan applications/month, 6% would default. Current policy approves 78,000; among approved, 2,340 default (bad rate 3.0%). Matrix (predict default = decline): TP=3,660, FN=2,340, FP=18,340, TN=75,660. Precision 16.6%, recall 61%. Challenger model at same approval rate: FN falls to 1,950, TP rises to 4,050. At average loss per default \(4,200 (LGD×EAD), monthly saving = 390×\)4,200 ≈ $1.64M, with approval rate unchanged — a swap-set win. Alternatively hold bad rate constant and approve 2,800 more good borrowers (FP→TN): at $650 lifetime margin each, +$1.82M/month. Same model improvement, two business translations; leadership chooses growth vs loss reduction. Reporting only "AUC +0.02" would have hidden both.</p>
 <p>Time dimension complicates cells: fraud FN discovered 60 days later restates last month's matrix, so operational reporting should use matured vintages and clearly mark provisional cells. Adversarial adaptation also moves cells — after a blocking rule tightens, attackers probe amounts just below thresholds, converting TP into FN in adjacent segments; matrix monitoring by amount band, channel, and merchant category catches this migration. In credit, macroeconomic shifts move base rates: in a downturn the same score cutoff yields more FN because PDs rise across the book, which is why score-to-PD calibration and cutoff policy are reviewed against vintage bad rates, not set once. Fairness analysis is cell analysis by protected segment: approval-rate ratios, FP-rate parity, and bad-rate parity can conflict mathematically when base rates differ, so teams must choose and document which fairness criterion governs, with legal/compliance input, rather than discovering the trade-off after launch.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Cell</th><th>Fraud meaning</th><th>Credit meaning</th><th>Primary cost</th></tr></thead><tbody>
@@ -537,6 +557,17 @@ Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)</code></pre>
 <p><strong>Q3. Why multi-action matrices?</strong> Step-up/review converts binary errors into cheaper intermediate actions; optimise the full action policy, not one threshold.</p>
 <p><strong>Q4. Swap-set analysis?</strong> Compare decisions changed between policies and their outcomes; isolates incremental value at constant approval/alert rate.</p>
 <p><strong>Q5. Base rate halves; matrix impact?</strong> At fixed threshold, TP halves, FP roughly constant → precision drops sharply; recalibrate threshold or accept new operating point explicitly.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A confusion matrix becomes a decision tool once each cell carries a price and the total is differentiated with respect to the threshold. Write expected value per period as \(V(t)=TP(t)\,v_{TP}-FP(t)\,c_{FP}-FN(t)\,c_{FN}-R(t)\,c_R\), where \(R\) is review volume. Moving the threshold down converts some FN to TP and some TN to FP at rates given by the score densities of positives and negatives at \(t\); the optimum sits where marginal gain equals marginal cost, \(f_{pos}(t)(v_{TP}+c_{FN})=f_{neg}(t)c_{FP}\), which is the density form of the calibrated-probability rule \(p^*=C_{FP}/(C_{FP}+C_{FN})\). In credit, cell prices derive from expected loss \(EL=PD\times LGD\times EAD\) per account, so an FN is not one number but a distribution over exposure and recovery; two models with identical FN counts can differ greatly in loss if one misses high-EAD defaulters. Swap-set analysis formalises champion–challenger comparison at constant approval rate: applicants approved by challenger but declined by champion (swap-ins) and vice versa (swap-outs) should show lower observed bad rate among swap-ins than swap-outs if the challenger truly ranks better. Fairness criteria collide mathematically: when base rates differ between groups, equalised false-positive rates, equalised false-negative rates, and calibration within groups cannot generally hold simultaneously except in degenerate cases (Chouldechova; Hardt et al.), so a team must choose which criterion its context legally and ethically requires:</p>
+<div class="math-display">\[V(t)=TP(t)\,v_{TP}-FP(t)\,c_{FP}-FN(t)\,c_{FN}-R(t)\,c_R,\qquad EL=PD\times LGD\times EAD\]</div>
+<p>Hypothetical sensitivity analysis: a fraud system adds step-up authentication between approve and block. Hypothetically, of 10,000 daily flagged transactions containing 2,000 fraud (20% precision), step-up challenges all 10,000: 70% of fraudsters abandon or fail (1,400 TP-equivalents), 600 fraud pass, 5% of the 8,000 good customers abandon the purchase (400 lost sales at $12 margin = $4,800), and challenge cost is $0.10 each ($1,000). Versus blocking all 10,000 (losing 8,000 good sales, $96,000 margin) or approving all (2,000 fraud × $180 = $360,000 loss), step-up loss is roughly $600\times180+4{,}800+1{,}000=$113{,}800$. Sensitivity: if good-customer abandonment rises to 15%, friction cost becomes $14,400 and total $123,400 — still dominant; if fraud pass-through rises to 60% because attackers hold stolen credentials, fraud loss becomes $216,000 and the ladder needs a harder rung. Pricing each rung under parameter ranges, not point estimates, is what makes the policy defensible.</p>
+<p>Edge cases: FP counts in credit are partly unobservable because declined applicants generate no repayment outcome; reject inference estimates them under assumptions that must be stated, and small exploration approvals (randomly approving a sliver of declines) buy unbiased cell estimates at a known loss budget. Fraud matrices restate as chargebacks mature, so a month's matrix is provisional for 60–120 days. Attackers adapt to thresholds, migrating FN into amount bands just below review triggers; cell monitoring by band and channel catches the migration. A model can improve every cell in aggregate while worsening FP rate for one protected segment, which aggregate value hides. Multi-class and multi-action settings need the full outcome table, not a binarised collapse that hides where errors move.</p>
+<p>Decision rules: (1) No model ships on AUC alone; require the priced matrix at the proposed threshold, at constant approval or alert rate versus champion. (2) Compare challengers by swap sets with observed outcomes, and state how unobserved declined outcomes were estimated. (3) Choose and document the governing fairness criterion with compliance before launch, then monitor cells by segment. (4) Price intermediate actions (step-up, review, limit reduction) as rungs with their own conversion and abandonment rates. (5) Report matrices on matured vintages, marking provisional cells, and re-price when loss, margin, or review costs change.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Chouldechova, "Fair Prediction with Disparate Impact: A Study of Bias in Recidivism Prediction Instruments": https://arxiv.org/abs/1703.00056</li>
+<li>Hardt, Price and Srebro, "Equality of Opportunity in Supervised Learning": https://arxiv.org/abs/1610.02413</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Name each cell in business language with a unit cost; value = Σ cells × costs.</li>
@@ -546,7 +577,7 @@ Approval rate = (TN+FN)/N ;  bad rate among approved = FN/(TN+FN)</code></pre>
 <li>Step-up/review actions turn binary errors into a priced policy ladder.</li>
 </ul></article><nav class='pager'><a href='0007-precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning.html'>&larr; Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</a><a class='next' href='0009-linear-logistic-regression-decision-trees-random-forests-gradient-boosting-xgboo.html'>Linear/logistic regression, decision trees, random forests, gradient boosting (XGBoost/LightGBM) at engineering depth &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

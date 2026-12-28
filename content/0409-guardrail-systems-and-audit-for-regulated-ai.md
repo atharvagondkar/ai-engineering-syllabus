@@ -94,6 +94,39 @@ Hypothetical: agent authorised to issue refunds up to a limit. Policy: refunds �
 
 **Q5. Human review design?** Model answer: risk-tiered queues, exact payloads, reviewer tooling with context, SLAs, quality sampling of approvals, fatigue management.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: threshold choice under asymmetric costs
+
+A guardrail classifier emitting score $s$ with threshold $\tau$ trades false positives against false negatives. Expected cost per decision is $C_{\mathrm{FP}}\cdot P(\text{benign}, s>\tau) + C_{\mathrm{FN}}\cdot P(\text{harmful}, s\le\tau)$, minimised where the marginal trade equals the cost ratio — not where accuracy peaks. When a missed harm costs 100 times a false block, the optimal threshold sits far into false-positive territory, and reporting accuracy alone conceals that choice. Base rates dominate the operational picture: with harmful prevalence $\pi$, precision is $\pi\cdot\mathrm{TPR}/[\pi\cdot\mathrm{TPR}+(1-\pi)\cdot\mathrm{FPR}]$, so at $\pi=0.001$ even a classifier with 99% recall and 1% false-positive rate yields precision near 9% — nine of ten escalations are noise, which is precisely how review queues collapse into rubber-stamping.
+
+$$\tau^* = \arg\min_\tau\ C_{\mathrm{FP}}\,P(\text{benign},s>\tau)+C_{\mathrm{FN}}\,P(\text{harmful},s\le\tau), \qquad \text{precision}=\frac{\pi\,\mathrm{TPR}}{\pi\,\mathrm{TPR}+(1-\pi)\,\mathrm{FPR}}$$
+
+Audit completeness has its own arithmetic: reconstructing an incident needs every link — input, versions, decisions, approvals, tool calls. If each of six record types is captured with 99% reliability independently, complete reconstruction succeeds only about $0.99^6\approx94\%$ of the time; correlated failures (one outage dropping all logs) make the true figure worse, arguing for transactional, append-only capture at decision time rather than best-effort logging after.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a claims-triage agent processes 50,000 cases monthly, of which 0.4% (200) are fraudulent or policy-violating. A guardrail at a chosen threshold catches 95% of violations (190) with a 2% false-positive rate on legitimate cases (about 996 escalations). Reviewers face roughly 1,186 escalations, precision near 16%; at 6 minutes each that is about 119 reviewer-hours monthly. Sensitivity: tightening the threshold to a 0.5% false-positive rate cuts escalations to about 439 and reviewer time to 44 hours, but if recall falls to 85%, missed violations rise from 10 to 30. If each missed violation costs a hypothetical \$2,000 and reviewer time \$60/hour, the loose threshold costs about \$20,000 in misses plus \$7,140 review; the tight one costs \$60,000 plus \$2,640. Loose wins under those prices — and loses immediately if miss cost is \$200. The threshold is a pricing decision wearing a modelling costume.
+
+### Edge cases and failure signatures
+
+Guardrail–model version skew: the classifier was tuned against one model's output distribution and silently degrades after a model upgrade. Policy drift where business rules change in documents but not in the policy engine, so enforcement is confidently wrong. Redaction that destroys audit value — logs so scrubbed that reconstruction is impossible — versus logs so complete they become a breach target. Escalation queues without SLAs during attack spikes, where delay itself becomes denial of service. Deterministic checks (schema, allow-lists, limits) skipped in favour of ML classifiers for things code could decide exactly.
+
+### Decision rules
+
+- If harmful prevalence is under ~1%, then evaluate precision and reviewer-hours at the chosen threshold, not accuracy or recall alone.
+- If escalation precision falls below ~20%, then re-tier: auto-allow low-risk, sample-review medium, human-review only high-severity, or reviewers will stop reading.
+- If a rule can be expressed deterministically (amount, destination, schema), then enforce it in code; reserve classifiers for genuinely semantic judgements.
+- If audit capture is not append-only and version-stamped (model, prompt, policy), then the deployment is not audit-ready regardless of classifier quality.
+- If guardrail latency in series exceeds ~15% of the response-time budget, then parallelise independent checks and cache policy decisions per session where safe.
+
+Evidence retention deserves the same engineering as detection: define retention per record type from the governing regulation, test restoration from immutable storage quarterly, and record who accessed audit data itself. A guardrail programme that cannot produce last quarter's decisions, with versions, within a regulator's deadline has a governance failure independent of its classifier metrics, however strong those metrics look in dashboards.
+
+### Sources
+
+- [NIST AI Risk Management Framework](https://www.nist.gov/document/about-nist-ai-rmf)
+- [NIST AI 600-1: Generative AI Profile (PDF)](https://nvlpubs.nist.gov/nistpubs/ai/NIST.AI.600-1.pdf)
+
 ## Cheat sheet
 
 - Policy as code: input, output, action and audit layers.

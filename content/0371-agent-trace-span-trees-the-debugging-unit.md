@@ -94,6 +94,25 @@ Trace data also becomes a product analytics asset beyond debugging. Aggregated s
 
 **Q: First debugging step with a bad answer?** A: Open the trace, find the first span diverging from expectation — retrieval, tool result, model decision — and fix at that layer instead of prompt-tweaking blindly.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A span tree encodes causality through parent pointers, and its cost and usefulness both follow from tree shape. If an agent performs $d$ sequential steps and each step fans out to $b$ parallel tool or subagent spans, total spans grow as roughly $d(b+1)$ for flat fan-out but multiplicatively when subagents themselves fan out, approaching $(b^{d+1}-1)/(b-1)$ in a full tree. Storage cost is spans multiplied by average attribute bytes, yet debugging value is not linear in span count: the critical path, the longest chain of dependent spans determining wall-clock latency, usually matters more than total work. Self-time for a span is its duration minus the union of child intervals, which distinguishes a slow model call from a parent merely waiting on children. Overlapping siblings must be unioned rather than summed, otherwise parallel tool calls double-count and self-time can go negative. Trace completeness also has a sampling dimension: head sampling that keeps one percent of traces uniformly will keep roughly one percent of rare failure modes, which may be zero examples in a week.
+
+$$T_{\text{self}}=T_{\text{span}}-\left|\bigcup_i T_{\text{child},i}\right|,\qquad N_{\text{spans}}\approx\frac{b^{d+1}-1}{b-1}$$
+
+Take a second hypothetical, distinct from the fabricated-statistic report: a procurement agent runs 18 steps, each spawning three supplier-lookup tools in parallel, for about 72 spans per trace and 2.1 million traces monthly. At an average 1.8 kilobytes of attributes per span, raw span payload approaches 273 gigabytes monthly before indexing, yet the critical path shows one supplier API dominating latency while the other two finish early. Sensitivity analysis on attribute size is decisive: attaching full tool responses averaging 12 kilobytes to every span multiplies storage nearly sevenfold, while storing response references plus a 300-character summary preserves debuggability at a fraction of the cost. Sampling sensitivity matters too. Keeping all error traces plus two percent of successes retains every failure example while cutting volume by roughly ninety percent when errors are rare, but it biases latency percentiles unless sampling weights travel with the data.
+
+Edge cases arise when context propagation breaks across queues, retries create sibling spans that look like independent decisions, or a subagent runs in another process and its spans arrive after the root closes. Clock skew between services can make children appear to start before parents. Extremely deep recursion produces trees that renderers truncate exactly where the failure lives. Orphan spans from crashed processes are evidence, not noise, and discarding them hides the crash boundary.
+
+Decision rules can be mechanical. If self-time exceeds fifty percent of root duration for a model span, then optimise that call before parallelising tools. If span count per trace grows more than twenty percent week over week without a feature launch, then suspect retry loops or fan-out bugs. If attribute payload per span exceeds a budgeted ceiling such as four kilobytes, then move content to referenced storage. If error traces are sampled below one hundred percent, then justify why rare failures can be discarded. If orphan spans exceed one percent of volume, then fix context propagation before trusting tree-based diagnosis.
+
+Trace design should plan for the questions asked during incidents, not only for completeness. Root spans need outcome, user-visible error class and total cost so traces can be filtered before opening trees. Span events mark retries, guardrail interventions and human approvals inside long spans where separate child spans would fragment the story. Links connect traces that are causally related but not parent-child, such as a background job spawned by a request or an evaluation run scoring a production trace. Retention tiers can keep full trees briefly and sampled or error trees longer, provided the sampling policy is documented where analysts will see it before drawing conclusions about frequency.
+
+### Sources
+
+- [OpenTelemetry GenAI semantic conventions](https://opentelemetry.io/docs/specs/semconv/gen-ai/)
+- [OpenInference](https://github.com/Arize-ai/openinference)
+
 ## Cheat sheet
 
 - One trace per run; spans for agent/model/tool/retrieval/subagent; parent IDs encode causality.

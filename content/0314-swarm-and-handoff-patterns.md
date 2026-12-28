@@ -95,6 +95,26 @@ Implementation detail that separates demos from production: handoff must be a st
 
 **Q5. Who is accountable for the final answer?** The system, via the logged handoff chain; design so the last holder confirms resolution explicitly rather than the chat merely ending.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A handoff graph is a Markov chain over agents, not merely a user-interface convenience. Let $P_{ij}$ be the probability that agent $i$ transfers to agent $j$, let $c_i$ be the expected token cost of one visit to $i$, and let $r_i$ be the probability that a visit ends the task. Expected remaining cost $E_i$ satisfies a Bellman-style recursion because a transfer buys another visit rather than a guaranteed answer. If the spectral radius of the transfer submatrix approaches one, expected visits explode even when every individual reply is short; the familiar ping-pong loop is therefore a convergence failure, not just poor manners. Context makes it worse: if each holder appends $a$ tokens and no summary is written, the $n$-th holder reads roughly $na$ history tokens, so cumulative input grows quadratically in handoffs.
+
+$$E_i=c_i+\sum_j P_{ij}E_j,\qquad \mathbf{E}=(\mathbf{I}-\mathbf{P})^{-1}\mathbf{c},\qquad C_{\text{hist}}(n)\approx a\frac{n(n+1)}{2}$$
+
+The inverse exists only when absorption is eventually certain. Practically, estimate $\mathbf{P}$ from logged transfers per intent, solve for expected visits, and compare agents by cost-to-resolution rather than cost-per-turn. A cheap triage agent that transfers 70% of cases can be more expensive than a pricier generalist that closes them.
+
+**Second hypothetical (distinct from the telecom example above).** A travel-disruption swarm has flight, hotel, refund, and human-escalation agents handling 10,000 disrupted itineraries. Flight closes 55% itself, transfers 30% to hotel and 15% to refund; hotel closes 80% but returns 10% to flight when rebooking changes dates; refund closes 90% and returns 5% to flight. Solving the visit equations gives about 1.38 agent-visits per case and, at a hypothetical ₹22 average model-plus-tool cost per visit, ₹30.4 per case before human time. Sensitivity: if hotel-to-flight returns rise from 10% to 25% because date changes are not written into shared state, visits rise to roughly 1.62 and cost to ₹35.6, a 17% increase caused by one missing field. If a structured itinerary object cuts that return rate to 4%, visits fall near 1.29. The lever is state completeness, not a larger router model.
+
+Edge cases are specific. A user changes intent mid-transfer, so the receiving agent answers the previous question. Two agents each believe the other owns refunds under a threshold. A transfer tool fires with a summary but drops consent already given, forcing re-consent. The last holder apologises for a promise made by an earlier holder that was never logged. Language or accessibility needs are treated as topic routing and the user is bounced to a specialist who lacks the original task context. Finally, an adversarial user repeatedly triggers transfers to exhaust budget or reach a more permissive agent; handoff targets are a privilege boundary, not only a routing choice.
+
+Decision rules: if expected visits per resolved case exceed 1.6, then merge the two most mutually transferring agents or add a supervisor for that intent. If any ordered pair $A\to B\to A$ exceeds 3% of sessions, then require new evidence or a changed structured field before the return transfer is allowed. If handoff count reaches 4, then stop peer transfer and escalate with the full chain. If summary fidelity on audited fields (amounts, dates, consent, open promise) is below 98%, then pass structured state verbatim and forbid summary-only transfer. If one agent receives transfers but closes under 40%, then narrow its advertised scope before adding prompt text.
+
+Measurement should separate routing quality from resolution quality. Log the intent at entry, every transfer with its reason code, fields carried, fields dropped, and who closed the case; then report first-agent resolution, transfers per resolution, and repeat-contact rate together. A swarm can look efficient on transfers while failing users who return tomorrow with the same problem. Reason codes also reveal taxonomy defects: if "other" exceeds roughly 10% of transfers, the agent boundaries probably do not match real demand. Finally, test handoffs adversarially with users who change topic twice, contradict earlier statements, and ask the receiving agent to ignore prior constraints, because those are precisely the paths production traffic will find.
+
+### Sources
+- [AutoGen: Enabling Next-Gen LLM Applications via Multi-Agent Conversation](https://arxiv.org/abs/2308.08155)
+- [CAMEL: Communicative Agents for "Mind" Exploration of Large Language Model Society](https://arxiv.org/abs/2303.17760)
+
 ## Cheat sheet
 
 - Handoff = transfer tool swaps active agent, state travels.

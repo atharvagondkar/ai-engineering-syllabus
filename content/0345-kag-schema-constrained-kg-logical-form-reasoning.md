@@ -98,6 +98,26 @@ Hypothetical: a compliance assistant over 5,000 policy documents and a schema wi
 
 **Q: What if the schema is incomplete for a question?** A: Fall back to chunk retrieval via mutual indexing, flag the schema gap, and feed it into schema evolution — never silently force-fit entities into wrong types.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A logical form composes operators whose errors multiply. If plan generation is correct with probability $p_{plan}$, each of $h$ traversals picks the right relation with probability $p_{trav}$, and extraction populated each needed fact with probability $p_{ext}$, success is bounded near $p_{plan}(p_{trav}p_{ext})^h$ unless verification or fallback intervenes. At $p_{plan}=0.92$, $p_{trav}=0.97$, $p_{ext}=0.9$ and $h=3$, that is about 0.61, showing schema discipline cannot rescue sparse extraction. Schema constraints raise precision by rejecting type-invalid triples, but recall falls when true facts do not fit the schema; mutual indexing bounds damage because chunk retrieval can still surface unmodelled evidence. Fanout is hidden cost: traversing from a hub with 50,000 children then filtering is a scan, whereas an indexed attribute filter first can cut work by orders of magnitude, so operator ordering is query optimisation:
+
+$$P(\text{correct chain})\lesssim p_{plan}(p_{trav}p_{ext})^h,\qquad \text{cost}\approx\sum_i \text{fanout}_i\cdot c_i$$
+
+Selectivity estimation matters as in databases: if a filter keeps fraction $s$ of a hub's children, expected intermediate rows are $s$ times fanout, and plans should push selective filters before expensive joins or retrievals.
+
+**Second hypothetical (labelled, distinct):** a pharmacovigilance assistant finds drugs interacting with a compound where trial evidence postdates 2022. The schema has 40 entity types; gold-plan accuracy is 88% on 200 questions and interaction-edge extraction recall is 81%, with two traversals needed, giving optimistic chain success near $0.88\times0.81^2\approx0.58$ before generation. A verifier rejecting implausible intermediate counts, plus chunk fallback for missing edges, lifts measured answer accuracy to 0.74 in this scenario. Sensitivity: expanding schema coverage may raise extraction recall, but each added type creates new plan-confusion options, so plan accuracy must be re-measured. If $h$ grows from two to four at the same rates, chain success roughly halves again, favouring decomposition with per-step checks over one long plan.
+
+Edge cases include units and currencies stored as text, timezone-ambiguous dates, negation extracted as positive assertion, and many-to-many relations flattened into attributes. Alignment can merge same-named companies across jurisdictions. A schema-valid plan can still be semantically inverted, returning suppliers instead of customers with plausible counts. Numeric operators fail quietly when source values mix millions and billions.
+
+Decision rules: if questions need arithmetic, typed filters or audit trails, then logical forms justify schema investment. If gold-plan accuracy is under 85%, then add plan validation, schema-constrained decoding or human review for high-stakes queries. If critical-relation extraction recall is under 0.85, then keep chunk retrieval in every answer path. If intermediate fanout exceeds about 10,000 rows, then reorder operators or require an indexed filter. If the domain schema changes weekly, then prefer freer graph or vector retrieval until concepts stabilise.
+
+Schema evolution is a versioning problem. Adding a relation type changes extraction prompts, alignment rules and valid plans, so graph contents built under schema v1 are not directly comparable with v2; stamp every triple with schema and extractor version, and backfill selectively where questions actually need the new relation. Confidence should propagate through operators: a traversal over edges extracted at 0.7 confidence should not produce an answer stated with certainty, and filtering on a low-confidence numeric attribute should trigger chunk verification. Representing uncertainty as intervals or probabilities in intermediate results lets the final answer hedge precisely where evidence is weak. Human review queues should sample by impact, prioritising low-confidence alignments for high-degree entities, because one wrong hub merge corrupts many future traversals while a leaf error corrupts one. These governance mechanics, unglamorous beside logical forms, determine whether professional-domain accuracy survives contact with changing documents.
+
+### Sources
+- [KAG: Boosting LLMs in Professional Domains via Knowledge Augmented Generation](https://arxiv.org/abs/2409.13731)
+- [From Local to Global: A Graph RAG Approach to Query-Focused Summarization](https://arxiv.org/abs/2404.16130)
+
 ## Cheat sheet
 
 - KAG = schema-constrained KG + mutual graph↔chunk indexing + logical-form hybrid reasoning + knowledge alignment (arXiv:2409.13731).

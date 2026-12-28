@@ -80,6 +80,39 @@ Hypothetical: copilot feature, 2M tasks/month, spend $48k/month ($0.024/task), s
 
 **Q5. When does self-hosting beat APIs on cost?** Sustained high utilisation where GPU cost per token undercuts API pricing after ops overhead — compute break-even with realistic utilisation, not peak.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Routing thresholds come from expected value
+
+Cost per successful task divides all spend by verified successes, which makes reliability part of the price. A routing policy can be derived by comparing expected cost per success across models for a given request class, including retries and human escalation. The cheapest call is not necessarily the cheapest resolution. Prompt caching changes the input-price term only for the stable prefix; variable suffixes, tool outputs, and retrieved chunks still bill at full rate, so cache benefit depends on prefix share as much as hit rate.
+
+$$
+\mathrm{CPS}=\frac{\sum_j \left(T^{\mathrm{in}}_j p^{\mathrm{in}}_j+T^{\mathrm{out}}_j p^{\mathrm{out}}_j+C^{\mathrm{tool}}_j\right)}{S_{\mathrm{verified}}}, \qquad C_{\mathrm{input}}=T_{\mathrm{prefix}}\left[h p_{\mathrm{cached}}+(1-h)p_{\mathrm{full}}\right]+T_{\mathrm{suffix}}p_{\mathrm{full}}
+$$
+
+Agent loops create a heavy-tailed cost distribution because each additional step can trigger more retrieval, tool calls, and context growth. Context often grows superlinearly in spend when every step resends an expanding transcript: step $t$ pays for roughly $t$ prior observations, so total input tokens scale closer to $O(s^2)$ in steps $s$ unless summarisation or truncation intervenes. Budget caps therefore protect against a mathematical tail, not merely user abuse. Attribution must join spend to outcomes at task level; otherwise a model that fails cheaply and transfers work to support staff looks efficient inside the inference ledger while exporting cost to another department.
+
+### A second, quantified scenario
+
+Consider 5.6 million monthly classification-and-drafting tasks. A small model costs $0.006$ dollars per attempt with $88\%$ verified success, while a large model costs $0.031$ dollars with $94\%$ success. Routing $70\%$ of tasks to the small model and $30\%$ to the large gives blended attempt cost $0.7(0.006)+0.3(0.031)=0.0135$ dollars and blended success $0.7(0.88)+0.3(0.94)=0.898$, assuming routing classes retain those rates. Cost per success is therefore about $0.0150$ dollars, versus $0.0330$ dollars for large-model-only. Sensitivity to escalation share is material: if uncertainty sends $50\%$ rather than $30\%$ to the large model, attempt cost rises to $0.0185$ dollars, success to $0.91$, and cost per success to roughly $0.0203$ dollars. The router threshold, not the list price, becomes the dominant financial control. If small-model success on routed traffic falls to $80\%$ because the router misclassifies hard cases, blended success drops to $0.842$ and cost per success rises to about $0.0160$ dollars, before counting extra human review.
+
+### Leakage points in the ledger
+
+Retries after timeouts can bill twice for one user-visible answer, especially when idempotency keys are absent. Evaluation, shadow traffic, red-teaming, and data-flywheel labelling consume inference that product dashboards may omit. Reasoning tokens, image inputs, audio minutes, embeddings, reranking, and vector storage each meter differently, so a token-only model understates multimodal pipelines. Reserved capacity looks cheap at high utilisation and punitive during holidays or launch delays. Currency movement and provider price changes can invalidate budgets set in another quarter. Free tiers and credits mask unit economics until they expire. Tenant-level attribution can also be gamed if shared caches or batch jobs are allocated by crude averages, causing profitable customers to subsidise abusive automation.
+
+### Rules for budgets and optimisation
+
+- If a cheaper route lowers success enough that cost per verified success rises, then revert the route even if cost per call falls.
+- If p99 task cost exceeds twenty times the median, then impose step, token, and dollar caps in the harness and review loop transcripts weekly.
+- If cache hit rate is high but prefix share is under $30\%$ of input tokens, then restructure prompts or trim suffix context before expecting material savings.
+- If one tenant consumes over $10\%$ of feature spend without corresponding revenue, then apply tenant budgets, rate limits, and an abuse review.
+- If forecast utilisation stays below $50\%$ for reserved or self-hosted capacity, then prefer elastic API pricing until sustained demand proves otherwise.
+
+### Sources
+
+- [FinOps Foundation Framework](https://www.finops.org/framework/)
+- [FinOps Open Cost and Usage Specification](https://focus.finops.org/)
+
 ## Cheat sheet
 
 - Cost per successful task is the unit-economics metric; attribute per feature/tenant/task.

@@ -94,6 +94,36 @@ Hypothetical: a RAG assistant over 2 million documents averaging 200 KB is 400 G
 
 **Q5. How do you design for data you may need to delete per user?** Tenant/user keys on every record, crypto-shredding or per-user key deletion for blobs, and deletion propagation jobs into warehouses and vector indexes — designed in, not bolted on.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Storage and egress cost, derived
+
+Object, key-value, relational and warehouse tiers price different things: bytes stored, requests, scanned bytes, and bytes leaving the cloud. The egress term is the one teams forget. If each answer ships $r$ bytes to users or another cloud at price $p_e$ per GB, monthly egress is $30 \cdot Q \cdot r \cdot p_e$ for $Q$ answers/day, which can exceed storage of the entire corpus. Warehouse cost is scanned bytes, so partitioning and clustering change cost by the selectivity factor: a query touching one day of a year of data should scan $\approx 1/365$ of the table if partition pruning works.
+
+$$C_{month}=S\,p_s + N_{req}\,p_{req} + B_{scan}\,p_{scan} + B_{egress}\,p_e,\qquad B_{scan}\approx B_{table}\times \text{selectivity}$$
+
+Key-value session stores invert the profile: storage is trivial, writes dominate, and a hot partition key (one celebrity tenant, one global counter) caps throughput regardless of total provisioned capacity, because per-partition limits apply before table limits. Lifecycle tiering obeys a break-even: moving bytes to a colder class saves $(p_{hot}-p_{cold})S$ per month but adds retrieval fees and minimum-duration charges, so it pays only if access probability per month stays below the ratio of saving to retrieval cost.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a media-grounded assistant stores 8 TB of source PDFs and returns 2 million answers/month, each embedding a 3 MB page image fetched cross-cloud to the model endpoint. Egress is $2\times10^6 \times 3\text{ MB}=6$ TB/month; at a hypothetical \$0.09/GB that is about \$540/month, versus roughly \$184/month to store 8 TB at \$0.023/GB — moving bytes costs triple keeping them. Co-locating the endpoint with the bucket, or sending a 200 KB downscaled image, cuts egress to about \$36/month. Sensitivity: if answers grow tenfold while corpus size is fixed, egress dominates everything and architecture (region placement, caching, response size) matters more than storage class; if instead the corpus grows to 800 TB with flat traffic, lifecycle tiering of cold originals becomes the lever and egress is noise.
+
+### Edge cases and failure modes
+
+Small-object overheads punish naive chunking: millions of 4 KB objects incur per-request and per-object metadata costs and slow listing/replication, so pack chunks into larger files with an index. Eventual consistency windows (now narrow on major object stores, wider on some replicas) cause read-after-write surprises in ingestion pipelines that list-then-process. Cross-region replication silently doubles storage and adds transfer charges, and versioning without lifecycle expiry retains every superseded embedding forever. Warehouse "cheap storage" hides scan cost from unpartitioned dashboard queries and from `SELECT *` in agent-generated SQL; enforce partition filters and byte caps per query. Finally, deleting the object does not delete derived copies — indexes, caches and backups need their own expiry to honour erasure requests.
+
+### Decision rules
+
+- If monthly egress exceeds storage cost, then co-locate compute with data or shrink responses before optimising storage class.
+- If a query pattern scans more than ~10× the bytes it returns, then partition/cluster or pre-aggregate; if selectivity is already high, leave it alone.
+- If access probability per object-month is below ~1% and retrieval latency of hours is acceptable, then archive tiering pays; if audits need instant recall, use infrequent-access instead.
+- If one partition key would take over ~10% of writes, then shard the key (tenant + bucket suffix) before launch, not after throttling.
+
+### Sources
+
+- [AWS — Understanding and managing Amazon S3 storage classes](https://docs.aws.amazon.com/AmazonS3/latest/userguide/storage-class-intro.html)
+- [Google Cloud — Cloud Storage storage classes](https://cloud.google.com/storage/docs/storage-classes)
+
 ## Cheat sheet
 
 - Filing cabinet = S3/GCS/Blob; notebook = DynamoDB/Firestore/Cosmos; ledger = Aurora/AlloyDB/Azure SQL; warehouse = Redshift/BigQuery/Fabric.

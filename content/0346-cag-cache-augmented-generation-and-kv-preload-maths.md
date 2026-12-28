@@ -93,6 +93,26 @@ Hypothetical: a product manual of 60k tokens, 500 questions/day. RAG: each query
 
 **Q: Corpus grows past the window — migration path?** A: Partition by topic into multiple CAG caches with a router, or fall back to RAG over the full corpus with CAG for the hot subset. Measure the crossover before it is forced on you.
 
+## Deep dive — derivations, edge cases and decision rules
+
+KV preload memory is linear in corpus tokens with a large constant. For $L$ layers, $H_{kv}$ key-value heads, head dimension $d_h$ and $b$ bytes per element, bytes per token are $2LH_{kv}d_hb$, the factor 2 covering keys and values. Grouped-query attention reduces $H_{kv}$ below query heads, so models with similar parameter counts can differ several-fold in cache size. Int8 KV halves $b$; latent-attention designs compress differently again, so parameter count never predicts preload feasibility. Amortisation compares one prefill of $N$ tokens against per-query retrieval plus prefill of $k$ retrieved tokens. If prefill cost per token is $c$, edits force re-prefill $u$ times daily, and $Q$ queries arrive daily, CAG wins on compute roughly when $uNc+Qc_q<Q(c_{ret}+kc)$ for small query prefill $c_q$:
+
+$$M_{KV}=N\cdot2LH_{kv}d_hb,\qquad Q>\frac{uNc}{c_{ret}+kc-c_q}\ \text{for CAG compute advantage}$$
+
+Decode still reads the whole cache per generated token, so latency and memory bandwidth grow with $N$ even though document prefill is prepaid. Prefix-cache hits also depend on exact token-prefix match; a changed system prompt invalidates everything after it.
+
+**Second hypothetical (labelled, distinct):** a 60,000-token manual is served by a model with $L=40$, $H_{kv}=8$, $d_h=128$ and fp16 KV. Bytes per token are $2\times40\times8\times128\times2=163{,}840$, so cache is about 9.8 GB before weights and activations. Ten tenant-specific manuals need roughly 98 GB resident if kept simultaneously, turning a neat single-corpus trick into a scheduling problem. Sensitivity: int8 KV halves this to about 49 GB with some quality risk; doubling corpus to 120k tokens doubles memory and per-token decode bandwidth, while query volume does not change memory. Hourly edits mean $u=24$ re-prefills of 60k tokens daily, which retrieval savings must exceed before CAG wins. Hosted prompt caching converts memory into discounted-token economics, but TTL expiry can silently restore full prefill cost.
+
+Edge cases include facts buried mid-context being ignored, one tenant's cache leaking into another session if reset fails, and cache eviction under memory pressure. Access control is all-or-nothing per cache, so mixed-permission corpora cannot share one preload. Long outputs compete with corpus for window space, and multi-turn chat appended after the prefix gradually becomes an uncurated second corpus.
+
+Decision rules: if corpus exceeds about 60% of usable window, then prefer RAG or hybrid retrieved subsets. If distinct corpora times $M_{KV}$ exceeds GPU memory with headroom for weights, then do not keep all caches resident. If edits outpace the amortisation inequality, then use retrieval. If per-user ACLs differ inside the corpus, then partition caches by permission class or disqualify CAG. If needle tests show mid-context recall below target, then chunk and retrieve even when everything fits.
+
+Position and ordering inside the preload are design variables. Placing frequently queried sections near the beginning or end can exploit attention biases, but that is brittle across model versions; test with needle probes at several depths after every model upgrade. Separating stable instructions from corpus, and corpus from conversation, preserves prefix reuse and simplifies reset: truncate to the corpus boundary, never into it. When several corpora share a model, cache scheduling resembles paging — evicting a tenant's KV to serve another imposes re-prefill cost on return, so admission control should weigh query rate per gigabyte of cache. A hybrid pattern often dominates pure CAG: preload the small, stable, high-value core such as policies and glossaries, and retrieve from the long tail. That keeps most latency benefit while bounding memory, ACL scope and staleness to the curated core, and it degrades gracefully as the tail grows.
+
+### Sources
+- [Don't Do RAG: When Cache-Augmented Generation is All You Need for Knowledge Tasks](https://arxiv.org/abs/2412.15605)
+- [Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks](https://arxiv.org/abs/2005.11401)
+
 ## Cheat sheet
 
 - CAG: preload corpus → precompute KV → append query → truncate/reset between queries (arXiv:2412.15605).

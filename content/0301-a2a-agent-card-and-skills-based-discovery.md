@@ -66,6 +66,38 @@ Trusting card contents without TLS/signature/allowlist verification. Vague skill
 **Q: What is the extended Agent Card?** A: A richer card revealed after authentication, keeping sensitive skills/endpoints out of public view.
 **Q: How do you write good skills?** A: Precise capability statements with boundaries, tags and examples, evaluated by routing accuracy.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Routing is a classification problem with a staleness term
+
+Treat skill selection as scoring every advertised skill $i$ against a request $q$: a deterministic filter first removes cards whose security schemes, input modes, or protocol versions the client cannot satisfy, and only survivors reach semantic ranking. That ordering matters because a high text similarity cannot compensate for an unusable OAuth scheme. A useful score is $s_i = \alpha \cos(q, d_i) + \beta t_i - \gamma c_i$, where $d_i$ is the skill description plus examples, $t_i$ is exact tag overlap, and $c_i$ encodes observed latency or price. The margin $m = s_{(1)} - s_{(2)}$ between the best and second-best skills predicts routing reliability better than the top score alone: a top score of $0.91$ with a runner-up at $0.90$ is a coin toss dressed as confidence, whereas $0.78$ against $0.41$ is a clean separation. Calibrate a margin threshold on labelled routing cases and send sub-threshold requests to clarification or a human-curated shortlist rather than letting argmax silently decide.
+
+Caching introduces the second error source. If an endpoint, skill set, or key changes as a Poisson process with rate $\lambda$ per day and the card is cached for $T$ days, the probability that a cached card is stale at use time is
+
+$$P(\text{stale}) = 1 - e^{-\lambda T} \approx \lambda T \quad \text{for small } \lambda T.$$
+
+Total misrouting risk is roughly the sum of ranking error and staleness error, so halving cache TTL only helps when $\lambda T$ is comparable to the ranking error; otherwise you are paying registry traffic to fix the smaller term.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a hospital network indexes 240 agents averaging 6 skills each, so 1,440 skill descriptions compete per request. On 500 labelled requests, top-1 routing is 88% correct, but among the 61% of requests where the margin exceeds $0.12$, accuracy is 97%; the remaining 39% are only 74% correct. Routing the low-margin slice to a clarifying question that resolves 80% of them lifts overall accuracy to about $0.61 \times 0.97 + 0.39 \times (0.8 \times 0.97 + 0.2 \times 0.74) \approx 95\%$, at the cost of one extra turn on roughly a third of requests. Sensitivity check: cards change on average every 20 days ($\lambda = 0.05$/day); a 7-day cache gives $P(\text{stale}) \approx 30\%$ for at least one field having changed, while a 12-hour cache drops that to about 2.5% — but if only endpoint changes matter and those occur every 200 days, the 7-day figure falls to 3.4%, and the shorter TTL buys almost nothing.
+
+### Where discovery breaks
+
+Skill descriptions written as marketing copy collapse margins: ten agents all claiming to "analyse documents intelligently" are indistinguishable to any ranker, and examples that overlap neighbouring skills actively pull traffic across boundaries. Extended cards create a subtler failure — a client that caches the public card and never re-fetches after authentication will route around skills it was entitled to use, while one that caches the extended card across tenants can leak the existence of privileged skills to callers who should never see them.
+
+### Decision rules for card consumers and publishers
+
+- If the top-two margin is below your calibrated threshold (start near $0.10$–$0.15$ cosine units), then clarify or present a shortlist; never let argmax break near-ties for irreversible skills such as payments.
+- If a skill moves money, deletes data, or reads regulated records, then require an allowlisted provider identity plus a verified signature, regardless of registry ranking.
+- If $\lambda T > 0.02$ for endpoint or key fields, then shorten TTL or add conditional revalidation; if it is below $0.002$, spend effort on description quality instead.
+- If an extended card was fetched under one tenant's credentials, then key its cache entry by tenant and never serve it to another caller.
+
+### Sources
+
+- [A2A Protocol — Agent Discovery and Agent Card](https://a2a-protocol.org/latest/topics/agent-discovery/)
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+
 ## Cheat sheet
 - Card = identity + skills + interfaces + capabilities + auth requirements.
 - Discover via /.well-known/agent-card.json, registry or config; verify before trust.

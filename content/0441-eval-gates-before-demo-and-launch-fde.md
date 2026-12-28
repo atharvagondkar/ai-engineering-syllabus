@@ -104,6 +104,27 @@ Hypothetical: an FDE prepares a contract-review agent for launch at a law firm. 
 
 **Q5. What is on the launch-readiness checklist beyond quality?** Security/access verification, audit logging, monitoring and alerts, rollback/kill switch, escalation staffing, training, support rota.
 
+## Deep dive — derivations, edge cases and decision rules
+
+An eval gate is a decision rule applied to a noisy estimate, so its threshold must account for sampling error in the golden set. An observed pass rate $\hat{p}$ on $n$ cases carries standard error $\sqrt{\hat{p}(1-\hat{p})/n}$; gating at exactly the target means a system truly at target passes only half the time, while a system two points below target can still pass on a lucky set. The defensible gate uses the lower confidence bound:
+
+$$\text{pass if } \hat{p} - z_{1-\alpha}\sqrt{\frac{\hat{p}(1-\hat{p})}{n}} \geq p_{\text{target}},$$
+
+or equivalently sizes $n$ so the interval is narrower than the margin that matters. At $\hat{p}=0.93$ and $n=500$, the standard error is about 1.14 points, so a 92% target with a 95% lower bound near 91.1% should not pass — the set is too small to certify the claim. Repeated trials matter for agents: if a task succeeds with probability $s$ per attempt, pass-all-$k$ reliability is $s^k$, so a demo-friendly 90% single-attempt agent is a 59% agent across five independent customer interactions, which is the number operations actually feels.
+
+Second hypothetical: a refund-resolution agent must show at least 95% policy-correct decisions before launch. On a 400-case golden set it scores 96.0%, but the 95% lower bound is about 94.1%, below target, so the gate correctly holds. Expanding the set to 1,200 cases at the same score tightens the bound to roughly 94.9%, still short; either quality must genuinely improve or the target must be renegotiated with the risk owner. Sensitivity: if 8% of golden labels are themselves wrong — plausible where policy changed mid-year — measured accuracy caps near 92% for a perfect agent, and the team would chase a gate that label noise makes unreachable; auditing label quality is therefore part of gate design, not an afterthought.
+
+Edge cases undermine gates quietly. Golden sets leak into prompts and few-shot examples, inflating scores without improving behaviour. Judge models share failure modes with the agent they grade, especially same-family judges rating their own style. Demo sets cherry-picked by the sponsor teach the team to optimise theatre. Distribution shift between historical cases and launch traffic — new product lines, seasonal intents — makes a passed gate stale within weeks. Safety slices are small by construction, so a zero-failure result on 40 adversarial cases bounds the failure rate only below roughly 7% at 95% confidence, a fact that must be stated rather than rounded to safe.
+
+Decision rules: if the lower confidence bound, not the point estimate, misses the target, the gate fails or the set grows. If any zero-tolerance class — fabricated citations, policy violations, PII leakage — appears even once, block launch regardless of aggregate score. If label audit disagreement exceeds about 5%, fix labels before tuning the agent. If judge and human scores diverge by more than a pre-set margin on a calibration sample, suspend judge-based gating. If launch traffic mix differs materially from the golden set, re-weight scores by segment or collect fresh cases before expanding rollout.
+
+Gate design should separate capability evals, which probe what the system might do next and may legitimately score below target, from regression evals, which protect behaviour already promised and must stay green. Mixing the two produces either timid launches or ignored red dashboards. Fresh production failures should enter the golden set continuously, with deduplication so that one loud incident does not swamp the distribution. Human review of a sample of judge verdicts, reported as an agreement rate alongside the gate result, keeps the measurement instrument itself under measurement. The demo then becomes a draw from the same distribution the gate certified, rather than a separate performance.
+
+### Sources
+
+- [Anthropic — demystifying evals for AI agents](https://www.anthropic.com/engineering/demystifying-evals-for-ai-agents)
+- [OpenAI — evaluation documentation](https://platform.openai.com/docs/guides/evals)
+
 ## Cheat sheet
 
 - Golden set: stratified real cases + adversarial, expert-labelled, agreement checked.

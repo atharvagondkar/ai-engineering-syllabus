@@ -97,6 +97,31 @@ Chunking interacts with access control and freshness: chunks inherit document AC
 
 **Q5. What metadata must chunks carry?** Source document, section path, date/version, ACL/tenant, chunk position — for filtering, citation and freshness.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Chunk geometry trades boundary loss against dilution, and both sides can be estimated. Suppose an answer-bearing span has length $a$ tokens, chunks have size $c$, and consecutive chunks overlap by $o$, so chunk starts advance by stride $c-o$. A span is captured whole by some chunk when it fits within a window; spans longer than the overlap risk being split across every boundary they cross. Roughly, the probability a randomly placed span of length $a$ survives intact rises with $o$ and falls as $a$ approaches $c$, which is why overlap near 10–20% of $c$ rescues short spans cheaply but cannot save spans nearly as long as the chunk itself. Index size moves the other way: a corpus of $T$ tokens yields about $T/(c-o)$ chunks, so halving chunk size roughly doubles vectors, storage, and near-duplicate crowding in top-$k$:
+
+$$\text{chunks} \approx \frac{T}{c-o}, \qquad \text{context tokens per query} \approx k \cdot c_{\text{returned}}.$$
+
+Parent–child retrieval decouples the two $c$ values: children sized for matching precision, parents sized for reading completeness, so $c_{\text{returned}}$ can be four times the indexed child without diluting the match. Contextual prefixes shift the trade again, spending ingestion compute to make each chunk's embedding represent its situated meaning rather than its isolated wording; the prefix tokens also enter BM25, which is why contextual chunking helps lexical and dense signals simultaneously.
+
+Second, hypothetical example: a clinical-trial protocol corpus of 40 million tokens is chunked at $c=512$ with overlap $o=64$, giving stride 448 and roughly $40{,}000{,}000/448 \approx 89{,}300$ chunks. Eligibility criteria spans run about 120 tokens, comfortably inside the overlap-protected regime, and recall@5 measures 78%. Sensitivity check: shrinking to $c=256$, $o=32$ doubles the index to about 178,600 chunks and lifts recall@5 to 81% on precise criteria questions, but returned context per query at $k=5$ falls from 2,560 to 1,280 tokens and faithfulness on multi-criteria questions drops, because neighbouring criteria now sit in chunks that were not retrieved. Parent–child with 256-token children and 1,024-token parents keeps the 81% matching recall while returning fuller context, at the cost of storing parents and deduplicating siblings that map to the same parent — the sensitivity analysis points to decoupling, not to a single magic size.
+
+Edge cases: tables split across chunks lose header rows, so a retrieved fragment of numbers arrives without column meanings; repeating headers or keeping tables atomic matters more than token targets. Semantic chunking thresholds tuned on one genre misfire on another, producing thousand-token chunks in repetitive boilerplate and confetti in dialogue. Contextual prefixes generated from a document version that later changes leave chunks describing superseded content, and the prefix's authority makes the staleness harder to spot. Overlap near 50% floods top-$k$ with near-identical chunks, simulating recall while starving diversity. Chunks inheriting the wrong ACL from a merged document create confidentiality failures that no retrieval metric will surface.
+
+Decision rules with thresholds:
+
+- If answer spans routinely exceed half the chunk size, then increase chunk size or adopt parent–child rather than raising overlap beyond about 25%.
+- If near-duplicates occupy more than two of the top five results, then cut overlap, deduplicate by parent, or diversify before blaming the embedder.
+- If the corpus is stable and queried heavily, then contextual chunking's per-chunk ingestion cost amortises; if documents churn daily, then prefer parent–child.
+- If tables, code, or lists form a large share of the corpus, then structure-aware atomic units override any token-size target.
+- If a chunking change alters more than about 5% of chunk boundaries, then treat it as a re-indexing migration with side-by-side recall validation.
+
+### Sources
+
+- [Anthropic, Introducing Contextual Retrieval](https://www.anthropic.com/news/contextual-retrieval)
+- [Late Chunking: Contextual Chunk Embeddings Using Long-Context Embedding Models](https://arxiv.org/abs/2409.04701)
+
 ## Cheat sheet
 
 - Start recursive structure-aware, 256–512 tokens, 10–20% overlap; then ablate.

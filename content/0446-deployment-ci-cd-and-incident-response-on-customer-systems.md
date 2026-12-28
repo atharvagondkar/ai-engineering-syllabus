@@ -101,6 +101,27 @@ Hypothetical: three weeks after launch, a claims agent's escalation rate jumps f
 
 **Q5. What goes in incident communication?** Impact, scope, mitigation, next update time; cadence honoured even when the update is "still investigating".
 
+## Deep dive — derivations, edge cases and decision rules
+
+Incident performance decomposes into detection, triage, mitigation and verification, and only the sum is visible to the customer: $\mathrm{MTTR}=T_{\mathrm{detect}}+T_{\mathrm{triage}}+T_{\mathrm{mitigate}}+T_{\mathrm{verify}}$. On customer systems the FDE rarely controls all four terms; detection may depend on the customer's monitoring, mitigation on their change window, verification on their business users. The error budget converts reliability into a spendable allowance. For an SLO of $99.9\%$ over thirty days, the budget is $0.1\%$ of $43{,}200$ minutes, about $43$ minutes of full unavailability, and burn rate measures how fast that allowance is being consumed relative to plan.
+
+$$B=(1-\mathrm{SLO})\times T_{\mathrm{window}}, \qquad \text{burn rate}=\frac{\text{observed error rate}}{1-\mathrm{SLO}}$$
+
+A burn rate of $2$ sustained for the whole window spends the budget twice over; the same rate for one day of a thirty-day window spends roughly $2/30\approx6.7\%$ of it. Quality incidents need an analogue: define a quality budget, such as escalation rate or judge-score floor, because an agent can be fully available and commercially useless.
+
+**Second hypothetical.** Suppose, hypothetically, a payments firm runs a dispute-triage agent under a $99.95\%$ availability SLO over thirty days, giving a budget near $21.6$ minutes. A bad configuration push takes the agent down for eighteen minutes before rollback, consuming about $83\%$ of the monthly budget in one event. Sensitivity check: had the SLO been $99.9\%$, the same eighteen minutes consumes $42\%$ and the conversation is about prevention; at $99.95\%$ it is about freezing non-essential changes for the rest of the month. Detection time dominates the outcome in both cases: if alerting had fired at minute two instead of minute nine, and rollback authority had been pre-agreed, total impact might have been eight minutes, or $37\%$ of budget. The cheapest reliability investment was therefore the alert and the pre-signed rollback permission, not a more redundant architecture.
+
+Edge cases specific to customer estates bite hard. The vendor may have no production access at all, so mitigation depends on a customer operator reading your instructions over a bridge call; runbooks must be written for that reader. Change freezes around the customer's peak season can make the correct fix undeployable, forcing traffic-shedding or feature-flag workarounds. Schema migrations can make rollback one-way, so the deploy pipeline needs expand-and-contract discipline before the incident, not during it. Model-provider changes can degrade quality with zero errors in your logs, which is why sampled quality alerting matters as much as uptime alerting. Time-zone gaps turn a thirty-minute mitigation into an overnight one if on-call ownership is ambiguous.
+
+Use explicit thresholds. If burn rate exceeds $2$ over a one-hour window, then page a human rather than filing a ticket. If remaining error budget falls below $25\%$ for the window, then freeze feature releases and spend engineering time on reliability until it recovers. If detection time exceeds mitigation time across two consecutive incidents, then invest in alerting before investing in redundancy. If rollback has not been rehearsed on the customer's actual pipeline in the last quarter, then treat the next release as high-risk and shrink its blast radius. If a quality metric breaches its floor while availability stays green, then declare the incident anyway; customers experience wrong answers as downtime with extra steps.
+
+Communication cadence should also be derived rather than improvised: an initial notice within thirty minutes stating impact, scope and next update time, then updates at fixed intervals even when the update is that mitigation is still in progress. Silence is interpreted by customers as either ignorance or concealment, and both interpretations cost more trust than the outage itself. Pre-agreeing templates, severity definitions and who may declare an incident removes negotiation from the worst possible moment to have it.
+
+### Sources
+
+- [Google SRE Book — Managing incidents](https://sre.google/sre-book/managing-incidents/)
+- [Google SRE Workbook — Implementing SLOs](https://sre.google/workbook/implementing-slos/)
+
 ## Cheat sheet
 
 - Releases: signed artefacts, eval gates, customer approvals, canary, independent rollback per version type.

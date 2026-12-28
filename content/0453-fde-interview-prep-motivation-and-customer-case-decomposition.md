@@ -100,6 +100,27 @@ Hypothetical case prompt: "A hospital group wants AI to reduce clinician burnout
 
 **Q5. How do you know the pilot succeeded?** Pre-agreed impact metric versus baseline, eval gates, adoption, guardrails — judged at go/no-go date.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A customer-case answer is scored, implicitly or explicitly, as a weighted rubric: problem decomposition, quantification, AI-fit judgement, pilot design, risk awareness and communication. Modelling your own score that way changes preparation, because an elegant architecture cannot compensate for a missing success metric if quantification carries a fifth of the marks. The sizing derivation inside the case matters most. Workflow value equals users times task frequency times minutes saved times loaded cost per minute times a realistic capture rate, and each factor should be stated as an assumption the interviewer can challenge. Error cost then gates autonomy: expected harm per task is error probability times cost per error, and when that product exceeds the saving per task, the design needs human review regardless of model quality.
+
+$$\text{Value}=U \times f \times s \times c \times \text{capture}, \qquad \text{review if } p_{\mathrm{err}}\times C_{\mathrm{err}} > s \times c$$
+
+Motivation answers obey a similar structure: specific evidence about the work, such as building inside customer constraints, beats generic enthusiasm for the company, because interviewers are scoring predicted retention and judgement under ambiguity, not brand admiration.
+
+**Second hypothetical.** Imagine, hypothetically, a case prompt about an insurer whose underwriters spend ninety minutes assembling submission summaries, with $300$ underwriters handling four submissions a day. If an assistant drafts the summary and saves forty minutes per submission at a loaded cost of one dollar per minute, gross daily value at full capture is $300\times4\times40=\$48{,}000$; at a realistic $50\%$ capture through adoption and editing time, about $\$24{,}000$ a day. Sensitivity check: if only $60$ underwriters handle complex submissions where the saving applies, value falls to roughly $\$4{,}800$ a day, still material but now the pilot should target that segment rather than the whole floor. If extraction errors on risk factors carry an expected cost above the forty-dollar saving per submission, the design flips to draft-plus-mandatory-review with highlighted source fields, and saying so unprompted is exactly the judgement the rubric rewards.
+
+Edge cases in case interviews are mostly self-inflicted. Jumping to a named product or model in minute two signals salesmanship rather than decomposition. Fake precision, such as quoting adoption to two decimal places from invented inputs, undermines otherwise sound arithmetic; ranges and stated assumptions score better. Ignoring the customer's constraints, data access, regulatory review, union or works-council considerations, suggests the candidate has never shipped inside an enterprise. Scoping a pilot with no non-goals invites the interviewer to expand it until it collapses. Forgetting the baseline, what happens if the customer does nothing or buys a simpler tool, leaves the value claim unanchored.
+
+Use time-boxing rules for a forty-five-minute case. If you have not clarified users, workflow and constraints within the first five minutes, then you are building on guesses; ask. If you cannot state the value equation with numbers by minute fifteen, then narrow the workflow until you can. If error cost is high or irreversible, then propose human-in-the-loop by default and justify any autonomy. If the pilot lacks a success metric, a quality gate and a kill criterion, then it is a demo, not a pilot, and should be redesigned before presenting. If your motivation story could be told unchanged to any AI company, then rewrite it around specific customer-facing work you want to do and evidence you have done it.
+
+Practise the case aloud with a timer and a sceptical partner who interrupts with constraint changes: the data cannot leave the region, the budget halves, the sponsor wants launch in four weeks. Strong candidates absorb the change, restate which assumption moved and adjust scope or design accordingly, rather than defending the original plan. That adaptability is close to the daily reality of forward deployed work, and interviewers know it when they see it.
+
+### Sources
+
+- [OpenAI — Interview guide](https://openai.com/interview-guide/)
+- [Anthropic — Forward Deployed Engineer role](https://job-boards.greenhouse.io/anthropic/jobs/5302966008)
+
 ## Cheat sheet
 
 - Motivation: specific fit + past evidence + costs acknowledged + company model connection.

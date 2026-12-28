@@ -93,6 +93,27 @@ Hypothetical: target step 30 ms, draft model step 3 ms, k=4, acceptance 0.75. Ex
 
 **Q5. N-gram speculation use case?** Model answer: workloads copying from context — code refactoring, document editing, extraction — where continuations literally appear in the prompt; near-zero draft cost.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Speculative decoding drafts $k$ tokens cheaply, then asks the target model to verify them in one parallel pass. If each draft token is accepted with probability $\alpha$, assumed independent for a first model, the expected number of tokens produced per cycle includes the bonus token sampled after a rejection or after all drafts accept. That expectation is $(1-\alpha^{k+1})/(1-\alpha)$. Speedup divides expected tokens by cycle cost measured in target-step units: draft cost $k c$, where $c$ is draft step time relative to target, plus verification cost, which is near one target step at small batch but grows when verification positions compete for compute. The independence assumption is optimistic when a draft model systematically misunderstands a domain, because rejections then cluster.
+
+$$\mathbb{E}[\text{tokens/cycle}]=\frac{1-\alpha^{k+1}}{1-\alpha},\qquad \text{speedup}\approx\frac{\mathbb{E}[\text{tokens/cycle}]}{1+kc}$$
+
+**Second hypothetical (distinct from the worked example).** Let acceptance be $\alpha=0.62$ and each draft step cost $c=0.08$ of a target step. With $k=5$, expected tokens are $(1-0.62^6)/0.38\approx2.48$, cycle cost is $1+5\cdot0.08=1.40$, and speedup is about $1.77\times$. With $k=3$, expected tokens fall to about 2.24 but cycle cost falls to 1.24, giving roughly $1.81\times$ — the shorter draft wins. Sensitivity to acceptance is nonlinear: at $\alpha=0.85$ and $k=5$, expected tokens rise to about 4.15 and speedup approaches $2.96\times$ under the same cost model. Conversely, if batching makes verification cost 1.5 target units rather than 1, the $\alpha=0.62$, $k=5$ speedup drops to about $2.48/1.90=1.31\times$, before draft KV memory is considered.
+
+Method choice changes where acceptance comes from. A separate draft model is simple but must stay aligned with the target's tokenizer and distribution; EAGLE-style feature-level drafters and multi-token prediction heads can accept more often but couple deployment to target-model training or checkpoints. N-gram drafting costs almost nothing and shines on repetitive code, logs and structured text, yet collapses on open-ended prose. Correct sampling requires rejection-sampling rules that preserve the target distribution; greedy acceptance shortcuts can silently change outputs. Structured generation adds another constraint, because a drafted token may be probable yet invalid under a grammar. At high batch size, speculation can reduce total throughput even while improving single-request latency, since verification multiplies positions per sequence in a compute-bound regime.
+
+Enable speculation by measured acceptance and batch regime. If $\alpha$ is under about 0.5 for a traffic slice, then shorten $k$ to two or three, or disable drafting for that slice. If $\alpha$ exceeds roughly 0.8 and draft cost stays under a tenth of target cost, then try $k=5$ to $7$ and measure tail latency, not only mean tokens/s. If batch size is large enough that verification raises step time by more than the expected token gain, then route bulk traffic to non-speculative replicas. If output must match a grammar or tool schema, then verify acceptance under the constrained decoder before enabling it. If a target-model update ships, then re-measure acceptance before rollout, because a stale drafter can turn a latency feature into a tax.
+
+Acceptance should be monitored as a production metric by slice, not assumed from a benchmark. Code completion, chat, summarisation and tool calling can have radically different acceptance rates on the same target model, and a prompt change can shift the distribution overnight. Log drafted tokens, accepted tokens, cycle time and batch size together, so speedup claims can be audited against the formula rather than inferred from tokens/s alone. Adaptive controllers can raise draft length when acceptance is high and shrink it when rejections cluster, but they need hysteresis to avoid oscillation. The safest rollout enables speculation for latency-sensitive slices first and expands only where measured goodput improves.
+
+Tree-structured drafting extends the same arithmetic: several candidate continuations are verified together, raising the chance that one path survives, but verification positions and attention-mask complexity grow with tree width, so the optimum is empirical rather than maximal.
+
+### Sources
+
+- [SpecInfer: speculative inference and verification (arXiv:2305.09781)](https://arxiv.org/abs/2305.09781)
+- [Medusa: multiple decoding heads (arXiv:2401.10774)](https://arxiv.org/abs/2401.10774)
+
 ## Cheat sheet
 
 - Draft cheap, verify in parallel, keep accepted prefix plus bonus token.

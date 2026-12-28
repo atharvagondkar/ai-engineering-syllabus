@@ -96,6 +96,27 @@ Hypothetical: `max_num_batched_tokens=8192`, 120 sequences decoding, and a new 6
 
 **Q5. How does the scheduler handle KV exhaustion?** Model answer: admission by block availability, preemption of lower-priority sequences for recompute, and backpressure via waiting queue — visible as queue time in metrics.
 
+## Deep dive — derivations, edge cases and decision rules
+
+The V1 scheduler's central object is a per-step token budget shared by decoding sequences, which contribute one token each, and prefilling requests, which can contribute a chunk. If the budget is $T$, there are $D$ running decodes and the scheduler admits $P$ prefill tokens, the accounting constraint is $D+P\le T$, alongside a sequence-count cap and available KV blocks. Step latency is not determined by token count alone: a useful local model is $t_{\text{step}}\approx a+c(D+P)+g(\text{context lengths})$, where $a$ captures launch and sampling overhead, $c$ is marginal compute per scheduled token, and $g$ grows as attention reads longer KV histories. Raising $T$ therefore improves prefill throughput and time-to-first-token for queued prompts, but each step becomes longer for every user already streaming.
+
+$$D+P\le T=\texttt{max\_num\_batched\_tokens},\qquad t_{\text{step}}\approx a+c(D+P)+g(\text{KV lengths}),\qquad \text{decode throughput}\approx\frac{D}{t_{\text{step}}}$$
+
+**Second hypothetical (distinct from the worked example).** Let $T=4{,}096$ and $D=180$ sequences be decoding. At most 3,916 prefill tokens fit beside them, so a 12,000-token prompt needs four scheduling steps: three chunks of 3,916 and a final 252 tokens, ignoring prefix-cache hits. If a locally measured step takes 55 ms at this budget, the new request waits roughly 220 ms of engine time before its first token, while existing users see inter-token gaps near 55 ms rather than a single unchunked stall. Raising $T$ to 16,384 could prefill the prompt in one step, but if step time scales to about 190 ms, every streaming user absorbs that gap. Sensitivity depends on $D$: when decodes rise to 900, the same 4,096 budget leaves only 3,196 prefill tokens, and when $D$ approaches $T$, admission of new prompts nearly stops even though GPU compute may still be available for a different mix.
+
+Edge cases arise when token accounting and real work diverge. Multimodal placeholders, speculative-decoding verification positions, structured-output grammar work and LoRA adapter switching can make equal token counts unequal in cost. A very long prompt at the head of a first-come queue can block many short interactive requests unless chunking and fairness limits intervene; conversely, strict priority for short requests can starve document analysis indefinitely. KV-block exhaustion can force preemption after admission, turning scheduler optimism into recomputation. CUDA-graph padding may also make small batches cost like the next captured shape, so a theoretically smoother budget does not always produce proportionally faster steps.
+
+Tune from measured SLOs in a fixed order. If p99 inter-token latency breaches while time-to-first-token has headroom, then lower $T$ before adding replicas. If p95 time-to-first-token breaches and inter-token latency is comfortably inside target, then raise $T$ in steps such as 2k, 4k, 8k and 16k, watching preemption and KV utilisation at each point. If running sequences hit the sequence cap while token budget remains unused, then the workload is decode-heavy and needs more KV capacity or replicas, not a larger prefill budget. If one tenant's long prompts repeatedly delay interactive traffic, then separate pools or enforce per-tenant token quotas. If preemptions rise after a budget increase, then revert it: the scheduler admitted work the cache could not sustain.
+
+Operationally, log the scheduler's decisions, not only its outcomes. Per step, record running decodes, prefill tokens admitted, waiting time of the oldest request, KV-block utilisation and preemptions. Those five series explain most latency mysteries: a time-to-first-token spike with low token budget use points at queueing or admission policy, while the same spike at full budget points at genuine compute saturation. Also record how often the sequence cap binds before the token budget, because that pattern signals decode-heavy traffic. Without this decomposition, tuning becomes superstition, with engineers raising and lowering one knob while the binding constraint sits elsewhere.
+
+One more check is fairness across arrival classes: report waiting time and first-token latency separately for short interactive prompts and long document prompts, because a single average can hide systematic starvation of whichever class the budget policy disfavours.
+
+### Sources
+
+- [vLLM V1 user guide](https://docs.vllm.ai/en/v0.12.0/usage/v1_guide/)
+- [PagedAttention / vLLM paper (arXiv:2309.06180)](https://arxiv.org/abs/2309.06180)
+
 ## Cheat sheet
 
 - V1 = decoupled API/tokenisation + EngineCore + token-budget scheduler.

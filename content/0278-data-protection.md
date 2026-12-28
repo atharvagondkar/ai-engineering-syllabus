@@ -60,6 +60,35 @@ Treating embeddings as anonymised and sharing indexes across tenants. Filtering 
 **Q: How do you honour deletion requests?** A: Data map of every copy — documents, chunks, embeddings, caches, logs, datasets, backups — with propagation jobs and verification tests.
 **Q: What do you check before sending data to a provider?** A: Retention/training terms, region, sub-processors, security certifications, DPA, and whether zero-retention is actually enabled.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Why embeddings and caches are copies, not derivatives
+
+An embedding is a lossy compression of its source text, and lossy is not the same as anonymous. Given access to the embedding model, an attacker can optimise a candidate text whose embedding approaches a target vector, recovering much of the original wording — enough to expose names, figures and diagnoses. Membership inference is cheaper still: checking whether a known person's record is in the index by measuring cosine similarity $\cos(\theta)$ to a probe. Caches create a second, quieter copy. A semantic cache that returns a previous answer without re-checking permissions effectively publishes that answer to whoever asks a similar question, and its key design decides whether that is a feature or a breach. The governing principle is inheritance: every derived artefact — chunk, embedding, cache entry, trace, fine-tuning example — carries the classification, ACL and retention clock of its source:
+
+$$
+\text{policy}(\text{derived}) = \text{policy}(\text{source}), \qquad \text{delete}(\text{source}) \Rightarrow \text{delete}(\text{all derived})
+$$
+
+If your pipeline cannot enumerate the derived artefacts for a given document, it cannot honour deletion, and that gap should be treated as a launch blocker for regulated data rather than a backlog item.
+
+### Quantified scenario: a legal-discovery assistant
+
+Imagine indexing 1.4 million documents for a law firm, averaging 6 chunks each — 8.4 million vectors. A client matter closes and its 22,000 documents must be purged. With lineage metadata, deletion targets about 132,000 vectors plus cache entries, verifiable by sampling queries that must return nothing from that matter. Sensitivity: vary the chunking so overlap doubles chunk count to 12 per document. Storage and index cost roughly double, retrieval recall improves marginally, but the deletion surface also doubles and purge verification time grows; worse, overlapping chunks mean a redacted passage may survive inside a neighbouring chunk that straddles the redaction boundary. Now vary retention instead: keeping prompt traces for 180 days rather than 30 multiplies the volume of client text sitting in the observability tool by six, for debugging value that decays after the first fortnight. Both variations show the same shape — convenience parameters set early quietly set the size of the liability.
+
+### Edge cases engineers miss
+
+PII hides in filenames, image EXIF data, spreadsheet cell comments and document metadata, not just body text. Redaction that replaces a name but leaves a rare job title plus city plus date still identifies the person — quasi-identifiers combine. Backups restore deleted data unless deletion tombstones replay after restore. Fine-tuning on support transcripts bakes personal data into weights where no delete key exists; the only remedy is retraining. Provider-side copies count too: an API with 30-day abuse-monitoring retention is a data location your register must list. Finally, group membership sync lag means a transferred employee may retain retrieval access for hours after their role changes, which matters most exactly when someone leaves under a cloud.
+
+### Decision rules
+
+If a document's ACL cannot be expressed as metadata the vector store can filter on, then keep it out of the shared index and use a separate collection. If deletion of a test document cannot be verified across index, cache and traces within your stated window, then do not ingest regulated data until it can. If redaction recall on a labelled sample falls below about 98% for direct identifiers, then add a second detector or human review for that data class. If a workflow needs real values downstream, then tokenise into a vault with its own access control instead of sending raw values to the model. If trace retention exceeds 30 days, then justify it in writing and redact prompts before storage. If a provider cannot contractually commit to no training on your inputs and a defined retention period, then route confidential data elsewhere or self-host.
+
+### Sources
+
+- Regulation (EU) 2016/679 (GDPR), EUR-Lex — https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679
+- NIST Privacy Framework — https://www.nist.gov/privacy-framework
+
 ## Cheat sheet
 - Map every copy: prompts, embeddings, caches, traces, datasets, backups.
 - ACL filter inside retrieval; tenant in index scope and cache keys.

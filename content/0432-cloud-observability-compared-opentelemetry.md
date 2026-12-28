@@ -99,6 +99,27 @@ Hypothetical: an agent platform emits 2 million traces/day averaging 14 spans an
 
 **Q5. Which alerts page a human for an AI system?** Quality-score drop, safety-filter spike, tool error rate, cost-per-task anomaly, latency SLO burn — with runbooks attached.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Observability design is a sampling problem under a cardinality budget. Suppose a defect affects a fraction $q$ of traces and you retain $n$ sampled traces from the affected window; the probability of capturing at least one defective trace is $P=1-(1-q)^n$, so detecting a 0.1% defect with 95% probability needs
+
+$$n \geq \frac{\ln(0.05)}{\ln(1-0.001)} \approx 2{,}995 \text{ retained traces},$$
+
+regardless of how many millions were emitted. Tail-based sampling changes the effective $q$: retaining all error and slow traces concentrates the sample where defects live, which is why a 5% tail-sampled stream can out-detect a 50% head-sampled one for rare failures, while head sampling remains unbiased for rate estimation. Cost scales with retained bytes, $C = V \cdot s \cdot b \cdot (c_{\text{ingest}} + c_{\text{store}} \cdot T)$ for volume $V$, sample rate $s$, bytes per trace $b$ and retention $T$, but query cost and index cardinality scale with distinct label combinations: tagging spans with user id or prompt hash creates unbounded series that can cost more than the trace payload itself. Keep high-cardinality identifiers in trace attributes, and only bounded dimensions — model version, tool name, tenant tier, outcome class — on metrics.
+
+Second hypothetical: a coding agent emits 5 million traces daily at 22 KB each, about 110 GB unfiltered. Head sampling at 10% retains 11 GB, yet a regression affecting 0.05% of sessions in one repository language yields an expected 25 defective traces before sampling and only 2.5 after, giving roughly a 92% chance of seeing at least one but almost no ability to estimate its rate or compare versions. Switching to tail sampling that keeps every trace with a tool error, a judge score below threshold, or latency above the p99, plus a 2% uniform baseline, retains a similar volume while capturing nearly all defective traces. Sensitivity: if average trace size doubles because full prompts are attached, retained volume doubles with no detection gain, whereas redacting prompts to hashes plus a separately governed sample cuts bytes per trace by an assumed 60% and funds a higher baseline rate.
+
+Edge cases are mostly silent. Clock skew across services makes span waterfalls show negative durations and misattributes latency to the model. Sampling decisions made independently per service fragment traces, so the gateway's decision must propagate in trace context. GenAI semantic conventions evolve, and emitting a renamed attribute without pinning the convention version breaks dashboards exactly during an incident. Judge scores attached asynchronously may land after the trace is sampled out, orphaning the quality signal. PII redaction applied after export to a vendor backend is not redaction at all from a compliance standpoint; it must happen in the collector pipeline before egress. Finally, cost-per-task metrics mislead when retries are untagged, because a failing tool loop inflates tokens while looking like model spend.
+
+Decision rules: if a defect class matters at rate $q$, then set retained volume from the detection formula, not from a percentage habit. If an attribute's distinct values can exceed roughly ten thousand, keep it off metric labels. If error or escalation traces are not retained at 100%, treat quality dashboards as estimates and label them as such. If judge coverage falls below the pre-set fraction of sampled traces, block quality-based alerting conclusions until coverage recovers. If telemetry spend exceeds a fixed share, say 3–5%, of inference spend, cut payload size and retention before cutting error-trace capture.
+
+Trace exemplars linking metrics back to example traces close the loop between aggregate alerts and debuggable evidence, and they should be sampled deliberately from the tail rather than whichever trace happened to be retained. Retention tiering follows the same logic: hot storage for days, cheaper object storage for weeks, and only aggregated metrics beyond that, because the marginal debugging value of a raw span decays far faster than its storage bill. For agent systems specifically, token counts, tool-call counts and judge verdicts belong on the root span so that cost and quality can be sliced without reconstructing the tree. A useful discipline is to define three questions every dashboard must answer — is quality holding, what does a successful task cost, and which segment changed — and delete panels that answer none of them.
+
+### Sources
+
+- [OpenTelemetry documentation](https://opentelemetry.io/docs/)
+- [OpenTelemetry semantic conventions](https://opentelemetry.io/docs/specs/semconv/)
+
 ## Cheat sheet
 
 - OTel + OTLP + collector = instrument once, route anywhere; GenAI conventions standardise LLM spans.

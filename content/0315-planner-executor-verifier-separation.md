@@ -94,6 +94,26 @@ Role separation also clarifies model selection and permissions. The planner need
 
 **Q5. How do you measure verifier quality?** Seed known-bad artifacts and measure catch rate; seed known-good ones and measure false-rejection. Report both before trusting the gate.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Separation pays only when verifier errors are sufficiently independent of executor errors. Let the executor produce a wrong artefact with probability $e$, and let the verifier catch a wrong artefact with sensitivity $s$ while falsely rejecting a correct one with probability $f$. A single pass ships an undetected error with probability $e(1-s)$. Rework loops change the arithmetic: false rejects add cost, missed errors add harm, and correlated blind spots cap the benefit. If both roles share the same mistaken interpretation, $s$ conditional on that error class is near zero however impressive aggregate verifier accuracy looks. Independence is therefore a property of information and incentives — different tools, raw sources, and criteria fixed before execution — not of having two prompts.
+
+$$P(\text{bad ship})=e(1-s),\qquad E[\text{rounds}]\approx\frac{1}{1-ef-(1-e)f},\qquad \text{value}=e\,s\,L-C_v-\frac{f}{1-f}C_r$$
+
+Here $L$ is loss from a shipped error, $C_v$ verification cost, and $C_r$ rework cost. The verifier is worthwhile when avoided loss exceeds its direct plus false-reject cost. This also explains why verifying cheap, reversible drafts with an expensive judge can destroy value, while verifying payments, deletions, or external messages is almost always justified.
+
+**Second hypothetical (distinct from the data-migration example above).** A contract-redlining system drafts clauses, then a verifier checks defined terms, dates, liability caps, and cross-references against the source term sheet. Suppose 18% of drafts contain a material defect, the verifier catches 85% of defects, and it falsely flags 6% of clean drafts. Undetected defects fall from 18% to $0.18\times0.15=2.7\%$. If a material defect costs a hypothetical ₹80,000 in renegotiation and delay, expected loss falls from ₹14,400 to ₹2,160 per contract; against ₹900 verification and about ₹380 expected rework, separation is clearly positive. Sensitivity: if shared misreading of the term sheet cuts conditional sensitivity to 40%, undetected defects are 10.8% and expected loss ₹8,640 — still better, but the next rupee should buy an independent source extraction, not a second similar judge. If defect rate were only 2% and loss ₹10,000, avoided loss would be about ₹170, below verification cost.
+
+Edge cases: the planner writes acceptance criteria so vague that any output passes; the executor optimises the checklist while violating the unstated goal; the verifier sees the executor's confident rationale and anchors on it; criteria are edited after seeing output, converting verification into rationalisation; the verifier checks format because format is easy, while semantic errors pass; and infinite repair loops oscillate between two defects, each fix reintroducing the other. A subtler failure is responsibility diffusion: the executor becomes sloppier because "the verifier will catch it," raising $e$ enough to offset $s$.
+
+Decision rules: if $e\,s\,L < 2(C_v+fC_r)$, then use deterministic checks or sampling instead of full verification. If verifier and executor share model, context, and tools, then assume conditional sensitivity is at most half the measured headline until error-class audits prove otherwise. If false rejects exceed 10% of clean work, then fix criteria precision before adding repair rounds. If two repair rounds fail the same criterion, then escalate to a human or replan; do not run a third identical loop. If the action is irreversible or externally visible, then verify before execution regardless of average cost.
+
+Criteria design deserves the same care as model choice. Each acceptance test should name the artefact, the source of truth, the tolerance, and the failure action, so verification is reproducible rather than impressionistic. Prefer deterministic checks — schemas, totals, link resolution, unit tests — wherever the property is mechanical, reserving model judgement for genuinely semantic criteria such as tone, completeness, or argument quality. That ordering also makes audits possible: when a bad artefact ships, the team can tell whether the criterion was missing, the check was wrong, or the executor ignored a correct rejection. Without that distinction, every incident produces the same vague remedy of adding another reviewer.
+
+### Sources
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+- [Reflexion: Language Agents with Verbal Reinforcement Learning](https://arxiv.org/abs/2303.11366)
+
 ## Cheat sheet
 
 - Plan with criteria first; execute; verify independently; repair bounded.

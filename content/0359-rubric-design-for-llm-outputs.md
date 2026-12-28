@@ -91,6 +91,41 @@ Rubrics also need maintenance as the product evolves. When a new failure class a
 
 **Q: Rubric vs reference-answer comparison?** A: Reference-based scoring suits tasks with one right answer; rubrics suit open-ended quality. Combine: correctness against reference, rubric for the rest.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Rubrics as measurement: reliability before validity
+
+A rubric criterion is useful only if different judges — human or model — apply it consistently. For a binary criterion, Cohen's kappa corrects observed agreement $p_o$ for chance agreement $p_e$:
+
+$$
+\kappa=\frac{p_o-p_e}{1-p_e}.
+$$
+
+Kappa punishes skewed criteria: if 95% of outputs pass "no disallowed content", two judges agreeing 96% of the time may still yield modest $\kappa$, because chance agreement is already high. That is not a defect; it warns that the criterion carries little discriminative information in this population. For graded scales, intraclass correlation or Krippendorff's alpha plays the same role. The design implication is to pilot every criterion on 50–100 outputs with two independent judges, compute agreement, and rewrite or drop criteria below about $\kappa=0.6$ before scaling — vague criteria like "helpfulness: 1–5" routinely land near 0.3, while behaviourally anchored criteria ("states the refund amount and timeline: yes/no") exceed 0.8.
+
+Weighting is the second hidden decision. A composite score $S=\sum_i w_i s_i$ with weights chosen by intuition lets many minor criteria outvote one critical failure. Gating criteria (safety, factual correctness on the main claim) should be multiplicative or pass/fail gates, not additive terms: an answer that is beautifully formatted and wrong must not average out to acceptable. Where trade-offs are real, weights should be elicited from consequences — what does failing this criterion cost a user — rather than from round numbers.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, a rubric for medical-information answers has five 1–5 criteria: accuracy, completeness, empathy, formatting, brevity, equally weighted. Model A scores accuracy 2 but 5 on everything else, composite $4.4$; model B scores accuracy 5, completeness 4, empathy 3, formatting 3, brevity 3, composite $3.6$. Equal weighting crowns the dangerous model. Restructuring with accuracy as a gate (below 4 fails outright) and weighting the rest by user-impact reverses the ranking. Sensitivity check: in a pilot, empathy agreement is $\kappa=0.38$ while accuracy-with-reference is $\kappa=0.81$; keeping empathy at high weight injects judge noise directly into release decisions, so either anchor empathy behaviourally ("acknowledges the concern before advising") and re-pilot, or cut its weight until reliability improves. If anchoring lifts $\kappa$ to 0.65, empathy can stay as a minor criterion; if it stays under 0.5 after two rewrites, drop it from gating and track it qualitatively.
+
+### Edge cases and failure modes
+
+Rubric stuffing: twenty criteria where five matter, diluting signal and multiplying judge cost. Halo effects, where fluent writing inflates accuracy scores when the same judge scores all criteria in one pass — separate passes or criterion order randomisation helps. Scale compression: judges cluster at 3–4 on 1–5 scales, so binary or three-point anchored scales often discriminate better. Rubrics written against one model's style penalise equally good different styles. Adversarial outputs can satisfy surface criteria (citations present, confident tone) while failing substance, which is why at least one criterion must check content against a reference. Finally, rubric drift: criteria edited mid-experiment invalidate comparisons across the edit.
+
+### Decision rules
+
+- If a criterion's pilot $\kappa$ is under 0.6, then rewrite it with behavioural anchors and re-pilot; under 0.5 after two rewrites, remove it from gating.
+- If failing a criterion can harm users, then make it a gate, never an additive term that style points can offset.
+- If judges use fewer than half the scale points in a pilot, then collapse to binary or three anchored levels.
+- If criteria exceed about eight, then justify each by a distinct failure it catches or merge the rest.
+- If the rubric changes, then re-score a fixed calibration set under both versions before comparing across the change.
+
+### Sources
+
+- [Judging LLM-as-a-Judge with MT-Bench and Chatbot Arena](https://arxiv.org/abs/2306.05685)
+- [G-Eval: NLG Evaluation using GPT-4 with Better Human Alignment](https://arxiv.org/abs/2303.16634)
+
 ## Cheat sheet
 
 - Dimensions from failure taxonomy; 3–6 analytic dimensions, anchored levels with examples.

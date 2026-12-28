@@ -93,6 +93,42 @@ Hypothetical: 200 labelled queries, production top-k=5. Results: recall@5 = 0.78
 
 **Q: How do these metrics gate releases?** A: Thresholds on recall@k and faithfulness with statistical comparison to the previous version (paired tests), blocking on regressions beyond noise, warning on small deltas.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Where the nDCG discount comes from
+
+nDCG encodes an assumption about user attention: the value of a relevant document decays logarithmically with rank. Discounted cumulative gain sums graded relevance $\text{rel}_i$ at rank $i$ with discount $1/\log_2(i+1)$:
+
+$$
+\text{DCG@}k=\sum_{i=1}^{k}\frac{2^{\text{rel}_i}-1}{\log_2(i+1)}, \qquad
+\text{nDCG@}k=\frac{\text{DCG@}k}{\text{IDCG@}k},
+$$
+
+where IDCG is the DCG of the ideal ordering. The exponential gain $2^{\text{rel}}-1$ makes a grade-3 document worth seven grade-1 documents before discounting, which is a strong value judgement smuggled into the metric: if your grades are really "useful" versus "essential", that ratio may be right; if grades are noisy annotator labels, it amplifies label noise at the top. The log discount implies rank 2 retains $1/\log_2 3\approx0.63$ of rank 1's value and rank 10 retains $1/\log_2 11\approx0.29$ — far more generous than click data usually shows for search, but arguably right for RAG, where the generator reads all $k$ chunks regardless of order. That last point matters: for RAG, recall@k often predicts answer quality better than nDCG, because position mainly affects the generator through lost-in-the-middle effects rather than through a human stopping early. Report both, but weight recall@k at your actual context size when deciding retriever changes.
+
+MRR has the opposite profile: it cares only about the first relevant result, $\text{MRR}=\text{mean}(1/\text{rank}_{\text{first}})$, suiting known-item search and poorly suiting multi-hop questions needing three passages.
+
+### A second quantified example (hypothetical)
+
+Suppose, hypothetically, 250 labelled queries each have exactly 4 relevant chunks, and your retriever returns top-10 with relevant chunks at ranks 1, 3, 7 for a typical query (the fourth missed). Recall@10 is $3/4=0.75$, precision@10 is $0.30$, reciprocal rank is $1.0$. With binary relevance, DCG@10 $=1/\log_2 2+1/\log_2 4+1/\log_2 8=1+0.5+0.333=1.833$; ideal DCG with ranks 1–4 is $1+0.631+0.5+0.431=2.562$, so nDCG@10 $\approx0.716$. Now sensitivity: a reranker that moves ranks 7→2 and 3→4 without finding the missing chunk gives DCG $=1+0.631+0.431=2.062$, nDCG $0.805$ — a headline gain of 9 points — while recall@10 is unchanged at 0.75, so the generator still lacks the fourth fact. If instead retrieval finds the fourth chunk at rank 10, DCG rises only to $1.833+0.289=2.122$ (nDCG $0.828$) but recall hits 1.0. Optimising nDCG alone would prefer the reranker change that leaves answers incomplete; pairing it with recall@k exposes the trade.
+
+### Edge cases and failure modes
+
+Incomplete relevance labels (pooling bias) penalise systems that find relevant chunks outside the original pool — a real risk when comparing a new embedding model against labels built from the old one. Duplicate and near-duplicate chunks inflate recall while wasting context slots. Context precision from LLM judges conflates topical relatedness with actual usefulness for the answer. Faithfulness can be gamed by extractive copying that answers a different question than asked. Small query sets make nDCG differences of 0.01–0.02 pure noise; with 250 queries and per-query standard deviation near 0.3, the standard error is about $0.3/\sqrt{250}\approx0.019$.
+
+### Decision rules
+
+- If the generator consumes all $k$ chunks, then gate retriever changes on recall@k first and use nDCG only as a tie-breaker.
+- If nDCG improves but recall@k is flat across two releases, then suspect reranking cosmetics and audit missing-fact failures in answers.
+- If labelled queries number under 400, then treat nDCG deltas below 0.03 as undecided and expand labels before shipping on that basis.
+- If relevance grades come from a single annotator without agreement checks, then use binary gains ($\text{rel}$ instead of $2^{\text{rel}}-1$) to avoid amplifying label noise.
+- If faithfulness rises while answer correctness falls, then check for extractive copying and add a correctness metric before celebrating.
+
+### Sources
+
+- [RAGAS: Automated Evaluation of Retrieval Augmented Generation](https://arxiv.org/abs/2309.15217)
+- [BEIR: A Heterogeneous Benchmark for Zero-shot Evaluation of Information Retrieval Models](https://arxiv.org/abs/2104.08663)
+
 ## Cheat sheet
 
 - Funnel: recall@k (found?) → MRR/nDCG (ranked?) → context precision (noise?) → faithfulness (used honestly?).

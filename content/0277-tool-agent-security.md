@@ -59,6 +59,33 @@ Approval fatigue: gating everything trains approvers to click yes; gate by risk 
 **Q: What credentials should an agent hold?** A: Short-lived, least-privilege, on-behalf-of the user, scoped per task; never shared admin keys.
 **Q: How do you stop exfiltration via tools?** A: Egress allowlists, destination validation, payload scanning, blocking metadata/internal ranges, monitoring unusual data volumes.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Confused deputies and capability attenuation
+
+The classic failure is the confused deputy: a privileged program tricked into misusing its authority on behalf of an unprivileged party. An agent holding a broad API key, reading attacker-controlled email, is exactly that deputy. The remedy borrowed from capability security is attenuation — each delegation should narrow, never widen, what the delegate can do. Concretely, a per-task token might permit reading purchase orders for one cost centre and creating payment drafts up to a ceiling, expiring in fifteen minutes. The security property to verify is monotonicity: no sequence of tool calls available to the agent should reach a state the original grant forbade. That includes indirect paths, such as using a search tool to enumerate IDs, then a read tool to fetch records the enumeration exposed. Formally, if $S$ is the set of reachable states under a grant, attenuation requires $S_{\text{child}} \subseteq S_{\text{parent}}$, and every tool addition should be reviewed against that inclusion, not just against its own description:
+
+$$
+\text{grant} = (\text{principal}, \text{resources}, \text{actions}, \text{limits}, \text{expiry}), \qquad \text{child grant} \preceq \text{parent grant}
+$$
+
+### Numbers: approval thresholds and approver load
+
+Consider an agent processing 9,000 expense claims a month, median value \$140, with 4% above \$1,000. Gating everything above \$1,000 sends 360 approvals a month to finance — about 18 per working day, feasible with genuine scrutiny. Expected fraud-plus-error loss without gating, at a hypothetical 0.5% of value on ungated claims, is manageable; the gate exists for tail risk. Sensitivity: lower the threshold to \$250 to "be safer", and suppose 28% of claims now need approval — 2,520 a month, over 120 a day. Approvers rubber-stamp within weeks, median review time collapses to seconds, and the control becomes decorative while adding delay to every claim. Raise the threshold instead to \$2,500 and approvals fall to roughly 90 a month, but a single manipulated claim can now extract \$2,499 repeatedly; with per-payee velocity limits of three claims a week, worst-case weekly leakage is bounded near \$7,500 and detectable. The decision variable is therefore not the threshold alone but threshold × velocity × approver attention, and attention is the scarcest term.
+
+### Edge cases in enforcement
+
+Approval payloads rendered from model-generated text let injection spoof what the human sees; render from structured arguments. Time-of-check versus time-of-use gaps appear when an approved payment executes minutes later against changed bank details — freeze and hash the payload, revalidate on execution. Tool results are an injection channel too: a CRM record containing instructions can steer the next call, so results should be marked as data and, for high-risk flows, stripped of imperative text. Sandbox escapes hide in generosity: a code sandbox with DNS access can exfiltrate through DNS queries even with HTTP blocked. Credential leakage occurs when the model helpfully pastes a token from context into a tool argument or log; secrets should never enter context at all.
+
+### Decision rules
+
+If an action is irreversible or moves money above your stated threshold, then bind human approval to the exact hashed payload and revalidate state at execution. If a tool accepts free-form URLs, SQL, shell or file paths, then replace it with a narrow typed operation or place it behind an allowlist proxy. If approvers exceed roughly 40 decisions a day each, then raise thresholds or add velocity limits instead of accepting rubber-stamping. If credentials outlive the task or exceed the user's own permissions, then reissue them scoped, short-lived and on-behalf-of the principal. If code execution is offered, then run it ephemeral with no secrets, capped resources and egress denied by default, including DNS. If you cannot reconstruct from logs who approved what, with which arguments, then the agent is not ready for write access to production systems.
+
+### Sources
+
+- NIST SP 800-207: Zero Trust Architecture — https://csrc.nist.gov/pubs/sp/800/207/final
+- RFC 6749: The OAuth 2.0 Authorization Framework — https://www.rfc-editor.org/rfc/rfc6749
+
 ## Cheat sheet
 - Narrow typed tools over general shell/SQL/HTTP powers.
 - Authorisation in tool code against the principal; model intent is not authority.

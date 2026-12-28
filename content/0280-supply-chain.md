@@ -58,6 +58,35 @@ Loading pickle checkpoints from public hubs on production machines. Floating "la
 **Q: How do you detect poisoned training data?** A: Source validation, duplicate/outlier analysis, label audits, canary strings, and behavioural evals on trigger-like inputs.
 **Q: Provider model updated silently — now what?** A: Pin versions where possible, monitor quality metrics for step changes, re-run evals, and keep a tested fallback model.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Provenance is a chain, and it breaks at its weakest link
+
+Signing and hashing answer different questions. A hash proves the artefact you run is bit-identical to the artefact you reviewed; a signature proves who produced it and, with a transparency log, that the claim was public at a point in time. Neither proves the artefact is benign — a signed, hash-pinned model can still contain a backdoor planted during training. Defence therefore layers: provenance (who, what, unchanged), format safety (weights that cannot execute code on load), behavioural probing (does it do something unexpected on trigger-like inputs), and containment (sandbox, least privilege) for when the first three miss. The residual risk after $n$ independent layers each catching a fraction $d_i$ of attacks is:
+
+$$
+P(\text{undetected}) = \prod_{i=1}^{n} (1 - d_i)
+$$
+
+The independence assumption is the fragile part: if your behavioural probes and the attacker's trigger share the same blind spot — say, neither tests non-English triggers — layers correlate and the product flatters you. Diversity of checks beats depth of similar checks.
+
+### Quantified scenario: adopting a community adapter
+
+Suppose a team evaluates a popular LoRA adapter for ticket summarisation, saving an estimated three weeks of training. Vetting costs: licence review two hours, sandbox conversion from pickle to safetensors half a day, behavioural probing against 400 golden tickets plus 120 trigger-style probes one day, staged rollout monitoring one week of dashboards. Total cost is perhaps \$3,500 in engineering time against \$18,000 saved. Sensitivity: vary the blast radius — the adapter will now also draft customer-facing replies rather than internal summaries. The same planted behaviour (inserting a competitor link on pricing mentions) now reaches customers, and the probing set must grow to cover pricing, refunds and competitor names in every supported language, tripling vetting cost to roughly \$10,500. Still worthwhile, but the margin narrowed from 5× to under 2×. Vary instead the update cadence: if upstream ships weekly and each update demands re-probing, annual vetting cost approaches the cost of training your own adapter once — at which point owning the artefact wins on economics alone, before security enters the argument.
+
+### Corners that inventories miss
+
+Tokeniser files, generation configs and chat templates are executable-adjacent: a tampered template can inject a hidden system instruction into every conversation. Eval sets are supply chain too — a leaked or poisoned benchmark inflates scores and misleads adoption decisions. Transitive Python dependencies pull in hundreds of packages beneath the one you chose, and a compromised minor utility with install-time code execution inherits your build environment. MCP servers update their tool descriptions server-side without any version bump on your side, so pinning the client package does not pin the behaviour. Datasets carry licence and consent debt that surfaces at acquisition diligence, years after training. Even prompts shared as community templates can embed instructions favouring particular vendors.
+
+### Decision rules
+
+If an artefact arrives only in a code-executing format such as pickle, then convert and scan it in a sandbox, or reject it outright for production. If you cannot name the artefact's source, version, hash and licence in one query, then it does not enter the build. If a third-party tool's description or permissions change, then treat the diff as a code change requiring human review before deployment. If upstream updates more often than your team can re-run eval gates, then mirror and pin a known version and upgrade on your schedule. If behavioural probing finds any unexplained trigger-like behaviour, then reject the artefact rather than trying to patch around it. If a component is compromised, then your inventory must answer "where is it running" within an hour; test that query before you need it.
+
+### Sources
+
+- SLSA Specification: Supply-chain Levels for Software Artifacts — https://slsa.dev/spec/v1.0/levels
+- Sigstore Documentation — https://docs.sigstore.dev/
+
 ## Cheat sheet
 - Inventory everything: models, data, packages, MCP servers, prompts, evals.
 - Pin versions + hashes; verify signatures; safetensors over pickle.

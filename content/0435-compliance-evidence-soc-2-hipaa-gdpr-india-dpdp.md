@@ -96,6 +96,27 @@ Hypothetical: an AI vendor selling to hospitals and EU enterprises assembles an 
 
 **Q5. Where does DPDP change design for Indian users?** Consent/notice, purpose limitation, data-principal rights including erasure, breach notification, and grievance handling — implemented in product flows, not only policy text.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Compliance evidence is a completeness problem across copies. A deletion or access request must succeed in every store that holds the data — primary database, vector index, object storage, logs, backups, analytics exports and the model provider's retention. If each of $k$ stores independently honours deletion with probability $s$, end-to-end success is $s^k$; at $s=0.98$ across six stores that is only about 89%, so
+
+$$P(\text{complete}) = \prod_{i=1}^{k} s_i,$$
+
+and the weakest store dominates. The same product logic applies to audit sampling: if a control fails on a fraction $f$ of changes and an auditor samples $n$ changes, detection probability is $1-(1-f)^n$, which is why SOC 2 evidence must be generated continuously by the pipeline rather than assembled before the observation window — a control that operated for only part of the window is a finding waiting for its sample. For AI systems the inventory itself is the hard part: prompts, embeddings and fine-tuning sets are personal-data copies that traditional data maps miss, and embeddings can leak source content, so they inherit the classification of their source documents under GDPR and DPDP reasoning alike.
+
+Second hypothetical: a health-adjacent scheduling agent processes 300 data-subject requests monthly across seven stores, each with a measured deletion success of 99% except log archives at 92% because of a manual step. End-to-end completeness is roughly $0.99^6 \times 0.92 \approx 87\%$, meaning about 39 requests a month silently leave residue — mostly in the one manual store. Automating log-archive deletion to 99.5% lifts completeness to about 94%, and adding a verification scan that re-queries every store after deletion converts silent failures into retries, pushing effective completeness above 99%. Sensitivity: adding an eighth store, such as a new analytics warehouse, at 95% reliability immediately drops the product by five points, so every new integration must re-run the deletion proof, not merely inherit the policy document.
+
+Edge cases differ by regime. HIPAA's minimum-necessary standard is violated by an agent that retrieves full records when a summary would do, even inside a BAA-covered cloud. GDPR Article 22 concerns arise when agent decisions produce legal or similarly significant effects without meaningful human review. India's DPDP Act centres consent and purpose limitation, with children's data and significant data fiduciaries carrying extra duties, and breach notification runs to the Data Protection Board and affected principals. SOC 2 Type II attests controls over a period, so evidence gaps during a migration month cannot be backfilled. Model-provider training-use terms, retention settings and sub-processor changes can invalidate a DPIA that was accurate at signing.
+
+Decision rules: if a store cannot prove deletion programmatically, exclude personal data from it by design. If end-to-end completeness $s^k$ falls below 99% on measured rates, add verification-and-retry before expanding to new data classes. If a new sub-processor or region is introduced, re-run the DPIA and transfer assessment before traffic flows, not at renewal. If audit evidence is not emitted by the delivery pipeline itself, treat the control as manual and sample it internally at higher frequency. If human review is claimed as the safeguard for automated decisions, measure override rates; a rubber-stamp rate near 100% approval means the safeguard does not exist.
+
+Evidence automation has its own economics: a control evidenced by pipeline artefacts costs almost nothing per audit, while a spreadsheet-assembled control consumes engineering weeks annually and still samples badly. Mapping one artefact to several frameworks — the same access-review export serving SOC 2, HIPAA and customer security questionnaires — is where compliance programmes stop scaling linearly with frameworks. For AI features, the evidence set should additionally capture model and prompt versions in production at any past date, because incident reconstruction and regulator questions both ask what the system was, not only what it did. Retention schedules must be reconciled across regimes, since the longest audit-log duty and the shortest erasure duty can apply to the same record class.
+
+### Sources
+
+- [EUR-Lex — Regulation (EU) 2016/679 (GDPR)](https://eur-lex.europa.eu/eli/reg/2016/679/oj)
+- [HHS — HIPAA Security Rule guidance](https://www.hhs.gov/hipaa/for-professionals/security/index.html)
+
 ## Cheat sheet
 
 - Shared responsibility: provider secures of the cloud; you secure in the cloud, with evidence.

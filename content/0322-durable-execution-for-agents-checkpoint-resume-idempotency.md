@@ -95,6 +95,26 @@ Checkpoint storage choices follow run characteristics: a database row per checkp
 
 **Q5. How do you test durability?** Kill processes at randomised points, including mid-tool-call, and assert effectively-once side effects and completion across many runs.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Durable execution separates deciding from doing, and records enough state that a crash becomes a resume rather than a restart. The core hazard is the gap between a side effect succeeding and its record being checkpointed. If a step takes time $t$, checkpoints occur every $\Delta$, and crashes arrive as a Poisson process with rate $\lambda$, the probability a given step is caught in the ambiguous window is roughly proportional to the unrecorded interval. Idempotency keys convert that ambiguity from "maybe charged twice" into "ask the downstream system what happened," which is why the key must be deterministic from the logical step, not generated fresh on retry.
+
+$$P(\text{ambiguous step})\approx1-e^{-\lambda \Delta}\approx\lambda\Delta,\qquad E[\text{rework}]\approx\frac{\Delta}{2}\ \text{per crash}$$
+
+Checkpoint frequency trades overhead against rework: checkpointing every step costs a write per step but bounds rework to one step; checkpointing every $k$ steps saves writes and replays up to $k$ steps, which is safe only if replay is side-effect-free or idempotent. Event-sourced designs log intentions before acting and outcomes after, so recovery can distinguish "never attempted," "attempted, outcome unknown," and "completed."
+
+**Second hypothetical (distinct from the invoice-payment example above).** A travel-booking agent books flights, hotels, and transfers across a 40-step workflow, checkpointing after each booking. Suppose worker crashes occur on 1.5% of runs and a booking call takes 8 seconds while checkpoint write takes 0.4 seconds. Without idempotency keys, a crash in the post-booking, pre-checkpoint window — roughly 5% of crash timings in this hypothetical — risks a duplicate hotel booking on resume, an expected duplicate rate near 0.075% of runs but with high per-incident cost and refund friction. Sensitivity: if checkpointing moves to before the call with an "intent" record plus deterministic key, duplicates fall to near zero while adding one write per booking; if instead the team only checkpoints every five steps to save writes, ambiguous bookings per crash rise roughly fivefold. Write cost is trivial beside duplicate-booking cost, so the arithmetic favours intent-logging every side effect.
+
+Edge cases: the idempotency key is stored only in memory and lost in the crash it was meant to survive; downstream idempotency expires after 24 hours but the workflow resumes after a weekend; a step is idempotent for creation but not for the notification it triggers; schema changes during a long-running workflow make old checkpoints unreadable; and exactly-once is claimed end-to-end when only one leg of the journey actually supports it. Human approval steps add another wrinkle — resuming must not re-ask an approval already given, nor treat a stale approval as fresh consent.
+
+Decision rules: if a step has external side effects, then log intent with a deterministic idempotency key before executing it. If downstream idempotency retention is shorter than maximum workflow pause, then reconcile by query before re-issuing. If replay of a step is not provably safe, then checkpoint immediately after it regardless of write cost. If a checkpoint cannot be versioned and migrated, then cap workflow lifetime below the schema-change horizon. If outcome is unknown after resume, then query the downstream system; never guess and never blindly retry a payment-like action.
+
+Recovery testing is where durable execution proves itself. Kill workers at random points — before, during, and after side effects — and assert that final state matches an uninterrupted run, including notifications and audit records, not only the primary database. Test long pauses too: resume after credential rotation, schema migration, and downstream idempotency expiry, because those are the resumes production actually performs. Also verify that checkpoints contain enough context to explain decisions later; a workflow that resumes correctly but cannot say why it paid, booked, or messaged is only half durable. Auditability is part of the state, not a logging afterthought.
+
+### Sources
+- [ReAct: Synergizing Reasoning and Acting in Language Models](https://arxiv.org/abs/2210.03629)
+- [MemGPT: Towards LLMs as Operating Systems](https://arxiv.org/abs/2310.08560)
+
 ## Cheat sheet
 
 - Checkpoint every step; resume from last checkpoint.

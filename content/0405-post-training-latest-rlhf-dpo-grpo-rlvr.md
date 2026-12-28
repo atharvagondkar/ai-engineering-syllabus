@@ -94,6 +94,37 @@ Hypothetical: improving a coding assistant. SFT on 50k curated instruction/solut
 
 **Q5. Data vs algorithm importance?** Model answer: data quality/coverage usually dominates; algorithms extract signal that must exist in preferences/verifiers.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: why DPO is RLHF without the reward model, and what GRPO normalises
+
+Start from the KL-regularised RLHF objective for prompt $x$, policy $\pi_\theta$, reference $\pi_{\mathrm{ref}}$ and reward $r(x,y)$: maximise expected reward minus $\beta$ times divergence from the reference. Its closed-form optimum tilts the reference by the exponentiated reward, and inverting that relation expresses reward through the log-ratio between optimal and reference policies, up to a prompt-only partition term. Substituting that expression into a Bradley–Terry preference probability cancels the partition term, because both completions share the same prompt. What remains is a logistic loss on the difference of log-ratios — exactly DPO. So $\beta$ is not an arbitrary temperature: it is the KL price from the original objective, and small $\beta$ permits large drift for a given preference margin.
+
+$$\max_{\pi}\ \mathbb{E}_{y\sim\pi}[r(x,y)]-\beta\, D_{\mathrm{KL}}(\pi\,\|\,\pi_{\mathrm{ref}})\ \Rightarrow\ \pi^*(y|x)\propto \pi_{\mathrm{ref}}(y|x)\exp(r(x,y)/\beta)$$
+
+GRPO instead estimates advantage within a sampled group. For $G$ rollouts with rewards $r_i$, mean $\bar r$ and standard deviation $s$, $\hat A_i=(r_i-\bar r)/s$. Two consequences follow algebraically. First, advantages sum to zero, so a group where every rollout succeeds or every rollout fails gives $s\approx 0$ and almost no usable gradient — difficulty filtering is therefore mathematical, not cosmetic. Second, dividing by $s$ amplifies tiny reward differences in near-uniform groups, which is why some implementations drop or floor the denominator. The clipped policy-ratio term borrowed from PPO then bounds how far one batch can move token probabilities.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a maths tutor runs GRPO with $G=8$ on 10,000 prompts. Suppose 35% of prompts are always solved, 25% never solved, and 40% mixed. Only the mixed 4,000 prompts produce informative advantages, so effective training data is 32,000 rollouts, not 80,000. If sampling costs a hypothetical \$0.004 per rollout, the run costs \$320 in generation, of which \$192 buys zero-gradient groups. Sensitivity: raising $G$ to 16 doubles cost to \$640 but converts some never-solved prompts into mixed ones; if that lifts mixed share from 40% to 52%, cost per informative rollout rises from \$0.010 to about \$0.0123, so the larger group is justified only if those harder prompts carry disproportionate eval value. Conversely, pre-filtering prompts by base-model pass rate (keep pass@8 between 1/8 and 7/8) can recover most of the wasted spend before training starts.
+
+### Edge cases and failure signatures
+
+DPO can raise the chosen–rejected margin while lowering the absolute likelihood of both completions, because only the difference is penalised; monitor chosen log-probability, not just loss. Preference pairs with systematically longer chosen answers teach length, and the margin grows fastest on exactly those pairs. In RLVR, a verifier with false positives (tests that pass wrong code, answer extraction that accepts malformed output) creates a reward cliff the policy will find before it finds genuine skill. Entropy collapse shows up as falling token entropy and shrinking response diversity before eval scores plateau. Off-policy staleness in large rollout batches makes importance ratios drift, so clipping fractions rising above roughly a fifth of tokens signals the batch, not the algorithm, is the problem.
+
+### Decision rules
+
+- If pass rate per prompt is outside $[1/G,\,1-1/G]$ for most prompts, then fix the difficulty mix before increasing $G$ or steps.
+- If chosen-completion log-probability falls while DPO loss improves, then add an SFT/NLL anchor term or lower the learning rate.
+- If length grows more than about 25% without held-out accuracy gain, then treat length as the hacked proxy and add length-normalised or length-penalised rewards.
+- If verifier false-positive rate on audited high-reward samples exceeds ~1%, then stop training and repair the verifier first; more optimisation only entrenches the loophole.
+- If no verifiable reward exists and preference data is under ~5k pairs, then prefer DPO over PPO-RLHF; reserve PPO for when on-policy exploration demonstrably beats offline pairs on held-out evals.
+
+### Sources
+
+- [Direct Preference Optimization (arXiv:2305.18290)](https://arxiv.org/abs/2305.18290)
+- [DeepSeekMath / GRPO (arXiv:2402.03300)](https://arxiv.org/abs/2402.03300)
+
 ## Cheat sheet
 
 - SFT imitates; DPO prefers; RLHF optimises a learned reward; GRPO/RLVR optimises verifiable reward.

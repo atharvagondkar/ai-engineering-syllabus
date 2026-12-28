@@ -92,6 +92,31 @@ Hypothetical: 50 enterprise tenants, each with a rank-16 adapter of 80 MB, base 
 
 **Q5. Base model upgrade plan?** Model answer: adapters are versioned to base; canary new base with retrained/validated adapters, dual-serve during migration, never silently swap base under existing adapters.
 
+## Deep dive — derivations, edge cases and decision rules
+
+A LoRA adapter replaces a full weight update with two thin matrices, so its memory scales with rank and with the sum of input plus output dimensions of every adapted projection. For one matrix $W\in\mathbb{R}^{d_{\mathrm{out}}\times d_{\mathrm{in}}}$, the update $\Delta W=BA$ with $A\in\mathbb{R}^{r\times d_{\mathrm{in}}}$ and $B\in\mathbb{R}^{d_{\mathrm{out}}\times r}$ stores $r(d_{\mathrm{in}}+d_{\mathrm{out}})$ parameters instead of $d_{\mathrm{in}}d_{\mathrm{out}}$. Serving many adapters is therefore a memory-pool and scheduling problem: the base model is shared and batched normally, while each request additionally reads its own adapter weights, which cannot be shared across tenants in the same step unless requests are grouped by adapter.
+
+$$M_{\mathrm{adapter}}=b\,r\sum_{\mathrm{adapted}\ W}(d_{\mathrm{in}}+d_{\mathrm{out}}),\qquad \mathrm{FLOPs}_{\mathrm{extra/token}}\approx 2r\sum_{\mathrm{adapted}\ W}(d_{\mathrm{in}}+d_{\mathrm{out}})$$
+
+The extra arithmetic is small when $r\ll d$, but decode is memory-bound, so the relevant cost is bytes read: a batch touching $m$ distinct adapters reads $m$ adapter copies per step, and segmented kernels must gather the right $A$ and $B$ for each sequence. Adapter residency thus competes directly with KV cache for HBM. Keeping adapters in CPU memory and paging them in, as S-LoRA does with unified paging, expands the catalogue enormously but adds a transfer on cache miss that lands in time-to-first-token.
+
+**Second hypothetical (distinct from the worked example).** Consider a 32-layer model with hidden size 4096 adapting all seven projections per layer, approximated as dimension sum $7\times8192=57{,}344$ per layer, hence about 1.83M parameters per unit rank across the model. At rank 32 in BF16, one adapter is roughly $1.83\mathrm{M}\times32\times2\approx117$ MB. A 6 GB adapter pool then holds about 51 resident adapters; with 2,000 registered tenants and Zipf-like traffic where the top 50 draw 80% of requests, roughly one request in five risks a page-in. Transferring 117 MB over a 25 GB/s host link takes about 4.7 ms plus allocation and synchronisation, acceptable inside a 500 ms TTFT budget but ruinous if it recurs per token. Sensitivity: halving rank to 16 doubles resident count and halves transfer, while adapting only attention $q$ and $v$ cuts size by roughly 3.5x; conversely FP32 storage doubles everything for no serving benefit.
+
+Edge cases include rank heterogeneity breaking kernel assumptions, adapters trained against a different base revision silently degrading quality, and merged-versus-unmerged numerics differing enough to fail exact-match evaluations. Security isolation matters: a routing bug that applies tenant A's adapter to tenant B's request is both a correctness and a confidentiality incident, so adapter identity must be bound to the request and audited. Cache thrashing under adversarial or merely uniform traffic can make p99 TTFT dominated by paging, and evicting an adapter mid-generation must be prevented by reference counting. Long-tail adapters also complicate capacity planning because registration count, not traffic, drives storage and compliance review.
+
+Decision rules with thresholds:
+
+- If resident pool capacity covers adapters producing at least 95% of traffic, then CPU paging for the tail is reasonable; below that, add replicas or shard tenants by adapter affinity.
+- If a batch routinely touches more distinct adapters than about half its sequences, then expect segmented-kernel overhead and consider grouping or capping concurrent adapters per step.
+- If rank exceeds 64 for routine tenants, then require justification, because memory and page-in cost scale linearly with rank.
+- If page-in adds more than 10% to p95 TTFT, then pre-warm on tenant session start or pin hot adapters.
+- If an adapter's base-model version does not match the served base exactly, then refuse to load it rather than serving degraded output.
+
+### Sources
+
+- [LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)
+- [S-LoRA: Serving Thousands of Concurrent LoRA Adapters](https://arxiv.org/abs/2311.03285)
+
 ## Cheat sheet
 
 - One base, many rank-r deltas; segmented kernels batch mixed adapters.

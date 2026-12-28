@@ -96,6 +96,36 @@ Hypothetical: an agent team's pipeline runs a 120-case smoke eval on each PR (6 
 
 **Q5. How do you handle non-deterministic eval scores?** Paired per-case comparison against the incumbent, confidence intervals on the delta, tolerance margins, and re-runs for borderline results.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Canary detection power, derived
+
+A canary is a statistical test, and its power is computable before deployment. To detect a change $\delta$ in success rate near baseline $a$ with conventional error rates, required samples per arm scale as $n\approx 16\,a(1-a)/\delta^2$ (roughly, for 80% power at 5% significance, two-sided). At $a=0.90$, detecting $\delta=0.02$ needs about $16\cdot0.09/0.0004=3{,}600$ sessions per arm; detecting $\delta=0.005$ needs about 57,600 — sixteen times more for a four-times-smaller effect. Canary percentage and duration follow from traffic: at $\lambda$ sessions/day and canary fraction $f$, time to a decision is $n/(f\lambda)$ days, which often argues for larger $f$ with automatic rollback over a timid 1% canary that cannot distinguish signal from noise.
+
+$$n\approx\frac{16\,a(1-a)}{\delta^2},\qquad T_{decide}=\frac{n}{f\lambda},\qquad \text{SE}=\sqrt{\frac{a(1-a)}{n}}$$
+
+Eval suites obey the same maths offline: a 120-case smoke suite at $a=0.9$ has SE $\approx2.7$ points, so it catches gross breakage only; slice gates need per-slice $n$, because a critical slice with 30 cases has SE near 5.5 points and will false-alarm or false-pass constantly. Sequential monitoring (always-valid p-values / SPRT) lets you peek continuously without inflating false positives, unlike repeated fixed-horizon tests.
+
+### Second hypothetical (distinct from the worked example)
+
+Hypothetical: a support agent serves $\lambda=40{,}000$ sessions/day at $a=0.92$ task success. The team wants to catch a $\delta=0.01$ regression: $n\approx16\cdot0.0736/0.0001\approx11{,}800$ sessions per arm. At $f=5\%$ canary (2,000 sessions/day) that is about 6 days to decide — too slow for weekly prompt iteration — while $f=25\%$ decides in about 1.2 days but exposes more users if the change is bad. Sensitivity: relaxing the detectable effect to $\delta=0.02$ quarters $n$ to about 2,950 and the 5% canary decides in ~1.5 days; pairing the canary with offline evals on 2,000 golden cases (SE $\approx0.6$ points) catches most regressions before any user exposure, reserving the canary for distribution shift the golden set cannot see. If traffic were 400 sessions/day, no canary fraction detects 1-point regressions quickly, and the honest design is bigger offline evals plus shadow deployment.
+
+### Edge cases and failure modes
+
+GitOps reconciles declared state, but prompts, model versions, tool schemas, retrieval indexes and feature flags are all state: if any lives outside git (portal edits, console tweaks, index rebuilds), rollback by revert is incomplete. Non-determinism breaks naive diffing — the same prompt and model can pass evals by luck, so fix seeds/temperature where possible and report confidence intervals, not point scores. Eval leakage (golden cases drifting into prompts or fine-tuning data) inflates offline scores while production stagnates; rotate held-out cases. Data migrations and index rebuilds are not revertible by git revert, so sequence them expand-contract style with backward-compatible readers. Finally, online eval judges drift too: judge-model upgrades change scores without any agent change, so version the judge and recalibrate on human-labelled samples.
+
+### Decision rules
+
+- If $T_{decide}$ at your canary fraction exceeds the release cadence, then raise $f$, accept a larger $\delta$, or move detection offline — do not run an underpowered canary and call it safety.
+- If a critical slice has under ~200 eval cases, then treat its gate as advisory until the slice grows; SE above ~2 points makes hard gates noise.
+- If a change touches prompt, model, tools or index, then it ships through the same pipeline and versioning as code, with all four recorded in the deployment commit.
+- If rollback cannot restore data/index state, then require a forward-fix plan and backward-compatible migration before promotion.
+
+### Sources
+
+- [Argo CD — Documentation](https://argo-cd.readthedocs.io/en/stable/)
+- [GitHub Docs — Using environments for deployment](https://docs.github.com/en/actions/deployment/targeting-different-environments/using-environments-for-deployment)
+
 ## Cheat sheet
 
 - Pipeline identity: image digest + prompt version + model id + eval report, promoted together.

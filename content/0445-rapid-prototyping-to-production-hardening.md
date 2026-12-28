@@ -100,6 +100,27 @@ Hypothetical: an FDE prototypes a procurement-contract assistant in 6 days: uplo
 
 **Q5. What do you measure in the prototype phase?** User behaviour on real cases, task time/quality delta, eval signal, and willingness to change workflow — not applause.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Hardening is best priced as retiring prototype debt before traffic multiplies its interest. A shortcut that saves $s$ days now but adds failure probability $p$ per request at volume $V$ requests per day, with handling cost $c$ minutes per failure, costs $pVc$ minutes daily once live; the shortcut is rational only while that daily cost stays below the value of the days saved. This is why the same hard-coded prompt that is sensible for eight pilot users becomes indefensible at eight thousand: $V$ changed, not the code. Eval gates obey a parallel derivation. For observed accuracy $\hat{p}$ on $n$ labelled cases, the standard error is $\sqrt{\hat{p}(1-\hat{p})/n}$, so a gate is a claim about a lower confidence bound, not about the point estimate.
+
+$$\mathrm{SE}=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad \text{ship if } \hat{p}-1.96\,\mathrm{SE} \geq \text{gate}$$
+
+At $\hat{p}=0.95$ and $n=350$, $\mathrm{SE}\approx1.2\%$, giving a lower bound near $92.7\%$; a 95% gate is therefore not actually proven by that sample, however reassuring the headline number feels in a review meeting.
+
+**Second hypothetical.** Imagine, hypothetically, a logistics firm prototyping an invoice-exception assistant in four days for six accounts-payable clerks, then hardening it for 600 invoices a day across three depots. The prototype auto-approves matches above a confidence threshold; at pilot volume, a 2% false-approval rate means a handful of manual corrections weekly. At production volume the same 2% is twelve wrongly approved invoices daily, each needing reversal and audit explanation at roughly twenty minutes, or four staff-hours a day. Sensitivity check: if volume were only 60 invoices a day, the daily cost falls to twenty-four minutes and a lighter control (sampling audit rather than pre-approval queue) is proportionate; if the false-approval rate halves to 1% through better extraction, the queue can shrink but not disappear. The hardening decision flips on volume and error rate jointly, which is precisely what the formula forces you to state.
+
+Edge cases cluster where prototypes lie. Demo data is usually clean, recent and English; production brings scanned, skewed, multi-language documents and the long tail of suppliers who format invoices as photographs. Prototype identity is often one shared login, so the first real access-control test happens after launch unless group ACLs are built during hardening. Prompt injection arrives through the documents themselves, not through users, so untrusted-content handling belongs in the hardening list even when the pilot saw none. Cost behaves nonlinearly too: retry storms against a rate-limited model endpoint can turn a month-end peak into a fivefold token bill.
+
+Apply threshold rules rather than vibes. If weekly users exceed roughly twenty-five, or the system writes to a system of record, then SSO, ACLs, audit logging and a kill switch are launch blockers, not backlog items. If the eval lower confidence bound sits below the gate, then expand the labelled set or lower the claim; do not argue from the point estimate. If a prototype component cannot be made multi-tenant, observable or testable within about a third of its rewrite cost, then rewrite it during hardening while traffic is still small. If load testing has not reached at least twice the expected peak, then cap rollout cohorts until it has. If there is no rehearsed rollback, then the launch date moves, because an unrehearsed rollback is a second incident waiting inside the first.
+
+Sequencing matters as much as the checklist. Harden in the order users encounter risk: identity and data boundaries first, because a leak cannot be unshipped; then evaluation gates and observability, because without them every later change is blind; then scale, cost controls and polish. Teams that reverse this order, polishing latency while ACLs remain prototype-grade, optimise the metric that is easiest to demo while leaving the failure that ends the deployment untouched.
+
+### Sources
+
+- [Anthropic — Effective context engineering for AI agents](https://www.anthropic.com/research/effective-context-engineering-for-ai-agents)
+- [OpenAI — Forward Deployed Engineer role](<https://openai.com/careers/forward-deployed-engineer-(fde)-seattle-seattle/>)
+
 ## Cheat sheet
 
 - Prototype learns value/feasibility; production earns reliance at scale.

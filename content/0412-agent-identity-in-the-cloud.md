@@ -94,6 +94,39 @@ Hypothetical: employee asks agent to summarise CRM account and file a support ti
 
 **Q5. Multi-agent delegation?** Model answer: mutual auth, capability attenuation each hop, provenance chain in tokens and logs, independent authorisation at each agent/tool.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: attenuation, audience and the exposure integral
+
+Delegated agent identity is sound when three properties hold simultaneously: scope attenuates monotonically down the delegation chain, each token is audience-bound to one tool or service, and lifetime is short. Exposure from a leaked token is the integral of what it can do over its remaining life — roughly action rate times lifetime times scope breadth — so the three properties multiply. Audience binding is the underrated term: a token valid at one tool cannot be replayed at another, converting a leak from a skeleton key into a single-door key. Token exchange formalises this: the agent presents its own credential plus user context and receives a narrower token whose claims name subject (user), actor (agent), scope and expiry, letting the backend authorise the pair rather than either alone.
+
+$$\text{exposure} \approx \text{rate} \times \text{lifetime} \times |\text{scope}|, \qquad \text{scope}_{\text{child}} \subsetneq \text{scope}_{\text{parent}},\quad \text{aud} = \text{single tool}$$
+
+Attribution follows from the same claims: with user and agent both named, audit can answer who asked, which agent version acted, and under what scope — the three questions incident response and regulated-industry evidence both require. Remove any claim and one question becomes inference.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a procurement agent handles 2,000 tasks monthly, each legitimately reading one supplier record and optionally creating one purchase order under a threshold. Design A forwards the employee's token: scope is everything the employee can do, say 500 record types, lifetime 8 hours. Design B exchanges per task: scope 2 actions on named resources, lifetime 5 minutes. Relative exposure per leaked token falls by roughly $(500/2)\times(480/5)=24{,}000$-fold in scope-lifetime product. Sensitivity: Design B costs an extra token-exchange round trip per tool call — at a hypothetical 30 ms and 6 calls per task, 180 ms added latency, negligible against multi-second model calls. The real cost is engineering: every tool must validate claims. If only the purchase-order tool validates and read tools accept anything, exposure concentrates in the unvalidated path and the arithmetic flatters the design; partial adoption must be measured tool by tool.
+
+### Edge cases and failure signatures
+
+User-ID headers or arguments supplied by the calling application or model and trusted without verification, letting any caller impersonate any user to the agent. Sub-agent delegation where the child inherits the parent's token wholesale because exchange infrastructure was only built for the first hop. Consent fatigue in OAuth flows for third-party tools, where users grant broad scopes once and the agent exercises them indefinitely; refresh tokens become standing credentials needing vaulting and rotation. Agent identity shared across environments, so a staging compromise yields production-valid credentials. Revocation that disables the agent but leaves already-minted tokens valid until expiry — acceptable only if lifetimes are minutes.
+
+### Decision rules
+
+- If a backend cannot verify signature, audience, scope and expiry itself, then it must not accept agent calls for sensitive actions; gateway checks alone are insufficient defence in depth.
+- If token lifetime exceeds ~15 minutes for interactive tasks, then justify it against the exposure integral or shorten it.
+- If scope cannot be narrowed per task (tool only supports broad API keys), then isolate that tool behind a gateway that enforces per-task limits server-side.
+- If user identity reaches the agent through an unverified header or model argument, then treat all downstream authorisation as broken until fixed.
+- If an agent version cannot be revoked independently of users and other agents, then it does not get production tool access.
+
+Operationally, identity telemetry should be a first-class dashboard: token-exchange failures, scope-denied tool calls, expired-token retries and per-agent action volumes. A sudden rise in scope denials often means either a misconfigured deployment or an agent being steered toward actions outside its mandate, and distinguishing those quickly is only possible when denials are logged with user, agent version and requested scope together.
+
+### Sources
+
+- [Amazon Bedrock AgentCore](https://docs.aws.amazon.com/bedrock-agentcore/)
+- [OAuth 2.0 Token Exchange (RFC 8693)](https://www.rfc-editor.org/rfc/rfc8693)
+
 ## Cheat sheet
 
 - Three identities: user, agent, tool/backend — bind per session, never merge.

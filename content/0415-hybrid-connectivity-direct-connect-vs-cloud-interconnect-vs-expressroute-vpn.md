@@ -95,6 +95,39 @@ Verify current bandwidth/encryption options per provider and region before desig
 
 **Q5. Topology at scale?** Model answer: hub-spoke transit aggregating VPCs/VNets and sites, route domains per environment, central firewall/inspection.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Derivation: bandwidth-delay, effective throughput and resync time
+
+Link sizing starts from $T = \text{bytes}/\text{effective bandwidth}$, where effective bandwidth is provisioned rate times achievable utilisation — protocol overhead, encryption, single-flow limits and competing traffic typically leave 50–80%. Interactive use adds the bandwidth-delay product: in-flight data needed to fill a pipe is bandwidth times round-trip time, so a 10 Gbps link at 30 ms RTT needs about 37.5 MB in flight; a single TCP flow with a 1 MB window caps near 267 Mbps regardless of circuit size. Parallel streams or larger windows are therefore part of hybrid design, not tuning trivia. Availability compounds similarly: two circuits with independent 99.9% availability give about 99.9999% combined only if failures are truly independent — shared carrier, shared conduit or shared router collapses the exponent back to single-circuit reality.
+
+$$T_{\text{transfer}}=\frac{\text{bytes}}{B_{\text{provisioned}}\times u}, \qquad \text{BDP}=B\times \text{RTT}, \qquad A_{\text{dual}}=1-(1-A_1)(1-A_2)\ \text{only if independent}$$
+
+Resync after outage is the hidden sizing case: if data changes at rate $r$ and the link is down for $d$, backlog is $rd$, and catch-up time is $rd/(B_{\text{eff}}-r)$ — if effective bandwidth barely exceeds change rate, catch-up stretches toward infinity and freshness SLOs fail long after the link is restored.
+
+### Second quantified hypothetical
+
+Second quantified hypothetical (distinct from the worked example above): a hospital group replicates imaging metadata and reports — 6 TB initial, 300 GB daily change — to cloud for AI triage, over a 1 Gbps circuit at 60% effective utilisation (600 Mbps). Initial sync takes $6\times8\ \text{Tb}/0.6\ \text{Gbps}\approx22$ hours; daily change takes about 67 minutes. A 48-hour outage creates 600 GB backlog; catch-up at net $600\ \text{Mbps} - 28\ \text{Mbps average change}$ takes roughly 2.3 hours beyond normal sync. Sensitivity: if daily change grows to 1.5 TB (new scanner), daily sync alone needs about 5.6 hours and a 48-hour backlog needs about 13 hours to clear — the 1 Gbps circuit still works on average but freshness SLOs break after every incident. Upgrading to 10 Gbps cuts all times tenfold but, at a hypothetical fivefold circuit cost, may lose to prioritised sync (reports first, images lazy) that keeps the clinically urgent subset fresh on the smaller link.
+
+### Edge cases and failure signatures
+
+BGP route advertisements from on-prem leaking broader prefixes than intended, blackholing cloud traffic or exposing sandbox segments to production on-prem networks. Encryption assumed but not present: dedicated circuits are private, not automatically encrypted, and MACsec/IPsec availability varies by provider and port type. MTU mismatches causing fragmentation or silent drops for large payloads such as image uploads. Carrier diversity that is diverse on invoices but shares a physical conduit into the building. VPN backup with far lower bandwidth than the primary, so failover preserves connectivity while ingestion silently falls days behind.
+
+### Decision rules
+
+- If catch-up time after a plausible 48-hour outage exceeds the freshness SLO, then size bandwidth for resync, not steady state, or implement prioritised sync.
+- If a single flow must fill the circuit, then verify window scaling/parallelism against the bandwidth-delay product before blaming the carrier.
+- If circuits share carrier, conduit or router, then model availability as a single circuit for SLO purposes.
+- If sandbox/dev segments can route to on-prem production, then fix route segmentation before any agent gets tool access across the link.
+- If backup VPN bandwidth is under ~25% of primary, then define in advance which workloads shed load during failover.
+
+Contract and carrier management are part of the engineering surface: know the circuit identifiers, demarcation points, escalation contacts and maintenance windows for every link, and rehearse opening a carrier ticket before an incident. Mean time to repair on physical circuits is measured in hours, so the runbook should assume the link stays down and specify which AI workloads degrade, queue or fail over to VPN in the meantime.
+
+### Sources
+
+- [AWS Direct Connect — user guide](https://docs.aws.amazon.com/directconnect/latest/UserGuide/Welcome.html)
+- [Azure ExpressRoute — introduction](https://learn.microsoft.com/en-us/azure/expressroute/expressroute-introduction)
+
 ## Cheat sheet
 
 - Dedicated circuits for sustained gravity; VPN for backup/fast start.

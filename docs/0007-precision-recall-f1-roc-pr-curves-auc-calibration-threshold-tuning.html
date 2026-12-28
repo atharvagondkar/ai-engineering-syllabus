@@ -4,6 +4,9 @@
 <title>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning">Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,541 words · ~8 min read</div><article><h1 id="precision-recall-f1-roc-pr-curves-auc-calibration-threshold-tuning">Precision/recall/F1, ROC/PR curves, AUC, calibration, threshold tuning</h1>
 <blockquote>B1. AI/ML foundations [P0/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>For a scored classifier at a threshold: precision = TP/(TP+FP) — of flagged items, how many were truly positive; recall (TPR) = TP/(TP+FN) — of true positives, how many were flagged; F1 is their harmonic mean. ROC curves plot TPR vs FPR across thresholds; PR curves plot precision vs recall. AUC summarises ranking quality. Calibration asks whether predicted probability 0.3 means ~30% event rate. Threshold tuning converts scores into decisions under costs and capacity.</p>
@@ -493,7 +496,24 @@ Expected cost(t) = C_FP·FP(t) + C_FN·FN(t)   → choose t minimising cost
 Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</code></pre>
 <p>Calibration tools: reliability diagrams, expected calibration error (ECE), Brier score = mean((p−y)²), Platt scaling (logistic on scores), isotonic regression (non-parametric, needs data). Threshold selection must also respect capacity: if analysts review 500 alerts/day, threshold = score at rank 500 on expected volume, and precision@500 is the operating metric. Curves are threshold-free summaries; deployment is a single point on the curve, so report the point, its confusion counts, and its cost.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Scores + labels</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">ROC / PR curves</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Calibration check</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Cost-based threshold</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Confusion counts live</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | Scores + labels       |
 +-----------------------+
             |
@@ -515,9 +535,9 @@ Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</c
             v
 +-----------------------+
 | Confusion counts live |
-+-----------------------+</code></pre>
++-----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: 1,000,000 transactions/day, fraud rate 0.1% (1,000 frauds). Model ROC-AUC 0.98, PR-AUC 0.55. At threshold 0.5: TP=700, FP=2,300, FN=300 → precision 23%, recall 70%, F1 0.35. Analyst capacity is 1,000 alerts/day: raising threshold to flag top 1,000 gives TP=520, FP=480 → precision 52%, recall 52%. If average fraud loss is $180 and review cost $6/alert, expected daily value: threshold 0.5 catches 700×180=$126k at review cost 3,000×6=$18k but exceeds capacity — infeasible. Capacity point: 520×180=$93.6k, cost $6k. Auto-blocking above 0.95 (TP=210, FP=15) adds friction cost per false block, say $25 → $375 friction to prevent $37.8k. The "best F1" threshold is operationally irrelevant; cost-and-capacity thresholding is the engineering answer.</p>
+<p>Hypothetical: 1,000,000 transactions/day, fraud rate 0.1% (1,000 frauds). Model ROC-AUC 0.98, PR-AUC 0.55. At threshold 0.5: TP=700, FP=2,300, FN=300 → precision 23%, recall 70%, F1 0.35. Analyst capacity is 1,000 alerts/day: raising threshold to flag top 1,000 gives TP=520, FP=480 → precision 52%, recall 52%. If average fraud loss is $180 and review cost $6/alert, expected daily value: threshold 0.5 catches 700×180=\(126k at review cost 3,000×6=\)18k but exceeds capacity — infeasible. Capacity point: 520×180=\(93.6k, cost\)6k. Auto-blocking above 0.95 (TP=210, FP=15) adds friction cost per false block, say \(25 →\)375 friction to prevent $37.8k. The "best F1" threshold is operationally irrelevant; cost-and-capacity thresholding is the engineering answer.</p>
 <p>Uncertainty quantification matters at the operating point: with 520 TP and 480 FP, precision 52% has a standard error near √(0.52·0.48/1000) ≈ 1.6 points, so week-to-week wiggles of 2 points are noise. Bootstrap the validation set for curve/AUC intervals, and use DeLong or bootstrap tests before claiming one model beats another. Segment-level curves are equally important: global AUC 0.98 can hide a channel or geography at 0.85 where losses concentrate. Threshold policy may legitimately differ by segment when costs differ — high-value transactions warrant lower review thresholds — but each segment threshold needs its own capacity accounting and fairness review. Finally, scores drift: monitor score distribution, alert volume, and realised precision/recall as labels mature; a fixed threshold on a drifting score distribution is a silently changing policy, so many teams govern by alert-rate bands with automatic threshold adjustment inside approved limits.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Metric</th><th>Question answered</th><th>Misleads when</th></tr></thead><tbody>
@@ -537,6 +557,18 @@ Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</c
 <p><strong>Q3. Calibrate a boosting model?</strong> Hold-out Platt or isotonic; check ECE/reliability by segment; recalibrate after drift or retraining.</p>
 <p><strong>Q4. F1 vs F2?</strong> Fβ with β&gt;1 weights recall more — screening contexts where misses dominate. Prefer explicit costs when estimable.</p>
 <p><strong>Q5. AUC 0.98 but business unhappy?</strong> Likely precision at capacity is poor, threshold infeasible, or calibration broken; inspect confusion counts at operating point.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Threshold choice is decision theory, and its derivation needs only calibrated probabilities and costs. For an item with true positive probability \(p\), predicting positive costs \((1-p)C_{FP}\) in expectation (you pay the false-alarm cost when it is actually negative), while predicting negative costs \(p\,C_{FN}\). Predict positive when \((1-p)C_{FP}&lt;p\,C_{FN}\), i.e.</p>
+<div class="math-display">\[p&gt;p^*=\frac{C_{FP}}{C_{FP}+C_{FN}}\]</div>
+<p>If a missed fraud costs $180 and a false alert costs $6 of review, \(p^*=6/186\approx0.032\): flag anything above 3.2% fraud probability, capacity permitting — which shows why a default 0.5 threshold is almost never economically right under asymmetric costs. ROC-AUC has a rank identity: it equals the Mann–Whitney statistic, \(P(s_{pos}&gt;s_{neg})+\tfrac12P(s_{pos}=s_{neg})\), hence its insensitivity to prevalence and calibration; any monotone transform of scores leaves it unchanged. Precision, by contrast, depends on prevalence \(\pi\) through Bayes' rule, \(\text{precision}=\pi\,\text{TPR}/[\pi\,\text{TPR}+(1-\pi)\text{FPR}]\), so the same model at the same threshold collapses in precision when deployed to a lower-prevalence population. The Brier score decomposes into reliability (calibration), resolution (separation), and uncertainty \(\bar y(1-\bar y)\), separating "probabilities mean what they say" from "probabilities spread out". Expected calibration error bins predictions and averages \(|\text{observed rate}-\text{mean predicted}|\) weighted by bin size; it is binning-sensitive, so report the reliability diagram, not just the scalar. \(F_\beta\) with \(\beta=2\) weights recall four times precision in the harmonic combination, an implicit cost statement that should be made explicit instead.</p>
+<p>Hypothetical sensitivity analysis: hold a model fixed at TPR 70% and FPR 0.23% at its operating threshold. Hypothetically, at fraud prevalence 0.1% precision is \(0.001\times0.70/[0.001\times0.70+0.999\times0.0023]\approx23\%\), matching the worked example's regime. If prevalence falls to 0.02% after a successful prevention programme — success itself changes the base rate — precision drops to about \(0.0002\times0.70/[0.0002\times0.70+0.9998\times0.0023]\approx5.7\%\), and analysts drown in false alerts although ROC-AUC is unchanged. If prevalence rises to 1% during an attack wave, precision jumps to roughly 75% at the same threshold, and the binding constraint becomes review capacity rather than precision. Sensitivity practice: recompute precision and alert volume across a prevalence grid (0.5×, 1×, 2×, 5× current) before fixing thresholds, and consider governing by alert-rate bands with bounded automatic threshold adjustment so policy, not drift, decides volume.</p>
+<p>Edge cases: PR curves interpolated linearly between points overstate area; average precision (stepwise) is the safer summary. Comparing AUCs on small positive counts (under ~200 positives) without bootstrap or DeLong intervals invites false victories. Calibration fitted on the same data used for threshold tuning overfits both; use separate holdouts or cross-fitting. Isotonic regression needs substantial data (thousands of positives) and can produce step artefacts; Platt scaling assumes a sigmoid distortion and fails when miscalibration is non-monotone. Segment-level performance can invert the global picture when one channel contributes most positives (Simpson's paradox), so curves by segment are mandatory where costs differ.</p>
+<p>Decision rules: (1) Set thresholds from costs via \(p^*=C_{FP}/(C_{FP}+C_{FN})\), then check capacity; if capacity binds, threshold at the capacity rank and report precision@\(k\). (2) For prevalence under ~1%, lead with PR-AUC and precision at operating recall; treat ROC-AUC as secondary. (3) Calibrate on a dedicated holdout whenever probabilities feed pricing, expected-loss, or \(p^*\) maths; require ECE under roughly 0.02 in the decision-relevant probability range. (4) Report confusion counts and prevalence with every curve. (5) Re-derive thresholds when prevalence or costs move materially; a fixed threshold on drifting scores is an unapproved policy change.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>scikit-learn, "Probability calibration": https://scikit-learn.org/stable/modules/calibration.html</li>
+<li>Saito and Rehmsmeier, "The Precision-Recall Plot Is More Informative than the ROC Plot When Evaluating Binary Classifiers on Imbalanced Datasets", PLOS ONE 2015: https://doi.org/10.1371/journal.pone.0118432</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Precision = TP/(TP+FP); recall = TP/(TP+FN); F1 harmonic mean.</li>
@@ -546,7 +578,7 @@ Optimal threshold (calibrated p): predict positive if p &gt; C_FP/(C_FP+C_FN)</c
 <li>Always report confusion counts at the deployed threshold.</li>
 </ul></article><nav class='pager'><a href='0006-labels-and-label-delay-quality.html'>&larr; Labels and label delay/quality</a><a class='next' href='0008-confusion-matrices-in-fraud-credit-terms.html'>Confusion matrices in fraud/credit terms &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

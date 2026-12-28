@@ -97,6 +97,25 @@ Hypothetical: an agent prompt is 3,200 tokens — 1,800 system+tools, 900 conver
 
 **Q5. When does APC hurt?** Model answer: unique long prompts with no reuse — hashing overhead and cache blocks displacing active KV; also churn-heavy workloads where evictions precede reuse.
 
+## Deep dive — derivations, edge cases and decision rules
+
+Automatic prefix caching reuses KV blocks only when the entire preceding token sequence matches, because a token's keys and values depend on everything before it through attention. With block size $B$, a shared prefix of length $S$ yields at most $\lfloor S/B\rfloor B$ reusable tokens; the partial final block is normally computed again. Parent-chained hashing encodes this dependency: each block's identity combines its own tokens with the hash of its parent block, plus extras such as adapter identity or a cache salt. Expected prefill work is therefore a probability-weighted quantity. If hit probability is $h$, full prompt length is $P$ and cached tokens are $S_c$, expected computed tokens are approximately $h(P-S_c)+(1-h)P$, before queueing and eviction effects.
+
+$$S_c=\left\lfloor\frac{S}{B}\right\rfloor B,\qquad \mathbb{E}[\text{computed}]\approx P-hS_c,\qquad \text{prefill saved fraction}\approx\frac{hS_c}{P}$$
+
+**Second hypothetical (distinct from the worked example).** Suppose a tool-using agent sends a 3,500-token prompt: 2,600 tokens of stable system and tool definitions followed by 900 tokens of user-specific content. With $B=16$, cached reusable tokens are $\lfloor2600/16\rfloor\cdot16=2{,}592$, so a hit computes only 908 tokens, saving about 74% of prefill. If the hit rate is 70% because replicas evict blocks or routing scatters sessions, expected computed tokens are $3500-0.7\cdot2592\approx1{,}686$, still a 52% saving. Sensitivity to layout is brutal: inserting a timestamp at token 100 makes the shared prefix only about 96 reusable tokens, so expected saving collapses even though 2,500 later tokens are identical. Moving volatile fields after the stable block is worth more than any eviction-policy tuning in that case.
+
+Cache correctness and isolation are the sharp edges. The same text under a different model revision, tokenizer, LoRA adapter, multimodal embedding or sampling-independent numerical path may not produce reusable KV. A cache salt can separate tenants, but then cross-tenant sharing of a public system prompt is intentionally sacrificed. Timing side channels matter in multi-tenant settings: a fast first token can reveal that another user recently submitted the same prefix, which may leak information about private documents if prompts are guessable. Eviction can also thrash when the working set of prefixes slightly exceeds GPU cache; every request evicts the prefix the next request needs, paying lookup and allocation overhead for no reuse. Finally, hit rate measured in requests flatters short prompts, while hit tokens weighted by prefill cost reveal the economic truth.
+
+Optimise prompt structure before cache size. If token-weighted hit rate is under about 20% on agent traffic, then inspect where prompts first diverge and move timestamps, user names and request IDs after stable content. If a small set of prefixes accounts for most hits, then route by prefix hash or keep those blocks warm on designated replicas. If eviction churn rises while hit rate falls, then reduce admitted concurrency or enlarge KV space rather than letting decode pressure cannibalise the prefix cache. If tenants require isolation, then include a tenant salt and accept lower sharing explicitly in capacity plans. If time-to-first-token improves but total throughput does not, then check whether saved prefill merely exposed a decode or KV-capacity bottleneck downstream.
+
+Cache-aware routing multiplies the value of prefix reuse. If sessions are scattered randomly across replicas, each replica must hold its own copy of shared prefixes and the effective cache per user shrinks; routing by a hash of the stable prefix or session concentrates reuse and raises hit rate without extra memory. The risk is hot spots when one popular document or tenant dominates, so routing needs load-aware spillover. Report hit rate by replica as well as globally: a healthy global average can hide one replica thrashing while others sit warm and idle. Eviction policy, routing and prompt layout are one system, and tuning any piece in isolation misleads.
+
+### Sources
+
+- [vLLM — automatic prefix caching design](https://docs.vllm.ai/en/v0.20.1/design/prefix_caching/)
+- [SGLang / RadixAttention (arXiv:2312.07104)](https://arxiv.org/abs/2312.07104)
+
 ## Cheat sheet
 
 - Hash-chained full blocks; longest matching prefix reused, suffix computed.

@@ -94,6 +94,36 @@ Hypothetical: a bank runs 14 internal agents (KYC, disputes, credit memo, collec
 
 **Q5. What does the gateway meter?** Per caller, per agent, per skill: requests, tokens, cost, latency, error rate — the data for budgets, chargeback and health-based routing.
 
+## Deep dive — derivations, edge cases and decision rules
+
+### Routing scores, integration counts, and state-sync bytes
+
+A gateway earns its place by collapsing integration counts. With $N$ clients and $M$ agents, direct integration needs up to $N \times M$ credential, versioning, and error-handling relationships; a gateway reduces this to $N + M$, at the price of one hop of latency and one more failure domain. Routing inside the gateway is a scored decision: for request $q$ and agent $i$, combine capability match, health, load, cost, and policy eligibility, with policy as a hard filter rather than a weighted term — an agent the caller may not use must score $-\infty$, not merely less. Model-assisted routing adds a classifier whose accuracy must be measured like any other: if the router picks correctly with probability $r$ and a wrong pick costs a failed task plus retry, expected cost per request is roughly $C + (1-r)(C_{\text{fail}} + C_{\text{retry}})$, so at $r = 0.9$ the gateway adds about 10% overhead in wasted work, which deterministic capability tags would avoid for the routable majority. Reserve model routing for genuinely ambiguous requests and let tags, versions, and health handle the rest.
+
+$$ \text{integrations}: \; N \times M \;\rightarrow\; N + M, \qquad E[\text{cost}] \approx C + (1-r)(C_{\text{fail}} + C_{\text{retry}}) $$
+
+AG-UI's economics are about state synchronisation. A frontend rendering agent progress can receive full state snapshots of size $S$ at frequency $f$, costing $Sf$ bytes per second per session, or snapshot-plus-deltas where deltas average a fraction $\delta$ of $S$, costing about $\delta Sf$ after the initial snapshot. For a 200 KB working state updated twice a second, snapshots move 400 KB/s per viewer; deltas at $\delta = 0.02$ move 8 KB/s, the difference between a demo and a deployable console at thousands of concurrent sessions. The cost is correctness complexity: deltas require ordered application and resynchronisation after gaps, so the protocol's snapshot events exist as recovery points, not redundancy.
+
+### A second quantified example (hypothetical)
+
+Hypothetical: a retailer runs 9 client applications against 22 internal agents. Direct integration implies up to 198 relationships, each with its own credentials and version pins; the gateway reduces this to 31. Deterministic tag routing handles 85% of requests at effectively perfect accuracy; the remaining 15% go to a model router measured at 92% accuracy, so overall misrouting is $0.15 \times 0.08 = 1.2\%$ of requests, each costing a failed task and a reroute. Sensitivity check: if agent count doubles to 44 with overlapping skills, the ambiguous share rises to, say, 35% and router accuracy slips to 88%, pushing misrouting to 4.2% — at 100,000 requests/day that is 4,200 wasted tasks daily, enough to justify investing in sharper capability metadata rather than a bigger router model.
+
+### Gateway and UI-protocol failure modes
+
+The gateway is a concentration risk: its outage or misconfiguration breaks every agent at once, its policy bugs grant or deny access fleet-wide, and its logs aggregate the most sensitive metadata in the system. Version routing errors are subtle — sending A2A v1.0 semantics to a 0.3 agent because the registry entry was stale — and only per-agent contract checks through the gateway catch them. On the AG-UI side, rendering agent state invites trust confusion: a frontend that displays tool calls and approvals must distinguish agent-proposed actions from user-confirmed ones, or users will believe they approved what they merely saw. State deltas applied out of order corrupt the rendered draft silently, and human-input events that time out leave the agent waiting on a UI that has moved on.
+
+### Decision rules
+
+- If $N \times M$ relationships exceed what your team can credential and version-manage (roughly, beyond a few dozen), then introduce the gateway before adding the next agent.
+- If capability tags can decide a request, then route deterministically; reserve model routing for the ambiguous residue and measure its accuracy weekly.
+- If policy says a caller cannot use an agent, then filter it out before scoring; never let a high capability score outweigh ineligibility.
+- If state size times update frequency exceeds about 50 KB/s per viewer, then require delta sync with snapshot recovery in the UI protocol.
+
+### Sources
+
+- [AG-UI Protocol specification](https://docs.ag-ui.com/spec/1.0)
+- [A2A Protocol specification](https://a2a-protocol.org/dev/specification/)
+
 ## Cheat sheet
 
 - Gateway = routing + policy + budgets + tracing for an agent fleet.
