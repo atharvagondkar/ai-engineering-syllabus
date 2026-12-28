@@ -4,6 +4,9 @@
 <title>Multimodal embeddings and search · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multimodal-embeddings-and-search">Multimodal embeddings and search</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Multimodal embeddings and search</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,636 words · ~8 min read</div><article><h1 id="multimodal-embeddings-and-search">Multimodal embeddings and search</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multimodal embeddings map different modalities — text, images, audio, video frames, documents — into a shared vector space where semantic similarity is measured by distance, typically cosine similarity. Multimodal search uses that space for cross-modal retrieval: text query to images, image query to products, screenshot to documentation, audio clip to transcripts. CLIP-style contrastive models are the canonical example; newer models embed interleaved image-text and longer documents.</p>
@@ -492,12 +495,41 @@ retrieve: top-k by sim(query_vector, index_vectors)  # ANN index: HNSW/IVF</code
 <p>System design around the embedding: chunk documents into pages/regions, embed images at sensible resolution, store metadata for filtering (tenant, date, type), and use approximate nearest neighbour indexes for scale. Hybrid retrieval combines vector similarity with keyword/BM25 over OCR text and metadata, then a reranker (cross-encoder or VLM) re-scores the top candidates with full attention to the query. For document search, page-image embeddings (ColPali-style late interaction) can outperform OCR-then-embed because layout and visuals survive.</p>
 <p>Evaluation uses retrieval metrics — recall@k, MRR, nDCG — on labelled query sets per modality pair (text→image, image→image, text→document page), plus downstream task success. Watch embedding-model versioning: changing models requires re-embedding the corpus; mixing vectors from two models in one index is meaningless.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  text ----+--&gt; [multimodal embedding model] --&gt; one vector space
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">text</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">&gt; [multimodal embedding model]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">one vector space</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">image</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">audio</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">v v v</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">text query image results audio</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cross-modal search: query in one modality, retrieve in another</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">check: alignment quality per modality pair, not just text-text</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>text ----+--&gt; [multimodal embedding model] --&gt; one vector space
   image ---+            |                         |        |
   audio ---+            v                         v        v
                    text query              image results  audio
   cross-modal search: query in one modality, retrieve in another
-  check: alignment quality per modality pair, not just text-text</code></pre>
+  check: alignment quality per modality pair, not just text-text</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a marketplace lets shoppers search by photo. A user uploads a picture of a chair; the image is embedded and matched against 2 million product images. Raw top-10 recall of "same or near-identical product" is 71% in offline tests; failures are lookalike chairs in different colours/materials. Adding metadata filters (category predicted by a classifier), colour extraction, and a VLM reranker over the top 50 lifts precision@10 from 58% to 84% at +180ms latency. Text search shares the same index: "mid-century walnut chair" retrieves product images directly, and hybrid BM25 over titles catches brand/model strings embeddings blur. The team tracks recall@50 (candidate generation) separately from precision@10 (reranking) so regressions are attributable.</p>
 <p>Index engineering choices follow from scale and update patterns. HNSW indexes give fast approximate search with good recall but are memory-heavy and awkward to update continuously; IVF-style partitioning suits very large static corpora; product quantisation compresses vectors at some recall cost. Multimodal corpora add a wrinkle: images, pages and audio segments have different embedding distributions, so per-modality normalisation and separate indexes with score calibration sometimes beat one mixed index. Deduplication matters commercially too — near-duplicate product images or document pages crowding the top-k waste reranker budget and user attention, so clustering or maximal-marginal-relevance diversification improves perceived quality. Finally, embedding drift monitoring — tracking similarity distributions and retrieval overlap week over week — catches silent corpus or model changes before users report that search 'feels worse'.</p>
@@ -527,6 +559,18 @@ retrieve: top-k by sim(query_vector, index_vectors)  # ANN index: HNSW/IVF</code
 <li><strong>What breaks when you upgrade the embedding model?</strong> All stored vectors become incomparable; plan full re-embedding, dual-index migration and eval gates.</li>
 <li><strong>How do you measure quality?</strong> Recall@k for candidate generation, precision/nDCG after reranking, per modality pair, plus downstream conversion/task success.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Contrastive training optimises a classification problem in disguise: given a batch of \(N\) matched image–text pairs, the model must pick each image's true caption from \(N\) candidates, minimising cross-entropy over similarity scores scaled by a learned temperature \(\tau\). Larger batches supply harder negatives and sharper alignment, which is why these models are trained with enormous batch sizes. The geometry that emerges has a known quirk, the modality gap: image and text embeddings occupy offset cones in the shared space, so raw cosine values are not comparable across query types — a text-to-image score of \(0.28\) may be excellent while an image-to-image \(0.28\) is weak. Thresholds must therefore be calibrated per modality pair, ideally as percentiles of a validation score distribution. Retrieval quality then decomposes into candidate generation and ranking: recall@\(k\) bounds everything downstream, because a reranker cannot promote a document the first stage never fetched, while precision at the top determines what users see. Index choice trades memory against recall — graph indexes keep vectors in RAM for speed, quantised indexes compress each vector to a few bytes at some recall cost.</p>
+<div class="math-display">\[\mathcal{L} = -\frac{1}{N}\sum_{i=1}^{N} \log \frac{\exp(\text{sim}(x_i, y_i)/\tau)}{\sum_{j=1}^{N} \exp(\text{sim}(x_i, y_j)/\tau)}\]</div>
+<p>Suppose a hypothetical home-improvement retailer indexes 4.5 million product images plus manuals as page images, each embedded at 768 dimensions in float16. Raw vectors occupy \(4.5\text{M} \times 768 \times 2 \approx 6.9\) GB before index overhead — feasible in memory, but a graph index with links can double or triple that. Offline evaluation shows text-to-image recall@50 of \(88\%\) and precision@10 of \(64\%\); adding a cross-encoder reranker over the top 50 lifts precision@10 to \(81\%\) at 140ms extra latency, while recall stays capped at \(88\%\). Sensitivity check: if catalogue growth to 18 million items forces product quantisation at 64 bytes per vector, memory falls to about 1.15 GB but recall@50 typically drops several points, say to \(83\%\); the reranker then polishes a weaker candidate set and precision@10 gains shrink accordingly. The decision is thus coupled — compression savings must be weighed against the recall ceiling they impose on every downstream improvement.</p>
+<p>Fine detail is where shared embeddings systematically mislead. Counting ("three chairs"), negation ("dress without sleeves"), spatial relations and small text on packaging are weakly encoded, so queries depending on them retrieve semantically adjacent but wrong items. Near-duplicates — the same shoe in six colourways — cluster tightly, and without diversification the top ten becomes one product repeated. Screenshots and scanned pages whose meaning is textual need OCR or page-level late-interaction embeddings, not a single global image vector. Embedding model upgrades invalidate the index wholesale; mixing versions silently corrupts similarity. Access control must filter inside the search, since post-filtering a top-\(k\) can return empty or leak existence through result counts.</p>
+<p>Adopt measurable rules. If recall@50 for a modality pair falls below the product's target, then fix candidate generation — better embeddings, hybrid keyword fusion, larger \(k\) — before tuning the reranker. If top results are near-duplicates, then apply diversification or per-product caps so the shortlist spans distinct options. If queries contain SKUs, model numbers or exact names, then route them through keyword search fused with vector scores, never vectors alone. If the embedding model version changes, then re-embed the full corpus and dual-run indexes until the new one wins on labelled queries. If a similarity threshold gates auto-actions such as duplicate detection, then calibrate it per modality pair on validation data and re-check quarterly for drift.</p>
+<p>Freshness belongs in the ranking conversation as well: newly added items with no interaction history need an exploration allowance, or the index quietly freezes around whatever was popular when it was built.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2103.00020">Radford et al., Learning Transferable Visual Models From Natural Language Supervision (CLIP)</a></li>
+<li><a href="https://arxiv.org/abs/2407.01449">Faysse et al., ColPali: Efficient Document Retrieval with Vision Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Shared vector space; cosine similarity; ANN index (HNSW/IVF) for scale.</li>
@@ -536,7 +580,7 @@ retrieve: top-k by sim(query_vector, index_vectors)  # ANN index: HNSW/IVF</code
 <li>Document pages: layout-aware/page embeddings or OCR hybrid.</li>
 </ul></article><nav class='pager'><a href='0204-speech-asr-tts-and-real-time-voice-agents.html'>&larr; Speech: ASR, TTS and real-time voice agents</a><a class='next' href='0206-video-understanding-awareness.html'>Video understanding awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

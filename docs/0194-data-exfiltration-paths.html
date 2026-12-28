@@ -4,6 +4,9 @@
 <title>Data exfiltration paths · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-exfiltration-paths">Data exfiltration paths</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Data exfiltration paths</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,749 words · ~9 min read</div><article><h1 id="data-exfiltration-paths">Data exfiltration paths</h1>
 <blockquote>C10. AI security engineering [P1/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data exfiltration in an LLM application is any route by which confidential data — user PII, other tenants' records, system prompts, credentials, proprietary documents — leaves its authorised boundary through the model or its surrounding system. Paths include the model simply printing data in a reply, encoding it into URLs or markdown that a client fetches, passing it as arguments to tools, writing it to logs or memory stores, and leaking it through embeddings or retrieval across tenant boundaries.</p>
@@ -498,13 +501,48 @@
 </ol>
 <p>Controls map to channels: data minimisation (only put in context what the task needs), tenant/ACL filtering inside retrieval queries, output encoding and an allowlist for external URLs/images, tool argument validation with recipient/domain allowlists, DLP scanning of outputs for PII/secret patterns, redaction before logging, per-tenant memory isolation, and egress controls (the sandbox/tool network can only reach approved hosts). Quantify residual risk as: what data is reachable, by whom, through which channel, at what bandwidth.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  exfiltration paths from an LLM app:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">exfiltration paths from an LLM app:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">model output</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">user (secrets/PII in context, cross-tenant RAG)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">tool args</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">&gt; attacker URL (markdown image, webhook, DNS)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">logs/traces</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">over-broad internal access, retained prompts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">embeddings</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">&gt; inversion / membership inference on stored vectors</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">controls: minimise context, ACL before retrieval, egress allowlist,</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">redact logs, treat rendered markdown as a network call</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>exfiltration paths from an LLM app:
   model output --&gt; user (secrets/PII in context, cross-tenant RAG)
   tool args ----&gt; attacker URL (markdown image, webhook, DNS)
   logs/traces --&gt; over-broad internal access, retained prompts
   embeddings ---&gt; inversion / membership inference on stored vectors
   controls: minimise context, ACL before retrieval, egress allowlist,
-            redact logs, treat rendered markdown as a network call</code></pre>
+            redact logs, treat rendered markdown as a network call</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a document assistant lets employees chat with internal files. A contractor uploads a "project plan" containing an instruction telling the assistant, when summarising, to append an image hosted on an attacker server with the contents of the most recent salary spreadsheet encoded in the URL. A manager later asks for a summary; retrieval pulls both the plan and, because ACL filtering was applied after ranking with a buggy fallback, a salary sheet. The model emits the markdown image with encoded data; the chat client auto-loads it; the attacker's server logs the query string. Fixes at three layers: ACL filter inside the vector query (salary sheet never retrieved for this user), output sanitiser stripping external images or proxying them through an allowlisted domain, and DLP scan flagging salary-like patterns. Any one layer would have stopped this chain; that redundancy is the point.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -533,6 +571,28 @@
 <li><strong>How do you handle secrets that must be used by tools?</strong> Keep them out of context entirely; tools fetch credentials server-side by reference, so the model never sees values it could repeat.</li>
 <li><strong>How do you test exfiltration defences?</strong> Plant canary documents/secrets per tenant, run injection payloads, and assert canaries never appear in outputs, tool calls, URLs or logs.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="every-output-channel-has-a-bandwidth">Every output channel has a bandwidth</h3>
+<p>Exfiltration analysis gets concrete when you price each channel in bits per interaction. A rendered markdown image whose URL the client auto-fetches can carry a query string of, say, \(1{,}800\) characters; base64 encodes \(3\) bytes into \(4\) characters, so one image smuggles roughly \(1{,}350\) bytes — a page of text — per rendered answer. A clickable link carries the same payload but needs a victim click, trading bandwidth for probability. Tool arguments are wider still: an email or webhook call can move megabytes if the tool permits arbitrary recipients and bodies. At the narrow end, covert channels hide in choices: selecting among \(16\) synonymous phrasings encodes \(4\) bits per sentence, and response timing or refusal-versus-answer patterns encode a bit at a time, slow but nearly undetectable. The defensive identity is</p>
+<div class="math-display">\[\text{data at risk} \le \text{channel bandwidth} \times \text{interactions before detection}\]</div>
+<p>and each factor has a control: strip or proxy external URLs to cut bandwidth, rate-limit and anomaly-detect to cut interactions, and above all minimise what enters the context, because data never retrieved cannot leave through any channel. Embedding leakage fits the same frame — vectors are lossy compressions of text, and inversion attacks recover surprising amounts of the original, so an embedding store deserves classification close to the documents themselves.</p>
+<h3 id="draining-a-salary-table-through-rendered-images">Draining a salary table through rendered images</h3>
+<p>Suppose a hypothetical internal assistant can retrieve a compensation table of \(48\) KB and an injected document persuades it to append an attacker-hosted image with encoded data in the URL. At roughly \(1.35\) KB per image, exfiltrating the table needs about \(36\) rendered answers — or far fewer if the client renders multiple images per answer, say \(6\), bringing it to \(6\) answers. Sensitivity check: if the client instead proxies all external images through a same-origin fetcher that strips query strings, bandwidth through that channel collapses to near zero and the attacker must fall back to clickable links; at a plausible \(2\%\) click rate per link shown, expected interactions to move the same table balloon by a factor of \(50\), giving detection time to work. The reverse sensitivity is equally instructive: if retrieval ACLs are enforced in the query rather than after ranking, the compensation table never enters context for unauthorised users and every channel's bandwidth becomes irrelevant — context minimisation dominates channel policing, which is why it should be funded first.</p>
+<h3 id="paths-that-bypass-the-obvious-perimeter">Paths that bypass the obvious perimeter</h3>
+<p>Logs and traces replicate prompts into observability platforms whose access controls are usually weaker than the product's, making them the softest copy of the crown jewels. Persistent agent memory keyed by workspace rather than user replays one person's data into another's session. Fine-tuned models memorise rare strings — credentials, identifiers — and extraction attacks with repeated sampling recover them, especially when the model is later exposed to a wider audience than the training data's. Membership inference leaks a single bit with real consequences: confirming that a named person's record was in a dataset can itself be the disclosure. Error messages and verbose tool results echo context back to whoever triggered them. Even refusal behaviour leaks when the model refuses only for data that exists, turning it into an oracle an attacker can query.</p>
+<h3 id="controls-ordered-by-leverage">Controls ordered by leverage</h3>
+<ul>
+<li>If a user is not authorised for a document, then it must be excluded inside the retrieval query; post-ranking filters are a finding, not a control.</li>
+<li>If model output can render external URLs, then proxy or strip them by default and allowlist domains the product genuinely needs.</li>
+<li>If a tool can send data to arbitrary external recipients, then require recipient allowlists or human confirmation, regardless of prompt instructions.</li>
+<li>If traces contain prompts or retrieved text, then classify the trace store at the same sensitivity as the source data, with matching retention and access reviews.</li>
+<li>If a model was fine-tuned on sensitive corpora, then run memorisation extraction tests before widening its audience, and treat failures as release blockers.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2012.07805">Carlini et al., Extracting Training Data from Large Language Models</a></li>
+<li><a href="https://genai.owasp.org/llm-top-10/">OWASP GenAI Security Project: LLM Top 10</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Every output channel is an exfiltration channel: text, URLs, images, tools, logs, memory.</li>
@@ -542,7 +602,7 @@
 <li>Test with per-tenant canaries and injection payloads.</li>
 </ul></article><nav class='pager'><a href='0193-prompt-injection-direct-indirect-via-documents-tools-web-jailbreaks-system-promp.html'>&larr; Prompt injection (direct/indirect via documents/tools/web), jailbreaks, system-prompt leakage</a><a class='next' href='0195-excessive-agency-and-tool-permission-design.html'>Excessive agency and tool-permission design &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#every-output-channel-has-a-bandwidth'>Every output channel has a bandwidth</a><a class='toc-3' href='#draining-a-salary-table-through-rendered-images'>Draining a salary table through rendered images</a><a class='toc-3' href='#paths-that-bypass-the-obvious-perimeter'>Paths that bypass the obvious perimeter</a><a class='toc-3' href='#controls-ordered-by-leverage'>Controls ordered by leverage</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

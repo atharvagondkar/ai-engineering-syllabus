@@ -4,6 +4,9 @@
 <title>FinOps for AI (budgets, alerts, per-feature cost attribution) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="finops-for-ai-budgets-alerts-per-feature-cost-attribution">FinOps for AI (budgets, alerts, per-feature cost attribution)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>FinOps for AI (budgets, alerts, per-feature cost attribution)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,825 words · ~9 min read</div><article><h1 id="finops-for-ai-budgets-alerts-per-feature-cost-attribution">FinOps for AI (budgets, alerts, per-feature cost attribution)</h1>
 <blockquote>C9. LLMOps / GenAIOps and observability [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>FinOps for AI is the practice of measuring, attributing, budgeting and controlling the variable cost of model inference and its supporting infrastructure, per feature, tenant and request. Unlike a fixed SaaS licence, LLM cost scales with input tokens, output tokens, retrieval calls, retries, tool calls and agent steps, so a single user action can cost 100x another. The discipline combines cloud cost management (tagging, budgets, anomaly alerts) with unit economics: cost per successful task, per resolved ticket, per extracted document — not merely cost per 1,000 tokens.</p>
@@ -498,7 +501,27 @@ gross_margin_per_task = price_per_task - cost_per_success</code></pre>
 <p>Attribution requires propagation: an agent run may fan out into retrieval, reranking, three model calls and a code sandbox. All child spans inherit the parent trace id and feature tag, so rollups sum the whole tree. Shared costs (vector database, gateway, observability) are allocated by a stated driver — requests, tokens or tenants — and labelled as allocated rather than direct.</p>
 <p>Controls layer on top: (1) hard caps per user/tenant/day in tokens and currency, enforced at the gateway before the call; (2) soft budgets with alerts at 50/80/100% of monthly budget and burn-rate alerts (projected month-end spend from the last 7 days); (3) anomaly detection on hourly spend and tokens-per-request, which catches prompt-template regressions that silently double context; (4) routing policies that send easy requests to small models and reserve frontier models for hard cases; (5) caching — prompt-prefix caching, semantic response caching, embedding reuse; (6) output-length discipline via max_tokens and structured outputs. Showback (reporting cost to teams) precedes chargeback (billing them), because teams first need trustworthy numbers.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  every request: tokens x price, tagged {feature, user, release_id}
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">every request: tokens x price, tagged {feature, user, release_id}</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[cost attribution]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">budgets + alerts per feature/team</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">cost_per_success = feature cost / successful tasks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">margin/task = price/task - cost_per_success (optimise this,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">not raw token spend: cheap failures are still failures)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>every request: tokens x price, tagged {feature, user, release_id}
         |
         v
   [cost attribution] --&gt; budgets + alerts per feature/team
@@ -506,9 +529,9 @@ gross_margin_per_task = price_per_task - cost_per_success</code></pre>
         v
   cost_per_success = feature cost / successful tasks
   margin/task = price/task - cost_per_success   (optimise this,
-  not raw token spend: cheap failures are still failures)</code></pre>
+  not raw token spend: cheap failures are still failures)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a support assistant handles 100,000 conversations/month. Each averages 3 model calls, 2,500 input and 400 output tokens per call. At hypothetical prices of $2.50 per million input tokens and $10 per million output tokens, one call costs 2,500×2.5e-6 + 400×1e-5 = $0.00625 + $0.004 = $0.01025. Per conversation: $0.0308; monthly: $3,075. If 62% resolve without a human, cost per resolution is $3,075 / 62,000 = $0.0496. Routing 70% of calls to a small model at one-tenth the price, with resolution falling only to 60%, cuts model spend to roughly $3,075 × (0.3 + 0.07) = $1,138 and cost per resolution to $0.019 — a win. But if a prompt change adds a 4,000-token policy document to every call, input cost per call rises by $0.01, nearly doubling spend; a tokens-per-request alert catches this within an hour, while the monthly invoice would not.</p>
+<p>Hypothetical: a support assistant handles 100,000 conversations/month. Each averages 3 model calls, 2,500 input and 400 output tokens per call. At hypothetical prices of $2.50 per million input tokens and $10 per million output tokens, one call costs 2,500×2.5e-6 + 400×1e-5 = \(0.00625 +\)0.004 = \(0.01025. Per conversation:\)0.0308; monthly: $3,075. If 62% resolve without a human, cost per resolution is $3,075 / 62,000 = $0.0496. Routing 70% of calls to a small model at one-tenth the price, with resolution falling only to 60%, cuts model spend to roughly $3,075 × (0.3 + 0.07) = $1,138 and cost per resolution to $0.019 — a win. But if a prompt change adds a 4,000-token policy document to every call, input cost per call rises by $0.01, nearly doubling spend; a tokens-per-request alert catches this within an hour, while the monthly invoice would not.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Lever</th><th>Saves</th><th>Risk / cost</th></tr></thead><tbody>
 <tr><td>Smaller-model routing</td><td>5–20x per-token price</td><td>Lower quality; needs eval gate per route</td></tr>
@@ -536,6 +559,28 @@ gross_margin_per_task = price_per_task - cost_per_success</code></pre>
 <li><strong>How do you stop a single tenant bankrupting you?</strong> Gateway-enforced per-tenant token/currency caps per hour and day, concurrency limits, and graceful degradation to a smaller model or queue rather than silent failure.</li>
 <li><strong>What metric do you report to leadership?</strong> Cost per successful task and gross margin per task by feature, with quality held constant — not raw token spend.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="unit-economics-and-when-caching-actually-pays">Unit economics, and when caching actually pays</h3>
+<p>Feature cost is a sum over calls, but the decision-relevant quantity divides by outcomes. If a feature spends \(C\) in a period and produces \(S\) successful tasks, cost per success is \(C/S\), and any optimisation must be judged on that ratio: a change that cuts \(C\) by \(20\%\) while cutting \(S\) by \(25\%\) raises unit cost despite a smaller invoice. Prompt caching has a clean break-even. Suppose a reusable prefix of \(P\) tokens is written to cache at price \(p_w\) per token, read at \(p_r\), and would otherwise be processed fresh at \(p_i\) each time, with \(p_r&lt;p_i&lt;p_w\) in typical pricing. Across \(k\) reuses, caching wins when</p>
+<div class="math-display">\[P\,p_w + k\,P\,p_r &lt; (k+1)\,P\,p_i \quad\Longleftrightarrow\quad k &gt; \frac{p_w-p_i}{p_i-p_r}\]</div>
+<p>so the required reuse count depends only on price ratios, not prefix size. With illustrative prices \(p_w=1.25\), \(p_i=1.0\), \(p_r=0.1\) in arbitrary units, break-even is \(k&gt;0.25/0.9\approx0.28\): a single reuse already pays. The catch is time-to-live: a prefix reused after expiry is a fresh write, so effective \(k\) is reuses <em>within</em> the cache window, which couples the economics to traffic shape. Batch discounts obey similar logic with latency as the currency — you are selling delay tolerance, and the trade only clears if the workload genuinely tolerates it.</p>
+<h3 id="invoice-extraction-at-scale-with-a-reasoning-model-surprise">Invoice extraction at scale, with a reasoning-model surprise</h3>
+<p>Take a hypothetical accounts-payable pipeline extracting fields from \(1.2\) million invoices a month. Each call averages \(3{,}800\) input and \(350\) output tokens; at illustrative prices of $$2$ per million input and $$8$ per million output, one call costs $3800\times2\times10^{-6}+350\times8\times10^{-6}=$0.0076+$0.0028=$0.0104$, so monthly model spend is about $$12{,}480\(. If\)94\%$ of invoices extract cleanly without human touch, cost per clean invoice is $$12{,}480/(0.94\times1.2\times10^6)\approx$0.0111$. Sensitivity check: switching to a reasoning model that emits $1{,}400$ output tokens per invoice (visible plus internal) at the same output price quadruples the output term to $$0.0112$, lifting per-call cost to $$0.0188$ and monthly spend to about $$22{,}560\(— an\)81\%$ increase that only pays if clean-extraction rate rises enough: at $97\%$ clean, unit cost is $$0.0194$, still far worse than $$0.0111$, so the upgrade fails on unit economics even though quality improved. The reverse sensitivity also instructs: caching a $2{,}900$-token instruction-and-schema prefix read at a tenth of input price saves roughly $2900\times0.9\times2\times10^{-6}\approx$0.0052$ per call, about $$6{,}260$ a month, with no quality change at all.</p>
+<h3 id="attribution-leaks-and-forecast-traps">Attribution leaks and forecast traps</h3>
+<p>Untagged calls pooling into "unallocated" destroy trust in showback faster than any pricing dispute; the fix is rejecting or quarantining untagged traffic at the gateway, not monthly archaeology. Retries and agent loops concentrate spend in failure modes, so average cost per task hides a tail where \(1\%\) of tasks consume \(30\%\) of budget — report percentiles of task cost, not just means. Forecasts built on token volume break when output length shifts after a prompt or model change, because output tokens are the expensive, behaviour-dependent term. Reserved capacity and committed-use discounts invert the risk: you save on steady load and pay for idle commitment when a feature is deprecated. Finally, provider price changes, cache-pricing revisions and currency effects mean the price table itself needs versioning, or finance reconciliation will chase phantom variances.</p>
+<h3 id="budget-rules-that-bite-before-the-invoice">Budget rules that bite before the invoice</h3>
+<ul>
+<li>If unallocated spend exceeds \(2\%\) of monthly AI cost, then freeze new feature launches on the gateway until tagging is fixed; attribution is infrastructure, not bookkeeping.</li>
+<li>If p99 task cost exceeds \(20\times\) the median, then impose per-run step and token ceilings before optimising average cost.</li>
+<li>If a model or prompt change raises cost per success in eval, then it needs an explicit quality justification with a named approver, however good the demo looks.</li>
+<li>If forecast error exceeds \(15\%\) for two consecutive months, then re-derive the forecast from task volume and tokens per task rather than adjusting a growth percentage.</li>
+<li>If a feature's cache hit rate within TTL falls below the break-even reuse implied by current prices, then stop writing cache entries for that prefix.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.finops.org/framework/">FinOps Foundation: FinOps Framework</a></li>
+<li><a href="https://docs.aws.amazon.com/cost-management/latest/userguide/ce-what-is.html">AWS Cost Explorer documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Log per call: feature, tenant, model, in/cached/out tokens, retries, outcome id.</li>
@@ -545,7 +590,7 @@ gross_margin_per_task = price_per_task - cost_per_success</code></pre>
 <li>Enforce caps at the gateway, before spend happens; reconcile against invoices monthly.</li>
 </ul></article><nav class='pager'><a href='0190-audit-logging-for-regulated-use.html'>&larr; Audit logging for regulated use</a><a class='next' href='0192-owasp-top-10-for-llm-applications.html'>OWASP Top 10 for LLM applications &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#unit-economics-and-when-caching-actually-pays'>Unit economics, and when caching actually pays</a><a class='toc-3' href='#invoice-extraction-at-scale-with-a-reasoning-model-surprise'>Invoice extraction at scale, with a reasoning-model surprise</a><a class='toc-3' href='#attribution-leaks-and-forecast-traps'>Attribution leaks and forecast traps</a><a class='toc-3' href='#budget-rules-that-bite-before-the-invoice'>Budget rules that bite before the invoice</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

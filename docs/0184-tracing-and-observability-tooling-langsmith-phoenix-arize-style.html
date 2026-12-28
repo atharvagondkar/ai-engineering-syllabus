@@ -4,6 +4,9 @@
 <title>Tracing and observability tooling (LangSmith/Phoenix/Arize-style) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tracing-and-observability-tooling-langsmith-phoenix-arize-style">Tracing and observability tooling (LangSmith/Phoenix/Arize-style)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Tracing and observability tooling (LangSmith/Phoenix/Arize-style)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,630 words · ~8 min read</div><article><h1 id="tracing-and-observability-tooling-langsmith-phoenix-arize-style">Tracing and observability tooling (LangSmith/Phoenix/Arize-style)</h1>
 <h2 id="definition">Definition</h2>
 <p>Tracing and observability tooling for LLM applications (LangSmith, Phoenix/Arize-style platforms, or OpenTelemetry-based stacks) records each request as a trace of spans — model calls, retrieval, tool executions, guardrails — with inputs, outputs, token counts, latency, and cost. It answers the operational questions logs alone cannot: what did the model see, which step failed, what changed between versions, and where time and money went.</p>
 <h2 id="intuition">Intuition</h2>
@@ -494,13 +497,36 @@
 aggregate: p95 latency by stage, cost/task by version, error rate by tool</code></pre>
 <p>OpenTelemetry semantic conventions for GenAI aim to standardise attributes so tooling is interchangeable. Sampling balances cost and completeness: 100% of metadata, sampled payloads, full capture for errors and flagged interactions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  app/agent --spans--&gt; [tracer: LangSmith / Phoenix / Arize style]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">app/agent --spans</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[tracer: LangSmith / Phoenix / Arize style]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">span tree: request &gt; retrieval &gt; model call &gt; tool call &gt; model</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">each span: inputs, outputs, tokens, latency, cost, release_id</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">debug one bad run end-to-end; aggregate: cost/latency by feature,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">failure clusters</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">new eval cases</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>app/agent --spans--&gt; [tracer: LangSmith / Phoenix / Arize style]
   span tree: request &gt; retrieval &gt; model call &gt; tool call &gt; model
   each span: inputs, outputs, tokens, latency, cost, release_id
         |
         v
   debug one bad run end-to-end; aggregate: cost/latency by feature,
-  failure clusters --&gt; new eval cases</code></pre>
+  failure clusters --&gt; new eval cases</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: users reported the assistant "making up order statuses". Traces showed the order-lookup tool timing out in 7% of requests and the model, receiving an empty result, improvising a plausible status. The fix was twofold: tool timeout handling returning an explicit error the prompt instructed the model to disclose, and a retry. Without traces, the team had been tuning prompts for weeks; with traces, the failure localised in an afternoon. Cost views from the same system revealed one feature's retries doubling its token spend.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +547,28 @@ aggregate: p95 latency by stage, cost/task by version, error rate by tool</code>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Instrument from the first prototype; retrofitting traces after launch means the earliest, most instructive failures are unrecorded. Standardise attribute names across services so traces join up across team boundaries. Attach user feedback and quality scores to trace ids, closing the loop from complaint to evidence. Build saved views for the questions asked weekly: cost by feature, latency by stage, errors by tool, quality by version. Set retention deliberately — hot storage for recent traces, archived aggregates for trends. Review access permissions quarterly; traces concentrate prompts, documents, and user data. Evaluate platforms on export formats and self-hosting options before data gravity makes switching painful. Finally, assign ownership: someone reviews error and cost anomalies weekly, or observability becomes expensive storage.</p>
 <p>Trace data also powers cost accountability: attributing tokens and spend to features, customers, and versions turns arguments about the AI bill into queries. Set retention and sampling with finance and compliance in the room, since traces serve billing disputes and audits as well as debugging. Beware cardinality explosions in metrics derived from traces — labelling by user id or prompt text destroys time-series stores; keep high-cardinality detail in the trace store and aggregate deliberately. Finally, test instrumentation itself: a broken exporter that silently drops spans during an incident is a second failure layered on the first.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="sampling-without-lying-to-yourself">Sampling without lying to yourself</h3>
+<p>Head sampling decides at request start whether to keep a trace, which is cheap but blind: you cannot know a request will error before it runs. Tail sampling buffers spans and decides after completion, keeping errors and slow traces preferentially, at the cost of memory and a collector tier. Whichever you choose, estimates must be reweighted. If trace \(i\) is retained with probability \(p_i\) and carries cost \(c_i\), the Horvitz–Thompson estimator</p>
+<div class="math-display">\[\hat C=\sum_{i\ \mathrm{retained}} \frac{c_i}{p_i}\]</div>
+<p>is unbiased for total spend, whereas naively summing retained traces undercounts by roughly the sampling factor and, worse, distorts comparisons when \(p_i\) differs by route or error status. The same logic applies to latency percentiles, which cannot be reweighted as simply: a sample enriched for slow traces yields a p95 that describes your sampling policy, not your users, unless you compute quantiles with inverse-probability weights. Span overhead follows its own arithmetic. Each span costs serialisation, network export and storage; synchronous export puts that cost on the user's critical path, while an in-process queue with a bounded buffer converts overload into dropped spans — a deliberate trade that must be metered, because silent drops during incidents remove exactly the evidence you opened the tool to find.</p>
+<h3 id="storage-maths-for-a-travel-planning-agent">Storage maths for a travel-planning agent</h3>
+<p>Take a hypothetical planner handling \(2.4\) million requests a day, averaging \(9\) spans per trace at \(1.8\) KB per span once attributes and truncated payloads are included. Full retention is \(2.4\times10^6 \times 9 \times 1.8\ \mathrm{KB}\approx 38.9\) GB per day, or about \(1.17\) TB for a \(30\)-day hot window before replication and indexing, which commonly multiply the bill by two to three. A policy of keeping all error traces (assume \(1.5\%\) of traffic), all traces slower than \(8\) s (another \(1\%\)), and a \(5\%\) uniform sample of the rest retains roughly \(7.4\%\) of volume — under \(3\) GB a day — while preserving incident evidence. Sensitivity check: if engineers start attaching full retrieved documents to spans and average span size jumps to \(8\) KB, full retention balloons to about \(173\) GB a day and even the sampled policy exceeds \(12\) GB daily; payload discipline, not sampling rate, is the dominant lever. Halving the uniform sample from \(5\%\) to \(2.5\%\) in that world saves far less than truncating payloads to hashes plus a pointer into access-controlled storage.</p>
+<h3 id="blind-spots-traces-create">Blind spots traces create</h3>
+<p>A trace shows what the system did, not whether it was right; without attached quality scores, a beautiful waterfall can document a confidently wrong answer. High-cardinality attributes — raw user ids, session ids, free-text queries as metric labels — explode index costs and can turn a metrics backend into the outage. Clock skew across services makes child spans appear to start before parents, corrupting latency attribution until timestamps are treated as approximate. Async work breaks parentage when queues, retries or background jobs fail to propagate context, leaving orphan spans that look like independent requests. Privacy is the sharpest edge: prompts concentrate personal data, and a trace store with broad internal read access quietly becomes the most sensitive database in the company, subject to the same retention and erasure duties as the product database itself.</p>
+<h3 id="operating-rules-for-trace-data">Operating rules for trace data</h3>
+<ul>
+<li>If a span attribute can take more than roughly \(1{,}000\) distinct values, then keep it on traces for filtering but never promote it to a metric label.</li>
+<li>If export drops exceed \(0.1\%\) of spans over an hour, then page on the pipeline, because you are losing incident evidence precisely when load is high.</li>
+<li>If payloads exceed a few kilobytes per span, then store hashes and references by default and fetch bodies under separate authorisation.</li>
+<li>If error traces are sampled below \(100\%\), then require a written justification; errors are rare enough to keep and expensive to reconstruct.</li>
+<li>If nobody has opened a saved view in \(30\) days, then delete the view and its alerts rather than letting stale dashboards imply coverage.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://opentelemetry.io/docs/specs/semconv/gen-ai/">OpenTelemetry semantic conventions for generative AI</a></li>
+<li><a href="https://www.w3.org/TR/trace-context/">W3C Trace Context specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Trace = span tree: retrieval, model calls, tools, guardrails, with versions/tokens/cost.</li>
@@ -530,7 +578,7 @@ aggregate: p95 latency by stage, cost/task by version, error rate by tool</code>
 <li>OpenTelemetry conventions reduce lock-in.</li>
 </ul></article><nav class='pager'><a href='0183-eval-gated-ci-cd-for-prompts-and-models.html'>&larr; Eval-gated CI/CD for prompts and models</a><a class='next' href='0185-production-monitoring-quality-sampling-drift-cost-latency-error-rates-guardrail.html'>Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sampling-without-lying-to-yourself'>Sampling without lying to yourself</a><a class='toc-3' href='#storage-maths-for-a-travel-planning-agent'>Storage maths for a travel-planning agent</a><a class='toc-3' href='#blind-spots-traces-create'>Blind spots traces create</a><a class='toc-3' href='#operating-rules-for-trace-data'>Operating rules for trace data</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

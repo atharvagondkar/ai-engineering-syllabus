@@ -4,6 +4,9 @@
 <title>Vision-language models for document understanding (KYC docs, invoices, statements) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vision-language-models-for-document-understanding-kyc-docs-invoices-statements">Vision-language models for document understanding (KYC docs, invoices, statements)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Vision-language models for document understanding (KYC docs, invoices, statements)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,624 words · ~8 min read</div><article><h1 id="vision-language-models-for-document-understanding-kyc-docs-invoices-statements">Vision-language models for document understanding (KYC docs, invoices, statements)</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Vision-language models (VLMs) for document understanding are multimodal models that take a document image — KYC identity cards, passports, invoices, bank statements, forms — plus a prompt, and return structured data: fields, tables, and answers grounded in the page layout. Unlike OCR-then-parse pipelines, a VLM jointly uses visual layout (positions, fonts, stamps, checkboxes) and language, which matters when meaning depends on where text sits, not just what it says.</p>
@@ -497,7 +500,30 @@
 </ul>
 <p>Accuracy is measured per field (exact-match rate for IDs, numeric tolerance for amounts), not per document, because one wrong digit in an account number fails the task while a misread address line may not.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  KYC doc / invoice / statement (scan, photo, PDF)
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">KYC doc / invoice / statement (scan, photo, PDF)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[vision-language model: read layout + text together]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">structured fields + confidence + source regions</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">high confidence</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">downstream system</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">low / inconsistent</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">human review queue</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>KYC doc / invoice / statement (scan, photo, PDF)
         |
         v
   [vision-language model: read layout + text together]
@@ -506,7 +532,7 @@
   structured fields + confidence + source regions
         |
         +-- high confidence --&gt; downstream system
-        +-- low / inconsistent --&gt; human review queue</code></pre>
+        +-- low / inconsistent --&gt; human review queue</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: onboarding verifies a passport photo plus a utility bill. The VLM extracts name, date of birth, passport number, expiry and MRZ lines as JSON with bounding boxes. Validators check the MRZ check digits, confirm expiry is in the future, and compare the extracted name against the application form with fuzzy matching. The utility bill extraction yields address and issue date; a rule requires issue within 90 days. In a hypothetical evaluation of 2,000 documents, field accuracy is 99.2% for passport number after MRZ validation, 97.8% for address; 6% of submissions route to human review due to validator failures or low agreement, and reviewers see the image with field boxes highlighted, resolving each in ~40 seconds. Straight-through processing is 94% with an auditable trail per field.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -534,6 +560,17 @@
 <li><strong>How do you handle a 40-page statement?</strong> Page-level extraction, then deterministic reconciliation (opening + credits − debits = closing), flagging pages that break the chain.</li>
 <li><strong>Privacy controls for KYC images?</strong> Minimise retention, encrypt, access-log, approved processors only, redact logs, delete raw images after verification per policy.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A VLM reads a document by slicing it into image patches, embedding each patch, and letting the language model attend over the resulting visual tokens alongside the prompt. Resolution therefore becomes an information budget: a page rendered so that small print spans only a few pixels per character has literally discarded the signal before reasoning begins, and no prompt can recover it. Token count grows roughly with image area divided by patch area, so doubling linear resolution quadruples visual tokens, cost and latency — the central trade behind preprocessing choices like cropping to the document, tiling dense pages, or extracting regions of interest first. Field accuracy then composes multiplicatively across a form: if a submission needs \(k\) critical fields each extracted correctly with probability \(p_i\), straight-through success is \(\prod_i p_i\), which is why a demo that looks flawless field-by-field still routes a noticeable share of real submissions to review. Validators change the composition by converting silent errors into detected ones; a checksum that catches \(90\%\) of misread ID numbers turns most extraction failures into review tasks rather than wrong records, trading labour for correctness at a rate you can price.</p>
+<div class="math-display">\[P(\text{clean submission}) = \prod_{i=1}^{k} p_i, \qquad N_{\text{visual tokens}} \approx \frac{H \times W}{P^2}\]</div>
+<p>Suppose a hypothetical insurer extracts 9 critical fields from claim forms, each at \(98.5\%\) accuracy on clean scans. Clean-submission probability is \(0.985^9 \approx 87.3\%\), so about one submission in eight needs attention even with per-field numbers that sound excellent. Now add validators — arithmetic on amounts, date logic, ID checksums — that detect \(80\%\) of the field errors and route those submissions to reviewers who fix them. Undetected bad submissions fall from \(12.7\%\) to roughly \(2.5\%\), while review volume sits near \(10\%\). Sensitivity check: if phone-photo submissions drop per-field accuracy to \(96\%\), clean probability falls to \(0.96^9 \approx 69.3\%\) and review volume roughly triples, swamping a queue staffed for the scan-based estimate. Capacity planning must therefore use the accuracy of the worst significant input channel, and image-quality gating at upload — blur and glare detection with a retake prompt — often buys more straight-through rate than a model upgrade.</p>
+<p>The failure catalogue is specific. Mirrored selfies of ID cards flip text and defeat reading order. Stamps and signatures occlude exactly the fields they authenticate. Handwritten corrections overwrite printed values, and the model must decide which layer is authoritative — usually the handwriting, which it may ignore. Multi-column statements invite row-slippage, pairing a date with the neighbouring amount while every individual number is transcribed correctly. Documents in scripts the vision encoder saw rarely degrade gracefully into plausible transliteration, the most dangerous error shape because it looks clean. Adversarial uploads embed instructions in faint text, exploiting the fact that the extractor is also an instruction-follower; extraction prompts must frame document content as data, and extracted payment details need independent confirmation before money moves.</p>
+<p>Route by rules tied to field criticality. If a checksum-bearing field fails validation, then the submission goes to human review with the field's bounding box highlighted; never auto-correct a digit to make a checksum pass. If two independent extractions disagree on an amount or ID number, then review, even when each run reported high confidence. If image-quality scoring predicts per-field accuracy below the channel threshold, then ask for a retake before extraction rather than paying for review afterwards. If a document type is new or its layout fingerprint is unseen, then sample it for human labelling before trusting straight-through processing. If extracted values will trigger payment or account changes, then require agreement with an independent source — bank details on file, a second document — before acting.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2111.15664">Kim et al., OCR-free Document Understanding Transformer (Donut)</a></li>
+<li><a href="https://arxiv.org/abs/2204.08387">Huang et al., LayoutLMv3: Pre-training for Document AI with Unified Text and Image Masking</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>VLMs read layout + text together; prompt for strict JSON schema, allow nulls.</li>
@@ -543,7 +580,7 @@
 <li>Treat document text as untrusted data; guard PII end-to-end.</li>
 </ul></article><nav class='pager'><a href='0200-authentication-authorisation-for-agents-acting-on-behalf-of-users.html'>&larr; Authentication/authorisation for agents acting on behalf of users</a><a class='next' href='0202-ocr-llm-extraction-pipelines-with-confidence-and-human-review.html'>OCR + LLM extraction pipelines with confidence and human review &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

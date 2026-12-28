@@ -4,6 +4,9 @@
 <title>Self-improving agents and agent skills/packaged task knowledge · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="self-improving-agents-and-agent-skills-packaged-task-knowledge">Self-improving agents and agent skills/packaged task knowledge</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Self-improving agents and agent skills/packaged task knowledge</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,663 words · ~8 min read</div><article><h1 id="self-improving-agents-and-agent-skills-packaged-task-knowledge">Self-improving agents and agent skills/packaged task knowledge</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Self-improving agents are agent systems that get better at tasks over time by accumulating experience — storing successful strategies, writing and refining their own tools/prompts, and learning from feedback — rather than remaining frozen between model releases. Agent skills are the packaging mechanism: versioned bundles of instructions, scripts, references and examples that encode how to perform a task, loaded on demand so an agent gains expertise without retraining the base model.</p>
@@ -499,13 +502,36 @@
       -&gt; reflect: propose skill/memory update
       -&gt; validate: eval suite + review -&gt; version &amp; deploy or discard</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agent attempts task --&gt; [reflect: what worked / failed]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">agent attempts task</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[reflect: what worked / failed]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">next run better &lt;</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[skill library: SKILL.md packages,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">versioned, tested, reviewed]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">self-improvement loop needs: evals before a skill ships,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">provenance, rollback -- unreviewed self-edits drift silently</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agent attempts task --&gt; [reflect: what worked / failed]
         ^                          |
         |                          v
   next run better &lt;--- [skill library: SKILL.md packages,
                         versioned, tested, reviewed]
   self-improvement loop needs: evals before a skill ships,
-  provenance, rollback -- unreviewed self-edits drift silently</code></pre>
+  provenance, rollback -- unreviewed self-edits drift silently</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a data-analysis agent repeatedly fails on a company's warehouse schema — joining the wrong tables, misreading timezone conventions. Engineers package a "warehouse-analytics" skill: schema map, join patterns, timezone rules, example queries, and a validation script that checks row counts. Task success rises from 58% to 84% with no model change. Then the loop: failed runs are logged; weekly, the agent proposes skill edits (three new join patterns, one corrected rule); each proposal must pass a 120-task regression suite and human review before merging. Over a quarter, success reaches 91%, and the skill's changelog shows exactly which experience produced which rule. When a schema migration breaks two patterns, rollback to the previous skill version takes minutes — unlike a fine-tune.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -534,6 +560,29 @@
 <li><strong>What are the security risks?</strong> Poisoned skills/memory as persistent injection; cross-tenant leakage; unaudited self-modification. Treat skills as code.</li>
 <li><strong>How do you measure improvement?</strong> Task-success rate, cost and latency on held-out suites over time, attributed to skill versions.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="improvement-as-a-statistical-claim-not-a-vibe">Improvement as a statistical claim, not a vibe</h3>
+<p>Treat a skill library as a hypothesis: version \(v+1\) should raise task success probability from \(p_v\) to \(p_{v+1}\) on tasks drawn from the real workload distribution. The evaluation suite estimates these probabilities, and the estimate carries binomial noise. With \(n\) independent tasks, the standard error of an observed success rate near \(p = 0.8\) is \(\sqrt{p(1-p)/n}\), which at \(n = 100\) is 4 percentage points. A proposed skill edit that lifts the suite score from 80% to 84% is therefore within roughly one standard error of no change; shipping it on that evidence alone is coin-flipping with extra steps. Paired evaluation helps: running both versions on identical tasks and counting only discordant outcomes (McNemar-style) removes task-difficulty variance, so the same 4-point gain can become meaningful if it comes from many flips in one direction and few in the other. Mechanism matters as much as statistics. A skill helps through three channels: it reduces search (the agent stops rediscovering known procedures), it encodes constraints the base model would violate (naming conventions, approval rules), and it supplies verification steps that catch errors before they compound. Each channel has a cost in context tokens, and long skills dilute attention, so net benefit is an empirical curve, not a monotonic good.</p>
+<p>A useful accounting identity keeps the loop honest:</p>
+<div class="math-display">\[\text{net gain} = (\Delta p \cdot V) - (C_{tokens} + C_{review} + C_{regression\ risk})\]</div>
+<p>where \(V\) is the value of one additional successful task. Edits that raise \(p\) slightly while doubling context cost can easily be net negative.</p>
+<h3 id="worked-numbers-when-is-a-proposed-edit-worth-merging">Worked numbers: when is a proposed edit worth merging?</h3>
+<p>Suppose a hypothetical support agent runs 2,000 tasks monthly, each success worth about $6 in avoided human handling. A reflection-generated skill revision scores 83.5% versus 80.0% for the incumbent on a paired 200-task suite, with 14 tasks flipping to success and 7 flipping to failure. The point estimate implies $0.035 \times 2000 \times $6 = $420$ monthly gain. But the discordant split 14-to-7 is not statistically decisive, and the new skill adds 900 context tokens per run, costing perhaps $55 monthly, plus an hour of review. Sensitivity: if the true gain is only 1 point rather than 3.5, monthly value falls to $120, still above token cost but thin against review effort and regression risk; if the true gain is zero or negative — plausible given the noise — the edit is pure cost. The rational move is neither blind merge nor rejection, but a larger paired run or a shadow deployment on 10% of traffic with success tracked per version.</p>
+<h3 id="failure-modes-specific-to-self-editing-systems">Failure modes specific to self-editing systems</h3>
+<p>Reflection has a bias toward plausible stories: an agent may attribute failure to a missing rule when the real cause was a flaky tool, then encode a rule that harms future runs. Skills can also conflict, with two packages giving contradictory instructions and behaviour depending on load order. Memory entries retrieved by similarity may import another tenant's specifics or stale facts that outrank current documentation. Automated optimisation against a fixed suite gradually teaches to the test, especially when the optimiser can see failure details. And provenance decay — edits whose originating trajectory was deleted — makes later debugging archaeology rather than engineering.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If a proposed edit's paired-suite gain is under about 2 standard errors, then gather more evidence or shadow-deploy instead of merging outright.</li>
+<li>If a skill exceeds roughly 2,000 tokens, then split it or move detail into referenced files loaded on demand; measure whether trimming changes success.</li>
+<li>If two skills can trigger on the same task, then define precedence explicitly and add a conflict test to the suite.</li>
+<li>If an edit originates from a single failure, then require corroborating failures or human confirmation before it becomes a standing rule.</li>
+<li>If success rises but cost per successful task also rises for two consecutive versions, then freeze additions and prune the library before adding more.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Wang et al., Voyager: An Open-Ended Embodied Agent with Large Language Models: https://arxiv.org/abs/2305.16291</li>
+<li>Shinn et al., Reflexion: Language Agents with Verbal Reinforcement Learning: https://arxiv.org/abs/2303.11366</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Skills = packaged, versioned task knowledge loaded on demand.</li>
@@ -543,7 +592,7 @@
 <li>Measure success-rate gains per version; beware eval overfitting.</li>
 </ul></article><nav class='pager'><a href='0213-world-models-and-physical-ai-robotics-awareness.html'>&larr; World models and physical AI/robotics awareness</a><a class='next' href='0215-a2a-and-emerging-agent-protocols.html'>A2A and emerging agent protocols &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#improvement-as-a-statistical-claim-not-a-vibe'>Improvement as a statistical claim, not a vibe</a><a class='toc-3' href='#worked-numbers-when-is-a-proposed-edit-worth-merging'>Worked numbers: when is a proposed edit worth merging?</a><a class='toc-3' href='#failure-modes-specific-to-self-editing-systems'>Failure modes specific to self-editing systems</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

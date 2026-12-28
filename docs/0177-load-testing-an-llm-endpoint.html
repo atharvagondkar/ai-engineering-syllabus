@@ -4,6 +4,9 @@
 <title>Load testing an LLM endpoint · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="load-testing-an-llm-endpoint">Load testing an LLM endpoint</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Load testing an LLM endpoint</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,580 words · ~8 min read</div><article><h1 id="load-testing-an-llm-endpoint">Load testing an LLM endpoint</h1>
 <h2 id="definition">Definition</h2>
 <p>Load testing an LLM endpoint measures latency, throughput, and error behaviour under controlled concurrent demand with realistic prompt and output lengths. Unlike stateless APIs, LLM endpoints degrade non-linearly: batching, KV-cache pressure, and queueing mean doubling concurrency can triple tail latency. The goal is finding capacity at your latency SLO — maximum sustained tokens/sec or requests/sec before p95 breaches target — plus failure behaviour beyond it.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,14 +495,34 @@
 capacity = highest level where p95 TTFT &lt;= SLO and errors &lt; 0.1%</code></pre>
 <p>Include soak testing (hours at expected peak) for memory leaks and thermal throttling, and spike tests for autoscaling behaviour. Test the whole path — gateway, auth, rate limits — not just the engine, and test with cache-cold and cache-warm prompts separately.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  load generator: ramp RPS, realistic prompt/output mix
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">load generator: ramp RPS, realistic prompt/output mix</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[LLM endpoint]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">measure TTFT, inter-token latency, tok/s,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">error rate, queue depth per load level</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">capacity = highest load with p95 TTFT &lt;= SLO and errors &lt; 0.1%</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">beyond knee: queueing explodes latency before throughput rises</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>load generator: ramp RPS, realistic prompt/output mix
         |
         v
   [LLM endpoint] --&gt; measure TTFT, inter-token latency, tok/s,
         |            error rate, queue depth per load level
         v
   capacity = highest load with p95 TTFT &lt;= SLO and errors &lt; 0.1%
-  beyond knee: queueing explodes latency before throughput rises</code></pre>
+  beyond knee: queueing explodes latency before throughput rises</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an endpoint SLO of p95 TTFT under 1.5 s. Single-request TTFT was 280 ms. Ramp test with production-like lengths (median 900 input, 250 output tokens): at 20 RPS p95 TTFT 640 ms; 35 RPS, 1.2 s; 45 RPS, 2.9 s with queue depth growing unboundedly and KV utilisation at 97% — the cliff. Capacity per replica ≈ 38 RPS at SLO. Peak forecast 110 RPS implied 3 replicas plus headroom, so 4 — a number no single-request benchmark could have produced. A spike test also showed autoscaling lag of 6 minutes, prompting warm minimum capacity.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +544,19 @@ capacity = highest level where p95 TTFT &lt;= SLO and errors &lt; 0.1%</code></p
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Build a replayable workload from sampled production requests, scrubbed of PII, preserving length distributions and task mix. Automate ramps in CI for engine or model changes, with capacity regression alerts. Test streaming endpoints by time-to-first-token and inter-token latency, not just total time. Include dependency failures during load — a slow vector database or tool API changes endpoint behaviour under concurrency. Record cost per 1k tasks at each load level; the cheapest operating point is usually below maximum throughput. Validate autoscaling signals (queue depth beats GPU utilisation for LLM workloads) and warm-pool sizing against measured scale-up lag. Share results as a capacity model — replicas needed per traffic forecast — that product and finance can plan against. Re-run after quantisation, engine upgrades, or prompt changes that alter token lengths; capacity is a property of the whole configuration.</p>
 <p>Report load-test results as a capacity curve, not a single number: latency percentiles and error rates at each offered load, with the SLO crossing marked. That curve lets product and finance trade headroom against cost with eyes open. Repeat tests after changes that alter token economics — prompt growth, new tools, reasoning modes, quantisation — because capacity is a property of the whole configuration. Finally, include failure injection during load: kill a replica at peak and verify latency and errors stay within budget, since capacity that evaporates when one node dies was never really capacity for a production service.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Queueing theory explains the cliff. Model a replica as a server with mean service time \(1/\mu\) and arrival rate \(\lambda\); utilisation is \(\rho = \lambda/\mu\). Even in the simplest M/M/1 model, mean waiting time grows as \(\rho/(1-\rho)\) times service time, so latency does not degrade linearly — it explodes as \(\rho \to 1\). LLM serving softens this with batching, which raises \(\mu\) with concurrency, but KV-cache limits cap batch size, after which the same divergence returns. This is why capacity must be defined at a latency SLO with headroom: running at \(\rho = 0.95\) leaves almost no room for arrival bursts, and tail latency is dominated by queueing, not generation.</p>
+<div class="math-display">\[W_q \approx \frac{\rho}{1-\rho} \cdot \frac{1}{\mu}, \qquad \rho = \frac{\lambda}{\mu}, \qquad L = \lambda W \;\; \text{(Little's Law)}\]</div>
+<p>Coordinated omission is the measurement counterpart. A closed-loop generator with \(N\) virtual users offers load \(\lambda \approx N/W\); when latency \(W\) doubles, offered load halves automatically, so the test reports stable latency at a load the system chose, not the load production will impose. Open-loop generation fixes \(\lambda\) independently of completions, exposing queue growth. Any load tool must also timestamp from intended send time, not actual send time, or client-side queueing hides the same effect.</p>
+<p>Hypothetical worked example: a replica completes a mean request in 2.0 s at low load, so \(\mu = 0.5\) requests/s per sequence slot; with effective batching it sustains 40 RPS at p95 TTFT within SLO. Offered load rises to 48 RPS during a launch, 20% over capacity. The queue then grows at \(48 - 40 = 8\) requests/s; after 5 minutes, 2,400 requests are queued and a new arrival waits roughly \(2400/40 = 60\) s before service — timeouts cascade and retries add load. Sensitivity: at 38 RPS (\(\rho = 0.95\) of the 40 RPS knee), the M/M/1 factor \(\rho/(1-\rho) = 19\) warns that burst absorption is minimal; at 30 RPS (\(\rho = 0.75\)) the factor is 3, giving far calmer tails for a 25% capacity sacrifice. If output lengths double, \(\mu\) roughly halves and the knee moves to about 20 RPS, so a prompt or product change can halve capacity without any code change.</p>
+<p>Edge cases: load generators saturate on CPU, sockets or TLS before the endpoint does, producing false cliffs. Cache-warm tests overstate capacity versus cold-start production after deploys. A small fraction of very long generations stalls batch slots and dominates p99 while medians look fine. Gateway timeouts shorter than generation time convert slow successes into errors and retries. Autoscaling on GPU utilisation reacts late because utilisation saturates before queue depth signals distress.</p>
+<p>Decision rules: (1) Use open-loop ramps with production token-length distributions; hold each step at least 5–10 minutes to reach steady state. (2) Define capacity as the highest offered load with p95 TTFT within SLO, errors below 0.1%, and queue depth stable, then plan production at no more than 70–80% of that knee. (3) Always test beyond capacity to verify bounded queues and clean 429 shedding rather than cascading timeouts. (4) Soak at expected peak for at least 2 hours before launches; watch memory, preemptions and thermal throttling. (5) Re-run the full ramp after model, quantisation, engine or prompt changes that shift token lengths by more than about 10%.</p>
+<p>Workload realism is the highest-leverage choice in the whole exercise. Token-length distributions should be sampled from production traces including the long tail, because a test built on median lengths can overstate capacity severalfold. Task mix matters too: reasoning-heavy prompts, tool calls and structured outputs exercise different engine paths. Where production traces are unavailable, construct a synthetic mix deliberately pessimistic — longer prompts, longer outputs, burstier arrivals than expected — so that surprises in production are pleasant. A load test that flatters the system is worse than none, because it converts uncertainty into false confidence.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://grafana.com/docs/k6/latest/">Grafana k6 documentation</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/">vLLM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Open-loop ramp, production-like token distributions, steady-state holds.</li>
@@ -530,7 +566,7 @@ capacity = highest level where p95 TTFT &lt;= SLO and errors &lt; 0.1%</code></p
 <li>Closed-loop tests hide queueing — coordinated omission.</li>
 </ul></article><nav class='pager'><a href='0176-model-routing-cascades-in-code.html'>&larr; Model routing/cascades in code</a><a class='next' href='0178-capacity-planning-in-tokens-sec.html'>Capacity planning in tokens/sec &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

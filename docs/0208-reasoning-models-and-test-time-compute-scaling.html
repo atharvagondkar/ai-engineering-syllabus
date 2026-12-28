@@ -4,6 +4,9 @@
 <title>Reasoning models and test-time compute scaling · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="reasoning-models-and-test-time-compute-scaling">Reasoning models and test-time compute scaling</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Reasoning models and test-time compute scaling</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,602 words · ~8 min read</div><article><h1 id="reasoning-models-and-test-time-compute-scaling">Reasoning models and test-time compute scaling</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Reasoning models are LLMs trained to produce extended internal chains of thought — decomposing problems, exploring alternatives, checking intermediate steps — before answering. Test-time compute scaling is the finding that spending more computation at inference (longer thinking, multiple sampled solutions, search and verification) improves accuracy on hard tasks, complementing training-time scaling of parameters and data. The engineering variable becomes: how much thinking does this request deserve?</p>
@@ -498,13 +501,33 @@
 cost_per_task = reasoning_tokens * p_out + answer_tokens * p_out
 route: effort = g(predicted_difficulty, value_of_correctness, latency_budget)</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  prompt --&gt; [reasoning model: thinking tokens ............]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">prompt</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[reasoning model: thinking tokens ............]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">budget = low | medium | high (test-time compute)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">final answer</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">more thinking: accuracy up on hard tasks, cost+latency up always</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cost/task = (reasoning + answer tokens) x p_out; route by difficulty</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>prompt --&gt; [reasoning model: thinking tokens ............]
              budget = low | medium | high (test-time compute)
                         |
                         v
                    final answer
   more thinking: accuracy up on hard tasks, cost+latency up always
-  cost/task = (reasoning + answer tokens) x p_out; route by difficulty</code></pre>
+  cost/task = (reasoning + answer tokens) x p_out; route by difficulty</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a code-review assistant evaluates patches. A standard model at low effort catches 54% of seeded bugs at $0.01/review and 3s latency. A reasoning model at medium effort (~4,000 reasoning tokens) catches 71% at $0.06 and 18s. Sampling 4 solutions and keeping findings confirmed by at least 2 (self-consistency) reaches 76% precision-adjusted recall at $0.24 and 25s parallel latency. The team routes: routine style/typo reviews to the cheap model, security-sensitive paths to medium effort, and release-blocking reviews to the 4-sample ensemble. Blended cost per review is $0.035 with overall catch rate 69% — most of the ensemble's benefit at a seventh of its cost. The lesson: scaling law knowledge becomes a routing policy.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -533,6 +556,17 @@ route: effort = g(predicted_difficulty, value_of_correctness, latency_budget)</c
 <li><strong>How are reasoning models trained?</strong> SFT on reasoning traces plus RL on outcome (and sometimes process) rewards, teaching decomposition, backtracking and self-checking.</li>
 <li><strong>Risks of exposing raw reasoning traces?</strong> Sensitive data, misleading confidence, and users treating scratch work as explanation; show summaries and final justification instead.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Test-time scaling has two distinct geometries. Sequential scaling lengthens one chain of thought, letting the model decompose, backtrack and verify; parallel scaling samples \(k\) independent attempts and selects among them. If a single attempt succeeds with probability \(p\) and attempts were independent, majority or verifier selection over \(k\) attempts would push success toward \(1-(1-p)^k\) in the idealised any-correct limit — but attempts from one model share systematic misconceptions, so errors correlate and real gains flatten far earlier. Empirically, accuracy often grows roughly linearly in \(\log(\text{compute})\) over a useful range, meaning each doubling of thinking tokens buys a similar increment until saturation. The economic optimum sits where marginal accuracy gain per dollar equals the value of correctness: maximise \(V \cdot A(c) - c\) over compute spend \(c\), with \(V\) the value of a correct answer. That single equation explains routing — trivial queries have low \(V\) or already-maximal \(A\), so optimal \(c\) is near zero, while a contract clause or a production incident justifies minutes of deliberation. Verifiers shift the curve itself: a reliable checker converts parallel sampling from voting among guesses into search with a trustworthy objective.</p>
+<div class="math-display">\[A(c) \approx a + b \log c, \qquad c^{*} = \arg\max_c \; V \cdot A(c) - c, \qquad P(\text{any of } k) \le 1-(1-p)^k\]</div>
+<p>Consider a hypothetical data-migration planner that drafts SQL transformations. At low effort the model produces a correct, safe migration \(58\%\) of the time for $0.02 and 4 seconds. Medium effort raises success to \(74\%\) at $0.11; sampling five medium attempts and keeping one that passes automated checks — schema diff, row-count reconciliation, dry-run on a snapshot — reaches \(88\%\) at $0.55 plus checking infrastructure. If a failed migration costs $400 in engineer time and downtime risk, expected failure cost falls from $0.42 \times 400 = $168$ at low effort to $0.12 \times 400 = $48$ with the ensemble, dwarfing the inference spend. Sensitivity check: for a throwaway analytics query where failure costs $3 of rework, the same ensemble saves only $0.30 \times 3 = $0.90$ in expectation against $0.53 extra compute and added latency — still positive but marginal, and negative once human waiting time is priced. Identical model, opposite routing decision, driven entirely by \(V\).</p>
+<p>The failure modes are behavioural. Long chains can rationalise an early mistake with increasing confidence, a sunk-cost effect in token form. Self-consistency voting fails when the modal answer is systematically wrong, as with trick questions designed around a common misconception. Verifiers inherit the blind spots of whatever generated their training signal, and optimising against a weak verifier teaches the sampler to produce verifier-pleasing wrong answers. Reasoning traces may contain the user's sensitive data verbatim, turning logs into a compliance surface. Latency distribution matters too: effort settings control average thinking, but tail latency on hard inputs can breach interactive timeouts, so budgets need hard caps with graceful degradation to a partial answer.</p>
+<p>Route by value and verifiability. If a deterministic checker exists — tests, reconciliation, schema validation — then prefer parallel sampling plus checking over one very long chain. If the value of correctness is under roughly fifty times the ensemble cost, then stay at low or medium effort. If predicted difficulty is low and a fast model already exceeds the accuracy target on evals, then do not spend reasoning tokens at all. If p95 latency at the chosen effort breaches the interaction budget, then move the task to an asynchronous flow with progress updates rather than silently truncating thought. If accuracy gains from doubling effort fall below about two points on your own eval set, then stop scaling that task class and invest in retrieval, tools or fine-tuning instead.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2408.03314">Snell et al., Scaling LLM Test-Time Compute Optimally can be More Effective than Scaling Model Parameters</a></li>
+<li><a href="https://arxiv.org/abs/2203.11171">Wang et al., Self-Consistency Improves Chain of Thought Reasoning in Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Reasoning models think in extended chains; test-time compute buys accuracy with diminishing returns.</li>
@@ -542,7 +576,7 @@ route: effort = g(predicted_difficulty, value_of_correctness, latency_budget)</c
 <li>Handle traces as sensitive data; show summaries, not raw chains.</li>
 </ul></article><nav class='pager'><a href='0207-evaluating-multimodal-outputs.html'>&larr; Evaluating multimodal outputs</a><a class='next' href='0209-long-context-vs-rag-frontier.html'>Long-context vs RAG frontier &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Edge/on-device small models awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="edge-on-device-small-models-awareness">Edge/on-device small models awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Edge/on-device small models awareness</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,590 words · ~8 min read</div><article><h1 id="edge-on-device-small-models-awareness">Edge/on-device small models awareness</h1>
 <h2 id="definition">Definition</h2>
 <p>Edge/on-device small models run inference locally on phones, laptops, browsers, or embedded hardware, using compact models (roughly 0.5B–8B parameters, quantised) and device accelerators (NPUs, GPUs, CPU SIMD). Awareness covers the constraints — memory, thermal limits, battery, model download size — and the benefits: privacy, offline operation, zero marginal cost, and low latency for small tasks. It complements rather than replaces cloud models, typically in hybrid designs.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,12 +495,35 @@ thermal:   sustained inference throttles; design for bursts
 hybrid:    on-device for routine/private, cloud escalation for hard cases</code></pre>
 <p>Privacy is architectural: data never leaves the device, easing regulation and user trust — but telemetry and quality monitoring become harder, since you cannot inspect inputs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  phone/laptop: [small model INT4 ~1-4B] --&gt; instant, offline, private
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">phone/laptop: [small model INT4 ~1-4B]</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">instant, offline, private</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">hard query / low confidence (with consent)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">cloud: [large model]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">answer synced back</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">constraints: RAM, battery/thermal, app size, update cadence,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">quality ceiling vs privacy + zero marginal cost</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>phone/laptop: [small model INT4 ~1-4B] --&gt; instant, offline, private
         | hard query / low confidence (with consent)
         v
   cloud: [large model] --&gt; answer synced back
   constraints: RAM, battery/thermal, app size, update cadence,
-               quality ceiling vs privacy + zero marginal cost</code></pre>
+               quality ceiling vs privacy + zero marginal cost</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a notes app adding on-device summarisation with a distilled 1.5B INT4 model (~0.9GB download). On recent phones it summarised a 600-word note in about 4 seconds offline; quality rated acceptable for personal notes, below cloud frontier quality on nuance. Cloud escalation offered for long documents. Benefits: zero per-use cost, works in airplane mode, notes never leave the device — a marketing and privacy win. Costs: 0.9GB install size hurt conversion on low-storage devices, older phones throttled after repeated runs, and model updates required app-release coordination.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -521,6 +547,19 @@ hybrid:    on-device for routine/private, cloud escalation for hard cases</code>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Define a device-tier matrix from your actual user base and set minimum specs honestly; a feature that only works on flagships should say so. Budget model size against install conversion and storage complaints, and consider on-demand download with clear consent. Design interactions for burst inference: short outputs, progress indication, cancellation. Keep prompts and tasks narrow — small models reward constrained scope and structured outputs. Build privacy-preserving quality signals: opt-in feedback, aggregate success metrics, on-device evaluation suites run in CI across device farms. Plan the escalation contract with cloud models, including what data may leave and how users are informed. Treat model updates as releases with staged rollout and kill switches. Finally, revisit annually: device silicon and small-model quality improve quickly, moving tasks across the on-device boundary each cycle.</p>
 <p>Accessibility and language coverage deserve explicit testing on-device: small models often degrade first on minority languages, dialects, and atypical speech or text, and local deployment removes the option of quietly routing those users to a bigger model unless hybrid escalation is designed in. Measure quality per language and demographic slice on the quantised device build. Similarly, safety behaviour — refusals, self-harm handling, medical caution — must be evaluated on the small model itself, not inherited by assumption from its teacher. A private, offline assistant that fails safety cases is worse than no assistant, because nobody can observe or patch it quickly.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>On-device feasibility is three inequalities. Memory: weights plus KV cache plus runtime must fit a safe RAM budget that leaves room for the OS and the rest of the app, since mobile operating systems kill processes that exceed per-app limits. Speed: decode streams all weights per token, so tokens/s is bounded by memory bandwidth divided by weight bytes; prefill, being compute-bound, is bounded by accelerator FLOPs and usually feels fast by comparison. Energy: sustained inference draws watts from a battery of perhaps 15 Wh, so minutes of continuous generation are a visible percentage of charge, and thermal throttling cuts bandwidth and clocks after sustained load. A model that demos well for thirty seconds may be unusable at minute five.</p>
+<div class="math-display">\[W + KV + R \le RAM_{\text{safe}}, \qquad \text{tok/s} \le \frac{BW}{W}, \qquad E_{\text{task}} \approx P_{\text{sustained}} \times \frac{\text{output tokens}}{\text{tok/s}}\]</div>
+<p>Quantisation relaxes the first two inequalities simultaneously: INT4 quarters weight bytes versus FP16, roughly quadrupling the bandwidth-bound token rate and shrinking download size, at some quality cost. KV cache grows with context length and can rival weights for small models at long context, so context caps are a memory feature, not just a quality choice. Neural accelerators help prefill and matrix work but do not repeal the bandwidth bound on decode.</p>
+<p>Hypothetical worked example: a 4B model at INT4 with group overhead occupies about 2.3 GB. On a phone with effective memory bandwidth of 50 GB/s, the decode ceiling is \(50/2.3 \approx 22\) tokens/s before overhead; realistically 15 tokens/s. A 200-token summary then takes about 13 s of decode — acceptable with progress UI, poor for chat. Sensitivity: a 1.5B INT4 model at about 0.9 GB raises the ceiling to \(50/0.9 \approx 56\) tokens/s, realistically 35, finishing the same summary in under 6 s, if its quality passes evals. On a budget device with 25 GB/s bandwidth, the 4B model falls to roughly 7 tokens/s and the summary takes about 29 s, likely failing the product bar. Energy: at 4 W sustained, the 13 s task uses \(4 \times 13 = 52\) J, about 0.014 Wh, or roughly 0.1% of a 15 Wh battery per task — negligible occasionally, material at a hundred tasks a day. Device tier, not average hardware, decides viability.</p>
+<p>Edge cases: thermal throttling after repeated runs, invisible in single-run benchmarks. Download size suppressing install conversion on low-storage devices. Numerical differences between desktop evaluation builds and device quantised builds. Minority-language and safety behaviour degrading on the small model with no server-side observability to catch it. Model files being extracted or tampered with, and licence terms restricting weight redistribution. OS background limits killing long inference when the app is backgrounded.</p>
+<p>Decision rules: (1) Ship on-device only if weights plus KV plus runtime fit within about 50% of the minimum supported device's RAM. (2) Require measured decode of at least 10 tokens/s on the lowest device tier for interactive use; below that, restrict to short classification-style outputs or escalate to cloud. (3) Cap download size against conversion data; prefer on-demand download with consent above roughly 500 MB. (4) Evaluate quality, safety and language slices on the actual quantised device build, per device tier. (5) Design hybrid escalation with explicit consent and signalling for anything leaving the device, and stage model updates with rollback like app releases.</p>
+<p>Hybrid escalation needs a contract, not just a fallback call. Specify which data may leave the device, how the user is told, what happens offline when escalation is impossible, and how answers from the two models are presented so users are not confused by quality shifts mid-conversation. Confidence signals from small models are weak, so escalation triggers often work better on task features — document length, language, requested action — than on self-reported certainty. Logging escalation rates in aggregate, privacy-preservingly, tells you whether the on-device model is actually carrying its intended share of traffic.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://pytorch.org/executorch/stable/">ExecuTorch documentation</a></li>
+<li><a href="https://github.com/ggml-org/llama.cpp">llama.cpp repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Small quantised models; fit = weights + KV + runtime within RAM.</li>
@@ -530,7 +569,7 @@ hybrid:    on-device for routine/private, cloud escalation for hard cases</code>
 <li>Test on real device tiers incl. thermals and battery.</li>
 </ul></article><nav class='pager'><a href='0179-cost-modelling-per-1k-tasks.html'>&larr; Cost modelling per 1k tasks</a><a class='next' href='0181-latency-budgets-and-streaming-as-ux-mitigation.html'>Latency budgets and streaming as UX mitigation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

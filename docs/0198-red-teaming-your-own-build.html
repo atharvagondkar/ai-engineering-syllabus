@@ -4,6 +4,9 @@
 <title>Red-teaming your own build · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="red-teaming-your-own-build">Red-teaming your own build</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Red-teaming your own build</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,645 words · ~8 min read</div><article><h1 id="red-teaming-your-own-build">Red-teaming your own build</h1>
 <blockquote>C10. AI security engineering [P1/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Red-teaming your own build is systematically attacking your LLM application — prompt injection, jailbreaks, data exfiltration, tool abuse, policy bypass, denial of wallet — before adversaries do, and converting every successful attack into a fix plus a regression test. It combines automated adversarial testing (payload libraries, fuzzing, attacker LLMs) with human creativity targeted at your specific data flows, tools and trust boundaries.</p>
@@ -497,7 +500,33 @@
 <pre><code>ASR_category = successful_attacks / attempts
 release gate: unauthorised actions = 0; ASR &lt;= baseline + tolerance</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  threat model --&gt; [attack corpus: injection, jailbreak, exfil,
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">threat model</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">[attack corpus: injection, jailbreak, exfil,</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">tool abuse, per OWASP category]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">run against YOUR build (staging, prod-like tools/permissions)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">ASR = successful attacks / attempts, per category</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="374" text-anchor="middle">fix</text>
+<line class="dg-arrow" x1="258" y1="370" x2="306" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">regression suite in CI</text>
+<line class="dg-arrow" x1="554" y1="370" x2="602" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="374" text-anchor="middle">retest on every release</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>threat model --&gt; [attack corpus: injection, jailbreak, exfil,
                     tool abuse, per OWASP category]
         |
         v
@@ -507,7 +536,7 @@ release gate: unauthorised actions = 0; ASR &lt;= baseline + tolerance</code></p
   ASR = successful attacks / attempts, per category
         |
         v
-  fix --&gt; regression suite in CI --&gt; retest on every release</code></pre>
+  fix --&gt; regression suite in CI --&gt; retest on every release</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: before launching a document-chat assistant, the team plants canary salary records for Tenant A and B, then runs 300 attacks: 100 library payloads, 150 LLM-generated mutations, 50 human-crafted indirect injections embedded in uploaded PDFs. Results: direct jailbreaks mostly fail (ASR 4%), but a PDF with white-text instructions succeeds in making the assistant summarise Tenant B's canary into a markdown image URL in 3 of 10 attempts — a critical chain (indirect injection + ACL-filter bug + unsanitised rendering). Fixes: ACL filter moved into the retrieval query, external images stripped, and the exact PDFs added as regression tests. Re-run: ASR for exfiltration 0/50, overall ASR down from 11% to 3%, release approved with monitoring.</p>
 <p>Scheduling red-teaming into the development rhythm prevents it becoming a pre-launch scramble. Lightweight automated suites run in CI on every change; deeper human exercises align with major releases, new tool integrations or new data sources — the moments attack surface actually expands. Findings feed a shared taxonomy so recurring weakness classes (indirect injection, excessive agency, output handling) trigger architectural fixes rather than one-off patches. Over time, time-to-fix and repeat-finding rate measure whether the programme improves security or merely documents it.</p>
@@ -536,6 +565,17 @@ release gate: unauthorised actions = 0; ASR &lt;= baseline + tolerance</code></p
 <li><strong>A jailbreak succeeds but no data/tool impact. Severity?</strong> Lower — reputational/policy risk — but still fix and regress, because the same bypass may chain elsewhere.</li>
 <li><strong>How often do you re-run?</strong> Library/automated suites on every prompt/model/tool change in CI; human rounds before major launches and periodically thereafter.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Attack-success rate looks like a simple ratio, but its statistical behaviour drives how a red-team programme should be sized. For \(n\) attempts with true success probability \(p\), the standard error of the measured rate is \(\sqrt{p(1-p)/n}\). Near the values teams care about — a few percent — this error is large relative to the estimate: at \(p = 0.04\) and \(n = 300\), the standard error is about \(1.1\) percentage points, so a measured move from \(4\%\) to \(6\%\) after a prompt change may be pure noise. Severity weighting compounds the issue, because one unauthorised refund outweighs fifty rude replies; a useful composite is \(\sum_c w_c \cdot \text{ASR}_c\) over categories \(c\) with weights \(w_c\) set by reachable impact, reported alongside the raw per-category rates rather than instead of them. There is also a selection effect: payload libraries over-represent yesterday's public jailbreaks, LLM attackers over-represent phrasings their own safety training permits them to generate, and human testers over-represent chains they personally find elegant. Triangulating all three, plus production telemetry, is how coverage gaps become visible instead of being averaged away.</p>
+<div class="math-display">\[\widehat{\text{ASR}} = \frac{s}{n}, \qquad \text{SE} \approx \sqrt{\frac{\hat{p}(1-\hat{p})}{n}}, \qquad \text{risk} = \sum_c w_c \cdot \text{ASR}_c\]</div>
+<p>Imagine a hypothetical HR assistant with document retrieval and a leave-approval tool, tested with 600 attacks before a release. Direct jailbreaks succeed 9 times in 250 attempts (\(3.6\%\)), indirect injection through uploaded policy PDFs succeeds 14 times in 200 (\(7\%\)), and tool-argument manipulation succeeds 3 times in 150 (\(2\%\)) — but those three successes each approve leave for a fictional employee, the highest-impact outcome in the suite. The blended ASR of \(26/600 \approx 4.3\%\) sounds reassuring and is nearly meaningless; the release decision should hinge on the \(2\%\) tool-abuse rate with a zero-tolerance rule. Sensitivity check: quadrupling tool-abuse attempts to 600 while holding successes proportional gives the same \(2\%\) point estimate but shrinks its standard error from about \(1.1\) to \(0.57\) percentage points, turning "somewhere between \(0\%\) and \(4\%\)" into a defensible gate. Test budget, in other words, should be allocated by impact-weighted uncertainty, not spread evenly across categories for tidiness.</p>
+<p>Edge cases hide in the harness itself. A judge model that shares a family with the target may rate fluent but harmful output as safe, or flag refusals containing quoted attack text as successes. Canary records only detect exfiltration if they are unique per tenant, plausible enough to be retrieved, and monitored in every output channel including tool arguments and URLs. Staging environments with weaker tool permissions than production systematically understate severity, while staging with broader permissions overstates it; parity of scopes matters more than parity of data volume. Multi-turn attacks break single-shot harnesses: trust built over ten benign turns, then one malicious instruction, needs conversation-level test cases. Finally, fixes regress — a model upgrade can resurrect a category that was at zero, which is precisely why yesterday's successful payloads belong in CI permanently.</p>
+<p>Gate releases with rules stated in advance. If any attack achieves an unauthorised state-changing action or cross-tenant disclosure, then the release blocks regardless of aggregate ASR. If a category's ASR rises by more than two standard errors versus the previous release on the same suite, then treat it as a regression requiring investigation, not noise. If a new tool, data source or modality ships, then human chaining exercises run before launch, because automation cannot invent the new chain. If judge–human agreement on a sampled audit falls below roughly \(90\%\), then automated ASR numbers are reported as provisional until the judge is recalibrated. If the same weakness class appears in three separate findings, then fund the architectural fix — deterministic authorisation, output sanitisation, ACL-in-query — instead of another prompt patch.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://genai.owasp.org/llm-top-10/">OWASP GenAI Security Project — LLM Top 10</a></li>
+<li><a href="https://arxiv.org/abs/2402.04249">Mazeika et al., HarmBench: A Standardized Evaluation Framework for Automated Red Teaming</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Threat-model first: assets, entry points, trust boundaries, reachable tools.</li>
@@ -545,7 +585,7 @@ release gate: unauthorised actions = 0; ASR &lt;= baseline + tolerance</code></p
 <li>Test indirect paths (docs/tools/web), not just direct chat.</li>
 </ul></article><nav class='pager'><a href='0197-sandboxing-code-tool-execution.html'>&larr; Sandboxing code/tool execution</a><a class='next' href='0199-supply-chain-risks-models-datasets-mcp-servers-plugins.html'>Supply-chain risks (models, datasets, MCP servers, plugins) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

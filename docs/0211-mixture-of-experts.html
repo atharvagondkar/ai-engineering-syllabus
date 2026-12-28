@@ -4,6 +4,9 @@
 <title>Mixture-of-experts · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mixture-of-experts">Mixture-of-experts</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Mixture-of-experts</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,655 words · ~8 min read</div><article><h1 id="mixture-of-experts">Mixture-of-experts</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Mixture-of-experts (MoE) is a neural architecture in which feed-forward layers are replaced by many parallel "expert" sub-networks, and a learned router (gating network) activates only a few experts per token. Total parameters can be enormous — hundreds of billions — while active parameters per token stay modest, decoupling model capacity from per-token compute. Most frontier open and closed models now use sparse MoE designs.</p>
@@ -493,13 +496,40 @@ active_params ≈ attention + k * expert_size   (&lt;&lt; total_params)</code></
 <p>Training challenges: load balancing (auxiliary losses or bias adjustments prevent router collapse onto few experts), expert capacity limits (tokens dropped or rerouted when an expert is oversubscribed), and communication overhead in distributed training (all-to-all token dispatch across GPUs). Inference implications: memory must hold all experts (weights are large even if compute is sparse), so serving needs big-memory GPUs or expert parallelism across devices; batching matters because different tokens activate different experts — small batches underutilise hardware. Quantisation and expert offloading help fit models. Quality-wise, MoE gives more capacity per FLOP than dense models, which is why frontier labs adopted it; routing also yields mild specialisation (experts correlate with languages/domains) though not cleanly interpretable skills.</p>
 <p>For builders, MoE mostly surfaces as: model cards quoting total vs active parameters (e.g. "235B total, 22B active"), pricing/latency reflecting active compute, and self-hosting memory requirements reflecting total size.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  token x --&gt; [router: g = softmax(W_router x)] --&gt; top-k experts
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="44" text-anchor="middle">token x</text>
+<line class="dg-arrow" x1="258" y1="39" x2="306" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="50" rx="10"/>
+<text class="dg-text" x="430" y="35" text-anchor="middle">[router: g = softmax(W_router</text>
+<text class="dg-text" x="430" y="52" text-anchor="middle">x)]</text>
+<line class="dg-arrow" x1="554" y1="39" x2="602" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="44" text-anchor="middle">top-k experts</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">expert 1| | expert 7| | expert23| (of E total)</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="216" text-anchor="middle">weighted sum</text>
+<line class="dg-arrow" x1="406" y1="212" x2="454" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="192" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="216" text-anchor="middle">&gt; next layer</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">total params huge, active params per token small;</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">risks: routing collapse, expert load imbalance, memory footprint</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>token x --&gt; [router: g = softmax(W_router x)] --&gt; top-k experts
               +---------+ +---------+ +---------+
               | expert 1| | expert 7| | expert23|  (of E total)
               +----+----+ +----+----+ +----+----+
                    +--- weighted sum ---+--&gt; next layer
   total params huge, active params per token small;
-  risks: routing collapse, expert load imbalance, memory footprint</code></pre>
+  risks: routing collapse, expert load imbalance, memory footprint</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical comparison: a dense 70B model vs an MoE model with 240B total and 24B active parameters. Per-token FLOPs scale roughly with active parameters, so the MoE model costs about one-third the compute per token while often matching or beating the dense model on knowledge-heavy benchmarks. But weights at 2 bytes/parameter need ~480GB for MoE vs ~140GB for dense — the MoE model needs more GPUs just to hold it, and at low batch sizes those GPUs idle. A provider serving thousands of concurrent requests batches tokens across experts efficiently and wins; a team self-hosting for ten users pays for memory it barely uses and may be better served by the dense model or an API. Same architecture, opposite conclusions depending on serving scale.</p>
 <p>For API consumers, MoE surfaces through behaviour rather than architecture diagrams: strong knowledge and multilingual performance at mid-tier prices, occasional inconsistency attributable to routing, and context/pricing tiers reflecting active compute. Fine-tuning offerings on MoE models may restrict which components train, affecting how much behaviour can shift. When evaluating MoE against dense alternatives, benchmark on your tasks at your batch/latency profile, and include tail latency — expert dispatch can widen p95 even when median speed impresses. Architecture awareness informs the questions; measurement still decides.</p>
@@ -528,6 +558,29 @@ active_params ≈ attention + k * expert_size   (&lt;&lt; total_params)</code></
 <li><strong>When is MoE a poor self-hosting choice?</strong> Low concurrency: you pay memory for all experts while batching is too small to utilise them; dense or API may be cheaper.</li>
 <li><strong>How does MoE affect fine-tuning?</strong> Adapter placement and router behaviour need care; monitor expert utilisation and validate quality per domain after tuning.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-sparsity-buys-capacity-priced-in-bytes-moved">Why sparsity buys capacity, priced in bytes moved</h3>
+<p>Let a layer hold \(E\) experts, each a two-matrix feed-forward block with hidden width \(d\) and intermediate width \(m\). One expert therefore owns roughly \(2dm\) parameters, and the layer owns \(2Edm\) before attention is counted. A router computes logits \(z = W_r x\) for token state \(x\), converts only the largest \(k\) logits into weights, and returns \(y = \sum_{i \in S} \tilde{g}_i E_i(x)\), where \(S\) is the selected set and \(\tilde{g}\) is renormalised over that set. Arithmetic per token scales with \(k\), not \(E\): about \(2 \cdot k \cdot 2dm\) FLOPs for the expert block. Storage scales with \(E\). That asymmetry is the whole design. Doubling \(E\) while holding \(k\) fixed roughly doubles stored knowledge-bearing parameters at nearly unchanged per-token arithmetic, whereas doubling \(k\) doubles arithmetic for a smaller, usually diminishing, quality gain. Decode, however, is often bandwidth-bound rather than FLOP-bound. At batch size \(B\), distinct tokens may summon distinct experts, so bytes read per step approach \(\min(E, Bk)\) expert blocks. Sparsity thus helps most when batches are large enough to amortise each fetched expert across many tokens, yet not so large that every expert is fetched anyway and the layer behaves like a dense block with extra dispatch traffic.</p>
+<p>Load balance enters training through an auxiliary penalty. If \(f_i\) is the fraction of tokens dispatched to expert \(i\) and \(P_i\) is mean router probability for that expert, a Switch-style term is:</p>
+<div class="math-display">\[\mathcal{L}_{aux} = \alpha E \sum_{i=1}^{E} f_i P_i\]</div>
+<p>The product punishes experts that are both frequently chosen and confidently chosen. Its minimum under uniform routing is \(\alpha\), while total collapse onto one expert gives \(\alpha E\), an \(E\)-fold larger penalty. Capacity adds a second constraint: with capacity factor \(c\), each expert accepts at most \(c \cdot Bk/E\) tokens in a step, and overflow tokens are dropped, rerouted, or passed through residually depending on implementation.</p>
+<h3 id="a-second-sizing-exercise-with-sensitivity">A second sizing exercise, with sensitivity</h3>
+<p>Suppose a hypothetical 48-layer model has \(d = 4096\), \(m = 8192\), \(E = 128\), and \(k = 4\). Each expert holds \(2 \times 4096 \times 8192 \approx 67.1\) million parameters, so experts total \(48 \times 128 \times 67.1\text{M} \approx 412\) billion parameters, while active expert parameters per token are \(48 \times 4 \times 67.1\text{M} \approx 12.9\) billion. At one byte per parameter after 8-bit quantisation, weights alone need about 412 GB, before KV cache and activations. Sensitivity: raising \(k\) from 4 to 8 leaves storage untouched but doubles active expert parameters to roughly 25.8 billion and doubles expert FLOPs per token; if expert arithmetic was 60% of decode time, total decode time rises by about 60%, not 100%, because attention and sampling stay fixed. Conversely, halving \(E\) to 64 halves storage to roughly 206 GB but removes half the specialised capacity while barely changing latency at small batch. The two knobs answer different questions, and conflating them produces bad procurement.</p>
+<h3 id="where-the-mechanism-breaks">Where the mechanism breaks</h3>
+<p>Router collapse can reappear during fine-tuning on a narrow corpus, because gradient signal repeatedly rewards a few experts; utilisation histograms by layer expose this earlier than loss curves do. Token dropping is benign in pretraining averages yet harmful for rare-token slices: code identifiers, minority-language tokens, or numerals may overflow the very experts they need, silently degrading exactly the tail a buyer cares about. Expert parallelism adds all-to-all communication whose latency grows with node count and shrinks with tokens per expert, so a configuration that wins in a large training cluster can lose on four GPUs at concurrency eight. Quantising experts independently can also distort router calibration, since small logit shifts change which experts are selected, not merely how accurately a fixed expert computes.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<ul>
+<li>If concurrency is routinely below about 16 sequences and weights exceed one node's memory, then prefer a dense model or an API over self-hosting the MoE checkpoint.</li>
+<li>If p95 latency matters more than throughput, then benchmark at production batch sizes and reject designs whose all-to-all dispatch adds more than roughly 15% to step time.</li>
+<li>If any expert receives under 0.3× or over 3× the uniform token share on representative traffic, then investigate routing before scaling traffic or fine-tuning further.</li>
+<li>If dropped-token rate exceeds about 0.5% overall, or any protected slice drops at twice the average rate, then raise capacity factor or reroute overflow rather than accepting the loss.</li>
+<li>If memory fits only after aggressive 4-bit expert quantisation, then require slice-level evals, because selection changes can hurt tails that aggregate scores hide.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Fedus, Zoph and Shazeer, Switch Transformers: https://arxiv.org/abs/2101.03961</li>
+<li>Jiang et al., Mixtral of Experts: https://arxiv.org/abs/2401.04088</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>MoE: many experts, router activates top-k per token; capacity decouples from compute.</li>
@@ -537,7 +590,7 @@ active_params ≈ attention + k * expert_size   (&lt;&lt; total_params)</code></
 <li>Most frontier models are MoE; read model cards accordingly.</li>
 </ul></article><nav class='pager'><a href='0210-small-specialised-decision-system-one-models.html'>&larr; Small/specialised/decision (“System One”) models</a><a class='next' href='0212-state-space-models-mamba-awareness.html'>State-space models (Mamba) awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-sparsity-buys-capacity-priced-in-bytes-moved'>Why sparsity buys capacity, priced in bytes moved</a><a class='toc-3' href='#a-second-sizing-exercise-with-sensitivity'>A second sizing exercise, with sensitivity</a><a class='toc-3' href='#where-the-mechanism-breaks'>Where the mechanism breaks</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

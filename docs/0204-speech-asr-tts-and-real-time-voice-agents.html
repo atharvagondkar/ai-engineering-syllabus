@@ -4,6 +4,9 @@
 <title>Speech: ASR, TTS and real-time voice agents · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="speech-asr-tts-and-real-time-voice-agents">Speech: ASR, TTS and real-time voice agents</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Speech: ASR, TTS and real-time voice agents</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,677 words · ~8 min read</div><article><h1 id="speech-asr-tts-and-real-time-voice-agents">Speech: ASR, TTS and real-time voice agents</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Speech engineering covers automatic speech recognition (ASR, speech-to-text), text-to-speech (TTS, synthesis), and real-time voice agents that combine them with an LLM in a conversational loop. Two architectures dominate: cascaded pipelines (ASR → LLM → TTS, each streaming) and speech-to-speech models that process audio natively. The defining constraints are latency, turn-taking, interruption handling and robustness to real-world audio.</p>
@@ -492,12 +495,41 @@
 <pre><code>WER = (substitutions + deletions + insertions) / reference_words
 time_to_first_audio = endpoint + ASR + LLM_first_token + TTS_first_chunk + network</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  mic --&gt; [VAD] --&gt; [streaming ASR] --&gt; [LLM] --&gt; [streaming TTS]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="122" height="40" rx="10"/>
+<text class="dg-text" x="75" y="38" text-anchor="middle">mic</text>
+<line class="dg-arrow" x1="140" y1="34" x2="188" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="192" y="14" width="122" height="40" rx="10"/>
+<text class="dg-text" x="252" y="38" text-anchor="middle">[VAD]</text>
+<line class="dg-arrow" x1="317" y1="34" x2="365" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="369" y="14" width="122" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[streaming ASR]</text>
+<line class="dg-arrow" x1="495" y1="34" x2="543" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="547" y="14" width="122" height="40" rx="10"/>
+<text class="dg-text" x="608" y="38" text-anchor="middle">[LLM]</text>
+<line class="dg-arrow" x1="672" y1="34" x2="720" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="724" y="14" width="122" height="40" rx="10"/>
+<text class="dg-text" x="785" y="38" text-anchor="middle">[streaming TTS]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">speaker &lt;</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">WER = (substitutions + deletions + insertions) / reference words</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">time_to_first_audio = endpoint + ASR + LLM TTFT + TTS chunk + net</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">barge-in + turn-taking decide whether it feels like conversation</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>mic --&gt; [VAD] --&gt; [streaming ASR] --&gt; [LLM] --&gt; [streaming TTS]
                                                         |
   speaker &lt;---------------------------------------------+
   WER = (substitutions + deletions + insertions) / reference words
   time_to_first_audio = endpoint + ASR + LLM TTFT + TTS chunk + net
-  barge-in + turn-taking decide whether it feels like conversation</code></pre>
+  barge-in + turn-taking decide whether it feels like conversation</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a banking voice agent handles balance queries and card blocking over the phone. Cascaded design: streaming ASR with domain vocabulary boosting, LLM with tool access to account APIs (scoped per authenticated caller), streaming TTS with a disclosed synthetic voice. Latency measured: endpointing 300ms, ASR 200ms, LLM first token 450ms, TTS first audio 180ms, network 100ms → ~1.23s to first audio at p50. Speculative tool calls on partial transcripts ("block my card…" triggers card lookup before the sentence ends) and a pre-synthesised acknowledgement ("One moment, checking that for you") cut perceived latency. Card blocking requires step-up verification and explicit confirmation read-back; digits are collected via DTMF. In pilot, task success is 87%, WER on account-related terms 6%, and barge-in works in 96% of interruptions.</p>
 <p>Deployment channel shapes design as much as model choice. Telephony brings 8kHz audio, DTMF, call recording rules and users who cannot see a screen — confirmations must be spoken, options enumerated, silence handled explicitly. In-app voice allows visual fallbacks: showing the transcript, tappable corrections and structured cards alongside speech. Designing for the channel, including graceful degradation when audio quality collapses, separates a voice product from a voice demo. Accessibility is a further dividend when done well: voice interfaces serve users for whom typing or reading is difficult, provided error recovery does not punish them.</p>
@@ -526,6 +558,18 @@ time_to_first_audio = endpoint + ASR + LLM_first_token + TTS_first_chunk + netwo
 <li><strong>How do you evaluate ASR for your domain?</strong> WER on representative calls, sliced by accent/noise/channel, plus slot-level accuracy for names/numbers that drive actions.</li>
 <li><strong>Safety controls specific to voice?</strong> AI disclosure, recording consent, DTMF for sensitive digits, read-back confirmation for irreversible actions, transcript PII handling.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A voice turn is a race between two clocks: the user's expectation of a reply, shaped by human conversation gaps of a few hundred milliseconds, and a pipeline whose stages each add delay. Endpointing is the hidden tax — waiting for silence to confirm the user finished costs the full silence threshold on every turn, so semantic endpointing that predicts completion from partial transcript meaning buys back hundreds of milliseconds. Streaming changes the arithmetic from a sum of stage totals to a sum of stage first-output latencies: ASR emits partials while the user still speaks, the LLM can begin on a stable prefix, and TTS speaks the first clause while later clauses generate. What the user perceives is time-to-first-audio, \(T = t_{\text{endpoint}} + t_{\text{ASR-final}} + t_{\text{LLM-first-token}} + t_{\text{TTS-first-chunk}} + t_{\text{network}}\), but what determines conversational quality also includes variance: a system averaging 900ms with a p95 of 2.4 seconds feels broken, because unpredictable pauses read as failure. Barge-in adds a state-consistency requirement — the dialogue history must record only the prefix of the agent's utterance the user actually heard, estimated from playback position at interruption.</p>
+<div class="math-display">\[T_{\text{first-audio}} = t_{\text{endpoint}} + t_{\text{ASR}} + t_{\text{LLM}} + t_{\text{TTS}} + t_{\text{net}}, \qquad \text{WER} = \frac{S + D + I}{N}\]</div>
+<p>Consider a hypothetical utility-company voice agent handling outage reports. Measured stage latencies at p50: endpointing 350ms, ASR finalisation 180ms, LLM first token 520ms, TTS first chunk 160ms, network 90ms — total \(1{,}300\)ms, noticeably sluggish. Two changes: semantic endpointing cuts the silence wait to 180ms on clearly complete utterances, and speculative LLM generation on partial transcripts hides 300ms of model latency when the final transcript matches the speculation, which happens in \(78\%\) of turns. Expected time-to-first-audio falls to roughly \(1{,}300 - 170 - 0.78 \times 300 \approx 900\)ms. Sensitivity check: during a storm, callers speak over background noise and partial transcripts churn, so speculation hit rate drops to \(45\%\) and ASR finalisation stretches to 320ms; expected latency climbs back near \(1{,}150\)ms exactly when call volume spikes. Designing to the calm-weather average therefore fails at peak need — budgets should be set at p95 under degraded audio, with graceful fillers when the budget is blown.</p>
+<p>Real audio supplies the edge cases. Echo from speakerphone playback makes the agent hear itself and barge in on its own voice unless echo cancellation is tuned. Names, addresses and account numbers concentrate ASR errors where consequences live; overall WER can look fine while slot accuracy is unacceptable. Code-switching speakers defeat language identification that commits to one language per call. Long numbers spoken digit-by-digit collide with endpointing, which hears pauses as turn endings. TTS mispronounces the very names ASR struggled with, undermining trust in confirmation read-backs. Silence itself is ambiguous — thinking, confusion, a muted phone, a dropped line — and each interpretation wants a different response, from patient waiting to a reprompt to a callback offer.</p>
+<p>Set channel-aware rules. If p95 time-to-first-audio exceeds about 1.5 seconds on telephony traffic, then add fillers, speculation or a faster turn model before adding features. If a slot drives an irreversible action, then confirm it by read-back or keypad entry regardless of ASR confidence. If the user interrupts, then stop playback within roughly 200ms and truncate history to the heard prefix. If WER on domain terms exceeds twice the overall WER, then invest in vocabulary boosting and slot-specific grammars rather than a bigger general model. If audio quality metrics collapse mid-call, then offer a channel switch — SMS link, callback, human — instead of forcing repeated failed turns.</p>
+<p>Recording consent, retention limits and transcript redaction deserve the same latency-style budgeting: decide them per channel before launch, since retrofitting compliance onto stored call audio is far harder than collecting it correctly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2212.04356">Radford et al., Robust Speech Recognition via Large-Scale Weak Supervision (Whisper)</a></li>
+<li><a href="https://arxiv.org/abs/2006.04558">Ren et al., FastSpeech 2: Fast and High-Quality End-to-End Text to Speech</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Latency budget: endpoint + ASR + LLM first token + TTS first chunk + network; target ~1s to first audio.</li>
@@ -535,7 +579,7 @@ time_to_first_audio = endpoint + ASR + LLM_first_token + TTS_first_chunk + netwo
 <li>Test on telephony audio, accents, noise and code-switching — not studio samples.</li>
 </ul></article><nav class='pager'><a href='0203-image-generation-editing-awareness.html'>&larr; Image generation/editing awareness</a><a class='next' href='0205-multimodal-embeddings-and-search.html'>Multimodal embeddings and search &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

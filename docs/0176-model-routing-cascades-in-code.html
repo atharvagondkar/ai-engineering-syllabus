@@ -4,6 +4,9 @@
 <title>Model routing/cascades in code · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-routing-cascades-in-code">Model routing/cascades in code</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Model routing/cascades in code</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,512 words · ~8 min read</div><article><h1 id="model-routing-cascades-in-code">Model routing/cascades in code</h1>
 <h2 id="definition">Definition</h2>
 <p>Model routing directs each request to the cheapest model likely to succeed; cascades try a small model first and escalate to a larger one when confidence is low or verification fails. Implemented in code — classifiers, rules, confidence thresholds, verifiers — routing exploits the fact that most requests are easy. Done well it cuts cost and latency severalfold at equal quality; done badly it silently sends hard requests to weak models and quality craters on exactly the cases users remember.</p>
 <h2 id="intuition">Intuition</h2>
@@ -491,14 +494,40 @@ quality      = P(small correct, accepted) + P(escalate) × quality_large
 win when: P(escalate) low AND false-accept rate near zero</code></pre>
 <p>The dangerous error is false accept: small model wrong, router confident, no escalation. Thresholds should be set from labelled evaluation data with cost-of-error per task class, not from vibes. Log router decisions with outcomes to retrain and detect drift.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  request --&gt; [small model] --&gt; [confidence/verifier check]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">request</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[small model]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[confidence/verifier check]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">pass | fail / low confidence</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">answer [large model]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">answer</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">cost = cost_small + P(escalate) x cost_large</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">route by: task type, difficulty signal, risk, latency budget</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>request --&gt; [small model] --&gt; [confidence/verifier check]
                     | pass                 | fail / low confidence
                     v                      v
                  answer            [large model] --&gt; answer
   cost = cost_small + P(escalate) x cost_large
-  route by: task type, difficulty signal, risk, latency budget</code></pre>
+  route by: task type, difficulty signal, risk, latency budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: a document-processing pipeline routing between an 8B fine-tuned model ($0.001/call) and a frontier model ($0.02/call). Rules plus a success classifier sent 78% to the small model; schema and arithmetic verification escalated a further 6% of those. Final quality 96.4% versus 96.8% all-frontier and 91% all-small. Blended cost: 0.78×$0.001 + 0.28×$0.02 ≈ $0.0064/call — about 68% cheaper than all-frontier — with p50 latency down from 2.4 s to 0.7 s. The residual quality gap concentrated in handwritten documents, which a rule then routed directly to frontier.</p>
+<p>Hypothetical: a document-processing pipeline routing between an 8B fine-tuned model ($0.001/call) and a frontier model ($0.02/call). Rules plus a success classifier sent 78% to the small model; schema and arithmetic verification escalated a further 6% of those. Final quality 96.4% versus 96.8% all-frontier and 91% all-small. Blended cost: 0.78×\(0.001 + 0.28×\)0.02 ≈ $0.0064/call — about 68% cheaper than all-frontier — with p50 latency down from 2.4 s to 0.7 s. The residual quality gap concentrated in handwritten documents, which a rule then routed directly to frontier.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Strategy</th><th>Cost saving</th><th>Quality risk</th><th>Complexity</th></tr></thead><tbody>
 <tr><td>Single large model</td><td>None</td><td>Lowest</td><td>Minimal</td></tr>
@@ -518,6 +547,19 @@ win when: P(escalate) low AND false-accept rate near zero</code></pre>
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Start with rules for obviously-easy and obviously-hard classes, measure, then add learned routing where volume justifies it. Build the labelled dataset from production samples scored by the large model or humans, refreshed as traffic evolves. Make routing decisions observable: log features, chosen model, confidence, escalation, and final outcome for every request. Set per-class quality floors that routing may not breach, with automatic rollback to the large model if sampled quality dips. Price the whole system — router, verifier, escalations, retries — in cost-per-successful-task terms. Test failure modes: small-model outage, verifier timeout, router service down; each should degrade to the large model, not to errors. Revisit thresholds when models change; a new small model may deserve more traffic, and a cheaper frontier model may erase the cascade's advantage. Routing is a living policy, not a one-time configuration.</p>
 <p>Routing also creates a data flywheel worth designing deliberately: log every request the small model handled, sample its outputs for large-model or human grading, and use disagreements to retrain the router and target fine-tuning data. Over months this converts routing from a static cost trick into the mechanism that tells you exactly where the small model falls short. Conversely, beware feedback blindness: requests routed away from the large model stop generating large-model comparison data, so periodic shadow evaluation on routed-down traffic is essential to confirm the small model still deserves its share as traffic evolves.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A cascade is a sequential decision problem. Let the small model cost \(c_s\) with accuracy \(a_s\) on the traffic it accepts, the large model cost \(c_L\) with accuracy \(a_L\), and escalation probability \(e\). Expected cost is \(c_s + e c_L\); expected accuracy is \((1-e) a_s^{\text{acc}} + e a_L\), where \(a_s^{\text{acc}}\) is small-model accuracy conditional on acceptance — the quantity the router or verifier actually controls. The cascade beats all-large on cost whenever \(e &lt; 1 - c_s/c_L\), which is almost always; the binding constraint is accuracy. If the quality floor is \(A\), we need \((1-e) a_s^{\text{acc}} + e a_L \ge A\), which bounds how much traffic may be accepted and how accurate accepted traffic must be. False accepts enter directly: every wrong-but-accepted answer subtracts from \(a_s^{\text{acc}}\) with no chance of repair.</p>
+<div class="math-display">\[C = c_s + e\,c_L, \qquad A_{\text{cascade}} = (1-e)\,a_s^{\text{acc}} + e\,a_L, \qquad e &lt; 1 - \frac{c_s}{c_L}\]</div>
+<p>Threshold choice is a cost-of-error optimisation. For a request with estimated small-model success probability \(\hat{p}\) and error cost \(L\) (rework, churn, compliance), accepting costs \((1-\hat{p})L\) in expectation, while escalating costs \(c_L\) plus residual large-model error. Accept only when \((1-\hat{p})L &lt; c_L\), i.e. \(\hat{p} &gt; 1 - c_L/L\). High-stakes classes therefore demand near-certain small-model success, while low-stakes classes can accept aggressive routing. This is why one global threshold is almost always wrong.</p>
+<p>Hypothetical worked example: $c_s = $0.001\(,\)c_L = $0.025\(, escalation\)e = 0.30\(,\)a_s^{\text{acc}} = 0.97\(,\)a_L = 0.985$. Cost per request is $0.001 + 0.3 \times 0.025 = $0.0085$, a 66% saving versus all-large. Accuracy is $0.7 \times 0.97 + 0.3 \times 0.985 = 0.679 + 0.2955 = 0.9745$, about one point below all-large. Sensitivity: if verifier quality slips so $a_s^{\text{acc}}$ falls to 0.93 at the same escalation rate, accuracy drops to $0.7 \times 0.93 + 0.2955 = 0.9465$ — nearly four points lost while cost saving is unchanged, showing that verifier quality, not escalation rate, is the sensitive variable. If instead $e$ rises to 0.5 with $a_s^{\text{acc}} = 0.98$, cost becomes $0.0135 (46% saving) and accuracy \(0.5 \times 0.98 + 0.5 \times 0.985 = 0.9825\), near all-large. Trading escalation for accuracy is usually the safer direction.</p>
+<p>Edge cases: confidence from logprobs is often miscalibrated, especially after fine-tuning, so \(\hat{p}\) must be recalibrated on held-out production samples. Routers trained on large-model labels inherit the large model's blind spots. Escalated requests pay both latencies, so p95 can worsen while p50 improves; latency SLOs must be checked on the escalated slice. Feedback blindness arises because accepted traffic stops generating large-model comparisons, hiding drift. Segment-level harm — one language routed down and degrading — disappears in aggregate metrics.</p>
+<p>Decision rules: (1) Set per-class thresholds from \(\hat{p} &gt; 1 - c_L/L\) with explicit error costs, not a global confidence cutoff. (2) Require \(a_s^{\text{acc}}\) measured on accepted traffic to sit within a fixed margin, e.g. 1 point, of \(a_L\) per segment. (3) Shadow-evaluate a random 2–5% of accepted traffic against the large model continuously. (4) Auto-rollback to all-large for any class whose sampled quality breaches its floor. (5) Price router, verifier, retries and escalations in cost per successful task; if net saving falls below 20%, simplify back to a single model.</p>
+<p>Latency deserves equal billing with cost in cascade design. Escalated requests pay small-model latency, verifier latency and large-model latency in series, so the escalated slice is slower than all-large serving would have been. If escalations are also the hardest and longest requests, tail latency concentrates exactly where users are already struggling. Mitigations include streaming a provisional small-model answer while verification runs, capping small-model output length on likely-escalation classes, and routing predicted-hard requests directly to the large model so they never pay the double latency at all.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2305.05176">FrugalGPT: How to Use Large Language Models While Reducing Cost and Improving Performance (arXiv:2305.05176)</a></li>
+<li><a href="https://arxiv.org/abs/2406.18665">RouteLLM: Learning to Route LLMs with Preference Data (arXiv:2406.18665)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Triage: easy requests to small models, hard ones escalate.</li>
@@ -527,7 +569,7 @@ win when: P(escalate) low AND false-accept rate near zero</code></pre>
 <li>Monitor per-segment quality; degrade to large model on failures.</li>
 </ul></article><nav class='pager'><a href='0175-prompt-semantic-caching.html'>&larr; Prompt/semantic caching</a><a class='next' href='0177-load-testing-an-llm-endpoint.html'>Load testing an LLM endpoint &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

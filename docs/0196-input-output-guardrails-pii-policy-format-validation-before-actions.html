@@ -4,6 +4,9 @@
 <title>Input/output guardrails (PII, policy, format validation before actions) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="input-output-guardrails-pii-policy-format-validation-before-actions">Input/output guardrails (PII, policy, format validation before actions)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Input/output guardrails (PII, policy, format validation before actions)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,719 words · ~9 min read</div><article><h1 id="input-output-guardrails-pii-policy-format-validation-before-actions">Input/output guardrails (PII, policy, format validation before actions)</h1>
 <blockquote>C10. AI security engineering [P1/L2]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Guardrails are the deterministic and classifier-based checks wrapped around a model call: input guardrails screen what goes in (PII, secrets, injection attempts, policy-violating requests, oversized or malformed payloads), and output guardrails screen what comes out (PII leakage, disallowed content, schema/format conformance, groundedness) before it is shown to a user or converted into an action. They are the application's policy enforcement points, distinct from the model's own alignment training.</p>
@@ -499,14 +502,47 @@
 <p>Detection techniques layer by precision: regex + checksum validation for structured identifiers (Luhn check for card numbers, IBAN mod-97, email/phone patterns), named-entity recognition for names/addresses, small classifier models for toxicity/injection/policy categories, and LLM-as-judge for nuanced policy — used sparingly because it adds latency, cost and its own injection surface. Every check needs a defined failure action: block, redact-and-continue, retry with feedback to the model, degrade to a safe template, or escalate to a human. Thresholds are tuned on labelled data with precision/recall targets per category; a PII detector blocking 5% of legitimate messages is a product outage, while missing card numbers is a compliance incident, so thresholds differ by harm.</p>
 <p>Format validation deserves emphasis: prefer constrained decoding / structured outputs so malformed JSON is impossible rather than detected; then validate semantics (ranges, enums, cross-field invariants) in code. Guardrails must run on every path — streaming responses need incremental scanning or buffered release, and tool arguments are outputs too.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  input --&gt; [PII/policy/format checks] --&gt; [model] --&gt; [output checks:
+<figure class="diagram"><svg viewBox="0 0 860 582" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="44" text-anchor="middle">input</text>
+<line class="dg-arrow" x1="184" y1="39" x2="232" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="14" width="166" height="50" rx="10"/>
+<text class="dg-text" x="319" y="35" text-anchor="middle">[PII/policy/format</text>
+<text class="dg-text" x="319" y="52" text-anchor="middle">checks]</text>
+<line class="dg-arrow" x1="406" y1="39" x2="454" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="19" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="44" text-anchor="middle">[model]</text>
+<line class="dg-arrow" x1="628" y1="39" x2="676" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="19" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="44" text-anchor="middle">[output checks:</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">block/redact schema, PII, policy,</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">v groundedness]</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">safe refusal | pass</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">[action layer re-validates</text>
+<line class="dg-arrow" x1="430" y1="404" x2="430" y2="438" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="444" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="468" text-anchor="middle">before executing anything]</text>
+<line class="dg-arrow" x1="430" y1="488" x2="430" y2="522" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="528" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="552" text-anchor="middle">guardrails advise; deterministic code at the action boundary decides</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>input --&gt; [PII/policy/format checks] --&gt; [model] --&gt; [output checks:
               | block/redact                 schema, PII, policy,
               v                              groundedness]
         safe refusal                              | pass
                                                   v
                                         [action layer re-validates
                                          before executing anything]
-  guardrails advise; deterministic code at the action boundary decides</code></pre>
+  guardrails advise; deterministic code at the action boundary decides</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a claims assistant extracts data from customer messages and drafts replies. Input guardrail detects a card number (regex + Luhn) and an Aadhaar-like 12-digit pattern; the card is redacted before the model ever sees it, and the event is logged. The model drafts a reply as structured JSON <code>{summary, next_step, amount}</code>; schema validation rejects an amount of "about five hundred" (wrong type) and triggers one retry with the error message. Output PII scan finds the customer's full account number echoed from context; the reply is blocked and regenerated with the number masked. A policy classifier flags a sentence promising claim approval — outside the assistant's authority — so that sentence is stripped and replaced with approved wording. Each layer caught a different failure class; none relied on the model behaving.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -535,6 +571,17 @@
 <li><strong>What happens when output validation fails repeatedly?</strong> Cap retries (e.g. 2), then fall back to a safe template or human handoff; log the failure class for prompt/model fixes.</li>
 <li><strong>How do you keep guardrail latency acceptable?</strong> Run cheap checks first, parallelise classifiers, cache verdicts for repeated inputs, reserve LLM judges for high-risk paths.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Treat a guardrail stack as a sequence of imperfect filters, not as a wall. If layer \(i\) independently catches a fraction \(r_i\) of a given harm class, the fraction surviving all \(n\) layers is \(\prod_{i=1}^{n}(1-r_i)\), so combined recall is \(1-\prod_{i=1}^{n}(1-r_i)\). The independence assumption is the whole game: a regex, a checksum and a classifier fail for different reasons, whereas two prompt-based judges reading the same text tend to share blind spots, so their combined recall is far below the product formula. The same algebra governs false positives. If each layer wrongly blocks a fraction \(f_i\) of legitimate traffic and any single block stops the request, the legitimate pass rate is \(\prod_{i=1}^{n}(1-f_i)\); five layers each blocking \(0.4\%\) of good requests jointly block about \(2\%\), which users experience as a flaky product even though every layer looked acceptable in isolation. This is why ordering matters operationally: cheap, high-precision checks (length, schema, checksum-validated identifiers) run first and short-circuit, expensive semantic judges run last on the reduced stream, and redact-and-continue is preferred over block wherever the harm is removable, because redaction converts a false positive from a failed request into a slightly degraded one.</p>
+<div class="math-display">\[R_{\text{combined}} = 1 - \prod_{i=1}^{n}(1-r_i), \qquad P_{\text{legit pass}} = \prod_{i=1}^{n}(1-f_i)\]</div>
+<p>Consider a hypothetical lending copilot handling 80,000 chats a day. Suppose \(0.9\%\) of inbound messages contain a genuine card number, a regex-plus-Luhn detector recalls \(99\%\) of them at a \(0.05\%\) false-positive rate, and an NER layer behind it recalls \(85\%\) of what remains while false-flagging \(0.6\%\) of clean messages. Leaked card numbers reaching the model fall to \(80{,}000 \times 0.009 \times 0.01 \times 0.15 \approx 1.1\) per day, down from 720 unguarded. The cost side: the NER layer alone interrupts roughly \(80{,}000 \times 0.006 \approx 480\) legitimate chats daily if configured to block, versus near-zero user impact if configured to redact spans and continue. Sensitivity check: if an attacker population pushes genuine card prevalence from \(0.9\%\) to \(4\%\) during a fraud campaign, leakage scales linearly to about \(4.8\) numbers a day, while false-positive pain is unchanged — so prevalence shifts argue for tightening recall (lower thresholds, block instead of redact for checksum-valid hits) precisely when traffic looks hostile, not for a static configuration year-round.</p>
+<p>Edge cases cluster where representation changes faster than detectors. Numbers spelled out in words, split with spaces or zero-width characters, base64-encoded, or photographed into an uploaded image all defeat naive patterns while remaining perfectly readable to the model. Multilingual traffic breaks classifiers tuned on English; code-switching mid-sentence is common in exactly the markets where support bots deploy first. Streaming output creates a time-of-check problem: a card number emitted token by token is invisible to a scanner that inspects chunks smaller than the number itself, so hold-back buffers must exceed the longest protected pattern. Tool arguments are the most dangerous output channel because they convert text into state change, yet teams often scan only the user-visible reply. Finally, the guardrail service itself is a dependency: timeouts under load tempt engineers to fail open globally, silently disabling the layers that matter most.</p>
+<p>Decision rules should be written per harm class before launch. If an identifier passes a checksum (Luhn, IBAN mod-97, Verhoeff), then redact before the model call and log, never merely warn. If a classifier score sits between the redact threshold and the block threshold, then redact the flagged span and continue; above the block threshold, refuse with a safe completion. If the same account triggers three blocks within an hour, then route to human review and rate-limit, because repetition signals probing rather than accident. If output schema validation fails twice after feedback retries, then serve a deterministic template instead of a third model attempt. If the PII or policy service is unreachable, then fail closed for regulated data paths and fail open only for style or tone checks, with an alert either way. If weekly false-positive rate for any category exceeds \(1\%\) of legitimate requests, then that category's threshold is re-tuned before any new category is added.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://genai.owasp.org/llm-top-10/">OWASP GenAI Security Project — LLM Top 10</a></li>
+<li><a href="https://arxiv.org/abs/2302.12173">Greshake et al., Not What You've Signed Up For: Compromising Real-World LLM-Integrated Applications with Indirect Prompt Injection</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Input: PII/secrets, injection, policy, size/rate. Output: schema, PII, policy, groundedness, URLs.</li>
@@ -544,7 +591,7 @@
 <li>Tool arguments are outputs — validate before actions, every time.</li>
 </ul></article><nav class='pager'><a href='0195-excessive-agency-and-tool-permission-design.html'>&larr; Excessive agency and tool-permission design</a><a class='next' href='0197-sandboxing-code-tool-execution.html'>Sandboxing code/tool execution &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

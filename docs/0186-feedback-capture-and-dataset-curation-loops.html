@@ -4,6 +4,9 @@
 <title>Feedback capture and dataset curation loops · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feedback-capture-and-dataset-curation-loops">Feedback capture and dataset curation loops</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Feedback capture and dataset curation loops</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,569 words · ~8 min read</div><article><h1 id="feedback-capture-and-dataset-curation-loops">Feedback capture and dataset curation loops</h1>
 <h2 id="definition">Definition</h2>
 <p>Feedback capture and dataset curation loops turn production interactions — thumbs up/down, corrections, edits, escalations, implicit signals like retries or abandonment — into curated datasets that improve prompts, retrieval, fine-tunes, and eval sets. The loop is the compounding asset of an LLM product: every failure correctly captured, labelled, and folded back makes the next version measurably better, while competitors without the loop guess.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,7 +495,27 @@
       -&gt; monitor whether the failure class shrinks</code></pre>
 <p>Feedback bias correction matters: dissatisfied users over-report, some segments never rate, and explicit ratings correlate with style. Weight by segment and validate against sampled human review of unrated traffic.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  users --&gt; thumbs / edits / corrections / escalations
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="38" text-anchor="middle">users</text>
+<line class="dg-arrow" x1="406" y1="34" x2="454" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="38" text-anchor="middle">thumbs / edits / corrections / escalations</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[feedback store: linked to trace + release_id]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">curate: dedup, label, strip PII</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[golden eval set grows] + [SFT/preference data candidates]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">next release evaluated against yesterday's real failures</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>users --&gt; thumbs / edits / corrections / escalations
         |
         v
   [feedback store: linked to trace + release_id]
@@ -501,7 +524,7 @@
   [golden eval set grows] + [SFT/preference data candidates]
         |
         v
-  next release evaluated against yesterday's real failures</code></pre>
+  next release evaluated against yesterday's real failures</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a drafting assistant collected edit diffs on generated emails. Clustering 8,000 edited drafts showed 34% of edits shortened the text, 18% fixed invented details, 12% changed tone. Shortening edits became a prompt and length-guidance fix; invented details traced to missing context, fixed by retrieval changes; tone examples became few-shot additions. Edit rate fell from 46% to 31% of drafts over two releases, and the clustered failures seeded 600 new eval cases so regressions would be caught automatically.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -523,6 +546,28 @@
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Design capture into the product surface where the work happens — edit diffs and accept/reject buttons beat separate survey forms. Make reason codes short and mapped to root-cause categories engineers can act on. Staff triage as a rotating responsibility with service-level targets; unreviewed feedback is a broken promise to users. Automate clustering and deduplication, but keep humans labelling root causes on samples to keep categories honest. Version datasets derived from feedback with provenance back to trace ids. Close the loop visibly where appropriate — release notes citing user-reported fixes encourage continued feedback. Measure loop health: capture rate, triage latency, percentage of failure classes with owners, and regression recurrence. The loop is an operational discipline with tooling attached, not a dashboard.</p>
 <p>Loop governance matters as volume grows: define who may promote feedback-derived data into training, what review it needs, and how poisoned or manipulated feedback is detected — coordinated rating campaigns and adversarial edits are real attack surfaces once users learn feedback trains the system. Rate-limit and weight feedback by account trust where appropriate. Also respect deletion requests: feedback tied to a user must be removable from datasets, which requires provenance tracking from capture to every derived artefact. Designing that lineage early is far cheaper than reconstructing it under a compliance deadline.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="feedback-is-a-biased-sample-and-bias-has-a-formula">Feedback is a biased sample, and bias has a formula</h3>
+<p>Users who rate are not a random draw from users who were served. If segment \(s\) makes up share \(w_s\) of traffic but responds with probability \(r_s\), the naive average over ratings estimates \(\sum_s w_s r_s \mu_s/\sum_s w_s r_s\), not the population mean \(\sum_s w_s\mu_s\). Inverse-propensity weighting repairs this when response propensities are estimable: weight each rating from segment \(s\) by \(1/r_s\) (or by \(w_s\) over its share of responses), accepting higher variance in exchange for removing systematic distortion. The same selection logic governs edit diffs and escalations, which over-represent long, high-stakes or badly failed outputs. Label quality needs its own check before curated data teaches anything. Cohen's kappa,</p>
+<div class="math-display">\[\kappa=\frac{p_o-p_e}{1-p_e},\]</div>
+<p>compares observed annotator agreement \(p_o\) with chance agreement \(p_e\); two labellers agreeing \(84\%\) of the time where chance alone predicts \(52\%\) give \(\kappa=(0.84-0.52)/0.48\approx0.67\), respectable but a warning that roughly a third of the apparent signal beyond chance is still contested. Training or evaluating against labels below \(\kappa\approx0.6\) mostly fits annotator idiosyncrasy.</p>
+<h3 id="weighting-a-legal-drafting-assistant-s-ratings">Weighting a legal-drafting assistant's ratings</h3>
+<p>Consider a hypothetical drafting tool with \(50{,}000\) sessions a month. Power users are \(20\%\) of traffic, rate \(12\%\) of sessions, and average \(4.4\) stars; occasional users are \(80\%\) of traffic, rate \(1.5\%\) of sessions, and average \(3.6\). Responses number \(1{,}200\) and \(600\) respectively, so the naive mean is \((1200\times4.4+600\times3.6)/1800\approx4.13\), while the traffic-weighted truth is \(0.2\times4.4+0.8\times3.6=3.76\). The dashboard overstates satisfaction by \(0.37\) stars and, worse, steers fixes toward the already-happy segment. Sensitivity check: if a prompt change lifts occasional users to \(3.9\) but leaves power users flat, the true mean rises to \(4.00\), a \(0.24\) gain, yet the naive mean moves only to about \(4.23\), a \(0.10\) gain — real progress for the majority looks like a rounding error. Conversely, if power-user rating propensity doubles after an in-app nudge, the naive mean climbs with zero quality change, which is why capture-rate changes must be versioned alongside the metric.</p>
+<h3 id="how-curation-loops-poison-themselves">How curation loops poison themselves</h3>
+<p>Feedback can be gamed: coordinated down-rating, competitors seeding corrections, or users teaching the system their preferred falsehoods all enter the pipeline wearing the costume of ground truth. Near-duplicates inflate a single failure into an apparent epidemic unless clustering precedes counting. Promoting feedback cases into both training data and the eval set manufactures improvement, because the system is then tested on its homework. Consent and privacy cut across everything: an edit diff may contain client names, figures or privileged text, and scrubbing that misses one identifier in ten thousand is a breach at scale. There is also a subtler feedback effect — as the product improves for vocal segments, silent segments churn, their absence further skews the sample, and the loop congratulates itself on a shrinking, happier population.</p>
+<h3 id="curation-thresholds-to-enforce">Curation thresholds to enforce</h3>
+<ul>
+<li>If a segment's response propensity differs from the average by more than \(3\times\), then report propensity-weighted metrics alongside raw ones and decide on the weighted figure.</li>
+<li>If inter-annotator \(\kappa\) on a labelling batch falls below \(0.6\), then pause promotion of that batch and fix guidelines or examples before labelling more.</li>
+<li>If a failure cluster exceeds \(5\%\) of triaged feedback for two consecutive weeks, then it gets a named owner and either a fix or an explicit won't-fix rationale.</li>
+<li>If a case enters training or few-shot material, then it is permanently excluded from eval sets, with provenance recorded at trace level.</li>
+<li>If triage backlog exceeds two weeks of incoming feedback, then stop adding capture surfaces; collecting signals nobody reads teaches users to stop sending them.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2203.02155">Ouyang et al., Training language models to follow instructions with human feedback</a></li>
+<li><a href="https://arxiv.org/abs/1803.09010">Gebru et al., Datasheets for Datasets</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Capture edits, outcomes, reason-coded ratings; join to traces.</li>
@@ -532,7 +577,7 @@
 <li>Prove value by shrinking failure-class rates.</li>
 </ul></article><nav class='pager'><a href='0185-production-monitoring-quality-sampling-drift-cost-latency-error-rates-guardrail.html'>&larr; Production monitoring (quality sampling, drift, cost, latency, error rates, guardrail hits)</a><a class='next' href='0187-a-b-and-shadow-deployments-of-model-prompt-versions.html'>A/B and shadow deployments of model/prompt versions &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#feedback-is-a-biased-sample-and-bias-has-a-formula'>Feedback is a biased sample, and bias has a formula</a><a class='toc-3' href='#weighting-a-legal-drafting-assistant-s-ratings'>Weighting a legal-drafting assistant's ratings</a><a class='toc-3' href='#how-curation-loops-poison-themselves'>How curation loops poison themselves</a><a class='toc-3' href='#curation-thresholds-to-enforce'>Curation thresholds to enforce</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

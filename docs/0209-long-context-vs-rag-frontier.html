@@ -4,6 +4,9 @@
 <title>Long-context vs RAG frontier · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="long-context-vs-rag-frontier">Long-context vs RAG frontier</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Long-context vs RAG frontier</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,636 words · ~8 min read</div><article><h1 id="long-context-vs-rag-frontier">Long-context vs RAG frontier</h1>
 <blockquote>C12. Frontier and advanced awareness [P2/L1]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The long-context vs RAG question asks how an LLM should access large bodies of external knowledge: stuff everything into an ever-growing context window (now hundreds of thousands to millions of tokens), or retrieve only relevant chunks from an index at query time (retrieval-augmented generation). The frontier answer is increasingly hybrid: retrieval for scale, freshness and access control; long context for deep reasoning over a bounded set of documents; and careful evaluation of where each fails.</p>
@@ -500,12 +503,32 @@
 cost_rag  ≈ index_cost + queries * (retrieved_tokens * p_in + search)
 crossover depends on corpus size, query volume, cache hit rate, update rate</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  long context: whole corpus in prompt
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">long context: whole corpus in prompt</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">simple, cross-doc reasoning - prefill cost O(n^2), dilution,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">stale, per-query re-read</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">RAG: retrieve top-k chunks per query</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">cheap, fresh, ACL-able - retrieval misses, chunking loss</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">frontier: hybrid -- retrieve broadly, stuff generously, cache prefix</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>long context: whole corpus in prompt
     + simple, cross-doc reasoning   - prefill cost O(n^2), dilution,
                                       stale, per-query re-read
   RAG: retrieve top-k chunks per query
     + cheap, fresh, ACL-able        - retrieval misses, chunking loss
-  frontier: hybrid -- retrieve broadly, stuff generously, cache prefix</code></pre>
+  frontier: hybrid -- retrieve broadly, stuff generously, cache prefix</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a legal assistant covers 8,000 contracts averaging 6,000 tokens each — 48M tokens total, far beyond any single context. RAG retrieves candidate clauses; for a specific deal room of 12 contracts (72k tokens), the system loads them fully into long context for cross-contract analysis. Point questions ("termination notice in contract Y?") use RAG at ~2k context tokens and answer in 1.5s; synthesis questions ("inconsistencies across this deal's contracts?") use the loaded set at 72k tokens, cached across the session. Offline eval: RAG-only scores 88% on point questions but 61% on synthesis; long-context-only on the deal room scores 84% synthesis but is inapplicable corpus-wide; hybrid matches the best of both. Architecture follows question type, not fashion.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -535,6 +558,17 @@ crossover depends on corpus size, query volume, cache hit rate, update rate</cod
 <li><strong>Describe a hybrid design.</strong> Retrieve candidate documents with ACL filtering, load top documents in full into long context, cite sources, cache stable prefixes.</li>
 <li><strong>How do you evaluate the choice?</strong> Realistic question sets split by type (point, multi-hop, synthesis), measuring accuracy, citation correctness, cost and latency at production scale.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The crossover between stuffing and retrieving is an accounting identity before it is a quality debate. Long-context cost per query scales with corpus tokens actually sent, discounted by prompt-cache hits; RAG cost per query scales with retrieved tokens plus search, while indexing cost amortises over query volume. Writing \(S\) for corpus size, \(r\) for retrieved tokens, \(h\) for cache-hit fraction and \(p\) for input price, long context wins on cost roughly when \(S(1-h) &lt; r + \text{search}/p\), which only holds for small corpora or very high cache reuse. Attention economics push the same direction: prefill compute grows superlinearly with context length in naive implementations and linearly at best with optimised kernels, so latency follows tokens sent. Quality has its own scaling: retrieval recall falls as corpora grow and near-duplicate distractors multiply, while in-context attention accuracy degrades with length and distractor similarity — both curves slope down, and architecture choice picks which degradation you manage. Hybrid designs exist precisely to flatten both: retrieval shrinks \(S\) to a candidate set small enough that attention stays reliable, then full documents restore the context chunking destroyed.</p>
+<div class="math-display">\[\text{cost}_{\text{LC}} \approx S(1-h)p, \qquad \text{cost}_{\text{RAG}} \approx rp + \text{search} + \frac{\text{index cost}}{\text{queries}}\]</div>
+<p>Take a hypothetical engineering-standards assistant over 1,400 documents averaging 4,500 tokens — \(S = 6.3\) million tokens, far beyond one window, so pure long context is impossible corpus-wide. RAG retrieves 6 chunks totalling about 3,600 tokens per query. A hybrid variant retrieves the top 4 documents and loads them whole: roughly 18,000 tokens per query, five times the RAG context. At an illustrative input price of $3 per million tokens, that is about $0.011 versus $0.054 per query before caching; across 60,000 monthly queries, $650 versus $3,240. If hybrid lifts synthesis-question accuracy from \(71\%\) to \(86\%\) and such questions are \(25\%\) of traffic, the extra $2,590 buys about 2,250 additional correct answers — roughly $1.15 each. Sensitivity check: if prompt caching hits \(80\%\) because engineers query the same standards repeatedly, hybrid cost falls toward $0.016 per query and the premium nearly vanishes; if cache hits are \(10\%\) because every query touches different documents, the premium stands and routing synthesis questions only becomes essential.</p>
+<p>Edge cases decide real deployments. Questions asking what is absent — which contracts lack a clause, which standards never mention a material — defeat retrieval, because absence has no chunk to retrieve; they need exhaustive scanning or structured metadata. Multi-hop questions whose hops share no vocabulary with the query break single-pass retrieval and need iterative search. Access control is asymmetric: RAG filters before generation, while a stuffed context relies on the model to respect boundaries it can see across, an unacceptable posture for tenant data. Freshness cuts both ways — an index can lag document edits, while a cached long context can silently serve last month's corpus with perfect confidence. Citation fidelity differs too: chunk-level provenance is natural in RAG and approximate when the model paraphrases from a 200k-token prompt.</p>
+<p>Choose by corpus and question shape. If the relevant set fits comfortably in context and questions demand cross-document synthesis, then load it whole and cache the prefix. If the corpus exceeds the window, changes daily, or carries per-document permissions, then retrieval with in-query ACL filtering is mandatory, whatever the quality temptation. If questions are point lookups with distinctive vocabulary, then RAG alone suffices and extra context is waste. If absence or aggregation questions exceed a small share of traffic, then build metadata indexes or exhaustive-scan jobs rather than hoping retrieval notices what is missing. If measured cache-hit rate falls below the level assumed in the cost model, then re-run the crossover arithmetic before renewing the architecture.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2307.03172">Liu et al., Lost in the Middle: How Language Models Use Long Contexts</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">Lewis et al., Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Long context: perfect availability, imperfect attention, cost per query.</li>
@@ -544,7 +578,7 @@ crossover depends on corpus size, query volume, cache hit rate, update rate</cod
 <li>Evaluate on realistic, distractor-heavy tasks, not needle tests alone.</li>
 </ul></article><nav class='pager'><a href='0208-reasoning-models-and-test-time-compute-scaling.html'>&larr; Reasoning models and test-time compute scaling</a><a class='next' href='0210-small-specialised-decision-system-one-models.html'>Small/specialised/decision (“System One”) models &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

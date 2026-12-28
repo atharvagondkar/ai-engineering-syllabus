@@ -4,6 +4,9 @@
 <title>Prompt/semantic caching · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="prompt-semantic-caching">Prompt/semantic caching</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Prompt/semantic caching</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,664 words · ~8 min read</div><article><h1 id="prompt-semantic-caching">Prompt/semantic caching</h1>
 <h2 id="definition">Definition</h2>
 <p>Prompt caching reuses computation for repeated prompt prefixes — the provider or engine stores KV state for a shared prefix so subsequent requests skip re-processing it. Semantic caching goes further: it stores responses keyed by embedding similarity, returning a previous answer when a new query is close enough in meaning. The first is exact and safe; the second is approximate and trades correctness risk for latency and cost savings. Confusing the two leads to stale or wrong answers served confidently.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,14 +495,49 @@
 expected saving = hit_rate × (model_cost + latency) - wrong_hit_cost</code></pre>
 <p>Volatile or personalised answers must never be semantically cached across users; a cached balance or medical answer is a breach, not an optimisation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  request --&gt; [exact/prefix cache hit?] --yes--&gt; cached KV / response
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">request</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[exact/prefix cache hit?] --yes</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">cached KV / response</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">no</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[semantic cache: embed query, nearest neighbour]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">similarity &gt; threshold AND same tenant/policy</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="374" text-anchor="middle">cached answer</text>
+<line class="dg-arrow" x1="184" y1="370" x2="232" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="350" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="374" text-anchor="middle">else</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="374" text-anchor="middle">&gt; [model call]</text>
+<line class="dg-arrow" x1="628" y1="370" x2="676" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="350" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="374" text-anchor="middle">store</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">wrong-hit cost: stale or another user's answer served confidently</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>request --&gt; [exact/prefix cache hit?] --yes--&gt; cached KV / response
                     | no
                     v
               [semantic cache: embed query, nearest neighbour]
                     | similarity &gt; threshold AND same tenant/policy
                     v
               cached answer  ---- else ----&gt; [model call] --&gt; store
-  wrong-hit cost: stale or another user's answer served confidently</code></pre>
+  wrong-hit cost: stale or another user's answer served confidently</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support assistant with a 3,000-token system-plus-policy prefix on every call. Prefix caching cut input cost per call by 68% and TTFT from 900 ms to 320 ms, after moving a per-request timestamp from the top of the prompt to the end. Semantic caching on FAQ-style questions: threshold 0.95 gave a 23% hit rate; manual review of hits found 1.5% materially wrong (similar question, different product version). Adding a product-version metadata filter and lowering TTL to 24 hours cut wrong hits to 0.3% while keeping a 19% hit rate.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -520,6 +558,19 @@ expected saving = hit_rate × (model_cost + latency) - wrong_hit_cost</code></pr
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Instrument hit rate, wrong-hit rate from sampled review, latency saved, and cost saved as separate metrics; optimising hit rate alone invites threshold erosion. Version cache keys with model, prompt, and policy versions so deployments do not serve answers from retired configurations. For semantic caches, store the source query and answer metadata to audit hits, and log near-misses to tune τ. Apply per-tenant isolation by default and treat any cross-user reuse as a deliberate, reviewed decision. Set TTLs from answer volatility: static FAQs days, policy answers hours, anything transactional never. Test cache behaviour under knowledge updates — publish a changed fact and verify stale answers expire as designed. Finally, compare against simply using a smaller model for repeat questions; sometimes routing beats caching on risk-adjusted cost.</p>
 <p>Cache economics deserve the same scrutiny as hit rates. Provider prefix caches typically charge a premium to write and a discount to read, with short TTLs, so a prefix reused twice an hour may cost more than it saves; compute break-even reuse within the TTL window from your actual traffic pattern. Semantic caches add embedding and vector-search cost per lookup, trivial individually but relevant at scale, plus the operational cost of reviewing wrong hits. The honest comparison is net saving after wrong-hit remediation, review labour, and infrastructure — several teams discover their semantic cache is a quality liability dressed as a cost saving.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The two caches have different mathematics. Exact prefix caching is a pricing and latency calculation: if writing a cached prefix costs a premium and each read costs a fraction of normal input price, break-even is a reuse count within the TTL. Let uncached input price be \(p\) per token, cache write \(w p\), cache read \(r p\), with typical \(w &gt; 1\) and \(r \ll 1\). For a prefix reused \(n\) times after the first write, caching wins when \(w + nr &lt; (n+1)\), i.e. \(n &gt; (w-1)/(1-r)\). Semantic caching is instead a classification problem: threshold \(\tau\) on embedding similarity trades hit rate against wrong-hit rate, and expected value must price the wrong hits.</p>
+<div class="math-display">\[n^{*} &gt; \frac{w - 1}{1 - r}, \qquad EV_{\text{semantic}} = h \cdot C_{\text{call}} - h \cdot \epsilon(\tau) \cdot C_{\text{wrong}} - C_{\text{lookup}}\]</div>
+<p>Here \(h\) is hit rate and \(\epsilon(\tau)\) the fraction of hits that are materially wrong at threshold \(\tau\). Because \(\epsilon\) rises steeply as \(\tau\) falls, the optimum is usually at a conservative threshold even though hit rate looks unimpressive. Similarity is also not transitive and not calibrated across domains: 0.95 cosine on support questions and 0.95 on medical questions imply very different wrong-hit risks, so \(\tau\) must be fitted on labelled pairs from your own traffic.</p>
+<p>Hypothetical worked example: a 4,000-token prefix, input price $3 per million tokens, so uncached prefix cost is $0.012 per call. Assume write premium \(w = 1.25\) and read fraction \(r = 0.1\). Break-even reuses: \(n &gt; 0.25/0.9 \approx 0.28\), so even a single reuse within TTL wins. At 20,000 calls/day with 90% prefix hits, daily prefix cost falls from $20000 \times 0.012 = $240$ to roughly $18000 \times 0.0012 + 2000 \times 0.015 = $21.60 + $30 = $51.60$, saving about $188/day. Sensitivity: if TTL expiry forces rewrites every 5 minutes and traffic is sparse — say 2 calls per TTL window — writes dominate: per window cost $0.015 + 0.0012 = $0.0162$ versus $2 \times 0.012 = $0.024$ uncached, still winning but thinly; at 1 call per window it loses outright. For the semantic layer, suppose $h = 0.2$, call cost $0.02, wrong-hit cost $2 in support rework: value per query is \(0.2 \times 0.02 - 0.2 \times \epsilon \times 2 = 0.004 - 0.4\epsilon\), positive only if \(\epsilon &lt; 1\%\). That inequality, not hit rate, should set \(\tau\).</p>
+<p>Edge cases: a single variable token early in the prompt — timestamp, user name, request id — destroys exact-prefix reuse for everything after it. Semantic caches leak across tenants if permission metadata is not part of the key, and they freeze answers through knowledge updates unless versioned. Negation is the classic semantic trap: "how do I enable X" and "how do I disable X" embed closely but need opposite answers. Cached answers also bypass new safety policies unless policy version is in the key.</p>
+<p>Decision rules: (1) Always structure prompts stable-first and enable exact prefix caching when expected reuses per TTL exceed \(n^{*}\) with margin. (2) Set \(\tau\) from labelled pairs to keep measured wrong-hit rate below a pre-agreed budget, often 0.5–1%, not to maximise hits. (3) Never semantically cache personalised, permissioned, volatile or high-stakes answers; filter by tenant, language, product version and freshness. (4) Version every cache key with model, prompt and policy versions; purge on knowledge change. (5) Report net saving after wrong-hit remediation monthly; retire the semantic cache if it is not clearly positive.</p>
+<p>Observability closes the loop. Log cache hits with the matched source query, similarity score and answer age, then sample hits for human or judge review to estimate \(\epsilon(\tau)\) continuously rather than once at launch. Near-misses just below \(\tau\) are equally valuable: they show how much hit rate a small threshold change would buy and what kinds of queries sit at the boundary. Without that telemetry, teams tune thresholds blind, and the first sign of trouble is a user complaint about a confidently wrong cached answer rather than a dashboard alert.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.anthropic.com/en/docs/build-with-claude/prompt-caching">Anthropic prompt caching documentation</a></li>
+<li><a href="https://arxiv.org/abs/2303.16303">GPTCache: An Open-Source Semantic Cache for LLM Applications (arXiv:2303.16303)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prefix cache: exact tokens, safe, needs stable-first prompt design.</li>
@@ -529,7 +580,7 @@ expected saving = hit_rate × (model_cost + latency) - wrong_hit_cost</code></pr
 <li>Version keys with model/prompt/policy; TTL by volatility.</li>
 </ul></article><nav class='pager'><a href='0174-speculative-decoding-awareness.html'>&larr; Speculative decoding awareness</a><a class='next' href='0176-model-routing-cascades-in-code.html'>Model routing/cascades in code &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

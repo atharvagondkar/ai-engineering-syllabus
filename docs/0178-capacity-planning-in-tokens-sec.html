@@ -4,6 +4,9 @@
 <title>Capacity planning in tokens/sec · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="capacity-planning-in-tokens-sec">Capacity planning in tokens/sec</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Capacity planning in tokens/sec</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,635 words · ~8 min read</div><article><h1 id="capacity-planning-in-tokens-sec">Capacity planning in tokens/sec</h1>
 <h2 id="definition">Definition</h2>
 <p>Capacity planning in tokens per second sizes LLM infrastructure from token throughput rather than requests: forecast input and output token rates at peak, measure sustainable tokens/sec per replica at your latency SLO, and divide — with headroom for bursts, failures, and growth. Requests are a misleading unit when one request is 200 tokens and another is 20,000; tokens are the currency GPUs actually process, and input (prefill) and output (decode) tokens cost differently.</p>
 <h2 id="intuition">Intuition</h2>
@@ -493,12 +496,32 @@ replicas = max( input_demand / prefill_capacity_per_replica,
            × headroom (1.3-2×)  +  failure redundancy (N+1)</code></pre>
 <p>Capacities must come from load tests at SLO, not vendor peak figures, and must reflect your length distribution and batch behaviour. Little's Law links concurrency, arrival rate, and latency: concurrent sequences = RPS × mean latency, which must fit KV-cache memory. Forecast growth and seasonality; GPU lead times and reserved-instance commitments make capacity a procurement decision months ahead. For API-based systems the same maths applies to provider rate limits — tokens per minute quotas are capacity planning by another name.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  peak RPS x mean input tokens  = peak input tok/s  (prefill demand)
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">peak RPS x mean input tokens = peak input tok/s (prefill demand)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">peak RPS x mean output tokens = peak output tok/s (decode demand)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">replicas = max(input_demand / prefill_capacity_per_replica,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">output_demand / decode_capacity_per_replica)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">x headroom (burst, AZ loss, deploy drain)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">KV memory caps concurrency before compute does: check both.</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>peak RPS x mean input tokens  = peak input tok/s  (prefill demand)
   peak RPS x mean output tokens = peak output tok/s (decode demand)
   replicas = max(input_demand / prefill_capacity_per_replica,
                  output_demand / decode_capacity_per_replica)
              x headroom (burst, AZ loss, deploy drain)
-  KV memory caps concurrency before compute does: check both.</code></pre>
+  KV memory caps concurrency before compute does: check both.</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a chat feature peaking at 60 RPS, mean 1,200 input and 300 output tokens. Demand: 72k input tok/s, 18k output tok/s. Load-tested replica capacity at p95 TTFT SLO: 30k prefill tok/s and 7.5k decode tok/s under mixed load. Replicas needed: max(72/30, 18/7.5) = max(2.4, 2.4) = 2.4 → 3, times 1.4 headroom → 4.2 → 5, plus N+1 → 6 replicas. Prompt trimming that cut mean input to 800 tokens dropped demand to 48k tok/s and saved one replica — a software change worth a GPU. Prefix caching at 60% hit rate would cut effective prefill demand further.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -519,6 +542,19 @@ replicas = max( input_demand / prefill_capacity_per_replica,
 <h2 id="implementation-notes">Implementation notes</h2>
 <p>Build a living capacity model: traffic forecast, token-length distributions per feature, measured replica capacities, cache hit rates, and cost — updated monthly and after launches. Track utilisation against SLO, not raw GPU percentage; a GPU at 90% with breaching p95 is over capacity, while 60% with headroom for spikes may be correct. Model the levers quantitatively: prompt compression, output caps, caching, routing to smaller models, quantisation — each converts to replicas saved. Reserve or commit capacity for baseline, burst to on-demand or provider APIs for peaks, and test the burst path before needing it. Plan for model upgrades changing token economics: a new tokeniser or reasoning model with long internal traces can multiply output tokens overnight. Set alert thresholds on forecast-versus-actual demand so procurement starts before the cliff. Capacity planning is where engineering, product launches, and finance meet; give all three the same numbers.</p>
 <p>Forecast uncertainty should be explicit: model demand under low, expected, and launch-success scenarios, and choose capacity that survives the expected case with a rehearsed burst path for the upside. GPU procurement and provider quota increases both have lead times measured in weeks, so trigger points belong in the plan — at sustained utilisation above a threshold, ordering starts automatically rather than after debate. Efficiency work also belongs in the forecast: scheduled prompt-trimming, caching, or routing improvements are capacity arriving on a date, and counting them requires the same delivery confidence as hardware.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Capacity planning is a max of constraints, not a single division. Prefill demand \(D_{in}\) and decode demand \(D_{out}\) draw on the same GPU, so per-replica capacities measured in isolation overstate what a mixed workload achieves; capacities must be measured under a representative mix, or derated. A third constraint is memory: by Little's Law, mean concurrent sequences equal arrival rate times mean latency, and each sequence holds KV state proportional to its length. A fleet can satisfy token throughput on paper while failing concurrency because long contexts exhaust KV memory. The planning equation therefore takes the maximum over prefill, decode and concurrency requirements, then applies headroom and redundancy.</p>
+<div class="math-display">\[R = \left\lceil \max\left(\frac{D_{in}}{C_{in}}, \frac{D_{out}}{C_{out}}, \frac{\lambda \bar{W}}{B_{\max}}\right) \times h \right\rceil + 1\]</div>
+<p>Here \(C_{in}\) and \(C_{out}\) are sustainable per-replica token rates at SLO, \(\lambda \bar{W}\) is mean concurrency, \(B_{\max}\) the maximum sequences per replica that KV memory supports, and \(h\) a headroom factor. Note the asymmetry: headroom multiplies the max, but the \(+1\) for failure redundancy is additive, so small fleets carry proportionally more spare capacity than large ones — correctly, since losing one of three replicas removes a third of capacity.</p>
+<p>Hypothetical worked example: peak demand is 90 RPS with mean 1,500 input and 400 output tokens, so \(D_{in} = 135{,}000\) and \(D_{out} = 36{,}000\) tokens/s. Load tests give \(C_{in} = 45{,}000\) and \(C_{out} = 9{,}000\) tokens/s per replica at SLO. Prefill needs \(135/45 = 3\) replicas; decode needs \(36/9 = 4\). Mean latency is 6 s, so concurrency is \(90 \times 6 = 540\) sequences; at \(B_{\max} = 160\) per replica, concurrency needs \(540/160 = 3.375\) replicas. The max is decode at 4; with \(h = 1.4\), \(4 \times 1.4 = 5.6\), rounding to 6, plus 1 gives 7 replicas. Sensitivity: a 60% prefix-cache hit rate cuts effective prefill demand to \(54{,}000\) tokens/s (1.2 replicas) but does not change the answer, because decode binds. Cutting mean output from 400 to 300 tokens via length discipline drops \(D_{out}\) to \(27{,}000\) (3 replicas), making concurrency the binding constraint at 3.375; then \(3.375 \times 1.4 = 4.725\), so 5 plus 1 equals 6 replicas — one GPU saved by output discipline, none by caching. Knowing which constraint binds tells you which optimisation pays.</p>
+<p>Edge cases: planning on mean token lengths while the top 5% of prompts contribute half of prefill tokens. Reasoning models multiplying output tokens per task after a model upgrade. Agent loops and retries multiplying demand per user-visible task. Regional GPU scarcity and data-residency rules preventing use of spare capacity elsewhere. Provider tokens-per-minute quotas binding before your own fleet does in hybrid designs.</p>
+<p>Decision rules: (1) Measure \(C_{in}\), \(C_{out}\) and \(B_{\max}\) from load tests at SLO with production length mixes; never use vendor peak tokens/s. (2) Plan with \(h\) between 1.3 and 2.0 scaled by burstiness, plus N+1 redundancy, and state both explicitly. (3) Identify the binding constraint before funding optimisations; only improvements to that constraint reduce replica count. (4) Trigger procurement or quota increases at sustained 65–70% of planned capacity, given GPU and quota lead times. (5) Recompute the model monthly and after any launch, prompt change or model swap that moves token distributions by more than 10%.</p>
+<p>Forecasting should present scenarios rather than a point estimate. A launch-success case with double the expected traffic, an expected case, and a slow-growth case each imply different replica counts and procurement triggers; choosing capacity for the expected case with a rehearsed burst path to provider APIs for the upside is usually cheaper than owning peak capacity year-round. Efficiency work belongs in the same forecast with delivery dates and confidence levels, since a prompt-trimming project that slips a quarter is capacity that does not arrive. Finance, product and engineering should sign the same scenario table.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.anthropic.com/en/api/rate-limits">Anthropic API rate limits documentation</a></li>
+<li><a href="https://docs.vllm.ai/en/latest/">vLLM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Demand in input and output tokens/sec at peak; capacities from load tests at SLO.</li>
@@ -528,7 +564,7 @@ replicas = max( input_demand / prefill_capacity_per_replica,
 <li>Provider TPM quotas are capacity too — plan quota lead times.</li>
 </ul></article><nav class='pager'><a href='0177-load-testing-an-llm-endpoint.html'>&larr; Load testing an LLM endpoint</a><a class='next' href='0179-cost-modelling-per-1k-tasks.html'>Cost modelling per 1k tasks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>OCR + LLM extraction pipelines with confidence and human review · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ocr-llm-extraction-pipelines-with-confidence-and-human-review">OCR + LLM extraction pipelines with confidence and human review</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>OCR + LLM extraction pipelines with confidence and human review</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,592 words · ~8 min read</div><article><h1 id="ocr-llm-extraction-pipelines-with-confidence-and-human-review">OCR + LLM extraction pipelines with confidence and human review</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An OCR + LLM extraction pipeline converts documents into structured data in stages: OCR (or a document-AI service) extracts text with positions and per-word confidence, an LLM maps that text into a target schema, deterministic validators check the result, and low-confidence items route to human review. The design goal is straight-through processing for the easy majority with measured accuracy, and a review queue that concentrates human effort where errors actually are.</p>
@@ -501,13 +504,36 @@
                       two-model disagreement on critical field)
 target: residual error after review &lt; agreed tolerance (e.g. 0.1%)</code></pre>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  document --&gt; [OCR / parser] --&gt; [LLM extraction to schema]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">document</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[OCR / parser]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[LLM extraction to schema]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">validators: totals, dates, formats,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">cross-field checks, confidence</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">page images kept for audit auto-accept | human review | reject</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">measure field-level accuracy; route by field risk, not doc average</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>document --&gt; [OCR / parser] --&gt; [LLM extraction to schema]
         |                              |
         |                    validators: totals, dates, formats,
         |                    cross-field checks, confidence
         v                              v
   page images kept for audit    auto-accept | human review | reject
-  measure field-level accuracy; route by field risk, not doc average</code></pre>
+  measure field-level accuracy; route by field risk, not doc average</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: accounts-payable processes 50,000 invoices/month. OCR + LLM extraction with validators achieves 96.5% field accuracy overall; invoice total (critical) is 99.1% exact before review. Routing rules send 18% of invoices to review — those with arithmetic mismatches, low OCR confidence on amounts, or unknown vendors. Reviewers correct 9% of reviewed invoices' totals, catching most errors; residual total-error rate falls to 0.08%. Review cost: 9,000 invoices × 45 seconds ≈ 112 hours/month, versus reviewing everything at 625 hours. Tightening the amount-confidence threshold from 0.85 to 0.92 raises review rate to 24% but only cuts residual error to 0.06% — the team keeps 0.85 and instead adds a vendor-master lookup that auto-resolves many flags. The numbers, not vibes, set the threshold.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -536,6 +562,18 @@ target: residual error after review &lt; agreed tolerance (e.g. 0.1%)</code></pr
 <li><strong>Long documents that exceed context?</strong> Page/section chunking with overlap, per-chunk extraction, deterministic merge and reconciliation across pages.</li>
 <li><strong>When would you switch to a VLM?</strong> When layout semantics dominate (forms, stamps, checkboxes) or OCR quality on phone photos is the bottleneck; often hybrid with cross-checks.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Routing thresholds are an optimisation problem disguised as a quality knob. For each document, the pipeline estimates an error probability \(e\) for critical fields; auto-accepting costs \(e \times C_{\text{error}}\) in expectation, while human review costs \(C_{\text{review}}\) plus a much smaller residual error. Review is worthwhile exactly when \(e &gt; C_{\text{review}} / C_{\text{error}}\), so the threshold is set by economics, not by a round confidence number. Calibration is what makes \(e\) meaningful: among documents scored near \(0.9\) confidence, roughly \(90\%\) should actually be correct, verified on labelled data per field and per document type. OCR confidence, validator outcomes and two-model agreement are features feeding that estimate; none of them is the estimate itself. A second structural point: errors are correlated within documents. A skewed scan degrades every field at once, so per-field routing that ignores document-level quality underestimates joint failure — a document quality score should modulate all field thresholds together.</p>
+<div class="math-display">\[\text{review if } e \cdot C_{\text{error}} &gt; C_{\text{review}}, \qquad e^{*} = \frac{C_{\text{review}}}{C_{\text{error}}}\]</div>
+<p>Take a hypothetical freight-forwarder processing 30,000 bills of lading a month, where a wrong weight or consignee code costs an average of $140 in rework and penalties, and a review takes 50 seconds at a loaded cost of $0.85. The break-even error probability is \(0.85/140 \approx 0.6\%\): any document whose estimated critical-field error risk exceeds about six in a thousand earns a review. If the calibrated scorer flags \(22\%\) of documents above that line, review labour is \(6{,}600 \times 50\) seconds \(\approx 92\) hours monthly, and residual errors concentrate in the auto-accepted pool at under \(0.6\%\) each. Sensitivity check: if a new customer segment doubles error cost to $280 through stricter penalties, the threshold halves to \(0.3\%\), review volume might rise to \(31\%\), and staffing planned on the old threshold misses by roughly 40 hours a month. Conversely, if review tooling cuts handling to 25 seconds, \(C_{\text{review}}\) halves and the same quality target is reachable with a smaller queue — UI investment and threshold policy are substitutes, and the equation shows the exchange rate.</p>
+<p>Edge cases punish pipelines that assume tidy inputs. Fax-era scans invert contrast; carbon copies fade the second page; tables spanning page breaks orphan their headers. LLM extraction can silently normalise what should be preserved — expanding abbreviations, converting units, "fixing" an unusual but correct name — so schemas should demand verbatim values with normalisation as a separate, logged step. Duplicate submissions create double-payment risk that field accuracy never reveals; deduplication on document fingerprints belongs in the pipeline. Reviewer behaviour is part of the system too: if the queue is mostly false alarms, reviewers learn to approve quickly, and measured review effectiveness decays even as routing metrics look stable. Periodic seeded errors in the queue measure this vigilance directly.</p>
+<p>Encode the policy explicitly. If estimated critical-field error exceeds \(C_{\text{review}} / C_{\text{error}}\) for that document class, then route to review; recompute the threshold whenever error costs or review times change materially. If arithmetic validators fail, then review regardless of confidence scores, because a failed identity is evidence the estimate is wrong. If a vendor or template slice shows accuracy more than three points below the global mean, then tighten its thresholds and investigate layout drift before blaming the model. If reviewer overturn rate falls below a few percent for weeks, then audit for rubber-stamping with seeded errors rather than celebrating quality. If corrections are not flowing back into labelled eval sets monthly, then freeze threshold changes, because tuning without fresh ground truth is guessing.</p>
+<p>One more operational habit pays for itself: version the extraction schema alongside the prompt and validator set, so a field-definition change triggers re-labelling of the eval sample instead of quietly redefining what accuracy meant last quarter.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2109.10282">Li et al., TrOCR: Transformer-based Optical Character Recognition with Pre-trained Models</a></li>
+<li><a href="https://tesseract-ocr.github.io/">Tesseract OCR documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stages: classify → OCR with layout/confidence → LLM to schema → validators → routing → review.</li>
@@ -545,7 +583,7 @@ target: residual error after review &lt; agreed tolerance (e.g. 0.1%)</code></pr
 <li>Recycle corrections into evals; monitor accuracy per document type/vendor.</li>
 </ul></article><nav class='pager'><a href='0201-vision-language-models-for-document-understanding-kyc-docs-invoices-statements.html'>&larr; Vision-language models for document understanding (KYC docs, invoices, statements)</a><a class='next' href='0203-image-generation-editing-awareness.html'>Image generation/editing awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

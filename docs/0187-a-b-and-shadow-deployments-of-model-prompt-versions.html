@@ -4,6 +4,9 @@
 <title>A/B and shadow deployments of model/prompt versions · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="a-b-and-shadow-deployments-of-model-prompt-versions">A/B and shadow deployments of model/prompt versions</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>A/B and shadow deployments of model/prompt versions</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,625 words · ~8 min read</div><article><h1 id="a-b-and-shadow-deployments-of-model-prompt-versions">A/B and shadow deployments of model/prompt versions</h1>
 <h2 id="definition">Definition</h2>
 <p>A/B deployments split live traffic between model/prompt versions to measure real-world impact on quality, engagement, cost, and latency with statistical rigor. Shadow deployments run a candidate version on mirrored production traffic without serving its outputs, comparing behaviour safely before any user sees it. Together they de-risk change: shadow catches crashes, cost, and gross divergence; A/B measures outcomes only real users can reveal.</p>
 <h2 id="intuition">Intuition</h2>
@@ -492,13 +495,42 @@ decision: ship if primary improves AND guardrails hold;
           else iterate or abandon — decided by pre-set rules</code></pre>
 <p>Stratify analysis by segment; aggregate wins can hide harm to a minority cohort. Novelty effects and day-of-week patterns argue for minimum runtimes covering weekly cycles.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  live traffic --+--&gt; [champion: current release] --&gt; users
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">live traffic</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">&gt; [champion: current release]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">users</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">&gt; [challenger: shadow]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">logged, not shown</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">&gt; [A/B: x% challenger]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">users, compare metrics</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">shadow = safety/cost check with zero user risk</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">A/B = real outcome metrics; guardrails auto-stop a bad arm</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>live traffic --+--&gt; [champion: current release] --&gt; users
                  |
                  +--&gt; [challenger: shadow] --&gt; logged, not shown
                  |
                  +--&gt; [A/B: x% challenger] --&gt; users, compare metrics
   shadow = safety/cost check with zero user risk
-  A/B = real outcome metrics; guardrails auto-stop a bad arm</code></pre>
+  A/B = real outcome metrics; guardrails auto-stop a bad arm</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: replacing a support model with a cheaper fine-tune. Shadow on 20% of traffic for a week: candidate matched production quality within 0.4 points by judge scoring, cost 61% less, but p95 latency was 300 ms higher and format errors appeared in 0.8% of shadow outputs — fixed before exposure. A/B at 10% then 50%: resolution rate equal, satisfaction equal, cost per resolved ticket down 55%. Ship decision made on pre-registered criteria. Total elapsed: three weeks, zero user-facing incidents.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -520,6 +552,28 @@ decision: ship if primary improves AND guardrails hold;
 <p>Build traffic splitting and shadow mirroring into the serving layer once, so every change can use them without bespoke work. Automate comparison reports: quality scores, latency, cost, errors, guardrail rates by arm and segment. Pre-register experiments in a lightweight registry with owner, hypothesis, metrics, and end date; review stale experiments monthly. Ensure logging captures version assignment for every request so analysis joins cleanly. For shadow, scrub or govern mirrored data exactly as production data, since it is production data. Combine with eval gates: offline evidence earns shadow, shadow earns canary, canary earns A/B or full rollout. Communicate results with confidence intervals and segment breakdowns, not naked percentages. The discipline is statistical honesty under shipping pressure.</p>
 <p>Experimentation velocity is itself a capability: teams that can shadow and A/B cheaply make smaller, safer changes more often, compounding improvements. Invest in the platform once — splitting, logging, analysis templates — and measure experiment cycle time as a team metric. Guard against experiment debt by expiring stale tests and cleaning up variant code paths; abandoned flags become unversioned behaviour. When results are negative, publish them with the same prominence as wins, or the organisation will re-run the same losing ideas under new names. The registry of past experiments is institutional memory worth curating.</p>
 <p>Statistical discipline also means deciding in advance what result would change your mind. An experiment whose outcome cannot alter the decision is theatre consuming traffic; write the decision rule before launch, including the inconclusive case, and honour it when the numbers arrive.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="power-peeking-and-the-price-of-a-shadow">Power, peeking and the price of a shadow</h3>
+<p>For a two-arm test of proportions near baseline \(p\), detecting an absolute lift \(\delta\) at \(\alpha=0.05\) with \(80\%\) power needs approximately</p>
+<div class="math-display">\[n_{\text{per arm}}\approx \frac{2\,(z_{0.975}+z_{0.80})^2\,p(1-p)}{\delta^2}\approx\frac{15.7\,p(1-p)}{\delta^2}\]</div>
+<p>observations per arm. The \(\delta^2\) in the denominator is the whole story of experiment planning: effects worth having are often small, and small effects are quadratically expensive. Variance reduction softens this — adjusting for pre-experiment user behaviour (CUPED-style covariate adjustment) multiplies required \(n\) by \((1-\rho^2)\) where \(\rho\) is the correlation between covariate and outcome, so \(\rho=0.6\) cuts sample needs by \(36\%\). Peeking breaks the fixed-horizon maths: repeatedly checking a conventional p-value and stopping when it dips below \(0.05\) inflates the true false-positive rate well above \(5\%\), growing with the number of looks. Always-valid sequential methods exist precisely to license continuous monitoring, at the price of somewhat wider intervals. Shadow deployment has a different cost identity: it buys information about crashes, latency, cost and output divergence, but zero information about user behaviour, and it bills you full inference for the mirrored share while demanding that side effects be suppressed.</p>
+<h3 id="planning-a-model-swap-for-a-billing-copilot">Planning a model swap for a billing copilot</h3>
+<p>Suppose a hypothetical billing assistant resolves \(62\%\) of chats without a human, and a cheaper candidate must be shown not to lose more than \(2\) percentage points, or ideally to gain \(2\). With \(p=0.62\) and \(\delta=0.02\), the formula gives \(n\approx15.7\times0.62\times0.38/0.0004\approx9{,}245\) chats per arm. At \(4{,}000\) eligible chats a day split evenly, that is under five days of runtime — but day-of-week effects argue for at least one full week regardless. Sensitivity check: tightening the detectable difference to \(1\) point quadruples the requirement to about \(36{,}980\) per arm, roughly eighteen days, during which the incumbent's cost advantage or disadvantage compounds. Before any of that, a shadow phase mirroring \(15\%\) of \(80{,}000\) daily requests at $$0.04$ per candidate call costs $0.15\times80{,}000\times$0.04=$480$ a day; two weeks of shadowing is $$6{,}720$ spent to learn about format errors and latency, which is cheap insurance if it prevents a bad launch, and pure waste if nobody reads the divergence report.</p>
+<h3 id="contamination-and-other-experimental-artefacts">Contamination and other experimental artefacts</h3>
+<p>Randomising by request rather than by user lets one person meet both variants, polluting satisfaction metrics and teaching users to retry until they draw the better model. Shared caches contaminate arms when a candidate's answer is served to control users, or when retrieval indexes update mid-test. Novelty and primacy effects make early days unrepresentative: users poke at a visibly different assistant, then settle. Guardrail metrics multiply the false-alarm problem, and a test stopped for a spurious guardrail breach teaches the organisation that experiments are where launches go to die. Shadow traffic is rarely a faithful mirror either — payload size limits, privacy exclusions and region restrictions skew it toward easy cases, so shadow quality estimates carry an optimism bias that only live exposure can correct.</p>
+<h3 id="ship-extend-or-kill-explicit-criteria">Ship, extend or kill: explicit criteria</h3>
+<ul>
+<li>If the pre-registered runtime or sample size has not been reached, then no ship decision, whatever the dashboard shows, unless a sequential always-valid method was specified in advance.</li>
+<li>If the primary metric's interval excludes harm beyond your margin (say \(-1\) point) and every guardrail holds, then ship; if it straddles the margin at maximum runtime, then the answer is "unproven", not "probably fine".</li>
+<li>If shadow divergence on format or refusal behaviour exceeds \(1\%\) of mirrored requests, then fix and re-shadow before any user exposure.</li>
+<li>If a segment comprising over \(10\%\) of traffic shows harm beyond the margin while the aggregate wins, then hold the launch for a segment-specific decision.</li>
+<li>If an experiment has run \(30\) days without a decision, then kill it and remove the variant; stale arms are unreviewed production code.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1512.04922">Johari, Pekelis and Walsh, Always Valid Inference: Continuous Monitoring of A/B Tests</a></li>
+<li><a href="https://sre.google/workbook/canarying-releases/">Google SRE Workbook: Canarying Releases</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Shadow: mirrored traffic, no user impact, no side effects.</li>
@@ -529,7 +583,7 @@ decision: ship if primary improves AND guardrails hold;
 <li>Path: offline eval → shadow → canary → A/B → rollout.</li>
 </ul></article><nav class='pager'><a href='0186-feedback-capture-and-dataset-curation-loops.html'>&larr; Feedback capture and dataset curation loops</a><a class='next' href='0188-incident-playbooks-quality-drop-provider-outage-cost-spike-and-rollback.html'>Incident playbooks (quality drop, provider outage, cost spike) and rollback &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#implementation-notes'>Implementation notes</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#power-peeking-and-the-price-of-a-shadow'>Power, peeking and the price of a shadow</a><a class='toc-3' href='#planning-a-model-swap-for-a-billing-copilot'>Planning a model swap for a billing copilot</a><a class='toc-3' href='#contamination-and-other-experimental-artefacts'>Contamination and other experimental artefacts</a><a class='toc-3' href='#ship-extend-or-kill-explicit-criteria'>Ship, extend or kill: explicit criteria</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

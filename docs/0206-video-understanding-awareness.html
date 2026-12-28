@@ -4,6 +4,9 @@
 <title>Video understanding awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="video-understanding-awareness">Video understanding awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Video understanding awareness</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,674 words · ~8 min read</div><article><h1 id="video-understanding-awareness">Video understanding awareness</h1>
 <blockquote>C11. Multimodal and voice engineering [P1/L2, build-lite L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Video understanding is using multimodal models to analyse moving images over time: summarising recordings, answering questions about events, detecting actions/objects, extracting timestamps, moderating content, and searching video libraries. Current systems typically sample frames (uniformly or scene-based), combine them with audio transcription, and feed frames plus text into a vision-language model — they rarely process every frame at full rate.</p>
@@ -490,11 +493,34 @@
 <p>Token economics dominate design. Hypothetical: a 60-minute video at 1 fps is 3,600 frames; at ~250 tokens per frame that is 900k tokens — beyond most context windows and budgets. Practical systems sample 0.1–1 fps, downscale frames, summarise hierarchically (per-minute summaries, then global), or retrieve relevant segments first via embeddings over frames/transcript, then run detailed analysis only there. Temporal grounding — answering "when does X happen?" with start/end timestamps — needs timestamp-labelled frames and evaluation with temporal IoU against labelled intervals.</p>
 <p>Use cases by maturity: meeting/call summarisation (transcript-led, frames secondary), content moderation (frame + audio classifiers), media search (embeddings), sports/action analysis (specialised models), surveillance analytics (detection/tracking pipelines, heavy privacy/regulatory constraints), training-video Q&amp;A. Latency splits batch (process after upload) vs streaming (live captions/alerts with sliding windows).</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  video --&gt; [sample frames + audio track] --&gt; [VLM per segment]
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="38" text-anchor="middle">video</text>
+<line class="dg-arrow" x1="258" y1="34" x2="306" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">[sample frames + audio track]</text>
+<line class="dg-arrow" x1="554" y1="34" x2="602" y2="34" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="38" text-anchor="middle">[VLM per segment]</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[temporal aggregation: events, order, duration]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">summary / search index / alerts with timestamps</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">costs scale with frames sampled: sparse first, densify on interest;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">temporal reasoning (before/after, counting) is the weak spot</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>video --&gt; [sample frames + audio track] --&gt; [VLM per segment]
         --&gt; [temporal aggregation: events, order, duration]
         --&gt; summary / search index / alerts with timestamps
   costs scale with frames sampled: sparse first, densify on interest;
-  temporal reasoning (before/after, counting) is the weak spot</code></pre>
+  temporal reasoning (before/after, counting) is the weak spot</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support organisation analyses 10,000 recorded troubleshooting calls with screen-share video, average 12 minutes. Full frame processing is infeasible; instead: ASR transcript with timestamps, frames sampled every 5 seconds (144 frames/call) downscaled, OCR on frames to capture error codes. A VLM produces a structured summary: issue, steps tried, error codes seen, resolution, with timestamp citations. Cost control: transcript-only summary for calls without screen-share; frame analysis only where OCR detects error dialogs. Evaluation on 300 human-labelled calls: error-code extraction accuracy 93%, summary factuality 91% by human rating, timestamp citation accuracy within ±10s for 88% of claims. Failure review shows fast screen transitions between 5s samples missing transient dialogs — mitigated by scene-change-triggered extra frames.</p>
 <p>Audio often carries the structure video lacks. Speaker diarisation (who spoke when), silence detection and keyword spotting provide cheap segmentation cues that guide frame sampling toward moments that matter, such as decisions in meetings or alarms in surveillance footage. On-screen text extraction via OCR on sampled frames captures slides, error codes and captions that pure visual embeddings blur. Combining these signals — transcript, diarisation, OCR, frame embeddings — into a searchable timeline index is the standard architecture for media libraries: users query in text, receive timestamped segments, and only then does a VLM summarise or answer over the retrieved window. Building that index, rather than prompting over raw video, is what makes hour-scale content tractable and auditable.</p>
@@ -524,6 +550,18 @@
 <li><strong>When is transcript-only enough?</strong> When meaning is verbal (meetings, lectures) and visuals are decorative; add frames when screens, objects or actions carry information.</li>
 <li><strong>Privacy controls for video analytics?</strong> Consent, minimisation (sample/blur faces where not needed), access control, retention limits, PII redaction in transcripts and frames.</li>
 </ol>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Frame sampling is a bet on event duration. If an event lasts \(d\) seconds and frames are sampled every \(\Delta\) seconds, the chance of capturing it at least once is roughly \(\min(1, d/\Delta)\) for uniformly random phase — a two-second error dialog sampled every five seconds is seen only about \(40\%\) of the time, no matter how good the vision model is. Scene-change detection breaks the uniformity assumption by sampling where pixels change, raising capture probability for visually abrupt events while missing slow drifts. Token cost scales as duration times sampling rate times tokens per frame, \(C \propto T \cdot f_s \cdot n_{\text{tok}}\), so the budget equation forces a three-way trade among coverage, resolution and length. Hierarchical processing exploits structure: cheap signals first (transcript, OCR, motion, audio energy) nominate candidate segments, and expensive frame-level reasoning runs only there, converting a linear cost in duration into a cost proportional to interesting duration. Temporal grounding quality is measured by intersection-over-union between predicted and true intervals, which penalises both missing an event and claiming it spans half the video.</p>
+<div class="math-display">\[P(\text{capture}) \approx \min\left(1, \frac{d}{\Delta}\right), \qquad \text{IoU} = \frac{|\hat{I} \cap I|}{|\hat{I} \cup I|}\]</div>
+<p>Take a hypothetical compliance team reviewing 900 recorded sales calls a week, averaging 18 minutes, hunting for a mandatory disclosure statement that takes about 6 seconds to deliver and may appear anywhere. Transcript search alone finds the spoken disclosure with \(94\%\) recall; frames are needed only to verify an on-screen terms sheet was displayed, which appears for roughly 4 seconds. Uniform sampling at one frame per 5 seconds yields 216 frames per call; at 220 tokens per frame that is about 47,500 visual tokens per call, or 43 million tokens weekly — before transcript tokens. Instead, OCR-triggered sampling on scene changes cuts frames to about 55 per call while raising capture of the 4-second sheet, because its appearance is a large visual change. Sensitivity check: if the sheet display shrinks to 1.5 seconds in a new script version, uniform 5-second sampling captures it only \(\approx 30\%\) of the time, while scene-triggered capture stays high; sampling strategy, not model choice, becomes the compliance risk.</p>
+<p>The awkward cases involve time itself. Picture-in-picture layouts shrink the meaningful region below readable resolution. Screen recordings at variable frame rates desynchronise naive timestamp math. Repeated similar segments — a presenter cycling through near-identical slides — invite the model to merge distinct moments into one summary claim. Audio cues mislead when narration describes something not yet on screen, or a dubbed track lags the visuals. Privacy review is heavier than for stills: faces, voices, licence plates and background screens accumulate across frames, and redaction must be temporally consistent or identity leaks through a single unblurred frame. Benchmarks built on short clips flatter systems that collapse on hour-long content, so evaluation duration must match deployment duration.</p>
+<p>Decide with duration-aware rules. If the shortest event that matters lasts \(d\) seconds, then sample at intervals no larger than \(d/2\) uniformly, or prove scene-triggered capture on labelled examples. If transcript recall for the target event already exceeds the required threshold, then spend frame budget only on visual verification of transcript hits. If token cost per hour of video exceeds the value of the insight, then move to retrieval-first architecture rather than denser sampling. If predicted timestamps cannot be verified against transcript or frame evidence, then present them as approximate ranges, not precise citations. If recordings contain bystanders or screens beyond the consented subject, then apply face and region redaction before analysis, not after a complaint.</p>
+<p>Storage policy follows from the same logic — keep derived artefacts such as transcripts, embeddings and sampled frames under the same retention clock as the source video, or deletion requests will leave searchable ghosts behind.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2311.10122">Lin et al., Video-LLaVA: Learning United Visual Representation by Alignment Before Projection</a></li>
+<li><a href="https://arxiv.org/abs/2409.12191">Wang et al., Qwen2-VL: Enhancing Vision-Language Model's Perception of the World at Any Resolution</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Video = sampled frames + timestamped transcript; token budget drives sampling.</li>
@@ -533,7 +571,7 @@
 <li>Faces/voices/screens are PII — consent, redaction, retention controls.</li>
 </ul></article><nav class='pager'><a href='0205-multimodal-embeddings-and-search.html'>&larr; Multimodal embeddings and search</a><a class='next' href='0207-evaluating-multimodal-outputs.html'>Evaluating multimodal outputs &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
