@@ -4,6 +4,9 @@
 <title>LLMOps: versioning, deploys &amp; monitoring · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="llmops-versioning-deploys-monitoring">LLMOps: versioning, deploys &amp; monitoring</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>LLMOps: versioning, deploys &amp; monitoring</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,599 words · ~8 min read</div><article><h1 id="llmops-versioning-deploys-monitoring">LLMOps: versioning, deploys &amp; monitoring</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>LLMOps is the operational discipline for AI features in production: versioning every behaviour-determining artifact (prompts, models, retrieval config, tools, guardrails), deploying changes through shadow/canary stages with quality gates, monitoring quality, cost, latency, and drift continuously, and running incident playbooks with fast rollback when behaviour degrades. It extends DevOps/MLOps to systems whose behaviour changes when text changes and whose failures are statistical, not just crashes.</p>
@@ -495,12 +498,44 @@ monitor: quality proxies (accept/edit/escalate rates, judge sampling),
 alert -&gt; playbook: rollback bundle / disable feature flag / route to fallback model</code></pre>
 <p>Monitoring quality without ground truth: proxy metrics (acceptance, edit distance, escalation, CSAT), sampled LLM-judge scoring of live traffic, human review queues for flagged cases, and drift detection on inputs and retrieved-context relevance. Provider risk: model aliases change, endpoints deprecate, rate limits bite — pin snapshots, maintain a tested fallback model route, and alert on provider error/latency shifts. Incident playbooks predefine responses for quality drop, cost spike, provider outage, and safety incident (guardrail breach), each with owner, first actions, and rollback criteria. Feature flags per AI capability allow disabling a misbehaving agent tool or feature without a deploy.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  LLMOps lifecycle:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">LLMOps lifecycle:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[prompt/model/config versioned]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[eval gate in CI]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[canary deploy]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[monitor: quality/cost/latency]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="290" text-anchor="middle">[feedback</text>
+<line class="dg-arrow" x1="258" y1="286" x2="306" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">dataset]</text>
+<line class="dg-arrow" x1="554" y1="286" x2="602" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="266" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="290" text-anchor="middle">next version</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">rollback = repoint to previous release bundle; every artefact</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(index, adapter, prompt) versioned together</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>LLMOps lifecycle:
   [prompt/model/config versioned] --&gt; [eval gate in CI]
         --&gt; [canary deploy] --&gt; [monitor: quality/cost/latency]
         --&gt; [feedback -&gt; dataset] --&gt; next version
   rollback = repoint to previous release bundle; every artefact
-  (index, adapter, prompt) versioned together</code></pre>
+  (index, adapter, prompt) versioned together</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a summarisation feature, weekly prompt iterations. Pipeline: PR changes prompt v22→v23; CI runs 400-case eval suite, gate requires no slice down &gt;1 point — passes (+1.8 overall). Shadow 24h: judge-scored quality +2.1 vs v22 on live distribution, cost +3%. Canary 5% for 48h: acceptance rate 78.4% vs 76.9% control, p95 latency flat, no error change. Ramp to 100%. Two weeks later, provider silently updates the model behind the alias; sampled judge scores drop 5 points and refusal rate doubles — alert fires, on-call pins the previous snapshot (kept in config), quality restores within 30 minutes, incident review adds alias-change detection via response model-id monitoring. The system worked because versions, gates, and quality monitoring existed before the incident.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -529,6 +564,28 @@ alert -&gt; playbook: rollback bundle / disable feature flag / route to fallback
 <p><strong>Q3. How do you monitor quality without labels?</strong> Proxy metrics (accept/edit/escalate), sampled calibrated judges, human review queues, drift detection on inputs/retrieval/refusals — sliced by version and segment.</p>
 <p><strong>Q4. Provider changes the model behind an alias. Defence?</strong> Pin snapshots, monitor response model ids and quality proxies, alert, roll back pin, maintain tested fallback route.</p>
 <p><strong>Q5. Incident playbook essentials?</strong> Predefined triggers, owners, first actions, rollback criteria for quality drop, cost spike, outage, safety breach — rehearsed, with feature flags for instant disable.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="exposure-is-a-statistical-quantity">Exposure is a statistical quantity</h3>
+<p>A canary limits blast radius, but it also limits how quickly harm can be detected. For a binary quality proxy such as acceptance, the standard error in the canary arm depends on canary sample size, while the number of users exposed to a defect grows linearly with traffic share and time. Release engineering balances those two quantities: enough exposure to learn, little enough that a bad bundle harms few people before rollback. Sequential monitoring complicates the arithmetic because checking a dashboard every minute and stopping on any dip inflates false alarms unless thresholds account for repeated looks.</p>
+<div class="math-display">\[\mathrm{SE}_{\mathrm{canary}}=\sqrt{\frac{p(1-p)}{n_{\mathrm{canary}}}}, \qquad E[\mathrm{affected}]=N_{\mathrm{exposed}}\times \delta_{\mathrm{defect}}\]</div>
+<p>Shadow deployment removes user exposure but not cost or bias. Shadow traffic duplicates inference spend, and because shadow outputs are never acted upon, downstream effects such as user edits, tool side effects, and escalation behaviour cannot be observed. Version bundles matter because behaviour is produced by an interaction: a prompt tuned for one model snapshot may fail with a retrieval change that alters chunk order. Attributing outcomes to only the most recently changed component is therefore unreliable. Rollback also has stateful edges. Rolling back a prompt is easy; rolling back an index, migrated conversation memory, or tool schema that external systems have adopted may require compatibility shims.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Imagine a drafting feature serving 240,000 requests per day with baseline acceptance \(p=0.74\). A \(3\%\) canary receives 7,200 requests daily, giving a standard error near \(\sqrt{0.74 \times 0.26/7200}\approx0.0052\), or about half a percentage point. A genuine two-point acceptance drop is therefore visible within a day, subject to slice mix and repeated-look discipline. If the defect raises harmful-output rate by \(\delta=0.02\), expected affected requests during that day are \(7200 \times 0.02=144\), versus 4,800 under immediate full rollout. Sensitivity to canary size is sharp: shrinking to \(0.5\%\) yields 1,200 requests, standard error about \(1.27\) points, and a two-point drop becomes ambiguous, potentially extending exposure over several days. Enlarging to \(10\%\) detects faster but exposes 24,000 requests before the first daily gate. The right share depends on defect severity, traffic volume, and whether automated rollback can act in minutes rather than waiting for a human review.</p>
+<h3 id="operational-edge-cases">Operational edge cases</h3>
+<p>Provider aliases can change model behaviour without any internal deploy, so the release bundle must record the served model identifier returned by the API, not merely the requested alias. Feature flags can leave a combinatorial maze where the tested configuration is not the one any tenant actually receives. Cached prompts, embeddings, or tool results may survive rollback and continue serving the bad behaviour. Evaluation gates trained on last month's traffic can pass a bundle that fails on a new document type or language. Alert thresholds based on global averages miss a tenant-specific outage. Fallback models may have different refusal behaviour, context limits, or tool-calling syntax, turning an outage response into a quality incident. Incident playbooks that name a rollback command but not the data owner, communications owner, and criteria for re-release tend to stall under pressure.</p>
+<h3 id="rules-for-promotion-and-rollback">Rules for promotion and rollback</h3>
+<ul>
+<li>If canary sample size cannot resolve the smallest quality drop worth acting on, then extend duration or increase share explicitly instead of declaring the canary clean.</li>
+<li>If any critical slice drops more than two points with adequate sample size, then halt promotion even when the global average improves.</li>
+<li>If served model identifiers change without an internal release, then freeze promotion, run the regression suite, and treat the event as an unplanned deploy.</li>
+<li>If rollback has not been rehearsed within the last quarter, then do not claim a minute-level recovery objective for the next launch.</li>
+<li>If shadow quality improves but cost per task rises over \(15\%\), then require a canary with budget alerts before full rollout.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://sre.google/sre-book/table-of-contents/">Google Site Reliability Engineering book</a></li>
+<li><a href="https://kubernetes.io/docs/concepts/workloads/controllers/deployment/">Kubernetes Deployments documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Release bundle versioned and stamped on traces; rollback is a rehearsed pointer flip.</li>
@@ -538,7 +595,7 @@ alert -&gt; playbook: rollback bundle / disable feature flag / route to fallback
 <li>Playbooks for quality drop, cost spike, outage, safety incident.</li>
 </ul></article><nav class='pager'><a href='0262-tracing-observability.html'>&larr; Tracing/observability</a><a class='next' href='0264-ai-finops-cost-attribution-budgets.html'>AI FinOps: cost attribution &amp; budgets &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#exposure-is-a-statistical-quantity'>Exposure is a statistical quantity</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#operational-edge-cases'>Operational edge cases</a><a class='toc-3' href='#rules-for-promotion-and-rollback'>Rules for promotion and rollback</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

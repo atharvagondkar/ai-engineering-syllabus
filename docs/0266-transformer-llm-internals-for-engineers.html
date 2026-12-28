@@ -4,6 +4,9 @@
 <title>Transformer/LLM internals for engineers · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="transformer-llm-internals-for-engineers">Transformer/LLM internals for engineers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Transformer/LLM internals for engineers</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,542 words · ~8 min read</div><article><h1 id="transformer-llm-internals-for-engineers">Transformer/LLM internals for engineers</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Transformer internals for engineers means the mechanics that explain LLM behaviour and costs without training one: tokenisation, embeddings, self-attention (queries, keys, values), feed-forward layers, residual streams, the KV cache, context-length scaling, sampling (temperature, top-p), and reasoning/test-time compute. These internals predict practical phenomena — why long contexts cost quadratically in prefill, why generation is memory-bandwidth-bound, why the middle of a long prompt gets lost, why cached prefixes are cheap.</p>
@@ -497,12 +500,41 @@ example: 80 layers, 8 kv_heads (GQA), head_dim 128, seq 100k, fp16:
 <p>That arithmetic explains context pricing, concurrency limits, grouped-query attention (GQA/MQA sharing KV heads), KV quantisation, and prompt caching (reuse KV for a shared prefix instead of recomputing prefill). Decode is memory-bandwidth-bound: each token step streams model weights from HBM, so tokens/second ≈ memory bandwidth / weight bytes — batching amortises weight reads across sequences, which is why serving throughput scales with batch size while single-stream latency does not.</p>
 <p>Sampling: logits → temperature scaling → softmax → top-p/top-k truncation → sample. Temperature 0 is greedy argmax (near-deterministic, still hardware/batch nondeterminism); higher temperature flattens distribution for diversity at accuracy cost. Reasoning models spend test-time compute generating internal thinking tokens before answering — accuracy on hard problems rises with thinking budget, billed as output tokens and latency; budget control is an engineering knob, not just a model property. Mixture-of-experts variants activate a subset of feed-forward experts per token, decoupling parameter count from per-token compute.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  transformer internals:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">transformer internals:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="97" y="122" text-anchor="middle">tokens</text>
+<line class="dg-arrow" x1="184" y1="118" x2="232" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="236" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="319" y="122" text-anchor="middle">embeddings + RoPE</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="541" y="122" text-anchor="middle">N x [attention | MLP]</text>
+<line class="dg-arrow" x1="628" y1="118" x2="676" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="680" y="98" width="166" height="40" rx="10"/>
+<text class="dg-text" x="763" y="122" text-anchor="middle">logits</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">prefill: parallel over prompt, O(n^2) attention, builds KV cache</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">decode: 1 token/step over cached K/V, memory-bandwidth-bound</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">tok/s ~= bandwidth / weight bytes (batching amortises reads)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>transformer internals:
   tokens --&gt; embeddings + RoPE --&gt; N x [attention | MLP] --&gt; logits
   Attention(Q,K,V) = softmax(QK^T / sqrt(d_k)) V
   prefill: parallel over prompt, O(n^2) attention, builds KV cache
   decode: 1 token/step over cached K/V, memory-bandwidth-bound
-  tok/s ~= bandwidth / weight bytes (batching amortises reads)</code></pre>
+  tok/s ~= bandwidth / weight bytes (batching amortises reads)</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: sizing a self-hosted 70B-parameter model, fp16 weights = 140 GB, on GPUs with 3 TB/s aggregate HBM bandwidth. Single-stream decode ceiling ≈ 3,000 GB/s ÷ 140 GB ≈ 21 tokens/s before overheads — matching observed ~15–20 tok/s. Quantising to int8 halves weight bytes → roughly double decode speed, small quality cost. Context: 32k-token prompts with the KV example scaled (80 layers, GQA 8 heads) ≈ 10.5 GB KV per sequence; a 80 GB GPU holding int8 weights (70 GB) leaves little room — concurrency collapses, so the team either quantises KV, caps context, or adds GPUs with tensor parallelism. Prompt caching the shared 3k-token system prefix removes its prefill from every request, cutting time-to-first-token measurably. Each decision is arithmetic from internals, not vendor folklore.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -531,6 +563,28 @@ example: 80 layers, 8 kv_heads (GQA), head_dim 128, seq 100k, fp16:
 <p><strong>Q3. Why does quantisation speed up decode?</strong> Decode streams weights from memory per token; fewer bytes per weight means higher tokens/second at the same bandwidth, with modest quality trade-off.</p>
 <p><strong>Q4. Temperature vs top-p?</strong> Temperature rescales the whole distribution; top-p truncates to the smallest set covering probability p. Both control diversity; extraction wants near-greedy, creative generation wants controlled randomness.</p>
 <p><strong>Q5. Reasoning/test-time compute trade-off?</strong> More thinking tokens raise accuracy on hard multi-step problems, billed as output cost and latency. Budget by task difficulty and verify gains on evals.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="scaling-inside-the-attention-dot-product">Scaling inside the attention dot product</h3>
+<p>Queries and keys are vectors whose components are often modelled, at initialisation, as roughly independent with unit variance. Their dot product sums \(d_k\) such products, so its variance grows proportionally to \(d_k\) and its standard deviation grows as \(\sqrt{d_k}\). Without correction, large head dimensions produce extreme logits, softmax saturates toward one position, and gradients through the attention weights become tiny. Dividing by \(\sqrt{d_k}\) restores a scale at which softmax remains sensitive to differences without collapsing prematurely.</p>
+<div class="math-display">\[\mathrm{Var}(q\cdot k)\approx d_k, \qquad \mathrm{Attention}(Q,K,V)=\mathrm{softmax}\left(\frac{QK^{T}}{\sqrt{d_k}}\right)V\]</div>
+<p>Prefill and decode stress different resources. Prefill forms attention interactions among prompt positions, so the attention portion grows quadratically with prompt length, although projections and feed-forward layers grow linearly and may dominate at moderate lengths. Decode reuses cached keys and values, avoiding recomputation of earlier positions, but each generated token still reads model weights and an expanding KV cache. Grouped-query attention reduces cache traffic by sharing key and value heads across several query heads. Rotary position embeddings encode relative offset through rotations in query-key space, which helps length generalisation but does not grant unlimited effective context. Attention dilution, training-length limits, and retrieval of irrelevant material still degrade answers long before the advertised window fills.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Consider a hypothetical 48-layer model with model width 6,144, six KV heads, head dimension 128, and fp16 cache storage. For a 24,000-token sequence, KV memory is \(2 \times 48 \times 6 \times 128 \times 24{,}000 \times 2\) bytes, approximately 3.54 GB for one sequence. Sensitivity to context is linear for cache but quadratic for prefill attention. Extending the prompt to 96,000 tokens raises KV memory to about 14.2 GB per sequence, while attention arithmetic rises roughly sixteenfold. Using the approximation \(4Ln^2d\) floating-point operations for query-key products and value mixing across \(L\) layers gives about \(6.8\times10^{14}\) operations at \(n=24{,}000\) and \(d=6{,}144\); at an effective 350 TFLOP/s, that component alone takes near 1.9 seconds. The same estimate at 96,000 tokens exceeds thirty seconds before projections, feed-forward work, memory movement, and queueing. Real kernels, sparsity, and hardware differ, yet the scaling lesson survives: long prompts tax first-token latency far more aggressively than they tax cache size.</p>
+<h3 id="behavioural-consequences-engineers-misread">Behavioural consequences engineers misread</h3>
+<p>Tokenisers split rare names, numbers, and some scripts into many pieces, so equal character counts can imply very unequal cost and reasoning difficulty. Repeated boilerplate in a prompt consumes attention budget and may anchor the model on stale instructions. Sampling temperature interacts with truncation: high temperature with tight top-p can still produce conservative text, while modest temperature over a flat distribution can wander. Greedy decoding can loop because the locally most likely continuation reinforces its own phrasing. Mixture-of-experts routing may send unusual tokens to undertrained experts, creating slice-specific failures hidden by average benchmarks. Quantisation error is not uniform across layers or activation outliers, so equal bit widths do not guarantee equal quality loss. Reasoning traces can also contain confident but invalid intermediate steps; more test-time tokens help only when the model can search, verify, or backtrack effectively.</p>
+<h3 id="rules-derived-from-the-mechanics">Rules derived from the mechanics</h3>
+<ul>
+<li>If p95 prompt length doubles, then budget roughly four times the prefill attention work and remeasure time to first token before promising the same SLO.</li>
+<li>If KV cache per sequence multiplied by target concurrency exceeds half of GPU memory, then reduce context, quantise cache, share prefixes, or add replicas.</li>
+<li>If extraction requires exact values, then use near-greedy sampling plus schema validation rather than relying on temperature alone.</li>
+<li>If a language or code slice tokenises at twice the English rate, then set its context and cost budgets in tokens measured on that slice.</li>
+<li>If reasoning-token spend rises without eval gains on hard cases, then cap thinking by task class and route trivial requests to a non-reasoning path.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1706.03762">Attention Is All You Need</a></li>
+<li><a href="https://arxiv.org/abs/2104.09864">RoFormer: Enhanced Transformer with Rotary Position Embedding</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Attention: softmax(QKᵀ/√d_k)V, causal mask, multi-head; RoPE positions.</li>
@@ -540,7 +594,7 @@ example: 80 layers, 8 kv_heads (GQA), head_dim 128, seq 100k, fp16:
 <li>Tokens drive cost; temperature/top-p control sampling; reasoning tokens are billed output.</li>
 </ul></article><nav class='pager'><a href='0265-data-flywheels.html'>&larr; Data flywheels</a><a class='next' href='0267-model-selection.html'>Model selection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#scaling-inside-the-attention-dot-product'>Scaling inside the attention dot product</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#behavioural-consequences-engineers-misread'>Behavioural consequences engineers misread</a><a class='toc-3' href='#rules-derived-from-the-mechanics'>Rules derived from the mechanics</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

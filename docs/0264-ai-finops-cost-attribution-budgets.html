@@ -4,6 +4,9 @@
 <title>AI FinOps: cost attribution &amp; budgets · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,12 +482,12 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="ai-finops-cost-attribution-budgets">AI FinOps: cost attribution &amp; budgets</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>AI FinOps: cost attribution &amp; budgets</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,649 words · ~8 min read</div><article><h1 id="ai-finops-cost-attribution-budgets">AI FinOps: cost attribution &amp; budgets</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>AI FinOps is managing inference spend as an engineered quantity: attributing token and infrastructure cost per feature, user, tenant, and task; setting budgets and alerts; and optimising unit economics — cost per successful task, not cost per token — through routing, caching, context discipline, and step limits. Inference differs from classic cloud spend because cost is incurred per request in proportion to behaviour the system itself chooses: an agent loop decides how much money to spend.</p>
 <h2 id="intuition">Intuition</h2>
-<p>A feature demo costs pennies; at a million users with agents looping, it costs a salary budget per day. The dangerous property is variance: median request $0.01, p99 request $4.00 because an agent looped forty times. FinOps for AI means knowing where money goes at task granularity, capping the tail, and treating quality-per-dollar as the optimisation target — the cheapest model that fails and escalates to a human is the most expensive option on the menu.</p>
+<p>A feature demo costs pennies; at a million users with agents looping, it costs a salary budget per day. The dangerous property is variance: median request \(0.01, p99 request\)4.00 because an agent looped forty times. FinOps for AI means knowing where money goes at task granularity, capping the tail, and treating quality-per-dollar as the optimisation target — the cheapest model that fails and escalates to a human is the most expensive option on the menu.</p>
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Attribution: every model/tool call logs tokens, model, price, feature, tenant/user, task id; rollups produce cost per feature, per tenant (for pricing and abuse detection), per task type, and cost per successful task (total spend / verified successes) — the headline unit-economics metric. Budgets at multiple levels: per-request caps (tokens, steps, dollars enforced in harness), per-user/tenant rate and spend limits, per-feature daily budgets with alerts at 50/80/100% and defined degradation behaviour (route to cheaper model, queue, or refuse gracefully) rather than surprise bills.</p>
 <pre><code>cost_task = sum over calls (in_tokens * p_in + out_tokens * p_out) + tool/infra
@@ -495,14 +498,34 @@ levers: routing (small model first, escalate), prompt caching (cached input ~10%
 <p>Optimisation ordering by typical impact: routing/cascades (most requests are easy), prompt caching via stable prefixes, context reduction (retrieval precision, tool-result compression), output caps, batch processing for non-interactive work, model right-sizing per stage (extraction on small models, synthesis on large), and only then provider negotiation or self-hosting. Each lever is validated against quality evals — cost cuts that drop success raise cost per success. Forecasting: spend = traffic × tasks/user × cost/task, with scenario bands for agent-loop variance; finance gets ranges, not point estimates.</p>
 <p>Abuse and runaway protection: per-tenant anomaly alerts, hard caps that degrade gracefully, and kill switches per feature. Pricing alignment: if customers pay flat fees while your cost scales with their agent usage, attribution data drives tier limits and overage design.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  AI FinOps:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">AI FinOps:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">meter: tokens x price per {feature, user, release, task}</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">budgets, alerts, showback/chargeback</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">optimise: routing, caching, context diet, batching</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">north star: cost per successful task, margin per task;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">a cost spike is an incident class with its own playbook</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>AI FinOps:
   meter: tokens x price per {feature, user, release, task}
         --&gt; budgets, alerts, showback/chargeback
         --&gt; optimise: routing, caching, context diet, batching
   north star: cost per successful task, margin per task;
-  a cost spike is an incident class with its own playbook</code></pre>
+  a cost spike is an incident class with its own playbook</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
-<p>Hypothetical: copilot feature, 2M tasks/month, spend $48k/month ($0.024/task), success rate 82% → cost per success $0.029. Attribution shows 8% of tasks (agent loops &gt;15 steps) consume 41% of spend with below-average success. Interventions: step cap 12 with graceful summary-on-cap; routing simple intents (55% of traffic) to a small model (success parity in evals); prompt-cache prefix stabilisation lifting cache hit rate 40% → 85%; tool-result compression cutting input tokens 18%. New spend $29k/month, success 83% → cost per success $0.0175, a 40% unit-cost reduction with quality intact. Budgets: per-tenant daily caps with alerts, per-request dollar cap in the harness, feature budget dashboard reviewed weekly with product.</p>
+<p>Hypothetical: copilot feature, 2M tasks/month, spend \(48k/month (\)0.024/task), success rate 82% → cost per success $0.029. Attribution shows 8% of tasks (agent loops &gt;15 steps) consume 41% of spend with below-average success. Interventions: step cap 12 with graceful summary-on-cap; routing simple intents (55% of traffic) to a small model (success parity in evals); prompt-cache prefix stabilisation lifting cache hit rate 40% → 85%; tool-result compression cutting input tokens 18%. New spend $29k/month, success 83% → cost per success $0.0175, a 40% unit-cost reduction with quality intact. Budgets: per-tenant daily caps with alerts, per-request dollar cap in the harness, feature budget dashboard reviewed weekly with product.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Lever</th><th>Typical saving</th><th>Quality risk</th><th>Effort</th></tr></thead><tbody>
 <tr><td>Model routing/cascade</td><td>30–70% on easy traffic</td><td>Misrouting hard cases</td><td>Classifier + evals</td></tr>
@@ -529,6 +552,28 @@ levers: routing (small model first, escalate), prompt caching (cached input ~10%
 <p><strong>Q3. How do you prevent runaway agent spend?</strong> Per-request token/step/dollar caps in harness code, per-tenant budgets with alerts and graceful degradation, anomaly detection, feature kill switches.</p>
 <p><strong>Q4. Attribution design?</strong> Log tokens/model/price/feature/tenant/task on every call; roll up to cost per feature, tenant, and successful task; join with quality outcomes.</p>
 <p><strong>Q5. When does self-hosting beat APIs on cost?</strong> Sustained high utilisation where GPU cost per token undercuts API pricing after ops overhead — compute break-even with realistic utilisation, not peak.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="routing-thresholds-come-from-expected-value">Routing thresholds come from expected value</h3>
+<p>Cost per successful task divides all spend by verified successes, which makes reliability part of the price. A routing policy can be derived by comparing expected cost per success across models for a given request class, including retries and human escalation. The cheapest call is not necessarily the cheapest resolution. Prompt caching changes the input-price term only for the stable prefix; variable suffixes, tool outputs, and retrieved chunks still bill at full rate, so cache benefit depends on prefix share as much as hit rate.</p>
+<div class="math-display">\[\mathrm{CPS}=\frac{\sum_j \left(T^{\mathrm{in}}_j p^{\mathrm{in}}_j+T^{\mathrm{out}}_j p^{\mathrm{out}}_j+C^{\mathrm{tool}}_j\right)}{S_{\mathrm{verified}}}, \qquad C_{\mathrm{input}}=T_{\mathrm{prefix}}\left[h p_{\mathrm{cached}}+(1-h)p_{\mathrm{full}}\right]+T_{\mathrm{suffix}}p_{\mathrm{full}}\]</div>
+<p>Agent loops create a heavy-tailed cost distribution because each additional step can trigger more retrieval, tool calls, and context growth. Context often grows superlinearly in spend when every step resends an expanding transcript: step \(t\) pays for roughly \(t\) prior observations, so total input tokens scale closer to \(O(s^2)\) in steps \(s\) unless summarisation or truncation intervenes. Budget caps therefore protect against a mathematical tail, not merely user abuse. Attribution must join spend to outcomes at task level; otherwise a model that fails cheaply and transfers work to support staff looks efficient inside the inference ledger while exporting cost to another department.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Consider 5.6 million monthly classification-and-drafting tasks. A small model costs \(0.006\) dollars per attempt with \(88\%\) verified success, while a large model costs \(0.031\) dollars with \(94\%\) success. Routing \(70\%\) of tasks to the small model and \(30\%\) to the large gives blended attempt cost \(0.7(0.006)+0.3(0.031)=0.0135\) dollars and blended success \(0.7(0.88)+0.3(0.94)=0.898\), assuming routing classes retain those rates. Cost per success is therefore about \(0.0150\) dollars, versus \(0.0330\) dollars for large-model-only. Sensitivity to escalation share is material: if uncertainty sends \(50\%\) rather than \(30\%\) to the large model, attempt cost rises to \(0.0185\) dollars, success to \(0.91\), and cost per success to roughly \(0.0203\) dollars. The router threshold, not the list price, becomes the dominant financial control. If small-model success on routed traffic falls to \(80\%\) because the router misclassifies hard cases, blended success drops to \(0.842\) and cost per success rises to about \(0.0160\) dollars, before counting extra human review.</p>
+<h3 id="leakage-points-in-the-ledger">Leakage points in the ledger</h3>
+<p>Retries after timeouts can bill twice for one user-visible answer, especially when idempotency keys are absent. Evaluation, shadow traffic, red-teaming, and data-flywheel labelling consume inference that product dashboards may omit. Reasoning tokens, image inputs, audio minutes, embeddings, reranking, and vector storage each meter differently, so a token-only model understates multimodal pipelines. Reserved capacity looks cheap at high utilisation and punitive during holidays or launch delays. Currency movement and provider price changes can invalidate budgets set in another quarter. Free tiers and credits mask unit economics until they expire. Tenant-level attribution can also be gamed if shared caches or batch jobs are allocated by crude averages, causing profitable customers to subsidise abusive automation.</p>
+<h3 id="rules-for-budgets-and-optimisation">Rules for budgets and optimisation</h3>
+<ul>
+<li>If a cheaper route lowers success enough that cost per verified success rises, then revert the route even if cost per call falls.</li>
+<li>If p99 task cost exceeds twenty times the median, then impose step, token, and dollar caps in the harness and review loop transcripts weekly.</li>
+<li>If cache hit rate is high but prefix share is under \(30\%\) of input tokens, then restructure prompts or trim suffix context before expecting material savings.</li>
+<li>If one tenant consumes over \(10\%\) of feature spend without corresponding revenue, then apply tenant budgets, rate limits, and an abuse review.</li>
+<li>If forecast utilisation stays below \(50\%\) for reserved or self-hosted capacity, then prefer elastic API pricing until sustained demand proves otherwise.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.finops.org/framework/">FinOps Foundation Framework</a></li>
+<li><a href="https://focus.finops.org/">FinOps Open Cost and Usage Specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Cost per successful task is the unit-economics metric; attribute per feature/tenant/task.</li>
@@ -538,7 +583,7 @@ levers: routing (small model first, escalate), prompt caching (cached input ~10%
 <li>Tail control matters: p99 task cost, not just the median.</li>
 </ul></article><nav class='pager'><a href='0263-llmops-versioning-deploys-monitoring.html'>&larr; LLMOps: versioning, deploys &amp; monitoring</a><a class='next' href='0265-data-flywheels.html'>Data flywheels &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#routing-thresholds-come-from-expected-value'>Routing thresholds come from expected value</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#leakage-points-in-the-ledger'>Leakage points in the ledger</a><a class='toc-3' href='#rules-for-budgets-and-optimisation'>Rules for budgets and optimisation</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Model selection · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-selection">Model selection</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Model selection</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,655 words · ~8 min read</div><article><h1 id="model-selection">Model selection</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Model selection is choosing, for a defined task distribution, the model (or cascade of models) that meets quality, latency, cost, licence, data-residency and operability constraints with evidence from your own evaluation set — not from public leaderboards. Candidates span frontier closed APIs, open-weight models you self-host, and small specialised models (classifiers, extractors, distilled students) that may not be general chat models at all.</p>
@@ -493,7 +496,33 @@
 latency_budget   = TTFT + output_tokens / decode_tokens_per_sec</code></pre>
 <p>Self-hosting maths differs: a GPU instance is a fixed hourly cost, so unit cost falls with utilisation and rises sharply at low traffic or when you provision for peaks. Include engineering cost: serving, quantisation, monitoring, on-call. A model that is 2% better but doubles p95 latency may lose in a voice or autocomplete product and win in overnight batch analysis. Record the decision, the eval version, and the re-evaluation trigger (new model release, price change, drift) in a model inventory.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  model selection:
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">model selection:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">requirements: task quality, latency, context, modalities,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">data residency, cost ceiling, licence</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">shortlist</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">[bake-off on golden set: quality slices,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">p95 latency, cost/1k tasks, failure modes]</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">pick per route (small default, large escalation)</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">re-run on every major model release; switching cost is real</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>model selection:
   requirements: task quality, latency, context, modalities,
   data residency, cost ceiling, licence
         |
@@ -501,9 +530,9 @@ latency_budget   = TTFT + output_tokens / decode_tokens_per_sec</code></pre>
   shortlist --&gt; [bake-off on golden set: quality slices,
                  p95 latency, cost/1k tasks, failure modes]
         --&gt; pick per route (small default, large escalation)
-  re-run on every major model release; switching cost is real</code></pre>
+  re-run on every major model release; switching cost is real</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
-<p>Hypothetical: a support-ticket triage service handling 50,000 tickets/day, average 800 input and 120 output tokens. Frontier API at $3/$15 per million tokens costs (800<em>3 + 120</em>15)/1e6 = $0.0042 per ticket, about $210/day, with 96% routing accuracy on the golden set. A self-hosted 8B open-weight model on one GPU at $1.20/hour costs $28.80/day at full use but scores 91%; a fine-tuned 1B classifier costs near-zero marginal compute and scores 93% on routing alone because routing is classification, not generation. The chosen design: classifier first, frontier only when classifier confidence is below 0.7 (hypothetically 12% of tickets), giving blended accuracy 95.5% at roughly $30/day. The saving funds human review of low-confidence cases, which lifts effective accuracy above frontier-only.</p>
+<p>Hypothetical: a support-ticket triage service handling 50,000 tickets/day, average 800 input and 120 output tokens. Frontier API at \(3/\)15 per million tokens costs (800<em>3 + 120</em>15)/1e6 = $0.0042 per ticket, about $210/day, with 96% routing accuracy on the golden set. A self-hosted 8B open-weight model on one GPU at \(1.20/hour costs\)28.80/day at full use but scores 91%; a fine-tuned 1B classifier costs near-zero marginal compute and scores 93% on routing alone because routing is classification, not generation. The chosen design: classifier first, frontier only when classifier confidence is below 0.7 (hypothetically 12% of tickets), giving blended accuracy 95.5% at roughly $30/day. The saving funds human review of low-confidence cases, which lifts effective accuracy above frontier-only.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
 <div class='table-wrap'><table><thead><tr><th>Option</th><th>Strength</th><th>Weakness</th><th>Wins when</th></tr></thead><tbody>
 <tr><td>Frontier closed API</td><td>Best reasoning, zero ops, fast iteration</td><td>Per-token cost, data leaves boundary, version churn</td><td>Hard tasks, low/medium volume, speed to market</td></tr>
@@ -519,6 +548,28 @@ latency_budget   = TTFT + output_tokens / decode_tokens_per_sec</code></pre>
 <p><strong>Q: What if the best model fails data-residency rules?</strong> A: It is eliminated, not traded off; use regional endpoints, VPC deployment, or open-weight in-region, and document the constraint for auditors.</p>
 <p><strong>Q: How often do you re-evaluate?</strong> A: On trigger events — new releases, price changes, drift alerts, task change — with the same golden set plus fresh production samples, shadow-mode first.</p>
 <p><strong>Q: Why might a smaller model beat a frontier model?</strong> A: Fine-tuned on narrow in-distribution data it has less variance, faster responses, and no tendency to over-elaborate; capability beyond the task adds cost and failure surface.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="break-even-volume-and-cascade-expectations">Break-even volume and cascade expectations</h3>
+<p>Self-hosting converts variable per-token pricing into fixed capacity cost plus a smaller variable component. If monthly fixed cost is \(F\), API cost per task is \(a\), and self-hosted variable cost per task is \(v\), the break-even volume is \(F/(a-v)\), provided quality and success rates are comparable. Below that volume, idle GPUs dominate; above it, utilisation turns fixed cost into an advantage. Peak-to-average traffic ratio matters because capacity must serve peaks or queue them, so average utilisation can look healthy while p95 latency fails every morning.</p>
+<div class="math-display">\[N^{*}=\frac{F}{a-v}, \qquad E[C_{\mathrm{cascade}}]=(1-e)C_{\mathrm{small}}+e\left(C_{\mathrm{small}}+C_{\mathrm{large}}\right)\]</div>
+<p>In a cascade, \(e\) is the escalation fraction. The small model is paid for every task, including escalated ones, unless routing happens before generation from cheap features. Expected quality similarly depends on which tasks escalate, not merely how many. A confidence score that escalates easy but unusual-looking cases while retaining confidently wrong cases produces poor economics and poor quality. Calibration of that confidence on the production distribution is therefore part of model selection. Licence, residency, and deletion guarantees are constraints rather than weighted preferences; a model failing them should not re-enter through a high quality score. Switching costs include prompt retuning, eval reruns, safety review, and operational runbooks, so a tiny benchmark lead rarely justifies migration by itself.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Suppose a document-routing workload reaches 9 million tasks per month. An API option costs \(0.011\) dollars per task at \(93\%\) success. A self-hosted fleet costs \(18{,}000\) dollars monthly in fixed GPU and platform expense, plus \(0.002\) dollars variable cost per task. Break-even volume is \(18{,}000/(0.011-0.002)=2\) million tasks monthly. At 9 million tasks, self-hosted unit cost is \(18{,}000/9{,}000{,}000+0.002=0.004\) dollars per task, comfortably below the API. Sensitivity reverses at low volume: at 1 million tasks, unit cost becomes \(0.020\) dollars, nearly double the API, before counting engineering time. A cascade changes the comparison again. If a small model costs \(0.0015\) dollars, escalation to the API occurs for \(18\%\) of tasks, and escalated tasks pay both models, expected cost is \(0.0015+0.18(0.011)=0.00348\) dollars per task. If escalation drifts to \(40\%\) after a document-format change, expected cost rises to \(0.0059\) dollars, still cheap but with a very different margin and latency profile.</p>
+<h3 id="selection-errors-that-survive-bake-offs">Selection errors that survive bake-offs</h3>
+<p>Golden sets collected from last year's product can miss new modalities, languages, or adversarial behaviour. Prompt adaptation may be unequal: one candidate receives weeks of tuning while another is judged on a copied prompt. Output length differences distort cost and latency comparisons, particularly with reasoning models. Rate limits and regional capacity can make the winning API unavailable at peak. Open-weight models shift risk to patching, serving vulnerabilities, and hardware procurement. Small specialised models can fail abruptly outside their training distribution, whereas frontier models degrade more gracefully. Vendor roadmaps matter too: deprecated snapshots, changed safety filters, and revised pricing can invalidate a decision within a quarter. A model inventory with review triggers prevents the original bake-off from becoming permanent folklore.</p>
+<h3 id="rules-for-making-the-choice-defensible">Rules for making the choice defensible</h3>
+<ul>
+<li>If sustained volume is under half the calculated break-even point, then choose elastic APIs unless residency or licence constraints forbid them.</li>
+<li>If escalation fraction exceeds \(35\%\) in a cascade, then re-evaluate whether the small model is actually carrying the workload or merely adding a toll booth.</li>
+<li>If two candidates differ by under two quality points on the golden set, then decide on cost per success, latency, operability, and slice failures.</li>
+<li>If a critical slice trails the headline score by over five points, then require routing, fine-tuning, or human review for that slice before launch.</li>
+<li>If provider pricing, snapshot availability, or safety behaviour changes, then rerun the frozen bake-off before renewing the selection.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2307.09288">Llama 2: Open Foundation and Fine-Tuned Chat Models</a></li>
+<li><a href="https://arxiv.org/abs/2310.06825">Mistral 7B</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Eliminate on residency, licence, modality, context, rate limits first; rank on quality second.</li>
@@ -528,7 +579,7 @@ latency_budget   = TTFT + output_tokens / decode_tokens_per_sec</code></pre>
 <li>Pin exact model versions; re-run bake-off on releases, price or drift triggers.</li>
 </ul></article><nav class='pager'><a href='0266-transformer-llm-internals-for-engineers.html'>&larr; Transformer/LLM internals for engineers</a><a class='next' href='0268-fine-tuning-sft-lora-qlora-evaluation.html'>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#break-even-volume-and-cascade-expectations'>Break-even volume and cascade expectations</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#selection-errors-that-survive-bake-offs'>Selection errors that survive bake-offs</a><a class='toc-3' href='#rules-for-making-the-choice-defensible'>Rules for making the choice defensible</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

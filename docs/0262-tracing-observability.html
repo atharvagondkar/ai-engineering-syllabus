@@ -4,6 +4,9 @@
 <title>Tracing/observability · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tracing-observability">Tracing/observability</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Tracing/observability</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,591 words · ~8 min read</div><article><h1 id="tracing-observability">Tracing/observability</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tracing for AI systems records each request as a tree of spans — model calls, tool calls, retrieval, reranking, guardrails — with inputs, outputs, token counts, latency, cost, and errors attached. OpenTelemetry's GenAI semantic conventions standardise attribute names (model, token usage, finish reasons) so traces are portable across backends; LangSmith, Langfuse, Phoenix/Arize, and similar tools provide AI-specific visualisation, dataset capture, and evaluation hooks on top of trace data.</p>
@@ -496,12 +499,38 @@
 <p>Derived observability: latency breakdown by stage (retrieval vs generation vs tools), cost per feature/user/task, error rates by tool, token distributions, cache hit rates, and quality signals joined from feedback and online evals. Trace sampling: keep 100% of errors and low-rated interactions, sample successes; tail-based sampling decides after outcome known. Retention and privacy: prompts contain user data — set retention windows, access controls, redaction pipelines, and regional storage per policy; observability must not become the breach.</p>
 <p>Feedback loop integration: one click from a bad trace to an eval dataset case; dashboards alerting on cost spikes, latency regressions, error-rate jumps, and quality-proxy drops after deploys. Trace data also powers error analysis: sample failures, cluster by pattern, fix the largest cluster, verify in evals.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  tracing &amp; observability:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">tracing &amp; observability:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">request</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">span tree [retrieval][model][tool][model]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">each span: I/O, tokens, latency, cost, release_id, user/feature</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">store</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">debug single runs; aggregate cost/latency/</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">quality by slice; alert on drift/error/cost anomalies</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">redact PII at capture; sample smartly at volume</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>tracing &amp; observability:
   request --&gt; span tree [retrieval][model][tool][model]
   each span: I/O, tokens, latency, cost, release_id, user/feature
         --&gt; store --&gt; debug single runs; aggregate cost/latency/
         quality by slice; alert on drift/error/cost anomalies
-  redact PII at capture; sample smartly at volume</code></pre>
+  redact PII at capture; sample smartly at volume</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support copilot, answer quality complaints spike after a deploy. Traces sliced by prompt version show v15 (new) with retrieval span returning 8 chunks but average chunk relevance score down 30% vs v14 — the deploy also changed chunking config, and smaller chunks diluted relevance. Latency unchanged, cost unchanged, errors flat: only trace-level stage metrics reveal it. Rollback of chunking config restores relevance; v15 prompt re-ships alone and quality holds. A second incident: cost per task triples overnight; traces show one tenant's agent looping tool calls (47 calls/run vs median 4) after a tool description change; step-cap alert fires, description reverted, loop-detection rule added. Both fixes took under an hour because the evidence was already recorded.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -528,6 +557,28 @@
 <p><strong>Q3. Sampling strategy?</strong> 100% of errors/negative feedback, sampled successes, tail-based decisions; retention and redaction per privacy policy.</p>
 <p><strong>Q4. How do traces feed improvement?</strong> Error analysis clustering, one-click conversion of failures to eval cases, deploy-sliced quality/cost alerts, and verification that fixes moved stage metrics.</p>
 <p><strong>Q5. Privacy handling for prompt capture?</strong> Redact PII/secrets at capture, hash identifiers, retention windows, access controls, regional storage, and metadata-only mode where policy requires.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="sampling-changes-the-estimator-not-just-the-bill">Sampling changes the estimator, not just the bill</h3>
+<p>Trace storage scales with request volume, spans per request, and content captured per span. Sampling reduces that product, but naive averages over sampled traces become biased when errors are kept at a higher rate than successes. Inverse-probability weighting repairs the estimate: each retained trace contributes its measured value divided by its retention probability. A success sampled at \(2\%\) therefore represents fifty successes in aggregate estimates, while an always-retained error represents itself.</p>
+<div class="math-display">\[\hat{\mu}=\frac{1}{N}\sum_{i\in\mathrm{kept}}\frac{x_i}{\pi_i}, \qquad \mathrm{Storage/day}=N \cdot \bar{s} \cdot r_{\mathrm{effective}}\]</div>
+<p>Here \(\pi_i\) is the retention probability for trace \(i\), \(\bar{s}\) mean stored trace size, and \(r_{\mathrm{effective}}\) the overall retained fraction. Latency attribution needs similar care. Summing span durations double-counts parallel tool calls and asynchronous children; the user-visible delay follows the critical path through the span tree, not the arithmetic total. Clock skew across services can produce child spans that appear to start before parents, so trace assembly should tolerate small negative offsets and record monotonic durations locally. Cardinality is the metrics analogue of storage blow-up: tenant, model, prompt version, and outcome are manageable dimensions, whereas raw query text or user identifier as a metric label creates unbounded series that can overwhelm the backend even when trace storage itself is healthy.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Consider a hypothetical assistant handling 18 million requests per day, with an average stored trace of 42 KB after redaction. Capturing everything would write \(18\times10^6 \times 42\) KB, roughly 756 GB per day before replication and indexes. Suppose errors are \(0.4\%\) of traffic and always retained, while successes are sampled at \(2\%\). The effective retention rate is about \(0.004+0.996 \times 0.02\approx0.0239\), yielding near 430,000 traces and about 18 GB per day. Sensitivity to content capture is severe: if prompts and tool payloads raise mean trace size to 120 KB, the same policy writes roughly 52 GB per day, and thirty days of retention approaches 1.6 TB before replication. Raising success sampling from \(2\%\) to \(10\%\) improves rare-slice visibility but multiplies the success portion fivefold. Tail-based sampling can target slow or expensive traces, yet the decision buffer must hold spans until the outcome is known, trading storage savings for memory and ingestion complexity.</p>
+<h3 id="blind-spots-and-privacy-hazards">Blind spots and privacy hazards</h3>
+<p>Head-based sampling decides before knowing whether a request will fail, so the most interesting traces are discarded at the same rate as routine ones. Broken context propagation through queues, cron jobs, and subagents fragments one user journey into unrelated traces. Over-redaction can remove the exact entity needed to reproduce a bug, while under-redaction turns the observability platform into a concentrated store of secrets, health details, or proprietary documents. Token counts reported by providers may exclude cached tokens, reasoning tokens, or tool-result tokens depending on API version, making cost attribution drift. Feedback joined by session rather than trace can blame the wrong answer in multi-turn conversations. Dashboards averaging across prompt versions, tenants, and languages can hide a severe regression in one segment behind stable global means.</p>
+<h3 id="rules-for-capture-and-retention">Rules for capture and retention</h3>
+<ul>
+<li>If errors and negative feedback are under \(1\%\) of traffic, then retain them at \(100\%\) and sample successes, applying inverse-probability weights to aggregate estimates.</li>
+<li>If projected trace storage exceeds the approved daily budget, then reduce content capture or success sampling before reducing error retention.</li>
+<li>If a span attribute has unbounded distinct values, then keep it as trace metadata and never promote it to a metric label.</li>
+<li>If prompt or tool content contains regulated data, then redact at capture, restrict access by role, and set retention by data class rather than one global window.</li>
+<li>If p95 latency regresses while mean span durations stay flat, then inspect queueing and critical-path spans before blaming model generation.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://github.com/open-telemetry/semantic-conventions-genai">OpenTelemetry GenAI semantic conventions repository</a></li>
+<li><a href="https://www.w3.org/TR/trace-context/">W3C Trace Context Recommendation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Trace = span tree per request: model, tools, retrieval, guardrails, with tokens/cost/latency.</li>
@@ -537,7 +588,7 @@
 <li>Close the loop: trace → failure cluster → eval case → fix → verify.</li>
 </ul></article><nav class='pager'><a href='0261-benchmarks-public-literacy-private-task-benchmarks.html'>&larr; Benchmarks: public literacy &amp; private task benchmarks</a><a class='next' href='0263-llmops-versioning-deploys-monitoring.html'>LLMOps: versioning, deploys &amp; monitoring &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sampling-changes-the-estimator-not-just-the-bill'>Sampling changes the estimator, not just the bill</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#blind-spots-and-privacy-hazards'>Blind spots and privacy hazards</a><a class='toc-3' href='#rules-for-capture-and-retention'>Rules for capture and retention</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

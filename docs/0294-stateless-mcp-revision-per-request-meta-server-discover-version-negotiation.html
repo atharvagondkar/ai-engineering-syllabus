@@ -4,6 +4,9 @@
 <title>Stateless MCP revision: per-request _meta, server/discover, version negotiation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="stateless-mcp-revision-per-request-meta-server-discover-version-negotiation">Stateless MCP revision: per-request _meta, server/discover, version negotiation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Stateless MCP revision: per-request _meta, server/discover, version negotiation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,655 words · ~8 min read</div><article><h1 id="stateless-mcp-revision-per-request-meta-server-discover-version-negotiation">Stateless MCP revision: per-request _meta, server/discover, version negotiation</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Newer MCP revisions move from session-based initialisation toward stateless requests: each request carries protocol version and client capabilities in its <code>_meta</code> field, servers advertise supported versions and capabilities via <code>server/discover</code>, and version mismatches surface as explicit errors such as UnsupportedProtocolVersionError that clients handle by retrying with a supported version. The goal is servers that scale behind load balancers without session affinity, and negotiation that is inspectable per request.</p>
@@ -494,13 +497,45 @@ server/discover -&gt; { supportedVersions: [...], capabilities: {...}, serverInf
 mismatch -&gt; UnsupportedProtocolVersionError { supported: [...] } -&gt; client retries</code></pre>
 <p>Exercise: implement discovery plus version fallback against two server versions and verify behaviour when capabilities are absent.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  stateless MCP (2026-07-28):
+<figure class="diagram"><svg viewBox="0 0 860 572" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">stateless MCP (2026-07-28):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">every request carries _meta {io.modelcontextprotocol/</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">protocolVersion, .../clientCapabilities, clientInfo}</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">server/discover</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">supported versions, capabilities, identity</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="374" text-anchor="middle">mismatch</text>
+<line class="dg-arrow" x1="258" y1="370" x2="306" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">UnsupportedProtocolVersionError</text>
+<line class="dg-arrow" x1="554" y1="370" x2="602" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="374" text-anchor="middle">client retries</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">no initialize handshake, no Mcp-Session-Id: any replica serves</text>
+<line class="dg-arrow" x1="430" y1="478" x2="430" y2="512" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="518" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="542" text-anchor="middle">any request behind a plain load balancer</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>stateless MCP (2026-07-28):
   every request carries _meta {io.modelcontextprotocol/
     protocolVersion, .../clientCapabilities, clientInfo}
   server/discover --&gt; supported versions, capabilities, identity
   mismatch --&gt; UnsupportedProtocolVersionError --&gt; client retries
   no initialize handshake, no Mcp-Session-Id: any replica serves
-  any request behind a plain load balancer</code></pre>
+  any request behind a plain load balancer</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a remote MCP gateway fronts twelve servers, each scaled to multiple replicas. Session-based clients pinned to replicas cause uneven load and failures during deploys when sessions die. Migrating to stateless requests: clients attach version/capabilities in <code>_meta</code>, replicas process any request, deploys drain without breaking in-flight work, and load balancing evens out. During rollout, older clients speaking the previous version receive UnsupportedProtocolVersionError from upgraded servers; the gateway translates the error into a clear upgrade prompt instead of a generic failure, and version metrics show when legacy traffic reaches zero so support can be dropped. A bug where a client declared elicitation support it had not implemented is caught because servers validate capability claims against actual behaviour and degrade to error messages users can act on.</p>
@@ -522,6 +557,19 @@ mismatch -&gt; UnsupportedProtocolVersionError { supported: [...] } -&gt; client
 <p><strong>Q: How does version negotiation recover?</strong> A: Server rejects with UnsupportedProtocolVersionError listing supported versions; client retries with a mutual version or surfaces incompatibility.</p>
 <p><strong>Q: What is server/discover for?</strong> A: Advertising versions, capabilities and identity so hosts configure policy/UI before invoking tools.</p>
 <p><strong>Q: How do long-running tasks fit statelessness?</strong> A: Durable task handles polled or notified separately, keeping individual requests short.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Statelessness trades bytes for balance. Carrying protocol version, capabilities and client identity in every request's <code>_meta</code> adds a fixed overhead per call, while session affinity imposes a load-imbalance cost that grows with variance in session lengths. The overhead side is easy to price: at \(m\) bytes of metadata per request and \(R\) requests per day, daily overhead is \(mR\), almost always trivial next to tool payloads. The imbalance side is the real argument. With sticky sessions, load per replica is a sum of whole sessions, so a few heavy users pinned to one replica create hot spots that autoscaling cannot fix without breaking their sessions. Stateless routing turns load into a sum of individual requests, which the law of large numbers smooths across replicas:</p>
+<div class="math-display">\[\text{overhead}=mR, \qquad \text{coefficient of variation of replica load}\approx\frac{1}{\sqrt{\text{requests per replica}}}\]</div>
+<p>Version negotiation becomes a small state machine rather than a handshake. The client states its version per request; the server either accepts or replies with an unsupported-version error listing what it does accept; the client retries once with a mutually supported version and caches that choice per server. The failure mode to avoid is a retry loop that resends the same version, or a client that silently downgrades below a version where a security fix landed. Discovery responses should be cached with a TTL and invalidated on version errors, because a server fleet mid-deploy may legitimately answer discovery differently from different replicas — clients must tolerate that inconsistency during rollout windows rather than treating it as corruption.</p>
+<p>Put numbers on a hypothetical gateway: <code>_meta</code> adds about 420 bytes per request across 2 million requests a day, roughly 840 MB daily — noticeable in logs if you record full envelopes, negligible on the wire. Sensitivity check: if a client stuffs a 4 KB capability blob and tracing context into <code>_meta</code>, overhead balloons to 8 GB a day and log storage becomes the actual cost driver, which argues for keeping <code>_meta</code> lean and sampling envelope logs. On the balance side, 12 replicas each handling about 166,000 requests a day have load variation near \(1/\sqrt{166000}\approx0.25\%\) under stateless routing, versus session pinning where a single enterprise tenant's long sessions could skew a replica by double-digit percentages. That contrast, not the byte count, is the engineering case.</p>
+<p>Edge cases: capability claims in <code>_meta</code> are assertions, not proof — a client may declare elicitation support and then never render the form, so servers need timeouts and graceful degradation per request. Authorisation must never be inferred from client identity fields; tokens decide access, <code>_meta</code> only describes protocol dialect. Mixed-version fleets need overlapping support ranges, or a rolling deploy creates a window where some replicas reject clients that others accept, producing flaky errors that look like client bugs. Long-running work must not smuggle session state back in through in-memory task registries; task handles belong in shared durable storage. Discovery caching without invalidation can pin a client to yesterday's capability set after a server upgrade adds tools it should see.</p>
+<p>Decision rules: if requests can be served by any replica, then keep them stateless and hunt down hidden in-memory state with load-balancer tests, not code review alone. If <code>_meta</code> exceeds roughly 1 KB, then audit what is being carried and move bulk context elsewhere. If a version error arrives, then retry exactly once with a listed supported version and surface incompatibility clearly after that. If a deploy changes supported versions, then overlap ranges across the fleet and watch version-distribution metrics before dropping the old one. If a capability is declared but unexercised or failing, then degrade that feature for the client rather than failing whole calls.</p>
+<p>Client implementers should also decide how discovery results are shared across servers and users: caching per server endpoint is safe, but caching entitlements or capability-dependent UI decisions across principals leaks one user's view into another's session. The stateless design removes server-side session bugs while making client-side cache discipline the new place where cross-user contamination can sneak in, so cache keys deserve the same review attention once given to session stores.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/lifecycle">MCP specification: Lifecycle</a></li>
+<li><a href="https://www.jsonrpc.org/specification">JSON-RPC 2.0 specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Per-request <code>_meta</code>: version + capabilities on every call; validate, never trust.</li>
@@ -531,7 +579,7 @@ mismatch -&gt; UnsupportedProtocolVersionError { supported: [...] } -&gt; client
 <li>Track client version distribution before dropping old protocol support.</li>
 </ul></article><nav class='pager'><a href='0293-mcp-transports-stdio-vs-streamable-http.html'>&larr; MCP transports: stdio vs Streamable HTTP</a><a class='next' href='0295-mcp-authorization-oauth-token-audience-client-registration.html'>MCP authorization: OAuth, token audience, client registration &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

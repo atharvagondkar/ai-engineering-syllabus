@@ -4,6 +4,9 @@
 <title>MCP transports: stdio vs Streamable HTTP · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-transports-stdio-vs-streamable-http">MCP transports: stdio vs Streamable HTTP</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP transports: stdio vs Streamable HTTP</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,689 words · ~8 min read</div><article><h1 id="mcp-transports-stdio-vs-streamable-http">MCP transports: stdio vs Streamable HTTP</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP messages are JSON-RPC; transports carry them. Stdio transport runs the server as a local subprocess, exchanging newline-delimited JSON-RPC over stdin/stdout — the classic local-tool setup. Streamable HTTP serves remote, multi-client servers over a single HTTP endpoint: clients POST requests, and servers may respond with JSON or open a Server-Sent Events stream for incremental messages and notifications. Transport choice drives deployment, authentication, scaling and failure behaviour.</p>
@@ -492,12 +495,32 @@ HTTP:   clients --POST JSON-RPC--&gt; endpoint --JSON or SSE stream--&gt; client
         + auth, sessions/stateless, resumability, load balancing</code></pre>
 <p>Benchmark both with the same server: latency, throughput, reconnect behaviour, and failure modes differ more than feature lists suggest.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP transports:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP transports:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">stdio: host spawns server process; JSON-RPC over</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">stdin/stdout; local, single-user, no network</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Streamable HTTP: single endpoint, POST requests, optional SSE</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">streaming; remote, OAuth, load-balancer friendly</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">(legacy HTTP+SSE two-endpoint transport: deprecated)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP transports:
   stdio:           host spawns server process; JSON-RPC over
                    stdin/stdout; local, single-user, no network
   Streamable HTTP: single endpoint, POST requests, optional SSE
                    streaming; remote, OAuth, load-balancer friendly
-  (legacy HTTP+SSE two-endpoint transport: deprecated)</code></pre>
+  (legacy HTTP+SSE two-endpoint transport: deprecated)</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a team ships a database MCP server first over stdio for developers' IDEs — zero deployment, credentials from local env, works offline. Productising it for the whole company requires remote access: Streamable HTTP behind the corporate gateway with OAuth, per-user scoped tokens, and stateless request handling so three replicas sit behind a load balancer. Migration issues found in testing: a proxy buffering SSE broke progress notifications until configured for streaming; long-running queries needed heartbeats and resumable event IDs so laptop sleep did not lose results; session state assumptions in the server code had to move to a shared store. The stdio build remains for local development, same tool implementations, two transport adapters — the architecture lesson being to keep tool logic transport-agnostic.</p>
@@ -519,6 +542,19 @@ HTTP:   clients --POST JSON-RPC--&gt; endpoint --JSON or SSE stream--&gt; client
 <p><strong>Q: Stateful vs stateless HTTP design?</strong> A: Stateless scales and load-balances cleanly; stateful needs affinity or shared stores — newer protocol revisions favour per-request context.</p>
 <p><strong>Q: What breaks behind proxies?</strong> A: SSE buffering, idle timeouts, header stripping; configure streaming, heartbeats and test through the real path.</p>
 <p><strong>Q: How does auth differ?</strong> A: Stdio inherits local user trust and env credentials; HTTP requires OAuth bearer tokens with audience/scope validation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Transport overheads are quantifiable, and they differ enough to drive design. Over stdio, messages are newline-delimited JSON on pipes: framing cost is negligible, but binary payloads must be base64-encoded, inflating size by a factor of \(4/3\), and a single slow consumer blocks the pipe for every subsequent message because there is exactly one stream in each direction. Over Streamable HTTP, each request pays connection and header overhead unless keep-alive is used, while server-initiated messages ride SSE streams that hold a file descriptor and a load-balancer slot per connected client for as long as they stay open. Heartbeats keep those streams alive through proxies, and their aggregate bandwidth is simple multiplication:</p>
+<div class="math-display">\[B_{\text{heartbeat}}=\frac{N_{\text{clients}}\times s_{\text{beat}}}{t_{\text{interval}}}, \qquad \text{base64 size}=\left\lceil\frac{n}{3}\right\rceil\times 4\]</div>
+<p>The operational consequence is that HTTP MCP servers are connection-heavy in a way request-rate metrics hide. Ten thousand idle clients with open GET streams are ten thousand sockets, TLS sessions and proxy entries producing almost no requests; capacity planning must count concurrent streams, not just calls per second. Stateless request handling helps replicas share load, but it does not remove the stream-holding cost for notifications — that cost moves to whichever replica terminates the connection, and deploys must drain streams gracefully or clients see mass disconnects and reconnect storms.</p>
+<p>Hypothetically, a remote server supports 8,000 concurrent clients, each holding an SSE stream with a 15-second heartbeat of about 40 bytes including framing. Aggregate heartbeat traffic is \(8000\times40/15\approx21\) KB/s — negligible bandwidth, but 8,000 file descriptors and proxy connections are not negligible, and a load balancer with a 60-second idle timeout will kill streams whose heartbeats are spaced wider than that. Sensitivity check: tightening heartbeats to 5 seconds triples traffic to roughly 64 KB/s, still trivial, while surviving a 30-second proxy timeout; the real cost of frequent heartbeats is wakeups and log noise, not bytes. On the stdio side, a tool returning a 3 MB screenshot pays base64 inflation to 4 MB through the pipe, and if the host reads slowly, the server's next response waits behind it — head-of-line blocking that a resource URI pointing at stored content would avoid entirely.</p>
+<p>Edge cases worth rehearsing: a stdio server that prints a startup banner to stdout corrupts the first JSON-RPC frame and fails in ways that look like protocol incompatibility. Partial lines and very large single-line messages break naive buffered readers with fixed limits. HTTP clients behind corporate proxies may have SSE buffered into uselessness while ordinary POSTs work, so progress features fail only for some users. Resumability via event IDs requires the server to retain a replay buffer; without a bound, a reconnecting client can demand unbounded history. Authentication headers must never be logged by intermediaries, and session identifiers in URLs leak into access logs — headers only. Finally, a server that works over stdio with one client may have hidden global state that collapses under HTTP's many-client concurrency.</p>
+<p>Rules: if the server is local and single-user, then stdio, with stderr reserved for logs and the command treated as code execution. If clients are remote or numerous, then Streamable HTTP with OAuth, heartbeats comfortably under the shortest proxy idle timeout, and stream counts in capacity dashboards. If payloads routinely exceed a few hundred kilobytes of binary, then return references (resource URIs, signed URLs) instead of inline base64. If notifications matter, then implement event-ID resumability with a bounded replay window and test reconnect after laptop sleep. If tool logic contains transport assumptions, then refactor until the same implementation passes tests over both transports.</p>
+<p>Testing should mirror these differences deliberately: kill the subprocess mid-call, sever the HTTP stream during a notification burst, put a buffering proxy in the path, and sleep the client laptop through a long tool execution. Each transport fails in its own accent, and discovering that accent in production means users experience it as random agent unreliability. A small chaos checklist per transport, run before releases, is cheaper than the support burden of unexplained disconnects.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/transports">MCP specification: Transports</a></li>
+<li><a href="https://html.spec.whatwg.org/multipage/server-sent-events.html">WHATWG HTML: Server-Sent Events</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Stdio: subprocess, newline JSON-RPC, stderr for logs, local trust = code execution.</li>
@@ -528,7 +564,7 @@ HTTP:   clients --POST JSON-RPC--&gt; endpoint --JSON or SSE stream--&gt; client
 <li>Keep tool logic transport-agnostic; ship both adapters when needed.</li>
 </ul></article><nav class='pager'><a href='0292-mcp-sampling-and-roots-deprecated-features-and-migrations.html'>&larr; MCP sampling and roots: deprecated features and migrations</a><a class='next' href='0294-stateless-mcp-revision-per-request-meta-server-discover-version-negotiation.html'>Stateless MCP revision: per-request _meta, server/discover, version negotiation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

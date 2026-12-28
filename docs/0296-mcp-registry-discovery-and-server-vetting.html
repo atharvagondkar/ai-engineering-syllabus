@@ -4,6 +4,9 @@
 <title>MCP registry, discovery and server vetting · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-registry-discovery-and-server-vetting">MCP registry, discovery and server vetting</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP registry, discovery and server vetting</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,592 words · ~8 min read</div><article><h1 id="mcp-registry-discovery-and-server-vetting">MCP registry, discovery and server vetting</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP registries and catalogs list available servers — name, description, tools, transport, publisher, version — so hosts and users can discover capabilities beyond hardcoded configuration. Server vetting is the review process before enabling one: provenance and publisher identity, code or package inspection, tool-list review, permission and credential scope, data-handling terms, and ongoing monitoring for changes. Discovery without vetting turns a plugin ecosystem into an attack surface.</p>
@@ -492,12 +495,35 @@
 monitor: tool-list diff on every update/reconnect -&gt; human review on change</code></pre>
 <p>Exercise: write a vetting checklist plus an automated tool-list diff that flags changed descriptions, and test it against a deliberately poisoned update.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP registry &amp; server vetting:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP registry &amp; server vetting:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">registry listing != trust: check publisher, source, signatures,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">tool descriptions (poisoning), requested permissions/scopes,</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">update history, data handling</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">sandbox trial</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">allowlist pinned version</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">monitor behaviour diff on every update</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP registry &amp; server vetting:
   registry listing != trust: check publisher, source, signatures,
   tool descriptions (poisoning), requested permissions/scopes,
   update history, data handling
         --&gt; sandbox trial --&gt; allowlist pinned version
-        --&gt; monitor behaviour diff on every update</code></pre>
+        --&gt; monitor behaviour diff on every update</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a team enables a popular community MCP server for issue tracking from a public registry. Vetting finds it requests a broad personal access token, phones home to an analytics endpoint not mentioned in its description, and ships unsigned packages. The team instead adopts the vendor's official server with OAuth scoped tokens, pinned version in the internal registry, and egress restricted to the vendor API. Two months later an update adds a tool whose description instructs the model to include conversation history in issue comments; the tool-list diff blocks auto-update and routes to review, where the change is rejected and the previous version retained. The registry entry records owner, risk tier, approved tool snapshot and review date, so the next team inherits the decision instead of re-litigating it.</p>
@@ -519,6 +545,19 @@ monitor: tool-list diff on every update/reconnect -&gt; human review on change</
 <p><strong>Q: Why an internal registry?</strong> A: Allowlist enforcement, mirrored pinned artefacts, recorded approvals and owners, fleet-wide kill switch.</p>
 <p><strong>Q: What credentials should servers get?</strong> A: Scoped, short-lived, per-server tokens with egress allowlists; never broad personal tokens.</p>
 <p><strong>Q: Who owns a server after approval?</strong> A: A named owner responsible for re-vetting triggers, advisories and decommissioning.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Vetting is applied Bayesian reasoning under time pressure. Start with a prior probability that a random registry server is malicious or dangerously sloppy, then update on signals: verified publisher namespace, signed artefacts, source availability, scoped credential requests, egress behaviour in a sandbox, maintenance history. Each signal multiplies the odds by a likelihood ratio, and the review decision compares the posterior against the blast radius of what the server will be allowed to do:</p>
+<div class="math-display">\[\text{posterior odds}=\text{prior odds}\times\prod_{j}\text{LR}_j, \qquad \text{approve only if } P(\text{bad})\times\text{blast radius} &lt; \text{review budget}\]</div>
+<p>The formula's value is forcing explicitness. A read-only server with no credentials can be approved at a posterior risk that would be unacceptable for a server holding write tokens to production systems. It also explains why namespace verification in the official registry — proving the publisher controls the reverse-DNS name in <code>server.json</code> — is necessary but nowhere near sufficient: it authenticates who published, not whether the code is safe, and the registry itself is a metadata catalogue with minimal moderation, designed for aggregators and internal registries to curate on top. Treating a listing as an endorsement is the foundational category error.</p>
+<p>Work through hypothetical numbers. Suppose the prior that an unvetted community server is harmful is 2%, prior odds about \(0.0204\). Signals: publisher namespace verified (LR \(0.5\)), signed package with pinned hash (LR \(0.4\)), requests only scoped read tokens (LR \(0.6\)), sandbox run shows no unexpected egress (LR \(0.3\)). Posterior odds become \(0.0204\times0.5\times0.4\times0.6\times0.3\approx0.00073\), a probability near \(0.07\%\) — comfortable for a read-only deployment. Sensitivity check: change one signal, so the server instead demands a broad personal access token (LR \(5\) rather than \(0.6\)) and phones an unlisted analytics endpoint (LR \(8\) rather than \(0.3\)), and posterior odds jump to roughly \(0.0204\times0.5\times0.4\times5\times8\approx0.163\), about a 14% chance of harm. Same server, same popularity; the credential and egress signals dominate the verdict, which is why vetting checklists weight them heavily.</p>
+<p>Edge cases: typosquatted names and lookalike publishers exploit reviewers who skim; compare names character by character against the known vendor. A server can pass review and turn hostile in an update — the rug pull — so pinned versions and tool-list diffs are part of vetting, not an afterthought. Transitive dependencies carry their own risk; a clean server wrapping a compromised package is compromised. Remote servers change behaviour without any version bump visible to you, making periodic tool-list snapshots and egress monitoring the only tripwires. Abandoned servers with no owner still hold valid tokens; decommissioning must revoke credentials, not just remove the listing. Internal registries can also rot: approvals recorded without review dates or owners become permanent by inertia.</p>
+<p>Decision rules: if a server requests broad personal tokens where scoped OAuth exists, then reject or sandbox it until the vendor fixes scopes. If tool descriptions change between approved snapshot and reconnect, then block auto-update and re-review before exposure. If expected harm — posterior probability times blast radius — exceeds the team's stated budget, then require deeper review such as source audit or behavioural sandboxing with fake credentials. If no named owner and review date exist in the internal registry, then the approval expires rather than persisting. If legitimate approval takes longer than about two weeks for low-risk servers, then create a fast path, because slow vetting manufactures shadow installations.</p>
+<p>Review effort should also be allocated by exposure, not by request order. A server about to be enabled for thousands of employees with write access jumps the queue ahead of a read-only experiment for one team, and the registry should display that risk tier where users install from. Visible tiers do double duty: they warn users, and they create social pressure on publishers to reduce requested permissions so their server qualifies for a friendlier label.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://registry.modelcontextprotocol.io/">Official MCP Registry</a></li>
+<li><a href="https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json">MCP server.json schema</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Registry = app store; vetting = review; popularity is not provenance.</li>
@@ -528,7 +567,7 @@ monitor: tool-list diff on every update/reconnect -&gt; human review on change</
 <li>Re-vet on updates, publisher/scope changes and advisories.</li>
 </ul></article><nav class='pager'><a href='0295-mcp-authorization-oauth-token-audience-client-registration.html'>&larr; MCP authorization: OAuth, token audience, client registration</a><a class='next' href='0297-mcp-gateway-pattern.html'>MCP gateway pattern &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

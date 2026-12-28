@@ -4,6 +4,9 @@
 <title>MCP tools vs resources vs prompts: choosing the primitive · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-tools-vs-resources-vs-prompts-choosing-the-primitive">MCP tools vs resources vs prompts: choosing the primitive</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP tools vs resources vs prompts: choosing the primitive</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,638 words · ~8 min read</div><article><h1 id="mcp-tools-vs-resources-vs-prompts-choosing-the-primitive">MCP tools vs resources vs prompts: choosing the primitive</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>MCP servers expose three primitives with different controllers. Tools are model-invoked actions: the model decides to call them with arguments, and they may have side effects. Resources are application-controlled context data: the host or user selects them (files, database records, documents) and their content enters context. Prompts are user-invoked templates: named, parameterised workflows the user explicitly triggers, such as slash commands. Choosing correctly determines who is in control, what needs approval, and how discovery works.</p>
@@ -487,17 +490,74 @@
 <p>Tools are hands, resources are eyes, prompts are recipes the user asks for by name. If the model should decide when to act, it is a tool. If the application should decide what the model sees, it is a resource. If the user should deliberately start a known workflow, it is a prompt. Blurring these — hiding actions inside resources, or forcing users to prompt-engineer what should be a button — creates both security holes and bad UX.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>Discovery and execution differ per primitive: <code>tools/list</code> then <code>tools/call</code> with JSON-Schema-validated arguments; <code>resources/list</code> (and templates with URI patterns) then <code>resources/read</code> returning contents with MIME types, plus subscriptions for change notifications; <code>prompts/list</code> then <code>prompts/get</code> returning templated messages with arguments the user supplies. Design guidance: tools for actions and computations the model orchestrates (search, create ticket, run query), each with clear name, description, input/output schema and annotations (read-only, destructive, idempotent hints) that hosts use for approval UX. Resources for data the app/user curates into context (a file, a schema, a dashboard snapshot) identified by URI, where inclusion is a deliberate act and content is data, not instruction. Prompts for repeatable user workflows (review this PR, summarise for executives) where the template encodes expertise and the user provides parameters. The same dataset can legitimately appear all three ways: a resource exposing the sales schema, a tool querying sales data with filters the model chooses, and a prompt template for the weekly sales report the user triggers. Security follows control: tools need authorisation and approval by risk; resources need access control on read and care that content is untrusted; prompts need argument validation since templates may embed user input into instructions.</p>
-<pre><code>who decides?  model -&gt; tool | application/user selects data -&gt; resource
+<figure class="diagram"><svg viewBox="0 0 860 256" role="img" aria-label="How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="44" text-anchor="middle">who decides? model</text>
+<line class="dg-arrow" x1="258" y1="39" x2="306" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="14" width="240" height="50" rx="10"/>
+<text class="dg-text" x="430" y="35" text-anchor="middle">tool | application/user selects</text>
+<text class="dg-text" x="430" y="52" text-anchor="middle">data</text>
+<line class="dg-arrow" x1="554" y1="39" x2="602" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="44" text-anchor="middle">resource</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="132" text-anchor="middle">user triggers workflow</text>
+<line class="dg-arrow" x1="406" y1="128" x2="454" y2="128" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="108" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="132" text-anchor="middle">prompt</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="197" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="222" text-anchor="middle">side effects? yes</text>
+<line class="dg-arrow" x1="258" y1="217" x2="306" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="192" width="240" height="50" rx="10"/>
+<text class="dg-text" x="430" y="213" text-anchor="middle">tool (with gates) | no, context</text>
+<text class="dg-text" x="430" y="230" text-anchor="middle">only</text>
+<line class="dg-arrow" x1="554" y1="217" x2="602" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="197" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="222" text-anchor="middle">resource</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>who decides?  model -&gt; tool | application/user selects data -&gt; resource
               user triggers workflow -&gt; prompt
-side effects? yes -&gt; tool (with gates) | no, context only -&gt; resource</code></pre>
+side effects? yes -&gt; tool (with gates) | no, context only -&gt; resource</code></pre></details></figure>
 <p>Hosts surface these differently: tools appear to the model, resources appear in pickers/@-mentions, prompts appear as commands — mismatched primitives feel broken in every host.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP primitives -- who controls what:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP primitives -- who controls what:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">tools: model-controlled actions (tools/list, tools/call)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">resources: app-controlled data (resources/list, resources/read)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">prompts: user-controlled templates (prompts/list, prompts/get)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="374" text-anchor="middle">choose: side effect</text>
+<line class="dg-arrow" x1="258" y1="370" x2="306" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">tool; readable context</text>
+<line class="dg-arrow" x1="554" y1="370" x2="602" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="350" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="374" text-anchor="middle">resource;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">reusable workflow the user invokes</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">prompt</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP primitives -- who controls what:
   tools:     model-controlled actions (tools/list, tools/call)
   resources: app-controlled data (resources/list, resources/read)
   prompts:   user-controlled templates (prompts/list, prompts/get)
   choose: side effect -&gt; tool; readable context -&gt; resource;
-  reusable workflow the user invokes -&gt; prompt</code></pre>
+  reusable workflow the user invokes -&gt; prompt</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a support-operations MCP server. First design exposes everything as tools, including <code>get_policy_doc</code>, so the model sometimes forgets to fetch policy and hallucinates refund rules. Redesign: policy documents become resources the host pins into context for refund conversations (application-controlled, always present); <code>search_tickets</code> and <code>issue_refund</code> remain tools, the latter destructive-annotated and approval-gated; <code>draft_apology</code> becomes a user-invoked prompt template encoding tone and required elements, triggered by agents explicitly. Hallucinated policy drops because the document is reliably in context; refund safety improves because the action primitive carries the gate; agents stop copy-pasting prompt text. The exercise of exposing one dataset all three ways and justifying each is the fastest way to internalise the distinction.</p>
@@ -516,6 +576,18 @@ side effects? yes -&gt; tool (with gates) | no, context only -&gt; resource</cod
 <p><strong>Q: Who approves what?</strong> A: Host policy gates tool calls by risk/annotation; resource reads need access control; prompt invocation is itself user consent to the workflow.</p>
 <p><strong>Q: Can one capability be all three?</strong> A: Yes — schema as resource, query as tool, report template as prompt; each serves a different controller.</p>
 <p><strong>Q: What breaks when primitives are mischosen?</strong> A: Security gates bypassed, unreliable context, poor UX in hosts that surface each primitive differently.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Choosing between a resource and a tool for the same data is partly an economics problem. Pinning a resource of \(R\) tokens into context costs \(R\) on every turn, whether or not the model uses it. Exposing the same content behind a tool costs a small definition \(d\) per turn plus \(R\) only on turns where the model actually calls it, with call probability \(p\) per conversation of \(n\) turns. The resource wins on tokens when:</p>
+<div class="math-display">\[nR &lt; nd + pR \quad\Longleftrightarrow\quad n &lt; \frac{pR}{R-d}\]</div>
+<p>For large \(R\) relative to \(d\), that threshold is close to \(p\) itself — meaning a big document pinned across a long conversation almost never wins on cost alone. The real argument for resources is reliability, not thrift: content the model must not forget, such as policy text or a schema, should not depend on the model remembering to fetch it. Conversely, the argument for tools is selectivity: the model can request the three relevant rows instead of receiving the whole table. Prompts sit outside this trade-off entirely because their cost is paid once, deliberately, by a user who asked for that workflow; their design question is whether the template encodes expertise worth standardising, not whether the model might invoke it.</p>
+<p>Suppose, hypothetically, a compliance handbook section of \(R=4{,}000\) tokens is relevant to refund conversations lasting \(n=30\) turns, and a fetch tool's definition is \(d=120\) tokens. Pinning costs \(120{,}000\) token-turns; the tool costs \(30 \times 120 + 4{,}000 = 13{,}600\) if called once, nearly nine times cheaper. Sensitivity check: shorten conversations to \(n=3\) turns and pinning costs \(12{,}000\) against the tool's \(4{,}360\) — the tool still wins on tokens, so pinning must be justified by the failure it prevents. If forgetting the policy causes a wrong refund in even 2% of conversations and each error costs more than the token saving, the resource is correct despite the arithmetic. Flip \(p\) instead: if the model only remembers to call the fetch tool in 70% of conversations that need it, the effective error rate is 30% of relevant cases, which no token saving justifies for regulated content. Measure \(p\) in evals; do not assume it.</p>
+<p>Misclassification edge cases are instructive. A resource whose content changes minute to minute (a live dashboard) pinned at conversation start becomes stale authority — the model cites numbers that were true an hour ago; a tool call at decision time is fresher. A tool that returns the same large blob regardless of arguments is a resource wearing a tool's clothing, paying definition overhead for no selectivity. Prompts that embed volatile data or credentials in the template leak them into every invocation and every log. Resources with URI templates that accept arbitrary paths become a file-read primitive unless the server validates the resolved URI against an allowlist. And a prompt template with many optional arguments quietly becomes an API that users must learn, defeating its purpose as a one-click workflow.</p>
+<p>Decision rules: if content must be present for correctness and the model's fetch probability in evals is below about 98%, then make it a resource or inject it deterministically. If content is large, rarely needed and parameterisable, then make it a tool with filters and limits. If a human triggers the same multi-step workflow more than a few times a week with varying parameters, then package it as a prompt. If an operation has side effects, then it is a tool with approval gating, never a resource read or a prompt side effect. If data freshness matters at decision time, then prefer a tool call over a pinned snapshot, or attach timestamps the model is instructed to check.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/tools">MCP specification: Tools</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/server/resources">MCP specification: Resources</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Model decides → tool; app/user selects data → resource; user triggers workflow → prompt.</li>
@@ -525,7 +597,7 @@ side effects? yes -&gt; tool (with gates) | no, context only -&gt; resource</cod
 <li>Design for how hosts surface each primitive: model, picker, command menu.</li>
 </ul></article><nav class='pager'><a href='0289-mcp-host-client-server-architecture-in-code.html'>&larr; MCP host / client / server architecture in code</a><a class='next' href='0291-mcp-elicitation-form-url-mode-and-multi-round-trip-requests.html'>MCP elicitation (form + URL mode) and multi round-trip requests &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>APIs and systems · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="apis-and-systems">APIs and systems</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>APIs and systems</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,569 words · ~8 min read</div><article><h1 id="apis-and-systems">APIs and systems</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
 <h2 id="definition">Definition</h2>
 <p>APIs and systems fluency covers designing and consuming the interfaces AI products depend on: REST and webhooks, authentication and OAuth, rate limits, retries with backoff, idempotency, queues and background jobs. Model calls are slow, expensive, rate-limited and occasionally failing network operations, so classic distributed-systems discipline — deadlines, retries, queues, exactly-once illusions — decides whether an AI feature is reliable.</p>
@@ -492,11 +495,38 @@ retry only if: error in {timeout, 429, 5xx} AND attempts &lt; max AND deadline r
 idempotency: store(key, request_hash, response) -&gt; replay returns stored response</code></pre>
 <p>Streaming APIs (SSE) for token output need heartbeat, disconnect detection and resumability decisions. Observability: trace IDs propagated across services, latency/error metrics per dependency, alerts on saturation.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  APIs &amp; systems:
+<figure class="diagram"><svg viewBox="0 0 860 414" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">APIs &amp; systems:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="103" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="128" text-anchor="middle">client</text>
+<line class="dg-arrow" x1="406" y1="123" x2="454" y2="123" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="50" rx="10"/>
+<text class="dg-text" x="652" y="119" text-anchor="middle">[API: auth, idempotency keys, rate limits,</text>
+<text class="dg-text" x="652" y="136" text-anchor="middle">versioning]</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="216" text-anchor="middle">[queue for long work]</text>
+<line class="dg-arrow" x1="258" y1="212" x2="306" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">[workers]</text>
+<line class="dg-arrow" x1="554" y1="212" x2="602" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="216" text-anchor="middle">[store]</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">streaming (SSE) for tokens/progress; webhooks for completion;</text>
+<line class="dg-arrow" x1="430" y1="320" x2="430" y2="354" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="360" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="384" text-anchor="middle">design errors clients can act on; paginate; never break v1</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>APIs &amp; systems:
   client --&gt; [API: auth, idempotency keys, rate limits, versioning]
         --&gt; [queue for long work] --&gt; [workers] --&gt; [store]
   streaming (SSE) for tokens/progress; webhooks for completion;
-  design errors clients can act on; paginate; never break v1</code></pre>
+  design errors clients can act on; paginate; never break v1</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a claims-intake product calls a document-AI API per upload and a payment API for settlements. Launch incidents: duplicate settlement when a client retries after a timeout; provider 429s during morning peak cascading into user-facing errors; webhook for document completion arriving before the upload record commits. Fixes: idempotency keys on settlement with stored responses; client-side rate limiter plus queue smoothing document jobs over minutes instead of bursting; webhook handler verifies signature, enqueues, returns 200 immediately, and the worker reconciles state idempotently; retries bounded by a 30-second deadline with jitter; dead-letter queue with alerting for poison documents. Error rate falls from 4% to 0.2% hypothetically, and finance stops seeing duplicate payments — the outcome that actually mattered.</p>
 <p>API evolution discipline protects consumers: additive changes by default, deprecation windows with usage telemetry, contract tests in consumer CI, and changelogs that state behavioural changes honestly. For agent-facing APIs, error messages and schemas are user interface for models — clear, consistent errors measurably improve agent recovery. Rate-limit and quota headers should tell clients exactly how to behave instead of forcing guesswork.</p>
@@ -517,6 +547,22 @@ idempotency: store(key, request_hash, response) -&gt; replay returns stored resp
 <p><strong>Q: Webhooks vs polling?</strong> A: Webhooks for timeliness with signature checks and async processing; polling as reconciliation for critical state; design for duplicates either way.</p>
 <p><strong>Q: OAuth vs API keys?</strong> A: Keys for trusted service-to-service; OAuth scoped short-lived tokens when acting for users or third parties, with least-privilege scopes.</p>
 <p><strong>Q: When do you queue AI work?</strong> A: When latency exceeds request budgets, bursts exceed quotas, or work must survive restarts; add progress, DLQ and idempotent workers.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="retry-mathematics-and-the-amplification-trap">Retry mathematics and the amplification trap</h3>
+<p>Retries convert a per-attempt failure probability into a system-level load multiplier. If each attempt fails independently with probability \(f\) and clients retry up to \(k\) times, expected attempts per logical request are:</p>
+<div class="math-display">\[\mathbb{E}[\text{attempts}] = \sum_{i=0}^{k} f^i = \frac{1 - f^{k+1}}{1 - f}\]</div>
+<p>At \(f = 0.1\) and \(k = 3\), that is a benign 1.11. The trap is that failures are not independent during an outage: \(f\) approaches 1 for everyone simultaneously, attempts per request approach \(k+1\), and the recovering service is hit with four times normal load the moment it returns — often knocking it over again. Jitter decorrelates the retry instants, backoff spreads them over time, and a retry budget (for example, retries capped at 10% of requests in a rolling window) bounds total amplification even when every client behaves "correctly". Deadlines complete the picture: a request with a 10-second budget should not start a third attempt at second nine. Idempotency keys are what make any of this safe for writes; without them, the client cannot distinguish "request failed" from "response lost", and retrying risks duplicating the side effect.</p>
+<h3 id="quantified-scenario-a-summarisation-api-at-peak">Quantified scenario: a summarisation API at peak</h3>
+<p>Suppose a product sends 1,200 requests per minute to a model provider with a quota of 1,500 per minute. Morning peak pushes demand to 1,800 per minute for twenty minutes. Without smoothing, 300 requests per minute receive 429s; if clients retry three times with short backoff, offered load climbs toward \(1800 + 3 \times 300 = 2{,}700\) attempts per minute against the same quota, and successful throughput can actually fall as quota is consumed by retries of already-doomed requests. Sensitivity: insert a queue that smooths the burst over the following half hour — the backlog is \(300 \times 20 = 6{,}000\) requests, draining at the 300-per-minute headroom takes 20 minutes, acceptable for asynchronous summarisation but not for interactive chat. Vary the quota instead: negotiating it to 2,400 per minute removes the incident entirely but costs money year-round for a twenty-minute peak. Vary request size: batching short documents two-per-call halves request count while barely changing token volume, solving a requests-per-minute limit but not a tokens-per-minute one. Knowing which quota binds is the whole diagnosis.</p>
+<h3 id="edge-cases-in-the-seams">Edge cases in the seams</h3>
+<p>Webhooks arrive duplicated, reordered and occasionally not at all; a handler that assumes exactly-once ordered delivery will corrupt state eventually. Signature verification must use constant-time comparison and reject stale timestamps, or replay attacks walk in. Pagination over a mutating collection skips or repeats items unless cursor-based on a stable key. OAuth tokens expire mid-batch, so long jobs need refresh handling rather than failing at minute fifty-nine. Streaming connections die silently behind proxies that buffer or time out idle sockets; heartbeats and resumable event IDs are the countermeasure. Error envelopes that differ per endpoint force every client — including agent tools — to guess, and models guess badly.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If an operation has side effects and clients may retry, then require idempotency keys with stored outcomes before launch. If retry volume exceeds about 10% of total requests in any five-minute window, then shed retries and surface errors instead of amplifying an outage. If a provider returns 429, then honour Retry-After, apply client-side token-bucket limiting, and queue or degrade rather than retrying immediately. If work takes longer than roughly ten seconds or bursts beyond quota, then move it behind a queue with progress reporting and a dead-letter path. If a webhook can change state, then verify its signature, deduplicate by event ID, process asynchronously and reconcile critical state by polling. If an API change is not purely additive, then version it and run contract tests with consumers before deprecating anything.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>RFC 9110: HTTP Semantics — https://www.rfc-editor.org/rfc/rfc9110</li>
+<li>OpenAPI Specification — https://spec.openapis.org/oas/latest.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Every network call: timeout, deadline, bounded retries with jitter.</li>
@@ -526,7 +572,7 @@ idempotency: store(key, request_hash, response) -&gt; replay returns stored resp
 <li>Scoped short-lived tokens; secrets in a manager; trace IDs everywhere.</li>
 </ul></article><nav class='pager'><a href='0282-python-production-fluency.html'>&larr; Python production fluency</a><a class='next' href='0284-data-engineering.html'>Data engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#retry-mathematics-and-the-amplification-trap'>Retry mathematics and the amplification trap</a><a class='toc-3' href='#quantified-scenario-a-summarisation-api-at-peak'>Quantified scenario: a summarisation API at peak</a><a class='toc-3' href='#edge-cases-in-the-seams'>Edge cases in the seams</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

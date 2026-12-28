@@ -4,6 +4,9 @@
 <title>Structured generation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="structured-generation">Structured generation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Structured generation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,678 words · ~8 min read</div><article><h1 id="structured-generation">Structured generation</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Structured generation constrains a language model's output to a machine-readable schema — JSON, typed objects, function-call arguments — using JSON mode, schema-enforced decoding, or grammar-constrained decoding, followed by validation and repair. The goal is that downstream code can parse and trust the shape of output on every request, not most requests. It separates two problems: syntactic validity (parses, matches schema) and semantic correctness (values are right), which need different defences.</p>
@@ -491,12 +494,35 @@
 sample from softmax(logits) restricted to allowed_tokens, renormalised</code></pre>
 <p>Schema design matters: flat structures beat deep nesting; enums beat free strings for categories; require fields in a reasoning-friendly order (evidence before verdict) because generation is left-to-right; set additionalProperties false; bound string lengths and array sizes; use nullable fields rather than forcing the model to invent values. Validation layers after generation: schema validation (Pydantic/Zod), semantic checks (dates plausible, totals reconcile, IDs exist), then a bounded repair loop that feeds the validation error back for at most 1–2 retries before escalating to a stronger model or human. For tool calling, arguments are structured generation with side effects, so validation must include authorisation and idempotency checks before execution. Measure format-validity rate, semantic accuracy, repair rate and latency overhead separately; constrained decoding can slightly slow generation and, with poorly designed schemas, distort quality by forcing premature commitment.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  structured generation:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">structured generation:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">schema (JSON Schema / grammar)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">constrained decoding:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">at each step, mask logits to tokens that keep output valid</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">guaranteed-parseable JSON / tool args / enums</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">still validate semantics after: valid JSON can be wrong data;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">schema design = API design (names, enums, required fields)</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>structured generation:
   schema (JSON Schema / grammar) --&gt; constrained decoding:
   at each step, mask logits to tokens that keep output valid
         --&gt; guaranteed-parseable JSON / tool args / enums
   still validate semantics after: valid JSON can be wrong data;
-  schema design = API design (names, enums, required fields)</code></pre>
+  schema design = API design (names, enums, required fields)</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: extracting payment instructions from emails into {payee, amount, currency, value_date, reference}. Prompt-only baseline: 93% parseable, 89% fully correct fields, failures concentrated in dates written as words. JSON mode: 100% parseable, 90% correct. Schema-constrained with enums for currency, ISO date pattern, and evidence field first: 100% schema-valid, 94% correct. Adding semantic validation — amount greater than zero, value_date not in the past, payee matched against a known-payee list — catches half the remaining errors, triggering one repair retry that fixes most date issues, reaching 97% correct with 2.1% of items routed to human review. Latency rises 8% from constraint overhead; cost falls because downstream manual fixing drops sharply. All numbers hypothetical, illustrating that each layer fixes a different failure class.</p>
 <p>Streaming structured output needs thought: partial JSON can be rendered progressively with tolerant parsers, but downstream actions must wait for complete validation. For very large schemas, consider decomposing extraction into staged calls with smaller schemas each, trading extra calls for reliability and easier debugging. Cache schema compilations where providers support it, and test schema changes against recorded model outputs before deployment.</p>
@@ -516,6 +542,22 @@ sample from softmax(logits) restricted to allowed_tokens, renormalised</code></p
 <p><strong>Q: How do you handle semantic errors?</strong> A: Deterministic validators, cross-field reconciliation, reference-data lookups, bounded repair retries, confidence-based human routing.</p>
 <p><strong>Q: What schema design rules do you follow?</strong> A: Flat, enums over strings, nullable over forced invention, bounded lengths, additionalProperties false, order fields as the model should reason.</p>
 <p><strong>Q: How does this relate to tool calling?</strong> A: Tool arguments are schema-constrained generation; add authorisation, idempotency and confirmation before executing side effects.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="what-masking-does-to-the-distribution">What masking does to the distribution</h3>
+<p>Constrained decoding replaces the model's distribution \(P(t \mid \text{prefix})\) with a renormalised distribution over the grammar-legal subset \(A\):</p>
+<div class="math-display">\[P'(t) = \frac{P(t) \cdot \mathbb{1}[t \in A]}{\sum_{u \in A} P(u)}\]</div>
+<p>Two consequences follow that engineers often miss. First, probability mass is redistributed proportionally, so if the model wanted to emit an illegal token with 90% probability, the surviving 10% is scaled up — the output is legal but represents a path the model considered unlikely, which is exactly where semantic errors breed. Second, tokenisation fights grammar: a JSON key like <code>"currency"</code> may be a single token in one vocabulary and three in another, and a grammar engine must consider tokens that span structural boundaries, such as <code>", "</code> or <code>": 12</code>. Engines like XGrammar precompute, for each grammar state, which vocabulary tokens are admissible, using pushdown automata so the per-step cost stays near-constant instead of rescanning the vocabulary against a parser. The practical upshot is that constraint overhead is mostly a fixed setup cost per schema, amortised across requests, while the quality effect depends entirely on whether the schema's forced choices align with how the model would naturally reason.</p>
+<h3 id="a-second-example-insurance-claim-intake">A second example: insurance claim intake</h3>
+<p>Consider extracting claim fields from 60,000 scanned forms a month, where a wrong payout amount costs far more than a wrong category label. Suppose unconstrained prompting yields 88% fully-correct records, schema-constrained decoding yields 93%, and adding a validator that checks the claimed amount against line items plus a repair retry reaches 96.5%, with 1.8% sent to humans. At a hypothetical $4 handling cost per human-touched record, human review costs $60{,}000 \times 0.018 \times 4 = $4{,}320$ monthly. Sensitivity: vary the validator's strictness so it flags twice as many records, 3.6% to humans, but catches errors that would otherwise cost an average $55 in overpayment on 0.9% of records. Extra review costs another $4,320, while avoided overpayment is $60{,}000 \times 0.009 \times 55 = $29{,}700$ — stricter wins by a wide margin. Reverse the numbers, though, if the flagged errors are cosmetic: if average error cost were only $3, avoided loss is $1,620 against $4,320 of review, and the looser validator is correct. Thresholds belong to the cost model, not to taste.</p>
+<h3 id="edge-cases-that-break-naive-schemas">Edge cases that break naive schemas</h3>
+<p>Recursive schemas (nested comments, expression trees) can exceed provider limits on depth or total grammar size, and some engines reject them outright. Very large enums — thousands of product SKUs — blow up grammar compilation and still force the model to pick from memory; retrieval of candidate values followed by a small enum works better. Optional fields interact badly with required reasoning: making <code>evidence</code> optional means the model skips it exactly on hard cases. Numbers are a quiet trap, since JSON Schema cannot express "amount equals sum of line items", so cross-field truth always needs post-validation. Finally, streaming consumers that act on partial JSON may execute a tool call whose later fields would have invalidated it.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If a field's absence is legitimate in more than about 5% of inputs, then make it nullable and measure the null rate; a sudden drop signals hallucinated filling. If parse-or-schema validity is below 99.5% with prompting alone at your volume, then move to constrained decoding rather than adding retries. If repair retries exceed 10% of requests, then fix the schema or prompt instead of paying for a second call forever. If the schema has more than roughly 30 fields or nesting deeper than three levels, then split extraction into staged calls with smaller schemas. If an enum exceeds about 50 values, then retrieve candidates first and constrain to that shortlist. If a downstream action is irreversible, then require semantic validation plus authorisation checks even when schema validity is guaranteed, because validity says nothing about truth.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>XGrammar: Flexible and Efficient Structured Generation Engine for Large Language Models — https://arxiv.org/abs/2411.15100</li>
+<li>JSON Schema 2020-12 Core Specification — https://json-schema.org/draft/2020-12/json-schema-core</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Validity layers: syntax → schema → semantics → authorisation; test each separately.</li>
@@ -525,7 +567,7 @@ sample from softmax(logits) restricted to allowed_tokens, renormalised</code></p
 <li>Track parse rate, schema rate, semantic accuracy, repair and human-review rates.</li>
 </ul></article><nav class='pager'><a href='0272-gateways-and-routing.html'>&larr; Gateways and routing</a><a class='next' href='0274-multimodal-engineering.html'>Multimodal engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#what-masking-does-to-the-distribution'>What masking does to the distribution</a><a class='toc-3' href='#a-second-example-insurance-claim-intake'>A second example: insurance claim intake</a><a class='toc-3' href='#edge-cases-that-break-naive-schemas'>Edge cases that break naive schemas</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

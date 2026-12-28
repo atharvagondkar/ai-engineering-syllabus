@@ -4,6 +4,9 @@
 <title>MCP elicitation (form + URL mode) and multi round-trip requests · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-elicitation-form-url-mode-and-multi-round-trip-requests">MCP elicitation (form + URL mode) and multi round-trip requests</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP elicitation (form + URL mode) and multi round-trip requests</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,622 words · ~8 min read</div><article><h1 id="mcp-elicitation-form-url-mode-and-multi-round-trip-requests">MCP elicitation (form + URL mode) and multi round-trip requests</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Elicitation lets an MCP server request structured input from the user mid-task, through the host, instead of failing or guessing. In form mode the server supplies a JSON Schema (<code>requestedSchema</code>) describing fields, and the host renders a form and returns validated values. In URL mode the server directs the user to a web page for sensitive interactions — authentication, payment, credential entry — so secrets never pass through the model or form fields. Multi round-trip requests generalise this: a tool call can pause, ask, and resume with the answer across several exchanges.</p>
@@ -487,18 +490,66 @@
 <p>Without elicitation, agents either interrogate users through chat (slow, unstructured, error-prone) or barrel ahead with assumptions. Elicitation is the agent raising a hand and handing you the right form: "I need the travel dates and seat preference" as typed fields, or "complete payment on this secure page" as a redirect. The host mediates every request, so the user sees who is asking and can accept, decline or cancel — consent stays visible.</p>
 <h2 id="how-it-works">How it works</h2>
 <p>Flow: during <code>tools/call</code>, the server sends an elicitation request with a message explaining why, and either a schema (form mode) or a URL (URL mode). The host checks client capability, renders UI identifying the requesting server, and returns one of accept (with content validated against the schema), decline, or cancel. Servers must handle all three gracefully: decline/cancel ends or reroutes the task without penalty loops of re-asking. Schema design: flat objects, primitive types, enums for choices, clear titles/descriptions, optional fields marked, defaults where safe; validate server-side anyway, because hosts and users can return anything. URL mode rules: sensitive data (passwords, payment details, OAuth consent) only via URL, opened in a browser context the server controls over HTTPS, with the server verifying completion server-side rather than trusting the client's word. Multi round-trip patterns chain elicitations — missing fields, then confirmation of a consequential action with a summary, then optional preferences — each round carrying state so the task resumes coherently. Hosts may also elicit on behalf of policy (approval gates) using the same UX. Timeouts, abandonment and partial completion must leave the underlying task in a defined state: not booked, not charged, resumable or cleanly cancelled.</p>
-<pre><code>server -&gt; host: elicitation/create { message, requestedSchema }   (form)
+<figure class="diagram"><svg viewBox="0 0 860 340" role="img" aria-label="How it works" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="44" text-anchor="middle">server</text>
+<line class="dg-arrow" x1="406" y1="39" x2="454" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="14" width="388" height="50" rx="10"/>
+<text class="dg-text" x="652" y="35" text-anchor="middle">host: elicitation/create { message, requestedSchema</text>
+<text class="dg-text" x="652" y="52" text-anchor="middle">} (form)</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">or { message, url } (URL mode)</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="197" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="222" text-anchor="middle">host</text>
+<line class="dg-arrow" x1="406" y1="217" x2="454" y2="217" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="192" width="388" height="50" rx="10"/>
+<text class="dg-text" x="652" y="213" text-anchor="middle">server: { action: accept, content: {...} } | decline</text>
+<text class="dg-text" x="652" y="230" text-anchor="middle">| cancel</text>
+<line class="dg-arrow" x1="430" y1="246" x2="430" y2="280" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="286" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="310" text-anchor="middle">server: validate content, resume task; on decline/cancel, stop gracefully</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>server -&gt; host: elicitation/create { message, requestedSchema }   (form)
              or { message, url }                                  (URL mode)
 host -&gt; server: { action: accept, content: {...} } | decline | cancel
-server: validate content, resume task; on decline/cancel, stop gracefully</code></pre>
+server: validate content, resume task; on decline/cancel, stop gracefully</code></pre></details></figure>
 <p>Security: the requesting server's identity is shown to prevent phishing-style elicitation; URL mode destinations should be verified/allowlisted where possible; form schemas must never request secrets.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP elicitation (multi round-trip, 2026-07-28):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP elicitation (multi round-trip, 2026-07-28):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">client --tools/call</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">server needs input</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">client &lt;-- InputRequiredResult {inputRequests, requestState}</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">user answers form (form mode) or opens URL (URL mode:</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">OAuth/payment -- secrets never via form/model)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="458" text-anchor="middle">client --retry tools/call + inputResponses</text>
+<line class="dg-arrow" x1="406" y1="454" x2="454" y2="454" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="434" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="458" text-anchor="middle">server completes</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP elicitation (multi round-trip, 2026-07-28):
   client --tools/call--&gt; server needs input
   client &lt;-- InputRequiredResult {inputRequests, requestState}
   user answers form (form mode) or opens URL (URL mode:
   OAuth/payment -- secrets never via form/model)
-  client --retry tools/call + inputResponses--&gt; server completes</code></pre>
+  client --retry tools/call + inputResponses--&gt; server completes</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a travel-booking MCP server. The model calls <code>book_flight</code> with route and dates but no seat or baggage choice. Instead of guessing, the server elicits a form: seat preference enum, baggage boolean, meal choice — the user accepts with values, the server prices the itinerary, then elicits a confirmation showing total price and cancellation terms before committing. Payment goes via URL mode to the provider's checkout; the server confirms payment server-side via webhook, then completes the booking and returns the reference. A second user declines the confirmation; the server releases the held fare and reports cleanly, no charge, no orphaned reservation. Exercise: implement a booking tool that elicits missing fields and confirms before committing, handling decline/cancel paths in tests.</p>
@@ -517,6 +568,18 @@ server: validate content, resume task; on decline/cancel, stop gracefully</code>
 <p><strong>Q: Why elicit instead of asking in chat?</strong> A: Typed validation, better UX, fewer model round-trips, and consent/identity shown by the host.</p>
 <p><strong>Q: How do multi round-trip requests maintain state?</strong> A: Server-side task state keyed to the session/task, each elicitation resuming the paused operation with validated inputs.</p>
 <p><strong>Q: What are the phishing risks?</strong> A: Malicious servers eliciting credentials or redirecting to lookalike pages; hosts display server identity, forbid secret fields, and users complete sensitive flows only via URL mode.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Multi round-trip elicitation is a chain of consent events, and chains multiply failure. If each round is accepted with probability \(p_i\) — the user understands the ask, trusts the requesting server, and bothers to complete it — then end-to-end completion is the product \(\prod p_i\), not the average. This is why elicitation design is mostly about reducing rounds and fields: every additional question taxes completion multiplicatively, while a single well-composed form taxes it once. The same multiplication explains why confirmation rounds should be reserved for genuinely consequential actions; a confirmation on a trivial step spends user trust that a later, important confirmation will need.</p>
+<div class="math-display">\[P(\text{complete})=\prod_{i=1}^{k} p_i, \qquad \text{fields per form} \le 7 \text{ before abandonment climbs steeply}\]</div>
+<p>State handling is the mechanism underneath. In the stateless pattern, the server returns an input-required result carrying the questions plus opaque request state; the client retries the original call with the answers attached. That state token is a capability: whoever presents it resumes the task, so it must be unguessable, bound to the principal, short-lived, and ideally signed or server-side stored so a client cannot tamper with amounts, recipients or prior answers embedded in it. Idempotency matters on retry — if the client's retry is duplicated by a network hiccup, the server must recognise the same round rather than booking twice. Form schemas deserve the same suspicion as any API input: the host renders them, but a malicious or buggy host can return values outside the schema, so server-side validation against <code>requestedSchema</code> is mandatory, and enum fields should be checked against the exact offered set.</p>
+<p>Hypothetically, a visa-application assistant elicits in four rounds: personal details, travel history, document uploads via URL mode, and a final fee confirmation. If each round completes at \(p=0.92\), overall completion is \(0.92^4 \approx 71.6\%\) — nearly three in ten users who started never finish, even though each individual step looks healthy in isolation. Sensitivity check: consolidating the first two rounds into one form (\(k=3\)) lifts completion to about \(77.9\%\) at the same per-round rate, while letting per-round completion slip to \(0.80\) through confusing field labels drops four-round completion to \(41\%\). The lesson for instrumentation is to report funnel completion end-to-end, because per-round dashboards will each show green while the product bleeds users between rounds. Decline and cancel rates per round are diagnostic gold: a spike at the fee confirmation usually means price surprise, not form friction.</p>
+<p>Edge cases: a user accepts a form, then abandons the URL-mode payment tab — the server must expire the hold and release inventory rather than waiting forever. A host without elicitation capability receives a tool that requires it; the server should fail with a clear, actionable error, not loop. Schemas requesting fields the host renders poorly, such as deeply nested objects, produce garbage values that validation must catch. URL mode destinations that redirect through multiple domains train users to enter credentials anywhere; keep the domain stable and recognisable. Finally, elicitation fatigue is a security issue: users habituated to clicking accept on frequent low-stakes forms will accept a malicious server's form too, so hosts should visually distinguish requesting servers and reserve interruptive UX for meaningful asks.</p>
+<p>Rules: if a task needs more than three elicitation rounds, then redesign to batch fields or pre-fill from known context. If any field is a secret, payment detail or credential, then it goes through URL mode, with no exceptions for convenience. If request state cannot be bound to the principal and expired within minutes, then do not offer resumable elicitation for consequential actions. If decline or cancel arrives, then stop, release holds, and never re-ask the same question in the same task. If measured end-to-end completion falls below the product's funnel target, then cut rounds before polishing field labels.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/elicitation">MCP specification: Elicitation</a></li>
+<li><a href="https://json-schema.org/draft/2020-12/json-schema-core">JSON Schema Core specification</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Elicitation: server asks, host renders, user accepts/declines/cancels.</li>
@@ -526,7 +589,7 @@ server: validate content, resume task; on decline/cancel, stop gracefully</code>
 <li>Show requesting server identity; never collect secrets in form fields.</li>
 </ul></article><nav class='pager'><a href='0290-mcp-tools-vs-resources-vs-prompts-choosing-the-primitive.html'>&larr; MCP tools vs resources vs prompts: choosing the primitive</a><a class='next' href='0292-mcp-sampling-and-roots-deprecated-features-and-migrations.html'>MCP sampling and roots: deprecated features and migrations &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

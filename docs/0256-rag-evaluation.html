@@ -4,6 +4,9 @@
 <title>RAG evaluation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="rag-evaluation">RAG evaluation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>RAG evaluation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,696 words · ~8 min read</div><article><h1 id="rag-evaluation">RAG evaluation</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>RAG evaluation measures the two halves of a retrieval-augmented system separately and together: retrieval quality (did the right evidence come back — recall@k, MRR, nDCG) and generation quality (is the answer faithful to that evidence, relevant to the question, and correctly cited). Frameworks like RAGAS formalise metrics including faithfulness, answer relevance, context precision/recall; production practice combines golden datasets, LLM judges calibrated against humans, and failure classification into retrieval vs generation vs corpus problems.</p>
@@ -494,12 +497,32 @@ failure class: retrieval miss | generation distortion | corpus gap | stale/unaut
 <p>Golden dataset construction: questions from real usage (support tickets, search logs) plus synthetic generation from documents, each with relevant passages and/or reference answers, sliced by question class (factoid, multi-hop, aggregation, unanswerable). Unanswerable questions are essential: correct behaviour is refusal/clarification, and systems that always answer hallucinate on exactly these. Refresh the set as corpus and traffic evolve; a frozen golden set becomes a target to overfit.</p>
 <p>Debugging workflow per failure: was the evidence in the index (ingestion/corpus)? In top-k (retrieval: chunking, embeddings, hybrid, rerank)? In context but unused/distorted (generation: prompt, model, context ordering)? Cited correctly (citation layer)? Aggregate classifications into a Pareto chart; fix the largest class; re-run the full suite to catch regressions elsewhere.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  RAG evaluation, two halves:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">RAG evaluation, two halves:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">retrieval: recall@k, MRR, nDCG vs labelled relevant chunks</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">generation: faithfulness (claims supported by context?),</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">answer relevance, citation correctness</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">diagnose separately: bad retrieval starves good generation;</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">good retrieval + unfaithful answer = generation/prompt problem</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>RAG evaluation, two halves:
   retrieval: recall@k, MRR, nDCG vs labelled relevant chunks
   generation: faithfulness (claims supported by context?),
               answer relevance, citation correctness
   diagnose separately: bad retrieval starves good generation;
-  good retrieval + unfaithful answer = generation/prompt problem</code></pre>
+  good retrieval + unfaithful answer = generation/prompt problem</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: support RAG, 500 golden questions. Baseline: recall@5 = 0.76, faithfulness = 0.89, answer accuracy = 0.72. Failure classification of 140 wrong answers: 58% retrieval miss (evidence in index, not in top-5), 24% generation distortion (evidence present, answer wrong), 18% corpus gap/stale. Retrieval fixes — hybrid search plus reranker, contextual chunk prefixes — lift recall@5 to 0.89; accuracy to 0.81. Generation fixes — citation-required prompting, claim-level verification with regeneration on unsupported claims — lift faithfulness to 0.96, accuracy to 0.86. Corpus gaps become a content backlog with named owners. Note the ordering: prompt work before retrieval fixes would have polished answers to questions whose evidence never arrived.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -528,6 +551,28 @@ failure class: retrieval miss | generation distortion | corpus gap | stale/unaut
 <p><strong>Q3. How do you build the golden set?</strong> Real user questions plus synthetic from documents, relevant passages and reference answers, sliced by class including unanswerable; refresh from production failures; hold out a test slice.</p>
 <p><strong>Q4. LLM judges for faithfulness — trust level?</strong> Useful at scale after calibration against human labels with agreement metrics; spot-check continuously, especially after model or prompt changes.</p>
 <p><strong>Q5. What accuracy target is realistic?</strong> Depends on corpus and question class; report per-slice with refusal behaviour on unanswerable questions. A single number without slices is marketing.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-rank-discounts-and-claim-counts-behave-differently">Why rank discounts and claim counts behave differently</h3>
+<p>nDCG rewards putting a highly relevant passage early, but with diminishing value for each later position. For graded relevance \(r_i\) at rank \(i\), discounted cumulative gain divides by \(\log_2(i+1)\), then normalises by the gain of a perfect ordering. Faithfulness operates on a different unit: atomic claims extracted from the generated answer. Mixing those units into one average hides whether the retriever buried evidence or the generator embellished it.</p>
+<div class="math-display">\[\mathrm{nDCG@k}=\frac{\sum_{i=1}^{k} r_i/\log_2(i+1)}{\sum_{i=1}^{k} r_i^{*}/\log_2(i+1)}, \qquad F=\frac{C_{\mathrm{supported}}}{C_{\mathrm{total}}}\]</div>
+<p>Here \(r_i^{*}\) is the relevance sequence after sorting judged passages descending. A passage moving from rank 2 to rank 1 gains more DCG than one moving from rank 9 to rank 8, because the logarithm flattens. Claim extraction has the opposite sensitivity: splitting one compound sentence into three claims can change \(F\) even when the prose is unchanged, so the decomposition prompt and claim granularity must be versioned alongside the score. End-to-end success is also bounded multiplicatively when evidence is necessary. If \(R\) is the probability that sufficient evidence is retrieved and \(G\) is the probability of a correct grounded answer conditional on that evidence, then \(P(\mathrm{correct})\approx R \times G\) plus a usually undesirable term for lucky answers produced without evidence. That product explains why generation polish cannot compensate indefinitely for missing passages.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Consider a hypothetical internal policy assistant evaluated on 240 questions, distinct from the support example above. At \(k=5\), recall is \(0.71\), context precision is \(0.42\), and conditional generation correctness is \(0.90\), giving an evidence-based ceiling near \(0.71 \times 0.90=0.639\). One sampled answer contains 14 atomic claims, of which 11 are supported, so faithfulness is \(11/14=0.786\) despite sounding fluent. Raising retrieval depth to \(k=10\) lifts recall to \(0.83\), yet precision falls to \(0.28\), prompt tokens roughly double, and distracting clauses reduce conditional correctness to \(0.84\). The product becomes \(0.83 \times 0.84=0.697\): still better than \(0.639\), but far below the \(0.747\) promised if generation quality had stayed fixed. Sensitivity therefore cuts both ways. If a reranker restores conditional correctness to \(0.89\) while retaining recall \(0.83\), expected correctness reaches \(0.739\); if it instead pushes the decisive passage below the truncation point for long documents, recall measured before truncation overstates what the model actually saw. Always measure recall on the post-truncation context delivered to the generator, not merely on the retriever's candidate list.</p>
+<h3 id="awkward-cases-that-break-tidy-scores">Awkward cases that break tidy scores</h3>
+<p>Multi-hop questions may require two passages jointly, so each passage alone looks only partly relevant and ordinary recall can look healthy while the pair is never co-retrieved. Aggregation questions need exhaustive coverage, where top-\(k\) similarity is structurally the wrong tool and a database query or map-reduce pass is safer. Near-duplicate chunks inflate recall and precision counts while adding no new information. Temporal questions can retrieve a superseded policy that is textually perfect and operationally wrong; relevance judgements must encode validity date and authorisation, not topical similarity alone. Refusal behaviour creates another asymmetry: an answer that declines despite available evidence hurts helpfulness, whereas answering an unanswerable question with fabricated detail may be a compliance incident, so those errors should not share one penalty. Finally, citations can point to a real chunk that supports a neighbouring claim but not the sentence carrying the citation marker.</p>
+<h3 id="rules-for-acting-on-the-numbers">Rules for acting on the numbers</h3>
+<ul>
+<li>If recall@5 is below \(0.80\) while conditional generation correctness exceeds \(0.90\), then fund chunking, hybrid retrieval, or reranking before prompt rewrites.</li>
+<li>If recall@10 minus recall@5 exceeds \(0.10\) but precision@10 falls below \(0.30\), then add reranking or context compression rather than sending all ten chunks.</li>
+<li>If faithfulness is below \(0.90\) on regulated slices, then require claim-level verification or abstention for unsupported claims, even when average accuracy looks acceptable.</li>
+<li>If unanswerable-question false-answer rate exceeds \(2\%\), then treat refusal calibration as a release blocker separate from ordinary accuracy.</li>
+<li>If a slice has fewer than 40 judged questions, then report counts and intervals and avoid ranking variants on that slice alone.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2309.15217">RAGAS: Automated Evaluation of Retrieval Augmented Generation</a></li>
+<li><a href="https://arxiv.org/abs/2005.11401">Retrieval-Augmented Generation for Knowledge-Intensive NLP Tasks</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Decompose: retrieval (recall@k, MRR, nDCG) vs generation (faithfulness, relevance, citations).</li>
@@ -537,7 +582,7 @@ failure class: retrieval miss | generation distortion | corpus gap | stale/unaut
 <li>Fix the Pareto-largest failure class, re-run the whole suite.</li>
 </ul></article><nav class='pager'><a href='0255-text-to-sql-and-semantic-layers.html'>&larr; Text-to-SQL and semantic layers</a><a class='next' href='0257-vector-stores.html'>Vector stores &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-rank-discounts-and-claim-counts-behave-differently'>Why rank discounts and claim counts behave differently</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#awkward-cases-that-break-tidy-scores'>Awkward cases that break tidy scores</a><a class='toc-3' href='#rules-for-acting-on-the-numbers'>Rules for acting on the numbers</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

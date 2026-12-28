@@ -4,6 +4,9 @@
 <title>Vector stores · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="vector-stores">Vector stores</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Vector stores</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,765 words · ~9 min read</div><article><h1 id="vector-stores">Vector stores</h1>
 <blockquote>L4. RAG &amp; retrieval engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A vector store indexes embeddings for approximate nearest-neighbour (ANN) search with metadata filtering: given a query vector, return the k closest stored vectors, optionally constrained by attributes like tenant, date, or ACL. Options span Postgres with pgvector, dedicated engines (Qdrant, Weaviate, Milvus, Pinecone as managed service), and search platforms with vector support (Elasticsearch/OpenSearch, Vespa). The engineering content is index algorithms, filtering behaviour, scaling, and operational fit — not the API surface, which is uniformly simple.</p>
@@ -493,12 +496,38 @@ recall@10 target 0.95+ at p95 latency budget; tune efSearch upward until met</co
 <p>Filtering is the subtle part. Pre-filtering (restrict candidates, then search) can starve ANN traversal when filters are selective; post-filtering (search, then drop) returns fewer than k results and can leak existence. Production stores implement filtered HNSW variants, payload indexes, or partition-by-tenant designs. Test recall under your real filter selectivity — a tenant with 0.1% of vectors is the case that breaks naive setups. Multi-tenancy patterns: shared index with tenant filter (efficient, isolation by query discipline), namespace/partition per tenant (better isolation, overhead per tenant), separate indexes for large tenants.</p>
 <p>Scaling axes: vector count, dimensionality, query QPS, update rate (HNSW inserts are fine; deletes often tombstone until rebuild/compaction), and replication/HA. Managed services (Pinecone, cloud offerings) trade money for not operating any of this; pgvector trades peak scale for one less system, transactional consistency with your relational data, and SQL joins between vectors and metadata — frequently the right answer below tens of millions of vectors.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  vector stores:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">vector stores:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">vectors + metadata</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[ANN index: HNSW / IVF]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">top-k by</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">cosine/dot distance, filtered by metadata (tenant, date, ACL)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">choices: pgvector (in Postgres) | dedicated (Qdrant/Milvus/</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Pinecone-style) | embedded (local dev)</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">scale questions: index build, recall vs latency, update/delete</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>vector stores:
   vectors + metadata --&gt; [ANN index: HNSW / IVF] --&gt; top-k by
   cosine/dot distance, filtered by metadata (tenant, date, ACL)
   choices: pgvector (in Postgres) | dedicated (Qdrant/Milvus/
   Pinecone-style) | embedded (local dev)
-  scale questions: index build, recall vs latency, update/delete</code></pre>
+  scale questions: index build, recall vs latency, update/delete</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: SaaS copilot, 6M chunks across 800 tenants, 1024-dim embeddings, ACL+tenant filtering on every query, p95 budget 150 ms. Option A pgvector on existing Postgres: HNSW index ~6M × (1024×2 + overhead) ≈ 14 GB RAM-resident for best latency; filtered recall tested at smallest-tenant selectivity: 0.93 at efSearch 100, latency p95 90 ms. Option B dedicated Qdrant cluster: recall 0.97, p95 45 ms, plus a new system to operate, sync, and back up, and ACL data duplicated. Decision: pgvector now — one datastore, transactional deletes for compliance, adequate recall — with a documented trigger to revisit (50M vectors or p95 breach). The deciding factor was operational gravity, not benchmark deltas.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +555,28 @@ recall@10 target 0.95+ at p95 latency budget; tune efSearch upward until met</co
 <p><strong>Q3. How do filters interact with ANN recall?</strong> Selective filters starve graph traversal or post-filtering returns &lt;k. Use payload/partition designs and test recall at worst-case selectivity.</p>
 <p><strong>Q4. How do you size memory?</strong> N × (dims × bytes + graph overhead), plus metadata and headroom; decide RAM vs disk index by latency budget.</p>
 <p><strong>Q5. Embedding model change — migration plan?</strong> New index version, backfill embeddings, shadow-query comparison, cut over, retire old. Never mix models in one index.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="graph-traversal-quantisation-and-filter-arithmetic">Graph traversal, quantisation and filter arithmetic</h3>
+<p>HNSW search is greedy routing through a proximity graph: start at an entry point in a sparse upper layer, move to any neighbour closer to the query, drop a layer when no improvement is available, and finish with a bounded best-first search governed by <code>efSearch</code>. Larger \(M\) stores more edges per node, shortening paths and improving navigability, while larger <code>efSearch</code> keeps more candidates alive at query time. Neither parameter changes the embedding geometry; both change how thoroughly that geometry is explored. Memory follows directly from representation choices:</p>
+<div class="math-display">\[\mathrm{Bytes}\approx N\left(d \cdot b + M \cdot s_{\mathrm{link}} + s_{\mathrm{meta}}\right)\]</div>
+<p>where \(N\) is vector count, \(d\) dimensionality, \(b\) bytes per component, and \(s_{\mathrm{link}}\) the storage per graph link. Filtering introduces a separate probability problem. If only a fraction \(f\) of records satisfy a tenant or ACL predicate and post-filtering inspects \(K\) unfiltered neighbours, the expected surviving count is roughly \(Kf\) when filter membership is independent of similarity. That independence assumption often fails because tenants cluster semantically, which is precisely why measured filtered recall can be much better or worse than the naive estimate. IVF has an analogous exploration knob: probing \(p\) of \(L\) cells examines about \(p/L\) of the corpus if cells are balanced, but skewed clusters make some probes vastly more expensive than others.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Imagine 22 million document chunks embedded at 1,536 dimensions, unlike the six-million-chunk case earlier. Stored as fp16, vectors alone occupy \(22\times10^6 \times 1536 \times 2 \approx 67.6\) GB. Int8 scalar quantisation cuts that component to about \(33.8\) GB, before graph links, payloads, replicas, and operating-system cache. With \(M=32\) and an assumed four bytes per stored neighbour identifier in the base layer, identifiers add roughly \(22\times10^6 \times 32 \times 4 \approx 2.8\) GB, again before overhead and upper layers. In a load test, raising <code>efSearch</code> from 64 to 256 might move recall@10 from \(0.941\) to \(0.982\) while p95 latency rises from 18 ms to 47 ms. Sensitivity to selectivity is sharper: for a tenant holding \(f=0.002\) of records, post-filtering 500 candidates yields an expected \(500 \times 0.002=1\) survivor under independence, so requesting ten results that way is hopeless. If that tenant's documents cluster tightly, survivors may be plentiful; if its vocabulary overlaps the global corpus, the shortfall is real. Partitioning, payload-aware traversal, or pre-filtered exact search over the tenant subset becomes necessary.</p>
+<h3 id="where-stores-surprise-operators">Where stores surprise operators</h3>
+<p>Deletes are frequently tombstones, so a removed record can consume graph routes and occasionally resurface through replicas or stale snapshots until compaction finishes. Updates that change embedding model versions create two incompatible geometries in one index; cosine similarity across versions is numerically computable and semantically meaningless. Highly duplicated vectors form dense cliques that crowd diverse results out of the top \(k\), especially after boilerplate-heavy ingestion. Skewed metadata creates hot partitions, while a rebuild during peak traffic can double memory exactly when headroom is smallest. Approximate indexes also have tail behaviour: average recall may be excellent while queries in sparse regions, rare languages, or newly inserted neighbourhoods fail repeatedly. Backups that capture vectors without the source documents, chunking version, and embedding model identifier cannot reliably reconstruct the service after corruption.</p>
+<h3 id="rules-for-choosing-parameters-and-platforms">Rules for choosing parameters and platforms</h3>
+<ul>
+<li>If filtered recall at the smallest tenant's selectivity is more than five points below unfiltered recall, then reject post-filtering and require partition-aware or payload-aware search.</li>
+<li>If int8 quantisation loses under \(0.01\) recall@10 on judged queries but halves vector memory, then adopt it and spend the savings on replicas or a larger <code>efSearch</code>.</li>
+<li>If p95 latency has at least \(2\times\) headroom against budget while recall@10 is below \(0.95\), then raise <code>efSearch</code> before rebuilding with larger \(M\).</li>
+<li>If corpus size stays below roughly 20 million vectors and transactional deletes matter, then prefer the incumbent relational store unless measured filtered recall or QPS proves inadequate.</li>
+<li>If delete visibility must be under one minute for compliance, then verify tombstone and replica behaviour empirically rather than trusting API acknowledgements.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1603.09320">Efficient and Robust Approximate Nearest Neighbor Search Using Hierarchical Navigable Small World Graphs</a></li>
+<li><a href="https://github.com/pgvector/pgvector">pgvector official repository and documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>HNSW (M, efSearch) vs IVF (nlist, nprobe): recall/latency/memory triangle, tune on your data.</li>
@@ -535,7 +586,7 @@ recall@10 target 0.95+ at p95 latency budget; tune efSearch upward until met</co
 <li>Verify deletes propagate; keep a rebuildable system of record outside the index.</li>
 </ul></article><nav class='pager'><a href='0256-rag-evaluation.html'>&larr; RAG evaluation</a><a class='next' href='0258-eval-design-golden-datasets-rubrics.html'>Eval design: golden datasets &amp; rubrics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#graph-traversal-quantisation-and-filter-arithmetic'>Graph traversal, quantisation and filter arithmetic</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#where-stores-surprise-operators'>Where stores surprise operators</a><a class='toc-3' href='#rules-for-choosing-parameters-and-platforms'>Rules for choosing parameters and platforms</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

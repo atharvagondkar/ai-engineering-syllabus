@@ -4,6 +4,9 @@
 <title>Inference serving · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="inference-serving">Inference serving</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Inference serving</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,604 words · ~8 min read</div><article><h1 id="inference-serving">Inference serving</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Inference serving is the runtime that turns model weights into a reliable API: scheduling requests onto GPUs, batching them, managing the KV cache, streaming tokens, and meeting latency and throughput targets. Modern engines — vLLM, SGLang, TensorRT-LLM for servers, llama.cpp/Ollama for local/edge — implement continuous batching, PagedAttention-style KV-cache paging, prefix caching and speculative decoding.</p>
@@ -492,12 +495,41 @@ e.g. 32 layers, 8 kv_heads, 128 dim, fp16: 2*32*8*128*2 = 128 KB/token
 100k context for one user ~= 12.8 GB of KV cache alone</code></pre>
 <p>Prefix/prompt caching reuses KV for shared system prompts and few-shot blocks, cutting TTFT and prefill cost. Speculative decoding drafts several tokens with a small model and verifies them in one target-model pass, gaining 1.5–3x decode speed when acceptance is high, with identical output distribution. Chunked prefill interleaves long prefills with decodes to protect inter-token latency. Autoscaling must respect model load times (minutes for large weights) and GPU scarcity; keep warm pools and queue with deadlines rather than accepting unbounded latency.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  inference serving:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">inference serving:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">requests</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[gateway]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">[engine: continuous batching,</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">PagedAttention KV, prefix cache]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">GPU fleet</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">SLOs: TTFT, inter-token latency, throughput tok/s, error rate</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">scale: replicas by queue+KV pressure; quantise/speculate to</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">stretch each GPU; stream always</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>inference serving:
   requests --&gt; [gateway] --&gt; [engine: continuous batching,
                PagedAttention KV, prefix cache] --&gt; GPU fleet
   SLOs: TTFT, inter-token latency, throughput tok/s, error rate
   scale: replicas by queue+KV pressure; quantise/speculate to
-  stretch each GPU; stream always</code></pre>
+  stretch each GPU; stream always</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: serving a 32B model (bf16 weights 64 GB) on 2x80 GB GPUs for a chat product, target p95 TTFT under 800 ms and 30 tokens/sec per user. Load test shows static batching saturates at 400 tokens/sec aggregate with p95 TTFT 2.4 s. Switching to continuous batching with paged KV raises aggregate throughput to 1,600 tokens/sec at the same latency; prefix caching the 1,500-token system prompt cuts TTFT by 45% for new sessions. Adding a 1B draft model for speculative decoding lifts per-user speed from 30 to 48 tokens/sec at 68% draft acceptance. Capacity maths: peak 300 concurrent generating users x 30 tok/s = 9,000 tok/s needed, so roughly six such replicas plus headroom, autoscaled on queue depth and KV-cache utilisation rather than CPU.</p>
 <p>Operational detail separates demos from serving: warmup requests after load, graceful draining so deploys do not kill in-flight generations, request prioritisation so interactive traffic preempts batch, and per-tenant fairness so one customer cannot monopolise the batch. Log queue time separately from execution time; most latency incidents are queueing, not slow decoding, and the fix is capacity or admission control rather than kernel tuning.</p>
@@ -517,6 +549,28 @@ e.g. 32 layers, 8 kv_heads, 128 dim, fp16: 2*32*8*128*2 = 128 KB/token
 <p><strong>Q: How does PagedAttention help?</strong> A: Block-paged KV eliminates fragmentation and over-reservation, allows prefix sharing, so more concurrent sequences fit in the same GPU memory.</p>
 <p><strong>Q: When does speculative decoding not help?</strong> A: Low draft acceptance (domain mismatch), large batches already saturating compute, or memory-constrained setups where draft model evicts KV cache.</p>
 <p><strong>Q: How do you capacity-plan?</strong> A: From concurrent users, tokens/sec per user, context distribution and KV bytes/token; load test to SLO, add headroom, scale on queue/KV signals.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="concurrency-cache-occupancy-and-draft-acceptance">Concurrency, cache occupancy and draft acceptance</h3>
+<p>Little's law links arrival rate, time in system, and average concurrency. In token serving, that concurrency determines how much KV cache must coexist and how large decode batches can become. Batching raises throughput because weight reads are shared, but each added sequence also adds attention work over its own cached context and competes for memory bandwidth. The optimum batch is therefore set by SLOs and cache capacity, not by the largest batch the engine accepts.</p>
+<div class="math-display">\[L=\lambda W, \qquad M_{\mathrm{KV}}=L \cdot \bar{n}_{\mathrm{tokens}} \cdot b_{\mathrm{KV/token}}, \qquad E[\mathrm{tokens/pass}]=\frac{1-\alpha^{\gamma+1}}{1-\alpha}\]</div>
+<p>The final expression estimates speculative-decoding yield when a draft proposes \(\gamma\) tokens and each is accepted independently with probability \(\alpha\), including the bonus token from verification. Independence is optimistic when draft errors cluster by domain, yet the formula shows why acceptance rate dominates. Prefix caching has a similar conditional benefit: shared system prompts help only if tokenisation, ordering, and cache eviction preserve the shared prefix. Chunked prefill protects decode latency by slicing long prompts, but slicing too finely adds scheduling overhead and delays first token for the long request itself. Admission control is the safety valve when arrival rate temporarily exceeds service rate; without it, queues convert overload into universal timeout.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Imagine a chat service receiving \(\lambda=38\) requests per second, each spending an average \(W=6.5\) seconds generating. Little's law gives average concurrency \(L=38 \times 6.5=247\) sequences. If mean resident context is 2,800 tokens and KV storage is 96 KB per token, cache per sequence is about 269 MB and total KV occupancy is roughly \(247 \times 269\) MB, or 66 GB. Sensitivity to context is immediate: doubling mean resident context to 5,600 tokens pushes KV demand toward 133 GB, forcing fewer concurrent sequences, more replicas, cache quantisation, or shorter context limits. Speculative decoding sensitivity is also sharp. With draft length \(\gamma=4\) and acceptance \(\alpha=0.62\), expected tokens per verification pass are \((1-0.62^5)/(1-0.62)\approx2.39\). If domain mismatch drops acceptance to \(0.40\), expected yield falls to about \(1.65\), and draft-model overhead may erase the gain, particularly at large batch sizes where the target model is already compute-saturated.</p>
+<h3 id="serving-failures-behind-healthy-averages">Serving failures behind healthy averages</h3>
+<p>Averages hide head-of-line blocking from one enormous prefill, a tenant monopolising batch slots, or a small set of requests with extreme output length. Client disconnects can leave sequences generating into the void unless cancellation propagates into the engine. Autoscaling reacts slowly when model loading takes minutes, so queue-based scaling must anticipate rather than merely respond. Quantised models may fit memory yet lose quality on rare languages or structured outputs. Prefix caches can leak timing information across tenants and must respect isolation boundaries. Speculative decoding preserves the target distribution only when verification and sampling are implemented correctly; approximate acceptance rules change outputs. Finally, throughput benchmarks using short prompts and forced output lengths flatter engines that collapse under realistic context mixtures.</p>
+<h3 id="rules-for-capacity-and-admission">Rules for capacity and admission</h3>
+<ul>
+<li>If KV occupancy regularly exceeds \(80\%\) of the memory reserved for cache, then cap concurrency or context before latency collapses through preemption.</li>
+<li>If queue time exceeds execution time at p95, then add capacity or tighten admission rather than tuning decode kernels first.</li>
+<li>If draft acceptance falls below \(0.45\) on production-like traffic, then disable speculative decoding for that slice and reclaim its memory for KV cache.</li>
+<li>If one tenant can consume over \(25\%\) of batch slots, then enforce per-tenant fairness limits and separate interactive from batch traffic.</li>
+<li>If model load time exceeds the autoscaling reaction window, then keep warm replicas for forecast peaks instead of scaling from zero.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2309.06180">Efficient Memory Management for Large Language Model Serving with PagedAttention</a></li>
+<li><a href="https://arxiv.org/abs/2211.17192">Fast Inference from Transformers via Speculative Decoding</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Prefill = parallel, compute-bound; decode = sequential, bandwidth-bound.</li>
@@ -526,7 +580,7 @@ e.g. 32 layers, 8 kv_heads, 128 dim, fp16: 2*32*8*128*2 = 128 KB/token
 <li>Scale on queue depth and KV utilisation; enforce deadlines and admission control.</li>
 </ul></article><nav class='pager'><a href='0269-preference-post-training.html'>&larr; Preference/post-training</a><a class='next' href='0271-quantisation.html'>Quantisation &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#concurrency-cache-occupancy-and-draft-acceptance'>Concurrency, cache occupancy and draft acceptance</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#serving-failures-behind-healthy-averages'>Serving failures behind healthy averages</a><a class='toc-3' href='#rules-for-capacity-and-admission'>Rules for capacity and admission</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

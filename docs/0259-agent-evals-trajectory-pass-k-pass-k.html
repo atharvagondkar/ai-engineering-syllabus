@@ -4,6 +4,9 @@
 <title>Agent evals: trajectory, Pass@k &amp; Pass^k · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="agent-evals-trajectory-pass-k-pass-k">Agent evals: trajectory, Pass@k &amp; Pass^k</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Agent evals: trajectory, Pass@k &amp; Pass^k</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,696 words · ~8 min read</div><article><h1 id="agent-evals-trajectory-pass-k-pass-k">Agent evals: trajectory, Pass@k &amp; Pass^k</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Agent evaluation measures multi-step task performance: end-state success (did the world end up correct), trajectory quality (were the steps sensible, safe, efficient), tool and argument correctness, plan adherence, and reliability across repeated runs — captured by Pass@k (at least one success in k attempts) and Pass^k (success on all k attempts, the consistency metric popularised by tau-bench). Cost and latency per task complete the picture, because an agent that succeeds at 50× the budget has not succeeded commercially.</p>
@@ -493,12 +496,35 @@ example: p=0.7 per run -&gt; Pass@4 = 1-0.3^4 = 0.992 ; Pass^4 = 0.7^4 = 0.24</c
 <p>That example is the whole lesson: same agent, 99% by one metric, 24% by the other. Report per-task success rates over repeated runs (5–10 for key tasks), aggregate Pass^k for reliability, and cost/latency distributions (median and p95, since runaway runs hide in means). Environments must reset cleanly between runs and mirror production tools/permissions, or evals measure a sandbox that production never resembles. tau-bench-style domains (retail, airline) pair user simulators with database-state checks; SWE-bench pairs repo tasks with test suites — both patterns generalise: simulated counterparties plus deterministic verification.</p>
 <p>Failure taxonomy per run: planning error, tool selection, argument error, environment/tool failure, premature stop, false-green claim, budget exhaustion, policy violation. Pareto the taxonomy; agent improvements come from fixing the dominant class, not from generic model upgrades.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  agent evals:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">agent evals:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">task x n runs</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">outcome success + trajectory quality</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Pass@k = 1 - C(n-c,k)/C(n,k) &gt;=1 success in k (best-of-k)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Pass^k = (c/n)^k all k succeed (reliability)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">p=0.7: Pass@4 = 0.992 but Pass^4 = 0.24 -- report both,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">plus cost/latency per task and policy violations en route</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>agent evals:
   task x n runs --&gt; outcome success + trajectory quality
   Pass@k = 1 - C(n-c,k)/C(n,k)   &gt;=1 success in k (best-of-k)
   Pass^k = (c/n)^k               all k succeed (reliability)
   p=0.7: Pass@4 = 0.992 but Pass^4 = 0.24 -- report both,
-  plus cost/latency per task and policy violations en route</code></pre>
+  plus cost/latency per task and policy violations en route</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: order-management agent, 60 tasks (modify, cancel, refund with policy constraints), 8 runs each. Headline Pass@1 = 0.71. Pass^4 = 0.31 — one in three customers would hit a failure within four interactions. Trajectory analysis: 22% of failures are policy violations en route (refund issued before identity verification, end state sometimes still "correct"), 18% argument errors on order ids, 15% premature stops claiming completion. Fixes: verification gate in the harness (tool unavailable until identity check passes), order-id validation with lookup-before-act, end-state self-check required before claiming done. Re-eval: Pass@1 = 0.86, Pass^4 = 0.62, policy violations near zero, median cost/task down 12% from fewer retries. The Pass^k framing justified harness work that Pass@1 alone would have deprioritised.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +552,28 @@ example: p=0.7 per run -&gt; Pass@4 = 1-0.3^4 = 0.992 ; Pass^4 = 0.7^4 = 0.24</c
 <p><strong>Q3. Why evaluate trajectories if end state is right?</strong> Policy violations, inefficiency, and near-misses en route predict production incidents that end-state checks miss.</p>
 <p><strong>Q4. How many runs per task?</strong> Enough to estimate consistency — 5–10 for key tasks; budget eval cost against decision value, and track trends across versions.</p>
 <p><strong>Q5. Agent evals are expensive. Cost control?</strong> Tiered suites (smoke subset per commit, full suite nightly), cheaper models for user simulation, cached environments, and cost-per-success as a tracked metric.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="independence-is-the-hidden-assumption">Independence is the hidden assumption</h3>
+<p>Pass@k and Pass^k look like two views of one success probability, but both derivations lean on repeated attempts being independent draws with stable per-run probability \(p\). Under that model, the chance of at least one success in \(k\) tries is one minus the chance that every attempt fails, while the chance that all \(k\) succeed is a simple power. Real agents violate independence in instructive ways: the same ambiguous instruction, broken tool, or poisoned record can doom every retry, while caching or environment state left by attempt one can make attempt two artificially easier.</p>
+<div class="math-display">\[\mathrm{Pass@}k=1-(1-p)^k, \qquad \mathrm{Pass}^{k}=p^k, \qquad E[\mathrm{attempts\ to\ first\ success}]=\frac{1}{p}\]</div>
+<p>The geometric expectation matters commercially. If each run costs \(c\) and retries continue until success, expected spend per resolved task approaches \(c/p\) before human escalation, assuming failures are detected reliably. Undetected false success breaks that formula completely, because the loop stops on a wrong state. Trajectory scoring adds path constraints that end-state checks cannot express: an agent may reach the right database state after reading records it had no authorisation to see. Conversely, a cautious agent that asks a clarifying question may be marked incomplete by a rigid harness although that behaviour is preferable with real users. Evaluation design therefore has to state whether clarification, abstention, and partial completion count as success, failure, or a separate outcome class.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Take a hypothetical travel-rebooking agent with per-run success \(p=0.82\) on a fixed task family. Best-of-six performance is \(1-0.18^6\approx0.99997\), which sounds production-ready. Consistency over six consecutive customers is only \(0.82^6\approx0.304\), meaning at least one failure is likely within a short sequence. Expected attempts to first success are \(1/0.82\approx1.22\); at \(0.42\) dollars per attempt, expected model and tool spend is about \(0.51\) dollars per eventual success if verification is trustworthy. Sensitivity near the top end is steep. Raising \(p\) from \(0.82\) to \(0.90\) lifts Pass\(^6\) from \(0.304\) to \(0.531\), and reaching \(p=0.95\) lifts it further to \(0.735\). Those gains dwarf what best-of-k reporting reveals, because Pass@6 was already saturated. If failures are perfectly correlated by task, however, \(p^k\) understates consistency for easy tasks and overstates rescue-by-retry for hard ones; per-task success histograms expose that mixture better than one pooled rate.</p>
+<h3 id="edge-cases-in-environments-and-scoring">Edge cases in environments and scoring</h3>
+<p>A reset that restores database rows but not caches, queues, feature flags, or third-party sandboxes lets runs contaminate one another. User simulators can be too cooperative, volunteering identifiers that real customers would not know, or too adversarial in ways that measure simulator quirks. Tool latency and rate limits are often removed in evaluation, hiding timeout-driven loops. Rewarding fewer steps can punish necessary verification, while rewarding thoroughness can teach redundant tool calls. Partial credit needs care: refunding the right amount to the wrong account is not 50% success. Long-horizon tasks also suffer compounding argument errors, where an early wrong entity selection makes every later step internally consistent and externally wrong. Finally, deterministic checks can be gamed when the agent learns to edit the checked field without performing the underlying business action.</p>
+<h3 id="rules-for-interpreting-repeated-runs">Rules for interpreting repeated runs</h3>
+<ul>
+<li>If no verifier or human selects among attempts in production, then gate releases on Pass\(^k\) for a \(k\) matching a realistic customer sequence, not on Pass@k.</li>
+<li>If pooled \(p\) rises but the share of tasks with zero successes in eight runs stays flat, then investigate hard-task blockers rather than celebrating the average.</li>
+<li>If policy violations occur in over \(1\%\) of trajectories, then block deployment regardless of end-state success until harness constraints prevent the violation.</li>
+<li>If retry cost per verified success, \(c/p\), exceeds the human-handling cost, then restrict autonomy to higher-\(p\) task slices or add cheaper verification.</li>
+<li>If run outcomes cluster by task rather than varying within task, then report per-task rates and treat independence-based Pass^k as an approximation, not a promise.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2406.12045">\(\tau\)-bench: A Benchmark for Tool-Agent-User Interaction in Real-World Domains</a></li>
+<li><a href="https://arxiv.org/abs/2310.06770">SWE-bench: Can Language Models Resolve Real-World GitHub Issues?</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>p=0.7: Pass@4 ≈ 0.99, Pass^4 ≈ 0.24 — report consistency, not best-of.</li>
@@ -535,7 +583,7 @@ example: p=0.7 per run -&gt; Pass@4 = 1-0.3^4 = 0.992 ; Pass^4 = 0.7^4 = 0.24</c
 <li>Policy violations en route count as failures even when the outcome looks right.</li>
 </ul></article><nav class='pager'><a href='0258-eval-design-golden-datasets-rubrics.html'>&larr; Eval design: golden datasets &amp; rubrics</a><a class='next' href='0260-llm-as-judge.html'>LLM-as-judge &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#independence-is-the-hidden-assumption'>Independence is the hidden assumption</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#edge-cases-in-environments-and-scoring'>Edge cases in environments and scoring</a><a class='toc-3' href='#rules-for-interpreting-repeated-runs'>Rules for interpreting repeated runs</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

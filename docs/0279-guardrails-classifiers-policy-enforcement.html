@@ -4,6 +4,9 @@
 <title>Guardrails: classifiers &amp; policy enforcement · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="guardrails-classifiers-policy-enforcement">Guardrails: classifiers &amp; policy enforcement</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Guardrails: classifiers &amp; policy enforcement</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,602 words · ~8 min read</div><article><h1 id="guardrails-classifiers-policy-enforcement">Guardrails: classifiers &amp; policy enforcement</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Guardrails are the enforcement layer around a model: input and output classifiers, policy engines and deterministic validators that allow, block, transform or escalate requests and responses according to rules the model does not control. They cover safety categories (harm, harassment, illicit behaviour), privacy (PII, secrets), scope (off-topic, competitor mentions), format and business policy (pricing claims, regulated advice). Formal or executable policy approaches express rules as code or logic that can be tested, versioned and audited, rather than as prose in a prompt.</p>
@@ -494,12 +497,38 @@
 tune thresholds on labelled set; report FPR/FNR per category, per language</code></pre>
 <p>Guardrail logs feed eval sets: sampled blocked and allowed traffic is human-reviewed to recalibrate thresholds as attack patterns and legitimate use evolve.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  guardrails &amp; policy enforcement:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">guardrails &amp; policy enforcement:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">input</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[classifiers: PII, injection, policy, format]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[model]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[output classifiers + schema validation]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[action gate: deterministic policy in code]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">classifiers are probabilistic: tune thresholds on labelled</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">data, monitor false-positive cost, never sole control for money</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>guardrails &amp; policy enforcement:
   input --&gt; [classifiers: PII, injection, policy, format]
         --&gt; [model] --&gt; [output classifiers + schema validation]
         --&gt; [action gate: deterministic policy in code]
   classifiers are probabilistic: tune thresholds on labelled
-  data, monitor false-positive cost, never sole control for money</code></pre>
+  data, monitor false-positive cost, never sole control for money</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a retail bank assistant. Input classifier flags injection and credential-sharing; output checks block account numbers, unapproved rate claims and personalised financial advice, routing advice-seekers to a licensed-human path. Initial thresholds block 2.8% of legitimate queries — mostly customers quoting their own statements containing numbers that resemble cards. Tuning with context features (numbers the user provided about themselves vs model-generated) and a redact-instead-of-block action cuts false positives to 0.4% while red-team bypass stays under 1% on a 500-case suite. Latency added is 60 ms median using small classifiers in parallel with retrieval. Policy rules for rate claims live in code referencing the approved-rates service, so marketing updates propagate without prompt edits. Quarterly red-team exercises add new attack families to the regression suite.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -518,6 +547,22 @@ tune thresholds on labelled set; report FPR/FNR per category, per language</code
 <p><strong>Q: How do you guard streaming output?</strong> A: Incremental checks with small buffer for high-risk categories, or full buffering where harm cost outweighs latency; state the trade-off explicitly.</p>
 <p><strong>Q: How do you stop the judge being injected?</strong> A: Isolate untrusted content as data with delimiters, restrict judge tools to none, use structured verdict schemas, and combine with deterministic checks.</p>
 <p><strong>Q: What does red-teaming add beyond classifiers?</strong> A: It finds bypass families before attackers do and converts them into regression tests; guardrails without adversarial testing decay silently.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="thresholds-are-cost-decisions-wearing-statistical-clothes">Thresholds are cost decisions wearing statistical clothes</h3>
+<p>A guardrail classifier emitting score \(s\) for a category forces a choice of threshold \(\tau\). The expected cost of that choice, given base rate \(\pi\) of genuinely bad content, false-positive cost \(C_{FP}\) and false-negative cost \(C_{FN}\), is:</p>
+<div class="math-display">\[\mathbb{E}[\text{cost}] = (1-\pi) \cdot \mathrm{FPR}(\tau) \cdot C_{FP} + \pi \cdot \mathrm{FNR}(\tau) \cdot C_{FN}\]</div>
+<p>The base-rate term is where intuition fails. In consumer chat, truly disallowed requests might be 0.1% of traffic, so even a classifier with 99% specificity blocks ten legitimate users for every genuine catch at that operating point. Teams then face pressure to loosen thresholds, trading rare severe misses against everyday friction. The honest way through is per-category economics: a missed credential leak and a missed mild profanity do not share a \(C_{FN}\), so they must not share a threshold, an action or a review queue. Actions matter as much as thresholds — redact, warn, safe-complete and escalate each convert a binary error into a graded one, which is why mature stacks tune (threshold, action) pairs jointly on labelled data that mirrors production language mix.</p>
+<h3 id="worked-numbers-a-children-s-homework-helper">Worked numbers: a children's homework helper</h3>
+<p>Suppose 800,000 sessions a month, with genuinely unsafe requests at 0.15% (1,200 sessions). A classifier at one threshold catches 94% of unsafe requests (72 slip through) while false-blocking 0.6% of legitimate sessions (about 4,790). Parents complain about blocked algebra questions; safety review worries about the 72. Sensitivity: tighten the threshold so catch rate rises to 98% (24 slip) but false blocks rise to 1.8% (about 14,380 sessions). Whether that trade is right depends on harm severity per slip versus churn per false block — but note the asymmetry in visibility: false blocks generate tickets, slips generate headlines. A third option changes the shape rather than the threshold: route the uncertain band to a stronger judge model. If the band is 3% of traffic and the judge costs a hypothetical $0.004 per check, that is $96 monthly to adjudicate 24,000 sessions, potentially holding catch rate at 97% while cutting false blocks below 0.3%. Layering beats threshold agonising.</p>
+<h3 id="where-guardrails-quietly-fail">Where guardrails quietly fail</h3>
+<p>Classifiers trained on English attacks miss the same request in transliteration, mixed scripts or heavy slang. Multi-turn escalation defeats per-message checks: each turn is innocuous, the trajectory is not, so session-level state must feed the policy. Encodings — base64, reversed text, leetspeak, spaced letters — slip past surface classifiers while the main model happily decodes them. Output guardrails that check only the final answer miss harmful content inside tool calls, code blocks or retrieved citations the model quotes. Streaming leaks the first tokens of a violation before a buffer fills. And a block message that names the violated rule is a free oracle for attackers probing the boundary.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If false positives on legitimate traffic exceed roughly 1% for a category, then add a transform or escalate action for the uncertain band instead of loosening the block threshold blindly. If a category's miss cost is severe (credentials, self-harm, child safety), then accept higher false-positive rates and staff the review queue to match. If red-team bypass exceeds about 2% on a maintained suite, then treat guardrails as advisory and strengthen deterministic controls behind them. If traffic includes languages beyond your labelled evaluation set, then measure FPR and bypass per language before enabling blocking there. If the judge model reads untrusted content, then isolate it with no tools, structured verdicts and deterministic checks alongside. If streaming is enabled for high-risk categories, then buffer enough tokens to check before emission and state the latency cost explicitly.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Llama Guard: LLM-based Input-Output Safeguard for Human-AI Conversations — https://arxiv.org/abs/2312.06674</li>
+<li>Open Policy Agent Documentation — https://www.openpolicyagent.org/docs/latest/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Enforce outside the model: input, output and tool-call checkpoints.</li>
@@ -527,7 +572,7 @@ tune thresholds on labelled set; report FPR/FNR per category, per language</code
 <li>Red-team findings become CI regression tests; log and review sampled decisions.</li>
 </ul></article><nav class='pager'><a href='0278-data-protection.html'>&larr; Data protection</a><a class='next' href='0280-supply-chain.html'>Supply chain &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#thresholds-are-cost-decisions-wearing-statistical-clothes'>Thresholds are cost decisions wearing statistical clothes</a><a class='toc-3' href='#worked-numbers-a-children-s-homework-helper'>Worked numbers: a children's homework helper</a><a class='toc-3' href='#where-guardrails-quietly-fail'>Where guardrails quietly fail</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

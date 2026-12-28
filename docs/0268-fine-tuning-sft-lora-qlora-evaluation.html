@@ -4,6 +4,9 @@
 <title>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="fine-tuning-sft-lora-qlora-evaluation">Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,583 words · ~8 min read</div><article><h1 id="fine-tuning-sft-lora-qlora-evaluation">Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Supervised fine-tuning (SFT) continues training a pretrained model on curated input–output examples so its behaviour — format, style, domain vocabulary, task procedure — matches your specification. LoRA (Low-Rank Adaptation) freezes base weights and trains small low-rank adapter matrices; QLoRA additionally quantises the frozen base to 4-bit so a large model can be fine-tuned on a single modest GPU. Evaluation compares the tuned model against the base model and against prompting/RAG alternatives on held-out data.</p>
@@ -491,12 +494,35 @@
 trainable params per matrix = r * (d_in + d_out)   vs d_in * d_out full</code></pre>
 <p>Typical starting points: rank 16–32, learning rate 1e-4 to 2e-4 for LoRA (higher than full fine-tuning's ~1e-5 to 2e-5), 2–3 epochs, cosine schedule, packing or masking prompt tokens so loss is computed on completions. QLoRA loads the base in 4-bit NF4 with double quantisation and paged optimisers, cutting memory roughly fourfold versus bf16 weights. Catastrophic forgetting — losing general abilities or safety behaviour — is mitigated with lower learning rates, fewer epochs, mixing general instruction data, and evaluating guardrail slices. Serve adapters merged or hot-swapped (multi-LoRA serving) depending on tenancy.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  fine-tuning path:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">fine-tuning path:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">[curate SFT data]</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[train: full FT or LoRA/QLoRA adapters]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[eval vs base: target + guardrail slices]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[serve: merge adapter or load per-tenant]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">LoRA params = r*(d+k) per matrix; QLoRA = 4-bit frozen base</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">ship only if it beats prompt/RAG baseline on cost-adjusted quality</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>fine-tuning path:
   [curate SFT data] --&gt; [train: full FT or LoRA/QLoRA adapters]
         --&gt; [eval vs base: target + guardrail slices]
         --&gt; [serve: merge adapter or load per-tenant]
   LoRA params = r*(d+k) per matrix; QLoRA = 4-bit frozen base
-  ship only if it beats prompt/RAG baseline on cost-adjusted quality</code></pre>
+  ship only if it beats prompt/RAG baseline on cost-adjusted quality</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: extracting structured fields from invoices. Base 8B model with few-shot prompting: 88% field accuracy, 900 output tokens of reasoning, invalid JSON 4% of the time. SFT on 6,000 labelled invoices with LoRA rank 32 for 3 epochs: 96.5% field accuracy, outputs exactly the JSON schema in ~180 tokens, invalid JSON 0.2%. Cost per 10,000 invoices falls because output tokens drop fivefold, and latency p95 falls from 3.1s to 0.7s. But a held-out slice of a new invoice layout scores 81%, worse than base-plus-prompt at 85% — the tune overfit layouts. Fix: augment with layout variations, add 10% general instruction data, and route low-confidence extractions to the base model. Decision recorded with eval version and rollback adapter.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -514,6 +540,28 @@ trainable params per matrix = r * (d_in + d_out)   vs d_in * d_out full</code></
 <p><strong>Q: How do you detect catastrophic forgetting?</strong> A: Fixed regression suite: general capability spot checks, safety/refusal slices, and neighbouring tasks, run against base and tuned models before release.</p>
 <p><strong>Q: Why does LoRA work with so few parameters?</strong> A: Task adaptation lies in a low intrinsic dimension; low-rank updates capture most of the change while the frozen base retains general knowledge.</p>
 <p><strong>Q: How do you prove the tune beat prompting?</strong> A: Same golden set, same scoring, report quality, format validity, latency, cost per success and slice regressions for base+prompt, base+RAG and tuned variants.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="rank-controls-capacity-and-optimiser-memory">Rank controls capacity and optimiser memory</h3>
+<p>LoRA represents a weight update as the product of two thin matrices. For a projection with input width \(d_{\mathrm{in}}\) and output width \(d_{\mathrm{out}}\), full fine-tuning trains \(d_{\mathrm{in}}d_{\mathrm{out}}\) values, while rank-\(r\) adaptation trains \(r(d_{\mathrm{in}}+d_{\mathrm{out}})\). The scaling factor \(\alpha/r\) determines how strongly the learned product perturbs the frozen base, so rank, alpha, and learning rate cannot be interpreted independently. QLoRA changes the storage of the frozen base through 4-bit NormalFloat quantisation, but gradients still flow into higher-precision adapters.</p>
+<div class="math-display">\[\Delta W=\frac{\alpha}{r}BA, \qquad P_{\mathrm{LoRA}}=r(d_{\mathrm{in}}+d_{\mathrm{out}}), \qquad M_{\mathrm{trainable}}\approx P_{\mathrm{LoRA}}(b_{\mathrm{weight}}+b_{\mathrm{grad}}+b_{\mathrm{optimiser}})\]</div>
+<p>Optimiser state often exceeds adapter weights themselves. Adam-style methods store two moment estimates per trainable parameter, commonly in fp32, so a seemingly tiny adapter can require several times its bf16 size during training. Activation memory depends on sequence length, batch size, checkpointing, and which layers carry adapters. Loss masking also shapes the effective dataset: masking prompt tokens focuses learning on completions, but examples with very short answers contribute few supervised tokens and may be swamped by verbose examples unless sampling or weighting compensates. Epoch count multiplies token exposures, not information; the third pass over duplicated templates mostly sharpens memorisation.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Imagine adapting a hypothetical 14-billion-parameter model with 40 layers, width 5,120, and LoRA on seven square projections per layer. At rank \(r=24\), each matrix gains \(24(5120+5120)=245{,}760\) trainable parameters. Across \(40 \times 7=280\) matrices, adapters total about 68.8 million parameters, roughly \(0.49\%\) of the base model. If weights and gradients use two bytes each and optimiser moments use eight bytes per parameter, trainable-state memory is near \(68.8\times10^6 \times 12\approx0.83\) GB, excluding activations and the quantised base. A 4-bit base occupies roughly 7 GB before scales and overhead. Sensitivity to rank is linear in adapter count: raising \(r\) to 64 increases trainable parameters to about 183 million and trainable-state memory to roughly 2.2 GB. That extra capacity may help a complex procedure, but on 18,000 examples averaging 620 supervised tokens, three epochs expose about 33.5 million target tokens; higher rank can instead memorise customer-specific phrasing and degrade unseen layouts. Validation by slice, not training loss, should arbitrate.</p>
+<h3 id="ways-tuning-quietly-damages-the-base">Ways tuning quietly damages the base</h3>
+<p>Chat-template mismatch can teach the model to emit stop tokens or role markers that serving never produces. Near-duplicate leakage inflates validation while hiding poor generalisation. Training on teacher outputs without filtering imports teacher hallucinations and licence obligations. Excessive epochs narrow output diversity, harm refusal calibration, and make the model answer out-of-scope prompts in the tuned format. Class imbalance teaches majority labels as defaults. Personally identifiable information in examples can be memorised and regurgitated, particularly with repeated epochs and high rank. Adapter merging can change numerics enough that the merged artefact behaves differently from the adapter evaluated during training. Multi-adapter serving introduces routing risk: the wrong tenant adapter is both a quality failure and a confidentiality incident.</p>
+<h3 id="rules-for-choosing-the-tuning-recipe">Rules for choosing the tuning recipe</h3>
+<ul>
+<li>If validation gains flatten between rank 16 and rank 32, then keep the smaller adapter and invest in data coverage instead of capacity.</li>
+<li>If supervised tokens per example vary by more than tenfold, then inspect loss weighting so long examples do not dominate short critical formats.</li>
+<li>If out-of-distribution or safety slices drop over two points against the base, then reduce epochs or learning rate and mix general instruction data.</li>
+<li>If facts change monthly or require citations, then put those facts in retrieval and reserve tuning for procedure, format, and tone.</li>
+<li>If merged and unmerged adapters differ on the golden set, then evaluate and version the exact artefact that will be served.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2106.09685">LoRA: Low-Rank Adaptation of Large Language Models</a></li>
+<li><a href="https://arxiv.org/abs/2305.14314">QLoRA: Efficient Finetuning of Quantized LLMs</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>LoRA: W' = W + (alpha/r)BA; r 8–64, LR ~1e-4–2e-4, 2–3 epochs starting point.</li>
@@ -523,7 +571,7 @@ trainable params per matrix = r * (d_in + d_out)   vs d_in * d_out full</code></
 <li>Always eval vs base model, including safety and out-of-distribution slices.</li>
 </ul></article><nav class='pager'><a href='0267-model-selection.html'>&larr; Model selection</a><a class='next' href='0269-preference-post-training.html'>Preference/post-training &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#rank-controls-capacity-and-optimiser-memory'>Rank controls capacity and optimiser memory</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#ways-tuning-quietly-damages-the-base'>Ways tuning quietly damages the base</a><a class='toc-3' href='#rules-for-choosing-the-tuning-recipe'>Rules for choosing the tuning recipe</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

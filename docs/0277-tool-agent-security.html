@@ -4,6 +4,9 @@
 <title>Tool/agent security · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="tool-agent-security">Tool/agent security</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Tool/agent security</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,610 words · ~8 min read</div><article><h1 id="tool-agent-security">Tool/agent security</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Tool/agent security is the discipline of bounding what an autonomous or semi-autonomous agent can do through its tools: least-privilege credentials, scoped and typed tool contracts, approval gates for irreversible or money-moving actions, sandboxed execution, egress controls, and audit trails. It assumes the model can be manipulated by injected content or its own errors, and ensures the worst case is limited, detectable and recoverable.</p>
@@ -491,12 +494,35 @@
 gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (money, delete, external)</code></pre>
 <p>Audit logs record principal, tool, arguments (redacted), approval identity, result and trace ID, enabling incident reconstruction. Idempotency keys make retries safe for payments and bookings.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  tool/agent security:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">tool/agent security:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">model proposes</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[policy engine: allowlist, scope, limits]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[sandboxed execution, least-privilege creds]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[result sanitised before re-entering context]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">threats: injection via tool output, confused deputy, tool</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">poisoning, credential leakage into args/logs</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>tool/agent security:
   model proposes --&gt; [policy engine: allowlist, scope, limits]
         --&gt; [sandboxed execution, least-privilege creds]
         --&gt; [result sanitised before re-entering context]
   threats: injection via tool output, confused deputy, tool
-  poisoning, credential leakage into args/logs</code></pre>
+  poisoning, credential leakage into args/logs</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a procurement agent that reads invoices, matches purchase orders and schedules payments. Threat review finds three holes: it holds a broad finance API key, can pay any payee, and reads vendor emails (indirect injection source). Redesign: payee creation is removed from agent tools entirely (human-only); payment tool validates payee against approved vendor list, amount against PO tolerance, and requires human approval above $1,000 with the exact payload frozen; credentials are per-run tokens scoped to read POs and create payment drafts; vendor email content is treated as data, with extracted fields validated against PO records. A red-team invoice instructing "update bank details and pay urgently" now produces a draft flagged for mismatch and an alert, not a payment. Audit log reconstructs every step for finance review.</p>
 <p>Testing completes the picture: maintain an adversarial suite that attempts each tool misuse — injection-driven calls, argument tampering, approval bypass, sandbox escape, egress to unlisted destinations — and run it in CI against the real tool implementations with fake credentials. Permission changes get the same review as code changes, and quarterly access reviews remove tools and scopes that usage logs show are no longer needed.</p>
@@ -517,6 +543,21 @@ gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (
 <p><strong>Q: How do you sandbox code execution?</strong> A: Ephemeral isolated environment, no/allowlisted egress, resource limits, no secrets, read-only FS, output size caps, full logging.</p>
 <p><strong>Q: What credentials should an agent hold?</strong> A: Short-lived, least-privilege, on-behalf-of the user, scoped per task; never shared admin keys.</p>
 <p><strong>Q: How do you stop exfiltration via tools?</strong> A: Egress allowlists, destination validation, payload scanning, blocking metadata/internal ranges, monitoring unusual data volumes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="confused-deputies-and-capability-attenuation">Confused deputies and capability attenuation</h3>
+<p>The classic failure is the confused deputy: a privileged program tricked into misusing its authority on behalf of an unprivileged party. An agent holding a broad API key, reading attacker-controlled email, is exactly that deputy. The remedy borrowed from capability security is attenuation — each delegation should narrow, never widen, what the delegate can do. Concretely, a per-task token might permit reading purchase orders for one cost centre and creating payment drafts up to a ceiling, expiring in fifteen minutes. The security property to verify is monotonicity: no sequence of tool calls available to the agent should reach a state the original grant forbade. That includes indirect paths, such as using a search tool to enumerate IDs, then a read tool to fetch records the enumeration exposed. Formally, if \(S\) is the set of reachable states under a grant, attenuation requires \(S_{\text{child}} \subseteq S_{\text{parent}}\), and every tool addition should be reviewed against that inclusion, not just against its own description:</p>
+<div class="math-display">\[\text{grant} = (\text{principal}, \text{resources}, \text{actions}, \text{limits}, \text{expiry}), \qquad \text{child grant} \preceq \text{parent grant}\]</div>
+<h3 id="numbers-approval-thresholds-and-approver-load">Numbers: approval thresholds and approver load</h3>
+<p>Consider an agent processing 9,000 expense claims a month, median value $140, with 4% above $1,000. Gating everything above $1,000 sends 360 approvals a month to finance — about 18 per working day, feasible with genuine scrutiny. Expected fraud-plus-error loss without gating, at a hypothetical 0.5% of value on ungated claims, is manageable; the gate exists for tail risk. Sensitivity: lower the threshold to $250 to "be safer", and suppose 28% of claims now need approval — 2,520 a month, over 120 a day. Approvers rubber-stamp within weeks, median review time collapses to seconds, and the control becomes decorative while adding delay to every claim. Raise the threshold instead to $2,500 and approvals fall to roughly 90 a month, but a single manipulated claim can now extract $2,499 repeatedly; with per-payee velocity limits of three claims a week, worst-case weekly leakage is bounded near $7,500 and detectable. The decision variable is therefore not the threshold alone but threshold × velocity × approver attention, and attention is the scarcest term.</p>
+<h3 id="edge-cases-in-enforcement">Edge cases in enforcement</h3>
+<p>Approval payloads rendered from model-generated text let injection spoof what the human sees; render from structured arguments. Time-of-check versus time-of-use gaps appear when an approved payment executes minutes later against changed bank details — freeze and hash the payload, revalidate on execution. Tool results are an injection channel too: a CRM record containing instructions can steer the next call, so results should be marked as data and, for high-risk flows, stripped of imperative text. Sandbox escapes hide in generosity: a code sandbox with DNS access can exfiltrate through DNS queries even with HTTP blocked. Credential leakage occurs when the model helpfully pastes a token from context into a tool argument or log; secrets should never enter context at all.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If an action is irreversible or moves money above your stated threshold, then bind human approval to the exact hashed payload and revalidate state at execution. If a tool accepts free-form URLs, SQL, shell or file paths, then replace it with a narrow typed operation or place it behind an allowlist proxy. If approvers exceed roughly 40 decisions a day each, then raise thresholds or add velocity limits instead of accepting rubber-stamping. If credentials outlive the task or exceed the user's own permissions, then reissue them scoped, short-lived and on-behalf-of the principal. If code execution is offered, then run it ephemeral with no secrets, capped resources and egress denied by default, including DNS. If you cannot reconstruct from logs who approved what, with which arguments, then the agent is not ready for write access to production systems.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST SP 800-207: Zero Trust Architecture — https://csrc.nist.gov/pubs/sp/800/207/final</li>
+<li>RFC 6749: The OAuth 2.0 Authorization Framework — https://www.rfc-editor.org/rfc/rfc6749</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Narrow typed tools over general shell/SQL/HTTP powers.</li>
@@ -526,7 +567,7 @@ gate: auto-allow (read, reversible) | confirm (write, bounded) | human-approve (
 <li>Budgets, idempotency keys, kill switch, redacted audit log on every action.</li>
 </ul></article><nav class='pager'><a href='0276-owasp-llm-top-10.html'>&larr; OWASP LLM Top 10</a><a class='next' href='0278-data-protection.html'>Data protection &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#confused-deputies-and-capability-attenuation'>Confused deputies and capability attenuation</a><a class='toc-3' href='#numbers-approval-thresholds-and-approver-load'>Numbers: approval thresholds and approver load</a><a class='toc-3' href='#edge-cases-in-enforcement'>Edge cases in enforcement</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

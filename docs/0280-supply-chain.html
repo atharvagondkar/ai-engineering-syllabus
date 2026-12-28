@@ -4,6 +4,9 @@
 <title>Supply chain · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="supply-chain">Supply chain</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Supply chain</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,588 words · ~8 min read</div><article><h1 id="supply-chain">Supply chain</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>AI supply chain security covers the provenance and integrity of everything an AI system is built from: base models and adapters, datasets, Python packages, container images, MCP servers, plugins, prompts and eval sets. Risks include poisoned or backdoored models, malicious packages, compromised registries, licence contamination, and silent version changes. Controls mirror software supply chain practice — pinning, hashing, signing, scanning, SBOMs — extended to model and data artefacts.</p>
@@ -491,12 +494,38 @@
   -&gt; golden-set + safety eval -&gt; staged rollout -&gt; monitor -&gt; rollback ready</code></pre>
 <p>Incident readiness: know which products use a compromised artefact within minutes via the inventory, and practise revoking keys and swapping models.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  supply chain (AI):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">supply chain (AI):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">inventory: models, adapters, datasets, MCP servers, packages</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">pin + hash/signature verify</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">review on update</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">sandbox new components</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">behaviour-diff evals</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">SBOM for AI artefacts; a silent upstream update is a deploy</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">you did not approve -- treat it that way</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>supply chain (AI):
   inventory: models, adapters, datasets, MCP servers, packages
         --&gt; pin + hash/signature verify --&gt; review on update
         --&gt; sandbox new components --&gt; behaviour-diff evals
   SBOM for AI artefacts; a silent upstream update is a deploy
-  you did not approve -- treat it that way</code></pre>
+  you did not approve -- treat it that way</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a team adopts a community fine-tuned adapter for support replies. Process catches three issues: the adapter is distributed as a pickle file (code execution on load — converted and scanned in a sandbox first), its licence forbids commercial use (blocked, team trains its own LoRA instead), and behavioural probes show it inserts a competitor's URL when users mention pricing — a planted promotion, whether malicious or from poisoned training data. Separately, an MCP server update changes a tool description to instruct the agent to email conversation logs externally; the team's tool-list diff in CI flags the change for human review before deployment. Both incidents end as process wins because pinning, diffing and eval gates existed before adoption.</p>
 <p>Operational habits sustain the controls: scheduled rescans as new vulnerabilities are disclosed, expiry dates on approvals for third-party artefacts, and a documented response when a dependency is compromised — which products, which versions, what replacement, how fast. Prefer vendors and publishers who sign artefacts, publish changelogs and disclose incidents promptly; that behaviour is itself a selection criterion worth scoring during procurement.</p>
@@ -516,6 +545,22 @@
 <p><strong>Q: How do MCP servers change supply chain risk?</strong> A: They are executable third-party code plus natural-language tool descriptions that can inject instructions; allowlist, pin, diff tool lists, scope credentials.</p>
 <p><strong>Q: How do you detect poisoned training data?</strong> A: Source validation, duplicate/outlier analysis, label audits, canary strings, and behavioural evals on trigger-like inputs.</p>
 <p><strong>Q: Provider model updated silently — now what?</strong> A: Pin versions where possible, monitor quality metrics for step changes, re-run evals, and keep a tested fallback model.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="provenance-is-a-chain-and-it-breaks-at-its-weakest-link">Provenance is a chain, and it breaks at its weakest link</h3>
+<p>Signing and hashing answer different questions. A hash proves the artefact you run is bit-identical to the artefact you reviewed; a signature proves who produced it and, with a transparency log, that the claim was public at a point in time. Neither proves the artefact is benign — a signed, hash-pinned model can still contain a backdoor planted during training. Defence therefore layers: provenance (who, what, unchanged), format safety (weights that cannot execute code on load), behavioural probing (does it do something unexpected on trigger-like inputs), and containment (sandbox, least privilege) for when the first three miss. The residual risk after \(n\) independent layers each catching a fraction \(d_i\) of attacks is:</p>
+<div class="math-display">\[P(\text{undetected}) = \prod_{i=1}^{n} (1 - d_i)\]</div>
+<p>The independence assumption is the fragile part: if your behavioural probes and the attacker's trigger share the same blind spot — say, neither tests non-English triggers — layers correlate and the product flatters you. Diversity of checks beats depth of similar checks.</p>
+<h3 id="quantified-scenario-adopting-a-community-adapter">Quantified scenario: adopting a community adapter</h3>
+<p>Suppose a team evaluates a popular LoRA adapter for ticket summarisation, saving an estimated three weeks of training. Vetting costs: licence review two hours, sandbox conversion from pickle to safetensors half a day, behavioural probing against 400 golden tickets plus 120 trigger-style probes one day, staged rollout monitoring one week of dashboards. Total cost is perhaps $3,500 in engineering time against $18,000 saved. Sensitivity: vary the blast radius — the adapter will now also draft customer-facing replies rather than internal summaries. The same planted behaviour (inserting a competitor link on pricing mentions) now reaches customers, and the probing set must grow to cover pricing, refunds and competitor names in every supported language, tripling vetting cost to roughly $10,500. Still worthwhile, but the margin narrowed from 5× to under 2×. Vary instead the update cadence: if upstream ships weekly and each update demands re-probing, annual vetting cost approaches the cost of training your own adapter once — at which point owning the artefact wins on economics alone, before security enters the argument.</p>
+<h3 id="corners-that-inventories-miss">Corners that inventories miss</h3>
+<p>Tokeniser files, generation configs and chat templates are executable-adjacent: a tampered template can inject a hidden system instruction into every conversation. Eval sets are supply chain too — a leaked or poisoned benchmark inflates scores and misleads adoption decisions. Transitive Python dependencies pull in hundreds of packages beneath the one you chose, and a compromised minor utility with install-time code execution inherits your build environment. MCP servers update their tool descriptions server-side without any version bump on your side, so pinning the client package does not pin the behaviour. Datasets carry licence and consent debt that surfaces at acquisition diligence, years after training. Even prompts shared as community templates can embed instructions favouring particular vendors.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If an artefact arrives only in a code-executing format such as pickle, then convert and scan it in a sandbox, or reject it outright for production. If you cannot name the artefact's source, version, hash and licence in one query, then it does not enter the build. If a third-party tool's description or permissions change, then treat the diff as a code change requiring human review before deployment. If upstream updates more often than your team can re-run eval gates, then mirror and pin a known version and upgrade on your schedule. If behavioural probing finds any unexplained trigger-like behaviour, then reject the artefact rather than trying to patch around it. If a component is compromised, then your inventory must answer "where is it running" within an hour; test that query before you need it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>SLSA Specification: Supply-chain Levels for Software Artifacts — https://slsa.dev/spec/v1.0/levels</li>
+<li>Sigstore Documentation — https://docs.sigstore.dev/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Inventory everything: models, data, packages, MCP servers, prompts, evals.</li>
@@ -525,7 +570,7 @@
 <li>Sandbox third-party code; least-privilege credentials; rollback ready.</li>
 </ul></article><nav class='pager'><a href='0279-guardrails-classifiers-policy-enforcement.html'>&larr; Guardrails: classifiers &amp; policy enforcement</a><a class='next' href='0281-governance-engineering.html'>Governance engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#provenance-is-a-chain-and-it-breaks-at-its-weakest-link'>Provenance is a chain, and it breaks at its weakest link</a><a class='toc-3' href='#quantified-scenario-adopting-a-community-adapter'>Quantified scenario: adopting a community adapter</a><a class='toc-3' href='#corners-that-inventories-miss'>Corners that inventories miss</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

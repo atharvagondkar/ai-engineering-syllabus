@@ -4,6 +4,9 @@
 <title>Preference/post-training · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="preference-post-training">Preference/post-training</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Preference/post-training</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,612 words · ~8 min read</div><article><h1 id="preference-post-training">Preference/post-training</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Preference post-training shapes a supervised model using comparisons — this response is better than that one — rather than only demonstrations. RLHF trains a reward model on human preferences and optimises the policy against it with reinforcement learning (classically PPO). DPO (Direct Preference Optimisation) skips the reward model and optimises directly on preference pairs. GRPO and RLVR use group-relative advantages and verifiable rewards (tests pass, answer matches) for reasoning tasks. Distillation transfers a frontier teacher's behaviour into a smaller student, often via synthetic data pipelines.</p>
@@ -492,12 +495,41 @@
 beta ~ 0.1-0.5 controls deviation from reference; y_w chosen, y_l rejected</code></pre>
 <p>GRPO samples a group of G responses per prompt, scores each, and uses advantage = (reward - group mean)/group std, removing the value network PPO needs. RLVR rewards are programmatic: unit tests, exact-match maths, schema validity, tool-call success. Reward design is the engineering core: combine outcome reward, format reward, and penalties for length or unsafe content, then audit for hacking (verbose padding, sycophancy, refusing everything to stay safe). Synthetic data pipelines generate prompts, sample teacher or self responses, filter by verifier or judge, deduplicate, and mix with human data; provenance and licence of teacher outputs must be checked. Preference data quality beats quantity: clear, diverse, on-policy pairs (sampled from the current model) teach more than stale off-policy pairs.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  preference post-training:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">preference post-training:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">SFT model</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[sample pairs]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">[preference labels human/AI]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">RLHF (reward model + RL) | DPO (direct) | RFT</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">(verified traces</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">SFT) | rejection sampling</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">aligned model, KL-anchored; eval helpfulness AND</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">over-refusal, sycophancy, format drift</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>preference post-training:
   SFT model --&gt; [sample pairs] --&gt; [preference labels human/AI]
         --&gt; RLHF (reward model + RL) | DPO (direct) | RFT
             (verified traces -&gt; SFT) | rejection sampling
         --&gt; aligned model, KL-anchored; eval helpfulness AND
-            over-refusal, sycophancy, format drift</code></pre>
+            over-refusal, sycophancy, format drift</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a coding assistant whose SFT model passes 41% of held-out tasks. The team builds 8,000 prompts with unit tests, samples 8 solutions each at temperature 1.0, and runs GRPO with reward = tests passed fraction minus 0.1 if output exceeds a length cap. After training, pass rate rises to 52% on held-out tasks, but average response length grows 35% and a style slice (explanation quality) drops. They add a small DPO stage on 3,000 human-ranked explanation pairs with beta 0.3, recovering style while keeping 51% pass rate. Total compute is dominated by sampling, not gradient steps — a budgeting fact interviewers love. A distilled 3B student trained on verified teacher solutions reaches 38% at one-tenth the serving cost, suitable for autocomplete-tier traffic.</p>
 <p>Operationally, budget for data operations as much as compute: preference labelling needs rubrics, annotator training, agreement measurement and adjudication, and online methods need fresh on-policy samples each round. Track a small set of untouched human-rated prompts throughout training; if reward rises while those ratings fall, stop and inspect samples before spending more. Also record data provenance for every pair, because preference datasets reused across model generations can silently encode outdated policy.</p>
@@ -516,6 +548,28 @@ beta ~ 0.1-0.5 controls deviation from reference; y_w chosen, y_l rejected</code
 <p><strong>Q: How do you stop reward hacking?</strong> A: KL penalty, held-out human evaluation, reward ensembles, length controls, adversarial audits, and stopping when human scores diverge from reward.</p>
 <p><strong>Q: Why distil instead of just prompting the small model?</strong> A: Distillation bakes teacher procedure into weights, cutting latency and per-request cost and improving format reliability beyond few-shot prompting.</p>
 <p><strong>Q: What makes preference data good?</strong> A: On-policy, diverse prompts, clear quality gaps, consistent rubric, inter-rater agreement measured, hard negatives rather than obviously bad rejects.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="from-kl-constrained-reward-to-a-pair-loss">From KL-constrained reward to a pair loss</h3>
+<p>Preference optimisation begins with a tension: increase expected reward while staying close to a reference policy. The KL penalty coefficient \(\beta\) prices deviation from that reference. Solving the constrained objective gives an optimal policy whose log-ratio against the reference is proportional to reward, up to a prompt-dependent normalising term. DPO substitutes that relationship into a Bradley–Terry preference model, causing the normalising term to cancel between chosen and rejected responses for the same prompt.</p>
+<div class="math-display">\[\pi^{*}(y\mid x)\propto \pi_{\mathrm{ref}}(y\mid x)\exp\left(\frac{r(x,y)}{\beta}\right), \qquad \mathcal{L}_{\mathrm{DPO}}=-\log \sigma\left(\beta \Delta_{\log}\right)\]</div>
+<p>Here \(\Delta_{\log}\) is the chosen-minus-rejected difference in log-ratios against the reference. Small \(\beta\) permits larger movement for a given reward signal but can also amplify noisy pairs; large \(\beta\) anchors the policy and requires stronger evidence to move. GRPO takes a different route for verifiable tasks: sample a group, score each completion, and normalise rewards within the group to form advantages. That removes a separate value network, yet group composition becomes crucial. If every sample fails, advantages carry little signal; if every sample succeeds, there is nothing to prefer. Curriculum difficulty therefore controls gradient information.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Suppose a preference pair has chosen log-ratio \(0.18\) and rejected log-ratio \(-0.12\), so \(\Delta_{\log}=0.30\). With \(\beta=0.1\), the DPO argument is \(0.03\), sigmoid is about \(0.5075\), and loss is roughly \(0.678\). With \(\beta=0.3\), the argument becomes \(0.09\), sigmoid about \(0.5225\), and loss about \(0.649\). The gradient scale includes \(\beta(1-\sigma(\beta\Delta_{\log}))\), approximately \(0.049\) in the first case and \(0.143\) in the second, so the larger beta produces a stronger update for this pair despite anchoring more tightly in the underlying objective. Sensitivity to label noise is equally important. If \(20\%\) of pair labels are flipped at random, the expected signed margin is attenuated by a factor \(1-2(0.20)=0.60\). A dataset of 24,000 noisy pairs may therefore teach less cleanly than 12,000 carefully adjudicated pairs, especially when flips concentrate on subtle safety or style distinctions rather than random easy cases.</p>
+<h3 id="reward-pathologies-and-stale-taste">Reward pathologies and stale taste</h3>
+<p>Models can exploit length, confident formatting, flattery, or refusal patterns that correlate with annotator approval. Preference pairs collected from an older policy become off-policy as training proceeds; the current model may already avoid the rejected behaviour or may have developed new failure modes absent from the data. Verifiable rewards can be gamed through hard-coded test answers, brittle exact-match tricks, or code that passes visible tests while violating intent. Distillation inherits teacher blind spots and may breach teacher terms if outputs are used to train a competing student. Human preference itself can encode demographic, linguistic, or cultural bias. Optimising helpfulness without tracking over-refusal and sycophancy produces a model that feels agreeable while becoming less truthful. Evaluating with the same reward model or judge used for training closes the loop and manufactures progress.</p>
+<h3 id="rules-for-stopping-mixing-and-validating">Rules for stopping, mixing and validating</h3>
+<ul>
+<li>If reward or pair accuracy rises while untouched human ratings fall for two consecutive checkpoints, then stop and audit samples for hacking before training further.</li>
+<li>If label agreement is below \(\kappa=0.60\) on a preference criterion, then adjudicate or simplify the rubric before scaling pair collection.</li>
+<li>If chosen responses are systematically longer than rejected ones by over \(20\%\), then length-match or penalise verbosity and remeasure preference gains.</li>
+<li>If GRPO groups are almost all successes or all failures, then adjust prompt difficulty so groups contain informative reward variance.</li>
+<li>If KL drift, refusal rate, or response length moves outside preset bounds, then roll back to the prior checkpoint even when benchmark reward improves.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2305.18290">Direct Preference Optimization: Your Language Model is Secretly a Reward Model</a></li>
+<li><a href="https://arxiv.org/abs/2402.03300">DeepSeekMath: Pushing the Limits of Mathematical Reasoning in Open Language Models</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>DPO loss uses log-ratios vs reference; beta 0.1–0.5 trades drift vs learning.</li>
@@ -525,7 +579,7 @@ beta ~ 0.1-0.5 controls deviation from reference; y_w chosen, y_l rejected</code
 <li>Distillation: verified teacher traces → SFT student; check licence/provenance.</li>
 </ul></article><nav class='pager'><a href='0268-fine-tuning-sft-lora-qlora-evaluation.html'>&larr; Fine-tuning: SFT, LoRA/QLoRA &amp; evaluation</a><a class='next' href='0270-inference-serving.html'>Inference serving &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#from-kl-constrained-reward-to-a-pair-loss'>From KL-constrained reward to a pair loss</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#reward-pathologies-and-stale-taste'>Reward pathologies and stale taste</a><a class='toc-3' href='#rules-for-stopping-mixing-and-validating'>Rules for stopping, mixing and validating</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

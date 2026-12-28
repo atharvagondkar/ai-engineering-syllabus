@@ -4,6 +4,9 @@
 <title>Data engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-engineering">Data engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,588 words · ~8 min read</div><article><h1 id="data-engineering">Data engineering</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data engineering for AI builds the pipelines that feed models and retrieval: ingestion, ETL/ELT, data quality checks, feature stores, and the discipline of online/offline consistency, with PII handling throughout. AI quality ceilings are usually data ceilings: stale documents, leaked labels, skewed samples and inconsistent features quietly cap model performance no matter how good the modelling is.</p>
@@ -492,11 +495,37 @@ leakage = feature computed with information from after t (e.g. future aggregates
 online/offline skew = same feature name, different computation or freshness</code></pre>
 <p>For LLM systems, pipelines also chunk/embed documents with metadata (source, ACL, version, timestamp), deduplicate, detect PII, and handle updates/deletes propagating to indexes. Lineage and cataloguing record where data came from and who may use it; retention and deletion jobs enforce policy. Cost engineering: partition pruning, incremental processing, and not re-embedding unchanged documents.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  data engineering for AI:
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">data engineering for AI:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">sources</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[ingest: batch+stream]</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">[validate/schema]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">[warehouse/lakehouse]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">features, corpora, eval sets</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">lineage + freshness SLAs; PII tagging at ingest;</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">training/serving skew starts as a data pipeline bug</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>data engineering for AI:
   sources --&gt; [ingest: batch+stream] --&gt; [validate/schema]
         --&gt; [warehouse/lakehouse] --&gt; features, corpora, eval sets
   lineage + freshness SLAs; PII tagging at ingest;
-  training/serving skew starts as a data pipeline bug</code></pre>
+  training/serving skew starts as a data pipeline bug</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a credit-risk model shows 0.94 AUC offline and disappoints in production at 0.81. Investigation finds two data bugs: a feature "average balance last 30 days" computed at training time using the full month including after the application date (leakage), and online serving computing the same feature over calendar month-to-date (skew). Fixes: point-in-time joins in the feature store, one shared transformation definition, backfill with as-of logic, and a training-serving skew monitor comparing feature distributions. Honest offline AUC becomes 0.86 and production matches at 0.85; threshold and pricing decisions are re-based on truth. In parallel, the RAG corpus pipeline adds freshness checks after discovering policy documents three versions stale in the index — same discipline, different consumer.</p>
 <p>Team practices matter as much as tooling: data contracts owned by producers, schema-change review, backfill runbooks, and cost dashboards per pipeline. For AI specifically, dataset versioning must align with model and index versions so any production behaviour can be reproduced from recorded inputs. Treat data incidents with the same severity process as service outages, because stale or corrupted data silently degrades every downstream model.</p>
@@ -518,6 +547,22 @@ online/offline skew = same feature name, different computation or freshness</cod
 <p><strong>Q: Batch or streaming for this use case?</strong> A: By freshness requirement and cost: minutes-to-hours freshness usually means batch/micro-batch; streaming when seconds change decisions.</p>
 <p><strong>Q: How do you monitor data quality?</strong> A: Contracts and checks on schema, freshness, completeness, distributions; quarantine and alert; quality metrics beside model metrics.</p>
 <p><strong>Q: How do deletes propagate?</strong> A: Lineage-driven jobs purging warehouse, features, indexes, caches and backups, with verification queries.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="freshness-correctness-and-the-as-of-join">Freshness, correctness and the as-of join</h3>
+<p>Every feature value has two timestamps: when the event happened and when the value became known to your systems. Point-in-time correctness requires joining on the second. For a prediction at time \(t\), the admissible feature set is:</p>
+<div class="math-display">\[\{\, v : \text{known\_at}(v) \le t \,\}, \qquad \text{feature}(t) = \text{latest such } v \text{ by event time}\]</div>
+<p>Violating this — joining on event time alone — admits values that were corrected, backfilled or aggregated after the fact, and offline metrics inflate by exactly the value of that future information. The same two-timestamp discipline governs RAG corpora: a policy document effective next month but uploaded today must not answer today's questions, and a retracted document must stop answering immediately, which means the index needs validity intervals, not just ingestion times. Freshness SLAs then become measurable: define lag as the gap between source commit and queryable state, track its p95 per pipeline, and alert on the lag rather than on job success, because a pipeline can succeed daily while silently falling a day behind each run.</p>
+<h3 id="numbers-a-recommendations-feature-pipeline">Numbers: a recommendations feature pipeline</h3>
+<p>Suppose a retailer computes "purchases in last 30 days" for 8 million customers, refreshed hourly in batch, and also streams purchase events for real-time updates. Batch-only freshness means a purchase made just after a refresh is invisible for up to an hour; if 12% of sessions occur within an hour of a purchase, those recommendations ignore the strongest recent signal. Sensitivity: move the batch to every 15 minutes. Compute cost roughly quadruples — say from $900 to $3,400 monthly — while the stale-session share falls to about 3%. Streaming the feature instead costs a hypothetical $5,000 monthly in platform and on-call overhead but cuts staleness to seconds. The right choice depends on measured lift: if fresh-signal sessions convert 0.4 percentage points better on 2 million monthly sessions at $18 margin, the gain is about $14,400 monthly, justifying streaming; if lift is 0.05 points, the gain is $1,800 and even the 15-minute batch is hard to defend. Vary data volume rather than cadence and a different trap appears: re-embedding an entire 3-million-document corpus nightly at a hypothetical $0.02 per thousand documents costs $60 a night, while incremental embedding of the 0.5% that changed costs thirty cents — change detection pays for itself immediately.</p>
+<h3 id="edge-cases-that-corrupt-quietly">Edge cases that corrupt quietly</h3>
+<p>Late-arriving data rewrites history: yesterday's aggregates change today, and models trained on the old snapshot no longer match the warehouse. Schema changes that widen a type or rename a column break consumers silently when they coerce nulls instead of failing. Duplicate events from at-least-once delivery inflate counts unless deduplication keys are enforced at ingestion. Timezone and daylight-saving handling splits a "day" differently in training and serving. Deleted source records linger in feature stores and indexes whose delete path was never built. Backfills that overwrite partitions without notifying consumers change historical metrics and trigger false alarms — or mask real ones.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If a feature cannot be computed identically offline and online from one definition, then do not ship it until the feature store owns both paths. If freshness lag p95 exceeds the SLA your product promises, then alert on lag and degrade gracefully — stale answers labelled as such beat confident wrong ones. If a pipeline change alters historical values, then version the dataset, notify consumers and keep the prior snapshot reproducible. If reprocessing cost dominates a pipeline's budget, then add change detection and incremental processing before scaling compute. If deletes cannot propagate to features, indexes and backups within your policy window, then stop ingesting personal data into that pipeline. If row counts, null rates or distributions step-change beyond agreed thresholds, then quarantine the partition and fail the run loudly rather than poisoning downstream models.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Apache Kafka Documentation — https://kafka.apache.org/documentation/</li>
+<li>Feast Feature Store Documentation — https://docs.feast.dev/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Raw landing immutable; transforms versioned, tested, lineage-tracked.</li>
@@ -527,7 +572,7 @@ online/offline skew = same feature name, different computation or freshness</cod
 <li>PII policy applies to every copy, including embeddings and logs.</li>
 </ul></article><nav class='pager'><a href='0283-apis-and-systems.html'>&larr; APIs and systems</a><a class='next' href='0285-classical-ml-engineering.html'>Classical ML engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#freshness-correctness-and-the-as-of-join'>Freshness, correctness and the as-of join</a><a class='toc-3' href='#numbers-a-recommendations-feature-pipeline'>Numbers: a recommendations feature pipeline</a><a class='toc-3' href='#edge-cases-that-corrupt-quietly'>Edge cases that corrupt quietly</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

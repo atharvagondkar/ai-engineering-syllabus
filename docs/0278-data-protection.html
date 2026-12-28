@@ -4,6 +4,9 @@
 <title>Data protection · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-protection">Data protection</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data protection</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,605 words · ~8 min read</div><article><h1 id="data-protection">Data protection</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data protection for AI systems covers keeping personal and confidential data safe across prompts, retrieval, fine-tuning, logs and outputs: PII detection and redaction, secrets management, tenant isolation, permission-aware retrieval, retention and deletion, and audit logging. It operationalises privacy law and security policy inside pipelines where data flows through models, vector stores, caches and third-party APIs — each a new place data can leak or linger.</p>
@@ -492,12 +495,35 @@
 cache_key = hash(tenant, permissions_scope, prompt_version, normalised_prompt)</code></pre>
 <p>Provider diligence: data-processing agreements, zero-retention options, region pinning, sub-processor lists, and whether inputs train their models — verified contractually, not assumed.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  data protection:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">data protection:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">classify data</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">minimise what enters prompts/context</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">ACL before retrieval (never filter after generation)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">encrypt in transit/at rest; redact logs/traces</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">retention + erasure honoured across index, memory,</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">backups, fine-tune sets; residency pinned per region</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>data protection:
   classify data --&gt; minimise what enters prompts/context
         --&gt; ACL before retrieval (never filter after generation)
         --&gt; encrypt in transit/at rest; redact logs/traces
         --&gt; retention + erasure honoured across index, memory,
-            backups, fine-tune sets; residency pinned per region</code></pre>
+            backups, fine-tune sets; residency pinned per region</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: an HR assistant answering policy questions over documents with mixed sensitivity, including salary bands restricted to managers. Initial build indexes everything into one collection; a test employee account retrieves salary-band chunks — permission failure. Remediation: documents carry ACL metadata at ingestion; retrieval filters by caller groups inside the vector query; salary docs move to a separate index only manager-scoped tokens can query; semantic cache keys include permission scope; PII scanner redacts employee IDs pasted into questions before provider calls; traces store redacted prompts with 30-day TTL; deletion test proves removing a document purges chunks, embeddings and cache entries within an hour. A quarterly access review re-certifies group mappings, because stale group membership is the quiet failure mode.</p>
 <p>Privacy engineering also covers the development lifecycle: synthetic or masked data in lower environments, access reviews for production datasets, and training-data records showing lawful basis per source. Data-subject rights workflows need runbooks with owners and deadlines, tested with dummy requests. When a new AI feature is proposed, a short data-protection impact assessment at design time is far cheaper than retrofitting controls after launch.</p>
@@ -518,6 +544,22 @@ cache_key = hash(tenant, permissions_scope, prompt_version, normalised_prompt)</
 <p><strong>Q: Redact or tokenise?</strong> A: Redact when values are not needed downstream; vault-tokenise when workflow must re-identify, with strict access control on the vault.</p>
 <p><strong>Q: How do you honour deletion requests?</strong> A: Data map of every copy — documents, chunks, embeddings, caches, logs, datasets, backups — with propagation jobs and verification tests.</p>
 <p><strong>Q: What do you check before sending data to a provider?</strong> A: Retention/training terms, region, sub-processors, security certifications, DPA, and whether zero-retention is actually enabled.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="why-embeddings-and-caches-are-copies-not-derivatives">Why embeddings and caches are copies, not derivatives</h3>
+<p>An embedding is a lossy compression of its source text, and lossy is not the same as anonymous. Given access to the embedding model, an attacker can optimise a candidate text whose embedding approaches a target vector, recovering much of the original wording — enough to expose names, figures and diagnoses. Membership inference is cheaper still: checking whether a known person's record is in the index by measuring cosine similarity \(\cos(\theta)\) to a probe. Caches create a second, quieter copy. A semantic cache that returns a previous answer without re-checking permissions effectively publishes that answer to whoever asks a similar question, and its key design decides whether that is a feature or a breach. The governing principle is inheritance: every derived artefact — chunk, embedding, cache entry, trace, fine-tuning example — carries the classification, ACL and retention clock of its source:</p>
+<div class="math-display">\[\text{policy}(\text{derived}) = \text{policy}(\text{source}), \qquad \text{delete}(\text{source}) \Rightarrow \text{delete}(\text{all derived})\]</div>
+<p>If your pipeline cannot enumerate the derived artefacts for a given document, it cannot honour deletion, and that gap should be treated as a launch blocker for regulated data rather than a backlog item.</p>
+<h3 id="quantified-scenario-a-legal-discovery-assistant">Quantified scenario: a legal-discovery assistant</h3>
+<p>Imagine indexing 1.4 million documents for a law firm, averaging 6 chunks each — 8.4 million vectors. A client matter closes and its 22,000 documents must be purged. With lineage metadata, deletion targets about 132,000 vectors plus cache entries, verifiable by sampling queries that must return nothing from that matter. Sensitivity: vary the chunking so overlap doubles chunk count to 12 per document. Storage and index cost roughly double, retrieval recall improves marginally, but the deletion surface also doubles and purge verification time grows; worse, overlapping chunks mean a redacted passage may survive inside a neighbouring chunk that straddles the redaction boundary. Now vary retention instead: keeping prompt traces for 180 days rather than 30 multiplies the volume of client text sitting in the observability tool by six, for debugging value that decays after the first fortnight. Both variations show the same shape — convenience parameters set early quietly set the size of the liability.</p>
+<h3 id="edge-cases-engineers-miss">Edge cases engineers miss</h3>
+<p>PII hides in filenames, image EXIF data, spreadsheet cell comments and document metadata, not just body text. Redaction that replaces a name but leaves a rare job title plus city plus date still identifies the person — quasi-identifiers combine. Backups restore deleted data unless deletion tombstones replay after restore. Fine-tuning on support transcripts bakes personal data into weights where no delete key exists; the only remedy is retraining. Provider-side copies count too: an API with 30-day abuse-monitoring retention is a data location your register must list. Finally, group membership sync lag means a transferred employee may retain retrieval access for hours after their role changes, which matters most exactly when someone leaves under a cloud.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If a document's ACL cannot be expressed as metadata the vector store can filter on, then keep it out of the shared index and use a separate collection. If deletion of a test document cannot be verified across index, cache and traces within your stated window, then do not ingest regulated data until it can. If redaction recall on a labelled sample falls below about 98% for direct identifiers, then add a second detector or human review for that data class. If a workflow needs real values downstream, then tokenise into a vault with its own access control instead of sending raw values to the model. If trace retention exceeds 30 days, then justify it in writing and redact prompts before storage. If a provider cannot contractually commit to no training on your inputs and a defined retention period, then route confidential data elsewhere or self-host.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Regulation (EU) 2016/679 (GDPR), EUR-Lex — https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32016R0679</li>
+<li>NIST Privacy Framework — https://www.nist.gov/privacy-framework</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Map every copy: prompts, embeddings, caches, traces, datasets, backups.</li>
@@ -527,7 +569,7 @@ cache_key = hash(tenant, permissions_scope, prompt_version, normalised_prompt)</
 <li>TTLs plus tested deletion propagation; audit access without logging the data.</li>
 </ul></article><nav class='pager'><a href='0277-tool-agent-security.html'>&larr; Tool/agent security</a><a class='next' href='0279-guardrails-classifiers-policy-enforcement.html'>Guardrails: classifiers &amp; policy enforcement &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#why-embeddings-and-caches-are-copies-not-derivatives'>Why embeddings and caches are copies, not derivatives</a><a class='toc-3' href='#quantified-scenario-a-legal-discovery-assistant'>Quantified scenario: a legal-discovery assistant</a><a class='toc-3' href='#edge-cases-engineers-miss'>Edge cases engineers miss</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

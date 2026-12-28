@@ -4,6 +4,9 @@
 <title>Governance engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="governance-engineering">Governance engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Governance engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,666 words · ~8 min read</div><article><h1 id="governance-engineering">Governance engineering</h1>
 <blockquote>L7. AI security, safety &amp; governance engineering (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Governance engineering turns AI policy and regulation into working systems: a model/use-case inventory, risk tiering, eval evidence requirements, approval workflows, audit trails, incident response, and monitoring that prove controls operate continuously. It translates frameworks and laws — EU AI Act risk categories, India's DPDP Act, MAS FEAT principles in Singapore finance, NIST AI RMF, ISO/IEC 42001 — into technical artefacts engineers produce and auditors can inspect.</p>
@@ -491,12 +494,35 @@
 promotion gate: eval_pack complete AND approvals current AND monitoring live</code></pre>
 <p>Metrics for governance itself: inventory coverage, overdue reviews, eval-gate bypasses, incident time-to-detect/respond, audit finding closure.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  governance engineering:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">governance engineering:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">policy (risk tier per use case)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">controls in code:</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">approval gates, audit logs, eval thresholds, data rules</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">evidence generated automatically (traces, reports)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">review cadence + incident process</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">governance that lives in documents only, governs nothing</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>governance engineering:
   policy (risk tier per use case) --&gt; controls in code:
   approval gates, audit logs, eval thresholds, data rules
         --&gt; evidence generated automatically (traces, reports)
         --&gt; review cadence + incident process
-  governance that lives in documents only, governs nothing</code></pre>
+  governance that lives in documents only, governs nothing</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a lender adds an LLM to summarise credit files and draft decline reasons. Risk tiering classifies it high-risk: it influences credit decisions and generates customer-facing reasons. Controls implemented: model inventory entry with owner and data classes; fairness evaluation across protected-group proxies on 2,000 historical files; requirement that decline reasons cite verifiable file facts and pass a groundedness check; human underwriter approves every decline; decision logs retain inputs, model version, output and approver for audit; customer disclosure and appeal route; quarterly re-evaluation and drift monitoring on approval rates by segment. When a provider model update shifts reason wording, the material-change gate forces re-approval before production. The launch takes two extra weeks and passes audit without findings — governance as engineering, not paperwork after the fact.</p>
 <p>Culture determines whether governance survives deadline pressure. Publish the inventory and review outcomes internally, celebrate teams that surface risks early, and measure governance service levels — review turnaround times — so compliance is not a bottleneck teams route around. Train product and engineering leads on tiering with worked examples from their own roadmap, and revisit tiers as autonomy, scale or regulation changes.</p>
@@ -516,6 +542,22 @@ promotion gate: eval_pack complete AND approvals current AND monitoring live</co
 <p><strong>Q: What is in an eval evidence pack?</strong> A: Golden-set and slice results, fairness analysis, red-team findings, guardrail metrics, data provenance, limitations, exact versions evaluated.</p>
 <p><strong>Q: How do you handle a material model change?</strong> A: Re-run evidence, re-approve at the tier's level, staged rollout, compare monitoring against pre-change baselines.</p>
 <p><strong>Q: What does good human oversight look like?</strong> A: Approvers with context, time and authority, meaningful override rates monitored, and accountability assigned to a named owner.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="risk-tiering-as-a-control-allocation-problem">Risk tiering as a control-allocation problem</h3>
+<p>Governance budgets — reviewer hours, eval effort, legal attention — are finite, so tiering is really an allocation mechanism: spend scrutiny where expected harm is highest. A usable scoring sketch multiplies four factors, each rated for the use case rather than the model:</p>
+<div class="math-display">\[\text{risk} \approx \text{impact per decision} \times \text{decisions per period} \times \text{autonomy} \times \text{irreversibility}\]</div>
+<p>The multiplicative form matters because a single near-zero factor collapses the total: a fully reversible internal drafting tool with a human approving every output needs light controls even at huge volume, while a low-volume tool that autonomously denies credit needs heavy ones. Additive scorecards, by contrast, let high volume compensate for low impact and drag trivial tools into heavyweight review, which teaches teams to route around governance. Tier boundaries should therefore be set by the worst factor, not the average: any use case touching credit, hiring, health, biometrics or children's data starts at the top tier regardless of how benign the demo looks. Re-tiering triggers — new autonomy, new data class, tenfold volume growth, model swap — matter as much as the initial classification, because systems drift upward in risk one small feature at a time.</p>
+<h3 id="numbers-governing-a-portfolio-of-use-cases">Numbers: governing a portfolio of use cases</h3>
+<p>Imagine a company with 140 registered AI use cases: 95 low tier, 35 medium, 10 high. If review effort is 2 hours for low, 16 for medium and 80 for high (impact assessment, fairness eval, legal sign-off), initial governance load is \(95 \times 2 + 35 \times 16 + 10 \times 80 = 1{,}550\) hours. Sensitivity: suppose shadow-AI discovery finds 60 unregistered tools, mostly low tier but including 3 high-tier ones a team adopted directly. Load rises by roughly \(50 \times 2 + 7 \times 16 + 3 \times 80 = 452\) hours — a 29% increase driven disproportionately by the three high-tier surprises. Vary a different input: automate evidence collection so medium reviews drop from 16 to 9 hours and high from 80 to 55. Total load falls to \(190 + 315 + 550 = 1{,}055\) hours, saving about a quarter of a person-year annually. The sensitivity message for leadership is that discovery and automation dominate headcount arguments; hiring more reviewers is the least effective lever.</p>
+<h3 id="failure-modes-in-the-machinery-itself">Failure modes in the machinery itself</h3>
+<p>Approval gates decay into rubber stamps when approvers lack time, context or the authority to say no — monitor override and rejection rates; a gate that never blocks anything is measuring nothing. Evidence packs go stale silently when they describe a model version no longer deployed. Inventories rot when registration is voluntary and unrewarded, while procurement and expense data would reveal the shadow tools nobody declared. Incident playbooks fail at the seams: quality collapse is detected by users on social media before dashboards fire, and regulatory notification clocks start before legal is looped in. Disclosure duties are implemented as a banner nobody reads, while the consequential decision path offers no appeal route. Each failure is a control that exists on paper and not in the pipeline.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If a use case can affect access to credit, work, housing, healthcare or education, then classify it high tier by default and require fairness evaluation plus human oversight design before pilot. If eval evidence does not name the exact model, prompt and config versions deployed, then block promotion until it does. If approvals have no expiry, then set review dates of at most twelve months, shorter for high tier, and re-trigger on material change. If a gate's rejection rate is zero over a quarter, then audit whether it can actually block, and give approvers the time and information to use it. If inventory coverage cannot be cross-checked against procurement, SSO and API-key records, then assume shadow AI exists and go looking. If an incident involves personal data or consequential decisions, then start the regulatory notification clock immediately and let legal stand it down, not the reverse.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework</li>
+<li>Regulation (EU) 2024/1689 (EU AI Act), EUR-Lex — https://eur-lex.europa.eu/legal-content/EN/TXT/?uri=CELEX%3A32024R1689</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Inventory every use case with owner, data, autonomy, risk tier.</li>
@@ -525,7 +567,7 @@ promotion gate: eval_pack complete AND approvals current AND monitoring live</co
 <li>Material changes re-trigger evidence and approval; reviews expire.</li>
 </ul></article><nav class='pager'><a href='0280-supply-chain.html'>&larr; Supply chain</a><a class='next' href='0282-python-production-fluency.html'>Python production fluency &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#risk-tiering-as-a-control-allocation-problem'>Risk tiering as a control-allocation problem</a><a class='toc-3' href='#numbers-governing-a-portfolio-of-use-cases'>Numbers: governing a portfolio of use cases</a><a class='toc-3' href='#failure-modes-in-the-machinery-itself'>Failure modes in the machinery itself</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

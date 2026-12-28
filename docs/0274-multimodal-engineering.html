@@ -4,6 +4,9 @@
 <title>Multimodal engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="multimodal-engineering">Multimodal engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Multimodal engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,651 words · ~8 min read</div><article><h1 id="multimodal-engineering">Multimodal engineering</h1>
 <blockquote>L6. Models, post-training &amp; inference (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Multimodal engineering builds systems that perceive and produce more than text: vision-language models (VLMs) reading documents, screenshots and photos; document AI combining OCR, layout analysis and extraction; image generation and editing; audio and video understanding. The engineering core is preprocessing, resolution/token budgeting, grounding outputs to source regions, and evaluating per-modality failure modes rather than trusting a single demo.</p>
@@ -492,12 +495,38 @@ extraction confidence = f(OCR confidence, VLM self-consistency, validator pass)
 route to human if confidence &lt; threshold tuned to error cost</code></pre>
 <p>Evaluation needs modality-specific golden sets: scanned vs born-digital documents, rotated/low-contrast images, handwriting, charts, screenshots at production resolution. Metrics: field-level extraction accuracy, grounding accuracy (does the cited box contain the value?), hallucination rate on absent fields, and latency/cost per page.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  multimodal engineering:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">multimodal engineering:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">inputs: text | image | audio | video | documents</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="206" text-anchor="middle">[encoders</text>
+<line class="dg-arrow" x1="258" y1="202" x2="306" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">shared representation]</text>
+<line class="dg-arrow" x1="554" y1="202" x2="602" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="182" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="206" text-anchor="middle">[LLM core]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">outputs: text | structured fields | audio | image</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">engineering: preprocessing per modality, token cost per image/</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">minute, evals per modality pair, graceful text fallback</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>multimodal engineering:
   inputs: text | image | audio | video | documents
         --&gt; [encoders -&gt; shared representation] --&gt; [LLM core]
         --&gt; outputs: text | structured fields | audio | image
   engineering: preprocessing per modality, token cost per image/
-  minute, evals per modality pair, graceful text fallback</code></pre>
+  minute, evals per modality pair, graceful text fallback</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: processing 20,000 supplier invoices/month. Pure VLM extraction: 92% field accuracy, but totals fields hallucinated on 3% of low-quality scans and no coordinates for audit. Hybrid pipeline: OCR with boxes, VLM schema extraction constrained to OCR text, validator checking line items sum to total within 0.01, confidence routing. Field accuracy rises to 97.5%; 6% of invoices go to human review, mostly genuinely ambiguous scans; every extracted field carries a bounding box auditors can click. Cost per invoice is hypothetically $0.03 versus $0.45 for full manual entry. A screenshot-understanding feature in the same product fails initially because images are downscaled to 768px wide, making 11px text illegible; cropping UI regions before sending fixes accuracy without changing models — a preprocessing win, not a model win.</p>
 <p>Accessibility and internationalisation are multimodal concerns too: alt-text quality for generated images, OCR accuracy across scripts and languages, and VLM performance on non-Western document layouts all need slices in the golden set. Store original media with retention rules, since images and audio carry biometric and location metadata; strip EXIF data and govern face-containing content explicitly rather than discovering it in an audit.</p>
@@ -517,6 +546,22 @@ route to human if confidence &lt; threshold tuned to error cost</code></pre>
 <p><strong>Q: How do you detect hallucinated fields?</strong> A: Require evidence bounding boxes, cross-check against OCR text, self-consistency sampling, validators, and absent-field tests in the golden set.</p>
 <p><strong>Q: What breaks in video understanding?</strong> A: Temporal sampling gaps, audio-visual misalignment, long-video token cost; mitigate with scene detection, transcript alignment, hierarchical summarisation.</p>
 <p><strong>Q: How do you evaluate multimodal systems?</strong> A: Stratified golden sets by quality/layout/modality, field-level and grounding metrics, hallucination rate, cost/latency per item.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="resolution-is-a-token-budget-in-disguise">Resolution is a token budget in disguise</h3>
+<p>A vision encoder cuts an image into patches — commonly \(14 \times 14\) or \(16 \times 16\) pixels — then merges or projects them into visual tokens. For an image of width \(W\) and height \(H\) with patch size \(p\) and a merge factor \(m\), the token count scales as:</p>
+<div class="math-display">\[N_{\text{vis}} \approx \frac{W \cdot H}{p^2 \cdot m}\]</div>
+<p>The quadratic term is the trap: doubling resolution in each dimension quadruples visual tokens, and attention cost over the combined sequence grows faster still. Legibility, meanwhile, depends on how many patches a character spans. A glyph 10 pixels tall inside a 14-pixel patch grid is sub-patch detail; the encoder may preserve some of it, but small-print tables and footnotes sit exactly in this danger zone. This is why cropping beats upscaling: cropping a region of interest to one quarter of the frame and rendering it at the same pixel dimensions multiplies effective resolution on that region by four in area terms, at unchanged token cost. Tiling strategies in production VLMs formalise this, but the engineer still chooses what gets tiled — a full-page tile grid wastes tokens on margins and logos while starving the dense table that carries the answer.</p>
+<h3 id="worked-numbers-reading-utility-bills">Worked numbers: reading utility bills</h3>
+<p>Suppose a service extracts readings from 90,000 photographed meter bills monthly. Sending each full photo at high resolution costs a hypothetical 2,048 visual tokens and yields 94% field accuracy; a two-stage pipeline first runs a cheap detector to crop the meter window and the billing table, sending two crops totalling 768 tokens, and accuracy rises to 97% because digits are larger relative to patches. At a hypothetical blended price of $3 per million input tokens, token cost falls from about $553 to $207 monthly, while errors drop from 5,400 to 2,700 records. Sensitivity check: vary photo quality so that 20% of submissions are blurry or skewed. Detector crops then misalign on perhaps a third of those, and pipeline accuracy on that slice falls to 85%, dragging overall accuracy to roughly \(0.8 \times 97 + 0.2 \times 85 = 94.6\%\) — barely better than the naive approach, though still cheaper. The fix that sensitivity analysis points to is a quality gate: if blur or skew metrics fail, request a retake or route to humans, rather than spending more tokens on an unreadable image.</p>
+<h3 id="failure-modes-beyond-blur">Failure modes beyond blur</h3>
+<p>Charts mislead in a specific way: VLMs read axis labels and legends plausibly but interpolate bar heights poorly, so quantitative chart questions need data-table extraction or code-based measurement, not eyeballing. Handwriting and non-Latin scripts degrade unevenly across models, and an aggregate accuracy number hides a failing language slice. Screenshots introduce stale-state risk — the model describes the UI element that usually sits in a corner rather than the one rendered. Generated images bring their own edge: text rendered inside images is frequently misspelled, and editing models drift identity across iterations. Audio-visual inputs add synchronisation errors, where the transcript belongs to a different moment than the sampled frame being described.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If the smallest text that matters spans fewer than about two patches at your chosen resolution, then crop or tile before considering a larger model. If visual tokens exceed roughly 60% of total input tokens on a text-heavy task, then test whether OCR text plus a low-resolution image matches accuracy at a fraction of the cost. If a field must be auditable, then require a bounding box and verify the box actually contains the returned value on a sampled basis; grounding accuracy below 95% means the citation feature is theatre. If absent-field hallucination exceeds 1% on your golden set, then add explicit null options and absent-field test cases before launch. If per-item cost is dominated by pages or frames nobody reads, then add a retrieval or scene-detection filter and measure recall of the filter separately. If users submit phone photos, then build the golden set from phone photos — clean scans will flatter every metric you report.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Learning Transferable Visual Models From Natural Language Supervision (CLIP) — https://arxiv.org/abs/2103.00020</li>
+<li>Visual Instruction Tuning (LLaVA) — https://arxiv.org/abs/2304.08485</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Visual tokens scale with tiles/resolution; crop before you upscale model size.</li>
@@ -526,7 +571,7 @@ route to human if confidence &lt; threshold tuned to error cost</code></pre>
 <li>Video: frame sampling rate defines what can possibly be seen; align transcript.</li>
 </ul></article><nav class='pager'><a href='0273-structured-generation.html'>&larr; Structured generation</a><a class='next' href='0275-voice-agents.html'>Voice agents &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#resolution-is-a-token-budget-in-disguise'>Resolution is a token budget in disguise</a><a class='toc-3' href='#worked-numbers-reading-utility-bills'>Worked numbers: reading utility bills</a><a class='toc-3' href='#failure-modes-beyond-blur'>Failure modes beyond blur</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

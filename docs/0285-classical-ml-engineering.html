@@ -4,6 +4,9 @@
 <title>Classical ML engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="classical-ml-engineering">Classical ML engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Classical ML engineering</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,621 words · ~8 min read</div><article><h1 id="classical-ml-engineering">Classical ML engineering</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Classical ML engineering is building predictive models on structured data — scikit-learn pipelines, gradient boosting (XGBoost/LightGBM), logistic regression — with rigorous train/validation/test discipline, leakage prevention, probability calibration, threshold selection by cost, model serving, and drift monitoring. In finance and operations these models still outperform LLMs on tabular prediction: cheaper, faster, calibrated, explainable, and auditable.</p>
@@ -492,12 +495,35 @@ calibration: among cases scored 0.8, ~80% should be positive (reliability curve,
 precision = TP/(TP+FP)   recall = TP/(TP+FN)   choose threshold by cost, not F1 habit</code></pre>
 <p>Calibration (Platt/isotonic) matters when scores feed pricing, limits or expected-loss maths; ranking metrics alone hide miscalibration. Handle imbalance with class weights, threshold choice and PR metrics rather than naive oversampling that distorts probabilities. Serving: package model plus preprocessing as one pipeline artefact, version it, expose a REST endpoint with input validation, log features and scores for monitoring. Drift monitoring tracks feature distributions (PSI), score distributions, and outcome rates as labels mature; retraining triggers combine schedule, drift thresholds and performance decay, with champion-challenger evaluation before promotion. Explainability: feature importance, SHAP values for individual decisions, reason codes for regulated declines.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  classical ML engineering:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">classical ML engineering:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">tabular problem</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">[features + gradient boosting/logistic]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">often beats LLM on cost, latency, calibration</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">hybrid: ML scores (fraud/credit/churn) + LLM explains/acts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">keep: train/serve consistency, drift monitoring, champion/</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">challenger -- the LLM stack still needs these disciplines</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>classical ML engineering:
   tabular problem --&gt; [features + gradient boosting/logistic]
         --&gt; often beats LLM on cost, latency, calibration
   hybrid: ML scores (fraud/credit/churn) + LLM explains/acts
   keep: train/serve consistency, drift monitoring, champion/
-  challenger -- the LLM stack still needs these disciplines</code></pre>
+  challenger -- the LLM stack still needs these disciplines</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: card-fraud model scoring 2M transactions/day, fraud rate 0.08%. A model with ROC-AUC 0.97 sounds excellent, yet at a threshold catching 80% of fraud it flags 0.6% of transactions — 12,000 alerts/day, precision near 11%, overwhelming analysts. Cost analysis: fraud loss avoided per catch averages $180 hypothetically, analyst review costs $6, false decline costs $25 in lost margin and churn risk. Optimising expected cost instead of F1 selects a threshold with 68% recall, 0.15% alert rate and auto-decline only above a high-precision band, with mid-band step-up authentication. Calibration check shows scores of 0.9 correspond to 62% actual fraud, so isotonic calibration is applied before scores feed expected-loss reporting. Label delay of 30 days means performance monitoring uses early signals (decline outcomes, customer reports) plus mature-label evaluation monthly.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -516,6 +542,22 @@ precision = TP/(TP+FP)   recall = TP/(TP+FN)   choose threshold by cost, not F1 
 <p><strong>Q: ROC-AUC vs PR-AUC for fraud?</strong> A: PR-AUC is more informative with rare positives because ROC can look strong while precision is unusable.</p>
 <p><strong>Q: What is calibration and why care?</strong> A: Predicted probabilities matching observed frequencies; required when scores drive pricing, limits or expected-loss calculations.</p>
 <p><strong>Q: How do you monitor a model with delayed labels?</strong> A: Feature/score drift (PSI), early proxy outcomes, mature-label evaluation on a lagged cadence, champion-challenger before replacement.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="the-threshold-is-where-the-money-is">The threshold is where the money is</h3>
+<p>A classifier outputs a score; the business decision needs a threshold, and the optimal threshold falls out of the cost matrix rather than from convention. For a calibrated probability \(p\) of the positive class, acting (flagging, declining, reviewing) costs \((1-p) \cdot C_{FP}\) in expectation, while not acting costs \(p \cdot C_{FN}\). Act when the former is smaller:</p>
+<div class="math-display">\[(1-p) C_{FP} &lt; p C_{FN} \quad\Longleftrightarrow\quad p &gt; \frac{C_{FP}}{C_{FP} + C_{FN}}\]</div>
+<p>If a false alarm costs $8 in review time and a miss costs $240 in losses, the threshold is \(8/248 \approx 0.032\) — nowhere near 0.5. This derivation also exposes why calibration is load-bearing: the formula consumes \(p\) as a true probability, so a score of 0.032 must actually mean a 3.2% event rate. Gradient boosting scores are notoriously pushed toward extremes; Platt scaling fits a logistic map on validation data, isotonic regression fits a monotone step function, and both must be fitted on data the model did not train on, ideally a later time slice. Ranking metrics like ROC-AUC are invariant to monotone transforms, so they cannot detect the miscalibration that wrecks threshold economics.</p>
+<h3 id="worked-numbers-churn-intervention">Worked numbers: churn intervention</h3>
+<p>Take a subscription business with 500,000 customers, monthly churn base rate 2.4%, and a retention offer costing $15 per targeted customer that saves 18% of would-be churners who receive it, each save worth $260 in margin. Targeting everyone costs $7.5 million to save \(500{,}000 \times 0.024 \times 0.18 = 2{,}160\) customers worth about $562,000 — obviously wasteful. A model targeting the riskiest 5% (25,000 customers) captures, say, 45% of churners: expected saves \(12{,}000 \times 0.45 \times 0.18 = 972\), worth $252,720 against $375,000 of offer cost — still negative, because the offer is expensive relative to its success rate. Sensitivity: vary offer cost down to $6 (a cheaper perk) and targeting the top 5% costs $150,000 against the same $252,720 — now profitable. Vary save rate instead: at 30% effectiveness with the $15 offer, value rises to $421,200 against $375,000, marginally positive. Vary targeting precision: if the model improves so the top 5% captures 60% of churners, saves reach 1,296 worth $336,960 — still short at $15. The uncomfortable insight is that model quality was never the binding constraint; offer economics were, and no AUC improvement rescues a negative-margin intervention.</p>
+<h3 id="edge-cases-in-production-ml">Edge cases in production ML</h3>
+<p>Feedback loops corrupt training data: a credit model that declines applicants never observes whether they would have repaid, so retraining data confirms its own prejudices — the reject-inference problem. Label delay means this month's performance report describes a model from two versions ago. Concept drift can be abrupt (a pricing change, a new fraud ring) rather than gradual, so drift monitors need step-change alarms, not just slow PSI trends. High-cardinality categorical features leak through target encoding computed without cross-validation folds. Serving-time feature defaults for missing values must match training-time handling exactly, or a pipeline outage silently shifts every score. Fairness constraints may require different effective thresholds per group to equalise error rates, which must be a deliberate, documented policy choice.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>If scores feed money decisions, then calibrate on a held-out time slice and report Brier score and reliability curves beside ranking metrics. If the cost ratio \(C_{FN}/C_{FP}\) exceeds about 5, then set the threshold from the cost formula and validate alert volume against operational capacity. If positives are under roughly 1% of data, then optimise and report PR-AUC and precision at fixed recall, not accuracy or ROC-AUC alone. If labels arrive with delay, then monitor feature and score drift daily and mature-label performance on the delay cadence, never declaring victory early. If retraining data is generated by the model's own decisions, then maintain a randomised exploration slice to keep outcomes observable. If a challenger does not beat the champion on a future time slice at the operating threshold, then it does not ship, whatever its aggregate AUC says.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>XGBoost: A Scalable Tree Boosting System — https://arxiv.org/abs/1603.02754</li>
+<li>scikit-learn Documentation: Probability Calibration — https://scikit-learn.org/stable/modules/calibration.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Time-based splits; audit every feature for leakage at prediction time.</li>
@@ -525,7 +567,7 @@ precision = TP/(TP+FP)   recall = TP/(TP+FN)   choose threshold by cost, not F1 
 <li>Monitor PSI drift, score shift, mature outcomes; champion-challenger promotion.</li>
 </ul></article><nav class='pager'><a href='0284-data-engineering.html'>&larr; Data engineering</a><a class='next' href='0286-cloud-and-deployment.html'>Cloud and deployment &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#the-threshold-is-where-the-money-is'>The threshold is where the money is</a><a class='toc-3' href='#worked-numbers-churn-intervention'>Worked numbers: churn intervention</a><a class='toc-3' href='#edge-cases-in-production-ml'>Edge cases in production ML</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

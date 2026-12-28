@@ -4,6 +4,9 @@
 <title>MCP sampling and roots: deprecated features and migrations · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-sampling-and-roots-deprecated-features-and-migrations">MCP sampling and roots: deprecated features and migrations</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP sampling and roots: deprecated features and migrations</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,629 words · ~8 min read</div><article><h1 id="mcp-sampling-and-roots-deprecated-features-and-migrations">MCP sampling and roots: deprecated features and migrations</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Sampling and roots were early MCP client features. Sampling let a server request LLM completions from the host's model — borrowing the host's intelligence mid-tool-call. Roots let hosts tell servers which filesystem directories they may access. Both are deprecated in newer protocol revisions (sampling and roots deprecated as of the 2026-07-28 revision in the draft lineage): servers should call model provider APIs directly, and filesystem boundaries should be expressed via tool parameters, resource URIs and server configuration instead.</p>
@@ -493,12 +496,44 @@ old: host --roots/list--&gt; server (please stay in these dirs)
 new: tool args + resource URIs + server-side allowlist + sandbox enforcement</code></pre>
 <p>The general lesson: protocol features that delegate cost, credentials or enforcement across trust boundaries age poorly; explicit ownership ages well.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  deprecated in MCP 2026-07-28 (removable &gt;= 2027-07-28):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">deprecated in MCP 2026-07-28 (removable &gt;= 2027-07-28):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">sampling (server asks host model)</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">call provider API directly</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">roots (client-declared dirs)</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">&gt; tool args / server config</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">logging</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">&gt; stderr / OpenTelemetry</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="374" text-anchor="middle">OAuth Dynamic Client Registration</text>
+<line class="dg-arrow" x1="406" y1="370" x2="454" y2="370" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="350" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="374" text-anchor="middle">Client ID Metadata Docs</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">deprecated != removed: migrate on your schedule, within window</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>deprecated in MCP 2026-07-28 (removable &gt;= 2027-07-28):
   sampling (server asks host model) --&gt; call provider API directly
   roots (client-declared dirs) ------&gt; tool args / server config
   logging ----------------------------&gt; stderr / OpenTelemetry
   OAuth Dynamic Client Registration --&gt; Client ID Metadata Docs
-  deprecated != removed: migrate on your schedule, within window</code></pre>
+  deprecated != removed: migrate on your schedule, within window</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a document-processing MCP server uses sampling to summarise extracted text with the host's model. Problems surface in enterprise review: summaries bill to whichever user connected, data-processing terms are the host's not the vendor's, and a prompt-injected document can steer the borrowed model. Migration: the server calls a provider API directly with its own key, a pinned small model, per-tenant budgets and redaction before summarisation; hosts see identical tool signatures. Roots usage — the server asked hosts for workspace directories — is replaced by explicit file resource URIs the user selects, plus a server-side allowlist and path validation; a test with <code>../</code> traversal and symlinks verifies enforcement. Rollout keeps sampling fallback for one release behind capability detection, logs its usage to zero, then removes it.</p>
@@ -518,6 +553,18 @@ new: tool args + resource URIs + server-side allowlist + sandbox enforcement</co
 <p><strong>Q: How do you migrate without breaking hosts?</strong> A: Capability/version detection, dual support for a window, usage logging, published removal schedule, clear errors after removal.</p>
 <p><strong>Q: What changes in trust boundaries after migration?</strong> A: Server operator owns model spend, data terms and filesystem enforcement; host mediates consent and tool approval only.</p>
 <p><strong>Q: When might host-orchestrated generation still be right?</strong> A: When the host's context/model is the point — server returns structured data, host model reasons, tools remain deterministic.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Deprecation is a cost-transfer decision, and sampling shows why. Under sampling, a server's model spend lands on whichever host user happens to connect, so the server operator's marginal cost per request is near zero while the aggregate cost is real but invisible to them. That invisibility removes every incentive to economise: no reason to cache, truncate inputs, pick a smaller model or set <code>maxTokens</code> tightly. Moving the call into the server makes the operator's bill proportional to their design choices, which is precisely the feedback loop you want. The migration arithmetic is then straightforward — the server's new monthly model bill is calls times tokens times unit price, and it should be forecast before the switch, not discovered after.</p>
+<div class="math-display">\[\text{monthly cost}=N_{\text{calls}}\times\left(T_{\text{in}}p_{\text{in}}+T_{\text{out}}p_{\text{out}}\right), \qquad \text{budget per tenant}=\frac{\text{monthly cost}}{\text{active tenants}}\]</div>
+<p>Roots had the mirror-image problem: enforcement by politeness. A host declaring roots tells a well-behaved server where to work, but the server process typically runs with the user's full filesystem permissions, so a buggy or malicious server can read outside the roots and the protocol provides no mechanism to stop it. Replacing roots with explicit parameters only helps if the server then enforces an allowlist itself — canonicalising paths, resolving symlinks before checking the prefix, and rejecting traversal — or runs inside an OS sandbox where the boundary is real. The general principle: a boundary that the constrained party can ignore is documentation, not security.</p>
+<p>Consider a hypothetical contract-review server migrating off sampling. It handles 35,000 documents a month; each summarisation sends about 6,000 input tokens and returns 400. At illustrative prices of $0.50 per million input tokens and $1.50 per million output, monthly cost is $35{,}000\times(0.003+0.0006)\approx$126$ — trivial, which is exactly why owning the call is attractive: the operator gains model pinning, redaction and logs for pocket change. Sensitivity check: if documents grow tenfold to 60,000 input tokens, cost rises to about $1,071 a month, and suddenly chunking, caching by document hash and a smaller extraction model become worthwhile engineering. Under sampling, that tenfold growth would have been billed silently to thousands of host users, none of whom could see or control it. The roots side has a similar sensitivity: an allowlist check that compares raw string prefixes passes <code>/workspace/../.ssh</code> style traversal, so the check must run on the canonicalised, symlink-resolved path or it is decorative.</p>
+<p>Migration edge cases: hosts that never implemented sampling capability detection will send errors your fallback must handle gracefully during the transition window. Direct provider calls introduce a new secret to protect — a key embedded in a distributed local server package is effectively public, so local servers should read the user's own key from environment or keychain, while remote servers use workload identity. Data-residency terms change when the server operator becomes the model customer; enterprise reviewers will ask whose subprocessors now see the data. Removing roots support can break hosts that relied on it to scope a server, so the replacement (explicit paths, resource URIs, config) needs documentation and a clear error when neither is provided. Logging deprecated-path usage is what turns a guessed removal date into an evidence-based one.</p>
+<p>Decision rules: if a server needs model inference, then it calls a provider directly with its own credentials, budgets and pinned model, full stop. If filesystem access is required, then enforce canonicalised allowlists server-side and test traversal and symlink escapes in CI. If deprecated-path usage is still above roughly 1% of sessions near the removal date, then extend dual support once, publicly, rather than breaking hosts silently. If the forecast model bill after migration exceeds the product's per-tenant margin, then add caching and input truncation before migrating, not after the first invoice. If a host genuinely owns the context and model choice, then invert the flow — server returns structured data, host reasons — instead of resurrecting sampling.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/sampling">MCP specification: Sampling</a></li>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/client/roots">MCP specification: Roots</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Sampling → direct provider API with server's own key, budget, logging.</li>
@@ -527,7 +574,7 @@ new: tool args + resource URIs + server-side allowlist + sandbox enforcement</co
 <li>Test traversal/symlink enforcement after roots migration.</li>
 </ul></article><nav class='pager'><a href='0291-mcp-elicitation-form-url-mode-and-multi-round-trip-requests.html'>&larr; MCP elicitation (form + URL mode) and multi round-trip requests</a><a class='next' href='0293-mcp-transports-stdio-vs-streamable-http.html'>MCP transports: stdio vs Streamable HTTP &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

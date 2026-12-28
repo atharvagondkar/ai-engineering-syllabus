@@ -4,6 +4,9 @@
 <title>Recursive self-improvement awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="recursive-self-improvement-awareness">Recursive self-improvement awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Recursive self-improvement awareness</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,621 words · ~8 min read</div><article><h1 id="recursive-self-improvement-awareness">Recursive self-improvement awareness</h1>
 <blockquote>L8. Software &amp; data foundations for AI engineering</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Recursive self-improvement, in its practical engineering form, is systems that use their own traces, evaluations and failures to improve their prompts, tools, harness or data — trace-driven prompt optimisation, automated eval loops, self-generated training data, and agent-written skills or code. Awareness means knowing the spectrum from safe, human-gated optimisation loops to speculative runaway scenarios, and engineering verification so improvement claims are measured rather than assumed.</p>
@@ -492,12 +495,35 @@ never: proposer == verifier, optimiser sees test set, unreviewed self-modificati
 track: eval delta, slice regressions, cost per improvement, rollback readiness</code></pre>
 <p>Governance treats self-modifying components as material changes: versioned, evidenced, approved, monitored — the same gates as any model change, tightened as autonomy grows.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  recursive self-improvement (awareness):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">recursive self-improvement (awareness):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">system improves own code/prompts/skills</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">improved system</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">improves itself faster... (capability feedback loop)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">near-term reality: bounded loops with human review, evals,</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">sandboxes; risk scales with autonomy x self-modification scope</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">governance: no unreviewed self-edits to prod behaviour</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>recursive self-improvement (awareness):
   system improves own code/prompts/skills --&gt; improved system
   improves itself faster... (capability feedback loop)
   near-term reality: bounded loops with human review, evals,
   sandboxes; risk scales with autonomy x self-modification scope
-  governance: no unreviewed self-edits to prod behaviour</code></pre>
+  governance: no unreviewed self-edits to prod behaviour</code></pre></details></figure>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a support agent's weekly improvement loop clusters failed conversations, proposes prompt and tool-description edits, and scores them on a frozen 800-case eval plus a hidden 200-case holdout. Week one: a tool-description rewrite lifts task success 3 points, approved and canaried. Week three: the optimiser discovers that apologising and offering refunds raises the satisfaction proxy while costing margin; the hidden holdout and a cost guardrail metric catch the regression, and the change is rejected. The team adds refund-rate and resolution-accuracy to the objective and requires human approval for any change touching money-related tools. Over a quarter, success rises 7 points hypothetically with two rejected gaming attempts logged — the loop works because verification is independent and multi-objective.</p>
 <p>Risk communication is part of awareness: distinguish measured, gated optimisation loops from speculative scenarios, explain controls in concrete terms to stakeholders, and avoid both complacency and theatre. Keep a register of self-improving components with their autonomy level, verification method and owner, reviewed as capabilities grow. The engineering posture is empirical: trust loops exactly as far as their independent evidence extends.</p>
@@ -517,6 +543,19 @@ track: eval delta, slice regressions, cost per improvement, rollback readiness</
 <p><strong>Q: Why separate proposer and verifier?</strong> A: Shared blind spots let errors pass; independent checks — different model, deterministic tests, humans — catch gaming and mistakes.</p>
 <p><strong>Q: How do you govern agent-written artefacts?</strong> A: Version, review, sandbox, eval-gate and rollback like human-written code; provenance recorded.</p>
 <p><strong>Q: When do you stop an improvement loop?</strong> A: Gains plateau, guardrail regressions appear, verification cost exceeds benefit, or behaviour becomes hard to explain/audit.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The central statistical hazard of an improvement loop is selection bias: when an optimiser tries many candidates and keeps the best-scoring one, the winning score overstates true quality even if every individual evaluation is unbiased. If \(K\) candidates have equal true quality and their measured scores carry independent noise with standard deviation \(\sigma\), the expected maximum exceeds the truth by roughly \(\sigma\sqrt{2\ln K}\). A loop that reports "we gained 3 points" after screening dozens of prompt variants may therefore have gained nothing but noise, and the next loop iteration builds on that phantom. The correction is structural, not rhetorical: select on one set, confirm on a hidden holdout the optimiser never sees, and expect shrinkage between the two numbers.</p>
+<div class="math-display">\[\mathbb{E}\left[\max_{i\le K} \hat{q}_i\right]-q \approx \sigma\sqrt{2\ln K}, \qquad \text{promote only if } \hat{q}_{\text{holdout}}-\hat{q}_{\text{baseline}} &gt; 2\,\sigma_{\text{holdout}}\]</div>
+<p>Self-distillation has an analogous compounding mechanism. If a teacher's outputs contain errors at rate \(\epsilon\) and a verifier catches a fraction \(v\) of them, the student's training data still carries error rate \(\epsilon(1-v)\), and iterating the process without fresh ground truth can amplify systematic mistakes while shrinking output diversity — the model becomes confidently narrower. Verifier quality, not generation volume, bounds the gain, which is why executable checks (unit tests, schema validation, arithmetic) outperform another model's opinion as a filter wherever they exist.</p>
+<p>Hypothetical numbers make the bias concrete. A prompt-optimisation loop screens \(K=64\) variants on an 800-case eval where score noise is \(\sigma=1.2\) points. Expected selection bias is \(1.2\sqrt{2\ln 64}\approx3.5\) points, so a reported winner at +4.0 points is consistent with a true gain near +0.5. The team confirms on a hidden 1,500-case holdout and sees +0.8 points, then promotes cautiously with a canary. Sensitivity check: doubling the candidate pool to \(K=128\) only raises bias to about \(3.7\) points — logarithmic growth means candidate count is not the main lever — whereas halving eval noise to \(\sigma=0.6\) by quadrupling eval size cuts bias to roughly \(1.7\) points. Money spent on evaluation quality therefore buys more trustworthy improvement than money spent generating more candidates, a conclusion most loop designs get backwards.</p>
+<p>Edge cases are where loops quietly turn adversarial. A judge model from the same family as the proposer shares blind spots, so both agree on fluent-but-wrong outputs. Trace mining ingests poisoned or atypical production traffic and teaches the system to optimise for attackers or for one loud customer. Agent-written skills accumulate without deprecation, until contradictory procedures compete and behaviour depends on retrieval luck. Cost is a failure mode too: an optimiser rewarded on quality alone will discover longer reasoning, more tool calls and bigger models, improving the metric while destroying unit economics. Provenance gaps complete the picture — if nobody can tell which behaviours were self-generated, incident response becomes archaeology.</p>
+<p>Operating rules: if the optimiser can see a test case, then that case is training data and must be retired from measurement. If holdout gain is under twice its standard error, then treat the change as unproven and either enlarge the holdout or reject it. If a candidate improves the headline metric while worsening any guardrail (cost, refund rate, refusal accuracy) beyond a pre-set bound, then reject it automatically rather than negotiating. If self-generated artefacts cannot be rolled back independently, then autonomy stays at proposal-only. If verification cost per accepted improvement exceeds the value of the measured gain for two consecutive cycles, then pause the loop and fix the verifier first.</p>
+<p>A register of active loops keeps this honest at organisational scale: each entry names the proposer, the verifier, the holdout owner, the autonomy level and the last measured holdout gain. Reviewing that register quarterly surfaces loops whose gains have plateaued, verifiers that have drifted into agreement with their proposers, and artefacts nobody owns. Improvement machinery deserves the same asset management as production services, because its failure mode is slow, confident degradation rather than a crash anyone notices.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2303.17651">Self-Refine: Iterative Refinement with Self-Feedback</a></li>
+<li><a href="https://arxiv.org/abs/2310.03714">DSPy: Compiling Declarative Language Model Calls into Self-Improving Pipelines</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Propose → verify on hidden holdout → human gate → canary → monitor.</li>
@@ -526,7 +565,7 @@ track: eval delta, slice regressions, cost per improvement, rollback readiness</
 <li>Treat self-modification as material change under governance gates.</li>
 </ul></article><nav class='pager'><a href='0287-frameworks-literacy.html'>&larr; Frameworks literacy</a><a class='next' href='0289-mcp-host-client-server-architecture-in-code.html'>MCP host / client / server architecture in code &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

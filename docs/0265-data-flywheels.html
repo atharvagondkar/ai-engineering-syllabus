@@ -4,6 +4,9 @@
 <title>Data flywheels · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-flywheels">Data flywheels</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Data flywheels</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,596 words · ~8 min read</div><article><h1 id="data-flywheels">Data flywheels</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A data flywheel is a designed loop where production usage generates data — feedback, corrections, outcomes, traces — that improves the system through better eval sets, prompts, retrieval corpora, or fine-tuning, which improves quality, which attracts more usage and better data. The engineering content is the capture, curation, and quality gating of that data; a flywheel is not automatic, and an ungated one amplifies errors as efficiently as it amplifies signal.</p>
@@ -496,13 +499,36 @@ quality gates: human audit sample, contamination checks vs eval holdouts,
 <p>Synthetic data augments the wheel: generate variations of rare/hard cases, distil frontier-model outputs into training data for smaller models, simulate users for agent tasks. Gates matter more, not less: synthetic data inherits generator biases and can collapse diversity (model collapse when training recursively on own outputs without fresh real data). Mix ratios, deduplication against eval sets, and human spot-audits keep synthetic additions honest.</p>
 <p>Feedback-loop pathologies: the system only sees data from its own current behaviour (selection bias — recommendations never shown never get clicked), popularity amplification, and adversarial manipulation (coordinated feedback poisoning). Countermeasures: exploration traffic, stratified analysis, abuse detection on feedback, and keeping eval holdouts untouched by training data.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  data flywheel:
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">data flywheel:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="122" text-anchor="middle">users</text>
+<line class="dg-arrow" x1="406" y1="118" x2="454" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="98" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="122" text-anchor="middle">usage + corrections + outcomes</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">better product &lt;-- [curated data]</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">[evals + training]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">moat only if: data is proprietary, labelled by use, and the</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">loop actually ships improvements users can feel</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>data flywheel:
   users --&gt; usage + corrections + outcomes
         ^              |
         |              v
   better product &lt;-- [curated data] --&gt; [evals + training]
   moat only if: data is proprietary, labelled by use, and the
-  loop actually ships improvements users can feel</code></pre>
+  loop actually ships improvements users can feel</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: email-drafting copilot. Capture: accept-as-is rate, edit distance on accepted drafts, explicit corrections, regenerate clicks. Weekly curation: 40k drafts → redact → stratify by user segment and email type → 600 cases to eval set refresh (failures oversampled), 8k edited drafts become SFT pairs (prompt → user-final text), regenerate-then-accept sequences become preference pairs. Quarterly fine-tune of a small model on curated data, gated by eval suite plus shadow comparison. Results over two quarters: accept-as-is 54% → 71%, edit distance down 38%, inference cost down 60% via the small model, eval set now dominated by real failure modes instead of imagined ones. Audit sample each cycle checks curation quality; a segment-mix monitor catches enterprise users dominating training data and reweights.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -530,6 +556,28 @@ quality gates: human audit sample, contamination checks vs eval holdouts,
 <p><strong>Q3. Selection bias in flywheel data — handling?</strong> Exploration traffic, stratified analysis and reweighting, explicit correction capture, and monitoring segment mix over time.</p>
 <p><strong>Q4. Synthetic data role and risks?</strong> Coverage of rare cases and distillation; risks are bias inheritance and model collapse without fresh real data. Gate with audits and mix ratios.</p>
 <p><strong>Q5. How do you know the flywheel works?</strong> Quality metrics trend (accept rate, edit distance, task success), eval gains on untouched holdouts, and unit-cost improvement — not data volume collected.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="reweighting-reveals-the-usable-sample-size">Reweighting reveals the usable sample size</h3>
+<p>Production feedback is rarely a random sample. If segment \(g\) forms share \(q_g\) of collected feedback but share \(w_g\) of the target population, inverse-propensity style weights \(w_g/q_g\) can correct known imbalance. The correction is not free: highly variable weights reduce effective sample size, because a few under-represented examples must stand in for many missing ones. A flywheel dashboard reporting raw example count therefore overstates statistical power whenever collection is skewed.</p>
+<div class="math-display">\[\mathrm{ESS}=\frac{\left(\sum_i u_i\right)^2}{\sum_i u_i^2}, \qquad u_i=\frac{w_{g(i)}}{q_{g(i)}}\]</div>
+<p>Selection also operates within segments. Users who edit a draft differ from users who silently abandon it; tasks the current system attempts differ from tasks users no longer bother to request. Reweighting on observed segment cannot repair unobserved motivation. Label noise attenuates learning in a related way. If corrected outputs contain the user's idiosyncratic errors, training treats those errors as targets. Preference pairs built from regenerate-then-accept sequences may encode impatience or interface position rather than quality. Synthetic augmentation can fill rare cells, but generated examples inherit the generator's assumptions and can make evaluation look diverse while the underlying decision boundary remains narrow. Fresh real outcomes are the anchor that prevents recursive training from drifting toward its own stylistic habits.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Suppose a hypothetical research assistant logs 1.2 million interactions in a month and receives explicit feedback on \(3.5\%\), producing 42,000 labelled events. After consent checks, deduplication, PII removal, and quality filtering, \(61\%\) remain, or 25,620 usable examples. Enterprise users supply \(78\%\) of feedback although they represent \(45\%\) of target traffic; individual users supply \(22\%\) against a \(55\%\) target share. Their weights are \(0.45/0.78\approx0.577\) and \(0.55/0.22=2.5\). The effective sample size fraction is approximately \(1/[0.78(0.577^2)+0.22(2.5^2)]\approx0.61\), so the curated set carries information closer to 15,700 balanced examples than 25,620. Sensitivity is nonlinear: if enterprise share of feedback rises to \(90\%\) with the same target mix, weights become \(0.5\) and \(5.5\), the ESS fraction falls to about \(0.31\), and the same raw count is worth roughly 7,900 balanced examples. Doubling feedback volume without changing who responds doubles ESS, but fixing representation can be worth more than another collection campaign.</p>
+<h3 id="pathologies-that-turn-learning-into-amplification">Pathologies that turn learning into amplification</h3>
+<p>Popularity bias makes already-surfaced answers collect more feedback, crowning incumbents regardless of merit. Coordinated users can poison preference data to shift tone, ranking, or refusal behaviour. Corrections may contain confidential text pasted from other systems, turning training data into a disclosure channel. Outcome labels can be delayed or censored: a ticket marked resolved may reopen next week, and a purchase attributed to a recommendation may have happened anyway. Training on accepted outputs narrows style diversity, which then reduces the variety of future feedback, a quiet form of collapse. Eval contamination is especially corrosive because it destroys the instrument needed to detect every other pathology. Holdouts require access control and lineage tracking, not merely a filename convention.</p>
+<h3 id="rules-for-feeding-the-loop-safely">Rules for feeding the loop safely</h3>
+<ul>
+<li>If effective sample size is under half the curated count, then fix collection balance or cap dominant segments before scaling training volume.</li>
+<li>If a segment supplies over twice its target-traffic share, then stratify sampling and report segment-level quality separately after each training cycle.</li>
+<li>If synthetic examples exceed \(30\%\) of a training mix, then require fresh real-data validation and diversity checks before promotion.</li>
+<li>If feedback can be submitted programmatically without rate limits or identity controls, then treat poisoning detection as a launch requirement.</li>
+<li>If eval holdout lineage cannot prove exclusion from training data, then rebuild the holdout from post-cutoff production cases before trusting gains.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://doi.org/10.1038/s41586-024-07566-y">AI Models Collapse When Trained on Recursively Generated Data</a></li>
+<li><a href="https://arxiv.org/abs/2304.14108">DataComp: In Search of the Next Generation of Multimodal Datasets</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Capture: corrections, edits, outcomes, traces — instrumented from day one, consent-aware.</li>
@@ -539,7 +587,7 @@ quality gates: human audit sample, contamination checks vs eval holdouts,
 <li>Measure quality and unit cost trends, not gigabytes collected.</li>
 </ul></article><nav class='pager'><a href='0264-ai-finops-cost-attribution-budgets.html'>&larr; AI FinOps: cost attribution &amp; budgets</a><a class='next' href='0266-transformer-llm-internals-for-engineers.html'>Transformer/LLM internals for engineers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#reweighting-reveals-the-usable-sample-size'>Reweighting reveals the usable sample size</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#pathologies-that-turn-learning-into-amplification'>Pathologies that turn learning into amplification</a><a class='toc-3' href='#rules-for-feeding-the-loop-safely'>Rules for feeding the loop safely</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

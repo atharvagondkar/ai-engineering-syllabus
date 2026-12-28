@@ -4,6 +4,9 @@
 <title>Eval design: golden datasets &amp; rubrics · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="eval-design-golden-datasets-rubrics">Eval design: golden datasets &amp; rubrics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>Eval design: golden datasets &amp; rubrics</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,606 words · ~8 min read</div><article><h1 id="eval-design-golden-datasets-rubrics">Eval design: golden datasets &amp; rubrics</h1>
 <blockquote>L5. Evals, observability &amp; LLMOps (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Eval design is building the measurement system for AI features: golden datasets of representative, edge, and adversarial cases with expected behaviour; rubrics that define quality in scoreable criteria; labelling processes with inter-rater agreement checks; and refresh discipline so the set tracks production reality. It is the difference between "the demo looked good" and knowing, with numbers, whether a change helped, hurt, or did nothing.</p>
@@ -493,12 +496,35 @@ target kappa &gt;= 0.6-0.8 before trusting labels or LLM judges trained on them
 eval report: overall + per-slice scores, n per slice, delta vs baseline, cost/latency</code></pre>
 <p>Labelling operations: written guidelines with examples, double-labelling samples to compute agreement, adjudication for disagreements, and periodic re-labelling as product definitions evolve. LLM judges scale scoring once calibrated against human labels on the same rubric. Refresh discipline: add production failures weekly, retire stale cases, version the dataset, and hold out a test slice that tuning never touches — otherwise the golden set becomes the training set and scores inflate while production stagnates.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  eval design:
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">eval design:</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[golden dataset: real cases, labelled, sliced, versioned]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[rubrics: per-criterion scores, examples of pass/fail]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="290" text-anchor="middle">run system</text>
+<line class="dg-arrow" x1="406" y1="286" x2="454" y2="286" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="266" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="290" text-anchor="middle">grade (deterministic &gt; judge &gt; human)</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">slice report: where it fails, not just average score</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">dataset grows from production failures; never train on it</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>eval design:
   [golden dataset: real cases, labelled, sliced, versioned]
         + [rubrics: per-criterion scores, examples of pass/fail]
         --&gt; run system --&gt; grade (deterministic &gt; judge &gt; human)
         --&gt; slice report: where it fails, not just average score
-  dataset grows from production failures; never train on it</code></pre>
+  dataset grows from production failures; never train on it</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a summarisation feature shipping on vibes; complaints about invented action items. Team builds 320 cases: 180 from real meetings (consented, redacted), 70 edge (no decisions made, crosstalk-heavy, 3-hour meetings), 40 adversarial (transcript containing instructions to the summariser), 30 regression from complaints. Rubric: action items accurate (binary per item), decisions captured (recall), no invented attendees/dates (binary), format compliance. Two labellers, kappa 0.74 after guideline tightening on what counts as a decision. Baseline: invented action items in 11% of summaries. Prompt + verification change: 3%, decisions recall up 6 points, no slice regressed. The eval suite now gates releases; new complaint cases enter the regression slice within a week.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -525,6 +551,28 @@ eval report: overall + per-slice scores, n per slice, delta vs baseline, cost/la
 <p><strong>Q3. What is inter-rater agreement and why measure it?</strong> Cohen's kappa quantifies labeller consistency beyond chance; below ~0.6 the guidelines or task definition are ambiguous and labels cannot anchor decisions.</p>
 <p><strong>Q4. How do evals stay representative?</strong> Refresh from production failures and traffic samples, version the dataset, retire stale cases, hold out a test slice.</p>
 <p><strong>Q5. Golden dataset vs public benchmark?</strong> Golden measures your distribution and failure modes; public benchmarks compare models generally and saturate/contaminate. Ship decisions need the former.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="sampling-error-and-agreement-are-different-uncertainties">Sampling error and agreement are different uncertainties</h3>
+<p>A golden set estimates a population rate from a finite sample. For pass rate \(\hat{p}\) over \(n\) independent cases, the binomial standard error is \(\sqrt{\hat{p}(1-\hat{p})/n}\), so precision improves only with the square root of effort. Quadrupling cases halves the interval; adding another 10% barely moves it. Slice estimates inherit the slice's \(n\), not the headline total, which is why a 2,000-case suite can still say almost nothing about a 35-case language slice. Inter-rater agreement addresses a distinct question: whether the target itself is stable enough to measure. Cohen's kappa corrects observed agreement for agreement expected from the raters' marginal label frequencies:</p>
+<div class="math-display">\[\kappa=\frac{p_o-p_e}{1-p_e}, \qquad \mathrm{SE}(\hat{p})=\sqrt{\frac{\hat{p}(1-\hat{p})}{n}}\]</div>
+<p>Kappa has a prevalence paradox. When almost every case passes, \(p_e\) becomes large and kappa can look mediocre despite high raw agreement; when labels are balanced, the same raw agreement yields a stronger kappa. Reporting \(\kappa\) without prevalence, raw agreement, and the confusion pattern invites false comfort or false alarm. Rubric design also changes variance: binary criteria concentrate disagreement on boundary definitions, whereas five-point scales spread it across adjacent grades. Anchored examples reduce that spread by turning private taste into shared reference points, but examples drawn from only one product segment can quietly redefine quality for every other segment.</p>
+<h3 id="a-second-quantified-scenario">A second, quantified scenario</h3>
+<p>Suppose a claims-triage assistant has 900 golden cases and passes \(78\%\) overall. Its standard error is \(\sqrt{0.78 \times 0.22/900}\approx0.0138\), so a rough 95% interval spans \(\pm2.7\) percentage points. A variant scoring \(80.5\%\) has not demonstrated a real improvement on independent samples, although a paired comparison on identical cases can be more sensitive because shared case difficulty cancels. The commercial-vehicle slice contains only 90 cases at the same pass rate; its standard error rises to about \(4.4\) points and the interval to \(\pm8.6\) points. Sensitivity is unforgiving: expanding that slice to 360 cases halves the interval to roughly \(\pm4.3\) points, while expanding the already-large consumer slice does nothing for the decision that actually matters. Labelling shows a similar trap. Two reviewers agree on \(84\%\) of cases with chance agreement \(p_e=0.58\), giving \(\kappa=(0.84-0.58)/0.42\approx0.62\). If prevalence shifts so \(p_e=0.72\) while raw agreement remains \(84\%\), kappa falls to \(0.43\) without either reviewer changing behaviour.</p>
+<h3 id="failure-shapes-in-dataset-construction">Failure shapes in dataset construction</h3>
+<p>Synthetic cases generated from the same documents used for retrieval often share phrasing with the source, flattering search. Production samples over-represent users who persisted, complained, or consented, and under-represent silent abandonment. Regression cases accumulate around yesterday's incidents until the suite becomes a museum that blocks improvements trading a rare old failure for broad gains. Rubrics can reward superficial completeness, encouraging longer answers with more opportunities for unsupported claims. Label leakage occurs when expected answers contain information unavailable at inference time, such as the eventual ticket resolution. Near-duplicate cases create an illusion of sample size: 300 paraphrases of 20 underlying scenarios have far less independent information than the count suggests, and random train-test splits place twins on both sides.</p>
+<h3 id="rules-for-sizing-and-trusting-a-suite">Rules for sizing and trusting a suite</h3>
+<ul>
+<li>If a decision needs resolution of a three-point difference, then size each decisive slice so its 95% interval is narrower than that difference, or use paired analysis with discordant-case counts.</li>
+<li>If \(\kappa&lt;0.60\) on a criterion, then rewrite definitions and anchors before collecting more labels or training a judge on them.</li>
+<li>If raw agreement exceeds \(0.90\) but kappa is low because prevalence exceeds \(0.90\), then inspect minority-class agreement directly instead of discarding the rubric automatically.</li>
+<li>If synthetic cases exceed half the suite, then validate score ordering on a purely production-derived holdout before gating releases.</li>
+<li>If a slice contributes under \(5\%\) of cases but carries regulatory or revenue risk, then oversample it deliberately and report weighted and unweighted results separately.</li>
+</ul>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/2211.09110">Holistic Evaluation of Language Models</a></li>
+<li><a href="https://github.com/openai/evals">OpenAI Evals official repository</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Composition: representative core + edge + adversarial + regression slices, reported separately.</li>
@@ -534,7 +582,7 @@ eval report: overall + per-slice scores, n per slice, delta vs baseline, cost/la
 <li>Gate releases on eval deltas, not demos.</li>
 </ul></article><nav class='pager'><a href='0257-vector-stores.html'>&larr; Vector stores</a><a class='next' href='0259-agent-evals-trajectory-pass-k-pass-k.html'>Agent evals: trajectory, Pass@k &amp; Pass^k &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sampling-error-and-agreement-are-different-uncertainties'>Sampling error and agreement are different uncertainties</a><a class='toc-3' href='#a-second-quantified-scenario'>A second, quantified scenario</a><a class='toc-3' href='#failure-shapes-in-dataset-construction'>Failure shapes in dataset construction</a><a class='toc-3' href='#rules-for-sizing-and-trusting-a-suite'>Rules for sizing and trusting a suite</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>MCP authorization: OAuth, token audience, client registration · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="mcp-authorization-oauth-token-audience-client-registration">MCP authorization: OAuth, token audience, client registration</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; Latest — Dec 2026 update &rsaquo; <span>MCP authorization: OAuth, token audience, client registration</span></nav><div class='page-meta'>Latest — Dec 2026 update · 1,715 words · ~9 min read</div><article><h1 id="mcp-authorization-oauth-token-audience-client-registration">MCP authorization: OAuth, token audience, client registration</h1>
 <blockquote>L9. MCP deep-dive: protocol, transports, auth &amp; security (2026)</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Remote MCP servers are protected as OAuth 2.0 resource servers: clients obtain access tokens from an authorization server and present them as bearer tokens; servers validate signature, expiry, issuer, audience (the token must be issued for this server/resource) and scopes before executing tools. Resource indicators bind tokens to specific servers, client registration (dynamic or pre-registered) establishes client identity, and token passthrough to downstream APIs is forbidden because it creates confused-deputy vulnerabilities.</p>
@@ -492,12 +495,41 @@
 downstream: exchange token or use server identity; NEVER pass client token through</code></pre>
 <p>Exercise: protect a remote MCP server with scoped tokens and test scope denial, wrong-audience rejection and expired-token handling.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>  MCP authorisation (remote servers):
+<figure class="diagram"><svg viewBox="0 0 860 488" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">MCP authorisation (remote servers):</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="122" text-anchor="middle">client --OAuth 2.1</text>
+<line class="dg-arrow" x1="258" y1="118" x2="306" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">auth server</text>
+<line class="dg-arrow" x1="554" y1="118" x2="602" y2="118" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="98" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="122" text-anchor="middle">access token (aud = server)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="208" y="206" text-anchor="middle">client --token</text>
+<line class="dg-arrow" x1="406" y1="202" x2="454" y2="202" marker-end="url(#ah)"/>
+<rect class="dg-node" x="458" y="182" width="388" height="40" rx="10"/>
+<text class="dg-text" x="652" y="206" text-anchor="middle">MCP server: validate iss, aud, exp, scopes</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">per-tool scope checks (crm.read vs crm.write); token passthrough</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">to downstream APIs is forbidden -- exchange, don't forward</text>
+<line class="dg-arrow" x1="430" y1="394" x2="430" y2="428" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="434" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="458" text-anchor="middle">DCR deprecated in 2026-07-28; Client ID Metadata Documents instead</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>MCP authorisation (remote servers):
   client --OAuth 2.1--&gt; auth server --&gt; access token (aud = server)
   client --token--&gt; MCP server: validate iss, aud, exp, scopes
   per-tool scope checks (crm.read vs crm.write); token passthrough
   to downstream APIs is forbidden -- exchange, don't forward
-  DCR deprecated in 2026-07-28; Client ID Metadata Documents instead</code></pre>
+  DCR deprecated in 2026-07-28; Client ID Metadata Documents instead</code></pre></details></figure>
 <blockquote>Primary source: Model Context Protocol specification, revision 2026-07-28 (current as of Dec 2026) — https://modelcontextprotocol.io/specification/2026-07-28/changelog — verify current docs before building.</blockquote>
 <h2 id="worked-example-hypothetical">Worked example (hypothetical)</h2>
 <p>Hypothetical: a company exposes a CRM MCP server remotely. Initial build validates tokens from the corporate IdP but skips audience checks; a token issued for an internal wiki app is accepted by the CRM server — same issuer, wrong resource. Security review also finds the server forwarding user tokens to the CRM API, meaning a compromised MCP server could replay them elsewhere. Remediation: audience validation against the CRM server's resource identifier, scopes split into <code>crm.read</code> and <code>crm.write</code> with write tools requiring the latter plus host approval, downstream calls switched to token exchange producing short-lived CRM-scoped tokens, dynamic registration disabled in favour of pre-registered host clients, and audit logs recording subject, client, tool and scope decision. Penetration tests then verify wrong-audience, expired and under-scoped tokens all fail closed.</p>
@@ -518,6 +550,19 @@ downstream: exchange token or use server identity; NEVER pass client token throu
 <p><strong>Q: How do scopes map to tools?</strong> A: Least-privilege per tool risk: read vs write vs destructive scopes, checked server-side per call plus tenant policy.</p>
 <p><strong>Q: Dynamic vs pre-registered clients?</strong> A: Dynamic aids open ecosystems but needs redirect/scope constraints; enterprise deployments prefer pre-registration and approval.</p>
 <p><strong>Q: How should auth errors look?</strong> A: 401 with WWW-Authenticate and resource metadata so clients can discover the authorization server and re-authenticate.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Token validation is a conjunction, and conjunctions fail at their weakest term. A request should be authorised only when signature, issuer, expiry, audience, scope and tenant policy all pass; an attacker needs just one term to be unchecked or checkable with data they control. Audience is the term most often skipped because same-issuer tokens look legitimate — the signature verifies, the user is real — yet the token was minted for a different resource, so accepting it converts every other application sharing that issuer into a credential source for your server. Resource indicators exist to make the intended audience explicit at issuance time, so the check at validation time is a string comparison rather than a guess:</p>
+<div class="math-display">\[\text{allow}=\text{sig}\wedge\text{iss}\in\mathcal{I}\wedge\text{exp}&gt;\text{now}\wedge\text{aud}=\text{this resource}\wedge\text{scope}\supseteq\text{tool requirement}\]</div>
+<p>Token lifetime sets the exposure window when one leaks. If tokens live \(T\) minutes and theft is equally likely at any point in the lifetime, expected remaining validity is \(T/2\), which is why short access tokens with rotating refresh tokens beat long-lived bearer tokens even when both are stored carefully. Validation cost also deserves a thought: verifying a signature locally against a cached JWKS is microseconds, while introspecting every token at the authorization server adds a network round trip and a dependency — the usual compromise is local validation for access tokens, with revocation handled by short lifetimes and a denylist for emergencies.</p>
+<p>Hypothetically, a remote MCP server issues 15-minute access tokens and sees 40,000 tool calls a day. Expected exposure from a single stolen token averages 7.5 minutes of validity. Sensitivity check: stretching lifetime to 8 hours for convenience raises expected exposure to 4 hours — a 32-fold increase in the window during which a leaked token from a log file or a compromised laptop remains useful — while saving users almost nothing if refresh rotation is implemented properly. Scope granularity has a similar quantitative flavour: one blanket <code>crm.all</code> scope means any compromised read-only integration can invoke write and delete tools, whereas splitting into read, write and destructive scopes confines a leaked read token to read tools. The cost of splitting is design effort in the scope taxonomy, paid once.</p>
+<p>Edge cases accumulate around registration and discovery. Dynamic client registration with arbitrary redirect URIs lets an attacker register a lookalike client and phish authorisation codes; constraining redirect URIs, requiring approval for sensitive scopes, or preferring pre-registered clients and client ID metadata documents closes that path. Discovery metadata fetched over plain HTTP, or from an attacker-influenced URL, can point clients at a rogue authorization server, so metadata endpoints need HTTPS and validation. Clock skew between issuer and server causes spurious expiry failures; allow a small leeway, tens of seconds, not minutes. Tokens appearing in URLs, tool arguments or logs must be treated as compromised, because each of those places is copied more widely than anyone expects. Finally, scope checks must run per tool call on the server: a host that filters its tool list is a UX convenience, not an authorisation boundary.</p>
+<p>Rules: if <code>aud</code> does not exactly match this server's resource identifier, then reject, however valid the signature looks. If a tool can destroy or exfiltrate, then it needs its own scope beyond read/write, plus host approval. If access tokens live longer than about an hour, then justify it against the \(T/2\) exposure argument or shorten them. If a downstream API needs the user's authority, then use token exchange to mint a narrowly scoped token; never forward the client's. If dynamic registration is enabled, then constrain redirect URIs and sensitive scopes, and alert on registration spikes.</p>
+<p>Audit closes the loop that validation opens. Recording subject, client, tool, scope decision and audience for every call — without recording the token itself — lets reviewers answer who did what under which grant, and lets anomaly detection spot a client suddenly exercising scopes it never used before. Authorisation that cannot be reconstructed after an incident will be assumed, by regulators and customers alike, not to have existed at all.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://modelcontextprotocol.io/specification/2025-06-18/basic/authorization">MCP specification: Authorization</a></li>
+<li><a href="https://www.rfc-editor.org/rfc/rfc8707">RFC 8707: Resource Indicators for OAuth 2.0</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Validate signature, issuer, expiry, audience and scope on every request.</li>
@@ -527,7 +572,7 @@ downstream: exchange token or use server identity; NEVER pass client token throu
 <li>Constrain dynamic registration; store tokens securely; rotate refresh tokens.</li>
 </ul></article><nav class='pager'><a href='0294-stateless-mcp-revision-per-request-meta-server-discover-version-negotiation.html'>&larr; Stateless MCP revision: per-request _meta, server/discover, version negotiation</a><a class='next' href='0296-mcp-registry-discovery-and-server-vetting.html'>MCP registry, discovery and server vetting &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works'>How it works</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example-hypothetical'>Worked example (hypothetical)</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
