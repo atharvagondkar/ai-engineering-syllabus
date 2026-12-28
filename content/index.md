@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**456 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**503 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -15,9 +15,9 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 ## Sections
 
-- **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 104 pages
-- **TRACK C — AI Engineering (builder track)** — 123 pages
-- **Latest — Dec 2026 update** — 229 pages
+- **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
+- **TRACK C — AI Engineering (builder track)** — 129 pages
+- **Latest — Dec 2026 update** — 260 pages
 
 ## How to use this
 
