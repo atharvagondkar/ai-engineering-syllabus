@@ -7,7 +7,7 @@ order: 0
 
 AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.
 
-**503 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
+**509 pages.** Use the sidebar to browse by section, `Ctrl+K` (or `/`) to search everything, and the theme button for light/dark. Select any text for copy / explain actions.
 
 ## Featured: How Transformers Work
 
@@ -17,7 +17,7 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 
 - **TRACK B — AI foundations, LLMs, RAG, agents & evals** — 113 pages
 - **TRACK C — AI Engineering (builder track)** — 129 pages
-- **Latest — Dec 2026 update** — 260 pages
+- **Latest — Dec 2026 update** — 266 pages
 
 ## How to use this
 
@@ -35,3 +35,15 @@ Start here for the architecture behind every LLM — Q/K/V derivation, scaled do
 ## LinkedIn creators directory
 
 Creators worth following for interview prep and study, with profile and representative-post links: [LinkedIn creators directory](creators-directory.html)
+
+## New — harness anatomy + AI-engineering videos (Dec 2026)
+
+- [Guides vs sensors x computational vs inferential: outer-harness control taxonomy and steering loop](0502-guides-vs-sensors-x-computational-vs-inferential-outer-harness-control-taxonomy-and-steeri.html)
+- [Harness evaluation beyond pass rate: transferability, maintainability, recovery, context efficiency, governance](0503-harness-evaluation-beyond-pass-rate-transferability-maintainability-recovery-context-effic.html)
+- [12-Factor Agents: own prompts/context/control-flow/state, micro-agents, agent as stateless reducer](0504-12-factor-agents-own-prompts-context-control-flow-state-micro-agents-agent-as-stateless-re.html)
+- [Software factory engineering: forward/back pressure, expected-pain planning, SlopCodeBench and anti-slop gates](0505-software-factory-engineering-forward-back-pressure-expected-pain-planning-slopcodebench-an.html)
+- [Encoder guardrail sidecars: fine-tuning ModernBERT-class classifiers for injection/RAG/MCP checkpoints](0506-encoder-guardrail-sidecars-fine-tuning-modernbert-class-classifiers-for-injection-rag-mcp.html)
+- [GEPA reflective optimization: trace reflection, Pareto candidate pools, Optimize Anything for prompts/skills/harnesses](0507-gepa-reflective-optimization-trace-reflection-pareto-candidate-pools-optimize-anything-for.html)
+
+Creators from these sweeps are in the [creators directory](creators-directory.html).
+<!-- seed10-11-bumped -->
