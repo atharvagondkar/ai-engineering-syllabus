@@ -4,6 +4,9 @@
 <title>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks">Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,625 words · ~8 min read</div><article><h1 id="data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks">Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A data pipeline is a repeatable, observable process that moves records from a source to a destination while applying defined transformations and quality rules. Batch pipelines process a bounded window, such as all orders from yesterday, on a schedule. Streaming pipelines process unbounded events continuously, usually with a latency target of seconds or minutes. ETL transforms data before loading it into the target; ELT loads raw data first and transforms it inside a warehouse or lakehouse. For AI, pipelines produce training sets, retrieval corpora, features, and evaluation data, so their correctness directly bounds model quality.</p>
@@ -495,7 +498,24 @@ duplicate_rate = duplicate_keys / total_rows        &lt; 0.0001
 freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
 <p>Schema evolution should be backward-compatible where possible: add nullable columns, do not rename or narrow types without a versioned contract. Orchestrators such as Airflow or Dagster schedule tasks, manage retries and backfills, and record lineage from source table to model artefact.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sources</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Batch / streaming ingest</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">ETL/ELT transforms</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Data quality checks</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Curated tables</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Sources                  |
 +--------------------------+
               |
@@ -517,7 +537,7 @@ freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
               v
 +--------------------------+
 | Curated tables           |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support-ticket pipeline receives 2 million tickets daily for a classifier. A nightly batch job loads tickets, deduplicates on <code>ticket_id + updated_at</code>, redacts emails, and writes a training snapshot. Streaming is unnecessary because labels arrive after resolution, often 48 hours later. Quality gates reject the run if duplicate rate exceeds 0.1%, label completeness falls below 98%, or row volume deviates more than 20% from the trailing seven-day median. One day volume falls 43% because an API pagination bug stops at page 100. The gate blocks training, the raw zone shows the truncated page count, and a backfill replays only that date. Without the gate, the model would have trained on a biased subset of easy tickets.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,18 @@ freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
 <p><strong>Q3: What quality checks run first?</strong> Freshness and volume, because a missing feed invalidates everything; then schema, uniqueness, nulls, ranges, and distribution drift against a baseline.</p>
 <p><strong>Q4: How do you backfill safely?</strong> Parameterise by date partition, write to a staging location, run the same gates, then atomically swap or upsert; verify row counts against the original run.</p>
 <p><strong>Q5: ETL or ELT for documents containing personal data?</strong> Transform and redact before broad loading, or load raw into a restricted zone with strict access; convenience does not override minimisation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Streaming correctness turns on the distinction between event time and processing time. Each record carries when it happened and when the system saw it; the difference is its lateness. A watermark \(W(t)\) is a promise, usually probabilistic, that events with event time below \(W(t)\) have mostly arrived, so windows ending before the watermark can be emitted. Choosing the watermark lag is choosing a point on a completeness-latency curve: if lateness follows a distribution with cumulative function \(F\), waiting \(L\) minutes captures approximately \(F(L)\) of events in the first emission, and the remainder must be handled by late updates, side outputs, or accepted loss. There is no setting that is both immediate and complete when producers can be arbitrarily late, which is why the Dataflow model treats watermarks, triggers, and allowed lateness as separate knobs.</p>
+<p>Idempotency is the batch counterpart. A transformation is replay-safe when applying it twice to the same input yields the same curated state, typically because writes are keyed upserts or because a partition is replaced atomically rather than appended to. Exactly-once end-to-end is then an emergent property: at-least-once delivery plus deduplication on a stable event identifier plus idempotent sinks. If any leg is missing, retries during an outage become duplicate training rows or double-counted features.</p>
+<div class="math-display">\[\mathrm{completeness}(L) \approx F(L), \qquad \mathrm{state}_{after\ replay} = \mathrm{state}_{after\ first\ run}\]</div>
+<p>Hypothetical sensitivity analysis: a clickstream pipeline emits five-minute windows for a recommendation feature. Measured lateness is \(90\%\) within \(1\) minute, \(97\%\) within \(5\) minutes, \(99.5\%\) within \(30\) minutes, and the tail stretches to hours when a mobile client reconnects. A \(5\)-minute watermark gives features about \(5\) minutes stale with \(3\%\) of events arriving late; extending allowed lateness to \(30\) minutes with retractions recovers most of the remainder but complicates the serving store, which must accept corrections. If the downstream decision is a nightly model retrain, none of this matters and batch is correct. If the feature drives in-session ranking, the \(3\%\) missing may be precisely the newest intent signal, so the team should measure model quality at each lag rather than argue from freshness slogans.</p>
+<p>Failure modes are often quiet. A source that changes a field from cents to currency units passes schema checks while shifting a feature by \(100\times\); only range and distribution checks catch it. A join that uses the latest dimension row instead of the row valid at event time leaks future information into training. Daylight-saving transitions make local-time daily partitions \(23\) or \(25\) hours long. Backfills that overwrite partitions without versioning destroy the ability to reproduce a model that was trained last month. Quality gates that only warn, in a channel nobody reads, are equivalent to no gates.</p>
+<p>Decision rules: choose batch unless a named decision improves when data arrives sooner, and quantify that improvement. Land raw data append-only with schema version and ingestion timestamp, transform deterministically, quarantine rather than drop bad records, and gate publication on freshness, volume, uniqueness, completeness, and distribution drift. Parameterise every job by partition so backfills are routine, write to staging and swap atomically, and record lineage from source snapshot to model artefact. Set watermark and allowed-lateness values from measured lateness percentiles, reviewed when a new producer joins. If a pipeline cannot be replayed from raw inputs to the same output, treat that as a defect blocking model work, not as technical debt to note in passing.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Apache Kafka documentation: https://kafka.apache.org/documentation/</li>
+<li>Apache Beam programming guide: https://beam.apache.org/documentation/programming-guide/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Raw zone: append-only, schema-versioned, replayable.</li>
@@ -554,7 +586,7 @@ freshness_lag = now - max(event_time)               &lt; 15 minutes</code></pre>
 <li>Point-in-time correctness prevents label leakage.</li>
 </ul></article><nav class='pager'><a href='0114-cost-aware-engineering.html'>&larr; Cost-aware engineering</a><a class='next' href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>Document ingestion (PDF/HTML/Office parsing, table extraction, OCR) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

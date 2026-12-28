@@ -4,6 +4,9 @@
 <title>Environment/config management · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="environment-config-management">Environment/config management</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Environment/config management</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,628 words · ~8 min read</div><article><h1 id="environment-config-management">Environment/config management</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Environment and configuration management is the discipline of separating code from the values that vary by context — API keys, model names, endpoints, feature flags, thresholds, database URLs — and supplying them per environment (local, staging, production) through environment variables, typed config objects, and secret managers. The same build artefact runs everywhere; only configuration changes. For AI systems this includes prompt versions, model selections, and eval thresholds, which are behaviour-defining config, not constants to bury in code.</p>
@@ -500,7 +503,21 @@ class Settings(BaseSettings):
 settings = Settings()  # fails fast at startup if required values are missing</code></pre>
 <p>Environment parity: local, staging, and production differ in values and scale, not in shape — same variables, same code paths, so staging actually predicts production. A committed .env.example documents every variable with dummy values; real .env files are gitignored and used only locally. Feature flags deserve config treatment with lifecycle discipline: flags have owners and expiry, or they accumulate into untestable combinatorial behaviour. Config changes in production are changes — logged, attributable, reversible, and for behaviour-affecting values (model, prompt version) gated like deploys with eval checks.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Env vars / secret manager</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Typed Settings at startup</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Fail fast if missing</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Same artefact, per-env values</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Env vars / secret manager     |
 +-------------------------------+
                 |
@@ -517,7 +534,7 @@ settings = Settings()  # fails fast at startup if required values are missing</c
                 v
 +-------------------------------+
 | Same artefact, per-env values |
-+-------------------------------+</code></pre>
++-------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an AI service hardcodes its model name and a fallback endpoint in three modules; during a provider incident, switching models requires code edits, review, and a deploy while users wait. After config refactor — typed Settings, model and endpoints from environment, secrets from the manager, flags for the new retriever — the same incident is handled by updating two config values, canarying via flag to 5% of traffic, and rolling back by reverting the value when latency disappoints. Hypothetical incident response drops from hours to minutes, and a startup validation error catches a missing database URL in staging instead of production. Config became an operational control surface instead of archaeology.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +561,18 @@ settings = Settings()  # fails fast at startup if required values are missing</c
 <p><strong>Q3. How do you validate configuration?</strong> Typed settings object parsed at startup; required values have no defaults; malformed config fails fast before serving traffic.</p>
 <p><strong>Q4. How do feature flags fit config management?</strong> Runtime behaviour switches with owners and expiry, gradual rollout and instant rollback, removed after full launch to avoid combinatorial debt.</p>
 <p><strong>Q5. Model name as config — any special care?</strong> Yes: behaviour-defining, so changes get eval gates, canary rollout, audit logging, and instant revert like a deploy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Configuration resolution is a precedence function, and most config incidents are precedence surprises. A typical order, from strongest to weakest, is explicit constructor arguments, process environment variables, a local dotenv file, secret files, and code defaults. When the same name appears in two layers, the stronger layer silently wins, so debugging requires printing the source of each effective value with secrets redacted, not merely the value. Typing adds a second derivation: an environment variable is always a string at the operating-system boundary, and a settings model parses that string into a float, boolean, URL, or list. Boolean parsing is a notorious trap, because the string "false" is truthy in naive Python checks; a typed parser removes that class of bug by defining the accepted spellings once.</p>
+<p>Feature flags multiply the state space combinatorially. With \(n\) independent boolean flags there are \(2^n\) possible behaviour combinations, and no test suite covers all of them once \(n\) reaches double figures. The practical consequence is that flags must be short-lived, mutually aware where they interact, and removed after rollout, otherwise the system being tested in staging is one arbitrary point in a large space rather than the configuration customers run. Behaviour-defining values such as model name, prompt version, retrieval index, and temperature belong to the same risk class as flags: changing one changes outputs without changing code, so the change needs an owner, a reason, an evaluation result, and a revert path.</p>
+<div class="math-display">\[\mathrm{combinations}=2^{n}, \qquad \mathrm{effective}(k)=\mathrm{value\ from\ highest\text{-}precedence\ source\ defining}\ k\]</div>
+<p>Hypothetical worked example: a service has \(14\) live flags, hence \(16{,}384\) combinations, but only the all-off legacy path and the all-on target path are tested. A new retriever flag interacts with an old reranker flag so that enabling the retriever alone doubles latency, while enabling both is fine. A staged rollout that flips flags one at a time walks through the bad intermediate state in production. The fix is not more exhaustive testing, which is impossible at that size, but reducing live flags to, say, \(5\) by deleting completed rollouts, declaring the retriever and reranker as one coupled change, and canarying the exact production combination. Sensitivity is stark: each additional permanent flag doubles the untested space, while each deleted flag halves it.</p>
+<p>Edge cases include secrets leaking through exception traces that dump settings, config values baked into container images at build time, and local dotenv files accidentally copied into deployment artefacts. Time-based values are another trap: a timeout of \(30\) means seconds in one module and milliseconds in another unless the unit is in the name. Empty string versus unset matters too; an empty API key should fail validation rather than fall through to a default. Rotating a secret requires overlap, where old and new credentials are both accepted briefly, or every instance must restart in lockstep. Clock-dependent flags, such as a model switch scheduled by date, need a timezone and a test at the boundary.</p>
+<p>Decision rules: one typed settings object, constructed once and injected, with required secrets having no defaults and numeric fields carrying range constraints. Commit an example file listing every variable with dummy values, keep real local files out of version control, and fail startup when required values are missing or malformed. Classify each setting as secret, behaviour-defining, or operational, and apply the strictest handling that fits. Give every flag an owner and an expiry date at creation, review flags older than one release cycle, and log effective non-secret config at startup so an incident responder can answer what the process believed. If a value must change faster than a deploy and affects answers, gate it like a deploy; if it never changes, consider whether it is code rather than config.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>The Twelve-Factor App, Config: https://12factor.net/config</li>
+<li>Pydantic Settings documentation: https://pydantic.dev/docs/validation/2.9/concepts/pydantic_settings/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Code identical across environments; config supplies the differences.</li>
@@ -554,7 +583,7 @@ settings = Settings()  # fails fast at startup if required values are missing</c
 <li>One settings object; no scattered os.environ reads.</li>
 </ul></article><nav class='pager'><a href='0112-cloud-basics-one-cloud-compute-storage-managed-ai-services-iam-secrets.html'>&larr; Cloud basics (one cloud: compute, storage, managed AI services, IAM/secrets)</a><a class='next' href='0114-cost-aware-engineering.html'>Cost-aware engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

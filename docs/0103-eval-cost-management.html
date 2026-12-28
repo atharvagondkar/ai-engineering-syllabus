@@ -4,6 +4,9 @@
 <title>Eval cost management · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="eval-cost-management">Eval cost management</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Eval cost management</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,735 words · ~9 min read</div><article><h1 id="eval-cost-management">Eval cost management</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Eval cost management is controlling what evaluation itself costs — model inference for candidate systems, LLM-judge calls, human labelling, infrastructure, and engineer time — while preserving decision quality. Evals run constantly: every pull request, nightly suites, shadow comparisons, judge scoring of production samples. Unmanaged, eval spend grows with suite size, model prices, and traffic sampling until finance or latency pressure kills the programme; managed well, cost is allocated where it buys the most certainty per unit of spend.</p>
@@ -496,7 +499,24 @@ guardrail: cost cuts must not reduce gate sensitivity — verify by seeded regre
 <p>Technical levers compound: cache candidate outputs keyed by input+version so unchanged cases are not re-generated; cache judge verdicts similarly; batch API pricing where latency allows; truncate judge context to relevant excerpts; use smaller judge models validated by calibration for routine scoring, reserving frontier judges for audits. Sampling production traffic for judge scoring at 1–5%, stratified, usually suffices for drift detection.</p>
 <p>The meta-principle: spend follows risk and decision value. Launch gates for high-stakes features justify deep, human-backed evaluation; a copy tweak does not. Review eval spend monthly alongside quality outcomes — suites that never catch anything get shrunk, gates that catch incidents get funded.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Eval plan</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Cost per run: cases x judge</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Cheaper checks first</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Sample production judging</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Gate sensitivity kept</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Eval plan                   |
 +-----------------------------+
                |
@@ -518,7 +538,7 @@ guardrail: cost cuts must not reduce gate sensitivity — verify by seeded regre
                v
 +-----------------------------+
 | Gate sensitivity kept       |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team's eval bill reaches $9,000/month: full 2,000-case suite with frontier-model judging on every PR, plus uncached re-runs. Restructure: PR tier becomes 200 cases with deterministic checks and a calibrated small judge; full suite moves nightly with batch pricing; candidate and judge outputs cached by version; production judge sampling cut from 20% to a stratified 3%. Hypothetical result: spend falls to $1,900/month, PR gate time from 38 to 6 minutes, and a seeded-regression test confirms the PR tier still catches injected failures at the same rate. The savings fund a monthly human calibration sample that was previously "unaffordable."</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +566,18 @@ guardrail: cost cuts must not reduce gate sensitivity — verify by seeded regre
 <p><strong>Q3. What eval spend is justified?</strong> Proportional to risk and decision value: deep human-backed gates for high-stakes launches, light smoke checks for routine changes — always beside the cost of failures prevented.</p>
 <p><strong>Q4. Where does eval money usually leak?</strong> Full suites on every commit, frontier judges for routine scoring, uncached reruns, unstratified production judging, and engineer waiting time.</p>
 <p><strong>Q5. How do you report eval cost?</strong> Cost per run, per suite, and per decision, with runtime, tracked monthly against incidents caught and launches gated.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Eval spend buys statistical resolution, and resolution has a known price curve. To detect a quality difference \(\delta\) between two candidates on binary-scored cases, the required sample per candidate scales as \(n \propto \sigma^2/\delta^2\): halving the smallest detectable regression quadruples the cases, and therefore roughly quadruples candidate-plus-judge inference. This inverse-square law is the central fact of eval budgeting — most runaway bills come from demanding resolution the decision does not need, such as certifying a 0.3-point difference for a copy change. Paired evaluation on identical cases cuts the constant, not the exponent: scoring both candidates on the same cases removes case-difficulty variance, leaving only disagreement variance, which for similar candidates can be several times smaller. Sequential testing attacks the other side, stopping early when the verdict is already clear at a pre-set error rate, so easy decisions cost a fraction of the full suite.</p>
+<p>The full cost identity should be written per decision, not per run: cost per launch decision equals runs per decision times cases times per-case candidate and judge token costs, plus human labels amortised over the decisions they inform, plus engineer waiting time valued at loaded salary. Waiting time is frequently the largest term for PR gates and the reason a nominally cheap 40-minute gate is expensive — it also gets bypassed, destroying the very sensitivity it was bought for. Caching changes the identity only when the cache key captures everything that determines the output: input, prompt version, model version, decoding parameters, and retrieved context version; omit one and the saving is purchased with silently stale verdicts.</p>
+<div class="math-display">\[n \;\propto\; \frac{\sigma^2}{\delta^2}, \qquad C_{\text{decision}} = R \cdot n \cdot (c_{\text{cand}} + c_{\text{judge}}) + C_{\text{human}} + C_{\text{wait}}\]</div>
+<p>Hypothetical sensitivity analysis: a suite of 2,000 cases, candidate cost $0.004 per case and frontier-judge cost $0.03 per case, run 60 times a month across PRs and reruns. Per run that is $2000 \times 0.034 = $68$, or about $4,080 monthly, with the judge contributing 88% of it. Swapping in a calibrated judge at $0.004 per case cuts the run to $16 (a 76% saving) at some agreement cost; pruning 40% of cases that every candidate passes for a quarter cuts resolution negligibly if they are kept in the nightly tier; caching with a 50% hit rate on unchanged prompt versions halves candidate cost but barely moves the total because the judge dominates. The sensitivity ordering is the point: judge choice first, case count second, candidate caching third — teams that optimise in the reverse order save little. Production sampling shows the same arithmetic: judging a stratified 3% of 100,000 daily conversations gives 3,000 scores, a standard error near 0.6 points on a 90% pass rate, ample for drift detection; judging 20% improves that to about 0.23 points at nearly seven times the cost, resolution no dashboard decision uses.</p>
+<p>Edge cases: a cheaper judge whose errors correlate with the candidate's errors (same model family, same blind spots) inflates scores precisely where the candidate is weakest, so judge swaps need agreement checks sliced by failure type, not just overall kappa. Batch pricing trades latency for discount and is unusable for PR gates but ideal nightly; mixing the two tiers' scores in one trend line without noting the judge or pricing path invites phantom movements. Human labels are the scarcest input and decay: labels bought for last quarter's rubric do not calibrate this quarter's. Finally, cost cuts verified only by "scores look similar" can hide sensitivity loss; the verification is a seeded-regression test — inject known-bad variants and confirm the cheaper setup still catches them at the old rate.</p>
+<p>Decision rules: set the detectable difference \(\delta\) from the decision (launch, PR merge, drift alarm) before sizing the suite; spend first where variance per dollar falls fastest, usually pairing and judge calibration; require any cost cut to pass a seeded-regression check and a kappa check against the previous judge; report cost per decision and gate runtime alongside quality monthly; and treat a suite that has caught nothing in a quarter as a candidate for shrinking, while a gate that caught a launch-blocking regression has earned its budget for the next quarter.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, "Batch processing" documentation — https://platform.claude.com/docs/en/build-with-claude/batch-processing</li>
+<li>OpenAI, "Batch API" guide — https://platform.openai.com/docs/guides/batch</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Account fully: candidate + judge + human + infra + waiting time.</li>
@@ -556,7 +588,7 @@ guardrail: cost cuts must not reduce gate sensitivity — verify by seeded regre
 <li>Verify cost cuts with seeded regressions; sensitivity is the product.</li>
 </ul></article><nav class='pager'><a href='0102-continuous-calibration-development-loop.html'>&larr; Continuous calibration/development loop</a><a class='next' href='0104-python-fluency-for-ai-work-functions-classes-typing-virtual-environments-pip-uv.html'>Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

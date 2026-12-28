@@ -4,6 +4,9 @@
 <title>Document ingestion (PDF/HTML/Office parsing, table extraction, OCR) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="document-ingestion-pdf-html-office-parsing-table-extraction-ocr">Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,548 words · ~8 min read</div><article><h1 id="document-ingestion-pdf-html-office-parsing-table-extraction-ocr">Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Document ingestion converts files such as PDF, HTML, DOCX, PPTX, and scanned images into structured, searchable content: text blocks with reading order, headings, tables, captions, page numbers, and metadata. It is the first stage of most retrieval-augmented generation systems. Unlike plain text extraction, good ingestion preserves layout semantics — which cell belongs to which row and column, which footnote qualifies which paragraph, and which heading governs a clause.</p>
@@ -491,7 +494,24 @@
 <pre><code>CER = (substitutions + deletions + insertions) / reference_characters</code></pre>
 <p>Headers, footers, page numbers, and watermarks are detected by repetition across pages and removed from body text but retained in metadata. Each extracted element carries provenance: document ID, page, bounding box, parser version, and extraction confidence, enabling citations and reprocessing when parsers improve. Deduplication by content hash avoids indexing the same document uploaded under five names.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">PDF/HTML/Office</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Parse layout + tables</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">OCR where needed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Clean text + metadata</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Chunk-ready documents</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | PDF/HTML/Office       |
 +-----------------------+
             |
@@ -513,7 +533,7 @@
             v
 +-----------------------+
 | Chunk-ready documents |
-+-----------------------+</code></pre>
++-----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a policy library holds 40,000 PDFs averaging 12 pages. A sample audit of 200 documents finds 78% born-digital, 15% scanned, and 7% mixed. Routing only scanned pages to OCR cuts OCR volume from 480,000 pages to about 105,600 pages. Table extraction is validated on 300 known tables: cell-level F1 is 0.93 for ruled tables but 0.71 for borderless ones, so borderless tables also get a page-image crop stored for verification. Retrieval evaluation later shows answers citing fee tables improve from 62% to 84% correct after tables are stored as structured rows instead of flattened text. The numbers are invented for illustration; the audit-then-route method is the point.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +560,18 @@
 <p><strong>Q3: A table spans three pages. What do you store?</strong> One logical table with repeated header rows recognised, page provenance per row, and chunks that repeat the header so each retrieved fragment is interpretable.</p>
 <p><strong>Q4: When is a vision model worth it?</strong> As an escalation for low-confidence or complex pages, with structured output validated against cell counts; not as the default for millions of simple pages.</p>
 <p><strong>Q5: How do you handle parser upgrades?</strong> Version every extraction, reprocess into a new index, compare golden-set metrics, and swap atomically so rollback is possible.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Layout reconstruction is a clustering problem over glyph geometry. A born-digital PDF gives characters with coordinates and font information; an extractor groups characters into words by horizontal gaps, words into lines by vertical overlap, and lines into blocks by spacing and column detection. Each grouping threshold can fail: tight letter-spacing splits words, justified text stretches gaps until one line looks like two columns, and superscripts sit above the baseline where a naive line cluster discards them. Reading order then imposes a sequence on blocks, which is ambiguous for sidebars, pull quotes, and footnotes. This is why two extractors can disagree on the same visually flawless page, and why evaluation must compare structured output against a golden set rather than eyeball one sample.</p>
+<p>OCR quality is measured by edit distance. Character error rate counts substitutions, deletions, and insertions against reference characters, so a page with \(\mathrm{CER}=0.02\) still contains roughly one wrong character in fifty, concentrated in exactly the tokens that matter: numbers, names, and codes. Word-level confidence from the OCR engine lets a pipeline route only low-confidence pages to a stronger engine or human review. Table extraction has its own metric, cell-level precision and recall, because a table can have every character correct and still be useless if values are assigned to the wrong row.</p>
+<div class="math-display">\[\mathrm{CER}=\frac{S+D+I}{N_{ref}}, \qquad F_1^{cell}=\frac{2\,P_{cell}R_{cell}}{P_{cell}+R_{cell}}\]</div>
+<p>Hypothetical sensitivity analysis: an archive of \(200{,}000\) pages is \(70\%\) born-digital, \(20\%\) clean scans, and \(10\%\) poor scans. Sending everything to OCR at an invented $$0.004$ per page costs $$800$ and, worse, replaces perfect embedded text with OCR errors on the born-digital majority. Routing by extractable-text density sends only $60{,}000$ pages to OCR, costing $$240$. Within those, suppose pages with mean word confidence below $0.85\(are\)15\%$ of scanned pages and contain most numeric errors; escalating those $9{,}000$ pages to a vision model at $$0.03\(adds\)$270$ but targets the error mass. Total spend is lower than blanket OCR and accuracy is higher, because each page is processed by the cheapest method that can handle it. The decision variable is the confidence threshold, tuned on a labelled sample with numeric-field accuracy reported separately.</p>
+<p>Edge cases include scanned pages rotated \(180\) degrees, handwriting in margins that OCR turns into confident nonsense, encrypted PDFs that extract as empty, and HTML pages whose meaningful content is rendered by scripts after load. Office files hide tracked changes, comments, and embedded spreadsheets that may contain the actual numbers. Watermarks and confidentiality footers repeat on every page and, if retained, make every chunk match queries about confidentiality. Duplicate documents under different names inflate retrieval with near-identical chunks unless content hashing collapses them while preserving the list of source locations.</p>
+<p>Decision rules: detect type by content rather than extension, decide OCR page by page using text density and glyph quality, and store provenance for every element: document, page, bounding box, parser version, and confidence. Keep tables both as structured cells and as a readable rendering, repeat header rows when a table crosses pages, and strip repeated headers and footers from body text. Maintain a golden set spanning each document family, report CER, cell \(F_1\), and downstream retrieval recall per family, and version extractions so a parser upgrade is a measured migration with rollback. Log every failed document with a reason; silent skips become invisible holes in coverage that users discover as wrong answers.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Tesseract OCR project: https://github.com/tesseract-ocr/tesseract</li>
+<li>Apache Tika: https://tika.apache.org/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>PDF = glyph coordinates; layout must be reconstructed, not assumed.</li>
@@ -550,7 +582,7 @@
 <li>Hash-deduplicate documents; log every failure, never skip silently.</li>
 </ul></article><nav class='pager'><a href='0115-data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks.html'>&larr; Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks</a><a class='next' href='0117-chunking-and-metadata-design-in-code.html'>Chunking and metadata design in code &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

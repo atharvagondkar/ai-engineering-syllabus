@@ -4,6 +4,9 @@
 <title>Drift and quality monitoring · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="drift-and-quality-monitoring">Drift and quality monitoring</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Drift and quality monitoring</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 504 words · ~3 min read</div><article><h1 id="drift-and-quality-monitoring">Drift and quality monitoring</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Drift is change over time in the inputs, outputs, or quality of an AI system relative to the conditions it was evaluated under. Quality monitoring is the continuous measurement that detects it: tracking input distributions, output characteristics, judge scores on sampled production traffic, user behaviour signals, and operational metrics, with alerts when they move beyond expected variation. Drift is inevitable — users, data, policies, providers, and the world change — so monitoring is not optional maintenance; it is how a launched system stays launched safely.</p>
@@ -493,7 +496,24 @@ monitor: input mix | output characteristics | sampled judge quality | user signa
 alert if: sustained shift beyond baseline band, sliced by segment — then diagnose via traces</code></pre>
 <p>Diagnosis follows detection: slice by segment, intent, version, and time to find where movement concentrates; pull traces from the shifted slice; classify cause — user-mix change (often benign), data/policy change (update knowledge and eval labels), provider change (pin or re-evaluate), or genuine quality regression (fix or roll back). Responses range from refreshing golden datasets, to re-tuning prompts, to retraining, to rolling back — matched to cause, not reflex.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Production stream</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Input/output/quality monitors</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Drift vs baseline band</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Diagnose via traces</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Fix, re-baseline</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------------+
 | Production stream             |
 +-------------------------------+
                 |
@@ -517,7 +537,7 @@ alert if: sustained shift beyond baseline band, sliced by segment — then diagn
 | Fix, re-baseline              |
 +-------------------------------+
                 |
-              &lt;-- repeat until stop condition / budget</code></pre>
+              &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a shopping assistant's acceptance rate slides from 31% to 26% over three weeks; no deploys. Monitoring slices show input drift: queries mentioning a newly launched product category rose from 2% to 14% of traffic after a campaign, and acceptance in that category is 15% because the catalogue knowledge and examples predate it. PSI on topic mix is 0.31 — large shift. The fix is content and eval coverage for the new category, not model surgery; hypothetical acceptance recovers to 30% overall with the category at 27%. Without drift monitoring, the team might have "fixed" the prompt globally and degraded the categories that were fine.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,18 @@ alert if: sustained shift beyond baseline band, sliced by segment — then diagn
 <p><strong>Q3. What is PSI and how do you use it?</strong> Population Stability Index compares binned distributions to a reference; ~0.1 moderate, ~0.25 large shift — a trigger to diagnose by slicing, not an automatic verdict.</p>
 <p><strong>Q4. Acceptance dropped 5 points with no deploy. Walk through diagnosis.</strong> Slice by segment/intent/version/time, check input mix and provider versions, pull traces from the shifted slice, classify cause, then respond proportionally.</p>
 <p><strong>Q5. How do you avoid alert fatigue?</strong> Baseline variation bands, sustained-shift rules, severity tiers, and alerts that link to sliced evidence and example traces.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Drift monitoring is distribution comparison under noise, and the Population Stability Index is best understood through its relationship to divergence. For bins \(i\) with reference shares \(r_i\) and current shares \(p_i\),</p>
+<div class="math-display">\[\mathrm{PSI}=\sum_i (p_i-r_i)\ln\frac{p_i}{r_i} = D_{\mathrm{KL}}(p\|r)+D_{\mathrm{KL}}(r\|p),\]</div>
+<p>the symmetrised KL divergence between the two binned distributions (the Jeffreys divergence). Each bin's term is non-negative, so bins cannot cancel — a topic that grows and another that shrinks both add to PSI, which is correct for detecting mix change but means PSI alone cannot say whether the shift is harmful. PSI is also binning-dependent: finer bins inflate it, empty bins need smoothing, and thresholds like 0.1/0.25 are banking folklore calibrated on scorecards, not universal constants; the defensible procedure is to bootstrap PSI between two reference-period samples to learn its null distribution for your traffic volume and binning, then alert at a high percentile of that null. For quality signals over time, exponentially weighted moving averages, \(z_t=\lambda x_t+(1-\lambda)z_{t-1}\), and CUSUM accumulators detect sustained small shifts faster than thresholding daily values, at the price of tuning \(\lambda\) or the reference value to the shift size worth catching.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> Reference topic mix is \([0.50,0.30,0.20]\); current mix is \([0.35,0.35,0.30]\). PSI \(=(-0.15)\ln(0.70)+(0.05)\ln(1.167)+(0.10)\ln(1.50)\approx 0.0535+0.0077+0.0405\approx 0.102\) — right at the conventional "moderate" boundary, driven mostly by the shrinking first topic. Now hold the proportions fixed and vary volume: with 500 requests per window, sampling noise alone gives bin-share standard errors near \(\sqrt{0.5(0.5)/500}\approx 2.2\) points, and PSI values around 0.02–0.04 arise from pure noise; with 50,000 requests, the same PSI of 0.102 is overwhelmingly real. Thresholds divorced from \(n\) either cry wolf on small slices or sleep through shifts on large ones. A second sensitivity: if acceptance falls 31% to 26% while mix PSI is 0.31, decompose before acting — reweighting current per-topic acceptance at reference mix separates "users changed" from "system worsened," and the two causes demand opposite responses (content coverage versus rollback).</p>
+<p>Edge cases: concept drift where \(P(y\mid x)\) changes but \(P(x)\) does not — a policy update making yesterday's correct answer wrong — is invisible to input monitors and only sampled quality scoring catches it. Label delay means the freshest quality data describes last week's system. Judge drift masquerades as quality drift when the provider updates the judge; pin judge versions and run a frozen audit set through the judge on a schedule so instrument change is measured separately. Seasonality and weekly cycles make naive day-over-day comparisons alarm every Monday; compare against same-weekday baselines or model the cycle. Embedding-centroid drift can be dominated by a few outlier inputs; robust distances and per-cluster shares behave better. Alerting on dozens of sliced monitors without multiplicity control guarantees daily false pages and trained indifference.</p>
+<p>Decision rules: monitor four layers — input mix, output characteristics, sampled judge/human quality, operational signals — each sliced by intent, language, tier, and version; calibrate PSI and quality thresholds against bootstrapped null distributions per slice volume rather than importing 0.1/0.25 blindly; require sustained breach (for example EWMA beyond three baseline sigmas, or CUSUM exceedance) before paging, with single-window spikes creating tickets, not pages; on detection, classify cause — user mix, policy/facts, provider change, own release, expectation shift — from sliced traces before intervening, and re-baseline reference windows only after a diagnosed, accepted change, versioning the new baseline so trend history stays interpretable.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Gama et al., <em>A Survey on Concept Drift Adaptation</em> — https://doi.org/10.1145/2523813</li>
+<li>Evidently AI, <em>documentation</em> — https://docs.evidentlyai.com/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Monitor inputs, outputs, sampled quality, user signals, ops — sliced.</li>
@@ -553,7 +585,7 @@ alert if: sustained shift beyond baseline band, sliced by segment — then diagn
 <li>Responses: refresh evals/content, re-tune, re-evaluate, roll back — matched to cause.</li>
 </ul></article><nav class='pager'><a href='0097-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors-langsm.html'>&larr; Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</a><a class='next' href='0099-feedback-loops-explicit-implicit-into-eval-sets-and-training-data.html'>Feedback loops (explicit/implicit) into eval sets and training data &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

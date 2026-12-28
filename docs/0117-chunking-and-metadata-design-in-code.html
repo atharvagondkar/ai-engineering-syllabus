@@ -4,6 +4,9 @@
 <title>Chunking and metadata design in code · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="chunking-and-metadata-design-in-code">Chunking and metadata design in code</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Chunking and metadata design in code</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,551 words · ~8 min read</div><article><h1 id="chunking-and-metadata-design-in-code">Chunking and metadata design in code</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Chunking splits documents into units that are embedded, indexed, retrieved, and finally placed in a model prompt. Metadata design defines the structured fields attached to each chunk — document ID, title, section path, page, dates, access-control labels, language, and version — used for filtering, citation, freshness, and deletion. Together they decide what a retrieval system can find, what it may show, and whether an answer can be traced to its source.</p>
@@ -492,7 +495,24 @@
 context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</code></pre>
 <p>Prepending a context header — document title and section path — to each chunk before embedding (“contextual chunking”) often improves recall more than exotic splitters. Metadata should be typed and filterable: dates as dates, not strings; access labels as exact-match fields enforced before ranking, not after. Every chunk needs a stable ID derived from document ID and position or content hash, so updates and deletions are surgical.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Parsed document</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Chunk by structure</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Attach metadata + ACL</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Validate sizes/overlap</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Index units</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Parsed document        |
 +------------------------+
              |
@@ -514,7 +534,7 @@ context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</cod
              v
 +------------------------+
 | Index units            |
-+------------------------+</code></pre>
++------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a 900-page operations manual averages 650 tokens per page, about 585,000 tokens. Fixed 500-token chunks with 75-token overlap yield roughly 585,000 / 425 ≈ 1,376 chunks. A structure-aware alternative splits on headings, producing 1,050 chunks averaging 557 tokens, none crossing a section boundary. On a 120-question evaluation set, recall@5 rises from 0.78 to 0.86, and answers citing the wrong procedure version fall because each chunk carries <code>effective_date</code> and retrieval filters to the current version. Index size is similar; the gain comes from boundaries aligning with meaning and metadata enabling version filtering.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,18 @@ context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</cod
 <p><strong>Q3: How do metadata filters interact with vector search?</strong> Apply them as pre-filters in the index so ranking happens only over eligible chunks; post-filtering can return empty or biased results.</p>
 <p><strong>Q4: A chunk is retrieved but the answer needs the previous paragraph. Fix?</strong> Parent-child retrieval or neighbour expansion: match small, return the enclosing section within the token budget.</p>
 <p><strong>Q5: How do you update one corrected page?</strong> Stable chunk IDs plus document version let you delete and re-embed only affected chunks, then verify no stale version remains retrievable.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The dilution problem can be derived from mean pooling intuition. If a chunk vector behaves roughly like an average of its passage representations, a chunk covering one relevant topic and four irrelevant ones has its similarity to a focused query shrunk by the irrelevant mass. Real embedding models are not literal averages, and attention can weight salient spans, but the direction holds: topical heterogeneity inside a chunk blurs the match. The opposing force is context starvation. A chunk that states a limit without its unit, population, or effective date may match a query perfectly and still mislead the generator. Optimal chunk size is therefore where marginal recall gained from sharper matching equals marginal loss from missing qualifiers, and that point depends on document genre, which is why a single global size is a starting guess rather than a law.</p>
+<p>Overlap and headers change the accounting. With chunk size \(s\) and overlap \(o\), the stride is \(s-o\), so vector count grows by the factor \(s/(s-o)\) relative to no overlap; \(20\%\) overlap means \(25\%\) more vectors. A context header of \(h\) tokens prepended to each chunk consumes prompt budget on every retrieval, so \(k\) retrieved chunks cost \(k(s+h)\) tokens before the question and instructions. Parent-child indexing separates the matching unit from the reading unit: small children maximise match precision, parents restore context, and deduplication by parent prevents the same section filling the prompt several times.</p>
+<div class="math-display">\[N_{vectors}\approx\frac{T}{s-o}, \qquad \mathrm{prompt\ tokens}\approx k\,(s+h)+\mathrm{question}+\mathrm{instructions}\]</div>
+<p>Hypothetical sensitivity analysis: a corpus holds \(40\) million tokens and the prompt budget for retrieved text is \(6{,}000\) tokens. At \(s=800\), \(o=100\), \(h=40\), the index holds about \(57{,}000\) vectors and \(k=7\) chunks fill the budget. At \(s=350\), \(o=50\), \(h=40\), vectors rise to about \(133{,}000\) and \(k=15\) chunks fit, but each carries less surrounding argument and headers consume \(600\) of the \(6{,}000\) tokens. If labelled evaluation shows recall@7 of \(0.81\) for the larger size and recall@15 of \(0.84\) for the smaller, the smaller size wins on recall while costing roughly \(2.3\times\) the vectors and more reranking candidates. If instead answers require multi-step procedures, the larger chunks may produce higher answer correctness despite lower recall, because the retrieved unit contains the whole procedure. Measure both stages; optimising recall alone can degrade the final answer.</p>
+<p>Edge cases are structural. Tables split across chunks lose headers, code split mid-function loses signatures, and lists split between items lose the governing instruction. Headings that are also questions, such as FAQ pages, want the question kept with its answer. Metadata errors are as damaging as boundary errors: a wrong effective date makes version filtering confidently wrong, and access labels applied after ranking leak through result counts. Semantic splitting can produce wildly variable sizes that break prompt budgeting unless caps and merges are enforced. Near-duplicate chunks from overlapping windows crowd out diverse evidence unless span-level deduplication runs before prompting.</p>
+<p>Decision rules: start structure-aware where headings exist, cap oversized sections and merge tiny ones, and fall back to recursive splitting for unstructured text. Prepend title and section path to the embedded text, keep metadata typed and filterable, enforce access control inside the query, and give every chunk a stable identifier derived from document and position or content hash. Tune size, overlap, and \(k\) together on a labelled question set, reporting recall and answer correctness, and revisit the choice when the corpus, embedding model, or question mix changes. If chunks must be small for matching but answers need context, adopt parent-child rather than compromising on one size for both jobs.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Anthropic, Introducing Contextual Retrieval: https://www.anthropic.com/engineering/contextual-retrieval</li>
+<li>Günther et al., Late Chunking (arXiv:2409.04701): https://arxiv.org/abs/2409.04701</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Chunk = smallest self-contained meaning; start 400–800 tokens, tune by recall@k.</li>
@@ -552,7 +584,7 @@ context_cost  = sum over retrieved chunks of (chunk_tokens + header_tokens)</cod
 </ul>
 <p>Chunking decisions should be revisited whenever the corpus, embedding model, or question mix changes materially.</p></article><nav class='pager'><a href='0116-document-ingestion-pdf-html-office-parsing-table-extraction-ocr.html'>&larr; Document ingestion (PDF/HTML/Office parsing, table extraction, OCR)</a><a class='next' href='0118-embeddings-generation-pipelines.html'>Embeddings generation pipelines &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

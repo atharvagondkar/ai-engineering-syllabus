@@ -4,6 +4,9 @@
 <title>Data versioning and lineage awareness · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="data-versioning-and-lineage-awareness">Data versioning and lineage awareness</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Data versioning and lineage awareness</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,639 words · ~8 min read</div><article><h1 id="data-versioning-and-lineage-awareness">Data versioning and lineage awareness</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Data versioning records immutable snapshots of datasets so any training run, index build, or evaluation can be reproduced or rolled back. Lineage records how data flowed: which sources, transformations, code versions, and parameters produced a given table, feature set, model, or index. Together they answer the two questions every incident eventually asks: “exactly what data produced this?” and “what else is affected?”</p>
@@ -490,7 +493,24 @@
 <pre><code>dataset_id = hash(source_snapshot_ids + transform_code_version + parameters + schema)</code></pre>
 <p>Each training run logs dataset ID, code commit, hyperparameters, random seed, and environment; each index build logs corpus snapshot and embedding model. Lineage systems (OpenLineage, Marquez, DataHub, warehouse-native tools) capture job-level inputs and outputs automatically from orchestrators and query engines, building a directed graph from raw tables to dashboards and models. Retention policies balance reproducibility against storage cost and privacy law: keeping every snapshot forever conflicts with deletion rights, so versions need expiry and legal-hold handling.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Source snapshots</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Transform code version</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Dataset hash / version</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Lineage graph</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Reproduce or roll back</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Source snapshots       |
 +------------------------+
              |
@@ -512,7 +532,7 @@
              v
 +------------------------+
 | Reproduce or roll back |
-+------------------------+</code></pre>
++------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a retrieval index suddenly returns outdated refund policies. Lineage shows the index was built from corpus snapshot <code>2026-11-30</code>, while the policy source published corrections on 2026-12-02 and the ingestion job failed silently on 2026-12-03. Because the previous index version is retained, traffic rolls back in minutes while ingestion is fixed, and the rebuilt index references snapshot <code>2026-12-05</code>. In a second incident, a mislabelled training file is discovered; forward lineage lists the three model versions trained on it, so only those are retrained instead of every model the team owns.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,23 @@
 <p><strong>Q3: What belongs in a training run record?</strong> Dataset ID, code commit, config, seed, environment, metrics, and artefact location — enough to rebuild bit-for-bit or explain differences.</p>
 <p><strong>Q4: Lineage for an LLM index?</strong> Corpus snapshot, chunking config, embedding model version, index build ID, and the serving alias pointing at it.</p>
 <p><strong>Q5: Privacy deletion vs reproducibility?</strong> Crypto-shredding or targeted snapshot expiry with documented exceptions; reproducibility yields to legal erasure, and affected models are retrained.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-content-addressing-and-the-lineage-graph">Mechanism: content addressing and the lineage graph</h3>
+<p>Content addressing makes a dataset version a function of its bytes: a manifest lists each file with a cryptographic hash, and the dataset identifier hashes the manifest together with schema, transform code version, and parameters. If any input changes, the identifier changes, which converts reproducibility from a promise into a checkable equality. For a hash of \(b\) bits, the birthday bound says collisions become likely only after about \(2^{b/2}\) objects, so a 256-bit hash makes accidental collision negligible; the realistic risk is not collision but incomplete manifests that omit a parameter, a random seed, or a lookup table. Lineage is a directed acyclic graph whose nodes are datasets, jobs, models, and indexes, and whose edges record derivation. Impact analysis is then graph reachability: the blast radius of a corrupted source is its forward reachable set, and the provenance of a model is its backward reachable set. Table formats such as Iceberg implement versioning physically with immutable data files plus snapshot metadata pointing at file sets, so time travel is selecting an older metadata pointer rather than restoring a copy:</p>
+<div class="math-display">\[\text{snapshot}_k = \{\text{files}\}_k, \qquad \text{storage} = \left|\bigcup_k \{\text{files}\}_k\right|\]</div>
+<p>Storage therefore grows with the union of distinct files across snapshots, not with snapshot count times table size, provided unchanged files are shared and compaction does not rewrite everything.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a 2 TB corpus is snapshotted daily for 90 days, with 0.5% of bytes changing each day, i.e. 10 GB of new files daily. Naïve full copies cost \(90 \times 2 = 180\) TB. Content-addressed snapshots sharing unchanged files cost \(2 + 89 \times 0.01 = 2.89\) TB, a 98.4% saving. Sensitivity: if daily churn rises to 2%, new data is 40 GB per day and total storage becomes \(2 + 89 \times 0.04 = 5.56\) TB — still 97% below full copies, but nearly double the low-churn case, so retention budgets must be set from measured churn, not table size. If a compaction job rewrites the whole table weekly, each rewrite adds up to 2 TB of new files and destroys the sharing assumption; four compactions in the window would add roughly 8 TB. The operational conclusion is to schedule compaction and snapshot expiry together, expiring snapshots that pin pre-compaction files.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Schema evolution breaks naive hashing: adding a nullable column changes every file hash although no values changed, so schema must be versioned separately from data. Non-deterministic transforms — unseeded sampling, floating-point reduction order, dictionary iteration — make the same inputs produce different bytes, defeating equality checks. Lineage captured from orchestrators misses ad-hoc notebook writes and manual uploads, which are exactly the inputs nobody can later explain. Deletion requests conflict with immutability: crypto-shredding per-subject keys or rewriting affected files is required, and both invalidate snapshot hashes downstream. Lineage graphs also rot when jobs are renamed, splitting one logical pipeline into two apparent ones.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Refuse to train or build an index from a mutable reference such as <code>latest</code>; require an immutable snapshot ID in the run record. Capture lineage automatically at job boundaries; manual lineage older than one release cycle should be treated as absent. Set snapshot retention from churn arithmetic: keep daily snapshots while projected storage stays within budget, then thin to weekly. Rehearse rollback quarterly and time it; a restore slower than the incident tolerance is not a capability. Any model whose backward reachable set cannot be enumerated within an hour fails the provenance bar for regulated use.</p>
+<p>A practical audit closes the loop: pick a deployed model at random, enumerate its backward reachable set, and rebuild its training data from recorded identifiers alone, timing the exercise. If reconstruction needs a person who remembers where a file lived, lineage is documentation rather than infrastructure. Record that rebuild time as a tracked metric; it is the honest measure of whether versioning would survive an incident, an audit, or the departure of the engineer who built the pipeline.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://iceberg.apache.org/docs/latest/">Apache Iceberg documentation</a></li>
+<li><a href="https://openlineage.io/docs/">OpenLineage documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Immutable, content-addressed dataset versions; never train on “latest”.</li>
@@ -551,7 +588,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Start with the artefacts that already exist: tag every model and index with the dataset snapshot, code commit, and configuration that produced it, even if capture is initially manual. Automate lineage at job boundaries next, since orchestrators already know inputs and outputs. Agree a retention policy that distinguishes reproducibility snapshots from convenience copies, with expiry dates attached at creation. Then run a game day: pick a production model at random and rebuild its training data from recorded identifiers alone, timing how long reconstruction takes and noting every missing piece.</p></article><nav class='pager'><a href='0121-feature-stores-and-online-offline-consistency-concepts.html'>&larr; Feature stores and online/offline consistency concepts</a><a class='next' href='0123-pii-detection-redaction-in-pipelines.html'>PII detection/redaction in pipelines &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-content-addressing-and-the-lineage-graph'>Mechanism: content addressing and the lineage graph</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-business-outcome">Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,573 words · ~8 min read</div><article><h1 id="online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-business-outcome">Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Online metrics measure an AI system in production with real users: task success (did the user achieve their goal), acceptance rate (suggestions taken as-is), edit rate and edit distance (how much users change outputs), override rate (recommendations rejected), escalation rate (handoffs to humans), CSAT (satisfaction scores), and business outcomes (conversion, resolution cost, retention, revenue). They are the ground truth offline evals approximate — and they arrive noisy, delayed, and confounded, which is their own discipline.</p>
@@ -495,7 +498,24 @@ report sliced by segment/intent; compare via A/B or phased rollout, not before/a
 <p>Interpretation requires guardrails against perverse optimisation. Containment rises if escalation is made hard — while users suffer. Acceptance rises if suggestions get blander. CSAT rises if unhappy users stop responding. Pair every efficiency metric with a quality metric: containment with resolution and reopen rate, acceptance with downstream error/revert rate, speed with accuracy. Watch leading indicators (acceptance, edit distance, rephrase rate) for fast iteration and lagging outcomes (retention, cost per resolution) for truth.</p>
 <p>Experiment design: randomise at user level for consistency, pre-register primary and guardrail metrics, run long enough for weekly cycles, and segment analysis by intent and user type. Novelty effects inflate early engagement; give new features a burn-in before judging.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Live users</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Task success / acceptance</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Edit + escalation rates</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">CSAT + business outcome</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Sliced by segment</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Live users                |
 +---------------------------+
               |
@@ -517,7 +537,7 @@ report sliced by segment/intent; compare via A/B or phased rollout, not before/a
               v
 +---------------------------+
 | Sliced by segment         |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an email-drafting copilot. Baseline: acceptance unchanged 22%, edited-then-sent 51% with median edit distance 18% of draft length, discarded 27%. A model upgrade lifts acceptance to 29% and cuts median edit distance to 12% in an A/B test — but reply rate to sent emails (business outcome) is flat, and a slice shows formal/legal emails' discard rate up 8 points. Decision: ship for general mail, route legal-category drafts to the previous model, and add legal cases to the offline suite. Acceptance alone would have shipped a regression to the highest-stakes segment.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,17 @@ report sliced by segment/intent; compare via A/B or phased rollout, not before/a
 <p><strong>Q3. How do you avoid perverse incentives with containment?</strong> Pair with success, reopen, and satisfaction guardrails; make escalation easy and measure its quality, not just its rate.</p>
 <p><strong>Q4. How do you attribute changes to the model?</strong> Randomised A/B or phased rollout with pre-registered metrics; before/after alone confounds seasonality and mix shifts.</p>
 <p><strong>Q5. Leading versus lagging indicators?</strong> Acceptance, edit distance, rephrase rate for fast iteration; retention, revenue, cost per resolution for ground truth on a slower cadence.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Online metrics are ratios estimated on shifting populations, and two algebraic facts govern their interpretation. First, any aggregate rate is a mix-weighted average, \(R=\sum_s w_s r_s\) over segments \(s\) with weights \(w_s\); \(R\) can move because segment rates \(r_s\) moved, because weights \(w_s\) moved, or both, and only the first is a quality signal. Second, survey metrics like CSAT are estimated on a self-selected subsample: if response propensity correlates with satisfaction, the observed mean is biased by \(\mathrm{Cov}(\text{respond},\text{satisfied})/P(\text{respond})\), which no sample size fixes. Edit distance needs the same care: normalising Levenshtein distance by output length, \(d/L\), distinguishes a two-word fix in a 200-word draft (\(d/L\approx0.01\), polish) from the same edit in a 20-word reply (\(0.10\), substantial rewrite), and the distribution's median and 90th percentile say more than its mean, which a few full rewrites dominate. Acceptance, edit, override, and discard form a partition of shown outputs and should sum to one; reporting acceptance alone hides whether non-acceptance became light edits (good) or discards (bad).</p>
+<div class="math-display">\[R=\sum_s w_s r_s,\qquad R_{\text{adj}}=\sum_s w_s^{(0)} r_s^{(1)},\qquad \text{bias}_{\text{CSAT}}=\frac{\mathrm{Cov}(\text{respond},\text{satisfied})}{P(\text{respond})}.\]</div>
+<p><strong>Hypothetical sensitivity analysis — Simpson's paradox in production.</strong> A drafting copilot serves easy internal mail and hard legal mail. Baseline: easy is 80% of volume at 70% acceptance, legal is 20% at 40%, aggregate \(0.8(70)+0.2(40)=64\%\). After a model change plus a marketing push that shifts mix, easy is 90% of volume at 68% acceptance and legal 10% at 38%: aggregate \(0.9(68)+0.1(38)=65\%\). The headline improves a point while every segment degrades two points. A team gating on the aggregate ships a regression; a team reporting mix-adjusted rates — reweighting current segment rates at baseline weights, \(0.8(68)+0.2(38)=62\%\) — sees the truth. The same decomposition should accompany every online metric review: report the rate change split into within-segment effect and mix effect. CSAT sensitivity is similar: with a 3% response rate drawn disproportionately from delighted and furious users, a shift in who responds can move CSAT several points with zero change in underlying satisfaction, so CSAT deltas need response-rate and respondent-mix companions before they mean anything.</p>
+<p>Edge cases arise from metric definitions interacting with product design. Acceptance rises if the accept button grows or if suggestions become bland enough to be inoffensive and useless; pair it with downstream outcome (reply rate, revert rate, reopen rate) to detect empty acceptance. Escalation falls if the human handoff is buried, so containment must be read with abandonment and repeat-contact rates. Task success proxies lag: a ticket "resolved" that reopens in nine days was not resolved, so windows must exceed the reopen horizon and recent cohorts must be flagged as immature rather than compared naively with mature ones. Override rate depends on default placement and ordering, not only recommendation quality. Novelty inflates engagement for new features for one to three weeks; burn-in periods or cohort comparisons prevent mistaking curiosity for value.</p>
+<p>Decision rules: pre-register one primary metric and a small guardrail set per launch, with numerator, denominator, attribution window, and segment slices frozen in a versioned definition; require mix-adjusted reporting whenever segment weights shift more than a few points; treat any efficiency gain (containment, acceptance, speed) as unproven until its paired quality metric (resolution, outcome, accuracy) is shown non-inferior within a pre-set margin; power experiments on the primary metric using the same two-proportion arithmetic as canary sizing, and refuse to adjudicate launches on CSAT alone when response rate is under roughly 5%.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Rodden, Hutchinson &amp; Fu, <em>Measuring the User Experience on a Large Scale: User-Centered Metrics for Web Applications</em> — http://static.googleusercontent.com/media/research.google.com/de//pubs/archive/36299.pdf</li>
+<li>Kohavi et al., <em>Trustworthy Online Controlled Experiments</em> (experiment guide) — https://experimentguide.com/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Define numerator, denominator, window for every metric; version definitions.</li>
@@ -555,7 +586,7 @@ report sliced by segment/intent; compare via A/B or phased rollout, not before/a
 <li>CSAT is sparse and biased — triangulate, never rule by it alone.</li>
 </ul></article><nav class='pager'><a href='0095-shadow-mode-canary-phased-rollout-with-quality-gates.html'>&larr; Shadow mode, canary, phased rollout with quality gates</a><a class='next' href='0097-observability-and-tracing-prompt-response-tool-traces-latency-cost-errors-langsm.html'>Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

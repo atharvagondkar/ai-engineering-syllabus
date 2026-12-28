@@ -4,6 +4,9 @@
 <title>Hyperparameter tuning basics · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="hyperparameter-tuning-basics">Hyperparameter tuning basics</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Hyperparameter tuning basics</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,646 words · ~8 min read</div><article><h1 id="hyperparameter-tuning-basics">Hyperparameter tuning basics</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Hyperparameters are configuration choices set before training — learning rate, tree depth, regularisation strength, number of neighbours — as opposed to parameters learned from data. Hyperparameter tuning is the search for values that maximise validation performance, using strategies from manual reasoning and grid/random search to Bayesian optimisation, under a finite compute budget and without overfitting the validation set itself.</p>
@@ -489,7 +492,24 @@
 <p>Search spaces should be specified on the right scale: learning rate and regularisation strength are log-uniform (sample exponents, not values), depth and counts are integers, fractions are uniform on intervals. Strategies: grid search over small discrete sets; random search sampling independently; Bayesian optimisation (TPE, Gaussian processes) modelling the objective to propose promising points; successive halving/Hyperband allocating small budgets to many configs and promoting winners. The objective should be the metric that matches the decision — PR-AUC, cost-weighted loss, latency-constrained accuracy — averaged over cross-validation folds to reduce selection noise.</p>
 <p>Selection bias grows with trials: the maximum of n noisy estimates overestimates true performance by roughly σ·sqrt(2 ln n) for Gaussian noise, so more trials demand larger validation sets or nested evaluation. Early stopping is itself a hyperparameter mechanism, choosing iteration count by validation curve. Final models are often retrained on train+validation with the chosen configuration, keeping the test set untouched for the final estimate of the procedure.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Search space</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Sample hyperparameters</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Train + validation score</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Keep best, narrow search</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Final refit + test</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Search space             |
 +--------------------------+
               |
@@ -513,7 +533,7 @@
 | Final refit + test       |
 +--------------------------+
               |
-            &lt;-- repeat until stop condition / budget</code></pre>
+            &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: tuning LightGBM on 90,000 rows. A grid over depth {4,6,8} × learning rate {0.01,0.05,0.1} × leaves {15,31,63} is 27 configs; random search with 27 trials samples learning rate log-uniformly and also varies subsample, column sampling, and minimum child weight. Random search finds validation PR-AUC 0.612 versus grid's 0.598, because the optimum learning rate 0.03 was not on the grid. Extending to 200 trials gains only 0.004 more and the top ten configs differ within noise, signalling diminishing returns and validation overfitting risk; the team picks a robust config from the top cluster rather than the single argmax.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -540,6 +560,23 @@
 <p><strong>Q3: Bayesian optimisation in one sentence?</strong> Fit a surrogate model of score versus hyperparameters and choose next trials balancing exploration and exploitation.</p>
 <p><strong>Q4: How do you avoid validation overfitting?</strong> Cross-validated objective, modest trial counts, nested CV for final estimates, and choosing stable configurations over the argmax.</p>
 <p><strong>Q5: Which hyperparameters matter most for boosting?</strong> Learning rate with tree count, depth/leaves, minimum child weight, and row/column subsampling — roughly in that order.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-search-efficiency-and-selection-noise">Mechanism: search efficiency and selection noise</h3>
+<p>Random search works because effective dimensionality is low. If a fraction \(q\) of the search space is "good" — within noise of the optimum — then \(n\) independent random trials hit that region at least once with probability</p>
+<div class="math-display">\[P(\text{hit}) = 1 - (1-q)^n\]</div>
+<p>independent of how many irrelevant dimensions the space has, whereas a grid must spend trials on every combination of irrelevant values. Sampling scale matters as much as strategy: learning rates and regularisation strengths act multiplicatively, so they should be sampled log-uniformly, giving equal probability to each order of magnitude. The countervailing force is selection noise. Each trial's validation score is the true score plus noise \(\sigma\), and choosing the maximum of \(n\) trials inflates the reported score by roughly \(\sigma\sqrt{2\ln n}\). Bayesian optimisation and successive halving reduce the number of full evaluations needed, but they do not repeal selection bias; they concentrate trials where scores look good, which includes where noise looked good. Cross-validated objectives shrink \(\sigma\) and are therefore a bias-control measure, not merely a variance nicety.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: suppose the top 5% of a LightGBM search space, \(q = 0.05\), gives near-optimal validation PR-AUC. With \(n = 27\) random trials, the chance of hitting that region is \(1 - 0.95^{27} = 1 - 0.250 \approx 0.75\). Sensitivity: doubling to 60 trials raises the hit probability to \(1 - 0.95^{60} \approx 1 - 0.046 = 0.954\), while if the good region is only \(q = 0.01\) of the space, even 27 trials hit it with probability just \(1 - 0.99^{27} \approx 0.238\), and 200 trials are needed to reach about \(1 - 0.99^{200} \approx 0.866\). The practical reading is that trial budgets should be set from how narrow the good region plausibly is: broad plateaus need dozens of trials, sharp optima need hundreds or a smarter proposer. Meanwhile, with validation noise \(\sigma = 0.005\), selecting the best of 200 trials inflates the reported score by about \(0.005 \times 3.26 = 0.016\), larger than most genuine gains at that stage.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Search spaces that include absurd regions — learning rate 1.0, depth 30 — waste budget and occasionally produce a lucky validation score that generalises terribly. Early stopping inside tuning leaks when the same validation fold both stops training and scores the trial, favouring configurations that overfit that fold's noise. Objective metrics misaligned with deployment, such as AUC when alert volume is capped, tune precisely toward the wrong target. Parallel trials with shared data caches or nondeterministic training make scores incomparable across the search. Retraining the winner on train plus validation changes effective dataset size, so iteration counts chosen by early stopping may no longer be optimal.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Sample multiplicative parameters log-uniformly and state the search space, budget, and stopping rule before launching. Use random search as the baseline; switch to Bayesian optimisation when a single trial is expensive enough that proposer overhead is negligible, and to successive halving when partial training predicts final quality. Stop when best-so-far gains across a doubling of trials fall within validation noise. Prefer a robust plateau configuration over the single argmax when their scores differ by less than about one standard error. Fix leakage, features, and the objective metric before searching; tuning cannot rescue any of them.</p>
+<p>Record every trial, not only the winner. The full trial history reveals which dimensions actually move the score, so future searches can fix flat dimensions at defaults and spend budget where sensitivity lives. It also exposes suspicious patterns, such as scores improving exactly when a data cache warmed or a validation fold changed, which would otherwise be mistaken for hyperparameter effects. Treat the search log as an experiment artefact with the same retention as model checkpoints.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://www.jmlr.org/papers/v13/bergstra12a.html">Bergstra and Bengio, Random Search for Hyper-Parameter Optimization</a></li>
+<li><a href="https://arxiv.org/abs/1603.06560">Hyperband (arXiv:1603.06560)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Sample learning rates and regularisation log-uniformly.</li>
@@ -552,7 +589,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Define the search space, trial budget, and stopping rule before launching a search, and record every trial's configuration and score, not only the winner. Parallelise random trials across available cores or machines, but keep the validation protocol identical so scores remain comparable. Examine the relationship between each hyperparameter and score across trials; flat relationships can be fixed at defaults in future searches, shrinking the space. When two configurations tie within noise, prefer the simpler, faster, or more regularised one, since it usually degrades more gracefully under distribution shift.</p></article><nav class='pager'><a href='0128-logistic-regression-random-forest-xgboost-lightgbm-hands-on.html'>&larr; Logistic regression, random forest, XGBoost/LightGBM hands-on</a><a class='next' href='0130-imbalanced-classification-techniques.html'>Imbalanced classification techniques &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-search-efficiency-and-selection-noise'>Mechanism: search efficiency and selection noise</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

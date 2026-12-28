@@ -4,6 +4,9 @@
 <title>Cost-aware engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="cost-aware-engineering">Cost-aware engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Cost-aware engineering</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,611 words · ~8 min read</div><article><h1 id="cost-aware-engineering">Cost-aware engineering</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Cost-aware engineering is designing and operating systems with unit economics in view: knowing what a request, a user, a task, or a feature costs to serve — model tokens, compute, storage, bandwidth, third-party APIs, human review — and making architecture choices that keep cost proportional to value. For AI systems, where per-request inference cost is material and variable, cost is a first-class design constraint alongside latency and quality, not a finance afterthought discovered in the monthly bill.</p>
@@ -495,7 +498,24 @@ levers: model routing by difficulty | prompt/context trimming | caching
 <p>Optimisation levers in rough order of leverage: route easy requests to small models and reserve frontier models for hard ones (classification or confidence-based routing); trim context — retrieved chunks, history summarisation, prompt compression — since input tokens recur every call; cache aggressively (prompt caching for repeated prefixes, semantic/result caching for repeated queries, embedding caches); control output length with max_tokens and concise-format instructions; batch non-urgent work (evals, enrichment) through batch APIs at discount; and set quotas, rate limits, and per-user budgets so abuse and bugs have a ceiling.</p>
 <p>Quality–cost trade-offs must be measured, not assumed: eval suites quantify what a cheaper model or shorter context loses, per segment. The goal is a Pareto frontier — maximum quality per unit cost — with deliberate choices about where on it each feature sits. Cost regressions gate releases like latency regressions: a prompt change doubling tokens needs justification.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Route by difficulty</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Trim context, cache</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Model call</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Cost per successful task</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Request                  |
 +--------------------------+
               |
@@ -517,7 +537,7 @@ levers: model routing by difficulty | prompt/context trimming | caching
               v
 +--------------------------+
 | Cost per successful task |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a support assistant costs $0.11 per resolved conversation at 200k conversations/month — $22,000 monthly, growing 15% a month. Analysis: frontier model answers everything, context includes 12 retrieved chunks (median relevant: 3), history resends in full, no caching. Changes: route simple intents (password, status, hours — 45% of volume) to a small model verified on evals; retrieve 5 chunks with reranking; summarise history beyond 6 turns; prompt-cache the system+policy prefix. Hypothetical result: cost per resolution $0.045, quality metrics within noise on every slice, monthly spend $9,000 at same volume. The saving funds the human-review programme. None of the levers required a smarter model — only measuring where money went.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,18 @@ levers: model routing by difficulty | prompt/context trimming | caching
 <p><strong>Q3. How do you cut cost without hurting quality?</strong> Measure quality per segment on eval suites for each lever, route with fallbacks, and gate cost changes like quality changes.</p>
 <p><strong>Q4. How do you protect against runaway spend?</strong> Per-user/feature quotas, rate limits, budget alerts, circuit breakers on spend velocity, and max_tokens/context caps in code.</p>
 <p><strong>Q5. When is a more expensive model worth it?</strong> When eval-measured quality gains convert to outcomes — resolution, conversion, retention — worth more than the unit-cost increase, per segment.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Routing is where cost engineering becomes a decision under uncertainty. Suppose a cheap model costs \(c_s\) per request and succeeds with probability \(s_s\) on the traffic routed to it, while failures escalate to a frontier model costing \(c_f\). Expected cost per routed request is \(c_s+(1-s_s)c_f\), ignoring the user's cost of a bad answer. Routing beats sending everything to the frontier model when \(c_s+(1-s_s)c_f &lt; c_f\), equivalently when \(s_s &gt; c_s/c_f\). That threshold is surprisingly forgiving when the price ratio is large, which is why routing is attractive; but it is also incomplete, because a confidently wrong cheap answer that never escalates imposes quality cost outside the token bill. The honest objective therefore adds an expected harm term for undetected failures, and the threshold tightens for high-stakes intents such as payments, medical advice, or account closure.</p>
+<p>Caching has a similar break-even. If a cache lookup and storage add overhead \(h\) per request, a hit saves the model cost \(c\), and the hit rate is \(q\), expected saving is \(qc-h\) before staleness risk. Prompt-prefix caching saves only the repeated prefix portion, so its value scales with prefix length and reuse across requests, while exact-result caching scales with duplicated questions. Context trimming saves input tokens on every call but can remove the one chunk that contained the answer; its net value must be measured as cost per successful task, not tokens removed.</p>
+<div class="math-display">\[\mathbb{E}[C_{route}] = c_s + (1-s_s)c_f + (1-s_s)(1-d)\,H, \qquad \mathbb{E}[saving_{cache}] = qc - h\]</div>
+<p>Here \(d\) is the probability that a cheap-model failure is detected and escalated, and \(H\) is the expected harm or rework cost when it is not. Hypothetical sensitivity analysis: let $c_s=$0.002\(,\)c_f=$0.030$, and cheap-model success $s_s=0.85$ on simple intents. Pure token arithmetic gives $$0.002+0.15\times$0.030=$0.0065$ per request, a $78\%$ saving. If detection is only $d=0.6$ and each undetected failure costs $$0.50$ in human rework, the harm term is $0.15\times0.4\times$0.50=$0.030$, wiping out the saving entirely. Improving detection to $d=0.95$ cuts that term to $$0.00375$ and restores most of the benefit. The sensitivity lesson is that escalation quality, not the sticker price of the small model, is often the controlling variable.</p>
+<p>Edge cases include retries that multiply cost during provider outages, agent loops with no step budget, adversarial users pasting book-length inputs, and output-length explosions when a model starts repeating itself. Batch discounts tempt teams to delay work users are waiting for. Fine-tuning to save inference cost can backfire when the tuned model needs frequent retraining or when traffic is too low to amortise dataset curation. Currency and price changes are another edge: a routing threshold derived under one price sheet should be recomputed when relative model prices move, because \(c_s/c_f\) is the quantity that matters.</p>
+<p>Decision rules: instrument cost per successful task by feature, intent, model, and customer segment before optimising anything. Set per-request ceilings on input tokens, output tokens, tool calls, and retries, plus per-user and per-feature spend quotas with alerts on velocity. Route only intents whose cheap-model success and failure detection are measured on labelled data, and keep a frontier fallback for low-confidence cases. Require any cost-saving change to pass the same quality eval as a model change, with results sliced by segment so averages cannot hide a harmed minority. Revisit the Pareto choice quarterly or whenever prices, traffic mix, or success rates shift materially.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>FinOps Foundation, FinOps Framework: https://www.finops.org/framework/</li>
+<li>AWS Well-Architected Framework, Cost Optimization Pillar: https://docs.aws.amazon.com/wellarchitected/latest/cost-optimization-pillar/welcome.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Unit: cost per successful task, failures and human time included, sliced.</li>
@@ -555,7 +587,7 @@ levers: model routing by difficulty | prompt/context trimming | caching
 <li>Attribute spend to features/models/segments; aggregates hide culprits.</li>
 </ul></article><nav class='pager'><a href='0113-environment-config-management.html'>&larr; Environment/config management</a><a class='next' href='0115-data-pipelines-batch-streaming-concepts-etl-elt-data-quality-checks.html'>Data pipelines (batch/streaming concepts), ETL/ELT, data quality checks &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

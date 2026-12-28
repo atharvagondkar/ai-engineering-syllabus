@@ -4,6 +4,9 @@
 <title>Imbalanced classification techniques · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="imbalanced-classification-techniques">Imbalanced classification techniques</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Imbalanced classification techniques</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,612 words · ~8 min read</div><article><h1 id="imbalanced-classification-techniques">Imbalanced classification techniques</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Imbalanced classification is learning when one class is rare — fraud at 0.1% of transactions, defects at 1% of parts, disease at 2% of screenings. Techniques span data-level methods (resampling, synthetic minority examples), algorithm-level methods (class weights, focal loss, anomaly detection), and decision-level methods (threshold tuning under explicit costs). The foundation is evaluation: accuracy is meaningless when predicting “never” scores 99.9%.</p>
@@ -492,7 +495,24 @@
 <pre><code>expected_cost(t) = FN(t)·cost_FN + FP(t)·cost_FP</code></pre>
 <p>Calibration matters because resampling and weighting distort predicted probabilities away from true prevalence; recalibrate on untouched validation data.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Imbalanced data</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Resample / class weights</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Train classifier</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Threshold by cost + capacity</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Precision/recall live</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Imbalanced data              |
 +------------------------------+
                 |
@@ -514,7 +534,7 @@
                 v
 +------------------------------+
 | Precision/recall live        |
-+------------------------------+</code></pre>
++------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: payment fraud prevalence is 0.2% across 1 million daily transactions, so about 2,000 frauds. A model at threshold 0.5 flags 20,000 transactions with 1,600 true frauds: recall 80%, precision 8%, and an operations team that can review 3,000 alerts is overwhelmed. Raising the threshold to flag the top 3,000 captures 1,350 frauds: recall falls to 67.5% but precision rises to 45%, and reviewed alerts actually get worked. If each missed fraud costs $400 and each review costs $6, expected daily cost improves despite lower recall. The threshold, not the algorithm, was the binding decision.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,23 @@
 <p><strong>Q3: SMOTE — when does it help or hurt?</strong> Helps with smooth continuous feature spaces and very few positives; hurts with categorical data, overlapping classes, or when applied before splitting.</p>
 <p><strong>Q4: How do you choose the threshold?</strong> Minimise expected cost on validation data, subject to operational capacity, then verify stability across time folds.</p>
 <p><strong>Q5: Probabilities after class weighting?</strong> Recalibrate with Platt or isotonic regression on untouched data at natural prevalence.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-prevalence-precision-and-the-cost-optimal-threshold">Mechanism: prevalence, precision, and the cost-optimal threshold</h3>
+<p>Precision is prevalence-dependent even when the model's ranking is fixed. With prevalence \(\pi\), recall \(R\), and false-positive rate \(f\), precision equals \(R\pi / (R\pi + f(1-\pi))\), so at very low \(\pi\) the denominator is dominated by false positives unless \(f\) is comparably tiny. This is why ROC-AUC, which divides false positives by the huge negative count, can look excellent while precision is unusable. The decision layer has its own derivation: flagging a case with true probability \(p\) costs \((1-p)C_{FP}\) in expectation, while passing it costs \(p\,C_{FN}\). Flagging is cheaper when \(p\,C_{FN} &gt; (1-p)C_{FP}\), giving the cost-optimal threshold</p>
+<div class="math-display">\[p^* = \frac{C_{FP}}{C_{FP} + C_{FN}}\]</div>
+<p>Class weights and resampling shift the model's effective threshold and distort its probabilities away from \(\pi\), which is why recalibration on untouched, natural-prevalence data is required before \(p^*\) arithmetic means anything. SMOTE and focal loss change the training distribution or loss geometry, but neither changes the prevalence identity governing precision at deployment.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: 100,000 daily transactions contain 200 frauds, a prevalence of 0.2%. At a strict threshold the model catches 140 frauds at 35% precision, so alerts total \(140/0.35 = 400\) with 260 false positives and 60 missed frauds. With review cost $C_{FP} = $6$ and missed-fraud cost $C_{FN} = $400$, daily cost is $60 \times 400 + 260 \times 6 = 24{,}000 + 1{,}560 = $25{,}560$. A looser threshold catches 170 frauds at 15% precision: alerts are $170/0.15 \approx 1{,}133$, false positives about 963, missed frauds 30, and cost is $30 \times 400 + 963 \times 6 = 12{,}000 + 5{,}778 = $17{,}778$, cheaper despite worse precision, provided reviewers can work 1,133 alerts. Sensitivity: if $C_{FN}$ falls to $100, the strict threshold costs $6{,}000 + 1{,}560 = $7{,}560$ against the loose threshold's $3{,}000 + 5{,}778 = $8{,}778$, and the ranking reverses. The optimal threshold from the formula at $C_{FN} = 400\(is\)6/406 \approx 1.48\%\(; at\)C_{FN} = 100\(it is\)6/106 \approx 5.66\%$.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Resampling before splitting leaks duplicated or synthetic positives across folds and inflates every metric. SMOTE over one-hot or categorical features creates fractional, impossible examples; over overlapping classes it synthesises positives inside majority territory. Extreme class weights make the model flag nearly everything, collapsing precision while recall looks heroic. Delayed labels mean production precision is measured weeks late, so drift hides behind pending outcomes. Prevalence itself shifts seasonally and under attack, invalidating thresholds tuned at last quarter's base rate. Alert capacity is a hard constraint: an unstaffable threshold converts true positives into unreviewed queue entries, which cost the same as misses.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Fix metrics first: report precision, recall, and PR-AUC at the operating alert volume, never accuracy alone. Choose the threshold by minimising expected cost subject to review capacity, using the \(p^*\) formula as a sanity check on calibrated probabilities. Apply class weights before resampling, resample only inside training folds, and recalibrate afterwards on natural-prevalence validation data. Re-derive the threshold whenever prevalence, costs, or capacity change materially. When positives number in the dozens, invest in labelling more of them; no resampling scheme manufactures information that scarce positives do not contain.</p>
+<p>Monitoring closes the loop that threshold arithmetic opens. Track alert volume, precision on reviewed cases, and recall estimated from sampled non-alerts, because precision alone can stay healthy while recall collapses under a shifting attack pattern. Reviewer feedback is data too: systematic overrides of model alerts often signal a feature or label problem before aggregate metrics move. When prevalence drifts, recalibrate and re-derive the threshold on recent data rather than defending the original operating point. The system is a queue with costs attached, and it should be managed with the same attention to capacity, backlog, and unit economics as any other operational process it feeds.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1106.1813">SMOTE (arXiv:1106.1813)</a></li>
+<li><a href="https://arxiv.org/abs/1708.02002">Focal Loss for Dense Object Detection (arXiv:1708.02002)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Accuracy is void under imbalance; use precision, recall, PR-AUC.</li>
@@ -554,7 +591,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>State prevalence, alert capacity, and the cost of false positives and false negatives in the project brief before modelling, since these numbers determine whether the system can succeed at all. Evaluate on time-based folds at natural prevalence, never on resampled test data. Monitor precision and recall in production with delayed labels, and track the score distribution for drift. When performance plateaus, invest in labelling more positives through targeted review of borderline cases — active learning usually buys more than another resampling variant.</p></article><nav class='pager'><a href='0129-hyperparameter-tuning-basics.html'>&larr; Hyperparameter tuning basics</a><a class='next' href='0131-model-persistence-and-serving-rest-endpoint.html'>Model persistence and serving (REST endpoint) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-prevalence-precision-and-the-cost-optimal-threshold'>Mechanism: prevalence, precision, and the cost-optimal threshold</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval">Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,701 words · ~9 min read</div><article><h1 id="error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval">Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Error analysis is the systematic method for improving an AI system from its failures: sample failing cases from evals or production, label and cluster them by root cause, quantify each cluster's frequency and severity, fix the largest or riskiest cluster first, then re-evaluate to confirm improvement without regressions. It replaces intuition-driven tinkering — prompt tweaks based on whichever failure was seen last — with a prioritised, measurable improvement loop.</p>
@@ -494,7 +497,24 @@ after fix: re-run full eval suite (not only the cluster) to check for regression
 <p>Fix: choose the intervention matched to root cause — chunking/retrieval changes for retrieval misses, prompt or schema constraints for format, content updates for stale facts, routing or refusal design for policy edges, model change only when capability is truly the binding constraint. Re-eval: measure the targeted cluster, the overall suite, and guardrail slices; a fix that trades one cluster for another is not progress. Then repeat: the next cluster becomes the target, and the taxonomy itself gets refined as new failure shapes appear.</p>
 <p>Tooling accelerates labelling: judge pre-labels with human verification, embedding-based clustering of failures to suggest groups, and trace viewers that put context beside output. The human judgement being bought is root-cause attribution; automate everything around it.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Sample failures</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Cluster by cause</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Fix biggest cluster</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Re-run full eval suite</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Add regression cases</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Sample failures        |
 +------------------------+
              |
@@ -518,7 +538,7 @@ after fix: re-run full eval suite (not only the cluster) to check for regression
 | Add regression cases   |
 +------------------------+
              |
-           &lt;-- repeat until stop condition / budget</code></pre>
+           &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a legal-document QA assistant at 82% eval pass. Reviewing 120 failures: 38 retrieval misses (clauses in scanned exhibits, OCR-poor), 27 answers correct but missing required citation format, 21 over-hedging refusals on answerable questions, 18 reasoning errors on multi-clause interactions, 16 miscellaneous. Priority by frequency × fixability: citation format is a prompt/schema fix worth up to 27/120 of failures; OCR retrieval is larger but costlier. The team ships the format fix first (hypothetical pass 82% → 88%, no slice regressions), then an OCR pipeline improvement (→ 91%), while reasoning errors get a model-routing experiment. Each step was chosen by arithmetic, verified by re-eval, and locked in as regression cases.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +564,18 @@ after fix: re-run full eval suite (not only the cluster) to check for regression
 <p><strong>Q3. How do you decide fix order?</strong> Expected gain arithmetic: cluster share times realistic fix rate, weighted by severity and divided by cost; boring frequent beats rare interesting, unless severity dominates.</p>
 <p><strong>Q4. A fix improves its cluster but overall score is flat. What happened?</strong> Likely traded failures between clusters or regressed a slice; full-suite and slice re-eval exists precisely to catch this.</p>
 <p><strong>Q5. When is a model upgrade the right fix?</strong> When root-cause labelling shows capability-bound reasoning failures dominating, after retrieval, prompt, and data causes are excluded by evidence.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Error analysis is estimation under a sampling budget, and its arithmetic should be explicit. If \(n\) failures are reviewed and cluster \(c\) contains \(n_c\) of them, the cluster share \(\hat p_c=n_c/n\) has standard error \(\sqrt{\hat p_c(1-\hat p_c)/n}\); with \(n=120\) and \(\hat p_c=0.32\), that is about 4.3 points, so the cluster's true share plausibly ranges 24–40% and rankings between similarly sized clusters are genuinely uncertain. Expected gain from fixing cluster \(c\) with realistic fix rate \(f_c\) (the fraction of cluster cases the intervention actually resolves) on a system with overall failure rate \(F\) is</p>
+<div class="math-display">\[\Delta \approx F\,\hat p_c\, f_c,\]</div>
+<p>which caps ambition honestly: at \(F=18\%\), a cluster holding 32% of failures fixed at \(f_c=0.7\) buys about 4 points of pass rate, not 32. Priority extends this by severity \(s_c\) and cost: \(\text{priority}_c \propto \hat p_c s_c f_c / \text{cost}_c\), and the ranking's sensitivity to \(s_c\) is the point — severity weights are policy choices that should be argued explicitly, because a rare cluster with \(s_c\) twenty times a cosmetic cluster correctly outranks a frequent one. Saturation has a statistical signature borrowed from species estimation: when newly reviewed failures keep landing in existing clusters and singleton clusters (seen once) become rare, the taxonomy is near complete for that sample source; a high singleton rate means more sampling will keep revealing new failure shapes, and fixing "the biggest cluster" is premature.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> Reviewing 120 failures gives clusters of 38 retrieval misses, 27 citation-format violations, 21 over-hedging refusals, 18 reasoning errors, and 16 miscellaneous. Citation format is a prompt/schema fix with \(f\approx0.9\) and low cost: expected gain \(0.18\times(27/120)\times0.9\approx 3.6\) points. Retrieval is larger but the OCR fix has \(f\approx0.5\) and ten times the cost: expected gain \(0.18\times(38/120)\times0.5\approx 2.9\) points at far higher cost, so format first is correct despite ranking second by frequency. Now vary severity: if 4 of the 18 reasoning errors are wrong legal conclusions that users acted on, assigning them severity weight 10 makes that sub-cluster's priority exceed both larger clusters, and the right move is a targeted guardrail — routing multi-clause questions to a stronger model or mandatory citation check — before either broad fix. Finally vary \(n\): at \(n=40\) reviewed failures, the 38-vs-27 distinction would be well inside noise and sequencing by observed counts would be superstition; the sample must be large enough that cluster-share intervals separate the contenders, or the team should fix by fixability and severity rather than pretend precision.</p>
+<p>Edge cases: sampling only from thumbs-down or only from eval failures biases cluster shares toward vocal users or synthetic cases; stratify across production signals, eval suites, and random traffic audits, and keep shares computed per source before pooling. Labelling the first visible symptom instead of the upstream cause — "wrong amount" instead of "retrieved superseded policy" — creates clusters no single fix addresses; label from full traces and record the earliest point where the trajectory went wrong. Fixes interact: a prompt change that cures over-hedging can create policy violations, so re-eval must cover the full suite and guardrail slices, and cluster-level improvement with flat overall score means failures migrated, not vanished. Taxonomies decay as the system improves; merge clusters that no longer discriminate decisions and split clusters whose fixes diverge.</p>
+<p>Decision rules: review 50–200 failures per cycle, stratified by source and severity, continuing until singleton rate falls and top-cluster intervals separate; rank by \(\hat p_c s_c f_c/\text{cost}_c\) with severity weights stated in the open, and sanity-check the winner's expected gain \(\Delta\) before committing engineering time; lock every fixed cluster into the regression suite with its reviewed cases; re-run the full suite plus slice guardrails after each fix and require the targeted cluster to shrink without another growing equivalently; repeat the cycle on a fixed cadence, because the cluster ranking after each fix is the roadmap for the next.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Husain, <em>A Field Guide to Rapidly Improving AI Products</em> — https://hamel.dev/blog/posts/field-guide/</li>
+<li>Chung et al., <em>Slice Finder: Automated Data Slicing for Model Validation</em> — https://arxiv.org/abs/1810.09976</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Sample → label root cause from traces → cluster → quantify → fix biggest → re-eval everything.</li>
@@ -554,7 +586,7 @@ after fix: re-run full eval suite (not only the cluster) to check for regression
 <li>Refine the taxonomy as new failure shapes emerge.</li>
 </ul></article><nav class='pager'><a href='0099-feedback-loops-explicit-implicit-into-eval-sets-and-training-data.html'>&larr; Feedback loops (explicit/implicit) into eval sets and training data</a><a class='next' href='0101-launch-go-no-go-thresholds-and-rollback-triggers.html'>Launch go/no-go thresholds and rollback triggers &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

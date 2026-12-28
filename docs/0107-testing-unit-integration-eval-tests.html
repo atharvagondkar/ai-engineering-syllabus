@@ -4,6 +4,9 @@
 <title>Testing (unit, integration, eval tests) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="testing-unit-integration-eval-tests">Testing (unit, integration, eval tests)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Testing (unit, integration, eval tests)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,706 words · ~9 min read</div><article><h1 id="testing-unit-integration-eval-tests">Testing (unit, integration, eval tests)</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Testing for AI systems layers three kinds of checks. Unit tests verify deterministic code in isolation — parsers, validators, chunkers, scoring functions. Integration tests verify components working together — API endpoints, database and vector-store interactions, tool execution, end-to-end request paths with mocked or sandboxed models. Eval tests verify probabilistic behaviour — model output quality on curated cases against thresholds. Each layer catches failures the others cannot; AI systems need all three, wired into CI with appropriate speed and strictness per layer.</p>
@@ -497,7 +500,24 @@
 flaky test policy: quarantine with owner + expiry; never ignore silently</code></pre>
 <p>Test data discipline applies throughout: fixtures versioned, factories for synthetic cases, no production PII in test data, and eval cases promoted from real failures. Coverage metrics guide unit testing of critical logic but are a means, not a target — 100% coverage of trivial code beside untested error paths is theatre.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Unit tests (ms)</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Integration tests</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Eval smoke suite</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Full eval + human review</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Release</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Unit tests (ms)          |
 +--------------------------+
               |
@@ -519,7 +539,7 @@ flaky test policy: quarantine with owner + expiry; never ignore silently</code><
               v
 +--------------------------+
 | Release                  |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a RAG service ships three bugs in a month — a chunker splitting tables mid-row, a vector-store query returning stale documents after an index rebuild, and answer faithfulness dropping after a prompt edit. Each maps to a missing layer. Response: unit tests for chunker boundary cases including tables; an integration test that inserts, rebuilds, and queries the index asserting freshness; eval smoke suite in CI gating prompt changes on faithfulness with gate cases. Hypothetical following quarter: two of the three bug classes are caught pre-merge, and the third — a novel chunking edge — becomes a unit test the day it is found. The pyramid is built from scars, systematised.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,18 @@ flaky test policy: quarantine with owner + expiry; never ignore silently</code><
 <p><strong>Q3. How do you test code that calls an LLM?</strong> Mock the client for unit/integration tests asserting structure and error handling; eval tests separately measure real model behaviour quality.</p>
 <p><strong>Q4. How do you handle flaky eval tests in CI?</strong> Tolerance bands from measured variance, paired baselines, fixed settings, quarantine with owner/expiry for genuinely unstable cases.</p>
 <p><strong>Q5. Where does coverage matter most?</strong> Critical deterministic logic and error paths; coverage percentage alone is a weak target beside failure-class coverage across layers.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Eval tests are statistical tests wearing the clothes of assertions, and their design follows from power calculations. To detect a drop from 90% to 88% pass rate with conventional error rates (two-sided \(\alpha = 0.05\), power 0.8), an unpaired comparison needs on the order of 3,800 cases per side — far more than most golden sets — while a paired comparison on identical cases, where only discordant outcomes carry information, can need several times fewer when candidates mostly agree. The practical consequence is that a 200-case smoke suite cannot certify two-point differences; it can catch five-to-ten-point collapses and gate-case violations, and pretending otherwise manufactures both false alarms and false confidence. Gate cases invert the logic: a single failure is decisive by policy, not by statistics, so their count should reflect coverage of catastrophic behaviours rather than power.</p>
+<p>Flakiness compounds across a suite by simple probability. If each of \(n\) tests independently flakes with probability \(f\) per run, the chance of at least one spurious failure is \(1 - (1-f)^n\). A suite of 500 tests each flaking once in a thousand runs therefore fails spuriously on about 39% of runs — enough to train a team to ignore red CI entirely, at which point the suite's real signal is also ignored. This is why flaky-test budgets are quantitative: keeping spurious suite failure under 5% with 500 tests requires per-test flake rates near \(10^{-4}\), achieved by quarantining offenders with owners and expiry dates rather than rerunning until green, which also biases eval results upward by selecting lucky runs.</p>
+<div class="math-display">\[\Pr(\text{at least one flake}) = 1 - (1-f)^n, \qquad n_{\text{per side}} \approx \frac{2\,(z_{\alpha/2} + z_{\beta})^2\,\bar{p}(1-\bar{p})}{\delta^2}\]</div>
+<p>Hypothetical sensitivity analysis: a team gates prompt changes on a 300-case eval suite with a threshold of "no more than 2 points below baseline". Baseline pass rate is 90%, so the standard error of a single run's score is \(\sqrt{0.9 \times 0.1/300} \approx 1.7\) points, and the difference between two independent runs has standard error near 2.4 points — meaning an unchanged system breaches the 2-point band on roughly one run in five, purely from sampling and model stochasticity. Pairing on identical cases and fixing decoding settings shrinks the difference variance substantially; widening the band to 5 points makes false alarms rare but lets real 3-point regressions through; enlarging the suite to 1,200 cases halves the standard error and makes a 2-point band meaningful at four times the per-run cost. There is no free parameter: band width, suite size, and false-alarm rate trade against each other on a curve the team should choose from explicitly, ideally by tier — a fast wide-band smoke gate per PR and a narrow-band deep suite nightly.</p>
+<p>Edge cases: mocks that encode your assumptions about a provider's API pass forever while the real API drifts, which contract tests or a small live-canary suite exist to catch. Test-order dependence — shared database rows, leaked environment variables, a mutated global fixture — produces failures that vanish when run alone, so randomising order in CI is a detection tool, not a nuisance. Snapshot tests of model output fail on every legitimate improvement and teach developers to bless diffs unread; asserting schema, required fields, and forbidden content survives model changes. Coverage percentages reward testing trivial getters while error paths stay bare; mutation testing, which checks whether tests kill deliberately introduced faults, measures the thing coverage only proxies, at higher compute cost. Eval cases promoted from production failures must be deduped and labelled, or one loud bug becomes thirty near-identical cases that overweight its fix.</p>
+<p>Decision rules: place each check at the cheapest layer that can catch its failure class — pure logic in unit tests, wiring in integration tests with real components where feasible, behaviour quality in eval tests with bands derived from measured variance; mock the model client for deterministic layers and never assert exact generated text there; give every flaky test an owner and a quarantine expiry, deleting or fixing by that date; size eval suites from the smallest regression worth blocking, and state that number in the suite's documentation; and treat a newly found production bug as unfinished until a test at the appropriate layer reproduces it.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>pytest documentation — https://docs.pytest.org/en/stable/</li>
+<li>Python documentation, "unittest.mock" — https://docs.python.org/3/library/unittest.mock.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Three layers: unit (logic), integration (wiring), eval (behaviour quality).</li>
@@ -555,7 +587,7 @@ flaky test policy: quarantine with owner + expiry; never ignore silently</code><
 <li>Flaky tests quarantined with owner and expiry — never silently ignored.</li>
 </ul></article><nav class='pager'><a href='0106-git-github-branches-prs-code-review.html'>&larr; Git/GitHub (branches, PRs, code review)</a><a class='next' href='0108-debugging-and-logging.html'>Debugging and logging &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

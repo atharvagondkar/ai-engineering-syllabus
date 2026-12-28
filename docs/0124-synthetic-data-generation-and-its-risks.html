@@ -4,6 +4,9 @@
 <title>Synthetic data generation and its risks · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="synthetic-data-generation-and-its-risks">Synthetic data generation and its risks</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Synthetic data generation and its risks</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,624 words · ~8 min read</div><article><h1 id="synthetic-data-generation-and-its-risks">Synthetic data generation and its risks</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Synthetic data is artificially generated data intended to resemble real data statistically or functionally: simulated transactions, LLM-written training examples, perturbed or resampled records, and fully simulated environments. It is used to augment scarce classes, test systems without exposing personal data, bootstrap evaluations, and train models where real data is expensive, sensitive, or unavailable.</p>
@@ -491,7 +494,24 @@
 privacy_risk ≈ how much closer synthetic records are to real ones than chance</code></pre>
 <p>Deduplication against both real data and itself prevents memorised copies and mode collapse, where the generator repeats a narrow set of outputs. Provenance must label synthetic records so they can be excluded, down-weighted, or audited later. Mixing ratios matter: synthetic data often helps as augmentation alongside real data and hurts as a wholesale replacement.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Real data gap</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Generate synthetic data</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Privacy + utility checks</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Train, test on real held-out</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Ship or discard</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Real data gap                |
 +------------------------------+
                 |
@@ -515,7 +535,7 @@ privacy_risk ≈ how much closer synthetic records are to real ones than chance<
 | Ship or discard              |
 +------------------------------+
                 |
-              `-- fail / no: block, escalate, or roll back</code></pre>
+              `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a classifier for rare equipment failures has only 340 real positive examples. Engineers simulate sensor traces from a physics model with randomised parameters, generating 20,000 positives, then mix them with all real data. Recall on a held-out real test set rises from 0.61 to 0.74. But a first attempt using an LLM to invent failure descriptions, without the physics model, produces fluent text with impossible sensor combinations; training on it drops real-test precision from 0.80 to 0.66. The difference is ground truth: simulation encodes verified mechanisms, free generation encodes plausibility.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,23 @@ privacy_risk ≈ how much closer synthetic records are to real ones than chance<
 <p><strong>Q3: LLM-generated training data for a classifier — safeguards?</strong> Constrained prompts, deduplication, classifier-based filtering, human spot-checks, and a real-data test set for final judgement.</p>
 <p><strong>Q4: What mixing ratio?</strong> Start synthetic as a minority augmentation, sweep ratios, and watch real-test metrics; more synthetic is not monotonically better.</p>
 <p><strong>Q5: Synthetic evaluation sets — trust them?</strong> For regression and coverage yes; for launch decisions, anchor on real user data because synthetic tests encode your assumptions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-bias-that-does-not-average-away">Mechanism: bias that does not average away</h3>
+<p>Synthetic data trades variance for bias. A model trained on \(n\) real examples has estimation error shrinking like \(1/\sqrt{n}\), but a generator's systematic distortion \(b\) — wrong correlations, missing tail behaviour, stereotyped phrasing — does not shrink as synthetic volume grows. A useful mental model for excess error when mixing a synthetic fraction \(w\) is:</p>
+<div class="math-display">\[\text{error}(w) \approx \sqrt{\frac{\sigma^2}{n_{\text{real}} + w\,n_{\text{syn}}} + (w\,b)^2}\]</div>
+<p>The first term rewards more data of any kind; the second penalises synthetic share quadratically. There is therefore an interior optimum: some synthetic data helps when real data is scarce, and too much hurts once bias dominates. This also explains model collapse across generations: each generation fits the previous generator's output, so \(b\) compounds while the tails of the original distribution, never regenerated, are progressively lost. Privacy has a parallel geometry: if synthetic records sit closer to real records than held-out real records sit to each other, the generator has memorised, and nearest-neighbour distance ratios expose it without needing an attack.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a rare-failure classifier has 340 real positives and a generator producing 20,000 synthetic positives with a 5% label-error rate. That is \(0.05 \times 20{,}000 = 1{,}000\) mislabelled examples, nearly three times the entire real positive set (\(1000/340 \approx 2.94\)), so even a small error rate dominates training signal. Sensitivity: filtering that removes 80% of label errors leaves 200 bad examples, still 59% of the real positive count. Down-weighting synthetic examples to \(w = 0.25\) reduces their effective count to 5,000 and the effective mislabelled mass to about 250 at the original error rate, comparable to the real set rather than triple it. If real positives later grow to 3,400 through targeted collection, the same 1,000 mislabelled synthetic examples fall to 29% of the real count, and the optimal synthetic share drops accordingly — the mixing ratio must be revisited as real data accumulates, not fixed at launch.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Generators reproduce majority patterns and underproduce rare subgroups, so aggregate metrics improve while subgroup performance degrades. LLM-generated text leaks memorised training passages, importing both privacy and copyright risk into the synthetic set. Synthetic evaluation data shares the generator's blind spots, so train and test errors correlate and scores inflate. Tabular generators break hard constraints — negative ages, totals that do not sum — unless constraints are enforced explicitly. Provenance loss is irreversible: once synthetic records are indistinguishable in a corpus, they cannot be removed when a defect is found, and future generators train on them unknowingly.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Never launch on synthetic-only evaluation; keep a real held-out set that no generator or filter has seen. Start synthetic share at or below 50% of effective training weight and sweep upward only while real-test metrics improve. Require the mislabelled synthetic mass, error rate times volume, to stay below the real minority count. Reject a synthetic batch if exact matches to real records exceed zero for sensitive fields, or if nearest-neighbour distances are systematically smaller than a real-versus-real baseline. Label provenance at record level and re-derive the mixing ratio after every significant real-data collection.</p>
+<p>Filtering deserves suspicion as well as gratitude. A classifier filter trained on real data preferentially keeps synthetic examples that already look real, which biases the surviving set toward easy, majority-like cases and quietly removes the rare examples generation was meant to supply. Report filter acceptance rates by subgroup and class, not just overall, and inspect rejected examples manually before trusting the filter. The same caution applies to deduplication thresholds: aggressive near-duplicate removal can erase legitimately repeated patterns, such as common support intents, distorting frequencies the model needs to learn. Every quality gate reshapes the distribution it protects, so gates themselves belong in the experiment record alongside prompts, seeds, and generator versions.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://arxiv.org/abs/1907.00503">Modeling Tabular Data using Conditional GAN (arXiv:1907.00503)</a></li>
+<li><a href="https://arxiv.org/abs/2305.17493">The Curse of Recursion: Training on Generated Data Makes Models Forget (arXiv:2305.17493)</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Synthetic data amplifies assumptions; ground truth quality is everything.</li>
@@ -555,7 +592,7 @@ privacy_risk ≈ how much closer synthetic records are to real ones than chance<
 <p>Write down, before generating anything, which gap the synthetic data is meant to fill and which real-data metric will judge success. Generate a small pilot batch first and inspect it manually for impossible combinations, duplicated phrasing, and stereotyped content; these defects scale silently if missed early. Keep generation prompts, seeds, model versions, and filters with the dataset so the batch can be reproduced or discarded as a unit. Revisit the synthetic share after every real-data collection effort, because the right ratio falls as genuine examples accumulate.</p>
 <p>Treat synthetic data as a hypothesis about reality, and keep collecting the real evidence that can prove it wrong.</p></article><nav class='pager'><a href='0123-pii-detection-redaction-in-pipelines.html'>&larr; PII detection/redaction in pipelines</a><a class='next' href='0125-scikit-learn-workflow.html'>Scikit-learn workflow &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-bias-that-does-not-average-away'>Mechanism: bias that does not average away</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

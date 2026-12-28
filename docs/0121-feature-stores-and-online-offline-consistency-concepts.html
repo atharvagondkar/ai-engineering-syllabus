@@ -4,6 +4,9 @@
 <title>Feature stores and online/offline consistency concepts · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feature-stores-and-online-offline-consistency-concepts">Feature stores and online/offline consistency concepts</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Feature stores and online/offline consistency concepts</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,637 words · ~8 min read</div><article><h1 id="feature-stores-and-online-offline-consistency-concepts">Feature stores and online/offline consistency concepts</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A feature store is a system for defining, computing, storing, and serving machine-learning features consistently for training and inference. It typically has an offline store, holding historical feature values for training, and an online store, holding the latest values for low-latency prediction. Its central promise is eliminating training–serving skew: the feature the model saw in training is computed the same way, from the same definition, at prediction time.</p>
@@ -492,7 +495,24 @@
                          (and created_time &lt;= t, to exclude late corrections)</code></pre>
 <p>TTL (time-to-live) defines how stale an online value may be before it is treated as missing. Feature definitions are versioned; changing a definition creates a new version so models can pin the version they trained on. Registries record owners, descriptions, and lineage, and monitoring tracks null rates, distribution drift, and freshness per feature.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Feature definitions</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Offline store (training)</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Online store (serving)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Point-in-time joins</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Consistent features</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Feature definitions      |
 +--------------------------+
               |
@@ -514,7 +534,7 @@
               v
 +--------------------------+
 | Consistent features      |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a fraud model uses “count of transactions in the last hour” and “days since account opened”. Offline, an analyst computes the count including the current transaction; online, the serving code excludes it. Every live score is shifted, and precision at the operating threshold drops from 0.42 to 0.31 despite identical model weights. Moving the feature into a store with one definition, backfilling history with point-in-time joins, and adding a skew check that compares logged serving values against offline recomputation catches the discrepancy in a day. The fix is definitional, not a better algorithm.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,22 @@
 <p><strong>Q3: Batch or streaming features for fraud?</strong> Velocity features need streaming or request-time computation; slow-changing attributes can be batch-materialised daily.</p>
 <p><strong>Q4: What happens when the online store is down?</strong> Fallback to defaults or a degraded model, with explicit missing indicators — decided in advance, not improvised.</p>
 <p><strong>Q5: Do LLM applications need feature stores?</strong> Sometimes: user context, entitlements, and personalisation signals served consistently to prompts and rankers benefit from the same discipline.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-two-clocks-not-one-timestamp">Mechanism: two clocks, not one timestamp</h3>
+<p>A point-in-time join is an as-of join over two distinct clocks: event time \(t_e\), when the underlying fact became true, and created or ingestion time \(t_c\), when the system could first know it. For an example scored at time \(t\), the admissible feature value is the latest version satisfying both constraints, optionally bounded by a time-to-live \(\tau\):</p>
+<div class="math-display">\[x_e(t)=\text{value of } \arg\max_{t_e \le t,\ t_c \le t,\ t-t_e \le \tau} t_e\]</div>
+<p>Dropping the \(t_c \le t\) condition is the commonest silent leak: a backfilled correction stamped with yesterday's event time but created today is joined into yesterday's training row, although no serving system could have seen it. Dropping the TTL bound has the opposite effect, serving arbitrarily old values as if fresh. Skew can be measured directly by logging served vectors \(x^{serve}\) and recomputing \(x^{offline}\) for the same entity and time, then tracking a divergence rate \(d = P(x^{serve} \ne x^{offline})\) per feature, or a normalised mean absolute difference for continuous features. A feature can be perfectly fresh yet skewed (different window logic), or perfectly consistent yet stale (same logic, old materialisation); the two failure axes need separate monitors, because their fixes — definition unification versus pipeline latency — are unrelated.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a velocity feature counts an account's transactions in the last hour, and accounts generate transactions as a Poisson process at rate \(\lambda = 0.5\) per hour. If the online store is materialised with lag \(L\), the probability that at least one transaction occurred since materialisation, so the served count is already wrong, is \(1-e^{-\lambda L}\). With hourly materialisation, \(L=1\) gives \(1-e^{-0.5}=0.393\), so about 39% of lookups serve a stale count. Cutting lag to 15 minutes gives \(1-e^{-0.125}=0.118\), roughly 12%. Sensitivity: for a busier segment with \(\lambda=2\) per hour, hourly lag is stale \(1-e^{-2}=0.865\) of the time, and even 15-minute lag is stale \(1-e^{-0.5}=0.393\) of the time. The same pipeline therefore passes a freshness SLA for dormant accounts while failing badly for active ones, precisely the segment a fraud model cares about. The remedy differs by segment: request-time computation over a short event buffer for high-\(\lambda\) entities, batch materialisation for the rest. Freshness budgets should be set from \(\lambda L\), the expected number of missed events, not from lag alone.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Late-arriving events with old \(t_e\) rewrite history unless \(t_c\) filtering is enforced. Clock skew between services makes \(t_e \le t\) comparisons wrong by seconds, which matters for velocity windows. Entity resolution changes — merged accounts, reissued cards — split one entity's history across keys, so counts reset to zero after a merge. TTL expiry during a pipeline outage converts a freshness incident into a missingness incident; if the model was never trained with that missing rate, scores shift abruptly. On-demand features computed from request payloads bypass the store entirely and reintroduce skew unless the identical function runs in training. Embedding features versioned separately from the model can silently change dimension or semantics.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Require \(t_c\) filtering whenever backfills or corrections exist; treat its absence as leakage until proven otherwise. Set TTL from the feature's change rate: choose \(\tau\) so \(\lambda\tau\) stays below about 0.1 for high-impact features. Alert when per-feature divergence \(d\) exceeds 0.1% for exact-match features, or when online null rate moves more than 2 percentage points from its training rate. Adopt a full store when three or more models share features, or when any feature needs sub-minute freshness; below that, a shared library plus logged-value comparison usually suffices. Pin feature versions to model versions, and block promotion if the shadow comparison has not covered a full business cycle.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://docs.feast.dev/">Feast documentation</a></li>
+<li><a href="https://cloud.google.com/vertex-ai/docs/featurestore/overview">Vertex AI Feature Store overview</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One definition, two materialisations: offline for training, online for serving.</li>
@@ -553,7 +589,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Inventory every feature with its owner, entity, source, freshness requirement, and consumers before building platform machinery. Many teams discover that half their features are batch-friendly attributes and only a handful need streaming computation, which changes the architecture entirely. Define missing-value semantics per feature in advance: zero, null, and a separate indicator mean different things to a model. During rollout, run the store in shadow mode, comparing served values with the existing path for at least one full business cycle, including weekends and month-end, when data patterns and pipeline loads differ most.</p></article><nav class='pager'><a href='0120-hybrid-search-implementation-bm25-dense-reranker.html'>&larr; Hybrid search implementation (BM25 + dense + reranker)</a><a class='next' href='0122-data-versioning-and-lineage-awareness.html'>Data versioning and lineage awareness &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-two-clocks-not-one-timestamp'>Mechanism: two clocks, not one timestamp</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

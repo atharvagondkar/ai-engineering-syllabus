@@ -4,6 +4,9 @@
 <title>Human evaluation operations (annotation workflows, quality control, cost) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="human-evaluation-operations-annotation-workflows-quality-control-cost">Human evaluation operations (annotation workflows, quality control, cost)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Human evaluation operations (annotation workflows, quality control, cost)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,591 words · ~8 min read</div><article><h1 id="human-evaluation-operations-annotation-workflows-quality-control-cost">Human evaluation operations (annotation workflows, quality control, cost)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Human evaluation operations is the discipline of producing trustworthy human judgements at scale: recruiting and training annotators, designing labelling tasks and guidelines, routing work, controlling quality through gold cases and agreement checks, adjudicating disagreements, and managing cost and turnaround. Humans remain the reference instrument for quality — calibrating judges, labelling golden sets, judging high-stakes outputs — so the operations around them determine how much that reference can be trusted.</p>
@@ -494,7 +497,24 @@ quality controls: gold seed cases (known labels), overlap double-labelling,
 <p>Quality control layers: qualification tests before production work; seeded gold cases mixed invisibly into queues (annotators falling below threshold pause for retraining); overlap sampling to compute inter-rater agreement continuously; per-annotator dashboards for speed outliers (too fast means not reading) and label-distribution skew; adjudication by senior reviewers for disagreements and gate cases. Routing matches difficulty to expertise: domain experts for medical/legal correctness, trained generalists for tone/format, and never asking annotators to judge what they cannot verify.</p>
 <p>Cost management is throughput engineering: batch sizes, task time targets, redundancy only where it buys information (double-label samples, not everything), pre-labelling by models with human correction where anchoring risk is acceptable, and reserving expensive expert time for adjudication and guideline design. Turnaround matters too — labels arriving after the launch decision are archaeology.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Annotation queue</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Trained annotators</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Gold seeds + overlap QA</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Adjudication</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Trusted labels + cost/label</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Annotation queue            |
 +-----------------------------+
                |
@@ -516,7 +536,7 @@ quality controls: gold seed cases (known labels), overlap double-labelling,
                v
 +-----------------------------+
 | Trusted labels + cost/label |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: labelling 3,000 support answers for correctness and completeness. Pilot with vague guidelines: agreement kappa 0.38, average 90 seconds per case. Redesign splits criteria into binary checks with anchored examples, adds source policy text, qualification test, and 8% gold seeds. Hypothetical production run: kappa 0.71, 55 seconds per case, 4% of annotators paused by gold-seed performance and retrained. Cost model: at a hypothetical $18/hour fully loaded, 55 seconds ≈ $0.28 per label; with 15% overlap and adjudication, about $0.36 per trusted label, roughly $1,080 for the set — versus the cost of one bad launch decision made on noisy labels. The pilot's real output was not labels; it was the guideline fixes.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,18 @@ quality controls: gold seed cases (known labels), overlap double-labelling,
 <p><strong>Q3. How do you manage cost?</strong> Redundancy only on samples, model pre-labelling where anchoring is acceptable, expert time reserved for adjudication/guidelines, and cost per trusted label as the unit.</p>
 <p><strong>Q4. Internal, vendor, or crowd?</strong> Internal for guidelines and gold, trained vendors for scale, experts for verifiable domain gates, crowd only for low-risk simple judgements with strong QA.</p>
 <p><strong>Q5. What metrics run the operation?</strong> Inter-rater agreement, gold-seed accuracy, time per case, adjudication rate, cost per trusted label, and turnaround versus decision deadlines.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>The statistical core of annotation operations is estimating a latent true label from fallible raters. In the Dawid–Skene model each annotator \(k\) has a confusion matrix \(\theta^{(k)}_{j\ell}=P(\text{label }\ell\mid \text{true }j)\), class priors are \(\rho_j\), and labels are conditionally independent given truth. The posterior over an item's true class is then</p>
+<div class="math-display">\[P(Y_i=j\mid \text{labels})\propto \rho_j\prod_k \theta^{(k)}_{j,\,\ell_{ik}},\]</div>
+<p>and EM alternates between soft-assigning items with this posterior and re-estimating each \(\theta^{(k)}\) from expected counts. This buys two things majority vote cannot: annotators are weighted by demonstrated per-class reliability (a rater who never flags violations contributes little evidence about violations), and every label carries a posterior uncertainty that can route borderline items to adjudication instead of pretending consensus. The conditional-independence assumption is the price: if all annotators share the same misleading guideline, EM converges confidently to the shared error, which is why gold seeds with known labels must anchor the system externally.</p>
+<p>Redundancy has sharply diminishing returns that should drive overlap design. If annotators are independently 80% accurate, majority-vote error with three raters is \(3(0.2)^2(0.8)+(0.2)^3=0.104\); with five raters it falls to about \(0.058\); with seven, about \(0.033\). Each doubling of labelling cost buys a smaller absolute gain, and none of it fixes correlated error. <strong>Hypothetical sensitivity analysis:</strong> a queue of 10,000 items at 60 seconds each and a fully loaded $20/hour costs $0.33 per label. Single-labelling everything costs $3,333 at 80% accuracy. Triple-labelling everything costs $10,000 for roughly 90% consensus accuracy. The smarter design — single-label all, triple-label a random 15% overlap plus all model-flagged uncertain items, adjudicate disagreements — might cost about $4,600 while estimating agreement continuously and concentrating spend where posterior entropy is highest. If annotator accuracy drops to 65% because guidelines are vague, triple-labelling only reaches about 72% consensus; spending the same money on guideline revision and retraining to reach 85% single-rater accuracy dominates any redundancy scheme. Measure first, then buy redundancy only against independent noise.</p>
+<p>Failure modes are operational before they are statistical. Gold seeds that are easier than production items certify annotators who then fail on hard cases, so seeds must match the production difficulty mix and rotate before they are memorised or shared. Speed floors matter: an annotator averaging 8 seconds on items whose median is 55 seconds is pattern-matching, and per-annotator time distributions detect this earlier than accuracy does. Label-distribution skew — one rater using "cannot tell" at triple the team rate — usually signals a guideline interpretation split, not laziness. Pre-labelling with a model anchors humans toward the suggestion, inflating apparent agreement while importing model bias into the "human" ground truth; if pre-labels are used, hide them from a control subsample to measure the anchoring effect. Fatigue and drift mean Monday's calibration decays by Friday; rolling seeds and weekly agreement-by-annotator reviews are controls, not bureaucracy.</p>
+<p>Decision rules: pilot 200–300 items before scaling and do not scale until \(\kappa\) or Krippendorff's \(\alpha\) reaches roughly 0.65–0.70 for the primary criterion, or the criterion is split until it does; pause and retrain annotators below about 85% gold-seed accuracy or beyond two standard deviations on speed; adjudicate items whose Dawid–Skene posterior maximum is below 0.8 rather than forcing a label; reserve expert hours for guideline authorship, seed creation, and adjudication, where one expert hour improves thousands of labels; and track cost per <em>trusted</em> label — total spend divided by labels surviving QA — as the unit economics, since raw cost per label rewards exactly the rushing that destroys trust.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Dawid &amp; Skene, <em>Maximum Likelihood Estimation of Observer Error-Rates Using the EM Algorithm</em> — https://doi.org/10.2307/2346806</li>
+<li>Cohen, <em>A Coefficient of Agreement for Nominal Scales</em> — https://doi.org/10.1177/001316446002000104</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Atomic, verifiable questions with context and anchored examples.</li>
@@ -552,7 +584,7 @@ quality controls: gold seed cases (known labels), overlap double-labelling,
 <li>Watch drift continuously; training decays.</li>
 </ul></article><nav class='pager'><a href='0091-llm-as-judge-design-calibration-against-human-labels-biases-position-verbosity-s.html'>&larr; LLM-as-judge (design, calibration against human labels, biases: position, verbosity, self-preference)</a><a class='next' href='0093-rag-evals-agent-trajectory-evals-multimodal-evals.html'>RAG evals, agent/trajectory evals, multimodal evals &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

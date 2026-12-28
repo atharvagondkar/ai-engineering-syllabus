@@ -4,6 +4,9 @@
 <title>Git/GitHub (branches, PRs, code review) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="git-github-branches-prs-code-review">Git/GitHub (branches, PRs, code review)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Git/GitHub (branches, PRs, code review)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,706 words · ~9 min read</div><article><h1 id="git-github-branches-prs-code-review">Git/GitHub (branches, PRs, code review)</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Git is a distributed version-control system recording snapshots of a codebase as commits in a branching history. GitHub hosts repositories and adds collaboration workflow: branches for parallel work, pull requests (PRs) proposing merges, code review with comments and approvals, and CI checks gating merges. For AI work, the repository holds more than code — prompts, eval datasets, configuration, and documentation are versioned artefacts whose history explains why the system behaves as it does.</p>
@@ -494,7 +497,24 @@ PR description: what + why + how verified (tests/evals) + risk/rollback note</co
 <p>Branching strategies range from trunk-based development (short-lived branches, frequent merges, feature flags for incomplete work) to GitFlow (long-lived develop/release branches). Modern product teams mostly favour trunk-based with small PRs: review quality collapses as diff size grows, and long-lived branches accumulate merge pain. Code review norms: review the change's behaviour and risk, not formatting (automate that); comment on code, not people; distinguish blocking issues from suggestions; author responds to every thread; approvals required per branch-protection rules, with CODEOWNERS routing sensitive areas.</p>
 <p>AI-specific practice: version prompts, eval sets, and model configuration in the repo; PRs changing prompts include eval results; generated files and large datasets handled via .gitignore or Git LFS; secrets never committed — and if one is, rotate it, because history rewriting does not un-leak it.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Branch from main</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Small commits</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Pull request + CI</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Code review</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Merge, delete branch</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------+
 | Branch from main     |
 +----------------------+
             |
@@ -516,7 +536,7 @@ PR description: what + why + how verified (tests/evals) + risk/rollback note</co
             v
 +----------------------+
 | Merge, delete branch |
-+----------------------+</code></pre>
++----------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an assistant's answer quality drops after a Friday deploy. Because prompts live in the repo, the team bisects: eval smoke suite runs against successive commits and identifies the culprit — a prompt edit that removed a citation instruction while fixing tone. The PR that introduced it had no eval results attached. Fixes: revert the commit (safe, auditable), re-apply the tone change with the citation instruction preserved, and add a CI gate requiring eval smoke results on prompt-changing PRs. Total diagnosis time in this hypothetical: one afternoon, most of it automated. Without versioned prompts, the same incident is folklore and guesswork.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,18 @@ PR description: what + why + how verified (tests/evals) + risk/rollback note</co
 <p><strong>Q3. How do you undo a bad commit on main?</strong> Revert it — a new inverse commit — rather than resetting shared history; then fix forward.</p>
 <p><strong>Q4. Why version prompts and eval sets in git?</strong> Behavioural changes need history, review, bisectability, and rollback exactly like code; quality regressions become diagnosable.</p>
 <p><strong>Q5. A secret was committed. Response?</strong> Rotate/revoke immediately — history rewriting does not un-expose it — then purge, add scanning/hooks, and audit usage.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Git's model is a directed acyclic graph of immutable commit objects, each naming its tree and its parents, with branches as movable references to commits. That single design decision derives most daily behaviour. A merge finds the merge base — the best common ancestor of two branch tips — and performs a three-way merge: for each file, compare base against each side; changes on only one side apply cleanly, changes on both sides in overlapping regions conflict, and identical changes on both sides converge. Rebase instead replays your commits onto a new base, creating new commit objects with new hashes, which is why rebasing a shared branch forces everyone else into divergence: their copies of the old commits and your rewritten ones are different objects describing similar changes. Revert is the safe inverse on shared history precisely because it adds a new commit rather than rewriting existing ones. Bisect exploits the graph plus a monotone predicate: if a regression was introduced once in a range of \(n\) commits and the test reliably separates good from bad, binary search identifies the culprit in \(\lceil \log_2 n \rceil\) checks, provided the predicate is actually monotone — flaky tests or two independent regressions break the assumption and produce confident nonsense.</p>
+<p>Code review has its own arithmetic. Defect detection by a reviewer falls as diff size grows, because attention per line is the scarce resource; splitting one large change into stacked small PRs keeps each unit reviewable but adds integration risk if the stack's intermediate states are not each tested. The practical optimum is the smallest PR that is independently correct and revertible, which is a property of the change decomposition, not a line-count fetish.</p>
+<div class="math-display">\[\text{bisect checks} = \lceil \log_2 n \rceil, \qquad \text{conflict} \iff \text{both sides changed overlapping regions vs.\ base}\]</div>
+<p>Hypothetical worked example: an eval smoke suite starts failing and the regression window contains 1,024 commits merged over three weeks. Linear inspection at even ten minutes per commit is a working week; bisect needs \(\lceil \log_2 1024 \rceil = 10\) suite runs, and if each run takes four minutes the culprit is isolated inside an hour, mostly unattended. Sensitivity: if the smoke suite is flaky with a 10% false-fail rate, a single bad verdict early in the search discards the half containing the true culprit, and the search converges on an innocent commit — the fix is rerunning borderline verdicts or using a deterministic subset of cases for bisection, trading a few extra runs for a trustworthy predicate. A second sensitivity: if prompts live outside the repo, the bisect range silently excludes the actual change, and the search "succeeds" by blaming the nearest code commit, which is why behavioural artefacts must be versioned for the mathematics to apply to the real system.</p>
+<p>Edge cases: cherry-picking a commit that later arrives via merge creates duplicate-change conflicts that confuse both humans and tools; prefer merging the branch or reverting cleanly. Large binary files and datasets bloat every clone forever because history is immutable — Git LFS stores pointers in the repo and objects elsewhere, but an LFS object deleted at the remote breaks old checkouts, so retention is part of the decision. Shallow clones cannot bisect beyond their depth and may lack the merge base for clean merges. Force-pushing your own PR branch after review invalidates comment anchors and can hide changes reviewers already approved; pushing fixup commits and squashing at merge preserves the review trail. Secrets committed and then removed remain in every existing clone and in the reflog; rotation is the only real remedy, history rewriting is merely tidiness.</p>
+<p>Decision rules: branch from current main, keep branches alive for days not weeks, and merge small PRs behind feature flags rather than accumulating a long-lived feature branch; require CI — tests, lint, and an eval smoke suite for prompt or model-config changes — as a merge gate, with branch protection enforcing it rather than convention; write PR descriptions stating what changed, why, how it was verified, and the rollback note, because that text becomes the incident record later; use revert on shared branches, rebase only on private ones, and never force-push a branch others have based work on; route sensitive paths (prompts, eval data, auth code) through CODEOWNERS so review by the accountable team is structural, not remembered.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Git documentation, "git-bisect" — https://git-scm.com/docs/git-bisect</li>
+<li>GitHub Docs, "About pull requests" — https://docs.github.com/en/pull-requests/collaborating-with-pull-requests/proposing-changes-to-your-work-with-pull-requests/about-pull-requests</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Commits = snapshots with what+why; branches = pointers; PRs = reviewed merge proposals.</li>
@@ -553,7 +585,7 @@ PR description: what + why + how verified (tests/evals) + risk/rollback note</co
 <li>.gitignore/LFS for generated and large files.</li>
 </ul></article><nav class='pager'><a href='0105-apis-rest-json-auth-api-keys-oauth-concepts-webhooks-rate-limits-retries-backoff.html'>&larr; APIs (REST, JSON, auth/API keys/OAuth concepts, webhooks, rate limits, retries/backoff, timeouts)</a><a class='next' href='0107-testing-unit-integration-eval-tests.html'>Testing (unit, integration, eval tests) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

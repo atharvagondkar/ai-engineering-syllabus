@@ -4,6 +4,9 @@
 <title>Debugging and logging · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="debugging-and-logging">Debugging and logging</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Debugging and logging</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,765 words · ~9 min read</div><article><h1 id="debugging-and-logging">Debugging and logging</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Debugging is the systematic isolation of why a system misbehaves: reproduce, narrow, hypothesise, test, fix, and verify — ideally leaving a regression test behind. Logging is the instrumentation that makes debugging possible in production: structured, leveled records of what the system did, with context identifiers that connect events across services. For AI systems, debugging spans deterministic code and probabilistic behaviour, so logs must capture prompts, retrieved context, tool calls, and versions alongside conventional errors.</p>
@@ -494,7 +497,24 @@ rules: structured fields &gt; prose | ids on everything | no secrets/PII
        sample high-volume success, keep all errors | retention matched to debugging need</code></pre>
 <p>Correlation is the multiplier: one trace id propagated through API, queue, model calls, and tools turns scattered logs into a single story. Alerting sits on top of aggregated logs/metrics — error-rate and latency alerts with links to example traces — while log volume, cardinality, and retention are cost-managed like any other resource.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Incident / bug</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Structured logs + trace ID</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Reproduce locally</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Fix + regression test</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Monitor error rate</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Incident / bug             |
 +----------------------------+
                |
@@ -516,7 +536,7 @@ rules: structured fields &gt; prose | ids on everything | no secrets/PII
                v
 +----------------------------+
 | Monitor error rate         |
-+----------------------------+</code></pre>
++----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: intermittent 500 errors in an AI summarisation endpoint, roughly 2% of requests, no pattern in aggregate dashboards. Structured logs sliced by error type show a JSON parse failure; slicing further by input length reveals failures only above 40k characters, and trace examples show model output truncated at the token limit, producing unterminated JSON. Root cause: max_tokens too small for long inputs, no truncation handling. Fix: raise limit for long inputs, add output-repair fallback, log finish_reason explicitly, and add an integration test with a long fixture. Hypothetical error rate falls to 0.1%, and the finish_reason field later catches a second truncation bug in a different feature within minutes. The debugging took an hour because the logs could answer questions nobody had anticipated exactly.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,18 @@ rules: structured fields &gt; prose | ids on everything | no secrets/PII
 <p><strong>Q3. Debugger or logs?</strong> Debugger for reproducible local logic; logs/traces for production, async, distributed, and probabilistic behaviour that cannot be paused.</p>
 <p><strong>Q4. How do you debug a quality regression, not a crash?</strong> Trace comparison across versions, eval-suite bisection over commits, failure clustering — same method, statistical evidence.</p>
 <p><strong>Q5. How do you control log cost and privacy?</strong> Sample high-volume success, keep errors, limit cardinality, redact PII/secrets, set retention, restrict access.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Logging is a sampling and storage problem before it is a formatting problem. Volume scales as request rate times record size times retention: at 5,000 requests per second with a 1 KB structured record each, a service emits about 432 GB per day, and a 30-day retention holds roughly 13 TB before replication — a real budget line that must be allocated deliberately. Sampling successes at rate \(s\) while keeping all errors preserves failure evidence and still supports rate estimation, because the sampled success count divided by \(s\) is an unbiased estimator of total successes, with variance growing as \(s\) shrinks; dashboards built on sampled logs must carry that uncertainty instead of displaying false precision. Cardinality is the silent multiplier in metrics derived from logs: a field with unbounded values (user id, prompt hash, free-text error) used as a metric label creates a time series per value, and storage and query cost explode combinatorially when several such fields combine. High-cardinality data belongs in logs and traces, which are searched, not in metrics, which are aggregated.</p>
+<p>Debugging itself is search over hypotheses, and its efficiency follows information gain: each test should split the remaining hypothesis space as evenly as possible, which is why bisecting commits, components, or input features beats testing hypotheses in order of personal suspicion. A trace id propagated through every hop converts that search from archaeology into query: one identifier joins API, queue, model, and tool records into a single causal story, and head-based trace sampling (decide at request start) risks discarding exactly the rare failing traces, which tail-based sampling (decide after seeing the outcome) exists to retain at higher infrastructure cost.</p>
+<div class="math-display">\[V = \lambda \cdot b \cdot T, \qquad \hat{N}_{\text{success}} = \frac{n_{\text{sampled}}}{s}, \qquad \text{Var}(\hat{N}) \approx \frac{N(1-s)}{s}\]</div>
+<p>Hypothetical worked example: an AI endpoint serves 2,000 requests per second. Logging one 800-byte structured record per request plus one per model call doubles that to roughly 276 GB per day. Keeping all errors (1.5% of traffic) and sampling successes at 5% cuts volume to about \(276 \times (0.015 + 0.985 \times 0.05) \approx 18\) GB per day, a 94% reduction, while a sampled-success estimate of daily volume still has a relative standard error well under 1% because the sampled count is in the millions. Sensitivity: the same 5% sampling applied to a rare segment that is 0.1% of traffic yields only about 860 sampled records per day for that segment, so segment-level error rates estimated from logs become noisy — the remedy is stratified sampling that keeps rare or high-value segments at higher rates, or deriving segment rates from metrics rather than sampled logs. Retention sensitivity cuts the other way: halving retention from 30 to 15 days halves storage but destroys the ability to compare against last month's incident, so retention should be set from the debugging questions actually asked, with cheap cold storage for the long tail.</p>
+<p>Edge cases: logging can change the behaviour being debugged — synchronous log writes in a hot path add latency, and verbose logging can mask race conditions (the classic Heisenbug), so logging should be asynchronous and its overhead measured. Async code loses implicit context unless context variables carry the trace id across awaits; a log line missing its trace id is an orphan that cannot join the story. Clock skew across services makes timestamp ordering unreliable for causality; trace parentage, not wall time, defines what caused what. Prompts and payloads logged raw leak PII and secrets into a system with broader access and longer retention than the product database; log identifiers, hashes, token counts, and redacted excerpts, with full payload capture behind explicit, audited, short-lived debug flags. ERROR level inflation destroys alerting: if routine validation failures log as ERROR, the alert threshold must rise until real failures hide inside it.</p>
+<p>Decision rules: emit structured records with stable field names at boundaries and decision points, never inside hot loops; propagate one trace id end to end and include model, prompt version, token counts, and outcome on AI calls; sample successes, keep errors, stratify rare segments, and publish the sampling rate with every dashboard derived from logs; alert on burn rate against an error budget with links to example traces, rather than on raw error counts that scale with traffic; and close every incident by adding the log field or test whose absence made the diagnosis slow, so instrumentation improves from scars like the test suite does.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenTelemetry documentation, "Traces" — https://opentelemetry.io/docs/concepts/signals/traces/</li>
+<li>Python documentation, "logging" — https://docs.python.org/3/library/logging.html</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Method: reproduce → bisect → hypothesise → refute cheaply → fix root cause → regression test.</li>
@@ -553,7 +585,7 @@ rules: structured fields &gt; prose | ids on everything | no secrets/PII
 <li>Every fixed bug leaves a test or eval case behind.</li>
 </ul></article><nav class='pager'><a href='0107-testing-unit-integration-eval-tests.html'>&larr; Testing (unit, integration, eval tests)</a><a class='next' href='0109-sql-and-nosql-vector-store-concepts.html'>SQL and NoSQL / vector store concepts &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

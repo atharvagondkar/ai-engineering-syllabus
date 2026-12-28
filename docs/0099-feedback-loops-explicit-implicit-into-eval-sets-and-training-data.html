@@ -4,6 +4,9 @@
 <title>Feedback loops (explicit/implicit) into eval sets and training data · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feedback-loops-explicit-implicit-into-eval-sets-and-training-data">Feedback loops (explicit/implicit) into eval sets and training data</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Feedback loops (explicit/implicit) into eval sets and training data</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,661 words · ~8 min read</div><article><h1 id="feedback-loops-explicit-implicit-into-eval-sets-and-training-data">Feedback loops (explicit/implicit) into eval sets and training data</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A feedback loop is the pipeline that converts user reactions in production into improved system behaviour: explicit feedback (thumbs up/down, ratings, corrections, free-text complaints) and implicit feedback (accepting, editing, overriding, rephrasing, abandoning, escalating) are captured, curated, and routed into eval sets, prompt/retrieval fixes, and — where appropriate — fine-tuning or preference training data. The loop, not any single signal, is the asset: it determines whether the system compounds learning from usage or repeats its mistakes at scale.</p>
@@ -488,13 +491,57 @@
 <h2 id="how-it-works-formal-theory">How it works / Formal theory</h2>
 <p>Capture design: place explicit feedback where cost is low and context is fresh (per-answer thumbs with optional reason chips), and instrument implicit signals everywhere (accept/edit/override/escalate/rephrase/abandon with timestamps). Join feedback to the full trace — prompt, retrieved context, model version — or it cannot be diagnosed.</p>
 <p>Curation: deduplicate, cluster by failure taxonomy, estimate severity and frequency, strip PII, and detect manipulation (coordinated feedback, competitor poisoning, users training the system toward their preference against policy). Human review samples validate that signal interpretation is right — for example, that edits really indicate errors in this product.</p>
-<pre><code>signal -&gt; join trace -&gt; classify (taxonomy, severity, segment)
+<figure class="diagram"><svg viewBox="0 0 860 330" role="img" aria-label="How it works / Formal theory" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="44" text-anchor="middle">signal</text>
+<line class="dg-arrow" x1="258" y1="39" x2="306" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="19" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="44" text-anchor="middle">join trace</text>
+<line class="dg-arrow" x1="554" y1="39" x2="602" y2="39" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="14" width="240" height="50" rx="10"/>
+<text class="dg-text" x="726" y="35" text-anchor="middle">classify (taxonomy, severity,</text>
+<text class="dg-text" x="726" y="52" text-anchor="middle">segment)</text>
+<line class="dg-arrow" x1="430" y1="68" x2="430" y2="102" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="108" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="132" text-anchor="middle">route: eval case | prompt/retrieval fix | content fix | training candidate | ignore (noise/abuse)</text>
+<line class="dg-arrow" x1="430" y1="152" x2="430" y2="186" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="134" y="216" text-anchor="middle">verify fix on eval set</text>
+<line class="dg-arrow" x1="258" y1="212" x2="306" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="310" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="430" y="216" text-anchor="middle">ship via rollout gates</text>
+<line class="dg-arrow" x1="554" y1="212" x2="602" y2="212" marker-end="url(#ah)"/>
+<rect class="dg-node" x="606" y="192" width="240" height="40" rx="10"/>
+<text class="dg-text" x="726" y="216" text-anchor="middle">watch signal move</text>
+<line class="dg-arrow" x1="430" y1="236" x2="430" y2="270" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="276" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="300" text-anchor="middle">loop health: time from signal to verified fix; % of top clusters addressed per cycle</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>signal -&gt; join trace -&gt; classify (taxonomy, severity, segment)
        -&gt; route: eval case | prompt/retrieval fix | content fix | training candidate | ignore (noise/abuse)
        -&gt; verify fix on eval set -&gt; ship via rollout gates -&gt; watch signal move
-loop health: time from signal to verified fix; % of top clusters addressed per cycle</code></pre>
+loop health: time from signal to verified fix; % of top clusters addressed per cycle</code></pre></details></figure>
 <p>Routing economics: an eval case costs minutes and protects forever; a prompt fix costs hours; fine-tuning costs days plus regression risk. Preference training (DPO-style) from accept/edit/reject pairs is powerful but inherits feedback biases — users prefer confident, agreeable, verbose answers — so training data needs filtering, balancing, and offline eval gates before deployment. Feedback loops can also entrench inequity: vocal segments get fixes, silent segments keep failing; stratified sampling of non-feedback traffic counters this.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">User feedback signal</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Join to trace</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Classify failure</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Eval case / fix / training data</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Verify improvement live</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------------+
 | User feedback signal            |
 +---------------------------------+
                  |
@@ -518,7 +565,7 @@ loop health: time from signal to verified fix; % of top clusters addressed per c
 | Verify improvement live         |
 +---------------------------------+
                  |
-               &lt;-- repeat until stop condition / budget</code></pre>
+               &lt;-- repeat until stop condition / budget</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a drafting copilot collects edits as implicit feedback. Clustering 20,000 edited drafts shows the largest cluster is tone corrections in customer-apology emails — users systematically soften the model's phrasing. Route: 60 edited pairs become eval cases with a tone rubric; a prompt change with two exemplars is tested offline (tone pass 71% → 88% hypothetical), shipped via canary, and edit distance on apology drafts falls 34% online. Only after prompt fixes plateau does the team consider preference training on curated edit pairs, gated by the same eval set. The loop turned silent user labour into a measured improvement without a training run.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -546,6 +593,18 @@ loop health: time from signal to verified fix; % of top clusters addressed per c
 <p><strong>Q3. When should feedback become training data?</strong> After cheaper fixes plateau, with curation against bias/poisoning, balanced segments, and offline eval gates — preference pairs from edits/accepts are the usual candidate.</p>
 <p><strong>Q4. How do you guard against feedback poisoning?</strong> Anomaly detection on volume/source, human review samples, policy gates that feedback cannot override, and never training on unfiltered streams.</p>
 <p><strong>Q5. How do you measure loop health?</strong> Signal-to-fix cycle time, coverage of top failure clusters, eval-set growth from production, and whether targeted online signals actually move after fixes.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Feedback becomes training signal through preference pairs, and the mathematics shows both the power and the bias. Direct Preference Optimisation fits a policy \(\pi_\theta\) against a reference \(\pi_{\text{ref}}\) using pairs \((x,y_w,y_l)\) where \(y_w\) was preferred:</p>
+<div class="math-display">\[\mathcal{L}_{\text{DPO}}=-\mathbb{E}\left[\ln \sigma\left(\beta\ln\frac{\pi_\theta(y_w\mid x)}{\pi_{\text{ref}}(y_w\mid x)}-\beta\ln\frac{\pi_\theta(y_l\mid x)}{\pi_{\text{ref}}(y_l\mid x)}\right)\right].\]</div>
+<p>The loss increases the implicit reward margin between chosen and rejected responses, with \(\beta\) controlling how far the policy may drift from the reference. What the derivation assumes is that \(y_w\) is genuinely better; production feedback only guarantees \(y_w\) was <em>selected</em> — accepted, unedited, or thumbed-up — under a particular interface, by a self-selected user, possibly because it was longer, more confident, or more agreeable. Selection bias enters formally: feedback observes outcomes conditional on the user bothering to react, so naive training optimises \(P(\text{approve}\mid x,y,\text{reacted})\) rather than quality, and vocal segments dominate the gradient in proportion to their reaction rate, not their population share. Edit pairs are richer — the user's edited draft \(y'\) against the model's \(y\) is a near-ideal preference pair — but edits mix error correction with personal style, and training on style edits teaches the model one segment's voice as universal truth.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> A copilot shows 1 million drafts monthly: 25% accepted unchanged, 50% edited, 25% discarded; thumbs feedback arrives on only 2% of drafts, 70% positive. Treating accepts as chosen and discards as rejected yields 500,000 pairs, but acceptance is confounded by task difficulty — easy drafts are accepted regardless of model quality — so pairs must be matched within intent and difficulty strata or the model learns "be the kind of answer easy tasks get." Suppose a coordinated or merely enthusiastic segment comprising 3% of users generates 30% of thumbs-downs targeting a policy-compliant refusal style; unfiltered preference training on thumbs data would erode that refusal behaviour, which is why policy-gated behaviours must be excluded from feedback training entirely, not merely downweighted. Volume sensitivity cuts the other way for eval routing: if the top failure cluster is 8% of edited drafts, 60 curated cases from it give a regression set where a fix moving cluster pass rate from 70% to 88% is detectable, whereas the same 60 cases spread across all feedback would measure nothing precisely.</p>
+<p>Edge cases: implicit signals invert under interface changes — moving the regenerate button changes rephrase rates without any quality change, breaking trend comparability; version feedback definitions with UI releases. Silence is ambiguous between satisfaction and surrender, and abandonment after a wrong answer looks identical to abandonment after a sufficient one in shallow logs; joining to downstream outcomes (task completed elsewhere, repeat contact) disambiguates. Feedback text and edits contain PII and occasionally credentials; they inherit production-data governance before entering any training set. Delayed feedback — a correction arriving days later — must join to the trace and version that produced the output, not the current one. Feedback loops also create feedback <em>effects</em>: showing users a model tuned to past approvers narrows the distribution of future reactions, a narrowing that looks like rising satisfaction while coverage of minority needs decays.</p>
+<p>Decision rules: route cheapest-first — eval case, then prompt/retrieval/content fix, then training — and require evidence that cheaper routes plateaued before preference training; stratify and cap per-user and per-segment contribution to any training set, exclude policy-gated behaviour, and hold out feedback from a random traffic sample as an untouched audit stream; validate every feedback-trained candidate on offline evals including slices with low feedback propensity, and ship through canary gates watching the silent segments, not only the vocal ones; measure loop health by median signal-to-verified-fix time and share of top clusters addressed per cycle, since feedback volume alone measures interface placement, not learning.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Ouyang et al., <em>Training Language Models to Follow Instructions with Human Feedback</em> — https://arxiv.org/abs/2203.02155</li>
+<li>Rafailov et al., <em>Direct Preference Optimization: Your Language Model is Secretly a Reward Model</em> — https://arxiv.org/abs/2305.18290</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Capture explicit (thumbs, reasons, corrections) + implicit (accept, edit, override, rephrase, escalate).</li>
@@ -556,7 +615,7 @@ loop health: time from signal to verified fix; % of top clusters addressed per c
 <li>Loop health = cycle time and cluster coverage, not feedback volume.</li>
 </ul></article><nav class='pager'><a href='0098-drift-and-quality-monitoring.html'>&larr; Drift and quality monitoring</a><a class='next' href='0100-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>Error analysis method (sample failures, cluster, fix biggest cluster, re-eval) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

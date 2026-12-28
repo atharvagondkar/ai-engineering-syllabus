@@ -4,6 +4,9 @@
 <title>Feature engineering · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="feature-engineering">Feature engineering</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Feature engineering</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,637 words · ~8 min read</div><article><h1 id="feature-engineering">Feature engineering</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Feature engineering is the design and construction of input variables that make the underlying pattern learnable: aggregations over time windows, ratios, encodings of categories, text and date decompositions, interaction terms, and domain-derived quantities. For classical models especially, feature quality usually matters more than algorithm choice, because a linear model with the right feature can beat a complex model fed raw columns.</p>
@@ -492,7 +495,24 @@
 <pre><code>encoded = (n_category · mean_category + m · global_mean) / (n_category + m)</code></pre>
 <p>with smoothing strength <code>m</code> often 10–100, computed out-of-fold to avoid leakage. Every feature needs a serving story: computable at prediction time from data available then, within latency budget, with defined behaviour for missing or unseen values. Feature importance, permutation importance, and ablation studies verify which features earn their complexity.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Raw fields</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Encode, scale, aggregate</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Leakage-safe transforms in folds</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Feature matrix</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Model</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------------+
 | Raw fields                       |
 +----------------------------------+
                   |
@@ -514,7 +534,7 @@
                   v
 +----------------------------------+
 | Model                            |
-+----------------------------------+</code></pre>
++----------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a fraud model starts with raw transaction amount, merchant category, and hour, reaching PR-AUC 0.38. Adding velocity features — count and sum of transactions in the last hour and day, time since previous transaction, amount relative to the customer's 30-day median, and distance from the previous transaction location — lifts PR-AUC to 0.57. The single strongest feature is amount divided by customer median, because fraud is defined relative to normal behaviour, not absolute size. A leakage check removes “chargeback filed within 7 days”, which had briefly produced PR-AUC 0.94 and would have been useless at authorisation time.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +562,23 @@
 <p><strong>Q3: How do you detect a leaking feature?</strong> Suspiciously high importance, availability audit against prediction timestamp, and performance collapse in time-based validation.</p>
 <p><strong>Q4: Trees vs linear models in feature needs?</strong> Linear models need explicit interactions and transforms; trees find thresholds but still cannot build ratios or window aggregates alone.</p>
 <p><strong>Q5: How do you decide a feature is worth keeping?</strong> Ablation on validation, stability across time folds, serving cost, and whether its meaning can be explained to stakeholders.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-shrinkage-ratios-and-representation">Mechanism: shrinkage, ratios, and representation</h3>
+<p>Target encoding is an empirical-Bayes shrinkage estimator. A category with \(n_c\) observations and mean \(\bar{y}_c\) is encoded by blending its own mean with the global mean \(\mu\), with weight determined by a smoothing strength \(m\):</p>
+<div class="math-display">\[\text{encoded}_c = \frac{n_c\,\bar{y}_c + m\,\mu}{n_c + m} = \frac{n_c}{n_c+m}\bar{y}_c + \frac{m}{n_c+m}\mu\]</div>
+<p>When \(n_c \ll m\) the encoding mostly says "average category", which is the honest statement given little evidence; when \(n_c \gg m\) it trusts the category's own rate. The variance of \(\bar{y}_c\) falls like \(1/n_c\), so shrinkage optimally trades bias toward \(\mu\) against variance from small samples. Ratio features work by a different mechanism: they make a multiplicative relationship linear. If risk depends on spending relative to income, the ratio \(s/i\) is one feature a linear model can weight, whereas raw \(s\) and \(i\) require the model to approximate division with a plane, which it cannot do globally. Cyclical sin/cos encodings similarly embed circular distance so that hour 23 and hour 0 are neighbours in feature space, as they are in time.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a merchant category has \(n_c = 5\) transactions with fraud rate \(\bar{y}_c = 0.8\), against a global rate \(\mu = 0.2\). With smoothing \(m = 20\), the encoding is \((5 \times 0.8 + 20 \times 0.2)/25 = (4+4)/25 = 0.32\), far below the raw 0.8. Sensitivity: with weaker smoothing \(m = 5\), the encoding rises to \((4+1)/10 = 0.50\). If the same category later accumulates \(n_c = 100\) transactions still at rate 0.8, then with \(m = 20\) the encoding becomes \((80+4)/120 = 0.70\), approaching the observed rate as evidence mounts. The lesson is that \(m\) controls how many observations a category needs before it is believed: choosing \(m\) between 10 and 100 means categories need tens of examples to move far from the global mean, which protects against one-off categories memorising noise while still surfacing genuinely risky merchants with history.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Target encoding computed on the full dataset leaks each row's own label into its feature; out-of-fold computation is mandatory, and the encoding for serving must come from training data only. Ratios explode when denominators approach zero — new customers with near-zero median spend produce enormous relative-amount features — so clip ratios and add denominator-magnitude indicators. Rolling windows that include the current event, or events after prediction time, leak the future in behavioural clothing. High-cardinality identifiers encoded by frequency still memorise; unseen categories at serving need an explicit default, not an exception. Features whose meaning drifts — a category redefined by a product change — keep their name while changing semantics, defeating importance comparisons over time.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Ask of every feature whether it was knowable at prediction time; if the answer needs a caveat, treat it as leakage until audited. Set target-encoding smoothing so a category needs at least \(m\) observations to dominate its encoding, and compute encodings out-of-fold. Clip ratio features at a high percentile such as the 99.9th and add missingness indicators rather than imputing silently. Keep a feature only if ablation on time-based validation shows a gain exceeding fold noise and its serving cost is justified. Review top features with domain experts; implausible importance is a leakage signal, not a discovery.</p>
+<p>Feature stability over time is as important as feature strength at a snapshot. A feature whose distribution or relationship to the label shifts monthly forces constant retraining and makes validation on old data misleading; monitor population stability and per-feature missing rates in production, and prefer slightly weaker features with stable semantics when the difference is within noise. Cost belongs in the same ledger: a feature requiring an expensive join or a third-party call at serving time must earn its latency and failure modes, not merely its validation gain. Documenting each feature's owner, source, window, and expected range turns these judgements into reviewable artefacts instead of folklore, and gives the next engineer a basis for deleting features safely.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/preprocessing.html">scikit-learn: Preprocessing data</a></li>
+<li><a href="https://lightgbm.readthedocs.io/en/stable/">LightGBM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Features encode mechanism hypotheses; relative-to-baseline beats raw values.</li>
@@ -554,7 +591,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Maintain a feature catalogue recording each feature's definition, source fields, computation window, owner, and the prediction-time availability argument. Prototype features in the same code path that will serve them, or generate training and serving features from one shared definition to prevent silent divergence. Test edge cases explicitly: first-ever transaction with no history, entities with a single event, timezones crossing midnight, and currencies with different scales. Review the top features with domain experts before launch; a feature that experts find implausible is often leakage or a data artefact wearing a convincing name.</p></article><nav class='pager'><a href='0126-train-validation-test-discipline.html'>&larr; Train/validation/test discipline</a><a class='next' href='0128-logistic-regression-random-forest-xgboost-lightgbm-hands-on.html'>Logistic regression, random forest, XGBoost/LightGBM hands-on &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-shrinkage-ratios-and-representation'>Mechanism: shrinkage, ratios, and representation</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

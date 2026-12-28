@@ -4,6 +4,9 @@
 <title>Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="python-fluency-for-ai-work-functions-classes-typing-virtual-environments-pip-uv-jupyter-vs-scripts">Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,773 words · ~9 min read</div><article><h1 id="python-fluency-for-ai-work-functions-classes-typing-virtual-environments-pip-uv-jupyter-vs-scripts">Python fluency for AI work (functions, classes, typing, virtual environments, pip/uv, Jupyter vs scripts)</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Python fluency for AI work means writing clear, typed, reproducible Python beyond notebook snippets: functions with single responsibilities, classes and dataclasses for structured data, type hints that tools can check, isolated virtual environments with pinned dependencies managed by pip or uv, and knowing when Jupyter exploration must graduate into scripts and packages. AI prototypes fail in production less from model quality than from unreproducible environments, untyped data plumbing, and notebook state nobody can rerun.</p>
@@ -505,7 +508,24 @@ def score_cases(cases: list[EvalCase], model: str) -&gt; dict[str, float]:
 <p>Environments: one virtual environment per project, dependencies declared in pyproject.toml, versions pinned in a lockfile. pip with venv and requirements files is the baseline; uv adds fast resolution, locking, and Python version management in one tool. The rule that matters is reproducibility: a fresh clone plus one command recreates the environment, in CI and on a teammate's machine, with the same package versions that produced your results.</p>
 <p>Jupyter versus scripts: notebooks for exploration, visualisation, and narrative analysis; scripts/packages for anything scheduled, tested, deployed, or reused. The graduation path is mechanical — extract functions into modules, replace cell state with parameters and config, add a main entry point, write tests — and should happen as soon as a second person or a second run depends on the code.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Python script / notebook</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Typed functions + classes</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">venv + pinned deps (pip/uv)</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Tests + lint</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Reproducible run</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | Python script / notebook    |
 +-----------------------------+
                |
@@ -527,7 +547,7 @@ def score_cases(cases: list[EvalCase], model: str) -&gt; dict[str, float]:
                v
 +-----------------------------+
 | Reproducible run            |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an eval notebook that "worked last month" now produces different scores. Investigation finds three causes: cells had been run out of order so a prompt variable held an older version, the judge library auto-upgraded and changed a default, and a data file was edited in place. The team extracts the pipeline into a package: typed dataclasses for cases, prompt templates versioned in files, pyproject.toml with uv lockfile pinning every dependency, and a CLI entry point <code>python -m evals.run --suite golden-v3</code>. Hypothetical result: reruns are bit-identical in configuration, CI runs the smoke suite on every change, and score changes now mean something changed deliberately.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -554,6 +574,18 @@ def score_cases(cases: list[EvalCase], model: str) -&gt; dict[str, float]:
 <p><strong>Q3. pip versus uv?</strong> Both manage packages; uv adds fast locking and Python version management with pyproject.toml. The essential practice either way is pinned, committed, reproducible environments.</p>
 <p><strong>Q4. How do you make an experiment reproducible?</strong> Pinned environment, versioned prompts/data/config, seeded randomness where applicable, and a single command that reruns it identically in CI.</p>
 <p><strong>Q5. Dataclass or dict for model outputs?</strong> Dataclass/Pydantic at boundaries so malformed output fails at parse time with a clear error, not downstream as a mystery.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A virtual environment is a mechanism, not magic: <code>python -m venv</code> creates a directory containing a <code>pyvenv.cfg</code> and interpreter links, and when that interpreter runs it sets <code>sys.prefix</code> to the environment, so <code>site-packages</code> resolution points inside the project instead of the system. Isolation therefore holds only for packages installed through that interpreter; a stray <code>pip install</code> against the system Python, or an IDE pointing at the wrong interpreter, silently breaks the guarantee while everything looks configured. Dependency resolution is the harder half: choosing versions satisfying every constraint in the graph is NP-hard in general, and resolvers such as pip's and uv's perform backtracking search over candidate versions, which is why a single over-constrained package can make resolution slow or fail with a conflict that names packages you never directly requested. A lockfile records the resolver's chosen solution with hashes, converting a search problem into a lookup: installs become deterministic and verifiable, and "works on my machine" reduces to checking whether both machines installed from the same lock.</p>
+<p>Typing works by a different mechanism — gradual, structural checking. Annotations are mostly inert at runtime; mypy or pyright statically verify that values flowing into a function match its declared types, and <code>Protocol</code> types check shape rather than inheritance, so any object with the right methods satisfies the interface. The derivation of value is economic: each boundary where untyped dicts become dataclasses converts a class of runtime KeyErrors, discovered in production at request time, into static errors discovered at edit time, and the conversion is worth most exactly where model output, tool results, and retrieved metadata enter the system.</p>
+<div class="math-display">\[\Pr(\text{at least one breaking upgrade}) = 1 - \prod_{i=1}^{m} (1 - q_i)\]</div>
+<p>Hypothetical sensitivity analysis: a project depends, directly and transitively, on \(m = 40\) packages. Suppose each unpinned package has a modest \(q_i = 2\%\) chance per month of a release that changes behaviour the project relies on. The probability of at least one such break in a month is \(1 - 0.98^{40} \approx 55\%\); over a quarter it exceeds 90%. Pinning via a lockfile does not remove the risk, it converts it from a surprise into a scheduled decision: upgrades happen when someone runs the update command and reads the diff, with CI as the witness. The same arithmetic explains why "just upgrade everything" and "never upgrade" are both losing strategies — the first maximises simultaneous breakage surface, the second accumulates security and compatibility debt until the forced upgrade is enormous. A monthly cadence updating a few packages at a time keeps each change attributable.</p>
+<p>Edge cases that bite AI code specifically: mutable default arguments (<code>def f(tags=[])</code>) share one list across calls, corrupting eval case collections in ways that look like model nondeterminism; dataclasses with mutable fields need <code>field(default_factory=list)</code> for the same reason. <code>Optional</code> values from model APIs — a missing finish reason, an empty choices list — are the single most common crash class, and a checker configured to strict null checking finds them before users do. Notebook kernels hold imported module versions in memory, so editing a helper module and re-running a cell without restarting the kernel tests the old code while displaying new source. Environment variables read at import time freeze configuration before tests can patch it; reading them inside functions or a settings object keeps tests honest. Finally, the GIL means threads help I/O-bound API fan-out but not CPU-bound tokenisation or embedding maths, where processes or native libraries are the correct tool.</p>
+<p>Decision rules: graduate a notebook to a script the moment a second person, a schedule, or a rerun-after-a-month depends on it, and apply restart-and-run-all before trusting any notebook result meanwhile; commit <code>pyproject.toml</code> plus the lockfile, never the <code>.venv</code> directory; run the type checker in CI with errors treated as build failures, starting strict on new modules if the legacy code cannot comply at once; declare direct dependencies with compatible ranges and let the lockfile pin exact versions, rather than hand-pinning everything in the manifest; and schedule dependency updates as small, reviewed changes, because reproducibility is a property of the process, not of a frozen snapshot.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Python documentation, "venv — Creation of virtual environments" — https://docs.python.org/3/library/venv.html</li>
+<li>uv documentation, "Working on projects" — https://docs.astral.sh/uv/guides/projects/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Small pure functions; classes for stateful components; dataclasses/Pydantic at boundaries.</li>
@@ -564,7 +596,7 @@ def score_cases(cases: list[EvalCase], model: str) -&gt; dict[str, float]:
 <li>Reproducibility test: fresh clone + one command = same environment and results.</li>
 </ul></article><nav class='pager'><a href='0103-eval-cost-management.html'>&larr; Eval cost management</a><a class='next' href='0105-apis-rest-json-auth-api-keys-oauth-concepts-webhooks-rate-limits-retries-backoff.html'>APIs (REST, JSON, auth/API keys/OAuth concepts, webhooks, rate limits, retries/backoff, timeouts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

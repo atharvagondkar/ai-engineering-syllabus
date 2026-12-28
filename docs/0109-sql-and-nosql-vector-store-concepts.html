@@ -4,6 +4,9 @@
 <title>SQL and NoSQL / vector store concepts · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="sql-and-nosql-vector-store-concepts">SQL and NoSQL / vector store concepts</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>SQL and NoSQL / vector store concepts</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,707 words · ~9 min read</div><article><h1 id="sql-and-nosql-vector-store-concepts">SQL and NoSQL / vector store concepts</h1>
 <blockquote>C1. Software engineering foundations [P1/L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>SQL databases store structured data in tables with schemas, relationships enforced by keys, and a declarative query language supporting joins, aggregation, and window functions, with ACID transactions guaranteeing consistency. NoSQL stores trade some of that structure for flexibility or scale: document stores for nested JSON-like records, key-value stores for fast lookups, wide-column and graph stores for specialised patterns. Vector stores index embeddings for approximate nearest-neighbour similarity search, the retrieval backbone of RAG. AI systems typically use all three: SQL for transactional truth, NoSQL for flexible or high-volume data, vectors for semantic retrieval.</p>
@@ -499,14 +502,28 @@ ORDER BY revenue DESC
 LIMIT 20;</code></pre>
 <p>NoSQL concepts: document stores (MongoDB-style) keep nested records together, flexible schema, query by fields; key-value (Redis/DynamoDB-style) optimise point lookups and caching; eventual consistency trades immediate agreement across replicas for availability and scale, versus strong consistency when correctness dominates. Vector stores (pgvector inside Postgres, or dedicated Qdrant/Pinecone/Weaviate/Milvus) index embeddings with ANN algorithms such as HNSW, trading exactness for speed: recall@k versus latency/memory is the tuning dial, and metadata filtering (tenant, date, permissions) must combine with similarity search — the detail that makes or breaks production RAG.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Data store choice</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[SQL: relational + joins]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[NoSQL: documents/key-value]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">`- [Vector: ANN similarity]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------+
 | Data store choice          |
 +----------------------------+
                |
                v
 +- [SQL: relational + joins]
 +- [NoSQL: documents/key-value]
-`- [Vector: ANN similarity]</code></pre>
+`- [Vector: ANN similarity]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: an AI support product's data layer. Postgres holds users, tickets, billing (transactions, joins for reporting). Redis caches session state and rate-limit counters. Documents for product manuals are chunked, embedded, and stored in pgvector with metadata (product, version, tenant) so retrieval filters by entitlement before ranking by similarity. A reporting query uses window functions to rank agents by resolution time within each team. When a tenant-isolation bug is feared, the metadata filter — not the embedding — is the security boundary, and an integration test asserts cross-tenant chunks never return. Each store answers its own question; none is asked to impersonate another.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -532,6 +549,18 @@ LIMIT 20;</code></pre>
 <p><strong>Q3. How does vector search work and what do you tune?</strong> Embeddings indexed with ANN (HNSW) for approximate nearest neighbours; tune recall@k versus latency/memory, and combine with metadata filters for tenant/permission scoping.</p>
 <p><strong>Q4. Strong versus eventual consistency?</strong> Strong: reads see latest writes, cost in availability/latency. Eventual: replicas converge, scale and availability win, application must tolerate stale reads.</p>
 <p><strong>Q5. How do you make LLM-generated SQL safe?</strong> Read-only database role, schema allowlisting, query validation/timeouts/row limits, parameterisation, and human approval for anything beyond SELECT.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A B-tree index turns a lookup over \(N\) rows into about \(\log_B N\) page reads, where the fanout \(B\) is typically in the hundreds, so even a hundred-million-row table is only three or four levels deep and the upper levels live in cache — effectively two or three disk reads per point lookup versus a full scan. The cost is paid on writes: every insert or indexed-column update maintains each index, so a table with eight indexes does roughly eight extra page touches per write, which is why indexing everything is its own anti-pattern. Selectivity decides whether an index helps a query at all: a filter matching 40% of rows is usually cheaper as a sequential scan than as index probes with random page access, and the query planner's choice flips near a few percent selectivity depending on row width and cache state — <code>EXPLAIN ANALYZE</code> shows which regime a real query is in, with estimated versus actual row counts exposing stale statistics.</p>
+<p>Vector search replaces exactness with approximation. HNSW builds a layered navigable graph over embeddings; search greedily descends layers, examining a candidate list whose size (often <code>ef_search</code>) trades recall against latency — doubling <code>ef_search</code> typically buys a few points of recall@k at roughly proportional latency cost, with diminishing returns past the knee of the curve. Cosine similarity and dot product coincide only for unit-normalised vectors, since \(\cos\theta = (a \cdot b)/(\lVert a\rVert \lVert b\rVert)\); mixing normalised query vectors with unnormalised stored ones, or changing embedding model without re-indexing, silently corrupts ranking while every query still returns plausible-looking neighbours. Metadata filtering interacts dangerously with approximation: post-filtering (retrieve top-\(k\), then apply tenant or permission filters) can return almost nothing when the filter is selective, while pre-filtering inside the graph traversal preserves count at some recall cost.</p>
+<div class="math-display">\[\text{index depth} \approx \log_B N, \qquad \cos\theta = \frac{a \cdot b}{\lVert a\rVert \, \lVert b\rVert}, \qquad E[\text{kept}] = k \cdot \text{selectivity}\]</div>
+<p>Hypothetical worked example: a RAG corpus holds 2 million chunks across 500 tenants, and retrieval takes the top 100 by similarity before filtering to the caller's tenant. If chunks are spread evenly, the caller's tenant owns 0.2% of the corpus, so the expected number surviving the filter is \(100 \times 0.002 = 0.2\) — most queries return zero or one chunk, and answer quality collapses in a way that looks like a model problem. Sensitivity: raising \(k\) to 5,000 before filtering yields about 10 surviving chunks but multiplies retrieval and reranking cost fifty-fold and still fails for the smallest tenants; the structural fixes are pre-filtering within the index, partitioning indexes per tenant or tenant-group, or storing tenant as a leading filter the engine applies during traversal. The same selectivity arithmetic governs SQL: a composite index on <code>(tenant_id, created_at)</code> serves tenant-scoped time queries, while an index on <code>created_at</code> alone forces scanning every tenant's recent rows.</p>
+<p>Edge cases: NULL semantics surprise everyone once — <code>WHERE col != 'x'</code> excludes rows where <code>col</code> is NULL, aggregates skip NULLs except <code>COUNT(*)</code>, and unique indexes typically allow multiple NULLs. Transaction isolation levels trade anomalies for concurrency: read-committed prevents dirty reads but allows a row to change between two reads in one transaction, while serialisable prevents that at the cost of aborts the application must retry. Eventual consistency breaks read-your-writes — a user updates a profile and immediately reads a stale replica — unless the store offers session consistency or the application routes that user's reads to the primary briefly. Document stores drift schema-lessly until five shapes of one record coexist; validating shape at the write boundary with a version field keeps migration possible. Embedding-model upgrades invalidate the whole index geometrically: old and new vectors live in different spaces, so migration means dual-indexing and cutting over, not mixing.</p>
+<p>Decision rules: choose the store by query shape and consistency need, defaulting to Postgres (with pgvector) until a measured limit forces a specialised system; index columns used in filters and joins, verify with <code>EXPLAIN ANALYZE</code> on production-scale data, and drop indexes that write cost outweighs; always combine similarity search with metadata filters inside the retrieval step, and test cross-tenant isolation as a security property; parameterise every query and give LLM-generated SQL a read-only role with statement timeouts and row limits; and treat schema changes as migrations with backward-compatible steps, because the database is the one component every deploy shares.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>PostgreSQL documentation, "Indexes" — https://www.postgresql.org/docs/current/indexes.html</li>
+<li>pgvector project — https://github.com/pgvector/pgvector</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>SQL: joins, GROUP BY/HAVING, window functions, indexes, ACID transactions.</li>
@@ -542,7 +571,7 @@ LIMIT 20;</code></pre>
 <li>EXPLAIN before blaming the database; index what you filter and join on.</li>
 </ul></article><nav class='pager'><a href='0108-debugging-and-logging.html'>&larr; Debugging and logging</a><a class='next' href='0110-backend-with-fastapi-endpoints-validation-with-pydantic-async-basics-streaming-r.html'>Backend with FastAPI (endpoints, validation with Pydantic, async basics, streaming responses) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

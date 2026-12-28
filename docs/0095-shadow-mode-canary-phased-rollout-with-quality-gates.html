@@ -4,6 +4,9 @@
 <title>Shadow mode, canary, phased rollout with quality gates · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="shadow-mode-canary-phased-rollout-with-quality-gates">Shadow mode, canary, phased rollout with quality gates</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Shadow mode, canary, phased rollout with quality gates</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,630 words · ~8 min read</div><article><h1 id="shadow-mode-canary-phased-rollout-with-quality-gates">Shadow mode, canary, phased rollout with quality gates</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Shadow mode runs a candidate system on live traffic without showing its outputs to users, comparing them against production. Canary release exposes the candidate to a small slice of real users. Phased rollout increases exposure in steps — 1%, 5%, 25%, 100% — with quality gates at each step that must pass before proceeding, and automatic rollback triggers if they fail. Together they form the standard path from offline eval confidence to full production, buying real-world evidence while bounding blast radius.</p>
@@ -495,7 +498,24 @@
 rollback triggers (automatic): gate violation rate &gt; x | error rate &gt; y | cost velocity &gt; z</code></pre>
 <p>Statistical honesty matters: a 1% canary of a low-traffic feature may need days to detect meaningful differences, and rare harms will not appear at all — which is why offline gate cases and shadow evaluation precede canary rather than being replaced by it. Feature flags decouple deployment from exposure, enabling instant rollback without redeploy.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Candidate version</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Shadow on live inputs</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Canary small % traffic</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Quality gates pass?</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Ramp up or roll back</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------+
 | Candidate version      |
 +------------------------+
              |
@@ -517,7 +537,7 @@ rollback triggers (automatic): gate violation rate &gt; x | error rate &gt; y | 
              v
 +------------------------+
 | Ramp up or roll back   |
-+------------------------+</code></pre>
++------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: replacing a support assistant's model. Two weeks shadow: candidate answers judged better on 54% of sampled comparisons, gate violations equal, latency +15%, cost −20%. Canary at 2% for three days: resolution rate statistically indistinguishable, escalation +0.4 points (within tolerance), no safety incidents. Phase to 10%, then 50%, each with a 48-hour gate window; at 50%, a slice analysis shows one language's acceptance down 5 points — rollout holds at 50% while a prompt fix is shadow-tested, then completes. Total elapsed: five weeks. The counterfactual big-bang launch would have shipped the language regression to everyone and attributed the complaint spike slowly and ambiguously.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -543,6 +563,18 @@ rollback triggers (automatic): gate violation rate &gt; x | error rate &gt; y | 
 <p><strong>Q3. What gates each phase?</strong> Pre-registered quality, safety, and operational thresholds with minimum sample and window; automatic rollback triggers for severe breaches.</p>
 <p><strong>Q4. Why not skip straight to 100% after strong offline results?</strong> Offline sets approximate users; distribution surprises, segment regressions, and operational issues appear only live — phased rollout bounds their blast radius.</p>
 <p><strong>Q5. How do you handle a mid-rollout slice regression?</strong> Hold or roll back exposure, fix and shadow-test the correction, then resume phases; the flag makes this a config change, not an incident.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Rollout design is sequential hypothesis testing with asymmetric costs: shipping a regression to everyone is expensive, but so is delaying a genuine improvement while gathering certainty nobody needs. The sample size for comparing a binary success rate between candidate and control, per arm, at two-sided \(\alpha=0.05\) and 80% power is</p>
+<div class="math-display">\[n \approx \frac{(1.96+0.84)^2\,[p_1(1-p_1)+p_2(1-p_2)]}{(p_1-p_2)^2}.\]</div>
+<p>At a baseline success rate of 80%, detecting a 2-point drop to 78% requires about \(7.84(0.160+0.172)/0.0004\approx 6{,}500\) users per arm; detecting a 5-point drop needs only about 1,100 per arm. This arithmetic, run before choosing canary percentages, is what separates a designed rollout from theatre: a 1% canary on a feature with 20,000 daily users yields 200 candidate users a day, so a 2-point regression needs over a month to confirm statistically — during which the honest options are accepting a wider tolerance band, using shadow-mode judge comparisons on far larger samples, or gating on more sensitive leading indicators such as edit rate. Repeated peeking compounds the problem: checking a nominal \(p&lt;0.05\) gate daily for two weeks inflates the false-alarm rate several-fold, so either pre-commit to fixed decision windows or use alpha-spending / always-valid sequential tests that price in continuous monitoring.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> A support assistant serving 100,000 sessions a day shadows a candidate for a week: judge comparison on 20,000 sampled pairs shows the candidate preferred 54% of the time, a standard error near 0.35 points, so the preference is real but says nothing about user behaviour. Canary at 2% gives 2,000 candidate sessions daily; escalation baseline is 18%, and the pre-registered guardrail is escalation no worse than +1.5 points. After two days (\(n=4{,}000\) per arm roughly, counting control subsample), the standard error on the escalation difference is about \(\sqrt{2(0.18)(0.82)/4000}\approx 0.86\) points, so the guardrail can just barely be adjudicated; a +0.4 observed difference is consistent with both safety and a true +1.2 harm. Promoting to 10% for 48 hours shrinks the error to roughly 0.4 points and makes the same guardrail meaningful. The sensitivity lesson: phase durations should be set by the guardrail metric's variance, not by calendar habit, and rare harms — a 1-in-10,000 safety failure — will never be canary-detectable, which is why offline gate cases and shadow checks carry that risk instead.</p>
+<p>Edge cases: shadow traffic doubles inference cost and can distort latency measurements if it shares capacity with production; shadow agents must run with write tools disabled and credentials scoped read-only, verified by attempting a side effect in staging. Consistent assignment matters — randomising per request rather than per user contaminates metrics when users see both versions and learn to game the better one. Novelty and weekday effects mean a canary launched Monday morning compares against a different user mix than the weekend baseline; concurrent control arms, not historical baselines, are the valid comparator. Rollback triggers on cost velocity deserve the same pre-registration as quality: a candidate that loops tool calls can burn budget faster than quality dashboards refresh.</p>
+<p>Decision rules: pre-register primary metric, guardrails, minimum \(n\) and window per phase, and automatic rollback thresholds before exposure begins; size phases from the power formula so each phase can actually adjudicate its guardrails; hold or roll back on slice regressions even when totals pass, since totals dilute segment harm; require instant flag-based rollback tested in production-like conditions, with a named owner empowered to trigger it without a meeting; and treat shadow disagreement hotspots — intents where candidate and production diverge most — as mandatory human-review queues before canary starts.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Google SRE Workbook, <em>Canary Releases</em> — https://sre.google/workbook/canary-releases/</li>
+<li>Argo Project, <em>Argo Rollouts documentation</em> — https://argoproj.github.io/argo-rollouts/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Shadow (no user impact) → canary (small %) → phased gates to 100%.</li>
@@ -553,7 +585,7 @@ rollback triggers (automatic): gate violation rate &gt; x | error rate &gt; y | 
 <li>Feature-flag rollback: instant, tested, no deploy required.</li>
 </ul></article><nav class='pager'><a href='0094-regression-suites-and-ci-quality-gates.html'>&larr; Regression suites and CI quality gates</a><a class='next' href='0096-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

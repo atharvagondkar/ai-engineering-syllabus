@@ -4,6 +4,9 @@
 <title>Train/validation/test discipline · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="train-validation-test-discipline">Train/validation/test discipline</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Train/validation/test discipline</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,632 words · ~8 min read</div><article><h1 id="train-validation-test-discipline">Train/validation/test discipline</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Train/validation/test discipline is the practice of partitioning data into three roles: a training set that fits model parameters, a validation set that guides choices such as hyperparameters, features, and thresholds, and a test set used once, at the end, to estimate performance on unseen data. Cross-validation rotates the validation role across folds. The discipline exists because any data used to make a decision can no longer honestly evaluate that decision.</p>
@@ -490,7 +493,24 @@
 <pre><code>SE = sqrt(p(1-p)/n)   ;  p=0.9, n=1000 -&gt; SE ≈ 0.0095 (about ±1.9% at 95% confidence)</code></pre>
 <p>Splitting must respect data structure. Stratified splits preserve class ratios. Group splits keep all rows of one user, patient, or device in a single partition, preventing near-duplicate leakage. Time-based splits train on the past and test on the future when deployment predicts forward. Nested cross-validation wraps hyperparameter search inside an outer loop when an unbiased estimate of the whole tuning procedure is required. All preprocessing, feature selection, and resampling happen inside training folds only.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">All data</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Split train/validation/test</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Group/time-aware if needed</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Tune on validation</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Final test once</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------------+
 | All data                    |
 +-----------------------------+
                |
@@ -512,7 +532,7 @@
                v
 +-----------------------------+
 | Final test once             |
-+-----------------------------+</code></pre>
++-----------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a churn model has 60,000 customers. A random row split puts multiple monthly rows of the same customer in both train and test; test AUC is 0.91. A group split by customer drops it to 0.84, and a time split — train on January–September, test on October–December — gives 0.82, closest to the 0.81 observed after launch. The team also discovers they had evaluated the test set 40 times during development; the best reported score was 0.86 while a fresh holdout gives 0.82. The gap is selection bias, and it disappears only when the test set is locked until the end.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,23 @@
 <p><strong>Q3: Your validation score is much better than test. Causes?</strong> Overfitting to validation through many choices, distribution differences between splits, or leakage present in validation construction.</p>
 <p><strong>Q4: How do you split data with repeated users?</strong> Group-aware splitting so each user appears in exactly one partition; otherwise memorised user behaviour inflates scores.</p>
 <p><strong>Q5: Can you ever retrain on all data before launch?</strong> Yes, after evaluation is complete and the recipe is frozen — accepting that the shipped model itself has no untouched estimate, only the procedure does.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-selection-bias-and-the-winner-s-curse">Mechanism: selection bias and the winner's curse</h3>
+<p>Every evaluation used for a decision consumes some of its own honesty. If \(n\) candidate configurations have true scores near \(\mu\) and validation estimates carry Gaussian noise with standard deviation \(\sigma\), the expected maximum of the estimates exceeds \(\mu\) by roughly:</p>
+<div class="math-display">\[E[\max_i \hat{\mu}_i] - \mu \approx \sigma\sqrt{2\ln n}\]</div>
+<p>This is the winner's curse: the selected configuration won partly by luck on that particular sample. The same mathematics governs test-set peeking — each peek that influences a choice adds to the effective \(n\). Test-set sizing follows from the standard error of a proportion, \(\sqrt{p(1-p)/n}\): to estimate accuracy near \(p=0.9\) within a 95% margin \(m\) requires \(n \approx 1.96^2 p(1-p)/m^2\) examples. Split design must also match the deployment question: random splits estimate performance on exchangeable rows, group splits on new entities, and time splits on the future. Using the wrong split answers a question nobody asked, with great precision.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a team tunes against a validation set whose score noise is \(\sigma = 0.01\) AUC. Trying \(n = 10\) configurations inflates the best reported score by about \(0.01\sqrt{2\ln 10} = 0.01 \times 2.15 = 0.0215\). At \(n = 50\) trials the inflation is \(0.01 \times 2.80 = 0.028\), and at \(n = 200\) it reaches \(0.01 \times 3.26 = 0.0326\). Sensitivity: quadrupling trials from 50 to 200 adds only about 0.005 of extra bias, while halving \(\sigma\) by quadrupling validation size halves the bias at every \(n\) — validation size beats trial restraint once searching is extensive. Separately, estimating 90% accuracy within \(\pm 1\%\) at 95% confidence needs \(1.96^2 \times 0.09 / 0.0001 \approx 3{,}457\) test examples; tightening to \(\pm 0.5\%\) quadruples that to about 13,830. A 500-row test set cannot adjudicate a half-point model difference, whatever the leaderboard says.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Near-duplicate rows — augmented images, templated tickets, repeated measurements — leak across random splits even when entities differ. Labels that mature over time, such as 90-day default, censor recent test rows and bias time splits unless label windows are aligned. Stratification preserves class ratios but not subgroup ratios, so a split can be balanced overall and skewed for the segment that matters. Cross-validation on autocorrelated series without gaps lets training rows adjacent to validation rows leak through shared windows. Retraining on all data after testing is legitimate, but the shipped model then has no untouched estimate, and claiming the test score for it is a category error.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Size the test set from the smallest difference worth acting on, using the standard-error formula, before modelling begins. Log every test-set evaluation; if the count exceeds a handful, treat it as validation and draw a fresh holdout for the final claim. Choose the split that mirrors deployment: group by entity when new entities are scored, split by time when the future is scored, and add an embargo gap equal to the label window. Prefer nested cross-validation when the tuning procedure itself is the claim and data is small. Report intervals with every headline metric; a point estimate without one is an unfinished measurement.</p>
+<p>A related discipline is deciding in advance what evidence would change the launch decision. If the team cannot state the metric, threshold, and minimum sample that would block release, the test set becomes a reporting ritual rather than a gate, and disappointing results get explained away instead of acted on. Pre-registering the primary metric also prevents metric shopping, where accuracy, AUC, and F1 are each computed and the most flattering is reported. Where several models are compared on the same test set, the winner's-curse arithmetic applies there too, so the final claim should come from a fresh holdout or be discounted by the selection effect. Discipline is cheapest when it is procedural: locked data, logged access, and a written decision rule agreed before scores exist.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn: Cross-validation</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/model_evaluation.html">scikit-learn: Model evaluation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Train fits, validation decides, test judges — once.</li>
@@ -552,7 +589,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Write the splitting strategy into the project plan before modelling begins, including which entity or time boundary defines the partitions and who may access the test set. Store split assignments as data, keyed by row or entity ID, so every experiment uses identical partitions and results stay comparable. Check class balance, feature distributions, and label rates across partitions and investigate surprising differences rather than assuming randomness. If the test set must be consulted mid-project, log the occasion and reason; a visible count of peeks keeps the team honest about how much selection bias may have accumulated.</p></article><nav class='pager'><a href='0125-scikit-learn-workflow.html'>&larr; Scikit-learn workflow</a><a class='next' href='0127-feature-engineering.html'>Feature engineering &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-selection-bias-and-the-winner-s-curse'>Mechanism: selection bias and the winner's curse</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

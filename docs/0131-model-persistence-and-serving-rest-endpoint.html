@@ -4,6 +4,9 @@
 <title>Model persistence and serving (REST endpoint) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="model-persistence-and-serving-rest-endpoint">Model persistence and serving (REST endpoint)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Model persistence and serving (REST endpoint)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,677 words · ~8 min read</div><article><h1 id="model-persistence-and-serving-rest-endpoint">Model persistence and serving (REST endpoint)</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Model persistence is saving a trained model — including preprocessing, feature definitions, and metadata — as a versioned artefact that can be loaded later. Serving exposes that artefact through an interface, typically a REST endpoint, that accepts feature payloads, validates them, returns predictions with model version, and meets latency, throughput, and reliability targets. The gap between a notebook model and a served model is where most ML projects quietly fail.</p>
@@ -490,7 +493,24 @@
 <pre><code>p95_total = network + validation + feature_fetch + inference + serialisation</code></pre>
 <p>Batching requests improves throughput for larger models; for small tabular models, per-request overhead dominates and a lean process wins. Deployment uses containers with pinned dependencies, canary or shadow releases for new versions, and rollback to the previous artefact. Every prediction logs model version, input hash or features, score, and latency, enabling drift detection and incident reconstruction. Authentication, rate limiting, and payload size caps protect the endpoint.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Trained model</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Serialise + version</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">REST endpoint</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Validate input, predict</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Log version + latency</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-------------------------+
 | Trained model           |
 +-------------------------+
              |
@@ -512,7 +532,7 @@
              v
 +-------------------------+
 | Log version + latency   |
-+-------------------------+</code></pre>
++-------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a churn model is served via FastAPI in a container. The pipeline artefact is 14 MB; cold start including model load is 2.8 seconds, so the orchestrator waits for <code>/health</code> before routing traffic. At 120 requests/second, p95 latency is 38 ms, of which inference is 4 ms and feature fetching from a cache is 22 ms — optimising the model further would be pointless. A canary release sends 5% of traffic to version 12; its score distribution shifts unexpectedly because a category encoding changed, the canary is halted, and version 11 continues serving. Without versioned artefacts and shadow comparison, that defect would have reached all customers.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -539,6 +559,18 @@
 <p><strong>Q3: p95 latency is too high. Diagnose how?</strong> Break the budget into network, validation, feature fetch, and inference; optimise the largest term, which is often feature fetching.</p>
 <p><strong>Q4: Why is pickle risky?</strong> Deserialisation executes code; only load artefacts from trusted, integrity-checked sources, or prefer ONNX/safetensors-style formats.</p>
 <p><strong>Q5: Online endpoint or batch scoring?</strong> Decide from decision timing: if a human or system acts within seconds, serve online; if actions are daily, batch is cheaper and simpler.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: utilisation, not raw inference time, sets replica count.</strong> A single-threaded replica with mean service time \(S\) seconds per request can complete at most \(\mu = 1/S\) requests per second. At arrival rate \(\lambda\), utilisation is \(\rho = \lambda S\) per replica, and queueing delay grows nonlinearly as \(\rho\) approaches 1. For the simplest M/M/1 queue, mean response time is:</p>
+<div class="math-display">\[W = \frac{S}{1-\rho}, \qquad \rho = \lambda S &lt; 1\]</div>
+<p>At \(\rho = 0.5\), response time is already \(2S\); at \(\rho = 0.9\) it is \(10S\), before any network or feature-fetch cost. Real serving stacks are not M/M/1 — arrivals are burstier and service times vary by payload — but the shape of the curve is the lesson: running replicas near saturation converts small traffic increases into large p95/p99 latency. Little's law, \(L = \lambda W\), connects the three quantities operators actually observe: concurrency \(L\), throughput \(\lambda\), and latency \(W\). If concurrency is capped by a thread pool or connection limit, throughput is capped at \(L/W\) no matter how fast the model itself is. Persistence interacts with this directly: artefact size and format determine cold-start load time, which determines how quickly autoscaling can add capacity during a spike, and whether a rolling deploy briefly halves effective capacity.</p>
+<p><strong>Second worked example (hypothetical).</strong> A pricing model receives 240 requests/second at peak. Each replica handles one request at a time with \(S = 45\) ms, so \(\mu = 1/0.045 \approx 22.2\) requests/second. Targeting \(\rho \le 0.7\) gives usable capacity of about \(15.6\) requests/second per replica, so the fleet needs \(\lceil 240/15.6 \rceil = 16\) replicas. Sensitivity: if a feature change doubles service time to 90 ms, usable capacity halves to \(7.8\) per replica and the requirement jumps to 31 replicas — a model change that looks harmless in a notebook doubles infrastructure cost. If instead requests are batched 8 at a time and a batch takes 120 ms, per-replica throughput rises to \(8/0.12 \approx 66.7\) requests/second, or \(46.7\) at \(\rho = 0.7\), needing only \(\lceil 240/46.7 \rceil = 6\) replicas, at the price of batch-formation waiting time added to every request. If peak traffic grows 50% to 360 requests/second with the original design, replicas rise to \(\lceil 360/15.6 \rceil = 24\). The decision is therefore not "is inference fast?" but which combination of batching delay, utilisation headroom, and replica count meets the latency budget at peak.</p>
+<p><strong>Edge cases and failure modes.</strong> Pickle/joblib artefacts execute arbitrary code on load and break across library versions; an artefact that loads in staging may fail or silently change behaviour after a scikit-learn upgrade. Feature order or category-vocabulary drift between training and serving produces plausible-looking but wrong scores — the most dangerous failure because nothing errors. Unseen categories, nulls in fields that were never null in training, and extreme values outside the training range each need an explicit policy, not an exception or silent imputation. Health checks that only test process liveness route traffic to replicas whose model failed to load. Timeouts without circuit breakers let a slow feature store exhaust every worker thread. Returning a score without model version makes incidents undebuggable after the fact.</p>
+<p><strong>Decision rules.</strong> Keep sustained \(\rho\) at or below roughly 0.7 per replica for latency-sensitive endpoints; above 0.85, treat it as an incident precursor. Ship preprocessing inside the artefact (a single pipeline object) whenever possible, and verify artefact integrity with a checksum before load. Require <code>/health</code> to confirm the model is loaded and a smoke prediction succeeds before the replica receives traffic. Set client timeouts from the p99 budget, not from hope, and define a fallback — previous model version, rules, or a safe default score — for when the endpoint times out. Choose batch scoring when decisions tolerate hours; choose online serving only when the action must happen in seconds, because online multiplies operational cost. Roll out with shadow scoring first, then a canary of about 5% with automatic rollback on error-rate or score-distribution shift.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/model_persistence.html">scikit-learn model persistence documentation</a></li>
+<li><a href="https://fastapi.tiangolo.com/">FastAPI documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Artefact = model + preprocessing + schema + threshold + versions.</li>
@@ -551,7 +583,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Define the API contract before training finishes: request fields with types and ranges, response fields including score and model version, error behaviour, and latency target. Load-test the endpoint at expected peak traffic multiplied by a safety factor, watching memory as well as latency, since model servers often fail by exhausting RAM under concurrency. Write a runbook covering rollback, artefact corruption, feature-store outage, and the degraded-mode decision callers should make. Review prediction logs weekly for input drift and error patterns; serving is the beginning of model ownership, not the end of the project.</p></article><nav class='pager'><a href='0130-imbalanced-classification-techniques.html'>&larr; Imbalanced classification techniques</a><a class='next' href='0132-experiment-tracking-mlflow-style-concepts.html'>Experiment tracking (MLflow-style concepts) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

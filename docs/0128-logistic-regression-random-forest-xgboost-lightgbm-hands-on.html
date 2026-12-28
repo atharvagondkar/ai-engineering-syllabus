@@ -4,6 +4,9 @@
 <title>Logistic regression, random forest, XGBoost/LightGBM hands-on · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="logistic-regression-random-forest-xgboost-lightgbm-hands-on">Logistic regression, random forest, XGBoost/LightGBM hands-on</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Logistic regression, random forest, XGBoost/LightGBM hands-on</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,607 words · ~8 min read</div><article><h1 id="logistic-regression-random-forest-xgboost-lightgbm-hands-on">Logistic regression, random forest, XGBoost/LightGBM hands-on</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>These four algorithms cover most tabular machine learning. Logistic regression fits a linear combination of features passed through a sigmoid to produce probabilities. Random forest averages many decision trees trained on bootstrap samples with random feature subsets. XGBoost and LightGBM build trees sequentially, each new tree correcting the residual errors of the ensemble, with regularisation controlling complexity. Hands-on competence means knowing each one's assumptions, key hyperparameters, and failure behaviour.</p>
@@ -492,7 +495,24 @@
 <pre><code>F_m(x) = F_{m-1}(x) + η · tree_m(x)   ;   η (learning rate) typically 0.01–0.1</code></pre>
 <p>Key controls: <code>max_depth</code> (3–8 typical), <code>n_estimators</code> with early stopping, <code>subsample</code> and <code>colsample_bytree</code> (0.6–0.9), <code>min_child_weight</code>, and L1/L2 penalties. LightGBM grows leaf-wise and histograms features for speed on large data; XGBoost offers exact and histogram methods with strong regularisation options. Both handle missing values natively by learning default split directions.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+-----------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Tabular models</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">[Logistic regression]</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">[Random forest]</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">[XGBoost / LightGBM]</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">`- [Compare on validation]</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+-----------------------+
 | Tabular models        |
 +-----------------------+
             |
@@ -500,7 +520,7 @@
 +- [Logistic regression]
 +- [Random forest]
 +- [XGBoost / LightGBM]
-`- [Compare on validation]</code></pre>
+`- [Compare on validation]</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: credit default prediction on 120,000 loans, 40 features, 6% default rate. Logistic regression with engineered features reaches ROC-AUC 0.78 and well-calibrated probabilities. Random forest reaches 0.80 but produces poorly calibrated scores compressed toward the middle. LightGBM with depth 6, learning rate 0.05, early stopping at 640 trees, reaches 0.835; after isotonic calibration its Brier score also beats the others. Serving latency is under 5 ms per row for all three, so the decision rests on accuracy and calibration, and LightGBM ships with SHAP explanations for adverse-action reasons.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -526,6 +546,23 @@
 <p><strong>Q3: When does logistic regression beat boosting?</strong> Small data, truly linear signal, heavy distribution shift, or when calibrated interpretable coefficients are required.</p>
 <p><strong>Q4: How do you explain a LightGBM decision?</strong> SHAP values per feature, partial-dependence plots globally, and reason codes from the largest contributions.</p>
 <p><strong>Q5: Class imbalance handling per model?</strong> <code>class_weight</code>/<code>scale_pos_weight</code>, threshold tuning on validation, and PR-based metrics rather than accuracy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-three-different-variance-and-bias-strategies">Mechanism: three different variance and bias strategies</h3>
+<p>Logistic regression minimises log-loss for \(p = \sigma(w \cdot x + b)\); its gradient, \((p-y)x\), pushes weights until predicted probabilities match observed frequencies along each feature direction, which is why its probabilities tend to be calibrated when the linear form is adequate. Random forests attack variance: averaging \(B\) trees each with variance \(\sigma^2\) and pairwise correlation \(\rho\) gives ensemble variance</p>
+<div class="math-display">\[\text{Var} = \rho\sigma^2 + \frac{(1-\rho)\sigma^2}{B}\]</div>
+<p>so adding trees only removes the second term, and reducing \(\rho\) through feature subsampling matters more than growing \(B\) beyond a few hundred. Gradient boosting attacks bias sequentially, fitting each tree to the negative gradient of the loss; XGBoost uses a second-order approximation with gradient \(g_i\) and Hessian \(h_i\), scoring a split by gain \(\frac{1}{2}\left[\frac{G_L^2}{H_L+\lambda} + \frac{G_R^2}{H_R+\lambda} - \frac{G^2}{H+\lambda}\right] - \gamma\), where \(\lambda\) penalises leaf weights and \(\gamma\) charges for each additional leaf. Shrinkage \(\eta\) scales each tree's contribution, trading more trees for smaller, less overfit steps.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: a forest of \(B = 500\) trees has pairwise correlation \(\rho = 0.3\). Ensemble variance is \(0.3\sigma^2 + 0.7\sigma^2/500 = 0.3014\sigma^2\), so the standard deviation is about \(0.55\sigma\) — barely better than the \(\rho\) floor. Sensitivity: reducing correlation to \(\rho = 0.1\) through stronger feature subsampling gives \(0.1\sigma^2 + 0.9\sigma^2/500 = 0.1018\sigma^2\), a standard deviation near \(0.32\sigma\), while doubling trees to 1,000 at \(\rho = 0.3\) only moves variance to \(0.3007\sigma^2\). Separately, a logistic coefficient \(w_j = 0.7\) means each unit increase multiplies odds by \(e^{0.7} \approx 2.01\); from a baseline default probability of 0.06, odds \(0.0638\) become \(0.1285\), a probability of \(0.1285/1.1285 \approx 0.114\). Doubling odds roughly doubles probability only while probabilities stay small.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Trees cannot extrapolate: a boosted model trained on amounts up to a cap predicts flat beyond it, which fails under inflation or growth. Leaf-wise LightGBM growth overfits small datasets quickly when leaves are unconstrained. Logistic regression with collinear features produces unstable individual coefficients even when predictions are fine, undermining reason codes. Class weighting in any of the four shifts scores away from true probabilities, so thresholds set on weighted outputs misfire. Native categorical support differs across libraries; silently label-encoding nominal categories imposes an ordering trees will exploit spuriously. Probability calibration degrades under distribution shift faster than ranking quality, so AUC can hold while decisions break.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Benchmark all four through identical pipelines and splits, reporting ranking, calibration, latency, and training time together. For forests, tune feature subsampling before tree count; stop adding trees when out-of-bag score plateaus. For boosting, pair \(\eta\) in 0.01–0.1 with early stopping and depth 3–8, and treat a best iteration at the search boundary as a failed search. Recalibrate whenever class weights, resampling, or threshold-based costs are used. Prefer logistic regression when data is small, shift is expected, or coefficients must be defended; prefer boosting when tabular signal is nonlinear and validation data is plentiful enough to tune honestly.</p>
+<p>Hands-on competence also means knowing each model's data appetites. Logistic regression needs imputed, scaled numeric inputs and one-hot or otherwise encoded categoricals, and it degrades gracefully with modest data because its parameter count is small. Random forests tolerate unscaled features and monotone transformations without change, since splits depend only on order, but they need enough trees and depth to express interactions and they produce coarse probability estimates from vote fractions. Boosters exploit ordered splits and native missing-value routing, yet they are the most sensitive to label noise because later trees concentrate on the hardest, often mislabelled, examples. Checking learning curves — score against training-set size — tells you whether more data, more capacity, or better features is the binding constraint for the model you chose, and prevents tuning a model whose real problem is starvation. Error analysis by segment completes the picture: aggregate AUC can hide a model that wins overall while losing badly on new customers, rare categories, or the highest-value transactions, which is often where the business cost actually sits.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://xgboost.readthedocs.io/en/stable/">XGBoost documentation</a></li>
+<li><a href="https://lightgbm.readthedocs.io/en/stable/">LightGBM documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Logistic: linear log-odds, scale features, coefficients are odds ratios.</li>
@@ -538,7 +575,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Benchmark all candidate models through identical preprocessing and splits, reporting the decision metric, calibration, training time, and prediction latency side by side. Inspect errors by segment — new versus returning customers, small versus large transactions — because aggregate scores hide pockets where a model fails badly. For boosting, plot validation performance against iteration count to confirm early stopping fired at a sensible point rather than at the search boundary. Keep the logistic regression model even when boosting wins; it remains the fallback, the sanity check, and often the explanation aid when stakeholders question individual decisions.</p></article><nav class='pager'><a href='0127-feature-engineering.html'>&larr; Feature engineering</a><a class='next' href='0129-hyperparameter-tuning-basics.html'>Hyperparameter tuning basics &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-three-different-variance-and-bias-strategies'>Mechanism: three different variance and bias strategies</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

@@ -4,6 +4,9 @@
 <title>Launch go/no-go thresholds and rollback triggers · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="launch-go-no-go-thresholds-and-rollback-triggers">Launch go/no-go thresholds and rollback triggers</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Launch go/no-go thresholds and rollback triggers</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,719 words · ~9 min read</div><article><h1 id="launch-go-no-go-thresholds-and-rollback-triggers">Launch go/no-go thresholds and rollback triggers</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Launch go/no-go thresholds are pre-agreed, measurable criteria a system must meet before release: quality metrics on eval suites, guardrail limits for safety and segments, operational budgets for latency and cost. Rollback triggers are the corresponding production rules: conditions under which a launched change is automatically or immediately reverted. Together they convert launch and incident decisions from negotiations under pressure into evidence checks defined while everyone was calm.</p>
@@ -499,7 +502,21 @@ ROLLBACK (automatic where feasible) if ANY of:
 <p>Rollback mechanics matter as much as triggers: feature-flag instant revert, previous model/prompt/index versions kept deployable, data migrations reversible or backward-compatible, and a tested runbook. A rollback that has never been rehearsed is a hypothesis. Decision rights are explicit: who can call no-go, who can override a trigger, and how overrides are logged and reviewed afterwards. Overrides will happen for genuine business reasons; the system makes them deliberate and visible rather than ambient.</p>
 <p>Threshold calibration balances two errors: launching a harmful system versus blocking a beneficial one indefinitely. Risk-tier the strictness — irreversible, high-stakes features get conservative gates and slow rollouts; low-stakes, reversible features ship faster with monitoring. Thresholds also expire: as baselines improve, yesterday's bar becomes today's floor.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Release candidate</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Go/no-go thresholds all met?</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Launch with flags</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Rollback triggers armed</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+------------------------------+
 | Release candidate            |
 +------------------------------+
                 |
@@ -518,7 +535,7 @@ ROLLBACK (automatic where feasible) if ANY of:
 | Rollback triggers armed      |
 +------------------------------+
                 |
-              `-- fail / no: block, escalate, or roll back</code></pre>
+              `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: launching an AI summary in a finance app. Pre-agreed go criteria: faithfulness ≥97% on a 500-case suite with zero fabricated-number gate failures, no language slice below 92%, p95 latency under 2.5 s, cost per summary under $0.01. First candidate scores faithfulness 96.2% with two fabricated figures — no-go, despite deadline pressure, because criteria were written before results. A numeric-claim verifier is added; second candidate passes all gates and enters canary. Rollback triggers armed: fabricated-number rate in sampled production above 0.5%, error rate above 2% for 10 minutes, or cost velocity triple baseline. During canary, a data-pipeline fault spikes errors; automatic rollback fires in four minutes, users see the previous version, and the incident review credits the trigger rather than debating blame.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -544,6 +561,18 @@ ROLLBACK (automatic where feasible) if ANY of:
 <p><strong>Q3. Candidate misses one threshold narrowly before a deadline. What happens?</strong> The pre-agreed process: no-go or explicit logged override by the named owner with mitigation — not silent redefinition of the bar.</p>
 <p><strong>Q4. How do thresholds differ by risk?</strong> Irreversible/high-stakes: conservative gates, slow phased rollout, automatic rollback. Low-stakes/reversible: lighter gates, faster rollout, monitoring-led.</p>
 <p><strong>Q5. How do you know thresholds are calibrated well?</strong> Track launch outcomes: incidents that gates missed, good launches gates blocked, override frequency — and adjust bars per cycle.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A threshold is a decision rule under uncertainty, so it can be derived rather than negotiated. Let \(p\) be the true rate of a harmful outcome (say fabricated figures) and \(\hat{p}\) its estimate on \(n\) eval cases. Shipping when \(\hat{p}\) merely sits below a bar \(p^{*}\) ignores sampling noise: the relevant quantity is an upper confidence bound, because the cost asymmetry runs one way — users absorb the harm if the true rate exceeds the bar, while the team only absorbs delay if it waits. The go rule is therefore \(\hat{p} + z\sqrt{\hat{p}(1-\hat{p})/n} \le p^{*}\) for a one-sided \(z\) chosen by risk tier, with the mirror form (lower bound above the bar) for quality metrics where higher is better. Gate cases are the limiting case \(p^{*}=0\): no sample size proves a rate is exactly zero, so zero observed failures on \(n\) cases only bounds the rate at roughly \(3/n\) (the rule of three for a 95% bound), which is why gate suites must be large or the claim must be phrased as a bound, not a guarantee.</p>
+<p>Rollback triggers obey the same statistics in the time domain. Checking a breach condition every minute is repeated significance testing: even a healthy system crosses a two-sigma band occasionally, so a trigger needs either a sustained-breach window (\(k\) consecutive windows) or a sequential test that spends its false-alarm budget over time. If each minute independently false-alarms with probability \(q\), requiring \(k\) consecutive breaches cuts the false-trigger rate to about \(q^{k}\) per starting minute, at the price of \(k\) minutes of extra exposure. Expected harm during a bad rollout is an exposure integral: traffic rate times exposed fraction times harm rate times detection-plus-revert delay, so halving canary share and halving detection delay are interchangeable levers, and both are usually cheaper than perfecting the offline gate.</p>
+<div class="math-display">\[H \approx \lambda \cdot f \cdot p_{\text{harm}} \cdot (t_{\text{detect}} + t_{\text{revert}})\]</div>
+<p>Hypothetical sensitivity analysis: a faithfulness bar of 97% with an observed 97.4%. On \(n=500\) cases the standard error is \(\sqrt{0.974 \times 0.026/500} \approx 0.71\) points, so a one-sided 95% lower bound is about 96.2% — below the bar, a no-go despite the passing point estimate. On \(n=2{,}000\) the standard error halves to roughly 0.36 points and the lower bound rises to about 96.8%, still short; only near \(n=5{,}000\) (bound \(\approx\) 97.0%) does the same observed score certify the bar. The lesson is that suite size and threshold are one decision: setting a tight bar on a small suite silently converts the gate into a coin flip, and the honest fixes are more cases, a wider margin between candidate quality and bar, or an explicitly accepted weaker confidence level recorded in the launch doc.</p>
+<p>Edge cases break naive versions of this machinery. Slice guardrails multiply comparisons: checking twenty language slices at 95% confidence each expects one false alarm per launch even when nothing regressed, so either widen slice tolerances, correct for multiplicity, or pre-declare which slices are blocking versus advisory. Correlated failures violate the independence assumption behind every interval above — one broken retrieval index can fail fifty cases for a single reason, making the effective sample size far smaller than \(n\). Rollback does not undo side effects: emails sent, records written, and downstream caches poisoned by the bad version survive the revert, which is why irreversible actions need pre-action gates rather than post-hoc triggers. Finally, traffic mix shifts between canary and full launch (early adopters, one region, business hours only), so a canary pass certifies the population actually exposed, not the population about to be.</p>
+<p>Decision rules that follow: pre-register thresholds, sample sizes, confidence level, and slice list before scoring the candidate; treat a narrow miss as a no-go or a logged override by the named owner, never as a redefinition of the bar; arm automatic rollback only on signals with a tested revert path and a false-trigger rate the on-call can tolerate (a trigger that fires spuriously twice will be disabled before it fires truly); rehearse the revert, including data-migration compatibility, before the canary starts; and review threshold calibration after each launch by comparing gate verdicts with production outcomes, tightening bars that repeatedly pass harmful changes and loosening bars that only ever block harmless ones.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>Google SRE Workbook, "Canarying Releases" — https://sre.google/workbook/canarying-releases/</li>
+<li>NIST AI Risk Management Framework — https://www.nist.gov/itl/ai-risk-management-framework</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Write go criteria before seeing candidate results; name owners and no-go authority.</li>
@@ -554,7 +583,7 @@ ROLLBACK (automatic where feasible) if ANY of:
 <li>Risk-tier strictness; review thresholds as baselines improve.</li>
 </ul></article><nav class='pager'><a href='0100-error-analysis-method-sample-failures-cluster-fix-biggest-cluster-re-eval.html'>&larr; Error analysis method (sample failures, cluster, fix biggest cluster, re-eval)</a><a class='next' href='0102-continuous-calibration-development-loop.html'>Continuous calibration/development loop &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

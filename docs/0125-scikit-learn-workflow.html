@@ -4,6 +4,9 @@
 <title>Scikit-learn workflow · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="scikit-learn-workflow">Scikit-learn workflow</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Scikit-learn workflow</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,638 words · ~8 min read</div><article><h1 id="scikit-learn-workflow">Scikit-learn workflow</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>The scikit-learn workflow is a disciplined way to build classical machine-learning models in Python using a consistent estimator API: <code>fit</code>, <code>predict</code>, and <code>predict_proba</code>, with transformers for preprocessing, pipelines that chain steps, and cross-validation utilities for honest evaluation. Its value is less any single algorithm than the guarantee that preprocessing learned on training data is applied identically to validation and production data.</p>
@@ -489,7 +492,24 @@
 <p>Estimators follow a uniform interface, so models are interchangeable inside pipelines and search procedures. <code>ColumnTransformer</code> applies different preprocessing to numeric and categorical columns. <code>Pipeline</code> ensures that during cross-validation, each fold fits preprocessing only on its training part — the mechanical prevention of leakage. Key building blocks: <code>SimpleImputer</code>, <code>StandardScaler</code>, <code>OneHotEncoder(handle_unknown="ignore")</code>, <code>OrdinalEncoder</code>, <code>FunctionTransformer</code> for custom logic, and <code>SelectKBest</code> for feature selection.</p>
 <p>Evaluation uses <code>cross_val_score</code> or <code>cross_validate</code> with an appropriate splitter and scoring function; hyperparameters are searched with <code>GridSearchCV</code> or <code>RandomizedSearchCV</code>, ideally nested when reporting unbiased performance. Class imbalance is handled through <code>class_weight</code> or resampling inside the pipeline via imbalanced-learn, never before splitting. A fitted pipeline is persisted with <code>joblib</code>, versioned alongside the scikit-learn version, because pickle compatibility across versions is not guaranteed. Feature names in and out (<code>get_feature_names_out</code>) keep transformations auditable.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+----------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Dataset</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Pipeline: preprocess + estimator</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Cross-validation</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Fit on train</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Evaluate, persist model</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+----------------------------------+
 | Dataset                          |
 +----------------------------------+
                   |
@@ -511,7 +531,7 @@
                   v
 +----------------------------------+
 | Evaluate, persist model          |
-+----------------------------------+</code></pre>
++----------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: predicting loan default from 80,000 applications with 12 numeric and 6 categorical features. A pipeline imputes numeric medians, scales numerics, one-hot encodes categoricals with unknown-category handling, and fits logistic regression. Five-fold stratified cross-validation gives ROC-AUC 0.812 ± 0.006 and PR-AUC 0.41. A naive notebook that scaled and encoded before splitting reports AUC 0.83 — inflated by leakage and by target encoding computed on all data. The pipeline version is slightly lower and honest, and the same object is deployed behind an API, so production preprocessing cannot drift from training.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -538,6 +558,23 @@
 <p><strong>Q3: Grid or random search?</strong> Random search explores more dimensions for the same budget; grid only for two or three key parameters.</p>
 <p><strong>Q4: Your model must output probabilities for thresholding. Check what?</strong> Calibration — reliability curves, Brier score — and recalibrate with <code>CalibratedClassifierCV</code> if probabilities are systematically off.</p>
 <p><strong>Q5: How do you make a custom transformer pipeline-safe?</strong> Implement <code>fit</code>/<code>transform</code> via <code>BaseEstimator</code> and <code>TransformerMixin</code>, learn state only in <code>fit</code>, and make it cloneable for cross-validation.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<h3 id="mechanism-why-the-pipeline-is-a-leakage-proof">Mechanism: why the pipeline is a leakage proof</h3>
+<p>Leakage from preprocessing is quantifiable. A scaler fitted on all \(n\) rows uses the full-sample mean \(\bar{x}\), which contains each test row's own contribution \(x_i/n\); the transformed test value is therefore partly a function of itself, and any statistic fitted this way — imputation medians, target encodings, feature selection scores — carries test information into training. The bias is small for a scaler when \(n\) is large, but large for target encoding or selection, where the fitted quantity is directly correlated with the label. A <code>Pipeline</code> inside cross-validation removes the channel mechanically: for each fold, every transformer's <code>fit</code> sees only the training part, so the validation part is transformed by statistics it did not influence. Formally, honest evaluation requires the whole fitted object \(F\) to satisfy:</p>
+<div class="math-display">\[F = \text{fit}(D_{\text{train}}), \qquad \text{score} = \text{metric}(F(D_{\text{val}}), y_{\text{val}}), \qquad D_{\text{val}} \cap D_{\text{train}} = \emptyset\]</div>
+<p>with the empty-intersection condition applying to every fitted statistic, not just the final estimator. Cross-validation scores across folds are correlated because training sets overlap, so the naïve standard error of the fold mean understates true uncertainty.</p>
+<h3 id="second-worked-example-hypothetical">Second worked example (hypothetical)</h3>
+<p>Hypothetical: five-fold cross-validation of a churn pipeline yields ROC-AUC scores 0.80, 0.81, 0.82, 0.79, 0.83. The mean is \(4.05/5 = 0.81\). Deviations from the mean are $-0.01, 0, 0.01, -0.02, 0.02$, whose squares sum to \(0.001\); the sample variance is \(0.001/4 = 0.00025\), so the fold standard deviation is about \(0.0158\). The naïve standard error of the mean is \(0.0158/\sqrt{5} \approx 0.0071\), suggesting a 95% interval near \(\pm 0.014\). Sensitivity: because folds share roughly 60% of their training rows pairwise, the effective independent sample is smaller and the honest interval is wider, closer to \(\pm 0.02\) or more; a competing model scoring 0.818 is therefore not demonstrably better than 0.81. Repeating cross-validation with different seeds and comparing paired fold differences, rather than two independent means, is the correct sensitivity check before claiming an improvement.</p>
+<h3 id="edge-cases-and-failure-modes">Edge cases and failure modes</h3>
+<p>Custom transformers that learn state in <code>transform</code>, or cache global statistics, break fold isolation while looking pipeline-shaped. <code>ColumnTransformer</code> with remainder passthrough can silently leak identifier or timestamp columns into the model. One-hot encoding fitted per fold produces different column sets across folds unless unknown handling and feature-name alignment are enforced. Resampling for imbalance applied before the pipeline, rather than as a pipeline step, duplicates minority rows across folds. Persisted pipelines couple code and library versions: unpickling under a different scikit-learn version can warn, misbehave, or execute arbitrary code if the file is untrusted. Sparse and dense outputs switching between fit and predict paths cause serving-only failures.</p>
+<h3 id="decision-rules">Decision rules</h3>
+<p>Treat any fitted statistic computed outside a pipeline as leakage until proven otherwise. Compare models on paired fold differences and require the mean difference to exceed about two paired standard errors before switching. Set <code>handle_unknown="ignore"</code> and assert output feature names at serving time; a name mismatch should fail loudly, not score silently. Pin scikit-learn, NumPy, and Python versions with the artefact and test loading in a clean environment. Start from a dummy baseline and a regularised linear model; added complexity must beat both by more than fold noise to ship.</p>
+<p>Reproducibility inside the workflow is mostly bookkeeping discipline. Set and record random seeds for splitters, estimators, and search procedures, recognising that some parallelism still introduces nondeterminism that seeds alone cannot remove. Keep the exact column list, dtypes, and category vocabularies with the artefact, because a pipeline that accepts a dataframe will happily score a silently reordered or retyped one if names are dropped along the way. Prefer <code>cross_validate</code> with multiple scorers over repeated single-metric calls, so ranking, calibration, and timing come from identical folds and remain comparable. When a pipeline grows, inspect its structure programmatically rather than from memory; the fitted object, not the notebook that built it, is the source of truth for what production actually runs.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://scikit-learn.org/stable/modules/compose.html">scikit-learn: Pipelines and composite estimators</a></li>
+<li><a href="https://scikit-learn.org/stable/modules/cross_validation.html">scikit-learn: Cross-validation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One pipeline object: impute → encode/scale → model; fit, evaluate, save, serve it whole.</li>
@@ -551,7 +588,7 @@
 <h2 id="practical-checklist">Practical checklist</h2>
 <p>Start every project with a dummy baseline and a simple logistic or tree model inside a pipeline before trying anything elaborate; the baseline defines the floor that complexity must beat. Inspect the transformed feature matrix once, with names, to catch encoding mistakes early. Record the exact package versions, random seeds, and data snapshot beside every saved pipeline, and test that the artefact loads and predicts in a clean environment resembling production. When a pipeline grows custom steps, unit-test each transformer on tiny handcrafted frames, including empty categories, all-null columns, and single-row inputs, because serving traffic will eventually supply all three.</p></article><nav class='pager'><a href='0124-synthetic-data-generation-and-its-risks.html'>&larr; Synthetic data generation and its risks</a><a class='next' href='0126-train-validation-test-discipline.html'>Train/validation/test discipline &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#mechanism-why-the-pipeline-is-a-leakage-proof'>Mechanism: why the pipeline is a leakage proof</a><a class='toc-3' href='#second-worked-example-hypothetical'>Second worked example (hypothetical)</a><a class='toc-3' href='#edge-cases-and-failure-modes'>Edge cases and failure modes</a><a class='toc-3' href='#decision-rules'>Decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

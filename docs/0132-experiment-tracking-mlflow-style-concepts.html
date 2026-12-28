@@ -4,6 +4,9 @@
 <title>Experiment tracking (MLflow-style concepts) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="experiment-tracking-mlflow-style-concepts">Experiment tracking (MLflow-style concepts)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Experiment tracking (MLflow-style concepts)</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,606 words · ~8 min read</div><article><h1 id="experiment-tracking-mlflow-style-concepts">Experiment tracking (MLflow-style concepts)</h1>
 <blockquote>C3. Classical ML engineering [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Experiment tracking is the systematic recording of every modelling run: code version, data version, hyperparameters, metrics, artefacts, and environment, organised so runs can be compared, reproduced, and promoted to production. MLflow is the canonical open-source example, with tracking, model registry, and artefact storage; Weights &amp; Biases, Neptune, and cloud equivalents follow the same concepts. It replaces the spreadsheet-and-memory system that collapses after the tenth experiment.</p>
@@ -490,7 +493,24 @@
 <pre><code>run = (code_commit, data_version, config, seed, environment, metrics, artefact)</code></pre>
 <p>Tracking servers store metadata in a database and artefacts in object storage. Comparisons should use identical evaluation protocols; a run scored on a different split is not comparable, so split identity belongs in the logged parameters. For LLM work, the same discipline extends to prompt versions, evaluation sets, and generation parameters.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Experiment run</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Log params, data, metrics</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Compare runs</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Register best model</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Promote with lineage</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | Experiment run            |
 +---------------------------+
               |
@@ -512,7 +532,7 @@
               v
 +---------------------------+
 | Promote with lineage      |
-+---------------------------+</code></pre>
++---------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: over three weeks a team runs 140 experiments on a default-prediction model. Tracking shows the best validation PR-AUC, 0.47, came from run 96 with target-encoded merchant features — but that run used a data snapshot later found to contain leakage. The best clean run is 0.44, and the registry promotes that artefact with its data version recorded. When production performance dips two months later, the team compares live feature distributions against the promoted run's training snapshot and identifies an upstream schema change within hours. Without tracking, both the leakage discovery and the diagnosis would have relied on memory.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -538,6 +558,18 @@
 <p><strong>Q3: Registry stages versus tags?</strong> Stages or aliases give deployment a stable pointer to an approved version while experimentation continues elsewhere.</p>
 <p><strong>Q4: What do you log for LLM experiments?</strong> Prompt template version, model identifier, temperature and decoding settings, evaluation set version, and per-example outputs for error analysis.</p>
 <p><strong>Q5: How do you prevent metric gaming?</strong> Fixed evaluation protocol recorded with runs, locked test sets, and review of promoted models against clean data versions.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p><strong>Mechanism: the best tracked run is a biased estimate.</strong> Experiment tracking makes search efficient, but search itself inflates the winning metric — the winner's curse. Suppose \(N\) runs have similar true quality \(\mu\) and validation scores noisy with standard deviation \(\sigma\) from finite validation data and seed variation. The expected maximum of \(N\) roughly Gaussian scores is approximately:</p>
+<div class="math-display">\[E[\max] \approx \mu + \sigma\sqrt{2\ln N}\]</div>
+<p>The recorded best score therefore overstates true quality by a term that grows with the number of runs tried and with evaluation noise. Tracking does not remove this bias; it makes it visible and manageable, because the run count, the validation protocol, and the data version behind each score are recorded rather than forgotten. A second mechanism is identity: a run is only reproducible if the full tuple of code commit, data version, configuration, seed, and environment is captured. Missing any element converts "reproduce run 96" into archaeology. Parameters, metrics, and artefacts also have different storage economics — metrics are tiny and queried constantly, artefacts are large and read rarely — which is why tracking systems separate a metadata store from artefact storage.</p>
+<p><strong>Second worked example (hypothetical).</strong> A team evaluates 200 configurations on a validation set where the PR-AUC estimate has \(\sigma \approx 0.012\). The expected inflation of the best score is \(0.012 \times \sqrt{2\ln 200} = 0.012 \times 3.26 \approx 0.039\). So a winning validation PR-AUC of 0.47 is consistent with true quality near 0.43, and promoting it while expecting 0.47 in production manufactures a disappointing launch. Sensitivity: with only 20 runs, \(\sqrt{2\ln 20} \approx 2.45\) and inflation falls to about 0.029 — still material. Quadrupling the validation set roughly halves \(\sigma\) to 0.006, cutting inflation at 200 runs to about 0.020. Storage sensitivity runs the other way: if each of 500 runs logs a 200 MB artefact, artefact storage reaches 100 GB, mostly for models nobody will promote; logging artefacts only for runs passing a metric gate, or expiring non-promoted artefacts after 30 days, caps this without losing the metadata that makes search auditable.</p>
+<p><strong>Edge cases and failure modes.</strong> Logging the test set score for every run quietly converts the test set into a validation set. Mutable tags or stage labels that anyone can move destroy the registry's value as a deployment pointer; aliases need permissions and an audit trail. Seeds do not guarantee reproducibility when GPU kernels are nondeterministic or data ordering depends on parallel workers — record the environment and accept metric-level, not bit-level, reproduction there. Autologging can capture a framework's defaults while missing the one domain parameter that mattered, such as the label-maturity window. Runs launched from dirty working trees record a commit that does not describe the code that ran. Deleting failed runs feels tidy and removes exactly the negative evidence that prevents repeating dead ends. A subtler trap is comparing runs evaluated on different validation snapshots or label definitions as if their metrics shared a scale; tracking should record the evaluation protocol identifier alongside every metric so incomparable numbers are visibly incomparable rather than silently ranked together.</p>
+<p><strong>Decision rules.</strong> Treat any best-of-\(N\) validation score as inflated by roughly \(\sigma\sqrt{2\ln N}\); confirm the promoted candidate on a locked holdout touched once, or with nested cross-validation, before quoting expected production quality. Require code commit, data version, config, and seed on every run — reject runs missing any element from promotion eligibility. Log per-slice and per-fold metrics, not only the headline, so a winner that fails on one segment is caught. Promote through the registry with an alias such as champion, never by copying a file path into deployment config. Set artefact retention: keep promoted and top-decile artefacts indefinitely, expire the rest. If two runs differ by less than about one \(\sigma\), prefer the simpler, cheaper, or better-calibrated one rather than chasing noise.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li><a href="https://mlflow.org/docs/3.6.0/ml/model-registry/">MLflow Model Registry documentation</a></li>
+<li><a href="https://dvc.org/doc">DVC documentation</a></li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Log params, metrics, data version, code commit, seed, environment, artefacts.</li>
@@ -552,7 +584,7 @@
 <p>Treat the tracking system as the team's memory: if a result is not recorded there with its data and code versions, it did not happen in any sense a colleague can build on.</p>
 <p>Good tracking also shortens onboarding, because new engineers can replay the search history instead of repeating dead ends.</p></article><nav class='pager'><a href='0131-model-persistence-and-serving-rest-endpoint.html'>&larr; Model persistence and serving (REST endpoint)</a><a class='next' href='0133-a-fraud-credit-model-project-with-proper-threshold-and-cost-analysis.html'>A fraud/credit model project with proper threshold and cost analysis &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a><a class='toc-2' href='#practical-checklist'>Practical checklist</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

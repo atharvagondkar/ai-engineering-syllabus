@@ -4,6 +4,9 @@
 <title>Regression suites and CI quality gates · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="regression-suites-and-ci-quality-gates">Regression suites and CI quality gates</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Regression suites and CI quality gates</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,611 words · ~8 min read</div><article><h1 id="regression-suites-and-ci-quality-gates">Regression suites and CI quality gates</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>A regression suite is a maintained set of eval cases — especially past failures — run automatically on every relevant change to detect quality degradation. CI quality gates are the decision rules wired into the delivery pipeline: if metrics fall below thresholds, or guardrail cases fail, the change cannot merge or deploy. Together they give AI systems the equivalent of a test suite in software engineering, adapted to probabilistic outputs: statistical thresholds instead of exact assertions, and curated failure cases instead of unit tests alone.</p>
@@ -497,7 +500,21 @@ warn-only tier for noisy/new metrics until variance is characterised</code></pre
 <p>Pipeline placement trades speed against coverage: a fast smoke suite (50–150 cases, deterministic checks, small judge) on every pull request; the full suite nightly and before release; expensive human evaluation on release candidates. Cache model responses where inputs are unchanged, parallelise judge calls, and keep PR-suite runtime in minutes or developers route around it.</p>
 <p>Ownership completes the system: a named owner for suite health, a process for adding incident cases within days, quarantine procedure for flaky cases with expiry, and a bypass mechanism that requires explicit sign-off and leaves an audit trail — bypasses will happen; make them visible and rare.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 320" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">PR: prompt/model change</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Regression suite in CI</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Gate cases + slice deltas</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Merge or block</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------+
 | PR: prompt/model change   |
 +---------------------------+
               |
@@ -516,7 +533,7 @@ warn-only tier for noisy/new metrics until variance is characterised</code></pre
 | Merge or block            |
 +---------------------------+
               |
-            `-- fail / no: block, escalate, or roll back</code></pre>
+            `-- fail / no: block, escalate, or roll back</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: a team ships a prompt change improving answer conciseness. The PR suite (180 cases) shows primary quality +1.2 points, but two gate cases fail — the shorter prompt dropped a required disclaimer in regulated answers — and the Spanish slice drops 6 points. Merge blocks. The fix restores the disclaimer instruction and adds Spanish examples; re-run passes all gates with conciseness gains intact. Hypothetical cost: 11 minutes of CI and an hour of iteration, versus a compliance incident and a silent quality drop for Spanish users. The suite's value was not the average improvement it confirmed but the two specific harms it caught.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -542,6 +559,18 @@ warn-only tier for noisy/new metrics until variance is characterised</code></pre
 <p><strong>Q3. How do you keep gates from being bypassed?</strong> Fast PR tier, low flakiness, visible sign-off bypass with audit, and suite ownership; a gate engineers trust is a gate they keep.</p>
 <p><strong>Q4. How do you handle a flaky case?</strong> Quarantine with expiry and owner, investigate variance source, fix or retire — never silently delete or ignore.</p>
 <p><strong>Q5. What runs where?</strong> Smoke suite per PR, full suite nightly/pre-release, human eval on release candidates, online monitoring after deploy.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A CI gate is a hypothesis test run under time pressure, and its design follows from the paired structure of the data. The same \(n\) cases run against baseline and candidate, so the estimand is the mean per-case difference \(\bar d\) with standard error \(s_d/\sqrt{n}\), where \(s_d\) is the standard deviation of paired differences. Pairing is the whole game: cases that are hard for both versions cancel, so \(s_d\) is far smaller than the variance of either score alone, and a suite that detects a 2-point regression paired might need four times the cases unpaired. For binary pass/fail the paired test reduces to McNemar's: only discordant cases count, with \(b\) cases flipping pass-to-fail and \(c\) flipping fail-to-pass, giving \(\chi^2=(b-c)^2/(b+c)\). Sample size for a target detectable delta \(\delta\) at 80% power is approximately</p>
+<div class="math-display">\[n \approx \frac{(1.96+0.84)^2\, s_d^2}{\delta^2} = \frac{7.84\, s_d^2}{\delta^2}.\]</div>
+<p>With \(s_d^2=0.12\) (typical when about 12% of cases flip either way), detecting \(\delta=0.03\) needs \(n\approx 1{,}045\) cases; detecting 5 points needs about 376. A 150-case PR suite therefore resolves only deltas near 8 points — it is a smoke alarm for catastrophes and gate-case violations, not evidence that quality is unchanged, and gates should be labelled accordingly.</p>
+<p><strong>Hypothetical sensitivity analysis.</strong> A candidate flips 18 cases from pass to fail and 6 from fail to pass on a 400-case suite: net \(-3\) points, McNemar \(\chi^2=(12)^2/24=6.0\), \(p\approx0.014\) — a real regression, block. The same net \(-3\) points arising from 30 flips down and 18 up gives \(\chi^2=144/48=3.0\), \(p\approx0.083\) — churn without clear direction, suggesting instability rather than uniform harm; the right response is investigating which slices churn, not a reflexive block or pass. Now consider flakiness: if each of 200 gate cases has an independent 0.5% false-failure probability per run from judge or sampling noise, the probability at least one false-fails is \(1-0.995^{200}\approx 63\%\). Zero-tolerance gates over hundreds of stochastic cases are mathematically guaranteed to flake; deterministic checks (schema, PII patterns, forbidden strings) can be zero-tolerance, while judge-scored cases need either repeated runs with majority verdicts or a small allowed-failure budget with mandatory human review of each failure.</p>
+<p>Edge cases are mostly about suite rot. Cases whose expected answer encodes last year's policy punish correct updates; every case needs provenance and a review date, and policy changes must trigger case updates in the same pull request. Overfitting to the suite is real once prompts are tuned against it for months — hold out a rotating fresh slice that developers cannot see case-by-case. Judge-scored gates inherit judge drift: pin the judge, and re-baseline the suite when it changes, or a provider update blocks every merge on a phantom regression. Slice guardrails multiply comparisons: testing 20 slices at \(\alpha=0.05\) yields a false alarm in most runs, so slice thresholds need wider bands or false-discovery control, with severity deciding which slices get tight gates.</p>
+<p>Decision rules: characterise run-to-run variance by executing the unchanged system at least five times before setting any threshold, and set the blocking delta no tighter than about twice the observed noise standard deviation; tier by power — PR suite blocks on gate cases and large deltas, nightly suite adjudicates small deltas with full \(n\); quarantine flaky cases with an owner and expiry under two weeks, never silently; require every production incident to add a case within days, and review bypass logs monthly, treating a bypass rate above roughly 5% of merges as a gate-design failure rather than an engineering-discipline failure.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>GitHub Docs, <em>GitHub Actions documentation</em> — https://docs.github.com/en/actions</li>
+<li>DORA, <em>DevOps Research and Assessment</em> — https://dora.dev/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Every incident becomes a regression case; memory automated.</li>
@@ -552,7 +581,7 @@ warn-only tier for noisy/new metrics until variance is characterised</code></pre
 <li>Named owner for suite health, quarantine, and retirement.</li>
 </ul></article><nav class='pager'><a href='0093-rag-evals-agent-trajectory-evals-multimodal-evals.html'>&larr; RAG evals, agent/trajectory evals, multimodal evals</a><a class='next' href='0095-shadow-mode-canary-phased-rollout-with-quality-gates.html'>Shadow mode, canary, phased rollout with quality gates &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

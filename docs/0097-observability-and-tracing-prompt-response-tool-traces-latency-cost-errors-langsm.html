@@ -4,6 +4,9 @@
 <title>Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level) · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="observability-and-tracing-prompt-response-tool-traces-latency-cost-errors-langsmith-phoenix-style-tooling-at-concept-level">Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK B — AI foundations, LLMs, RAG, agents &amp; evals &rsaquo; <span>Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</span></nav><div class='page-meta'>TRACK B — AI foundations, LLMs, RAG, agents &amp; evals · 1,626 words · ~8 min read</div><article><h1 id="observability-and-tracing-prompt-response-tool-traces-latency-cost-errors-langsmith-phoenix-style-tooling-at-concept-level">Observability and tracing (prompt/response/tool traces, latency, cost, errors — LangSmith/Phoenix-style tooling at concept level)</h1>
 <blockquote>B7. Evals, quality and observability [P0/L2–L3 — highest leverage]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>Observability for AI systems means recording enough structured detail about each request — inputs, prompts, retrieved context, model and tool calls, outputs, latency, token usage, cost, errors, and user outcome — to reconstruct, debug, and measure behaviour after the fact. Tracing links those records into a tree per request or agent run: a root span for the user task, child spans for retrieval, model calls, and tool executions. Tooling in the LangSmith/Phoenix family provides this capture, visualisation, and dataset-building layer; the concepts matter more than any vendor.</p>
@@ -497,7 +500,24 @@ aggregates: p50/p95 latency by span, cost per task, error rate by tool/model,
 <p>Sampling and retention balance insight against cost and privacy. Full capture of prompts and outputs is invaluable for debugging and eval-building, and is also a concentrated store of user data: redact PII, encrypt, restrict access, set retention windows, and sample high-volume happy paths while keeping all errors, escalations, and negative-feedback traces. Structured fields beat free-text logs: you cannot aggregate what you cannot query.</p>
 <p>The payoff loop: traces feed error analysis (cluster failures), golden datasets (promote real cases), cost management (find the expensive span), and incident response (scope blast radius by version and segment). Observability is therefore not monitoring decoration; it is the data supply chain for every other quality practice.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+---------------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Request</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Trace spans: retrieval/LLM/tool</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Latency, tokens, cost, errors</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Dashboards + alerts</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Debug by trace ID</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+---------------------------------+
 | Request                         |
 +---------------------------------+
                  |
@@ -519,7 +539,7 @@ aggregates: p50/p95 latency by span, cost per task, error rate by tool/model,
                  v
 +---------------------------------+
 | Debug by trace ID               |
-+---------------------------------+</code></pre>
++---------------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: escalation rate for a support assistant jumps from 18% to 26% on a Tuesday. Aggregate dashboards show no deploy that day. Trace slicing by model version reveals the provider silently shifted traffic to a new model snapshot; slicing by intent shows the increase concentrated in multi-step billing queries, where traces show the new model skipping a required account-lookup tool call and answering from memory. The team pins the previous model version, adds tool-call-required validation, and converts 40 traced failures into regression cases. Hypothetical time to diagnosis: under an hour with traces; without them, days of guessing. The incident also justifies version pinning and provider-change alerts.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -545,6 +565,17 @@ aggregates: p50/p95 latency by span, cost per task, error rate by tool/model,
 <p><strong>Q3. How do you handle privacy in traces?</strong> PII redaction, encryption, least-privilege access, retention limits, sampling successes while keeping failures, and deletion propagation.</p>
 <p><strong>Q4. Latency p95 doubled. How do traces localise it?</strong> Span-level latency breakdown shows whether retrieval, model, tool, or queueing grew, sliced by version and segment.</p>
 <p><strong>Q5. Build or buy tracing tooling?</strong> Concepts are standard (spans, attributes, sampling); LangSmith/Phoenix-style tools accelerate capture and eval integration, while OpenTelemetry-style standards avoid lock-in.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>A trace is a tree of spans, and its quantitative behaviour follows from tree arithmetic. Total latency is not the sum of span durations when spans run in parallel; it is the critical path — the longest root-to-leaf chain — so optimising a span off the critical path changes cost but not user-visible latency, while a modest retrieval span on the path can dominate p95. Tail latency compounds across sequential calls: if an agent makes 10 sequential model or tool calls each with p95 latency \(L\), the probability at least one call exceeds its p95 is \(1-0.95^{10}\approx 40\%\), which is why agent p95 latency looks nothing like single-call p95 and why per-span percentile budgets must be allocated, not copied. Cost attribution is additive over spans, \(C_{\text{trace}}=\sum_{\text{spans}}(t_{\text{in}}p_{\text{in}}+t_{\text{out}}p_{\text{out}})\), and joining that sum to outcome gives the unit economics that matter: cost per successful task, \(E[C]/P(\text{success})\), which penalises cheap-but-failing configurations that cost-per-request flatters. Sampling introduces estimation: if happy-path traces are kept with probability \(q=0.05\) and failures always, unbiased volume estimates need inverse-probability weighting, \(\hat N=\sum_i 1/q_i\), and unweighted dashboards over sampled stores systematically overstate failure share by design.</p>
+<div class="math-display">\[C_{\text{per success}}=\frac{E[C_{\text{trace}}]}{P(\text{success})},\qquad \hat N=\sum_i \frac{1}{q_i},\qquad P(\text{any span}&gt;p95)=1-0.95^{m}.\]</div>
+<p><strong>Hypothetical sensitivity analysis.</strong> A feature handles 2 million requests a day; a full trace with prompts, retrieved passages, and outputs averages 30 KB, so unsampled capture is 60 GB a day, about 1.8 TB a month before indexing overhead. Keeping all errors, escalations, and negative-feedback traces (say 8% of traffic) plus a 2% sample of successes cuts storage to roughly \(0.08+0.02(0.92)\approx 9.8\%\), about 6 GB a day, while retaining every trace anyone will actually debug. The sensitivity that bites is elsewhere: if the success sample is 2% but a rare intent is 0.1% of traffic, that intent contributes only about 40 sampled traces a day, too few to estimate its judge-score trend; stratified sampling — higher keep rates for rare intents, new versions, and small languages — fixes estimation where uniform sampling starves it. Latency sensitivity: retrieval p95 400 ms, model p95 2.5 s, tool p95 800 ms in sequence gives a critical path near 3.7 s at p95-of-sum, but the true trace p95 is higher because the spans' bad draws do not coincide neatly; measuring only span p95s and adding them misstates the user experience in both directions.</p>
+<p>Edge cases are governance-shaped. Prompts and retrieved documents concentrate PII and confidential content into one queryable store; redaction must happen at capture, access must be least-privilege with audit, retention must expire, and user-deletion requests must propagate into trace storage and any datasets derived from it. Trace IDs must propagate through queues, retries, and subagents or the tree fragments exactly where incidents live. Clock skew across services corrupts span ordering unless durations are measured locally and parentage is explicit. High-cardinality attributes — raw user IDs, full prompts as metric labels — explode metrics backends; keep them in trace attributes, never as metric dimensions. Finally, observability data is itself a product surface: if engineers cannot go from an alert to example traces in two clicks, the system will be bypassed under incident pressure.</p>
+<p>Decision rules: instrument model, retrieval, and tool spans with version fields (model snapshot, prompt template, index version, flags) as non-negotiable attributes, since unattributable regressions are the costliest kind; keep 100% of failures, escalations, and negative feedback, sample successes stratified by intent and version, and weight estimates by inverse keep probability; alert on cost per successful task and critical-path p95, not raw spend or mean latency; set retention in tiers — full traces for weeks, aggregated metrics for quarters — and review trace-store access like production database access.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenTelemetry, <em>Traces</em> (concepts documentation) — https://opentelemetry.io/docs/concepts/signals/traces/</li>
+<li>LangChain, <em>LangSmith documentation</em> — https://docs.smith.langchain.com/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>One trace tree per task; spans for retrieval, model, tools; propagate trace id everywhere.</li>
@@ -555,7 +586,7 @@ aggregates: p50/p95 latency by span, cost per task, error rate by tool/model,
 <li>Structured fields, not free-text logs — queryable or useless.</li>
 </ul></article><nav class='pager'><a href='0096-online-metrics-task-success-acceptance-edit-override-rates-escalation-csat-busin.html'>&larr; Online metrics (task success, acceptance/edit/override rates, escalation, CSAT, business outcome)</a><a class='next' href='0098-drift-and-quality-monitoring.html'>Drift and quality monitoring &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">

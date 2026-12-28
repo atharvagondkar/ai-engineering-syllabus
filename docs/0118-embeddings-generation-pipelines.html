@@ -4,6 +4,9 @@
 <title>Embeddings generation pipelines · AI Engineering Syllabus</title>
 <meta name="description" content="AI engineering syllabus: LLMs, RAG, agents, evals, inference, MLOps, cloud deployment and forward-deployed engineering — topic-by-topic lessons.">
 <link rel="stylesheet" href="assets/style.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+<script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
 <script>try{document.documentElement.dataset.theme=localStorage.getItem('theme')||'dark'}catch(e){}</script>
 </head><body data-prefix="">
 <header class="topbar">
@@ -479,7 +482,7 @@
 </ul></details></nav>
 <div class="side-foot"><button id="expandAll">Expand all</button><button id="collapseAll">Collapse all</button></div>
 </aside>
-<main><article><h1 id="embeddings-generation-pipelines">Embeddings generation pipelines</h1>
+<main><div id="progress"></div><nav class="crumbs"><a href="index.html">Home</a> &rsaquo; TRACK C — AI Engineering (builder track) &rsaquo; <span>Embeddings generation pipelines</span></nav><div class='page-meta'>TRACK C — AI Engineering (builder track) · 1,550 words · ~8 min read</div><article><h1 id="embeddings-generation-pipelines">Embeddings generation pipelines</h1>
 <blockquote>C2. Data engineering for AI [P1/L2–L3]</blockquote>
 <h2 id="definition">Definition</h2>
 <p>An embeddings generation pipeline turns chunks of text (or images, audio, code) into dense numeric vectors using an embedding model, then writes those vectors plus metadata into an index. It covers batching, rate-limit handling, retries, caching, versioning, and incremental updates. The pipeline, not just the model choice, determines cost, freshness, and whether the index stays consistent when documents change.</p>
@@ -492,7 +495,24 @@
 storage_bytes = num_vectors × dimensions × bytes_per_dimension</code></pre>
 <p>For example, 5 million vectors at 1,536 dimensions in float32 need about 30.7 GB before index overhead; float16 halves that, int8 quantisation quarters it, each with small recall loss to measure. Model version is part of every record: vectors from different models live in different spaces, so a model change means a new index built in parallel, evaluated, then swapped. Asymmetric models require different prefixes or instructions for queries versus documents; applying the document format to queries silently degrades recall.</p>
 <h2 id="diagram">Diagram</h2>
-<pre><code>+--------------------------+
+<figure class="diagram"><svg viewBox="0 0 860 404" role="img" aria-label="Diagram" xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="ah" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="dg-arrowhead"/></marker></defs>
+<rect class="dg-node" x="14" y="14" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="38" text-anchor="middle">Chunks</text>
+<line class="dg-arrow" x1="430" y1="58" x2="430" y2="92" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="98" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="122" text-anchor="middle">Batch embedding calls</text>
+<line class="dg-arrow" x1="430" y1="142" x2="430" y2="176" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="182" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="206" text-anchor="middle">Vectors + model version</text>
+<line class="dg-arrow" x1="430" y1="226" x2="430" y2="260" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="266" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="290" text-anchor="middle">Write to index</text>
+<line class="dg-arrow" x1="430" y1="310" x2="430" y2="344" marker-end="url(#ah)"/>
+<rect class="dg-node" x="14" y="350" width="832" height="40" rx="10"/>
+<text class="dg-text" x="430" y="374" text-anchor="middle">Re-embed on model change</text>
+</svg>
+<details class="diagram-src"><summary>Text version</summary><pre><code>+--------------------------+
 | Chunks                   |
 +--------------------------+
               |
@@ -514,7 +534,7 @@ storage_bytes = num_vectors × dimensions × bytes_per_dimension</code></pre>
               v
 +--------------------------+
 | Re-embed on model change |
-+--------------------------+</code></pre>
++--------------------------+</code></pre></details></figure>
 <h2 id="worked-example">Worked example</h2>
 <p>Hypothetical: 2.4 million chunks averaging 420 tokens is about 1.0 billion tokens. At an invented price of $0.02 per million tokens, a full embed costs roughly $20 and, at 3,000 requests/minute with 100 chunks per request, takes about 8 minutes of API time. The real cost driver is re-embedding: a nightly full rebuild would cost $20 × 365 ≈ $7,300 a year and churn the index daily, while hash-based incremental updates touching 1.5% of chunks cost about $0.30 a night. When the team later trials a 3,072-dimension model, storage doubles and query latency rises, so they require a recall@10 gain of at least 3 points on their evaluation set to justify migration.</p>
 <h2 id="comparisons-trade-offs">Comparisons &amp; trade-offs</h2>
@@ -541,6 +561,18 @@ storage_bytes = num_vectors × dimensions × bytes_per_dimension</code></pre>
 <p><strong>Q3: How do you prove the pipeline is complete?</strong> Reconcile counts: chunks in source = vectors indexed + dead-lettered, per document version, with alerts on divergence.</p>
 <p><strong>Q4: Dimensions: 384 vs 3,072?</strong> Higher dimensions can capture finer distinctions but cost storage and latency; decide by measured recall per dollar on your corpus, not leaderboard rank.</p>
 <p><strong>Q5: Multilingual corpus?</strong> Use a multilingual model, keep language metadata for filtering, and evaluate recall per language, since averages hide weak languages.</p>
+<h2 id="deep-dive-derivations-edge-cases-and-decision-rules">Deep dive — derivations, edge cases and decision rules</h2>
+<p>Throughput in an embedding pipeline is set by the tightest of three limits: provider rate limits in requests and tokens per minute, network and serialisation overhead, and index write capacity. Batching trades latency for efficiency because each request carries fixed overhead; with batch size \(B\) and per-request overhead \(t_0\), overhead per chunk falls as \(t_0/B\), while a failed batch retries \(B\) chunks at once. A token bucket formalises politeness: tokens accumulate at the allowed rate, each request spends tokens proportional to its size, and bursts are permitted only up to bucket capacity. Backoff with jitter prevents synchronised retries from recreating the overload that caused the first rejection.</p>
+<p>Caching changes the cost equation from corpus size to churn. If a fraction \(\delta\) of chunks change per cycle and the cache key includes model identifier, preprocessing version, and normalised text hash, embedding spend per cycle scales with \(\delta\) rather than with the whole corpus. Quantisation trades memory for ranking fidelity: storing each dimension in \(b\) bytes gives \(Ndb\) bytes for \(N\) vectors of dimension \(d\), and reducing precision perturbs dot products by an amount that matters most when the gap between the \(k\)-th and \((k{+}1)\)-th neighbour is small. That is why quantisation should be validated as recall at the operating \(k\), ideally with exact rescoring of a shortlist.</p>
+<div class="math-display">\[\mathrm{bytes}=N\,d\,b, \qquad \mathrm{cost}_{cycle}\approx \delta \cdot \mathrm{cost}_{full}, \qquad \mathrm{overhead/chunk}=\frac{t_0}{B}\]</div>
+<p>Hypothetical sensitivity analysis: \(8\) million chunks at \(1{,}024\) dimensions occupy about \(32.8\) GB in float32, \(16.4\) GB in float16, and \(8.2\) GB in int8, before index overhead. Suppose measured recall@10 is \(0.960\) in float32, \(0.958\) in float16, and \(0.941\) in int8, and that int8 with exact rescoring of the top \(100\) candidates recovers recall@10 to \(0.957\) while adding a few milliseconds. If memory is the binding constraint, int8 plus rescoring dominates float16 on both size and recall; if latency is binding and memory is plentiful, float32 simplicity wins. Meanwhile, if daily churn is \(\delta=0.01\), hash-incremental updates cost about \(1\%\) of a full re-embed each day, so a nightly full rebuild spends roughly one hundred times more for the same freshness. The sensitivity drivers are churn, neighbour-score gaps, and which resource is actually scarce.</p>
+<p>Edge cases begin with silent truncation when a chunk exceeds the model's input limit, especially with multilingual text where token counts per character differ. Asymmetric models expect different instruction prefixes for queries and documents; swapping them degrades recall without raising errors. Normalisation mismatches, where documents are unit-normalised and queries are not, distort dot-product ranking. Poison chunks, such as a single enormous base64 blob, can fail every batch they join unless the pipeline isolates failures down to individual records and dead-letters them with reasons. Deletions are the forgotten direction: a chunk removed from the source must leave the index, or the system keeps answering from retracted content.</p>
+<p>Decision rules: key the cache by model, preprocessing version, and text hash; checkpoint per batch so a crashed run resumes instead of restarting; reconcile source chunk counts against indexed plus dead-lettered counts every run. Enforce a maximum chunk length below the model limit and log truncations as defects. Treat a model change as a new index built in parallel, evaluated on labelled queries, and swapped atomically with the old index retained for rollback. Choose dimension and precision by measured recall per gigabyte and per millisecond on your corpus, per language where relevant, rather than by leaderboard position.</p>
+<h3 id="sources">Sources</h3>
+<ul>
+<li>OpenAI, Embeddings guide: https://platform.openai.com/docs/guides/embeddings</li>
+<li>Sentence Transformers documentation: https://www.sbert.net/</li>
+</ul>
 <h2 id="cheat-sheet">Cheat sheet</h2>
 <ul>
 <li>Cache key = hash(model + preprocessing version + text); embed only changes.</li>
@@ -551,7 +583,7 @@ storage_bytes = num_vectors × dimensions × bytes_per_dimension</code></pre>
 <li>Reconcile source chunks vs indexed vectors every run.</li>
 </ul></article><nav class='pager'><a href='0117-chunking-and-metadata-design-in-code.html'>&larr; Chunking and metadata design in code</a><a class='next' href='0119-vector-databases-pgvector-qdrant-pinecone-weaviate-milvus-pick-one-deeply.html'>Vector databases (pgvector, Qdrant, Pinecone, Weaviate, Milvus — pick one deeply) &rarr;</a></nav>
 <footer>Study notes. Hypothetical numbers are labelled; reported vs practice-style questions are tagged. Not affiliated with any employer.</footer></main>
-<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
+<aside id="toc"><div class="toc-title">On this page</div><a class='toc-2' href='#definition'>Definition</a><a class='toc-2' href='#intuition'>Intuition</a><a class='toc-2' href='#how-it-works-formal-theory'>How it works / Formal theory</a><a class='toc-2' href='#diagram'>Diagram</a><a class='toc-2' href='#worked-example'>Worked example</a><a class='toc-2' href='#comparisons-trade-offs'>Comparisons &amp; trade-offs</a><a class='toc-2' href='#failure-modes-traps'>Failure modes &amp; traps</a><a class='toc-2' href='#interview-follow-ups'>Interview follow-ups</a><a class='toc-2' href='#deep-dive-derivations-edge-cases-and-decision-rules'>Deep dive — derivations, edge cases and decision rules</a><a class='toc-3' href='#sources'>Sources</a><a class='toc-2' href='#cheat-sheet'>Cheat sheet</a></aside>
 </div>
 <div id="searchOverlay" hidden><div class="search-box">
 <input id="searchInput" type="text" placeholder="Search every page..." autocomplete="off">
